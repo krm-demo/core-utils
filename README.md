@@ -100,7 +100,7 @@ See the package documentation of `org.krmdemo.javadoc` for the Gradle setup.
 ./gradlew build          # compile, unit and integration tests, JavaDoc, coverage
 ./gradlew docs           # <module>/build/docs-site: JavaDoc + test-report/ + coverage/
 ./gradlew :th-tool:run --args="eval 1 + 2"
-./gradlew publishToMavenLocal && .github/jbang-it.sh 21.30.1-SNAPSHOT   # JBang end-to-end tests
+./gradlew publishToMavenLocal && .github/jbang-it.sh 21.30-SNAPSHOT   # JBang end-to-end tests
 ```
 
 Versions of libraries, plugins, Gradle and GitHub actions are kept up to date by Dependabot: it proposes updates

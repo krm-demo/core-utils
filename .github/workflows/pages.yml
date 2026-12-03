@@ -87,9 +87,10 @@ jobs:
           set -euo pipefail
           cd gh-pages
           # the files of the previous catalog page
-          rm -f a.txt release-catalog.css stylesheet.css up-down-triangle--jd-navbar.svg \
+          rm -f a.txt git-log.txt release-catalog.css stylesheet.css up-down-triangle--jd-navbar.svg \
                 git-hub-logo--white.svg git-hub-logo--white-inv.svg
           cp ../src/build/catalog/index.html index.html
+          rm -rf resource-files
           mkdir -p resource-files
           cp ../src/site/th-release-catalog/resource-files/catalog.css resource-files/
           touch .nojekyll

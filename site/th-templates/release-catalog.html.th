@@ -32,8 +32,8 @@
 
   <section class="overview">
     <div class="card">
-      <div class="label">In development</div>
-      <div class="value" th:text="${p.snapshotVersion()} ?: 'main'">21.30.2-SNAPSHOT</div>
+      <div class="label">Next internal release</div>
+      <div class="value" th:text="${p.nextVersion()}">21.30.3</div>
       <div class="links">
         <a th:href="${p.repoUrl() + '/commits/main'}"
            th:text="${p.unreleased().isEmpty()} ? 'no unreleased commits' : ${#lists.size(p.unreleased()) + ' unreleased commits'}">3 unreleased commits</a>
@@ -69,7 +69,7 @@
     <summary>
       <svg class="chev"><use href="#chev"/></svg>
       <span class="name">Unreleased</span>
-      <span class="pill snapshot" th:text="${p.snapshotVersion()} ?: 'main'">21.30.2-SNAPSHOT</span>
+      <span class="pill snapshot" th:text="${'next ' + p.nextVersion()}">next 21.30.3</span>
       <span class="meta" th:text="${#lists.size(p.unreleased()) + ' commits on main after the latest release'}">3 commits</span>
     </summary>
     <ol class="commits">

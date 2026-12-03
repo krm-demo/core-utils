@@ -69,7 +69,7 @@ public class CatalogHelper {
 
     /** the whole page */
     public record Page(String project, String repoUrl, String mavenCentralUrl, String pagesUrl,
-                       String snapshotVersion, List<Commit> unreleased, List<Line> lines,
+                       String nextVersion, List<Commit> unreleased, List<Line> lines,
                        Release latestInternal, Release latestPublic, String generatedAt) {
     }
 
@@ -151,7 +151,7 @@ public class CatalogHelper {
         List<Release> newestFirst = releasesOldestFirst.reversed();
         Release latestInternal = newestFirst.stream().filter(r -> !r.isPublic()).findFirst().orElse(null);
         Release latestPublic = newestFirst.stream().filter(Release::isPublic).findFirst().orElse(null);
-        return new Page("core-utils", REPO_URL, CENTRAL_URL, PAGES_URL, snapshotVersion(),
+        return new Page("core-utils", REPO_URL, CENTRAL_URL, PAGES_URL, nextVersion(snapshotVersion(), newestFirst),
             commits(pending), List.copyOf(lines), latestInternal, latestPublic,
             DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + " " + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + " UTC");
     }
@@ -169,6 +169,25 @@ public class CatalogHelper {
             previousDate = date;
         }
         return List.copyOf(result);
+    }
+
+    /**
+     * @param snapshotVersion the version of main, like {@code 21.30-SNAPSHOT} (only its line matters)
+     * @param newestFirst     all releases, the newest first
+     * @return the version the next internal release will get, like {@code 21.30.3}
+     */
+    static String nextVersion(String snapshotVersion, List<Release> newestFirst) {
+        String line = snapshotVersion == null ? null : snapshotVersion.replaceFirst("^(\\d+\\.\\d+).*$", "$1");
+        if (line == null || !line.matches("\\d+\\.\\d+")) {
+            line = newestFirst.isEmpty() ? "0.0" : Objects.requireNonNull(VersionTag.parse(newestFirst.getFirst().version())).line();
+        }
+        String prefix = line + ".";
+        int last = newestFirst.stream()
+            .map(Release::version)
+            .filter(v -> v.startsWith(prefix) && v.substring(prefix.length()).matches("\\d+"))
+            .mapToInt(v -> Integer.parseInt(v.substring(prefix.length())))
+            .max().orElse(0);
+        return prefix + (last + 1);
     }
 
     private static String docsUrl(String version, Set<String> pagesDirs) {
