@@ -1,6 +1,6 @@
 package org.krmdemo.core.lang;
 
-import org.krmdemo.cu.CuUtility;
+import org.krmdemo.cu.CU;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
  * Utility-class to work with properties of any Java-object (some extension to JDK's reflection)
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-@CuUtility
+@CU
 public class ObjectProps {
 
     /**

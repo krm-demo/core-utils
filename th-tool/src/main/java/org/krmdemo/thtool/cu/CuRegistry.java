@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -24,18 +25,26 @@ import java.util.stream.Collectors;
  * All utility classes behind the template variable {@code cu}, collected from
  * <ul>
  *     <li>the index {@value CuIndex#RESOURCE} of every jar on the class path (written by the annotation
- *         processor from {@link org.krmdemo.cu.CuUtility @CuUtility}, or by hand), and</li>
+ *         processor from {@link org.krmdemo.cu.CU @CU}, or by hand), and</li>
  *     <li>classes added explicitly ({@link #add(String, ClassLoader)}, the {@code --cu} option of th-tool).</li>
  * </ul>
- * The first class to bring a method with a given signature wins; later identical signatures are skipped with a
- * warning (they stay reachable through their namespace, {@code cu.Other.method(...)}).
- * Overloads with different parameter types are all kept, and the template engine picks the best match.
+ * <b>How {@code cu.name(...)} is resolved</b> (the namespace is optional):
+ * <ol>
+ *     <li>methods of "flat" classes (core-utils, your own {@code @CU} classes) come first,</li>
+ *     <li>then methods of "nested" classes (the JDK, Apache Commons, {@code @CU(include = ...)}),
+ *         in the order of registration;</li>
+ *     <li>among them the template engine picks the overload that fits the arguments best, like Java does;
+ *         when two have exactly the same parameters, the earlier one wins
+ *         ({@code cu.which('name')} shows the order, {@code cu.StringUtils.name(...)} forces a class).</li>
+ * </ol>
  */
 @Slf4j
 public final class CuRegistry {
 
-    private final Map<String, CuNamespace> namespaces = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-    private final Map<String, List<Method>> flat = new TreeMap<>();
+    private final List<CuNamespace> ordered = new ArrayList<>();
+    private final Map<String, CuNamespace> byName = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    private final Map<String, List<Method>> primary = new TreeMap<>();
+    private final Map<String, List<Method>> fallback = new TreeMap<>();
     private final List<String> warnings = new ArrayList<>();
 
     /**
@@ -56,8 +65,8 @@ public final class CuRegistry {
 
     /**
      * Adds a class given as text, the way the command line gives it:
-     * {@code com.acme.TextUtils} (methods right on {@code cu} and in {@code cu.TextUtils}), or
-     * {@code text=com.acme.TextUtils} (only in the namespace {@code cu.text}).
+     * {@code com.acme.TextUtils} (its methods come first) or {@code text=com.acme.TextUtils}
+     * (a namespace {@code cu.text} whose methods are found after the flat ones).
      *
      * @param spec        {@code <class>} or {@code <namespace>=<class>}
      * @param classLoader the class loader of the class
@@ -68,28 +77,29 @@ public final class CuRegistry {
         String className = (eq < 0 ? spec : spec.substring(eq + 1)).strip();
         String name = eq < 0 ? CuIndex.simpleName(className) : spec.substring(0, eq).strip();
         if (!CuIndex.isName(name)) {
-            throw new IllegalArgumentException("'" + name + "' is not a valid namespace name in --cu '" + spec + "'");
+            throw new IllegalArgumentException("--cu '" + spec + "': '" + name + "' is not a valid namespace name");
         }
         try {
             return add(Class.forName(className, false, classLoader), name, eq < 0);
         } catch (ClassNotFoundException ex) {
-            throw new IllegalArgumentException("--cu '" + spec + "': class '" + className + "' is not on the class path", ex);
+            throw new IllegalArgumentException("--cu '" + spec + "': class '" + className
+                + "' is not on the class path (check the spelling, and that its jar is on the class path)", ex);
         }
     }
 
     /**
-     * @param type      a utility class
-     * @param name      its namespace in {@code cu}
-     * @param flatToo   whether its methods are also right on {@code cu}
+     * @param type  a utility class
+     * @param name  its namespace in {@code cu}
+     * @param flat  {@code true}: its methods come first; {@code false}: after the flat ones
      * @return this registry
      */
-    public synchronized CuRegistry add(Class<?> type, String name, boolean flatToo) {
-        if (namespaces.values().stream().anyMatch(ns -> ns.type() == type)) {
+    public synchronized CuRegistry add(Class<?> type, String name, boolean flat) {
+        if (ordered.stream().anyMatch(ns -> ns.type() == type)) {
             log.debug("cu: {} is registered already", type.getName());
             return this;
         }
-        if (namespaces.containsKey(name)) {
-            warn("cu.%s is %s already, so %s is not added", name, namespaces.get(name).type().getName(), type.getName());
+        if (byName.containsKey(name)) {
+            warn("cu.%s is %s already, so %s is not added", name, byName.get(name).type().getName(), type.getName());
             return this;
         }
         Map<String, List<Method>> methods = new TreeMap<>();
@@ -99,25 +109,27 @@ public final class CuRegistry {
                 .thenComparing(CuRegistry::signature))
             .forEach(m -> methods.computeIfAbsent(m.getName(), k -> new ArrayList<>()).add(m));
         methods.replaceAll((k, v) -> List.copyOf(v));
-        namespaces.put(name, new CuNamespace(name, type, flatToo, Collections.unmodifiableMap(methods)));
-        if (flatToo) {
-            methods.values().stream().flatMap(List::stream).forEach(this::addFlat);
-        }
-        log.debug("cu.{} = {} ({} methods, flat={})", name, type.getName(), methods.size(), flatToo);
+        CuNamespace namespace = new CuNamespace(name, type, flat, Collections.unmodifiableMap(methods));
+        ordered.add(namespace);
+        byName.put(name, namespace);
+        methods.values().stream().flatMap(List::stream).forEach(m -> addResolvable(m, flat));
+        log.debug("cu.{} = {} ({} methods, flat={})", name, type.getName(), methods.size(), flat);
         return this;
     }
 
-    private void addFlat(Method method) {
-        List<Method> overloads = flat.computeIfAbsent(method.getName(), k -> new ArrayList<>());
-        for (Method existing : overloads) {
+    private void addResolvable(Method method, boolean flat) {
+        for (Method existing : methods(method.getName())) {
             if (Arrays.equals(existing.getParameterTypes(), method.getParameterTypes())) {
-                warn("cu.%s comes from %s, so the same method of %s is only in its namespace",
-                    signature(method), existing.getDeclaringClass().getSimpleName(),
-                    method.getDeclaringClass().getSimpleName());
+                if (flat) {
+                    warn("cu.%s resolves to %s, so the one of %s is reachable only as cu.%s.%s(...)",
+                        signature(method), existing.getDeclaringClass().getSimpleName(),
+                        method.getDeclaringClass().getSimpleName(), method.getDeclaringClass().getSimpleName(),
+                        method.getName());
+                }
                 return;
             }
         }
-        overloads.add(method);
+        (flat ? primary : fallback).computeIfAbsent(method.getName(), k -> new ArrayList<>()).add(method);
     }
 
     private void warn(String format, Object... args) {
@@ -130,10 +142,17 @@ public final class CuRegistry {
 
     /**
      * @param name a method name
-     * @return the methods right on {@code cu} with that name (all overloads)
+     * @return every method {@code cu.name(...)} can resolve to, in priority order (flat first, then nested)
      */
-    public List<Method> flatMethods(String name) {
-        return flat.getOrDefault(name, Collections.emptyList());
+    public List<Method> methods(String name) {
+        List<Method> first = primary.getOrDefault(name, List.of());
+        List<Method> second = fallback.getOrDefault(name, List.of());
+        if (second.isEmpty()) {
+            return first;
+        }
+        List<Method> all = new ArrayList<>(first);
+        all.addAll(second);
+        return all;
     }
 
     /**
@@ -141,21 +160,24 @@ public final class CuRegistry {
      * @return the namespace, or {@code null}
      */
     public CuNamespace namespace(String name) {
-        return namespaces.get(name);
+        return byName.get(name);
     }
 
     /**
-     * @return the namespaces by name
+     * @return the namespaces in the order of registration
      */
-    public Collection<CuNamespace> namespaces() {
-        return Collections.unmodifiableCollection(namespaces.values());
+    public List<CuNamespace> namespaces() {
+        return Collections.unmodifiableList(ordered);
     }
 
     /**
-     * @return the names of the methods right on {@code cu}
+     * @return the names of all methods that {@code cu.name(...)} resolves, and of all namespaces
      */
-    public Set<String> flatNames() {
-        return Collections.unmodifiableSet(flat.keySet());
+    public Set<String> names() {
+        Set<String> names = new TreeSet<>(primary.keySet());
+        names.addAll(fallback.keySet());
+        ordered.forEach(ns -> names.add(ns.name()));
+        return names;
     }
 
     /**
@@ -166,17 +188,45 @@ public final class CuRegistry {
     }
 
     /**
+     * @param name a method or namespace name
+     * @return where {@code cu.name(...)} can go, in priority order, and the namespaces it shadows
+     */
+    public String which(String name) {
+        List<Method> resolvable = methods(name);
+        if (resolvable.isEmpty() && byName.containsKey(name)) {
+            return "cu." + name + " is the namespace of " + byName.get(name).type().getName() + "\n";
+        }
+        if (resolvable.isEmpty()) {
+            List<String> similar = suggest(name, names());
+            return "cu." + name + " is not defined"
+                + (similar.isEmpty() ? "" : " - did you mean " + String.join(" or ", similar) + "?") + "\n";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("cu.").append(name).append("(...) picks by the arguments one of (earlier wins a tie):\n");
+        resolvable.forEach(m -> sb.append("  ").append(where(m)).append(signature(m)).append('\n'));
+        List<String> others = ordered.stream()
+            .filter(ns -> ns.cuMethods(name).stream().anyMatch(m -> !resolvable.contains(m)))
+            .map(ns -> ns.cuPath() + "." + name + "(...)").toList();
+        if (!others.isEmpty()) {
+            sb.append("shadowed, reachable through the namespace: ").append(String.join(", ", others)).append('\n');
+        }
+        return sb.toString();
+    }
+
+    /**
      * @param ownNames the names that {@code cu} has by itself (env, sys, rt, ...)
-     * @return the full help: own names, every namespace and every flat method with its signature
+     * @return the full help: own names, every namespace and every method with its signature
      */
     public String help(Collection<String> ownNames) {
         StringBuilder sb = new StringBuilder();
-        sb.append("cu: ").append(flat.values().stream().mapToInt(List::size).sum()).append(" functions from ")
-            .append(namespaces.size()).append(" utility classes\n");
+        sb.append("cu: ").append(primary.size() + fallback.size()).append(" function names from ")
+            .append(ordered.size()).append(" utility classes\n")
+            .append("  cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;\n")
+            .append("  cu.which('name') shows where a name resolves\n");
         sb.append("  built-in: ").append(String.join(", ", ownNames)).append('\n');
-        sb.append("  namespaces: ").append(namespaces.values().stream().map(CuNamespace::name)
+        sb.append("  namespaces: ").append(ordered.stream().map(CuNamespace::name)
             .collect(Collectors.joining(", "))).append("\n\n");
-        namespaces.values().forEach(ns -> sb.append(ns).append('\n'));
+        ordered.forEach(ns -> sb.append(ns).append('\n'));
         warnings.forEach(w -> sb.append("! ").append(w).append('\n'));
         return sb.toString();
     }
@@ -184,8 +234,12 @@ public final class CuRegistry {
     // --------------------------------------------------------------------------------------------
 
     /**
-     * Calls a static method without arguments as a property: {@code cu.systemZoneOffset} or {@code cu.now}
-     * for {@code getNow()}.
+     * Calls a static method without arguments as a property: {@code cu.systemZoneOffset}, or {@code cu.answer}
+     * for {@code getAnswer()}.
+     *
+     * @param methods where to look for methods by name
+     * @param name    the property name
+     * @return the result, or {@link CuScope#NOT_FOUND}
      */
     public static Object callNoArgs(Function<String, List<Method>> methods, String name) {
         String getter = name.isEmpty() ? name : "get" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
@@ -195,9 +249,9 @@ public final class CuRegistry {
                     try {
                         return m.invoke(null);
                     } catch (IllegalAccessException ex) {
-                        throw new IllegalStateException("cannot call " + signature(m), ex);
+                        throw CuException.failed(m, ex);
                     } catch (InvocationTargetException ex) {
-                        throw new IllegalStateException(signature(m) + " failed: " + ex.getCause(), ex.getCause());
+                        throw CuException.failed(m, ex.getCause());
                     }
                 }
             }
@@ -215,6 +269,14 @@ public final class CuRegistry {
             + shortType(method.getGenericReturnType().getTypeName());
     }
 
+    /**
+     * @param method a method
+     * @return its class as a prefix, like {@code StringUtils.}
+     */
+    public static String where(Method method) {
+        return method.getDeclaringClass().getSimpleName() + ".";
+    }
+
     private static String shortType(String typeName) {
         return typeName.replaceAll("(?:[a-z_][\\w]*\\.)+", "");
     }
@@ -222,16 +284,20 @@ public final class CuRegistry {
     /**
      * @param wanted a name that was not found
      * @param names  the names that exist
-     * @return up to three close names, for "did you mean ...?"
+     * @return up to three close names, best first, for "did you mean ...?"
      */
     public static List<String> suggest(String wanted, Collection<String> names) {
+        if (wanted == null || wanted.isEmpty()) {
+            return List.of();
+        }
         LevenshteinDistance distance = LevenshteinDistance.getDefaultInstance();
         Map<String, Integer> scored = new LinkedHashMap<>();
         String lower = wanted.toLowerCase();
         for (String name : names) {
             String candidate = name.toLowerCase();
             int d = distance.apply(lower, candidate);
-            if (d <= Math.max(2, wanted.length() / 3) || candidate.contains(lower) || lower.contains(candidate)) {
+            if (d <= Math.max(2, wanted.length() / 3)
+                || (lower.length() >= 4 && (candidate.contains(lower) || lower.contains(candidate)))) {
                 scored.put(name, d);
             }
         }

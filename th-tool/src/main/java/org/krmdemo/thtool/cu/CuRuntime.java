@@ -37,7 +37,14 @@ public final class CuRuntime {
     /** {@code true} inside GitHub Actions */
     private final boolean githubActions;
 
-    CuRuntime() {
+    /**
+     * @return the runtime of the current process
+     */
+    public static CuRuntime current() {
+        return new CuRuntime();
+    }
+
+    private CuRuntime() {
         SystemInfo sys = SystemInfo.current();
         Runtime rt = Runtime.getRuntime();
         this.hostName = sys.hostName();

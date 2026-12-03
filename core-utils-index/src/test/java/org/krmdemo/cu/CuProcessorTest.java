@@ -23,9 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Compiles small sources with the real {@code javac} and {@link CuUtilityProcessor}, then reads the index back.
+ * Compiles small sources with the real {@code javac} and {@link CuProcessor}, then reads the index back.
  */
-class CuUtilityProcessorTest {
+class CuProcessorTest {
 
     @TempDir
     Path tmp;
@@ -35,30 +35,40 @@ class CuUtilityProcessorTest {
         Result result = compile(Map.of(
             "demo/TextUtils.java", """
                 package demo;
-                @org.krmdemo.cu.CuUtility("text")
+                @org.krmdemo.cu.CU("text")
                 public final class TextUtils {
                     public static String slug(String s) { return s.toLowerCase().replace(' ', '-'); }
                 }""",
             "demo/Calc.java", """
                 package demo;
                 public class Calc {
-                    @org.krmdemo.cu.CuUtility(flat = false)
+                    @org.krmdemo.cu.CU(flat = false)
                     public static class Inner { public static int twice(int x) { return 2 * x; } }
-                }"""));
+                }""",
+            "demo/Externals.java", """
+                package demo;
+                @org.krmdemo.cu.CU(include = { java.util.UUID.class, demo.TextUtils.class })
+                final class Externals { }""",
+            "demo/package-info.java", """
+                @org.krmdemo.cu.CU(include = java.util.Objects.class)
+                package demo;"""));
         assertThat(result.success()).as(result.messages()).isTrue();
 
         Path index = result.classes().resolve(CuIndex.RESOURCE);
         assertThat(Files.readAllLines(index)).containsExactly(
-            "# utility classes for the template variable 'cu', written by org.krmdemo.cu.CuUtilityProcessor",
+            "# utility classes for the template variable 'cu', written by org.krmdemo.cu.CuProcessor",
             "demo.Calc$Inner Inner nested",
-            "demo.TextUtils text flat");
+            "demo.TextUtils text flat",
+            "java.util.Objects Objects nested",
+            "java.util.UUID UUID nested");
 
         try (URLClassLoader loader = new URLClassLoader(new URL[]{result.classes().toUri().toURL()}, null)) {
             List<CuIndex.Entry> entries = CuIndex.load(loader);
             assertThat(entries).extracting(CuIndex.Entry::className, CuIndex.Entry::namespace, CuIndex.Entry::flat)
-                .containsExactly(
+                .startsWith(
                     org.assertj.core.groups.Tuple.tuple("demo.Calc$Inner", "Inner", false),
-                    org.assertj.core.groups.Tuple.tuple("demo.TextUtils", "text", true));
+                    org.assertj.core.groups.Tuple.tuple("demo.TextUtils", "text", true),
+                    org.assertj.core.groups.Tuple.tuple("java.util.Objects", "Objects", false));
             assertThat(Class.forName(entries.get(0).className(), true, loader).getMethod("twice", int.class)
                 .invoke(null, 21)).isEqualTo(42);
         }
@@ -69,20 +79,24 @@ class CuUtilityProcessorTest {
         Result result = compile(Map.of(
             "demo/Bad.java", """
                 package demo;
-                @org.krmdemo.cu.CuUtility("not-a-name")
+                @org.krmdemo.cu.CU("not-a-name")
                 public class Bad { public static void x() {} }""",
             "demo/Hidden.java", """
                 package demo;
-                @org.krmdemo.cu.CuUtility
+                @org.krmdemo.cu.CU
                 class Hidden { public static void x() {} }""",
+            "other/package-info.java", """
+                @org.krmdemo.cu.CU
+                package other;""",
             "demo/Empty.java", """
                 package demo;
-                @org.krmdemo.cu.CuUtility
+                @org.krmdemo.cu.CU
                 public class Empty { public void notStatic() {} }"""));
         assertThat(result.success()).isFalse();
         assertThat(result.messages())
-            .contains("'not-a-name' is not a valid namespace name for cu")
-            .contains("a @CuUtility class must be public")
+            .contains("@CU(\"not-a-name\"): a namespace must be a Java identifier")
+            .contains("a @CU class must be public")
+            .contains("@CU on a package registers nothing")
             .contains("has no public static methods");
     }
 
@@ -139,7 +153,7 @@ class CuUtilityProcessorTest {
             JavaCompiler.CompilationTask task = javac.getTask(null, files, diagnostics,
                 List.of("-d", classes.toString(), "-classpath", System.getProperty("java.class.path")),
                 null, files.getJavaFileObjectsFromPaths(paths));
-            task.setProcessors(List.of(new CuUtilityProcessor()));
+            task.setProcessors(List.of(new CuProcessor()));
             boolean success = task.call();
             StringBuilder messages = new StringBuilder();
             diagnostics.getDiagnostics().forEach(d -> messages.append(d.getMessage(null)).append('\n'));

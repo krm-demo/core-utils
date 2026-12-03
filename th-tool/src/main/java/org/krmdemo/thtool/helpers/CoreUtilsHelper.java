@@ -31,14 +31,15 @@ import java.util.function.Consumer;
  * <pre>{@code
  *   [(${ cu.splitWordsList('a b c') })]             any public static method of a registered utility class
  *   [(${ cu.MoreStrings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
- *   [(${ cu.StringUtils.capitalize('hello') })]     a third-party class registered as a namespace only
+ *   [(${ cu.capitalize('hello') })]                 any registered class, JDK and Apache Commons included
+ *   [(${ cu.StringUtils.capitalize('hello') })]     the same, choosing the class explicitly
  *   [(${ cu.env.HOME })]  [(${ cu.env('BUILD_ID', 'local') })]    environment variables
  *   [(${ cu.sys['java.version'] })]                 system properties
  *   [(${ cu.rt.javaVersion })]  [(${ cu.rt.ci })]   runtime of the process (see CuRuntime)
  *   [(${ cu.now })]                                 the current instant
  *   [(${ cu.help })]                                every function with its signature
  * }</pre>
- * Utility classes are registered with {@link org.krmdemo.cu.CuUtility @CuUtility} (an annotation processor writes
+ * Utility classes are registered with {@link org.krmdemo.cu.CU @CU} (an annotation processor writes
  * them into {@value CuIndex#RESOURCE}), with a hand-written line in that index, or with {@code --cu <class>}
  * on the command line. See {@link CuRegistry} for the rules, and {@link CuOgnl} for how the calls reach them.
  */
@@ -54,7 +55,7 @@ public class CoreUtilsHelper implements CuScope {
     public static final String VAR_NAME__HELPER = "cu";
 
     private static final List<String> OWN_NAMES = List.of(
-        "env", "env(name, default)", "sys", "sys(name, default)", "rt", "now", "help",
+        "env", "env(name, default)", "sys", "sys(name, default)", "rt", "now", "help", "which(name)",
         "json(obj)", "yaml(obj)", "light", "dark", "dateTimeParts(isoInstant)");
 
     private final CuRegistry registry;
@@ -116,7 +117,7 @@ public class CoreUtilsHelper implements CuScope {
 
     @Override
     public List<Method> cuMethods(String name) {
-        return registry.flatMethods(name);
+        return registry.methods(name);
     }
 
     @Override
@@ -125,13 +126,12 @@ public class CoreUtilsHelper implements CuScope {
         if (namespace != null) {
             return namespace;
         }
-        return CuRegistry.callNoArgs(registry::flatMethods, name);
+        return CuRegistry.callNoArgs(registry::methods, name);
     }
 
     @Override
     public Set<String> cuNames() {
-        Set<String> names = new TreeSet<>(registry.flatNames());
-        registry.namespaces().forEach(ns -> names.add(ns.cuPath().substring("cu.".length())));
+        Set<String> names = new TreeSet<>(registry.names());
         OWN_NAMES.forEach(n -> names.add(n.replaceAll("\\(.*", "")));
         return names;
     }
@@ -182,7 +182,7 @@ public class CoreUtilsHelper implements CuScope {
      * @return the runtime of th-tool: {@code ${cu.rt.javaVersion}}, {@code ${cu.rt.ci}}
      */
     public CuRuntime getRt() {
-        return new CuRuntime();
+        return CuRuntime.current();
     }
 
     /**
@@ -190,6 +190,14 @@ public class CoreUtilsHelper implements CuScope {
      */
     public Instant getNow() {
         return Instant.now();
+    }
+
+    /**
+     * @param name a function or namespace name
+     * @return where {@code cu.name(...)} resolves: {@code th-tool eval "cu.which('capitalize')"}
+     */
+    public String which(String name) {
+        return registry.which(name);
     }
 
     /**

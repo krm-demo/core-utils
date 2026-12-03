@@ -110,8 +110,16 @@ public class ThymeleafTool {
             a utility class whose public static methods become available through '@|blue cu|@':
             '@|white,bold com.acme.TextUtils|@' puts them right on '@|blue cu|@' (and in '@|blue cu.TextUtils|@'),
             '@|blue text|@@|yellow,bold =|@@|white,bold com.acme.TextUtils|@' only in the namespace '@|blue cu.text|@';
-            classes annotated with @|bold CuUtility|@ are found without this option.""")
+            classes annotated with @|bold CU|@ are found without this option.""")
     String[] cuClasses;
+
+    @Option(
+        names = {"--debug"},
+        description = """
+            on errors, print the whole chain of causes and the stack trace
+            (by default an error is a short report: file, line, column, what is wrong and how to fix it;
+            the environment variable '@|bold TH_TOOL_DEBUG=1|@' does the same).""")
+    boolean debug;
 
     @Option(names = {"--help"}, usageHelp = true, description = "Display this help message.")
     boolean usageHelpRequested; // <-- required to display help option
@@ -186,6 +194,15 @@ public class ThymeleafTool {
         }
     }
 
+    /**
+     * @param failure what was thrown while processing a template
+     * @return a short report (or a detailed one with {@code --debug}): where the error is and how to fix it
+     */
+    public String errorReport(Throwable failure) {
+        log.error("template processing failed", failure);
+        return ThToolErrors.report(failure, varsCtx.getVariableNames(), debug || ThToolErrors.debugFromEnv());
+    }
+
     // --------------------------------------------------------------------------------------------
 
     /**
@@ -226,7 +243,13 @@ public class ThymeleafTool {
             OpenTest4jHelper::register,
             JacocoHelper::register
         );
-        return new CommandLine(tt).execute(args);
+        return new CommandLine(tt)
+            .setExecutionExceptionHandler((ex, cmd, parseResult) -> {
+                cmd.getErr().print(tt.errorReport(ex));
+                cmd.getErr().flush();
+                return 1;
+            })
+            .execute(args);
     }
 
     // --------------------------------------------------------------------------------------------

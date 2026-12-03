@@ -11,16 +11,15 @@ import ognl.OgnlRuntime;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * Connects {@link CuScope} to OGNL, the expression language of plain Thymeleaf (th-tool), so that
  * {@code ${cu.anyMethod(...)}} calls a registered static method and {@code ${cu.Namespace}} finds a namespace.
  * <p>
- * The methods of the scope object itself come first, then the registered utility methods; both go to
+ * The methods of the scope object itself come first, then the registered utility methods; all of them go to
  * {@link OgnlRuntime#callAppropriateMethod}, so overloads, varargs and argument conversion work exactly as for
  * any other method call in a template, and Thymeleaf's access rules are applied to the {@code cu} object.
+ * Every failure carries a {@link CuException} that names the wrong part of the expression.
  */
 public final class CuOgnl {
 
@@ -76,11 +75,21 @@ public final class CuOgnl {
             }
             candidates.addAll(scope.cuMethods(methodName));
             if (candidates.isEmpty()) {
-                throw new MethodFailedException(target, methodName,
-                    new NoSuchMethodException(notFound(scope, methodName, "()")));
+                throw new MethodFailedException(target, methodName, CuException.unknownName(scope, methodName, true));
             }
-            // a static method ignores the target, an own method of the scope gets it
-            return OgnlRuntime.callAppropriateMethod(context, target, target, methodName, null, candidates, args);
+            try {
+                // a static method ignores the target, an own method of the scope gets it
+                return OgnlRuntime.callAppropriateMethod(context, target, target, methodName, null, candidates, args);
+            } catch (MethodFailedException ex) {
+                Throwable reason = ex.getReason() == null ? ex : ex.getReason();
+                if (reason instanceof NoSuchMethodException) {
+                    throw new MethodFailedException(target, methodName,
+                        CuException.badArguments(scope, methodName, args, candidates));
+                }
+                throw new MethodFailedException(target, methodName, candidates.size() == 1
+                    ? CuException.failed(candidates.get(0), reason)
+                    : CuException.failed(scope.cuPath() + "." + methodName + "(...)", methodName, reason));
+            }
         }
     }
 
@@ -100,18 +109,10 @@ public final class CuOgnl {
         public Object getProperty(OgnlContext context, Object target, Object name) throws OgnlException {
             Object result = getPossibleProperty(context, target, name.toString());
             if (result == OgnlRuntime.NotFound) {
-                throw new OgnlException(notFound((CuScope) target, name.toString(), ""));
+                CuException ex = CuException.unknownName((CuScope) target, name.toString(), false);
+                throw new OgnlException(ex.getMessage(), ex);
             }
             return result;
         }
-    }
-
-    static String notFound(CuScope scope, String name, String suffix) {
-        Set<String> names = new TreeSet<>(scope.cuNames());
-        List<String> similar = CuRegistry.suggest(name, names);
-        return scope.cuPath() + " has no '" + name + "'"
-            + (similar.isEmpty() ? "" : ", did you mean " + String.join(", ",
-                similar.stream().map(s -> scope.cuPath() + "." + s + suffix).toList()) + "?")
-            + " (see ${cu.help})";
     }
 }

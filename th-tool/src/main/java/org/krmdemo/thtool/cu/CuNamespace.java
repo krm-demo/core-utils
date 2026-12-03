@@ -69,7 +69,7 @@ public final class CuNamespace implements CuScope {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append(cuPath()).append(" = ").append(type.getName()).append(flat ? "  (flat: also right on cu)" : "")
+        sb.append(cuPath()).append(" = ").append(type.getName()).append(flat ? "" : "  (resolved after flat classes)")
             .append('\n');
         methods.values().forEach(overloads -> overloads.forEach(m ->
             sb.append("  ").append(CuRegistry.signature(m)).append('\n')));

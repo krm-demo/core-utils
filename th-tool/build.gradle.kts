@@ -20,7 +20,7 @@ tasks.jar {
 dependencies {
     implementation(project(":core-utils"))
     implementation(project(":core-utils-badges"))
-    // the index of utility classes behind the template variable "cu" (and @CuUtility for the test utilities)
+    // the index of utility classes behind the template variable "cu" (and @CU for the test utilities)
     implementation(project(":core-utils-index"))
     testAnnotationProcessor(project(":core-utils-index"))
     implementation(platform(libs.jackson.bom))

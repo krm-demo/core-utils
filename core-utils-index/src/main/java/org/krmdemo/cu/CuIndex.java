@@ -15,7 +15,7 @@ import java.util.Objects;
 
 /**
  * The index of utility classes for the template variable {@code cu}: the resource {@value #RESOURCE}
- * in any jar or directory of the class path. {@link CuUtilityProcessor} writes it from {@link CuUtility}
+ * in any jar or directory of the class path. {@link CuProcessor} writes it from {@link CU}
  * annotations; it can also be written by hand. One class per line:
  * <pre>
  * # class name                           namespace   mode

@@ -7,7 +7,7 @@ Java utilities, badges from build results, JavaDoc that documents itself, and a 
 | [`core-utils`](core-utils) | `io.github.krm-demo:core-utils` | Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info |
 | [`core-utils-badges`](core-utils-badges) | `io.github.krm-demo:core-utils-badges` | Badges from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG |
 | [`core-utils-javadoc`](core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.tex} LaTeX formulas, {@cu.dot} Graphviz graphs |
-| [`core-utils-index`](core-utils-index) | `io.github.krm-demo:core-utils-index` | The @CuUtility annotation and its annotation processor: an index of utility classes whose static methods th-tool templates call through the single variable 'cu' |
+| [`core-utils-index`](core-utils-index) | `io.github.krm-demo:core-utils-index` | The @CU annotation and its annotation processor: an index of utility classes whose static methods th-tool templates call through the single variable 'cu' |
 | [`th-tool`](th-tool) | `io.github.krm-demo:th-tool` | Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables |
 
 All five are released together with one version.
@@ -71,23 +71,44 @@ class names:
 ```html
 <p>[(${ cu.splitWordsList('a b c') })]</p>                 <!-- core-utils, flat on cu -->
 <p>[(${ cu.MoreStrings.splitWordsList('a b') })]</p>       <!-- the same, through its namespace -->
-<p>[(${ cu.slug(page.title) })]</p>                        <!-- your own @CuUtility class -->
-<p>[(${ cu.StringUtils.capitalize('hello') })]</p>         <!-- Apache Commons, by its usual name -->
+<p>[(${ cu.slug(page.title) })]</p>                        <!-- your own @CU class -->
+<p>[(${ cu.capitalize('hello') })]</p>                     <!-- Apache Commons: the namespace is optional -->
+<p>[(${ cu.WordUtils.capitalize('a b') })]</p>             <!-- ...and picks the class when two have the name -->
 <p>[(${ cu.Math.max(a, b) })] [(${ cu.Arrays.asList('x', 'y') })]</p>   <!-- the JDK, by its usual names -->
 <p>[(${ cu.env.GITHUB_SHA })] [(${ cu.env('BUILD_ID', 'local') })] [(${ cu.sys['java.version'] })]</p>
 <p>[(${ cu.rt.javaVersion })] on [(${ cu.rt.hostName })], CI: [(${ cu.rt.ci })], at [(${ cu.now })]</p>
 ```
 
-`th-tool eval cu.help` lists everything with signatures; a misspelled name fails with "did you mean ...?".
+`th-tool eval cu.help` lists everything with signatures, `th-tool eval "cu.which('capitalize')"` shows where a
+name resolves. `cu.name(...)` finds a method in any registered class: your own and core-utils first, then the JDK
+and Apache Commons; overloads are chosen by the arguments, like in Java.
+
+A mistake in a template is reported like a compiler does: file, line, column, the line itself with a caret under
+the wrong name, and what to write instead. `process-dir` reports every broken template, not only the first.
+`--debug` (or `TH_TOOL_DEBUG=1`) adds the chain of causes and the stack trace.
+
+```
+error: site/index.html:12:9: cu has no 'splitWordList' - did you mean cu.splitWordsList(...)?
+   12 |   <p>[(${cu.splitWordList(page.title)})]</p>
+      |            ^^^^^^^^^^^^^
+  (--debug or TH_TOOL_DEBUG=1 for details)
+```
+
+Other typos are caught the same way: an unknown variable (`pgae.title` → did you mean `page`?), a null in the
+middle of a path, a missing property or method of any object, wrong arguments (the existing signatures are
+listed), an exception inside a utility, an unbalanced bracket or quote.
 
 Your own utilities: annotate the class and add the annotation processor, and the class is found on the class path
 with no configuration:
 
 ```java
-@CuUtility("text")                      // cu.text.slug(...), and cu.slug(...) unless flat = false
+@CU                                     // cu.slug(...), and cu.TextUtils.slug(...)
 public final class TextUtils {
     public static String slug(String title) { ... }
 }
+
+@CU(include = { com.google.common.base.Strings.class })   // external classes, on any class or package-info
+package com.acme.site;
 ```
 
 ```kotlin

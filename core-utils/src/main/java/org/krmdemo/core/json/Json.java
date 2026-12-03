@@ -1,6 +1,6 @@
 package org.krmdemo.core.json;
 
-import org.krmdemo.cu.CuUtility;
+import org.krmdemo.cu.CU;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -38,7 +38,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
  * </a>
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-@CuUtility
+@CU
 public class Json {
 
     @JsonInclude(Include.NON_EMPTY)

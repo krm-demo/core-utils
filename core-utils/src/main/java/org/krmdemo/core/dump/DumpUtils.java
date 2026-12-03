@@ -1,6 +1,6 @@
 package org.krmdemo.core.dump;
 
-import org.krmdemo.cu.CuUtility;
+import org.krmdemo.cu.CU;
 
 /**
  * Shortcuts to {@link Dump} for the most common cases: an object as JSON or YAML text, HTML or SVG
@@ -8,7 +8,7 @@ import org.krmdemo.cu.CuUtility;
  * or a terminal-window frame.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-@CuUtility
+@CU
 public final class DumpUtils {
 
     private DumpUtils() {

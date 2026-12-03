@@ -1,6 +1,6 @@
 package org.krmdemo.thtool.cu;
 
-import org.krmdemo.cu.CuUtility;
+import org.krmdemo.cu.CU;
 
 import java.util.List;
 
@@ -8,7 +8,7 @@ import java.util.List;
  * A user's utility class as a th-tool user would write it: the annotation processor of the test sources
  * ({@code testAnnotationProcessor} in Gradle) indexes it, and {@code cu} finds it with no configuration.
  */
-@CuUtility("sample")
+@CU("sample")
 public final class SampleUtils {
 
     private SampleUtils() {

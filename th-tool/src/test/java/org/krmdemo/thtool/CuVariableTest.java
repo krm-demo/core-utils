@@ -52,6 +52,15 @@ class CuVariableTest {
     }
 
     @Test
+    void namespaceIsOptional() {
+        assertThat(render("cu.capitalize('hello')")).isEqualTo("Hello");            // StringUtils (registered first)
+        assertThat(render("cu.max(3, 7)")).isEqualTo("7");                          // Math
+        assertThat(render("cu.capitalizeFully('th tool rocks')")).isEqualTo("Th Tool Rocks"); // WordUtils
+        assertThat(render("cu.randomUUID().toString().length()")).isEqualTo("36");  // UUID
+        assertThat(render("cu.WordUtils.capitalize('ab cd')")).isEqualTo("Ab Cd"); // the namespace decides
+    }
+
+    @Test
     void jdkAndCommonsUnderTheirOwnNames() {
         assertThat(render("cu.Math.max(3, 7)")).isEqualTo("7");
         assertThat(render("cu.math.abs(-5)")).isEqualTo("5");
@@ -97,11 +106,16 @@ class CuVariableTest {
             .contains("cu.Math = java.lang.Math")
             .contains("cu.sample = org.krmdemo.thtool.cu.SampleUtils");
         assertThatThrownBy(() -> render("cu.splitWordList('a b')"))
-            .hasStackTraceContaining("cu has no 'splitWordList', did you mean cu.splitWordsList()");
+            .hasStackTraceContaining("cu has no 'splitWordList' - did you mean cu.splitWordsList(...)?");
         assertThatThrownBy(() -> render("cu.MoreStrinks"))
-            .hasStackTraceContaining("did you mean cu.MoreStrings");
-        assertThatThrownBy(() -> render("cu.capitalize('xy')"))   // StringUtils is a namespace, not flat
-            .hasStackTraceContaining("cu has no 'capitalize'");
+            .hasStackTraceContaining("did you mean cu.MoreStrings?");
+        assertThat(render("cu.which('capitalize')"))
+            .startsWith("cu.capitalize(...) picks by the arguments one of")
+            .contains("StringUtils.capitalize(String) : String")
+            .contains("WordUtils.capitalize(String, char[]) : String")
+            .contains("shadowed, reachable through the namespace: cu.WordUtils.capitalize(...)");
+        assertThat(render("cu.which('Math')")).isEqualTo("cu.Math is the namespace of java.lang.Math\n");
+        assertThat(render("cu.which('capitalise')")).contains("did you mean capitalize");
     }
 
     @Test
