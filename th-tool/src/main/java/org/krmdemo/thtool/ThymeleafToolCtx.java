@@ -167,7 +167,7 @@ public class ThymeleafToolCtx extends AbstractContext {
      * <hr/>
      * The extension of file must be either {@code .json} or {@code .properties}
      * and the content of the file will be processed according to that extension.
-     * In case of any other extension - the {@link IllegalStateException} will be raised.
+     * Any other extension does not match the expected format, and {@link IllegalArgumentException} is raised.
      *
      * @param varFilePair assignment-expression of form {@code varName=path/to/file}
      * @see ThymeleafTool#varFilePairs
@@ -190,11 +190,8 @@ public class ThymeleafToolCtx extends AbstractContext {
         String varFileExt = matcher.group("fileExt");
         if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
             putVarFileJson(varName, varFile);
-        } else if (EXT_PROPS.equalsIgnoreCase(varFileExt)) {
+        } else {  // the pattern allows only '.json' and '.properties'
             putVarFileProperties(varName, varFile);
-        } else {
-            throw new IllegalArgumentException(String.format(
-                "unrecognized extension '%s' of var-file '%s'", varFileExt, varFile));
         }
     }
 
@@ -206,7 +203,7 @@ public class ThymeleafToolCtx extends AbstractContext {
      * <hr/>
      * The extension of file must be either {@code .json} or {@code .properties}
      * and the content of the file will be processed according to that extension.
-     * In case of any other extension - the {@link IllegalStateException} will be raised.
+     * Any other extension does not match the expected format, and {@link IllegalArgumentException} is raised.
      *
      * @param varResPair assignment-expression of form {@code varName=path/to/file}
      * @see ThymeleafTool#varResPairs
@@ -224,11 +221,8 @@ public class ThymeleafToolCtx extends AbstractContext {
         String varFileExt = matcher.group("fileExt");
         if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
             putVarResourceJson(varName, varResPath);
-        } else if (EXT_PROPS.equalsIgnoreCase(varFileExt)) {
+        } else {  // the pattern allows only '.json' and '.properties'
             putVarResourceProperties(varName, varResPath);
-        } else {
-            throw new IllegalArgumentException(String.format(
-                "unrecognized extension '%s' of var-resource '%s'", varFileExt, varResPath));
         }
     }
 
@@ -263,12 +257,9 @@ public class ThymeleafToolCtx extends AbstractContext {
             if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
                 logInfo("- the var-file '%s' is processing as JSON", varFile);
                 countJson += putVarFileJson(varName, varFile) ? 1 : 0;
-            } else if (EXT_PROPS.equalsIgnoreCase(varFileExt)) {
+            } else {  // the pattern allows only '.json' and '.properties'
                 logInfo("- the var-file '%s' is processing as properties-file", varFile);
                 countProperties += putVarFileProperties(varName, varFile) ? 1 : 0;
-            } else {
-                logInfo("- the var-file '%s' is skipped because unrecognized extension",
-                    varFile, varFileExt);
             }
         }
         if (countJson > 0) {
@@ -372,15 +363,10 @@ public class ThymeleafToolCtx extends AbstractContext {
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, Object... formatArgs) {
-        if (log.isInfoEnabled()) {
-            log.info(String.format(formatString, formatArgs));
-        }
+        log.atInfo().log(() -> String.format(formatString, formatArgs));
     }
 
     private static void logDebug(String formatString, Supplier<?>... formatArgs) {
-        if (log.isDebugEnabled()) {
-            Object[] args = Arrays.stream(formatArgs).map(Supplier::get).toArray();
-            log.debug(String.format(formatString, args));
-        }
+        log.atDebug().log(() -> String.format(formatString, Arrays.stream(formatArgs).map(Supplier::get).toArray()));
     }
 }

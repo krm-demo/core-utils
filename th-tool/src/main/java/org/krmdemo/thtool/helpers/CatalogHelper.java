@@ -118,7 +118,7 @@ public class CatalogHelper {
         for (CommitInfo commit : oldestFirst) {
             pending.add(commit);
             VersionTag tag = commit.versionTag;
-            if (tag != null && tag.isValid()) {
+            if (tag != null) {
                 String version = tag.toString();
                 boolean isPublic = tag.isPublicRelease() || publicTags.contains(version);
                 ZonedDateTime at = utc(commit.commitTime);
@@ -165,7 +165,7 @@ public class CatalogHelper {
             String date = DATE.format(at);
             result.add(new Commit(c.commitID, c.getShortCommitHash(), REPO_URL + "/commit/" + c.commitID,
                 date, TIME.format(at), c.messageShort, c.isTechnical(), date.equals(previousDate),
-                c.versionTag != null && c.versionTag.isValid()));
+                c.hasVersionTag()));
             previousDate = date;
         }
         return List.copyOf(result);
@@ -184,7 +184,7 @@ public class CatalogHelper {
         String prefix = line + ".";
         int last = newestFirst.stream()
             .map(Release::version)
-            .filter(v -> v.startsWith(prefix) && v.substring(prefix.length()).matches("\\d+"))
+            .filter(v -> v.startsWith(prefix))   // a release is a valid version: digits follow the line
             .mapToInt(v -> Integer.parseInt(v.substring(prefix.length())))
             .max().orElse(0);
         return prefix + (last + 1);
@@ -205,11 +205,7 @@ public class CatalogHelper {
     }
 
     private static String snapshotVersion() {
-        try {
-            return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();
-        } catch (RuntimeException ex) {
-            return null;
-        }
+        return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();
     }
 
     private Set<String> pagesDirs() {

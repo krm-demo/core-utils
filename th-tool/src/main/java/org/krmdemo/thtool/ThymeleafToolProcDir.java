@@ -21,14 +21,12 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.SortedSet;
 import java.util.concurrent.Callable;
 import java.util.stream.Stream;
@@ -184,12 +182,13 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
 
         @JsonGetter("result-status-map")
         public EnumMap<HandleStatus, Integer> resultStatusMap() {
-            return new EnumMap<>(processPairs.stream().collect(
+            return processPairs.stream().collect(
                 groupingBy(
                     Pair::getHandleStatus,
+                    () -> new EnumMap<>(HandleStatus.class),  // new EnumMap<>(map) fails when the map is empty
                     summingInt(v -> 1)
                 )
-            ));
+            );
         }
 
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -198,14 +197,12 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
             @Getter private final File output;
             @Getter private final boolean processing;
             @Getter private HandleStatus handleStatus = HandleStatus.UNHANDLED;
-            private Pair(Path walkPath) throws IOException {
+            private Pair(Path walkPath) {
                 Path inputDirPath = inputLocation.toPath().toAbsolutePath();
                 Path relativePath = inputDirPath.relativize(walkPath.toAbsolutePath());
                 this.input = walkPath.toFile();
-                this.output = outputLocation == null ? null : Paths.get(
-                    outputLocation.getCanonicalPath(),
-                    relativePath.toString()
-                ).toFile();
+                this.output = outputLocation == null ? null
+                    : outputLocation.toPath().toAbsolutePath().normalize().resolve(relativePath).toFile();
                 this.processing = shouldProcess(walkPath) && !shouldSkip(walkPath);
             }
             private void handle() {
@@ -257,7 +254,7 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
                 case String patternGlob when patternGlob.startsWith("glob:") -> patternGlob;
                 case String patternRegex when patternRegex.startsWith("regex:") -> patternRegex;
                 case String patternUnknown when patternUnknown.contains(":") -> {
-                    String syntaxUnknown = patternUnknown.substring(0, patternStr.indexOf(':') + 1);
+                    String syntaxUnknown = patternUnknown.substring(0, patternUnknown.indexOf(':') + 1);
                     throw new IllegalArgumentException(String.format(
                         "invalid syntax-prefix '%s' for path-matcher (only 'glob:' and 'regex:' are allowed)",
                         syntaxUnknown));
@@ -290,21 +287,11 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
             );
         }
 
-        private Optional<Pair> toPair(Path walkPath) {
-            try {
-                return Optional.of(new Pair(walkPath));
-            } catch (IOException ioEx) {
-                logException(ioEx, "an exception when creating a pair for '%s'", walkPath);
-                return Optional.empty();
-            }
-        }
-
         private List<Pair> buildPairList() {
             try (Stream<Path> walkPathStream = Files.walk(inputLocation.toPath())) {
                 return walkPathStream
                     .filter(walkPath -> walkPath.toFile().isFile())
-                    .map(this::toPair)
-                    .flatMap(Optional::stream)
+                    .map(Pair::new)
                     .toList();
             } catch (IOException ioEx) {
                 logException(ioEx, "an exception when creating a list of pairs to process input-dir '%s'", inputLocation);
@@ -316,27 +303,6 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
     // --------------------------------------------------------------------------------------------
 
     private static void logException(Throwable throwable, String formatString, Object... formatArgs) {
-        if (log.isWarnEnabled()) {
-            log.warn(String.format(formatString, formatArgs), throwable);
-        }
-    }
-
-    private static void logInfo(String formatString, Object... formatArgs) {
-        if (log.isInfoEnabled()) {
-            log.info(String.format(formatString, formatArgs));
-        }
-    }
-
-    private static void logDebug(String formatString, Callable<?>... formatArgs) {
-        if (log.isDebugEnabled()) {
-            Object[] args = Arrays.stream(formatArgs).map(argFunc -> {
-                try {
-                    return argFunc.call();
-                } catch (Exception ex) {
-                    throw new IllegalStateException(ex);
-                }
-            }).toArray();
-            log.debug(String.format(formatString, args));
-        }
+        log.atWarn().setCause(throwable).log(() -> String.format(formatString, formatArgs));
     }
 }
