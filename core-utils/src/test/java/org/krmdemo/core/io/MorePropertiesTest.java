@@ -25,6 +25,8 @@ public class MorePropertiesTest {
         assertThat(MoreProperties.propsMapFromFile(file)).containsExactlyEntriesOf(sortedSample());
         assertThat(MoreProperties.propsMapFromURL(file.toURI().toURL())).containsExactlyEntriesOf(sortedSample());
         assertThat(MoreProperties.propsMapResource("/props/sample.properties")).containsExactlyEntriesOf(sortedSample());
+        assertThat(MoreProperties.propsMapResource("props/sample.properties")).as("without the leading '/'")
+            .containsExactlyEntriesOf(sortedSample());
     }
 
     @Test
