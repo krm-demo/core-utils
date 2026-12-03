@@ -1,5 +1,6 @@
 package org.krmdemo.core.collect;
 
+import org.krmdemo.cu.CuUtility;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,6 +30,7 @@ import static org.krmdemo.core.collect.MoreCollectors.toSortedSet;
  * Some miscellaneous helper utility-methods to work with primitive streams are also added...
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CuUtility
 public class MoreStreams {
 
     // ===========================================================================================

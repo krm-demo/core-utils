@@ -1,5 +1,6 @@
 package org.krmdemo.core.time;
 
+import org.krmdemo.cu.CuUtility;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+@CuUtility
 public class CoreDateTimeUtils {
 
     /**

@@ -1,0 +1,44 @@
+# Utility classes of the JDK and Apache Commons as namespaces of the template variable 'cu', under the names
+# everybody already knows (namespace names are case-insensitive, so cu.math.max(1, 2) works too):
+#   [(${ cu.Math.max(a, b) })]   [(${ cu.Arrays.asList('x', 'y') })]   [(${ cu.StringUtils.capitalize('hello') })]
+#
+# Why: since Thymeleaf 3.1 a template cannot call static methods of most java.* and many third-party classes
+# (@java.util.Arrays@asList(...) is "forbidden"); through cu the call is made by th-tool itself.
+# All are "nested": their hundreds of methods would otherwise clash with the flat functions of core-utils.
+# Curated on purpose: nothing that starts processes, exits the JVM, loads classes or uses reflection.
+# More with no code: --cu name=some.Class, or a line like these in META-INF/cu/utilities of your own jar.
+#
+# Format: <class> [namespace] [flat|nested]   (see org.krmdemo.cu.CuIndex)
+
+# --- JDK ----------------------------------------------------------------------------------------------------
+java.lang.Math                               Math                nested
+java.lang.String                             String              nested
+java.lang.Integer                            Integer             nested
+java.lang.Long                               Long                nested
+java.lang.Double                             Double              nested
+java.lang.Character                          Character           nested
+java.util.Objects                            Objects             nested
+java.util.Arrays                             Arrays              nested
+java.util.Collections                        Collections         nested
+java.util.List                               List                nested
+java.util.Set                                Set                 nested
+java.util.Map                                Map                 nested
+java.util.UUID                               UUID                nested
+java.time.Instant                            Instant             nested
+java.time.Duration                           Duration            nested
+java.time.LocalDate                          LocalDate           nested
+java.time.LocalDateTime                      LocalDateTime       nested
+java.time.ZonedDateTime                      ZonedDateTime       nested
+java.time.ZoneId                             ZoneId              nested
+java.time.format.DateTimeFormatter           DateTimeFormatter   nested
+
+# --- Apache Commons (dependencies of th-tool) ---------------------------------------------------------------
+org.apache.commons.lang3.StringUtils         StringUtils         nested
+org.apache.commons.lang3.ObjectUtils         ObjectUtils         nested
+org.apache.commons.lang3.BooleanUtils        BooleanUtils        nested
+org.apache.commons.lang3.ArrayUtils          ArrayUtils          nested
+org.apache.commons.lang3.math.NumberUtils    NumberUtils         nested
+org.apache.commons.lang3.time.DurationFormatUtils DurationFormatUtils nested
+org.apache.commons.text.WordUtils            WordUtils           nested
+org.apache.commons.text.CaseUtils            CaseUtils           nested
+org.apache.commons.text.StringEscapeUtils    StringEscapeUtils   nested

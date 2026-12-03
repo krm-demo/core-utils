@@ -1,5 +1,6 @@
 package org.krmdemo.core.io;
 
+import org.krmdemo.cu.CuUtility;
 import org.apache.commons.io.IOUtils;
 
 import java.io.File;
@@ -24,6 +25,7 @@ import java.util.Optional;
  * TODO: cover each method with tests
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CuUtility
 public class Resources {
 
     /**
