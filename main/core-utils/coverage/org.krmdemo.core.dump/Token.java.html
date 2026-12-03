@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Token.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">Token.java</span></div><h1>Token.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import java.util.Objects;
+
+/**
+ * A piece of a dumped line: its {@link Kind} decides how a {@link Theme} colors it,
+ * the {@link #text()} is the raw, unescaped text (renderers escape it for their target).
+ *
+ * @param kind what this piece is
+ * @param text raw text of this piece
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+public record Token(Kind kind, String text) {
+
+    /**
+     * Kinds of tokens that JSON and YAML layouts produce.
+     */
+<span class="fc" id="L18">    public enum Kind {</span>
+        /** braces, brackets, commas, colons, dashes, quotes */
+<span class="fc" id="L20">        PUNCT,</span>
+        /** the name of an object property (mapping key) */
+<span class="fc" id="L22">        KEY,</span>
+        /** a string value */
+<span class="fc" id="L24">        STRING,</span>
+        /** a number value */
+<span class="fc" id="L26">        NUMBER,</span>
+        /** {@code true} or {@code false} */
+<span class="fc" id="L28">        BOOLEAN,</span>
+        /** {@code null} */
+<span class="fc" id="L30">        NULL,</span>
+        /** spaces of indentation and around punctuation */
+<span class="fc" id="L32">        SPACE</span>
+    }
+
+    /**
+     * @param kind what this piece is
+     * @param text raw text of this piece
+     */
+<span class="fc" id="L39">    public Token {</span>
+<span class="fc" id="L40">        Objects.requireNonNull(kind, &quot;kind&quot;);</span>
+<span class="fc" id="L41">        Objects.requireNonNull(text, &quot;text&quot;);</span>
+<span class="fc" id="L42">    }</span>
+
+    static Token punct(String text) {
+<span class="fc" id="L45">        return new Token(Kind.PUNCT, text);</span>
+    }
+
+    static Token space(String text) {
+<span class="fc" id="L49">        return new Token(Kind.SPACE, text);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GitHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">GitHelper.java</span></div><h1>GitHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.Status;
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.errors.NoWorkTreeException;
+import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.lib.StoredConfig;
+import org.eclipse.jgit.revwalk.RevCommit;
+import org.krmdemo.core.dump.DumpUtils;
+import org.krmdemo.thtool.ThymeleafTool;
+import org.krmdemo.thtool.ThymeleafToolCtx;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.NavigableMap;
+import java.util.Objects;
+import java.util.SequencedMap;
+import java.util.SequencedSet;
+import java.util.Spliterator;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.StreamSupport;
+
+import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
+import static org.krmdemo.core.collect.MoreCollectors.toLinkedSet;
+import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
+
+/**
+ * This class represents a &lt;b&gt;{@code th-tool}&lt;/b&gt;-helper to work with local &lt;b&gt;{@code git}&lt;/b&gt;-repository.
+ * The properties of this helper are available from &lt;b&gt;{@code th-tool}&lt;/b&gt;-templates by name {@code git}.
+ * &lt;hr/&gt;
+ * The implementation is based on &lt;i&gt;porcelain-API&lt;/i&gt; of a library &lt;b&gt;JGit&lt;/b&gt;.
+ *
+ * @see &lt;a href=&quot;https://git-scm.com/book/en/v2&quot;&gt;
+ *     &lt;code&gt;git&lt;/code&gt; - Book
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://git-scm.com/docs/git-log&quot;&gt;
+ *     &lt;code&gt;git log&lt;/code&gt; - Show commit logs
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://git-scm.com/book/pl/v2/Appendix-B:-Embedding-Git-in-your-Applications-JGit&quot;&gt;
+ *     &lt;b&gt;JGit&lt;/b&gt; - Embedding Git in your Applications
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://www.baeldung.com/jgit&quot;&gt;
+ *     (Baeldung) A Guide to &lt;b&gt;JGit&lt;/b&gt;
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://wiki.eclipse.org/JGit/User_Guide&quot;&gt;
+ *     &lt;b&gt;JGit&lt;/b&gt; / User Guide
+ * &lt;/a&gt;
+ */
+public class GitHelper {
+
+    /**
+     * The name of &lt;b&gt;{@code th-tool}&lt;/b&gt;-variable for helper-object {@link GitHelper}
+     */
+    public static final String VAR_NAME__HELPER = &quot;git&quot;;
+
+    /**
+     * A factory-method that returns an instance of {@link GitHelper}
+     * that was previously registered with {@link #register(ThymeleafToolCtx)}.
+     *
+     * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to wrap
+     * @return an instance of {@link GitHelper} for access from other helpers
+     */
+    public static GitHelper fromCtx(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L70">        GitHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, GitHelper.class);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (helper == null) {</span>
+<span class="fc" id="L72">            register(ttCtx);</span>
+<span class="fc" id="L73">            helper = ttCtx.typedVar(VAR_NAME__HELPER, GitHelper.class);</span>
+        }
+<span class="fc" id="L75">        return helper;</span>
+    }
+
+    /**
+     * Context-registering method of functional type {@link Consumer Consumer&amp;lt;ThymeleafToolCtx&amp;gt;}.
+     * Should be used when initializing the instance of {@link ThymeleafTool},
+     * which allows to decouple the dependencies between &lt;b&gt;{@code th-tool}&lt;/b&gt; and helper-objects.
+     *
+     * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to register this helper in
+     */
+    public static void register(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L86">        ttCtx.setVariable(VAR_NAME__HELPER, new GitHelper());</span>
+<span class="fc" id="L87">    }</span>
+
+    /**
+     * An empty constructor implies that the current working directory is the root of local &lt;b&gt;{@code git}&lt;/b&gt;-repository.
+     * In most cases such directory has a hidden direct subdirectory &quot;{@code .git}&quot;.
+     */
+    public GitHelper() {
+        // in most of file-systems the dot &quot;.&quot; means the current working-directory:
+<span class="fc" id="L95">        this(&quot;.&quot;);</span>
+<span class="fc" id="L96">    }</span>
+
+    private final File gitRepoDir;
+<span class="fc" id="L99">    private ReleaseCatalog releaseCatalog = null;</span>
+
+    /**
+     * @param girRepoDirPathStr a directory at local file-system that represents a local git-repository (as {@link String})
+     */
+    public GitHelper(String girRepoDirPathStr) {
+<span class="fc" id="L105">        this(Paths.get(girRepoDirPathStr));</span>
+<span class="fc" id="L106">    }</span>
+
+    /**
+     * @param gitRepoDirPath a directory at local file-system that represents a local git-repository (as {@link Path})
+     */
+    public GitHelper(Path gitRepoDirPath) {
+<span class="fc" id="L112">        this(gitRepoDirPath.toFile());</span>
+<span class="fc" id="L113">    }</span>
+
+    /**
+     * @param gitRepoDir a directory at local file-system that represents a local git-repository (as {@link File})
+     */
+<span class="fc" id="L118">    private GitHelper(File gitRepoDir) {</span>
+<span class="fc" id="L119">        this.gitRepoDir = Objects.requireNonNull(gitRepoDir);</span>
+<span class="fc" id="L120">    }</span>
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * Getting the map of remote local-names (like {@code 'origin'}) to remote URLs
+     * &lt;hr/&gt;
+     * P.S.: useful git-CLI command is also {@code git config --list --show-origin}
+     *
+     * @return similar to what {@code git remote -v} returns
+     */
+    public NavigableMap&lt;String,String&gt; getRemoteUrls() {
+<span class="fc" id="L132">        try (Git git = Git.open(gitRepoDir)) {</span>
+<span class="fc" id="L133">            Repository repo = git.getRepository();</span>
+<span class="fc" id="L134">            StoredConfig config = repo.getConfig();</span>
+//            System.out.println(&quot;remoteNames = &quot; + repo.getRemoteNames());
+//            System.out.println(&quot;remoteName[origin] = &quot; + repo.getRemoteName(&quot;origin&quot;));
+<span class="fc" id="L137">            return repo.getRemoteNames().stream().collect(toSortedMap(</span>
+<span class="fc" id="L138">                Function.identity(),</span>
+<span class="fc" id="L139">                remoteName -&gt; config.getString(&quot;remote&quot;, remoteName, &quot;url&quot;)</span>
+            ));
+<span class="fc" id="L141">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L142">            throw new IllegalStateException(String.format(</span>
+                &quot;could not get the remote-names of a local git-repository '%s'&quot;,
+<span class="fc" id="L144">                gitRepoDir.getPath()), ioEx);</span>
+        }
+    }
+
+    /**
+     * @return similar to what {@code git status} returns
+     */
+    public Status getGitStatus() {
+<span class="fc" id="L152">        try (Git git = Git.open(gitRepoDir)) {</span>
+<span class="fc" id="L153">            return git.status().call();</span>
+<span class="fc" id="L154">        } catch (IOException | GitAPIException | NoWorkTreeException gitEx) {</span>
+<span class="fc" id="L155">            throw new IllegalStateException(String.format(</span>
+                &quot;Could not get the status of a local git-repository '%s'&quot;,
+<span class="fc" id="L157">                gitRepoDir.getPath()), gitEx);</span>
+        }
+    }
+
+    /**
+     * @return similar to what {@code git tag} returns
+     */
+    @JsonIgnore
+    public SequencedSet&lt;VersionTag&gt; getVersionTags() {
+<span class="fc" id="L166">        return getGitLog().values().stream()</span>
+<span class="fc" id="L167">            .filter(CommitInfo::hasVersionTag)</span>
+<span class="fc" id="L168">            .map(CommitInfo::getVersionTag)</span>
+<span class="fc" id="L169">            .collect(toLinkedSet());</span>
+    }
+
+    @JsonIgnore
+    public SequencedSet&lt;CommitTagInfo&gt; getTagInfos() {
+<span class="fc" id="L174">        try (Git git = Git.open(gitRepoDir)) {</span>
+<span class="fc" id="L175">            Repository repo = git.getRepository();</span>
+<span class="fc" id="L176">            return repo.getRefDatabase().getRefsByPrefix(Constants.R_TAGS).stream()</span>
+<span class="fc" id="L177">                .map(tagRef -&gt; new CommitTagInfo(repo, tagRef))</span>
+<span class="fc" id="L178">                .collect(toLinkedSet());</span>
+<span class="fc" id="L179">        } catch (IOException | NoWorkTreeException gitEx) {</span>
+<span class="fc" id="L180">            throw new IllegalStateException(String.format(</span>
+                &quot;Could not get the linked-set of tags from a local git-repository '%s'&quot;,
+<span class="fc" id="L182">                gitRepoDir.getPath()), gitEx);</span>
+        }
+    }
+
+    /**
+     * @return similar to what {@code git log} returns
+     */
+    @JsonIgnore
+    public SequencedMap&lt;String, CommitInfo&gt; getGitLog() {
+<span class="fc" id="L191">        try (Git git = Git.open(gitRepoDir)) {</span>
+<span class="fc" id="L192">            Spliterator&lt;RevCommit&gt; revCommitsSI = git.log().call().spliterator();</span>
+<span class="fc" id="L193">            SequencedMap&lt;String, CommitInfo&gt; commitsMap = StreamSupport.stream(revCommitsSI, false)</span>
+<span class="fc" id="L194">                .map(CommitInfo::new)</span>
+<span class="fc" id="L195">                .collect(toLinkedMap(</span>
+                    CommitInfo::getCommitID,
+<span class="fc" id="L197">                    Function.identity()</span>
+                ));
+<span class="fc" id="L199">            Repository repo = git.getRepository();</span>
+<span class="fc" id="L200">            repo.getRefDatabase().getRefsByPrefix(Constants.R_TAGS).forEach(tagRef -&gt; {</span>
+<span class="fc" id="L201">                CommitTagInfo cti = new CommitTagInfo(repo, tagRef);</span>
+<span class="fc" id="L202">                CommitInfo ci = commitsMap.get(cti.commitID);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">                if (ci != null) {</span>
+<span class="fc" id="L204">                    ci.acceptTagInfo(cti);</span>
+                }
+<span class="fc" id="L206">            });</span>
+<span class="fc" id="L207">            return commitsMap;</span>
+<span class="fc" id="L208">        } catch (IOException | GitAPIException | NoWorkTreeException gitEx) {</span>
+<span class="fc" id="L209">            throw new IllegalStateException(String.format(</span>
+                &quot;Could not get the log of commits with tags from a local git-repository '%s'&quot;,
+<span class="fc" id="L211">                gitRepoDir.getPath()), gitEx);</span>
+        }
+    }
+
+    /**
+     * @return similar to what {@code git log --oneline} returns
+     */
+    @JsonIgnore
+    public GitLogInfo getGitLogInfo() {
+<span class="fc" id="L220">        return new GitLogInfo(this.getGitLog());</span>
+    }
+
+    /**
+     * Build the release catalog from the &lt;b&gt;{@code git}&lt;/b&gt;-log (returned by {@link #getGitLog()}.
+     * Once invoked the same result will be returned subsequently in the same instance of this {@link GitHelper}.
+     *
+     * @return new or previously built instance of {@link ReleaseCatalog release-catalog}
+     */
+    public ReleaseCatalog getReleaseCatalog() {
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (this.releaseCatalog == null) {</span>
+<span class="fc" id="L231">            this.releaseCatalog = new ReleaseCatalog(this.getGitLog());</span>
+        }
+<span class="fc" id="L233">        return this.releaseCatalog;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L238">        return DumpUtils.dumpAsJsonTxt(this);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

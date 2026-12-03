@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SystemInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.sysinfo</a> &gt; <span class="el_source">SystemInfo.java</span></div><h1>SystemInfo.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.sysinfo;
+
+import java.net.InetAddress;
+import java.nio.file.Path;
+import java.util.concurrent.Callable;
+
+/**
+ * A snapshot of the most useful facts about the running JVM and its host, taken with {@link #current()}.
+ * Dumped with {@link org.krmdemo.core.dump.Dump} it gives a short environment report for logs and bug reports.
+ *
+ * @param hostName      the host name (or {@code &quot;unknown&quot;})
+ * @param userName      the user that runs the JVM ({@code user.name})
+ * @param osName        operating system ({@code os.name} and {@code os.arch})
+ * @param javaVersion   the full runtime version ({@link Runtime#version()})
+ * @param javaVendor    the vendor of the runtime ({@code java.vendor})
+ * @param javaHome      the home directory of the runtime ({@code java.home})
+ * @param currentDir    the working directory ({@code user.dir})
+ * @param tempDir       the temporary directory ({@code java.io.tmpdir})
+ * @param processors    number of available processors
+ * @param maxMemoryMb   the maximum heap size in megabytes
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+<span class="fc" id="L23">public record SystemInfo(</span>
+    String hostName,
+    String userName,
+    String osName,
+    String javaVersion,
+    String javaVendor,
+    Path javaHome,
+    Path currentDir,
+    Path tempDir,
+    int processors,
+    long maxMemoryMb
+) {
+
+    /**
+     * @return the facts about the current JVM and host
+     */
+    public static SystemInfo current() {
+<span class="fc" id="L40">        return new SystemInfo(</span>
+<span class="fc" id="L41">            resolveHostName(),</span>
+<span class="fc" id="L42">            System.getProperty(&quot;user.name&quot;),</span>
+<span class="fc" id="L43">            System.getProperty(&quot;os.name&quot;) + &quot; (&quot; + System.getProperty(&quot;os.arch&quot;) + &quot;)&quot;,</span>
+<span class="fc" id="L44">            Runtime.version().toString(),</span>
+<span class="fc" id="L45">            System.getProperty(&quot;java.vendor&quot;),</span>
+<span class="fc" id="L46">            Path.of(System.getProperty(&quot;java.home&quot;)),</span>
+<span class="fc" id="L47">            Path.of(System.getProperty(&quot;user.dir&quot;)),</span>
+<span class="fc" id="L48">            Path.of(System.getProperty(&quot;java.io.tmpdir&quot;)),</span>
+<span class="fc" id="L49">            Runtime.getRuntime().availableProcessors(),</span>
+<span class="fc" id="L50">            Runtime.getRuntime().maxMemory() / (1024 * 1024)</span>
+        );
+    }
+
+    private static String resolveHostName() {
+<span class="fc" id="L55">        return resolveHostName(System.getenv(&quot;HOSTNAME&quot;), () -&gt; InetAddress.getLocalHost().getHostName());</span>
+    }
+
+    /**
+     * @param fromEnv the value of the {@code HOSTNAME} environment variable (or {@code null})
+     * @param lookup the name of the local host from the network settings
+     * @return {@code fromEnv} if it is not blank, otherwise the result of {@code lookup}, or {@code &quot;unknown&quot;} if it fails
+     */
+    static String resolveHostName(String fromEnv, Callable&lt;String&gt; lookup) {
+<span class="fc bfc" id="L64" title="All 4 branches covered.">        if (fromEnv != null &amp;&amp; !fromEnv.isBlank()) {</span>
+<span class="fc" id="L65">            return fromEnv;</span>
+        }
+        try {
+<span class="fc" id="L68">            return lookup.call();</span>
+<span class="fc" id="L69">        } catch (Exception ex) {</span>
+<span class="fc" id="L70">            return &quot;unknown&quot;;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

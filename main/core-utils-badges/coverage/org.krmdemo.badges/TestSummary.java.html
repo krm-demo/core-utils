@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TestSummary.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-badges</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.badges</a> &gt; <span class="el_source">TestSummary.java</span></div><h1>TestSummary.java</h1><pre class="source lang-java linenums">package org.krmdemo.badges;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Totals of JUnit test results, read from the XML reports that Gradle, Maven Surefire/Failsafe and Ant write
+ * ({@code TEST-*.xml} with {@code &lt;testcase&gt;} elements).
+ *
+ * @param passed  test cases that passed
+ * @param failed  test cases that failed or ended with an error
+ * @param skipped test cases that were skipped
+ */
+<span class="fc" id="L23">public record TestSummary(long passed, long failed, long skipped) {</span>
+
+    /**
+     * @return all test cases
+     */
+    public long total() {
+<span class="fc" id="L29">        return passed + failed + skipped;</span>
+    }
+
+    /**
+     * @param other another summary
+     * @return the sum of both
+     */
+    public TestSummary plus(TestSummary other) {
+<span class="fc" id="L37">        return new TestSummary(passed + other.passed, failed + other.failed, skipped + other.skipped);</span>
+    }
+
+    /**
+     * @param dirs directories with JUnit XML reports (searched recursively; missing ones are skipped)
+     * @return the totals of all reports in them
+     */
+    public static TestSummary fromJunitXml(List&lt;Path&gt; dirs) {
+<span class="fc" id="L45">        TestSummary sum = new TestSummary(0, 0, 0);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (Path dir : dirs) {</span>
+<span class="fc" id="L47">            sum = sum.plus(fromJunitXml(dir));</span>
+<span class="fc" id="L48">        }</span>
+<span class="fc" id="L49">        return sum;</span>
+    }
+
+    /**
+     * @param dir a directory with JUnit XML reports (searched recursively), or one report file
+     * @return the totals of all reports there
+     */
+    public static TestSummary fromJunitXml(Path dir) {
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (!Files.exists(dir)) {</span>
+<span class="fc" id="L58">            return new TestSummary(0, 0, 0);</span>
+        }
+<span class="fc" id="L60">        long passed = 0;</span>
+<span class="fc" id="L61">        long failed = 0;</span>
+<span class="fc" id="L62">        long skipped = 0;</span>
+<span class="fc" id="L63">        try (Stream&lt;Path&gt; files = Files.walk(dir)) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (Path file : files.filter(f -&gt; f.getFileName().toString().endsWith(&quot;.xml&quot;)).toList()) {</span>
+                Document doc;
+                try {
+<span class="fc" id="L67">                    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();</span>
+<span class="fc" id="L68">                    factory.setFeature(&quot;http://apache.org/xml/features/disallow-doctype-decl&quot;, true);</span>
+<span class="fc" id="L69">                    doc = factory.newDocumentBuilder().parse(file.toFile());</span>
+<span class="fc" id="L70">                } catch (Exception notJunit) {</span>
+<span class="fc" id="L71">                    continue;</span>
+<span class="fc" id="L72">                }</span>
+<span class="fc" id="L73">                NodeList cases = doc.getElementsByTagName(&quot;testcase&quot;);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                for (int i = 0; i &lt; cases.getLength(); i++) {</span>
+<span class="fc" id="L75">                    Element tc = (Element) cases.item(i);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                    if (tc.getElementsByTagName(&quot;failure&quot;).getLength() &gt; 0</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                        || tc.getElementsByTagName(&quot;error&quot;).getLength() &gt; 0) {</span>
+<span class="fc" id="L78">                        failed++;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                    } else if (tc.getElementsByTagName(&quot;skipped&quot;).getLength() &gt; 0) {</span>
+<span class="fc" id="L80">                        skipped++;</span>
+                    } else {
+<span class="fc" id="L82">                        passed++;</span>
+                    }
+                }
+<span class="fc" id="L85">            }</span>
+<span class="fc" id="L86">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L87">            throw new UncheckedIOException(&quot;could not read test results in &quot; + dir, ioEx);</span>
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        return new TestSummary(passed, failed, skipped);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

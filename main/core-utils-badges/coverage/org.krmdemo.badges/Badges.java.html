@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Badges.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-badges</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.badges</a> &gt; <span class="el_source">Badges.java</span></div><h1>Badges.java</h1><pre class="source lang-java linenums">package org.krmdemo.badges;
+
+import java.util.Locale;
+
+/**
+ * Ready-made badges for a project: version, Maven Central, tests, coverage, license.
+ * {@snippet :
+ * Coverage coverage = Coverage.fromJacocoXml(Path.of(&quot;build/reports/jacoco/test/jacocoTestReport.xml&quot;));
+ * TestSummary tests = TestSummary.fromJunitXml(Path.of(&quot;build/test-results/test&quot;));
+ *
+ * Badges.coverage(coverage).svg();                          // 96.4% in green
+ * Badges.tests(tests).markdown();                           // ![tests: 128 passed](https://img.shields.io/...)
+ * Badges.mavenCentral(&quot;io.github.krm-demo&quot;, &quot;core-utils&quot;, &quot;21.30.2&quot;).html();
+ * }
+ */
+public final class Badges {
+
+    private Badges() {
+    }
+
+    /**
+     * @param label   the text on the left, like the name of the artifact
+     * @param version a version; {@code -SNAPSHOT} versions are orange, others blue
+     * @return a version badge
+     */
+    public static Badge version(String label, String version) {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        return new Badge(label, version, version.endsWith(&quot;-SNAPSHOT&quot;) ? &quot;orange&quot; : &quot;blue&quot;);</span>
+    }
+
+    /**
+     * @param groupId    Maven group
+     * @param artifactId Maven artifact
+     * @param version    the version
+     * @return a badge that leads to that version on Maven Central
+     */
+    public static Badge mavenCentral(String groupId, String artifactId, String version) {
+<span class="fc" id="L37">        return new Badge(&quot;Maven Central&quot;, version, &quot;blue&quot;, &quot;apachemaven&quot;,</span>
+            &quot;https://central.sonatype.com/artifact/&quot; + groupId + &quot;/&quot; + artifactId + &quot;/&quot; + version);
+    }
+
+    /**
+     * @param tests the totals of a test run
+     * @return &quot;128 passed&quot; in green, &quot;2 failed, 126 passed&quot; in red, &quot;no tests&quot; in grey
+     */
+    public static Badge tests(TestSummary tests) {
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (tests.total() == 0) {</span>
+<span class="fc" id="L47">            return new Badge(&quot;tests&quot;, &quot;no tests&quot;, &quot;lightgrey&quot;);</span>
+        }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        String skipped = tests.skipped() &gt; 0 ? &quot;, &quot; + tests.skipped() + &quot; skipped&quot; : &quot;&quot;;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (tests.failed() &gt; 0) {</span>
+<span class="fc" id="L51">            return new Badge(&quot;tests&quot;, tests.failed() + &quot; failed, &quot; + tests.passed() + &quot; passed&quot; + skipped, &quot;red&quot;);</span>
+        }
+<span class="fc" id="L53">        return new Badge(&quot;tests&quot;, tests.passed() + &quot; passed&quot; + skipped, &quot;brightgreen&quot;);</span>
+    }
+
+    /**
+     * @param coverage the coverage of a project
+     * @return line coverage in percent, colored by its {@link Coverage.Range}
+     */
+    public static Badge coverage(Coverage coverage) {
+<span class="fc" id="L61">        double percent = coverage.linePercent();</span>
+<span class="fc" id="L62">        Coverage.Range range = Coverage.Range.of(percent);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        String message = range == Coverage.Range.UNKNOWN ? &quot;unknown&quot; : String.format(Locale.ROOT, &quot;%.1f%%&quot;, percent);</span>
+<span class="fc" id="L64">        return new Badge(&quot;coverage&quot;, message, range.color());</span>
+    }
+
+    /**
+     * @param spdxId a license identifier, like {@code MIT}
+     * @return a license badge
+     */
+    public static Badge license(String spdxId) {
+<span class="fc" id="L72">        return new Badge(&quot;license&quot;, spdxId, &quot;blue&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

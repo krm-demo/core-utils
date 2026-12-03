@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Layout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">Layout.java</span></div><h1>Layout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * Lays a {@link JsonNode} tree out as lines of {@link Token tokens} in JSON or YAML syntax.
+ * Both syntaxes produce valid documents: strings are escaped (JSON) or quoted when needed (YAML),
+ * numbers, booleans and {@code null} keep their types.
+ */
+<span class="fc" id="L16">enum Layout {</span>
+
+    /** Pretty-printed JSON with two spaces of indentation */
+<span class="fc" id="L19">    JSON {</span>
+        @Override
+        List&lt;List&lt;Token&gt;&gt; lines(JsonNode root) {
+<span class="fc" id="L22">            Lines out = new Lines();</span>
+<span class="fc" id="L23">            json(root, out, 0);</span>
+<span class="fc" id="L24">            return out.done();</span>
+        }
+    },
+
+    /** Block-style YAML with two spaces of indentation */
+<span class="fc" id="L29">    YAML {</span>
+        @Override
+        List&lt;List&lt;Token&gt;&gt; lines(JsonNode root) {
+<span class="fc" id="L32">            Lines out = new Lines();</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">            if (root.isContainerNode() &amp;&amp; !root.isEmpty()) {</span>
+<span class="fc" id="L34">                yamlBlock(root, out, 0);</span>
+            } else {
+<span class="fc" id="L36">                yamlScalar(root, out);</span>
+            }
+<span class="fc" id="L38">            return out.done();</span>
+        }
+    };
+
+    abstract List&lt;List&lt;Token&gt;&gt; lines(JsonNode root);
+
+    private static final String INDENT = &quot;  &quot;;
+
+    // ---------------------------------------------- JSON ----------------------------------------------
+
+    private static void json(JsonNode node, Lines out, int depth) {
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (node.isObject()) {</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (node.isEmpty()) {</span>
+<span class="fc" id="L51">                out.add(Token.punct(&quot;{}&quot;));</span>
+<span class="fc" id="L52">                return;</span>
+            }
+<span class="fc" id="L54">            out.add(Token.punct(&quot;{&quot;));</span>
+<span class="fc" id="L55">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.fields();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            while (it.hasNext()) {</span>
+<span class="fc" id="L57">                Map.Entry&lt;String, JsonNode&gt; field = it.next();</span>
+<span class="fc" id="L58">                out.newLine(depth + 1);</span>
+<span class="fc" id="L59">                out.add(Token.punct(&quot;\&quot;&quot;));</span>
+<span class="fc" id="L60">                out.add(new Token(Token.Kind.KEY, jsonEscape(field.getKey())));</span>
+<span class="fc" id="L61">                out.add(Token.punct(&quot;\&quot;:&quot;));</span>
+<span class="fc" id="L62">                out.add(Token.space(&quot; &quot;));</span>
+<span class="fc" id="L63">                json(field.getValue(), out, depth + 1);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                if (it.hasNext()) {</span>
+<span class="fc" id="L65">                    out.add(Token.punct(&quot;,&quot;));</span>
+                }
+<span class="fc" id="L67">            }</span>
+<span class="fc" id="L68">            out.newLine(depth);</span>
+<span class="fc" id="L69">            out.add(Token.punct(&quot;}&quot;));</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        } else if (node.isArray()) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (node.isEmpty()) {</span>
+<span class="fc" id="L72">                out.add(Token.punct(&quot;[]&quot;));</span>
+<span class="fc" id="L73">                return;</span>
+            }
+<span class="fc" id="L75">            out.add(Token.punct(&quot;[&quot;));</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int i = 0; i &lt; node.size(); i++) {</span>
+<span class="fc" id="L77">                out.newLine(depth + 1);</span>
+<span class="fc" id="L78">                json(node.get(i), out, depth + 1);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                if (i &lt; node.size() - 1) {</span>
+<span class="fc" id="L80">                    out.add(Token.punct(&quot;,&quot;));</span>
+                }
+            }
+<span class="fc" id="L83">            out.newLine(depth);</span>
+<span class="fc" id="L84">            out.add(Token.punct(&quot;]&quot;));</span>
+<span class="fc bfc" id="L85" title="All 4 branches covered.">        } else if (node.isNull() || node.isMissingNode()) {</span>
+<span class="fc" id="L86">            out.add(new Token(Token.Kind.NULL, &quot;null&quot;));</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        } else if (node.isNumber()) {</span>
+<span class="fc" id="L88">            out.add(new Token(Token.Kind.NUMBER, node.asText()));</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        } else if (node.isBoolean()) {</span>
+<span class="fc" id="L90">            out.add(new Token(Token.Kind.BOOLEAN, node.asText()));</span>
+        } else {
+<span class="fc" id="L92">            out.add(Token.punct(&quot;\&quot;&quot;));</span>
+<span class="fc" id="L93">            out.add(new Token(Token.Kind.STRING, jsonEscape(node.asText())));</span>
+<span class="fc" id="L94">            out.add(Token.punct(&quot;\&quot;&quot;));</span>
+        }
+<span class="fc" id="L96">    }</span>
+
+    /**
+     * @param str a raw string
+     * @return the content of a JSON string literal (without the surrounding quotes)
+     */
+    static String jsonEscape(String str) {
+<span class="fc" id="L103">        StringBuilder sb = new StringBuilder(str.length() + 8);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="fc" id="L105">            char ch = str.charAt(i);</span>
+<span class="fc bfc" id="L106" title="All 8 branches covered.">            switch (ch) {</span>
+<span class="fc" id="L107">                case '&quot;' -&gt; sb.append(&quot;\\\&quot;&quot;);</span>
+<span class="fc" id="L108">                case '\\' -&gt; sb.append(&quot;\\\\&quot;);</span>
+<span class="fc" id="L109">                case '\n' -&gt; sb.append(&quot;\\n&quot;);</span>
+<span class="fc" id="L110">                case '\r' -&gt; sb.append(&quot;\\r&quot;);</span>
+<span class="fc" id="L111">                case '\t' -&gt; sb.append(&quot;\\t&quot;);</span>
+<span class="fc" id="L112">                case '\b' -&gt; sb.append(&quot;\\b&quot;);</span>
+<span class="fc" id="L113">                case '\f' -&gt; sb.append(&quot;\\f&quot;);</span>
+                default -&gt; {
+<span class="fc bfc" id="L115" title="All 6 branches covered.">                    if (ch &lt; 0x20 || ch == ' ' || ch == ' ') {</span>
+<span class="fc" id="L116">                        sb.append(String.format(&quot;\\u%04x&quot;, (int) ch));</span>
+                    } else {
+<span class="fc" id="L118">                        sb.append(ch);</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L123">        return sb.toString();</span>
+    }
+
+    // ---------------------------------------------- YAML ----------------------------------------------
+
+    /** a non-empty object or array, starting at the current position of the current line */
+    private static void yamlBlock(JsonNode node, Lines out, int depth) {
+<span class="fc" id="L130">        boolean first = true;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (node.isObject()) {</span>
+<span class="fc" id="L132">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.fields();</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            while (it.hasNext()) {</span>
+<span class="fc" id="L134">                Map.Entry&lt;String, JsonNode&gt; field = it.next();</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">                if (!first) {</span>
+<span class="fc" id="L136">                    out.newLine(depth);</span>
+                }
+<span class="fc" id="L138">                first = false;</span>
+<span class="fc" id="L139">                yamlString(field.getKey(), Token.Kind.KEY, out);</span>
+<span class="fc" id="L140">                out.add(Token.punct(&quot;:&quot;));</span>
+<span class="fc" id="L141">                yamlValue(field.getValue(), out, depth);</span>
+<span class="fc" id="L142">            }</span>
+<span class="fc" id="L143">        } else {</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (JsonNode item : node) {</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                if (!first) {</span>
+<span class="fc" id="L146">                    out.newLine(depth);</span>
+                }
+<span class="fc" id="L148">                first = false;</span>
+<span class="fc" id="L149">                out.add(Token.punct(&quot;-&quot;));</span>
+<span class="fc bfc" id="L150" title="All 4 branches covered.">                if (item.isContainerNode() &amp;&amp; !item.isEmpty()) {</span>
+<span class="fc" id="L151">                    out.add(Token.space(&quot; &quot;));</span>
+<span class="fc" id="L152">                    yamlBlock(item, out, depth + 1);</span>
+                } else {
+<span class="fc" id="L154">                    out.add(Token.space(&quot; &quot;));</span>
+<span class="fc" id="L155">                    yamlScalar(item, out);</span>
+                }
+<span class="fc" id="L157">            }</span>
+        }
+<span class="fc" id="L159">    }</span>
+
+    /** the value after &quot;key:&quot; */
+    private static void yamlValue(JsonNode value, Lines out, int depth) {
+<span class="fc bfc" id="L163" title="All 4 branches covered.">        if (value.isObject() &amp;&amp; !value.isEmpty()) {</span>
+<span class="fc" id="L164">            out.newLine(depth + 1);</span>
+<span class="fc" id="L165">            yamlBlock(value, out, depth + 1);</span>
+<span class="fc bfc" id="L166" title="All 4 branches covered.">        } else if (value.isArray() &amp;&amp; !value.isEmpty()) {</span>
+<span class="fc" id="L167">            out.newLine(depth);</span>
+<span class="fc" id="L168">            yamlBlock(value, out, depth);</span>
+        } else {
+<span class="fc" id="L170">            out.add(Token.space(&quot; &quot;));</span>
+<span class="fc" id="L171">            yamlScalar(value, out);</span>
+        }
+<span class="fc" id="L173">    }</span>
+
+    private static void yamlScalar(JsonNode node, Lines out) {
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (node.isObject()) {</span>
+<span class="fc" id="L177">            out.add(Token.punct(&quot;{}&quot;));</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        } else if (node.isArray()) {</span>
+<span class="fc" id="L179">            out.add(Token.punct(&quot;[]&quot;));</span>
+<span class="fc bfc" id="L180" title="All 4 branches covered.">        } else if (node.isNull() || node.isMissingNode()) {</span>
+<span class="fc" id="L181">            out.add(new Token(Token.Kind.NULL, &quot;null&quot;));</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        } else if (node.isNumber()) {</span>
+<span class="fc" id="L183">            out.add(new Token(Token.Kind.NUMBER, node.asText()));</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        } else if (node.isBoolean()) {</span>
+<span class="fc" id="L185">            out.add(new Token(Token.Kind.BOOLEAN, node.asText()));</span>
+        } else {
+<span class="fc" id="L187">            yamlString(node.asText(), Token.Kind.STRING, out);</span>
+        }
+<span class="fc" id="L189">    }</span>
+
+    private static void yamlString(String str, Token.Kind kind, Lines out) {
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (yamlNeedsQuotes(str)) {</span>
+<span class="fc" id="L193">            out.add(Token.punct(&quot;\&quot;&quot;));</span>
+<span class="fc" id="L194">            out.add(new Token(kind, jsonEscape(str)));  // YAML double-quoted strings use the same escapes</span>
+<span class="fc" id="L195">            out.add(Token.punct(&quot;\&quot;&quot;));</span>
+        } else {
+<span class="fc" id="L197">            out.add(new Token(kind, str));</span>
+        }
+<span class="fc" id="L199">    }</span>
+
+<span class="fc" id="L201">    private static final Pattern YAML_RESERVED = Pattern.compile(</span>
+        &quot;(?i)true|false|yes|no|on|off|y|n|null|~|[-+]?(\\.inf|\\.nan)|&quot; +
+        &quot;[-+]?(0x[0-9a-f_]+|0o[0-7_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9_]*)?([eE][-+]?[0-9]+)?|\\.[0-9_]+([eE][-+]?[0-9]+)?)|&quot; +
+        &quot;\\d{4}-\\d\\d?-\\d\\d?.*&quot;);
+
+    /**
+     * @param str a raw string
+     * @return {@code true} if a plain (unquoted) YAML scalar would be read back differently or not at all
+     */
+    static boolean yamlNeedsQuotes(String str) {
+<span class="fc bfc" id="L211" title="All 4 branches covered.">        if (str.isEmpty() || YAML_RESERVED.matcher(str).matches()) {</span>
+<span class="fc" id="L212">            return true;</span>
+        }
+<span class="fc bfc" id="L214" title="All 4 branches covered.">        if (Character.isWhitespace(str.charAt(0)) || Character.isWhitespace(str.charAt(str.length() - 1))) {</span>
+<span class="fc" id="L215">            return true;</span>
+        }
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        if (&quot;-?:,[]{}#&amp;*!|&gt;'\&quot;%@`&quot;.indexOf(str.charAt(0)) &gt;= 0) {</span>
+<span class="fc" id="L218">            return true;</span>
+        }
+<span class="fc bfc" id="L220" title="All 6 branches covered.">        if (str.contains(&quot;: &quot;) || str.contains(&quot; #&quot;) || str.endsWith(&quot;:&quot;)) {</span>
+<span class="fc" id="L221">            return true;</span>
+        }
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="fc" id="L224">            char ch = str.charAt(i);</span>
+<span class="fc bfc" id="L225" title="All 10 branches covered.">            if (ch &lt; 0x20 || ch == 0x7f || ch == ' ' || ch == ' ' || ch == '﻿') {</span>
+<span class="fc" id="L226">                return true;</span>
+            }
+        }
+<span class="fc" id="L229">        return false;</span>
+    }
+
+    // ------------------------------------------- line builder ------------------------------------------
+
+<span class="fc" id="L234">    private static final class Lines {</span>
+<span class="fc" id="L235">        private final List&lt;List&lt;Token&gt;&gt; lines = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L236">        private List&lt;Token&gt; current = new ArrayList&lt;&gt;();</span>
+
+        void add(Token token) {
+<span class="fc" id="L239">            current.add(token);</span>
+<span class="fc" id="L240">        }</span>
+
+        void newLine(int depth) {
+<span class="fc" id="L243">            lines.add(current);</span>
+<span class="fc" id="L244">            current = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            if (depth &gt; 0) {</span>
+<span class="fc" id="L246">                current.add(Token.space(INDENT.repeat(depth)));</span>
+            }
+<span class="fc" id="L248">        }</span>
+
+        List&lt;List&lt;Token&gt;&gt; done() {
+<span class="fc" id="L251">            lines.add(current);</span>
+<span class="fc" id="L252">            return lines.stream().map(List::copyOf).toList();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

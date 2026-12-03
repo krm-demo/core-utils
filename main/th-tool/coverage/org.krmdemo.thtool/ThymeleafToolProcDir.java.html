@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolProcDir.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolProcDir.java</span></div><h1>ThymeleafToolProcDir.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.krmdemo.core.dump.DumpUtils;
+import org.krmdemo.core.io.MoreFiles;
+import org.thymeleaf.templateresolver.FileTemplateResolver;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.SortedSet;
+import java.util.concurrent.Callable;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.summingInt;
+import static org.krmdemo.core.collect.MoreCollectors.toSortedSet;
+import static org.krmdemo.core.io.MoreFiles.copyFile;
+import static org.krmdemo.core.io.MoreFiles.saveFileContent;
+
+/**
+ * Sub-command {@code process} of &lt;b&gt;{@code th-tool}&lt;/b&gt; that transforms the input-templates
+ * by {@link ThymeleafTool#templateEngine Thymeleaf-Engine} with {@link ThymeleafTool#varsCtx th-tool variables}
+ */
+@Command(name = &quot;process-dir&quot;,
+    mixinStandardHelpOptions = true, usageHelpWidth = 140,
+    description = &quot;&quot;&quot;
+        Process the content of the input directory (option '@|yellow --input-dir|@') as @|italic th-tool|@-templates
+        and save the rendering results into the output directory (option '@|yellow --output-dir|@')
+        by their initial relative names in input directory. By default all files will be copied,
+        and only those of them will be changed, which have corresponding Thymeleaf-tags and constructions.
+        The result is exactly the same as each file would be processed individually with the command @|bold process|@.
+        &quot;&quot;&quot;
+)
+<span class="fc" id="L54">@Slf4j</span>
+<span class="fc" id="L55">public class ThymeleafToolProcDir implements Callable&lt;Integer&gt; {</span>
+
+    @ParentCommand
+    ThymeleafTool tt;
+
+    @Option(
+        names = {&quot;--input-dir&quot;},
+        paramLabel = &quot;&lt;input-path&gt;&quot;,
+        required = true,
+        description = &quot;the path of the source directory to copy and process files @|bold from|@&quot;)
+    File inputLocation;
+
+    @Option(
+        names = {&quot;--output-dir&quot;},
+        paramLabel = &quot;&lt;output-path&gt;&quot;,
+        description = &quot;the path of the target directory to copy the processed files @|bold into|@&quot;)
+    File outputLocation;
+
+    @Option(
+        names = {&quot;--clean-output&quot;},
+        paramLabel = &quot;&lt;path&gt;&quot;,
+        defaultValue = &quot;false&quot;,
+        description = &quot;&quot;&quot;
+            if specified, the output directory (if it's provided with option @|yellow --output-dir|@) will be cleaned
+            if @|italic at least one file|@ is going to be copied despite of whether that file processed or just copied as is;
+            by default the output directory is not cleaned (this is a boolean option - no need to provide @|yellow true|@ or @|yellow false|@)&quot;&quot;&quot;)
+    boolean cleanOutput;
+
+    @Parameters(
+        paramLabel = &quot;patterns&quot;,
+        description = &quot;&quot;&quot;
+            file-matcher patterns to narrow the files to process (by default all files are going to be processed);
+            if the file is not processed (its name is not satisfied any of the passed @|yellow patterns|@)
+            it will be just copied as is (without transformation as Thymeleaf-template)
+            The syntax of pattern corresponds to JDK-method @|cyan java.nio.file.FileSystem#getPathMatcher|@,
+            but the value of each pattern is prepended like @|blue &quot;glob:|@&lt;@|white,bold input-path|@&gt;@|blue /**|@&lt;@|white,bold pattern|@&gt;@|blue &quot;|@,
+            if the pattern is not started with prefix @|blue &quot;glob:&quot;|@ or @|blue &quot;regex:&quot;|@&quot;&quot;&quot;,
+        arity = &quot;0..*&quot;
+    )
+    String[] matcherPatterns;
+
+    @Option(names = {&quot;--help&quot;}, usageHelp = true,
+        description = &quot;Display this help message for @|bold process-dir|@ command.&quot;)
+    boolean usageHelpRequested;  // &lt;-- required to display help option
+
+    /**
+     * Entry-point of Pico-Cli Command {@code process-dir}
+     *
+     * @return zero if everything is processed successfully and non-zero otherwise
+     * @throws Exception in case of any un-handled error
+     */
+    @Override
+    public Integer call() throws Exception {
+<span class="fc" id="L108">        System.out.println(&quot;... executing 'th-tool' to process the directory: ...&quot;);</span>
+<span class="fc" id="L109">        tt.initVars();</span>
+
+        // we have to add the file-resolver to be possible to work with Thymeleaf-Fragments
+<span class="fc" id="L112">        FileTemplateResolver fileResolver = new FileTemplateResolver();</span>
+<span class="fc" id="L113">        fileResolver.setOrder(1);</span>
+<span class="fc" id="L114">        fileResolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L115">        fileResolver.setCacheable(false); // &lt;-- there's no need to cache things like that for CLI-application</span>
+<span class="fc" id="L116">        fileResolver.setCheckExistence(true);  // &lt;-- very important for the chain of resolvers</span>
+<span class="fc" id="L117">        tt.templateEngine.addTemplateResolver(fileResolver);</span>
+
+<span class="fc" id="L119">        System.out.println(&quot;- inputLocation --&gt; &quot; + inputLocation);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (!Objects.requireNonNull(inputLocation).isDirectory()) {</span>
+<span class="fc" id="L121">            throw new IllegalArgumentException(String.format(</span>
+                &quot;input location '%s' is not a directory&quot;, inputLocation));
+        }
+<span class="fc" id="L124">        tt.varsCtx.getThToolHelper().setInputDir(inputLocation);</span>
+
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (outputLocation == null) {</span>
+<span class="fc" id="L127">            System.out.println(&quot;- no processing and copying because output directory is not specified;&quot;);</span>
+        } else {
+<span class="fc" id="L129">            System.out.println(&quot;- outputLocation --&gt; &quot; + outputLocation);</span>
+        }
+
+<span class="fc" id="L132">        Result result = new Result();</span>
+<span class="fc" id="L133">        System.out.println(&quot;- processing result before --&gt; &quot; + DumpUtils.dumpAsJsonTxt(result));</span>
+<span class="fc bfc" id="L134" title="All 6 branches covered.">        if (result.countTotal() &gt; 0 &amp;&amp; outputLocation != null &amp;&amp; cleanOutput) {</span>
+<span class="fc" id="L135">            int removedCount = MoreFiles.removeSilent(outputLocation);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (removedCount &gt; 0) {</span>
+<span class="fc" id="L137">                System.out.printf(&quot;- output directory has been cleaned (%d items were removed);%n&quot;, removedCount);</span>
+            }
+        }
+
+<span class="fc" id="L141">        result.processPairs.forEach(Result.Pair::handle);</span>
+<span class="fc" id="L142">        System.out.println(&quot;- processing result after ---&gt; &quot; + DumpUtils.dumpAsJsonTxt(result));</span>
+
+<span class="fc" id="L144">        return 0;</span>
+    }
+
+<span class="fc" id="L147">    private enum HandleStatus {</span>
+<span class="fc" id="L148">        UNHANDLED,</span>
+<span class="fc" id="L149">        NO_OUTPUT,</span>
+<span class="fc" id="L150">        COPIED,</span>
+<span class="fc" id="L151">        PROCESSED</span>
+    }
+
+    @JsonPropertyOrder(alphabetic = true)
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private class Result {
+
+        @JsonGetter(&quot;count-total&quot;)
+        public int countTotal() {
+<span class="fc" id="L160">            return processPairs.size();</span>
+        }
+
+        @JsonGetter(&quot;count-to-process&quot;)
+        public int countToProcess() {
+<span class="fc" id="L165">            return (int) processPairs.stream().filter(Pair::isProcessing).count();</span>
+        }
+
+        @JsonGetter(&quot;count-to-copy&quot;)
+        public int countToCopy() {
+<span class="fc" id="L170">            return countTotal() - countToProcess();</span>
+        }
+
+        @JsonGetter(&quot;files-to-process&quot;)
+        public SortedSet&lt;String&gt; filesToProcess() {
+<span class="fc" id="L175">            final Path inputDirPath = inputLocation.toPath().toAbsolutePath();</span>
+<span class="fc" id="L176">            return processPairs.stream()</span>
+<span class="fc" id="L177">                .filter(Pair::isProcessing)</span>
+<span class="fc" id="L178">                .map(pair -&gt; inputDirPath.relativize(pair.input.toPath().toAbsolutePath()))</span>
+<span class="fc" id="L179">                .map(String::valueOf)</span>
+<span class="fc" id="L180">                .collect(toSortedSet());</span>
+        }
+
+        @JsonGetter(&quot;result-status-map&quot;)
+        public EnumMap&lt;HandleStatus, Integer&gt; resultStatusMap() {
+<span class="fc" id="L185">            return processPairs.stream().collect(</span>
+<span class="fc" id="L186">                groupingBy(</span>
+                    Pair::getHandleStatus,
+<span class="fc" id="L188">                    () -&gt; new EnumMap&lt;&gt;(HandleStatus.class),  // new EnumMap&lt;&gt;(map) fails when the map is empty</span>
+<span class="fc" id="L189">                    summingInt(v -&gt; 1)</span>
+                )
+            );
+        }
+
+        @JsonInclude(JsonInclude.Include.NON_EMPTY)
+        private class Pair {
+            @Getter private final File input;
+            @Getter private final File output;
+            @Getter private final boolean processing;
+<span class="fc" id="L199">            @Getter private HandleStatus handleStatus = HandleStatus.UNHANDLED;</span>
+<span class="fc" id="L200">            private Pair(Path walkPath) {</span>
+<span class="fc" id="L201">                Path inputDirPath = inputLocation.toPath().toAbsolutePath();</span>
+<span class="fc" id="L202">                Path relativePath = inputDirPath.relativize(walkPath.toAbsolutePath());</span>
+<span class="fc" id="L203">                this.input = walkPath.toFile();</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                this.output = outputLocation == null ? null</span>
+<span class="fc" id="L205">                    : outputLocation.toPath().toAbsolutePath().normalize().resolve(relativePath).toFile();</span>
+<span class="fc bfc" id="L206" title="All 4 branches covered.">                this.processing = shouldProcess(walkPath) &amp;&amp; !shouldSkip(walkPath);</span>
+<span class="fc" id="L207">            }</span>
+            private void handle() {
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                if (output == null) {</span>
+<span class="fc" id="L210">                    handleStatus = HandleStatus.NO_OUTPUT;</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">                } else if (isProcessing()) {</span>
+<span class="fc" id="L212">                    tt.varsCtx.getThToolHelper().setInputFile(input);</span>
+<span class="fc" id="L213">                    String outputContent = tt.templateEngine.process(input.getPath(), tt.varsCtx);</span>
+<span class="fc" id="L214">                    saveFileContent(output, outputContent);</span>
+<span class="fc" id="L215">                    handleStatus = HandleStatus.PROCESSED;</span>
+<span class="fc" id="L216">                } else {</span>
+<span class="fc" id="L217">                    copyFile(input, output);</span>
+<span class="fc" id="L218">                    handleStatus = HandleStatus.COPIED;</span>
+                }
+<span class="fc" id="L220">            }</span>
+        }
+
+<span class="fc" id="L223">        @JsonProperty(&quot;match-patterns-to-process&quot;)</span>
+        final List&lt;String&gt; matchPatternsToProc = new ArrayList&lt;&gt;();
+
+<span class="fc" id="L226">        @JsonProperty(&quot;match-patterns-to-skip&quot;)</span>
+        final List&lt;String&gt; matchPatternsToSkip = new ArrayList&lt;&gt;();
+
+        final List&lt;Pair&gt; processPairs;
+
+<span class="fc" id="L231">        private Result() {</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">            if (matcherPatterns == null) {</span>
+<span class="fc" id="L233">                System.out.println(&quot;- no matching-patters specified - all files will be processed;&quot;);</span>
+            } else {
+<span class="fc" id="L235">                System.out.println(&quot;- matcherPatterns --&gt; &quot; + Arrays.toString(matcherPatterns));</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">                for (String patternStr : matcherPatterns) {</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                    if (patternStr.startsWith(&quot;!&quot;)) {</span>
+<span class="fc" id="L238">                        matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(1)));</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">                    } else if (patternStr.startsWith(&quot;:-:&quot;)) {</span>
+<span class="fc" id="L240">                        matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(3)));</span>
+                    } else {
+<span class="fc" id="L242">                        matchPatternsToProc.add(pathMatcherPattern(patternStr));</span>
+                    }
+                }
+            }
+<span class="fc" id="L246">            this.processPairs = buildPairList();</span>
+<span class="fc" id="L247">        }</span>
+
+        private String pathMatcherPattern(String patternStr) {
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            if (StringUtils.isBlank(patternStr)) {</span>
+<span class="fc" id="L251">                throw new IllegalArgumentException(&quot;path-matcher pattern must not be blank&quot;);</span>
+            }
+<span class="fc bfc" id="L253" title="All 5 branches covered.">            return switch (patternStr.trim()) {</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">                case String patternGlob when patternGlob.startsWith(&quot;glob:&quot;) -&gt; patternGlob;</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">                case String patternRegex when patternRegex.startsWith(&quot;regex:&quot;) -&gt; patternRegex;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">                case String patternUnknown when patternUnknown.contains(&quot;:&quot;) -&gt; {</span>
+<span class="fc" id="L257">                    String syntaxUnknown = patternUnknown.substring(0, patternUnknown.indexOf(':') + 1);</span>
+<span class="fc" id="L258">                    throw new IllegalArgumentException(String.format(</span>
+                        &quot;invalid syntax-prefix '%s' for path-matcher (only 'glob:' and 'regex:' are allowed)&quot;,
+                        syntaxUnknown));
+                }
+<span class="fc bfc" id="L262" title="All 2 branches covered.">                case String patternFirstSlash when patternFirstSlash.startsWith(File.separator) -&gt;</span>
+<span class="fc" id="L263">                    &quot;glob:&quot; + inputLocation + patternFirstSlash;</span>
+<span class="fc" id="L264">                default -&gt; String.format(&quot;glob:%s/**%s&quot;, inputLocation, patternStr.trim());</span>
+            };
+        }
+
+        private static Stream&lt;PathMatcher&gt; pathMatchers(List&lt;String&gt; matchPatterns) {
+<span class="fc" id="L269">            return matchPatterns.stream().map(FileSystems.getDefault()::getPathMatcher);</span>
+        }
+
+        private boolean shouldProcess(Path walkPath) {
+<span class="fc bfc" id="L273" title="All 2 branches covered.">            if (matchPatternsToProc.isEmpty()) {</span>
+<span class="fc" id="L274">                return true;  // &lt;-- if not specified, all files should be processed as Thymeleaf-templates</span>
+            }
+<span class="fc" id="L276">            return pathMatchers(matchPatternsToProc).anyMatch(</span>
+<span class="fc" id="L277">                pathMatcher -&gt; pathMatcher.matches(walkPath)</span>
+            );
+        }
+
+        private boolean shouldSkip(Path walkPath) {
+<span class="fc bfc" id="L282" title="All 2 branches covered.">            if (matchPatternsToSkip.isEmpty()) {</span>
+<span class="fc" id="L283">                return false;  // &lt;-- if not specified, nothing should be skipped</span>
+            }
+<span class="fc" id="L285">            return pathMatchers(matchPatternsToSkip).anyMatch(</span>
+<span class="fc" id="L286">                pathMatcher -&gt; pathMatcher.matches(walkPath)</span>
+            );
+        }
+
+        private List&lt;Pair&gt; buildPairList() {
+<span class="fc" id="L291">            try (Stream&lt;Path&gt; walkPathStream = Files.walk(inputLocation.toPath())) {</span>
+<span class="fc" id="L292">                return walkPathStream</span>
+<span class="fc" id="L293">                    .filter(walkPath -&gt; walkPath.toFile().isFile())</span>
+<span class="fc" id="L294">                    .map(Pair::new)</span>
+<span class="fc" id="L295">                    .toList();</span>
+<span class="fc" id="L296">            } catch (IOException ioEx) {</span>
+<span class="fc" id="L297">                logException(ioEx, &quot;an exception when creating a list of pairs to process input-dir '%s'&quot;, inputLocation);</span>
+<span class="fc" id="L298">                return Collections.emptyList();</span>
+            }
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static void logException(Throwable throwable, String formatString, Object... formatArgs) {
+<span class="fc" id="L306">        log.atWarn().setCause(throwable).log(() -&gt; String.format(formatString, formatArgs));</span>
+<span class="fc" id="L307">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

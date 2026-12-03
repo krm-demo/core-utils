@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CoreUtilsHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">CoreUtilsHelper.java</span></div><h1>CoreUtilsHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import org.krmdemo.core.time.CoreDateTimeUtils;
+import org.krmdemo.core.time.DateTimeParts;
+import org.krmdemo.core.dump.DumpUtils;
+import org.krmdemo.core.dump.Dump;
+import org.krmdemo.core.dump.Theme;
+import org.krmdemo.thtool.ThymeleafTool;
+import org.krmdemo.thtool.ThymeleafToolCtx;
+
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Consumer;
+
+/**
+ * This class represents a &lt;b&gt;{@code th-tool}&lt;/b&gt;-helper that is a delegate to utility-classes of &lt;b&gt;core-utils&lt;/b&gt;-library.
+ * The properties of this helper are available from &lt;b&gt;{@code th-tool}&lt;/b&gt;-templates by name {@code cu}.
+ * &lt;hr/&gt;
+ * TODO: think about automatic registration and delegation either via &lt;a href=&quot;https://asm.ow2.io/&quot;&gt;ASM&lt;/a&gt;-library&lt;br/&gt;
+ * TODO: or via automatic interface generation using annotation-processor like &lt;a href=&quot;https://projectlombok.org/&quot;&gt;Lombok&lt;/a&gt; does.
+ * &lt;hr/&gt;
+ * TODO: think of using the custom Thymeleaf-Dialect instead of registering the variable in Thymeleaf-Context
+ *
+ * @see &lt;a href=&quot;https://github.com/adityasolge93/G3CodeGenerator&quot;&gt;
+ *     (GitHub) G3CodeGenerator
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://www.baeldung.com/java-annotation-processing-builder&quot;&gt;
+ *     (Baeldung) Java Annotation Processing and &lt;i&gt;Creating a Builder&lt;/i&gt;
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://github.com/thymeleaf/thymeleaf-extras-java8time/tree/3.0-master&quot;&gt;
+ *     (GitHub) Thymeleaf - Module for Java 8 Time API &lt;br/&gt;&lt;small&gt;an example of the custom Thymeleaf-Dialect&lt;/small&gt;
+ * &lt;/a&gt;
+ */
+<span class="fc" id="L34">public class CoreUtilsHelper {</span>
+
+    /**
+     * The name of &lt;b&gt;{@code th-tool}&lt;/b&gt;-variable for helper-object {@link CoreUtilsHelper}
+     */
+    public static final String VAR_NAME__HELPER = &quot;cu&quot;;
+
+    /**
+     * A factory-method that returns an instance of {@link CoreUtilsHelper}
+     * that was previously registered with {@link #register(ThymeleafToolCtx)}.
+     *
+     * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to wrap
+     * @return an instance of {@link CoreUtilsHelper} for access from other helpers
+     */
+    public static CoreUtilsHelper fromCtx(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L49">        CoreUtilsHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (helper == null) {</span>
+<span class="fc" id="L51">            register(ttCtx);</span>
+<span class="fc" id="L52">            helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
+        }
+<span class="fc" id="L54">        return helper;</span>
+    }
+
+    /**
+     * Context-registering method of functional type {@link Consumer Consumer&amp;lt;ThymeleafToolCtx&amp;gt;}.
+     * Should be used when initializing the instance of {@link ThymeleafTool},
+     * which allows to decouple the dependencies between &lt;b&gt;{@code th-tool}&lt;/b&gt; and helper-objects.
+     *
+     * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to register this helper in
+     */
+    public static void register(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L65">        ttCtx.setVariable(VAR_NAME__HELPER, new CoreUtilsHelper());</span>
+<span class="fc" id="L66">    }</span>
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * Delegates to {@link DumpUtils#dumpAsJsonTxt(Object)}
+     *
+     * @param objToDump object to dump with default highlighting
+     * @return JSON-representation of an object in text-format as {@link String}
+     */
+    public String dumpAsJsonTxt(Object objToDump) {
+<span class="fc" id="L77">        return DumpUtils.dumpAsJsonTxt(objToDump);</span>
+    }
+
+    /**
+     * Delegates to {@link DumpUtils#dumpAsYamlTxt(Object)}
+     *
+     * @param objToDump object to dump
+     * @return YAML-representation of an object in text-format as {@link String}
+     */
+    public String dumpAsYamlTxt(Object objToDump) {
+<span class="fc" id="L87">        return DumpUtils.dumpAsYamlTxt(objToDump);</span>
+    }
+
+    /**
+     * A JSON-dump to render in a template, like {@code [(${cu.json(data).html()})]}
+     * or {@code [(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]}.
+     *
+     * @param value object to dump
+     * @return {@link Dump#json(Object)}
+     */
+    public Dump json(Object value) {
+<span class="fc" id="L98">        return Dump.json(value);</span>
+    }
+
+    /**
+     * A YAML-dump to render in a template, like {@code [(${cu.yaml(data).html()})]}.
+     *
+     * @param value object to dump
+     * @return {@link Dump#yaml(Object)}
+     */
+    public Dump yaml(Object value) {
+<span class="fc" id="L108">        return Dump.yaml(value);</span>
+    }
+
+    /**
+     * @return {@link Theme#LIGHT}
+     */
+    public Theme getLight() {
+<span class="fc" id="L115">        return Theme.LIGHT;</span>
+    }
+
+    /**
+     * @return {@link Theme#DARK}
+     */
+    public Theme getDark() {
+<span class="fc" id="L122">        return Theme.DARK;</span>
+    }
+
+    /**
+     * Transform the string-representation of {@link Instant}
+     * in {@link DateTimeFormatter#ISO_INSTANT ISO_INSTANT}-format
+     * into {@link DateTimeParts}
+     *
+     * @param instantStr string-representation of {@link Instant} in format like {@code 2007-12-03T10:15:30.00Z}.
+     * @return the instance of {@link DateTimeParts}
+     *
+     * @see Instant#parse(CharSequence)
+     */
+    public DateTimeParts dateTimeParts(String instantStr) {
+<span class="fc" id="L136">        return CoreDateTimeUtils.parseIsoInstant(instantStr);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
