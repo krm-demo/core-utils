@@ -3,7 +3,8 @@ package org.krmdemo.thtool.helpers;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 import org.krmdemo.core.time.DateTimeTriplet;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.dump.render.RenderSpec;
+import org.krmdemo.core.dump.Dump;
+import org.krmdemo.core.dump.Theme;
 import org.krmdemo.thtool.ThymeleafTool;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
@@ -77,14 +78,48 @@ public class CoreUtilsHelper {
     }
 
     /**
-     * Delegates to {@link DumpUtils#dumpAsJsonTxt(Object, RenderSpec)}
+     * Delegates to {@link DumpUtils#dumpAsYamlTxt(Object)}
      *
      * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles JSON-elements
-     * @return JSON-representation of an object in text-format as {@link String}
+     * @return YAML-representation of an object in text-format as {@link String}
      */
-    public String dumpAsJsonTxt(Object objToDump, RenderSpec renderSpec) {
-        return DumpUtils.dumpAsJsonTxt(objToDump, renderSpec);
+    public String dumpAsYamlTxt(Object objToDump) {
+        return DumpUtils.dumpAsYamlTxt(objToDump);
+    }
+
+    /**
+     * A JSON-dump to render in a template, like {@code [(${cu.json(data).html()})]}
+     * or {@code [(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]}.
+     *
+     * @param value object to dump
+     * @return {@link Dump#json(Object)}
+     */
+    public Dump json(Object value) {
+        return Dump.json(value);
+    }
+
+    /**
+     * A YAML-dump to render in a template, like {@code [(${cu.yaml(data).html()})]}.
+     *
+     * @param value object to dump
+     * @return {@link Dump#yaml(Object)}
+     */
+    public Dump yaml(Object value) {
+        return Dump.yaml(value);
+    }
+
+    /**
+     * @return {@link Theme#LIGHT}
+     */
+    public Theme getLight() {
+        return Theme.LIGHT;
+    }
+
+    /**
+     * @return {@link Theme#DARK}
+     */
+    public Theme getDark() {
+        return Theme.DARK;
     }
 
     /**

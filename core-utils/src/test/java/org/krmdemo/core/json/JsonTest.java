@@ -209,23 +209,23 @@ public class JsonTest {
         [
           {
             "prop-one": "item #1",
-            "prop-two": "111",
-            "prop-three": "123.456"
+            "prop-two": 111,
+            "prop-three": 123.456
           },
           {
             "prop-one": "item #2",
-            "prop-two": "222",
-            "prop-three": "234.567"
+            "prop-two": 222,
+            "prop-three": 234.567
           },
           {
             "prop-one": "item #3",
-            "prop-two": "333",
-            "prop-three": "345.678"
+            "prop-two": 333,
+            "prop-three": 345.678
           },
           {
             "prop-one": "item #4",
-            "prop-two": "444",
-            "prop-three": "456.789"
+            "prop-two": 444,
+            "prop-three": 456.789
           }
         ]""";
 }

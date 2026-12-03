@@ -37,7 +37,7 @@ import java.util.function.Supplier;
  * ({@code Mon}, {@code Tue}, {@code Wed}, {@code Thu}, {@code Fri}, {@code Sat}, {@code Sun}) by default .
  */
 @JsonPropertyOrder({
-    "year", "month", "dayOfMoth", "dayOfWeek", "hours", "minutes", "epochSeconds"
+    "year", "month", "dayOfMonth", "dayOfWeek", "hours", "minutes", "epochSeconds"
 })
 public class DateTimeTriplet {
 
@@ -147,7 +147,7 @@ public class DateTimeTriplet {
     /**
      * @return an ordinal number of day within the month (from {@code 1} to {@code 31})
      */
-    public int getDayOfMoth() {
+    public int getDayOfMonth() {
         return localDateTimeUTC.getDayOfMonth();
     }
 
@@ -159,7 +159,7 @@ public class DateTimeTriplet {
     }
 
     /**
-     * @return <b>the second part</b> of date-time triplet that contains {@link #getDayOfMoth()} the day of month}
+     * @return <b>the second part</b> of date-time triplet that contains {@link #getDayOfMonth()} the day of month}
      *          and {@link #getDayOfWeek() the day of week as 3-letters acronym}
      *          in a format described in the declaration of {@link DateTimeTriplet}
      */
@@ -169,7 +169,7 @@ public class DateTimeTriplet {
             DAY_OF_WEEK__TEXT_STYLE.get(),
             DAY_OF_WEEK__LOCALE.get()
         );
-        return String.format("%02d (%s)", this.getDayOfMoth(), dayOfWeekStr);
+        return String.format("%02d (%s)", this.getDayOfMonth(), dayOfWeekStr);
     }
 
     /**
@@ -206,11 +206,11 @@ public class DateTimeTriplet {
 
     /**
      * @return the same as {@link #dump()}, but without day of week:<pre>
-     * {@link #getYearAndMonth() yearAndMonth}{@link #getDayOfMoth() '-'dayOfMonth}{@link #getHoursMinutes() ' 'hoursMinutes}
+     * {@link #getYearAndMonth() yearAndMonth}{@link #getDayOfMonth() '-'dayOfMonth}{@link #getHoursMinutes() ' 'hoursMinutes}
      * </pre>
      */
     public String dumpNoWeek() {
-        return String.format("%s-%02d %s", getYearAndMonth(), getDayOfMoth(), getHoursMinutes());
+        return String.format("%s-%02d %s", getYearAndMonth(), getDayOfMonth(), getHoursMinutes());
     }
 
     /**

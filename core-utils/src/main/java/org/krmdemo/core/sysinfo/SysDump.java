@@ -3,7 +3,6 @@ package org.krmdemo.core.sysinfo;
 import org.krmdemo.core.io.MoreProperties;
 import org.krmdemo.core.json.Json;
 
-import org.krmdemo.core.dump.ObjectPrinter;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -23,7 +22,7 @@ import static org.krmdemo.core.collect.MoreStreams.nameValue;
 import static org.krmdemo.core.collect.MoreStreams.sortedMap;
 
 /**
- * TODO: provide the comprehensive Java-Doc and reuse {@link ObjectPrinter} !!!
+ * TODO: provide the comprehensive Java-Doc
  */
 public class SysDump {
 

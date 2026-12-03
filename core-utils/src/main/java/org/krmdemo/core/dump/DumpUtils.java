@@ -1,141 +1,61 @@
 package org.krmdemo.core.dump;
 
-import org.krmdemo.core.dump.render.RenderSpec;
-
 /**
- * Utility-class that is a static facade of {@link ObjectPrinter.ToString},
- * where the serializing of an object is provided with {@link JacksonTree}.
- * <hr/>
- * Set of methods with the second {@link RenderSpec} arguments
- * allow to suppress the default highlighting by providing {@code new RenderSpec(Highlight.HONE, ...)}.
+ * Shortcuts to {@link Dump} for the most common cases: an object as JSON or YAML text, HTML or SVG
+ * with the default {@link Theme#LIGHT} colors. Use {@link Dump} directly for other themes, ANSI colors
+ * or a terminal-window frame.
  */
-public class DumpUtils {
+public final class DumpUtils {
 
-    /**
-     * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles JSON-elements
-     * @return JSON-representation of an object in text-format as {@link String}
-     */
-    public static String dumpAsJsonTxt(Object objToDump, RenderSpec renderSpec) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsJsonTxt(objToDump, renderSpec);
-        return printer.toString();
+    private DumpUtils() {
+        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }
 
     /**
-     * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles JSON-elements
-     * @return JSON-representation of an object in HTML-format as {@link String}
+     * @param value object to dump
+     * @return JSON text of the object, ending with a line separator
      */
-    public static String dumpAsJsonHtml(Object objToDump, RenderSpec renderSpec) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsJsonHtml(objToDump, renderSpec);
-        return printer.toString();
+    public static String dumpAsJsonTxt(Object value) {
+        return Dump.json(value).text();
     }
 
     /**
-     * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles JSON-elements
-     * @return JSON-representation of an object in SVG-format as {@link String}
+     * @param value object to dump
+     * @return JSON of the object as an HTML fragment ({@code <pre>} with colored spans)
      */
-    public static String dumpAsJsonSvg(Object objToDump, RenderSpec renderSpec) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsJsonSvg(objToDump, renderSpec);
-        return printer.toString();
+    public static String dumpAsJsonHtml(Object value) {
+        return Dump.json(value).html();
     }
 
     /**
-     * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles YAML-elements
-     * @return YAML-representation of an object in text-format as {@link String}
+     * @param value object to dump
+     * @return JSON of the object as an SVG picture
      */
-    public static String dumpAsYamlTxt(Object objToDump, RenderSpec renderSpec) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsYamlTxt(objToDump, renderSpec);
-        return printer.toString();
+    public static String dumpAsJsonSvg(Object value) {
+        return Dump.json(value).svg();
     }
 
     /**
-     * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles YAML-elements
-     * @return YAML-representation of an object in HTML-format as {@link String}
+     * @param value object to dump
+     * @return YAML text of the object, ending with a line separator
      */
-    public static String dumpAsYamlHtml(Object objToDump, RenderSpec renderSpec) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsYamlHtml(objToDump, renderSpec);
-        return printer.toString();
+    public static String dumpAsYamlTxt(Object value) {
+        return Dump.yaml(value).text();
     }
 
     /**
-     * @param objToDump object to dump
-     * @param renderSpec an instance of {@link RenderSpec} to customize some styles YAML-elements
-     * @return YAML-representation of an object in SVG-format as {@link String}
+     * @param value object to dump
+     * @return YAML of the object as an HTML fragment ({@code <pre>} with colored spans)
      */
-    public static String dumpAsYamlSvg(Object objToDump, RenderSpec renderSpec) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsYamlSvg(objToDump, renderSpec);
-        return printer.toString();
-    }
-
-    // --------------------------------------------------------------------------------------------
-
-    /**
-     * @param objToDump object to dump with default highlighting
-     * @return JSON-representation of an object in text-format as {@link String}
-     */
-    public static String dumpAsJsonTxt(Object objToDump) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsJsonTxt(objToDump);
-        return printer.toString();
+    public static String dumpAsYamlHtml(Object value) {
+        return Dump.yaml(value).html();
     }
 
     /**
-     * @param objToDump object to dump with default highlighting
-     * @return JSON-representation of an object in HTML-format as {@link String}
+     * @param value object to dump
+     * @return YAML of the object as an SVG picture
      */
-    public static String dumpAsJsonHtml(Object objToDump) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsJsonHtml(objToDump);
-        return printer.toString();
-    }
-
-    /**
-     * @param objToDump object to dump with default highlighting
-     * @return JSON-representation of an object in SVG-format as {@link String}
-     */
-    public static String dumpAsJsonSvg(Object objToDump) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsJsonSvg(objToDump);
-        return printer.toString();
-    }
-
-    /**
-     * @param objToDump object to dump with default highlighting
-     * @return YAML-representation of an object in text-format as {@link String}
-     */
-    public static String dumpAsYamlTxt(Object objToDump) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsYamlTxt(objToDump);
-        return printer.toString();
-    }
-
-    /**
-     * @param objToDump object to dump with default highlighting
-     * @return YAML-representation of an object in HTML-format as {@link String}
-     */
-    public static String dumpAsYamlHtml(Object objToDump) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsYamlHtml(objToDump);
-        return printer.toString();
-    }
-
-    /**
-     * @param objToDump object to dump with default highlighting
-     * @return YAML-representation of an object in SVG-format as {@link String}
-     */
-    public static String dumpAsYamlSvg(Object objToDump) {
-        ObjectPrinter.ToString printer = new ObjectPrinter.ToString();
-        printer.printAsYamlSvg(objToDump);
-        return printer.toString();
+    public static String dumpAsYamlSvg(Object value) {
+        return Dump.yaml(value).svg();
     }
 }

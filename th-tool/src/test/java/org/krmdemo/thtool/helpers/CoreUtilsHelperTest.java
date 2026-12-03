@@ -4,8 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 import org.krmdemo.core.time.DateTimeTriplet;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.dump.render.Highlight;
-import org.krmdemo.core.dump.render.RenderSpec;
 import org.mockito.MockedStatic;
 
 import java.util.List;
@@ -37,14 +35,20 @@ public class CoreUtilsHelperTest {
             // register mocking expectations:
             mockedDumpUtils.when(() -> DumpUtils.dumpAsJsonTxt(any()))
                 .thenReturn("some-result for 'dumpAsJsonTxt(Object)'");
-            mockedDumpUtils.when(() -> DumpUtils.dumpAsJsonTxt(any(), any(RenderSpec.class)))
-                .thenReturn("some-result for 'dumpAsJsonTxt(Object,RenderSpec)'");
+            mockedDumpUtils.when(() -> DumpUtils.dumpAsYamlTxt(any()))
+                .thenReturn("some-result for 'dumpAsYamlTxt(Object)'");
             // perform the invocation of our helper and assert the expected delegations:
             assertThat(cu.dumpAsJsonTxt(List.of(1, 2, 3)))
                 .isEqualTo("some-result for 'dumpAsJsonTxt(Object)'");
-            assertThat(cu.dumpAsJsonTxt(List.of(1, 2, 3), new RenderSpec(Highlight.DEFAULT)))
-                .isEqualTo("some-result for 'dumpAsJsonTxt(Object,RenderSpec)'");
+            assertThat(cu.dumpAsYamlTxt(List.of(1, 2, 3)))
+                .isEqualTo("some-result for 'dumpAsYamlTxt(Object)'");
         }
+    }
+
+    @Test
+    void testDumpForTemplates() {
+        assertThat(cu.json(List.of(1, 2)).text()).isEqualTo("[\n  1,\n  2\n]");
+        assertThat(cu.yaml(java.util.Map.of("a", 1)).theme(cu.getDark()).html()).contains("#0d1117");
     }
 
     @Test

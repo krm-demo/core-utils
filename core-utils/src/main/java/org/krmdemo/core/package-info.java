@@ -1,27 +1,13 @@
 /**
- * This is a root package of {@code [[${ mh.projectArtifact }]]}-library.
- * <br/>
- * <hr/>
- * [(${ gbh.badgeReleaseCatalogHTML })] - is a badge to 'Release Catalog',
- * where all versions of {@code [[${ mh.projectArtifact }]]}-library are listed;
- * <br/>
- * [(${ jdh.badgeGitHubHTML })] - is a badge to either the source-file at GitHub or to the most relevant parent directory;
- * <hr/>
- * Following th-tool's tags are available:<ul>
- *   <li>
- *     <code>[&#8203;[${ mh.projectCatalogName }]&#8203;]</code> = <code><b>[[${ mh.projectCatalogName }]]</b></code>;
- *   </li>
- *   <li>
- *     <code>[&#8203;[${ mh.projectArtifact }]&#8203;]</code> = <code><b>[[${ mh.projectArtifact }]]</b></code>;
- *   </li>
- *   <li>
- *     <code>[&#8203;[${ tth.inputDir }]&#8203;]</code> = <code><small>'[[${ tth.inputDir }]]'</small></code>;
- *   </li>
- *   <li>
- *     <code>[&#8203;[${ tth.inputFile }]&#8203;]</code> = <code><small>'[[${ tth.inputFile }]]'</small></code>;
- *   </li>
+ * <b>core-utils</b>: small, dependable helpers around core Java.
+ * <ul>
+ *   <li>{@link org.krmdemo.core.collect} - collectors and stream helpers for sorted and linked collections;</li>
+ *   <li>{@link org.krmdemo.core.text} - string helpers;</li>
+ *   <li>{@link org.krmdemo.core.io} - files, classpath resources and properties;</li>
+ *   <li>{@link org.krmdemo.core.json} - reading JSON with Jackson;</li>
+ *   <li>{@link org.krmdemo.core.dump} - any object as JSON or YAML in text, ANSI colors, HTML or SVG;</li>
+ *   <li>{@link org.krmdemo.core.time} - compact date-time formatting;</li>
+ *   <li>{@link org.krmdemo.core.buildinfo} and {@link org.krmdemo.core.sysinfo} - build and runtime information.</li>
  * </ul>
- * <hr/>
- * <code>[&#8203;[${ tth }]&#8203;]:</code><pre>{@code [[${ tth }]]}</pre>
  */
 package org.krmdemo.core;

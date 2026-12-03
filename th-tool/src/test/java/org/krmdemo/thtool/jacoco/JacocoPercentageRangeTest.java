@@ -33,17 +33,17 @@ public class JacocoPercentageRangeTest {
                 JacocoPercentageRange::fromPercentageValue
             ));
         assertThat(dumpAsYamlTxt(limitsMap)).isEqualTo("""
-            0.0: ( Low: '0 up to 75%' #e05d44 )
-            15.0: ( Low: '0 up to 75%' #e05d44 )
-            35.789: ( Low: '0 up to 75%' #e05d44 )
-            65.0: ( Low: '0 up to 75%' #e05d44 )
-            75.0: ( Medium: '75 up to 90%' #dfb317 )
-            82.034: ( Medium: '75 up to 90%' #dfb317 )
-            85.0: ( Medium: '75 up to 90%' #dfb317 )
-            90.0: ( Acceptable: '90 up to 95%' #a3c51c )
-            93.6: ( Acceptable: '90 up to 95%' #a3c51c )
-            95.0: ( Good: '95 up to and including 100%' #4c1 )
-            99.999: ( Good: '95 up to and including 100%' #4c1 )
-            100.0: ( Good: '95 up to and including 100%' #4c1 )""");
+            "0.0": "( Low: '0 up to 75%' #e05d44 )"
+            "15.0": "( Low: '0 up to 75%' #e05d44 )"
+            "35.789": "( Low: '0 up to 75%' #e05d44 )"
+            "65.0": "( Low: '0 up to 75%' #e05d44 )"
+            "75.0": "( Medium: '75 up to 90%' #dfb317 )"
+            "82.034": "( Medium: '75 up to 90%' #dfb317 )"
+            "85.0": "( Medium: '75 up to 90%' #dfb317 )"
+            "90.0": "( Acceptable: '90 up to 95%' #a3c51c )"
+            "93.6": "( Acceptable: '90 up to 95%' #a3c51c )"
+            "95.0": "( Good: '95 up to and including 100%' #4c1 )"
+            "99.999": "( Good: '95 up to and including 100%' #4c1 )"
+            "100.0": "( Good: '95 up to and including 100%' #4c1 )\"""");
     }
 }

@@ -78,7 +78,7 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
          * @return {@code true} if <b>the previous</b> item exists and has the same property {@link #getYearAndMonth}
          *          (and {@code false} - otherwise)
          */
-        public boolean isYearAnMonthTheSameAsPrev() {
+        public boolean isYearAndMonthTheSameAsPrev() {
             return equalProps(this, prev, DateTimeTriplet::getYearAndMonth);
         }
 
@@ -88,7 +88,7 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
          * @return {@code true} if <b>the next</b> item exists and has the same property {@link #getYearAndMonth}
          *          (and {@code false} - otherwise)
          */
-        public boolean isYearAnMonthTheSameAsNext() {
+        public boolean isYearAndMonthTheSameAsNext() {
             return equalProps(this, next, DateTimeTriplet::getYearAndMonth);
         }
 
@@ -137,7 +137,7 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
          *      if it's not the same as in previous item in sequence (otherwise - empty string)
          */
         public String getLinkedYearAndMonth() {
-            return isYearAnMonthTheSameAsPrev() ? "" : getYearAndMonth() + "-";
+            return isYearAndMonthTheSameAsPrev() ? "" : getYearAndMonth() + "-";
         }
 
         /**
@@ -146,7 +146,7 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
          *      (otherwise - empty string)
          */
         public String getLinkedDayOfMonthAndWeek() {
-            return isYearAnMonthTheSameAsPrev() && isDayOfMonthAndWeekTheSameAsPrev() ?  "" : getDayOfMonthAndWeek();
+            return isYearAndMonthTheSameAsPrev() && isDayOfMonthAndWeekTheSameAsPrev() ?  "" : getDayOfMonthAndWeek();
         }
 
         /**
@@ -175,7 +175,7 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
          */
         public String dumpLinkedReversed() {
             return String.format("%8s%8s%6s",
-                this.isYearAnMonthTheSameAsNext() ? "" : this.getYearAndMonth() + "-",
+                this.isYearAndMonthTheSameAsNext() ? "" : this.getYearAndMonth() + "-",
                 this.isDayOfMonthAndWeekTheSameAsNext() ? "" : this.getDayOfMonthAndWeek(),
                 this.isHoursMinutesTheSameAsNext() ? "--:--" : this.getHoursMinutes());
         }

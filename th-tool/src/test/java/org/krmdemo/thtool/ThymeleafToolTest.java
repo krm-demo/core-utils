@@ -118,32 +118,6 @@ public class ThymeleafToolTest {
             .contains("[&#8203;[${ mh.projectCatalogName }]&#8203;] = core-utils-21");
     }
 
-    @Test
-    @Tag("integration-test")
-    void testProcessDir_JavaDoc() {
-        final String JAVADOC_REPORT__INPUT = "core-utils/build/docs/javadoc";
-        final String JAVADOC_REPORT__OUTPUT = "th-tool/build/javadoc-processed";
-        assumeTrue(Files.exists(Path.of(JAVADOC_REPORT__INPUT)),
-            String.format("input directory '%s' to process the JavaDoc-report does not exist",
-                JAVADOC_REPORT__INPUT));
-
-        int exitCode = ThymeleafTool.executeMain("process-dir",
-            "--input-dir",
-            JAVADOC_REPORT__INPUT,
-            "--output-dir",
-            JAVADOC_REPORT__OUTPUT,
-            "--clean-output",
-            ".html" // <-- it's very important to specify the process-pattern (otherwise - troubles with jquery-...js)
-        );
-        if (!sbErr.isEmpty()) {
-            stdErr.println(sbErr);
-        }
-        // stdErr.println(sbOut);
-        assertThat(exitCode).isZero();
-        assertThat(sbErr).isEmpty();
-        assertThat(sbOut).isNotBlank();
-    }
-
     // --------------------------------------------------------------------------------------------
 
     @Test

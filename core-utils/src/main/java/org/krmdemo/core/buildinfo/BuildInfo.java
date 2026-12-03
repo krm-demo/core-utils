@@ -22,7 +22,7 @@ import java.util.NavigableMap;
     "project-group",
     "project-artifact",
     "project-version",
-    "minimal-jdk-version",
+    "minimal-java-version",
     "loading-errors",
 })
 public interface BuildInfo {
@@ -65,7 +65,7 @@ public interface BuildInfo {
      * Getting the value of maven-project version ({@code <version>}-tag in {@code pom.xml}),
      * which must also be a value of corresponding <b>{@code git}</b>-tag in {@code git}-repository.
      *
-     * @return the value of maven-project group ({@code <artifactId>}-tag in {@code pom.xml})
+     * @return the value of maven-project version ({@code <version>}-tag in {@code pom.xml})
      */
     @JsonGetter("project-version")
     String getProjectVersion();

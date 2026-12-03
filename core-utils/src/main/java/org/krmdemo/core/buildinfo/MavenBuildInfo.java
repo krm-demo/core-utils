@@ -87,7 +87,7 @@ public class MavenBuildInfo implements BuildInfo {
     }
 
     private DateTimeTriplet parseBuildDateTime() {
-        if (mvnPropsMap.containsKey(PROP_NAME__PROJECT_BUILD_DATE_TIME)) {
+        if (!mvnPropsMap.containsKey(PROP_NAME__PROJECT_BUILD_DATE_TIME)) {
             errorMsg(String.format("no property '%s' to get the build date-time value",
                 PROP_NAME__PROJECT_BUILD_DATE_TIME));
             return null;
@@ -113,14 +113,14 @@ public class MavenBuildInfo implements BuildInfo {
         if (!this.projectGroup.equals(projectGroupValue)) {
             errorMsg(String.format(
                 "value of maven-project group '%s' in resource '%s' does not equal to expected value '%s'",
-                this.projectGroup, this.resourcePath, projectGroupValue
+                projectGroupValue, this.resourcePath, this.projectGroup
             ));
         }
         String projectArtifactValue = this.mvnPropsMap.get(PROP_NAME__PROJECT_ARTIFACT);
         if (!this.projectArtifact.equals(projectArtifactValue)) {
             errorMsg(String.format(
                 "value of maven-project artifact '%s' in resource '%s' does not equal to expected value '%s'",
-                this.projectArtifact, this.resourcePath, projectArtifactValue
+                projectArtifactValue, this.resourcePath, this.projectArtifact
             ));
         }
         if (StringUtils.isBlank(this.getProjectVersion())) {

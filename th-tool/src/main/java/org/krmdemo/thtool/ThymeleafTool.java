@@ -10,7 +10,6 @@ import org.krmdemo.thtool.helpers.GitHelper;
 import org.krmdemo.thtool.helpers.GithubBadgeHelper;
 import org.krmdemo.thtool.helpers.GithubHelper;
 import org.krmdemo.thtool.helpers.GithubInputsHelper;
-import org.krmdemo.thtool.helpers.JavaDocHelper;
 import org.krmdemo.thtool.helpers.MavenHelper;
 import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
 import org.thymeleaf.TemplateEngine;
@@ -200,7 +199,6 @@ public class ThymeleafTool {
             GithubHelper::register,
             GithubInputsHelper::register,
             GithubBadgeHelper::register,
-            JavaDocHelper::register,
             OpenTest4jHelper::register,
             JacocoHelper::register
         );
