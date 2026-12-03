@@ -30,6 +30,16 @@ public class ReleaseCatalog extends GitLogInfo {
     public ReleaseCatalog(SequencedMap<String, CommitInfo> commitsMap) {
         super(commitsMap);
         commitsMap.sequencedEntrySet().reversed().forEach(entry -> {
+            VersionTag tag = entry.getValue().versionTag;
+            String lastLine = currentMajor.lastLine();
+            if (tag != null && tag.isValid() && !tag.isPublicRelease()
+                    && lastLine != null && !lastLine.equals(tag.line())) {
+                // a release of the next line: the previous line is complete (there are no separate public tags
+                // any more - a public release promotes one of the internal releases of its line)
+                CommitGroupMajor next = currentMajor.closeLine();
+                majorGroupsMap.putFirst(currentMajor.versionTag(), currentMajor);
+                currentMajor = next;
+            }
             currentMajor.acceptCommit(entry.getValue());
             if (!currentMajor.isFinalized()) {
                 return;

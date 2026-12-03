@@ -22,6 +22,9 @@ public class CommitGroupMajor {
 
     private final SequencedMap<VersionTag, CommitGroupMinor> minorGroupsMap = new LinkedHashMap<>();
     private CommitGroupMinor currentMinor;
+
+    /** the last internal release of a line that was closed because the next line started (see {@link #closeLine()}) */
+    private VersionTag lineTag;
     private final Supplier<CommitGroupMinor> minorGroupSupplier;
 
     public CommitGroupMajor(Supplier<CommitGroupMinor> minorGroupSupplier) {
@@ -56,7 +59,32 @@ public class CommitGroupMajor {
 
     @JsonIgnore
     public VersionTag versionTag() {
-        return currentMinor().versionTag();
+        return lineTag != null ? lineTag : currentMinor().versionTag();
+    }
+
+    /**
+     * @return the release line of the newest internal release in this group, or {@code null} if there is none yet
+     */
+    @JsonIgnore
+    public String lastLine() {
+        return minorGroupsMap.isEmpty() ? null : minorGroupsMap.firstEntry().getKey().line();
+    }
+
+    /**
+     * Closes this group as a whole release line (like {@code 21.30.*}), because a commit of the next line has come.
+     * The commits that are not released yet move to the returned group of the next line.
+     *
+     * @return a new group that continues with the unreleased commits
+     */
+    CommitGroupMajor closeLine() {
+        if (minorGroupsMap.isEmpty()) {
+            throw new IllegalStateException("there is no internal release to close the line with");
+        }
+        CommitGroupMajor next = new CommitGroupMajor(minorGroupSupplier);
+        next.currentMinor = this.currentMinor;
+        this.currentMinor = minorGroupSupplier.get();
+        this.lineTag = minorGroupsMap.firstEntry().getKey();
+        return next;
     }
 
     @JsonIgnore

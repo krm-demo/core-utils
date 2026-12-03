@@ -58,19 +58,19 @@ public class MavenHelperTest {
         assertThat(mavenHelper.getCurrentProjectVersion())
             .isEqualTo("21.0.2-SNAPSHOT");
         assertThat(mavenHelper.getCalculatedProjectVersion())
-            .isEqualTo("21.00.002-SNAPSHOT");
+            .isEqualTo("21.0.2-SNAPSHOT");
         assertThat(mavenHelper.getInternalReleaseVersion())
-            .isEqualTo("21.00.002");
+            .isEqualTo("21.0.2");
         assertThat(mavenHelper.getPublicReleaseVersion())
-            .isEqualTo("21.00");
+            .isEqualTo("21.0");
     }
 
     @Test
     void testNextVersions() {
         assertThat(mavenHelper.getInternalNextVersion())
-            .isEqualTo("21.00.003-SNAPSHOT");
+            .isEqualTo("21.0.3-SNAPSHOT");
         assertThat(mavenHelper.getPublicNextVersion())
-            .isEqualTo("21.01.001-SNAPSHOT");
+            .isEqualTo("21.1.1-SNAPSHOT");
     }
 
     @Test
@@ -85,19 +85,19 @@ public class MavenHelperTest {
         assertThat(mavenHelperInternal.getCurrentProjectVersion())
             .isEqualTo("21.0.25");
         assertThat(mavenHelperInternal.getCalculatedProjectVersion())
-            .isEqualTo("21.00.025-SNAPSHOT");
+            .isEqualTo("21.0.25-SNAPSHOT");
         assertThat(mavenHelperInternal.getInternalReleaseVersion())
-            .isEqualTo("21.00.025");
+            .isEqualTo("21.0.25");
         assertThat(mavenHelperInternal.getPublicReleaseVersion())
-            .isEqualTo("21.00");
+            .isEqualTo("21.0");
     }
 
     @Test
     void testNextVersions_Internal() {
         assertThat(mavenHelperInternal.getInternalNextVersion())
-            .isEqualTo("21.00.026-SNAPSHOT");
+            .isEqualTo("21.0.26-SNAPSHOT");
         assertThat(mavenHelperInternal.getPublicNextVersion())
-            .isEqualTo("21.01.001-SNAPSHOT");
+            .isEqualTo("21.1.1-SNAPSHOT");
     }
 
     @Test
@@ -112,9 +112,9 @@ public class MavenHelperTest {
         assertThat(mavenHelperPublic.getCurrentProjectVersion())
             .isEqualTo("21.0");
         assertThat(mavenHelperPublic.getCalculatedProjectVersion())
-            .isEqualTo("21.15.000-SNAPSHOT");
+            .isEqualTo("21.15.0-SNAPSHOT");
         assertThat(mavenHelperPublic.getInternalReleaseVersion())
-            .isEqualTo("21.15.000");
+            .isEqualTo("21.15.0");
         assertThat(mavenHelperPublic.getPublicReleaseVersion())
             .isEqualTo("21.15");
     }
@@ -122,8 +122,8 @@ public class MavenHelperTest {
     @Test
     void testNextVersions_Public() {
         assertThat(mavenHelperPublic.getInternalNextVersion())
-            .isEqualTo("21.15.001-SNAPSHOT");
+            .isEqualTo("21.15.1-SNAPSHOT");
         assertThat(mavenHelperPublic.getPublicNextVersion())
-            .isEqualTo("21.16.001-SNAPSHOT");
+            .isEqualTo("21.16.1-SNAPSHOT");
     }
 }

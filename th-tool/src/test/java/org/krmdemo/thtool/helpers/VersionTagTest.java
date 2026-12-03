@@ -59,4 +59,12 @@ public class VersionTagTest {
         assertThat(requireNonNull(VersionTag.parse("1.2.abc")).isValid()).isFalse();
         assertThat(requireNonNull(VersionTag.parse("01.02-SNAPSHOT")).isValid()).isFalse();
     }
+
+    @Test
+    void testLine() {
+        assertThat(VersionTag.parse("21.30.4").line()).isEqualTo("21.30");
+        assertThat(VersionTag.parse("21.29.004").line()).isEqualTo("21.29");
+        assertThat(VersionTag.parse("21.28").line()).isEqualTo("21.28");
+        assertThat(VersionTag.parse("21.30.4").isPublicRelease()).isFalse();
+    }
 }

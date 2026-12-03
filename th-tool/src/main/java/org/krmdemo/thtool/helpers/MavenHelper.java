@@ -142,7 +142,7 @@ public class MavenHelper {
     }
 
     /**
-     * @return the full current version of project in {@code pom.xml} (like {@code 21.04.008-SNAPSHOT})
+     * @return the full current version of project in {@code pom.xml} (like {@code 21.4.8-SNAPSHOT})
      */
     public String getCurrentProjectVersion() {
         return buildInfo.getProjectVersion();
@@ -156,7 +156,7 @@ public class MavenHelper {
     }
 
     /**
-     * For the project version like {@code 21.04.008-SNAPSHOT} this method returns like {@code 21.04.008}
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4.8}
      *
      * @return the same as {@link #getCurrentProjectVersion()}, but without qualifier
      */
@@ -169,7 +169,7 @@ public class MavenHelper {
     }
 
     /**
-     * For the project version like {@code 21.04.008-SNAPSHOT} this method returns like {@code 21.04}
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4}
      *
      * @return the same as {@link #getCurrentProjectVersion()}, but without qualifier and incremental version
      */
@@ -181,7 +181,7 @@ public class MavenHelper {
     }
 
     /**
-     * For the project version like {@code 21.04.008-SNAPSHOT} this method returns like {@code 21.05.001-SNAPSHOT}
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.5.1-SNAPSHOT}
      *
      * @return calculated from {@link #getCurrentProjectVersion()},
      * by increasing the minor version and reset the incremental version to {@code 1}
@@ -196,7 +196,7 @@ public class MavenHelper {
     }
 
     /**
-     * For the project version like {@code 21.04.008-SNAPSHOT} this method returns like {@code 21.05.009-SNAPSHOT}
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4.9-SNAPSHOT}
      *
      * @return calculated from {@link #getCurrentProjectVersion()}, by increasing the incremental version
      */
@@ -314,16 +314,16 @@ public class MavenHelper {
      * The format-string of maven-project version that is in development right now:
      * <br/>{@literal <major-version>.<minor-version>.<incremental-version>-<qualifier>}
      */
-    final static String SNAPSHOT_VERSION_FORMAT = "%d.%02d.%03d-%s";
+    final static String SNAPSHOT_VERSION_FORMAT = "%d.%d.%d-%s";
 
     /**
      * The same as {@link #SNAPSHOT_VERSION_FORMAT}, but without qualifier-suffix.
      */
-    final static String INTERNAL_RELEASE_VERSION_FORMAT = "%d.%02d.%03d";
+    final static String INTERNAL_RELEASE_VERSION_FORMAT = "%d.%d.%d";
 
     /**
      * The same as {@link #INTERNAL_RELEASE_VERSION_FORMAT}, but without incremental version.
      */
-    final static String PUBLIC_RELEASE_VERSION_FORMAT = "%d.%02d";
+    final static String PUBLIC_RELEASE_VERSION_FORMAT = "%d.%d";
 
 }

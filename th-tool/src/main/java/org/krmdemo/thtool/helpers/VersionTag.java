@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * which must look like {@code <major>.<minor>.<incremental>} (without qualifier !!!).
  * <hr/>
  * <u><i>Note:</i></u> <i>SNAPSHOT</i>-versions must not have tags - so, such versions of maven-project
- * (like {@code 21.09.002-SNAPSHOT}) are considered invalid as version-tags.
+ * (like {@code 21.9.2-SNAPSHOT}) are considered invalid as version-tags.
  *
  * @param major major part
  * @param minor minor part
@@ -28,6 +28,13 @@ public record VersionTag(
      */
     public boolean isPublicRelease() {
         return isValid() && StringUtils.isBlank(incremental);
+    }
+
+    /**
+     * @return the release line of this version: {@code "21.30"} for {@code 21.30.4} (and for the legacy public tag {@code 21.30})
+     */
+    public String line() {
+        return major + "." + minor;
     }
 
     /**
