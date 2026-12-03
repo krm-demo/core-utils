@@ -20,7 +20,7 @@
     </encoder>
   </appender>
 
-  <logger name="org.krmdemo.techlabs" level="DEBUG" additivity="false">
+  <logger name="org.krmdemo" level="DEBUG" additivity="false">
     <appender-ref ref="TH_TOOL_LOG"/>
   </logger>
 

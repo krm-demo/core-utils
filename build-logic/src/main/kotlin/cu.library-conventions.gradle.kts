@@ -20,7 +20,7 @@ java {
 tasks.jar {
     manifest {
         attributes(
-            "Automatic-Module-Name" to "org.krmdemo.techlabs.${project.name.substringBefore("-utils").replace("-", "")}",
+            "Automatic-Module-Name" to "org.krmdemo.${project.name.substringBefore("-utils").replace("-", "")}",
             "Implementation-Title" to project.name,
             "Implementation-Version" to project.version,
         )

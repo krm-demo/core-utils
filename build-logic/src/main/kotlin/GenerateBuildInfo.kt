@@ -9,7 +9,7 @@ import java.time.temporal.ChronoUnit
 
 /**
  * Writes `META-INF/maven/<group>/<artifact>/maven-project.properties` with the coordinates and the version of the
- * module, which `org.krmdemo.techlabs.core.buildinfo.MavenBuildInfo` reads at runtime.
+ * module, which `org.krmdemo.core.buildinfo.MavenBuildInfo` reads at runtime.
  */
 abstract class GenerateBuildInfo : DefaultTask() {
 
