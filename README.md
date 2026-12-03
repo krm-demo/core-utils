@@ -58,7 +58,7 @@ In a GitHub workflow, with the action in this repository:
 | `org.krmdemo.core.io` | `MoreFiles`, `Resources` (classpath), `MoreProperties` |
 | `org.krmdemo.core.json` | `Json`: reading JSON with Jackson from strings, files and resources |
 | `org.krmdemo.core.dump` | `Dump`, `Theme`, `Token`: any object as JSON or YAML in text, ANSI, HTML or SVG |
-| `org.krmdemo.core.time` | `DateTimeTriplet` and friends: compact, "natural" date-time formatting |
+| `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
 
 ## Badges

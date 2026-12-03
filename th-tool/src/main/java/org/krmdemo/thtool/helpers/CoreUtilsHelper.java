@@ -1,7 +1,7 @@
 package org.krmdemo.thtool.helpers;
 
 import org.krmdemo.core.time.CoreDateTimeUtils;
-import org.krmdemo.core.time.DateTimeTriplet;
+import org.krmdemo.core.time.DateTimeParts;
 import org.krmdemo.core.dump.DumpUtils;
 import org.krmdemo.core.dump.Dump;
 import org.krmdemo.core.dump.Theme;
@@ -125,14 +125,14 @@ public class CoreUtilsHelper {
     /**
      * Transform the string-representation of {@link Instant}
      * in {@link DateTimeFormatter#ISO_INSTANT ISO_INSTANT}-format
-     * into {@link DateTimeTriplet}
+     * into {@link DateTimeParts}
      *
      * @param instantStr string-representation of {@link Instant} in format like {@code 2007-12-03T10:15:30.00Z}.
-     * @return the instance of {@link DateTimeTriplet}
+     * @return the instance of {@link DateTimeParts}
      *
      * @see Instant#parse(CharSequence)
      */
-    public DateTimeTriplet dtt(String instantStr) {
+    public DateTimeParts dateTimeParts(String instantStr) {
         return CoreDateTimeUtils.parseIsoInstant(instantStr);
     }
 }

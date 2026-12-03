@@ -2,7 +2,7 @@ package org.krmdemo.core.buildinfo;
 
 import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.core.time.CoreDateTimeUtils;
-import org.krmdemo.core.time.DateTimeTriplet;
+import org.krmdemo.core.time.DateTimeParts;
 import org.krmdemo.core.dump.DumpUtils;
 import org.krmdemo.core.io.MoreProperties;
 
@@ -58,7 +58,7 @@ public class MavenBuildInfo implements BuildInfo {
     private final NavigableMap<String, String> mvnPropsMap;
     private final String resourcePath;
 
-    private final DateTimeTriplet buildDateTime;
+    private final DateTimeParts buildDateTime;
     private final List<String> loadingErrors = new ArrayList<>();
 
     /**
@@ -87,7 +87,7 @@ public class MavenBuildInfo implements BuildInfo {
 
     }
 
-    private DateTimeTriplet parseBuildDateTime() {
+    private DateTimeParts parseBuildDateTime() {
         if (!mvnPropsMap.containsKey(PROP_NAME__PROJECT_BUILD_DATE_TIME)) {
             errorMsg(String.format("no property '%s' to get the build date-time value",
                 PROP_NAME__PROJECT_BUILD_DATE_TIME));
@@ -162,7 +162,7 @@ public class MavenBuildInfo implements BuildInfo {
     }
 
     @Override
-    public DateTimeTriplet getBuildDateTime() {
+    public DateTimeParts getBuildDateTime() {
         return this.buildDateTime;
     }
 

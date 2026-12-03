@@ -11,7 +11,11 @@ import java.util.function.Function;
 import static org.krmdemo.core.lang.ObjectProps.equalProps;
 
 /**
- * This class is used as a parallel data-structure over the existing linked-map.
+ * A map with the same keys and order as an existing sequenced map, whose values are {@link LinkedParts}:
+ * date-time parts that know their previous and next neighbour. A table of rows sorted by time can use it
+ * to print a part (year-month, day, hours:minutes) only when it differs from the row above,
+ * like the date columns of the release catalog.
+ * <p>
  * To create the instance of that class - use any of factory-methods like {@link #create(SequencedMap, Function)},
  * {@link #createByEpochSeconds(SequencedMap, Function)} or {@link #createByEpochSecondsInt(SequencedMap, Function)}
  * <hr/>
@@ -20,117 +24,117 @@ import static org.krmdemo.core.lang.ObjectProps.equalProps;
  * @param <Key> a type of original map's key
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDateTimeTripletMap.LinkedTriplet> {
+public class LinkedDateTimePartsMap<Key> extends LinkedHashMap<Key, LinkedDateTimePartsMap.LinkedParts> {
 
     @Serial
     private static final long serialVersionUID = 123456789_001L;
 
     /**
-     * Extension to {@link DateTimeTriplet} that allows to link that triplet
-     * with sequentially previous and next triplets in corresponding collection or map.
+     * Extension to {@link DateTimeParts} that allows to link date-time parts
+     * with sequentially previous and next date-time parts in corresponding collection or map.
      * <hr/>
-     * The term <i>linked</i> here means that for neighbour items with the same part of {@link DateTimeTriplet}
+     * The term <i>linked</i> here means that for neighbour items with the same part of {@link DateTimeParts}
      * the value is not duplicated, but displayed only once (depending on linking direction).
-     * A good example of how it's working is a 'Release Catalog' of this project, where the {@link LinkedTriplet}s
-     * are displayed in the first 3 columns (per each part of triplet), which allows the page to look more friendly
+     * A good example of how it's working is a 'Release Catalog' of this project, where the {@link LinkedParts} values
+     * are displayed in the first 3 columns (one column per part), which allows the page to look more friendly
      * without the duplicated garbage.
      */
-    public static class LinkedTriplet extends DateTimeTriplet {
-        private LinkedTriplet prev;
-        private LinkedTriplet next;
+    public static class LinkedParts extends DateTimeParts {
+        private LinkedParts prev;
+        private LinkedParts next;
 
-        void linkPrev(LinkedTriplet prev) {
+        void linkPrev(LinkedParts prev) {
             this.prev = prev;
             prev.next = this;
         }
 
-        void linkNext(LinkedTriplet next) {
+        void linkNext(LinkedParts next) {
             this.next = next;
             next.prev = this;
         }
 
-        LinkedTriplet(Instant instant) {
+        LinkedParts(Instant instant) {
             super(instant);
         }
 
         /**
-         * Allows to determine whether to display all three parts of linked triplet (not used now),
+         * Allows to determine whether to display all three parts of these linked date-time parts (not used now),
          * comparing all parts of <b>the previous</b> item and this one.
          *
-         * @return {@code true} if the parts of <b>the previous</b> item is are same as in this one
+         * @return {@code true} if the parts of <b>the previous</b> item are the same as in this one
          */
         public boolean isTheSameAsPrev() {
             return Objects.equals(this, prev);
         }
 
         /**
-         * Allows to determine whether to display all three parts of linked triplet (not used now),
+         * Allows to determine whether to display all three parts of these linked date-time parts (not used now),
          * comparing all parts of <b>the next</b> item and this one.
          *
-         * @return {@code true} if the parts of <b>the next</b> item is are same as in this one
+         * @return {@code true} if the parts of <b>the next</b> item are the same as in this one
          */
         public boolean isTheSameAsNext() {
             return Objects.equals(this, next);
         }
 
         /**
-         * Comparing on equality on <b>the first part</b> of triplet with <b>the previous</b> linked value
+         * Comparing on equality on <b>the first part</b> of {@link DateTimeParts} with <b>the previous</b> linked value
          *
          * @return {@code true} if <b>the previous</b> item exists and has the same property {@link #getYearAndMonth}
          *          (and {@code false} - otherwise)
          */
         public boolean isYearAndMonthTheSameAsPrev() {
-            return equalProps(this, prev, DateTimeTriplet::getYearAndMonth);
+            return equalProps(this, prev, DateTimeParts::getYearAndMonth);
         }
 
         /**
-         * Comparing on equality on <b>the first part</b> of triplet with <b>the next</b> linked value
+         * Comparing on equality on <b>the first part</b> of {@link DateTimeParts} with <b>the next</b> linked value
          *
          * @return {@code true} if <b>the next</b> item exists and has the same property {@link #getYearAndMonth}
          *          (and {@code false} - otherwise)
          */
         public boolean isYearAndMonthTheSameAsNext() {
-            return equalProps(this, next, DateTimeTriplet::getYearAndMonth);
+            return equalProps(this, next, DateTimeParts::getYearAndMonth);
         }
 
         /**
-         * Comparing on equality on <b>the second part</b> of triplet with <b>the previous</b> linked value
+         * Comparing on equality on <b>the second part</b> of {@link DateTimeParts} with <b>the previous</b> linked value
          *
          * @return {@code true} if <b>the previous</b> item exists and has the same property {@link #getDayOfMonthAndWeek}
          *          (and {@code false} - otherwise)
          */
         public boolean isDayOfMonthAndWeekTheSameAsPrev() {
-            return equalProps(this, prev, DateTimeTriplet::getDayOfMonthAndWeek);
+            return equalProps(this, prev, DateTimeParts::getDayOfMonthAndWeek);
         }
 
         /**
-         * Comparing on equality on <b>the second part</b> of triplet with <b>the next</b> linked value
+         * Comparing on equality on <b>the second part</b> of {@link DateTimeParts} with <b>the next</b> linked value
          *
          * @return {@code true} if <b>the next</b> item exists and has the same property {@link #getDayOfMonthAndWeek}
          *          (and {@code false} - otherwise)
          */
         public boolean isDayOfMonthAndWeekTheSameAsNext() {
-            return equalProps(this, next, DateTimeTriplet::getDayOfMonthAndWeek);
+            return equalProps(this, next, DateTimeParts::getDayOfMonthAndWeek);
         }
 
         /**
-         * Comparing on equality on <b>the third part</b> of triplet with <b>the previous</b> linked value
+         * Comparing on equality on <b>the third part</b> of {@link DateTimeParts} with <b>the previous</b> linked value
          *
          * @return {@code true} if t<b>he previous</b> item exists and has the same property {@link #getHoursMinutes}
          *          (and {@code false} - otherwise)
          */
         public boolean isHoursMinutesTheSameAsPrev() {
-            return equalProps(this, prev, DateTimeTriplet::getHoursMinutes);
+            return equalProps(this, prev, DateTimeParts::getHoursMinutes);
         }
 
         /**
-         * Comparing on equality on <b>the third part</b> of triplet with <b>the next</b> linked value
+         * Comparing on equality on <b>the third part</b> of {@link DateTimeParts} with <b>the next</b> linked value
          *
          * @return {@code true} if <b>the next</b> item exists and has the same property {@link #getHoursMinutes}
          *          (and {@code false} - otherwise)
          */
         public boolean isHoursMinutesTheSameAsNext() {
-            return equalProps(this, next, DateTimeTriplet::getHoursMinutes);
+            return equalProps(this, next, DateTimeParts::getHoursMinutes);
         }
 
         /**
@@ -185,30 +189,30 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
     /**
      * Private-constructor to force using factory-methods
      */
-    private LinkedDateTimeTripletMap() {
+    private LinkedDateTimePartsMap() {
     }
 
     /**
-     * Builds a chronological sequence of {@link LinkedTriplet}s over the original sequence map,
+     * Builds a chronological sequence of {@link LinkedParts}s over the original sequence map,
      * where the passed {@code instantFunc} is used to extract that date-time chronological property
      *
      * @param originalMap an original map over any values that has chronological property
      * @param instantFunc a reference to getter that is used to extract that date-time chronological property
-     * @return the linked-map with the same keys and sequence, but with {@link LinkedTriplet} as value
+     * @return the linked-map with the same keys and sequence, but with {@link LinkedParts} as value
      * @param <Key> a type of original map's key
      * @param <Value> a type of original map's value
      */
     public static <Key, Value>
-    LinkedDateTimeTripletMap<Key>
+    LinkedDateTimePartsMap<Key>
     create(SequencedMap<Key,Value> originalMap, Function<Value, Instant> instantFunc) {
-        LinkedDateTimeTripletMap<Key> dttMap = new LinkedDateTimeTripletMap<>();
+        LinkedDateTimePartsMap<Key> dttMap = new LinkedDateTimePartsMap<>();
         originalMap.forEach((Key key, Value value) -> {
             Instant instant = instantFunc.apply(value);
-            LinkedTriplet dtt = new LinkedTriplet(instant);
+            LinkedParts parts = new LinkedParts(instant);
             if (!dttMap.isEmpty()) {
-                dtt.linkPrev(dttMap.lastEntry().getValue());
+                parts.linkPrev(dttMap.lastEntry().getValue());
             }
-            dttMap.putLast(key, dtt);
+            dttMap.putLast(key, parts);
         });
         return dttMap;
     }
@@ -219,12 +223,12 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
      *
      * @param originalMap an original map over any values that has chronological property
      * @param epochSecondsFunc a reference to getter that is used to extract epoch-seconds as {@link Long}
-     * @return the linked-map with the same keys and sequence, but with {@link LinkedTriplet} as value
+     * @return the linked-map with the same keys and sequence, but with {@link LinkedParts} as value
      * @param <Key> a type of original map's key
      * @param <Value> a type of original map's value
      */
     public static <Key, Value>
-    LinkedDateTimeTripletMap<Key>
+    LinkedDateTimePartsMap<Key>
     createByEpochSeconds(SequencedMap<Key,Value> originalMap, Function<Value, Long> epochSecondsFunc) {
         Function<Value, Instant> instantFunc = (Value value) -> {
             Long epochSeconds = epochSecondsFunc.apply(value);
@@ -239,12 +243,12 @@ public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDate
      *
      * @param originalMap an original map over any values that has chronological property
      * @param epochSecondsIntFunc a reference to getter that is used to extract epoch-seconds as {@link Integer}
-     * @return the linked-map with the same keys and sequence, but with {@link LinkedTriplet} as value
+     * @return the linked-map with the same keys and sequence, but with {@link LinkedParts} as value
      * @param <Key> a type of original map's key
      * @param <Value> a type of original map's value
      */
     public static <Key, Value>
-    LinkedDateTimeTripletMap<Key>
+    LinkedDateTimePartsMap<Key>
     createByEpochSecondsInt(SequencedMap<Key,Value> originalMap, Function<Value, Integer> epochSecondsIntFunc) {
         Function<Value, Long> epochSecondsFunc = (Value value) -> epochSecondsIntFunc.apply(value).longValue();
         return createByEpochSeconds(originalMap, epochSecondsFunc);

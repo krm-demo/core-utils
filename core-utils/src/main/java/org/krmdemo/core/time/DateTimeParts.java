@@ -15,9 +15,17 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * This class is used to represent the date-time types as a triplet of parts,
- * which could be displayed in three separate columns with natural chronological order.
- * This is just a simple wrapper over standard {@link LocalDateTime} from JDK.
+ * A moment in time split into <b>three parts</b> that read well in chronological lists and tables:
+ * <ol>
+ *     <li><b>year and month</b> &mdash; {@code "2025-10"}</li>
+ *     <li><b>day of month and day of week</b> &mdash; {@code "15 (Wed)"}</li>
+ *     <li><b>hours and minutes</b> &mdash; {@code "06:03"}</li>
+ * </ol>
+ * Each part can be shown in its own column, so a list of events sorted by time stays easy to scan
+ * (see {@link LinkedDateTimePartsMap}, which hides a part when it repeats the previous row).
+ * Together the parts give the <i>parts format</i> {@code "2025-10-15 (Wed) 06:03"} returned by {@link #dump()}
+ * and parsed back by {@link CoreDateTimeUtils#parseParts(String)}.
+ * The class is a small wrapper over a {@link LocalDateTime} in UTC; seconds are kept but not shown.
  * <hr/>
  * For a date-time that could be received from terminal in following way <pre>{@code
  *     ...> date -u
@@ -33,20 +41,20 @@ import java.util.function.Supplier;
  * </table>
  * <hr/>
  * As far as <b>{@code git}</b>-repository provides the commit-time in UTC time-zone - this class also represents
- * all it's parts for UTC time-zone and day of week corresponds to {@link Locale#US}
- * ({@code Mon}, {@code Tue}, {@code Wed}, {@code Thu}, {@code Fri}, {@code Sat}, {@code Sun}) by default .
+ * all its parts in the UTC time-zone and day of week corresponds to {@link Locale#US}
+ * ({@code Mon}, {@code Tue}, {@code Wed}, {@code Thu}, {@code Fri}, {@code Sat}, {@code Sun}) by default.
  */
 @JsonPropertyOrder({
     "year", "month", "dayOfMonth", "dayOfWeek", "hours", "minutes", "epochSeconds"
 })
-public class DateTimeTriplet {
+public class DateTimeParts {
 
     private final LocalDateTime localDateTimeUTC;
 
     /**
      * @param epochSeconds the number of seconds from the epoch of {@code 1970-01-01T00:00:00Z}
      */
-    public DateTimeTriplet(long epochSeconds) {
+    public DateTimeParts(long epochSeconds) {
         this(epochSeconds, 0);
     }
 
@@ -54,21 +62,21 @@ public class DateTimeTriplet {
      * @param epochSeconds the number of seconds from the epoch of {@code 1970-01-01T00:00:00Z}
      * @param nanoOfSecond the nanosecond within the second, from 0 to 999,999,999
      */
-    public DateTimeTriplet(long epochSeconds, int nanoOfSecond) {
+    public DateTimeParts(long epochSeconds, int nanoOfSecond) {
         this(LocalDateTime.ofEpochSecond(epochSeconds, nanoOfSecond, ZoneOffset.UTC));
     }
 
     /**
      * @param instant a standard representation of date-time instant in Java as {@link Instant}
      */
-    public DateTimeTriplet(Instant instant) {
+    public DateTimeParts(Instant instant) {
         this(LocalDateTime.ofInstant(instant, ZoneOffset.UTC));
     }
 
     /**
      * @param localDateTimeUTC a date-time in {@link ZoneOffset#UTC} time-zone as {@link LocalDateTime}
      */
-    public DateTimeTriplet(LocalDateTime localDateTimeUTC) {
+    public DateTimeParts(LocalDateTime localDateTimeUTC) {
         this.localDateTimeUTC = Objects.requireNonNull(localDateTimeUTC)
             .withSecond(0)
             .withNano(0);
@@ -91,10 +99,10 @@ public class DateTimeTriplet {
     public static Supplier<Locale> DAY_OF_WEEK__LOCALE = () -> Locale.US;
 
     /**
-     * @return an instance of {@link DateTimeTriplet} that corresponds to current date-time
+     * @return an instance of {@link DateTimeParts} that corresponds to current date-time
      */
-    public static DateTimeTriplet now() {
-        return new DateTimeTriplet(NOW_PROVIDER.get());
+    public static DateTimeParts now() {
+        return new DateTimeParts(NOW_PROVIDER.get());
     }
 
     /**
@@ -136,7 +144,7 @@ public class DateTimeTriplet {
     }
 
     /**
-     * @return <b>the first part</b> of date-time triplet that contains dash-separated
+     * @return <b>the first part</b> (year and month) that contains dash-separated
      *          {@link #getYear() year} and {@link #getMonth() month}
      */
     @JsonIgnore
@@ -159,9 +167,9 @@ public class DateTimeTriplet {
     }
 
     /**
-     * @return <b>the second part</b> of date-time triplet that contains {@link #getDayOfMonth()} the day of month}
+     * @return <b>the second part</b> (day of month and week) that contains {@link #getDayOfMonth()} the day of month}
      *          and {@link #getDayOfWeek() the day of week as 3-letters acronym}
-     *          in a format described in the declaration of {@link DateTimeTriplet}
+     *          in a format described in the declaration of {@link DateTimeParts}
      */
     @JsonIgnore
     public String getDayOfMonthAndWeek() {
@@ -187,7 +195,7 @@ public class DateTimeTriplet {
     }
 
     /**
-     * @return <b>the third part</b> of date-time triplet that contains colon{@code ':'}-separated
+     * @return <b>the third part</b> (hours and minutes) that contains colon{@code ':'}-separated
      *          {@link #getHours() hours} and {@link #getMinutes() minutes}
      */
     @JsonIgnore
@@ -223,7 +231,7 @@ public class DateTimeTriplet {
 
     @Override
     public boolean equals(Object thatObj) {
-        if (thatObj instanceof DateTimeTriplet that) {
+        if (thatObj instanceof DateTimeParts that) {
             return this.localDateTimeUTC.equals(that.localDateTimeUTC);
         } else {
             return false;
