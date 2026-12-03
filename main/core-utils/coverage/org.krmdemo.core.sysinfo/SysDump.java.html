@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SysDump.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.sysinfo</a> &gt; <span class="el_source">SysDump.java</span></div><h1>SysDump.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.sysinfo;
 
+import org.krmdemo.cu.CU;
 import org.krmdemo.core.io.MoreProperties;
 import org.krmdemo.core.json.Json;
 
@@ -27,22 +28,23 @@ import static org.krmdemo.core.collect.MoreStreams.sortedMap;
  * TODO: provide the comprehensive Java-Doc
  * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
  */
+@CU
 public class SysDump {
 
     public static String dumpSysPropsAsJson() {
-<span class="fc" id="L33">        return valueAsJson(dumpSysProps(), 0);</span>
+<span class="fc" id="L35">        return valueAsJson(dumpSysProps(), 0);</span>
     }
 
     public static String dumpSysPropsExAsJson() {
-<span class="fc" id="L37">        return valueAsJson(dumpSysPropsEx(), 0);</span>
+<span class="fc" id="L39">        return valueAsJson(dumpSysPropsEx(), 0);</span>
     }
 
     public static String dumpEnvVarsAsJson() {
-<span class="fc" id="L41">        return valueAsJson(dumpEnvVars(), 0);</span>
+<span class="fc" id="L43">        return valueAsJson(dumpEnvVars(), 0);</span>
     }
 
     public static String dumpEnvVarsExAsJson() {
-<span class="fc" id="L45">        return valueAsJson(dumpEnvVarsEx(), 0);</span>
+<span class="fc" id="L47">        return valueAsJson(dumpEnvVarsEx(), 0);</span>
     }
 
     // --------------------------------------------------------------------------------------------
@@ -51,49 +53,49 @@ public class SysDump {
      * @return Java system-properties as a sorted-map
      */
     public static NavigableMap&lt;String,String&gt; dumpSysProps() {
-<span class="fc" id="L54">        return sortedMap(System.getProperties().entrySet()</span>
-<span class="fc" id="L55">            .stream()</span>
-<span class="fc" id="L56">            .map(MoreProperties::propEntryEsc));</span>
+<span class="fc" id="L56">        return sortedMap(System.getProperties().entrySet()</span>
+<span class="fc" id="L57">            .stream()</span>
+<span class="fc" id="L58">            .map(MoreProperties::propEntryEsc));</span>
     }
 
     /**
      * @return the same as {@link #dumpEnvVars()}, but the values of {@code xxx.path} properties are transformed to list
      */
     public static NavigableMap&lt;String, Object&gt; dumpSysPropsEx() {
-<span class="fc" id="L63">        return dumpSysProps().entrySet().stream()</span>
-<span class="fc" id="L64">            .collect(toSortedMap(SysDump::transformSysProps));</span>
+<span class="fc" id="L65">        return dumpSysProps().entrySet().stream()</span>
+<span class="fc" id="L66">            .collect(toSortedMap(SysDump::transformSysProps));</span>
     }
 
     /**
      * @return environment variables as a sorted-map
      */
     public static NavigableMap&lt;String,String&gt; dumpEnvVars() {
-<span class="fc" id="L71">        return new TreeMap&lt;&gt;(System.getenv());</span>
+<span class="fc" id="L73">        return new TreeMap&lt;&gt;(System.getenv());</span>
     }
 
     /**
      * @return the same as {@link #dumpEnvVars()}, but the values of {@code xxxPATH} variables are transformed to list
      */
     public static NavigableMap&lt;String, Object&gt; dumpEnvVarsEx() {
-<span class="fc" id="L78">        return dumpEnvVars().entrySet().stream()</span>
-<span class="fc" id="L79">            .collect(toSortedMap(SysDump::transformPathVars));</span>
+<span class="fc" id="L80">        return dumpEnvVars().entrySet().stream()</span>
+<span class="fc" id="L81">            .collect(toSortedMap(SysDump::transformPathVars));</span>
     }
 
     // --------------------------------------------------------------------------------------------
 
     private static Object transformSysProps(Map.Entry&lt;String, ?&gt; entry) {
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (!entry.getKey().toUpperCase().endsWith(&quot;PATH&quot;)) {</span>
-<span class="fc" id="L86">            return entry.getValue();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!entry.getKey().toUpperCase().endsWith(&quot;PATH&quot;)) {</span>
+<span class="fc" id="L88">            return entry.getValue();</span>
         }
-<span class="fc" id="L88">        String pathValue = &quot;&quot; + entry.getValue();</span>
-<span class="fc" id="L89">        return Arrays.stream(pathValue.split(File.pathSeparator)).toList();</span>
+<span class="fc" id="L90">        String pathValue = &quot;&quot; + entry.getValue();</span>
+<span class="fc" id="L91">        return Arrays.stream(pathValue.split(File.pathSeparator)).toList();</span>
     }
 
     private static Object transformPathVars(Map.Entry&lt;String, String&gt; entry) {
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (!entry.getKey().toUpperCase().endsWith(&quot;PATH&quot;)) {</span>
-<span class="fc" id="L94">            return entry.getValue();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (!entry.getKey().toUpperCase().endsWith(&quot;PATH&quot;)) {</span>
+<span class="fc" id="L96">            return entry.getValue();</span>
         } else {
-<span class="fc" id="L96">            return Arrays.stream(entry.getValue().split(File.pathSeparator)).toList();</span>
+<span class="fc" id="L98">            return Arrays.stream(entry.getValue().split(File.pathSeparator)).toList();</span>
         }
     }
 
@@ -104,7 +106,7 @@ public class SysDump {
      * @return the attributes of {@code file} as JSON
      */
     public static String fileAttrsAsJson(File file) {
-<span class="fc" id="L107">        return fileAttrsAsJson(file.toPath());</span>
+<span class="fc" id="L109">        return fileAttrsAsJson(file.toPath());</span>
     }
 
     /**
@@ -113,78 +115,78 @@ public class SysDump {
      */
     public static String fileAttrsAsJson(Path filePath) {
         try {
-<span class="fc" id="L116">            BasicFileAttributes fileAtrrs = Files.readAttributes(filePath, BasicFileAttributes.class);</span>
-<span class="fc" id="L117">            return dumpAsJsonTxt(linkedMap(</span>
-<span class="fc" id="L118">                nameValue(&quot;filePath&quot;, filePath),</span>
-<span class="fc" id="L119">                nameValue(&quot;fileSize&quot;, fileAtrrs.size()),</span>
-<span class="fc" id="L120">                nameValue(&quot;creationTime&quot;, fileAtrrs.creationTime()),</span>
-<span class="fc" id="L121">                nameValue(&quot;lastAccessTime&quot;, fileAtrrs.lastAccessTime()),</span>
-<span class="fc" id="L122">                nameValue(&quot;lastModifiedTime&quot;, fileAtrrs.lastModifiedTime()),</span>
-<span class="fc" id="L123">                nameValue(&quot;isRegular&quot;, fileAtrrs.isRegularFile()),</span>
-<span class="fc" id="L124">                nameValue(&quot;isDirectory&quot;, fileAtrrs.isDirectory()),</span>
-<span class="fc" id="L125">                nameValue(&quot;isSymbolicLink&quot;, fileAtrrs.isSymbolicLink()),</span>
-<span class="fc" id="L126">                nameValue(&quot;isOther&quot;, fileAtrrs.isOther())</span>
+<span class="fc" id="L118">            BasicFileAttributes fileAtrrs = Files.readAttributes(filePath, BasicFileAttributes.class);</span>
+<span class="fc" id="L119">            return dumpAsJsonTxt(linkedMap(</span>
+<span class="fc" id="L120">                nameValue(&quot;filePath&quot;, filePath),</span>
+<span class="fc" id="L121">                nameValue(&quot;fileSize&quot;, fileAtrrs.size()),</span>
+<span class="fc" id="L122">                nameValue(&quot;creationTime&quot;, fileAtrrs.creationTime()),</span>
+<span class="fc" id="L123">                nameValue(&quot;lastAccessTime&quot;, fileAtrrs.lastAccessTime()),</span>
+<span class="fc" id="L124">                nameValue(&quot;lastModifiedTime&quot;, fileAtrrs.lastModifiedTime()),</span>
+<span class="fc" id="L125">                nameValue(&quot;isRegular&quot;, fileAtrrs.isRegularFile()),</span>
+<span class="fc" id="L126">                nameValue(&quot;isDirectory&quot;, fileAtrrs.isDirectory()),</span>
+<span class="fc" id="L127">                nameValue(&quot;isSymbolicLink&quot;, fileAtrrs.isSymbolicLink()),</span>
+<span class="fc" id="L128">                nameValue(&quot;isOther&quot;, fileAtrrs.isOther())</span>
             ));
-<span class="fc" id="L128">        } catch (Exception ex) {</span>
-<span class="fc" id="L129">            return dumpAsJsonTxt(Json.errorFrom(ex));</span>
+<span class="fc" id="L130">        } catch (Exception ex) {</span>
+<span class="fc" id="L131">            return dumpAsJsonTxt(Json.errorFrom(ex));</span>
         }
     }
 
     // --------------------------------------------------------------------------------------------
 
     public static String seqAsJson(Collection&lt;?&gt; collObj, int indent) {
-<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (collObj == null) {</span>
-<span class="fc" id="L137">            return &quot;null&quot;;</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">        } else if (collObj.isEmpty()) {</span>
-<span class="fc" id="L139">            return &quot;[]&quot;;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (collObj == null) {</span>
+<span class="fc" id="L139">            return &quot;null&quot;;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        } else if (collObj.isEmpty()) {</span>
+<span class="fc" id="L141">            return &quot;[]&quot;;</span>
         }
-<span class="fc" id="L141">        return collObj.stream()</span>
-<span class="fc" id="L142">            .map(item -&gt; valueAsJson(item, indent + INDENT_JSON_PRETTY_PRINT))</span>
-<span class="fc" id="L143">            .collect(Collectors.joining(</span>
-<span class="fc" id="L144">                String.format(&quot;,%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
-<span class="fc" id="L145">                String.format(&quot;[%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
-<span class="fc" id="L146">                String.format(&quot;%n%s]&quot;, &quot; &quot;.repeat(indent))</span>
+<span class="fc" id="L143">        return collObj.stream()</span>
+<span class="fc" id="L144">            .map(item -&gt; valueAsJson(item, indent + INDENT_JSON_PRETTY_PRINT))</span>
+<span class="fc" id="L145">            .collect(Collectors.joining(</span>
+<span class="fc" id="L146">                String.format(&quot;,%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
+<span class="fc" id="L147">                String.format(&quot;[%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
+<span class="fc" id="L148">                String.format(&quot;%n%s]&quot;, &quot; &quot;.repeat(indent))</span>
             ));
     }
 
     public static String mapAsJson(Map&lt;?, ?&gt; mapObj, int indent) {
-<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (mapObj == null) {</span>
-<span class="fc" id="L152">            return &quot;null&quot;;</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">        } else if (mapObj.isEmpty()) {</span>
-<span class="fc" id="L154">            return &quot;{}&quot;;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (mapObj == null) {</span>
+<span class="fc" id="L154">            return &quot;null&quot;;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        } else if (mapObj.isEmpty()) {</span>
+<span class="fc" id="L156">            return &quot;{}&quot;;</span>
         }
-<span class="fc" id="L156">        return mapObj.entrySet().stream()</span>
-<span class="fc" id="L157">            .map(e -&gt; entryAsJson(e, indent + INDENT_JSON_PRETTY_PRINT))</span>
-<span class="fc" id="L158">            .collect(Collectors.joining(</span>
-<span class="fc" id="L159">                String.format(&quot;,%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
-<span class="fc" id="L160">                String.format(&quot;{%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
-<span class="fc" id="L161">                String.format(&quot;%n%s}&quot;, &quot; &quot;.repeat(indent))</span>
+<span class="fc" id="L158">        return mapObj.entrySet().stream()</span>
+<span class="fc" id="L159">            .map(e -&gt; entryAsJson(e, indent + INDENT_JSON_PRETTY_PRINT))</span>
+<span class="fc" id="L160">            .collect(Collectors.joining(</span>
+<span class="fc" id="L161">                String.format(&quot;,%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
+<span class="fc" id="L162">                String.format(&quot;{%n%s&quot;, &quot; &quot;.repeat(indent + INDENT_JSON_PRETTY_PRINT)),</span>
+<span class="fc" id="L163">                String.format(&quot;%n%s}&quot;, &quot; &quot;.repeat(indent))</span>
             ));
     }
 
     private static String entryAsJson(Map.Entry&lt;?,?&gt; entry, int indent) {
-<span class="fc" id="L166">        return jsonString(entry.getKey()) + &quot;: &quot; + valueAsJson(entry.getValue(), indent);</span>
+<span class="fc" id="L168">        return jsonString(entry.getKey()) + &quot;: &quot; + valueAsJson(entry.getValue(), indent);</span>
     }
 
     private static String valueAsJson(Object obj, int indent) {
-<span class="fc bfc" id="L170" title="All 5 branches covered.">        return obj == null ? &quot;null&quot; : switch (obj) {</span>
-<span class="fc" id="L171">            case Map&lt;?,?&gt; mapObj -&gt; mapAsJson(mapObj, indent);</span>
-<span class="fc" id="L172">            case Collection&lt;?&gt; seqObj -&gt; seqAsJson(seqObj, indent);</span>
-<span class="fc" id="L173">            default -&gt; jsonString(obj);</span>
+<span class="fc bfc" id="L172" title="All 5 branches covered.">        return obj == null ? &quot;null&quot; : switch (obj) {</span>
+<span class="fc" id="L173">            case Map&lt;?,?&gt; mapObj -&gt; mapAsJson(mapObj, indent);</span>
+<span class="fc" id="L174">            case Collection&lt;?&gt; seqObj -&gt; seqAsJson(seqObj, indent);</span>
+<span class="fc" id="L175">            default -&gt; jsonString(obj);</span>
         };
     }
 
     private static String jsonString(Object obj) {
-<span class="fc" id="L178">        return '&quot;' + StringEscapeUtils.escapeJson(String.valueOf(obj)) + '&quot;';</span>
+<span class="fc" id="L180">        return '&quot;' + StringEscapeUtils.escapeJson(String.valueOf(obj)) + '&quot;';</span>
     }
 
     private static final int INDENT_JSON_PRETTY_PRINT = 2;
 
     // --------------------------------------------------------------------------------------------
 
-<span class="fc" id="L185">    private SysDump() {</span>
+<span class="fc" id="L187">    private SysDump() {</span>
         // prohibit the creation of utility-class instance
-<span class="fc" id="L187">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
+<span class="fc" id="L189">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/02ae07734c8dd6a06cf8a38ca527526108114fad">sources at 02ae07734c8d</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/9afc5b07c500e188301591fdb587b7c30f1fbddf">sources at 9afc5b07c500</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -52,7 +52,7 @@ loadScripts(document, 'script');</script>
 <h1 title="All Classes and Interfaces" class="title">All Classes and Interfaces</h1>
 </div>
 <div id="all-classes-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="all-classes-table-tab0" role="tab" aria-selected="true" aria-controls="all-classes-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="all-classes-table-tab1" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab1', 2)" class="table-tab">Interfaces</button><button id="all-classes-table-tab2" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab2', 2)" class="table-tab">Classes</button><button id="all-classes-table-tab3" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab3', 2)" class="table-tab">Enum Classes</button><button id="all-classes-table-tab4" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab4', 2)" class="table-tab">Record Classes</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="all-classes-table-tab0" role="tab" aria-selected="true" aria-controls="all-classes-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="all-classes-table-tab1" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab1', 2)" class="table-tab">Interfaces</button><button id="all-classes-table-tab2" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab2', 2)" class="table-tab">Classes</button><button id="all-classes-table-tab3" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab3', 2)" class="table-tab">Enum Classes</button><button id="all-classes-table-tab4" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab4', 2)" class="table-tab">Record Classes</button><button id="all-classes-table-tab5" role="tab" aria-selected="false" aria-controls="all-classes-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('all-classes-table', 'all-classes-table-tab5', 2)" class="table-tab">Exception Classes</button></div>
 <div id="all-classes-table.tabpanel" role="tabpanel" aria-labelledby="all-classes-table-tab0">
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
@@ -126,7 +126,51 @@ and appears to be a light-weight wrapper (not holding the instance) over <code>R
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/helpers/CoreUtilsHelper.html" title="class in org.krmdemo.thtool.helpers">CoreUtilsHelper</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">This class represents a <b><code>th-tool</code></b>-helper that is a delegate to utility-classes of <b>core-utils</b>-library.</div>
+<div class="block">The template variable <code>cu</code>: <b>one name for every registered utility method</b>, plus the environment,
+the system properties and the runtime.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="org/krmdemo/thtool/cu/CuException.html" title="class in org.krmdemo.thtool.cu">CuException</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
+<div class="block">A mistake in a <code>cu</code> expression, with a message written for the template author and the
+<a href="org/krmdemo/thtool/cu/CuException.html#token()"><code>name</code></a> to point at in the template line (th-tool underlines it).</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/cu/CuNamespace.html" title="class in org.krmdemo.thtool.cu">CuNamespace</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">One utility class inside <code>cu</code>: <code>cu.MoreStrings.splitWordsList('a b')</code>.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/cu/CuOgnl.html" title="class in org.krmdemo.thtool.cu">CuOgnl</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Connects <a href="org/krmdemo/thtool/cu/CuScope.html" title="interface in org.krmdemo.thtool.cu"><code>CuScope</code></a> to OGNL, the expression language of plain Thymeleaf (th-tool), so that
+<code>${cu.anyMethod(...)}</code> calls a registered static method and <code>${cu.Namespace}</code> finds a namespace.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/cu/CuRegistry.html" title="class in org.krmdemo.thtool.cu">CuRegistry</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">All utility classes behind the template variable <code>cu</code>, collected from
+
+    the index "META-INF/cu/utilities" of every jar on the class path (written by the annotation
+        processor from <code>@CU</code>, or by hand), and
+    classes added explicitly (<a href="org/krmdemo/thtool/cu/CuRegistry.html#add(java.lang.String,java.lang.ClassLoader)"><code>CuRegistry.add(String, ClassLoader)</code></a>, the <code>--cu</code> option of th-tool).
+
+<b>How <code>cu.name(...)</code> is resolved</b> (the namespace is optional):
+
+    methods of "flat" classes (your own and core-utils <code>@CU</code> classes) come first, in class path order,
+        so the classes of your project (earlier on the class path) can override those of a library,
+    then methods of "nested" classes (the JDK, Apache Commons, <code>@CU(include = ...)</code>),
+        in the order of registration;
+    among them the template engine picks the overload that fits the arguments best, like Java does;
+        when two have exactly the same parameters, the earlier one wins
+        (<code>cu.which('name')</code> shows the order, <code>cu.StringUtils.name(...)</code> forces a class).
+</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/cu/CuRuntime.html" title="class in org.krmdemo.thtool.cu">CuRuntime</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Information about the running th-tool process, available in templates as <code>${cu.rt}</code>:
+<code>${cu.rt.javaVersion}</code>, <code>${cu.rt.hostName}</code>, <code>${cu.rt.ci}</code>, ...</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="org/krmdemo/thtool/cu/CuScope.html" title="interface in org.krmdemo.thtool.cu">CuScope</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">Something in an expression that has utility methods: the variable <code>cu</code> itself, or one of its
+namespaces (<code>cu.MoreStrings</code>).</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -201,38 +245,42 @@ first contained them — for "created / updated / published" dates of pages buil
 based on sequences of INTERNAL-releases and PUBLIC-releases,
 which are organized as <b><code>git</code></b>-tags to concrete specific commits.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafTool.html" title="class in org.krmdemo.thtool">ThymeleafTool</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThToolErrors.html" title="class in org.krmdemo.thtool">ThToolErrors</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Turns any failure of a template into a short report a template author can act on at once, like a compiler:</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafTool.html" title="class in org.krmdemo.thtool">ThymeleafTool</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">This class represents <b><code>th-tool</code></b> that could be used to process <code>*.md.th</code>, <code>*.html.th</code>
 and other <a href="https://www.thymeleaf.org/">Thymeleaf</a>-templates
 in the current project during the build and preparing the documentation for releases.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolCtx.html" title="class in org.krmdemo.thtool">ThymeleafToolCtx</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolCtx.html" title="class in org.krmdemo.thtool">ThymeleafToolCtx</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">This class represents the context of <a href="org/krmdemo/thtool/ThymeleafTool.html" title="class in org.krmdemo.thtool"><code>ThymeleafTool</code></a>, which holds the variables
 that are available later in <a href="https://www.thymeleaf.org/">Thymeleaf</a>-templates.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolEval.html" title="class in org.krmdemo.thtool">ThymeleafToolEval</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolEval.html" title="class in org.krmdemo.thtool">ThymeleafToolEval</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Sub-command <code>evaluate</code> of <b><code>th-tool</code></b> that evaluates the passed expression.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProc.html" title="class in org.krmdemo.thtool">ThymeleafToolProc</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProc.html" title="class in org.krmdemo.thtool">ThymeleafToolProc</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Sub-command <code>process</code> of <b><code>th-tool</code></b> that transforms the input-templates
+by <code>Thymeleaf-Engine</code> with <code>th-tool variables</code></div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProcDir.html" title="class in org.krmdemo.thtool">ThymeleafToolProcDir</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Sub-command <code>process</code> of <b><code>th-tool</code></b> that transforms the input-templates
 by <code>Thymeleaf-Engine</code> with <code>th-tool variables</code></div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProcDir.html" title="class in org.krmdemo.thtool">ThymeleafToolProcDir</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Sub-command <code>process</code> of <b><code>th-tool</code></b> that transforms the input-templates
-by <code>Thymeleaf-Engine</code> with <code>th-tool variables</code></div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/thtool/helpers/VersionTag.html" title="class in org.krmdemo.thtool.helpers">VersionTag</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/thtool/helpers/VersionTag.html" title="class in org.krmdemo.thtool.helpers">VersionTag</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">This Java-record is used to parse the <b><code>git</code></b>-tag that represents the version of maven-project,
 which must look like <code>&lt;major&gt;.&lt;minor&gt;.&lt;incremental&gt;</code> (without qualifier !!!).</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/helpers/ZeroSpaceHelper.html" title="class in org.krmdemo.thtool.helpers">ZeroSpaceHelper</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/helpers/ZeroSpaceHelper.html" title="class in org.krmdemo.thtool.helpers">ZeroSpaceHelper</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">This class represents a <b><code>th-tool</code></b>-helper to obfuscate the strings with zero-spaces.</div>
 </div>
 </div>

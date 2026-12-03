@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/02ae07734c8dd6a06cf8a38ca527526108114fad">sources at 02ae07734c8d</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/9afc5b07c500e188301591fdb587b7c30f1fbddf">sources at 9afc5b07c500</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -128,44 +128,63 @@ date-time parts that know their previous and next neighbour.</div>
 <div class="block">Extension to <a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> that allows to link date-time parts
 with sequentially previous and next date-time parts in corresponding collection or map.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/buildinfo/MavenBuildInfo.html" title="class in org.krmdemo.core.buildinfo">MavenBuildInfo</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A function of one variable <code>x</code>, parsed from the way people write it: <code>x^2 - 2x - 3</code>,
+<code>2 sin(x) + 1</code>, <code>(x - 1)(x + 3)</code>, <code>e^(-x^2/2)</code>.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/buildinfo/MavenBuildInfo.html" title="class in org.krmdemo.core.buildinfo">MavenBuildInfo</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Implementation of <a href="org/krmdemo/core/buildinfo/BuildInfo.html" title="interface in org.krmdemo.core.buildinfo"><code>BuildInfo</code></a> with build-information that is loaded from properties-file,
 that is expected to be at classpath as a resource with path:</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">This enumeration is used to handle the entries with the same <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.Entry.html#getKey()" title="class or interface in java.util" class="external-link"><code>key</code></a>,
 when the stream of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.Entry.html" title="class or interface in java.util" class="external-link"><code>entries</code></a> are collected into linked map or sorted map.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/collect/MoreCollectors.html" title="class in org.krmdemo.core.collect">MoreCollectors</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/collect/MoreCollectors.html" title="class in org.krmdemo.core.collect">MoreCollectors</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">A factory of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collector.html" title="class or interface in java.util.stream" class="external-link"><code>Collector</code></a>s that allows to collect the stream of values into linked or sorted sets
 and the stream of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.Entry.html" title="class or interface in java.util" class="external-link"><code>entries</code></a> and any other types into the linked or the sorted map.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/io/MoreFiles.html" title="class in org.krmdemo.core.io">MoreFiles</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/io/MoreFiles.html" title="class in org.krmdemo.core.io">MoreFiles</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Utility-class to load, to save and to copy files,
 that invokes standard JDK utilities, but wraps <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link"><code>IOException</code></a>
 into <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> and creates missing parent directories.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/io/MoreProperties.html" title="class in org.krmdemo.core.io">MoreProperties</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/io/MoreProperties.html" title="class in org.krmdemo.core.io">MoreProperties</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Utility-class that simplifies the access to the content of any properties-files at file-system or in classpath.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/collect/MoreStreams.html" title="class in org.krmdemo.core.collect">MoreStreams</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/collect/MoreStreams.html" title="class in org.krmdemo.core.collect">MoreStreams</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Utility-class that provides methods to transform the stream or var-args-arrays of values into linked or sorted sets
 and stream or var-args-arrays of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.Entry.html" title="class or interface in java.util" class="external-link"><code>entries</code></a> into linked or sorted map.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/text/MoreStrings.html" title="class in org.krmdemo.core.text">MoreStrings</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/text/MoreStrings.html" title="class in org.krmdemo.core.text">MoreStrings</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Utility-class to work with strings, words and characters
 (some extension to JDK and <code>StringUtils</code>)</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/lang/ObjectProps.html" title="class in org.krmdemo.core.lang">ObjectProps</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/lang/ObjectProps.html" title="class in org.krmdemo.core.lang">ObjectProps</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Utility-class to work with properties of any Java-object (some extension to JDK's reflection)</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/Plot.html" title="class in org.krmdemo.core.plot">Plot</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Simple math plots as SVG, with the look of matplotlib's defaults, from Java or from a th-tool template:
+<div class="snippet-container"><button class="copy snippet-copy" aria-label="Copy snippet" onclick="copySnippet(this)"><span data-copied="Copied!">Copy</span><img src="resource-files/copy.svg" alt="Copy snippet"></button>
+<pre class="snippet" id="snippet-org.krmdemo.core.plot.Plot3"><code class="language-java">String svg = Plot.plot()
+    .title("y = x^2 - 2x - 3")
+    .function("x^2 - 2x - 3")
+    .markIntercepts().markExtrema()
+    .svg();
+</code></pre>
+</div>
+
+In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().svg() })]</code>.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/lang/RandomHelper.html" title="class in org.krmdemo.core.lang">RandomHelper</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -191,21 +210,26 @@ and it's also used by other classes of the current package.</div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A snapshot of the most useful facts about the running JVM and its host, taken with <a href="org/krmdemo/core/sysinfo/SystemInfo.html#current()"><code>SystemInfo.current()</code></a>.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/Theme.html" title="class in org.krmdemo.core.dump">Theme</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/TexSvg.html" title="class in org.krmdemo.core.plot">TexSvg</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">A small subset of LaTeX math for labels in SVG, with no fonts or JavaScript: the result is plain
+<code>&lt;tspan&gt;</code> elements, so it shows the same in a browser, on GitHub and in any SVG viewer.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/Theme.html" title="class in org.krmdemo.core.dump">Theme</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Colors of a dump: one color per <a href="org/krmdemo/core/dump/Token.Kind.html" title="enum class in org.krmdemo.core.dump"><code>Token.Kind</code></a>, plus the background and the default text color.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/Theme.Mode.html" title="enum class in org.krmdemo.core.dump">Theme.Mode</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/Theme.Mode.html" title="enum class in org.krmdemo.core.dump">Theme.Mode</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">How a theme puts its colors into HTML and SVG.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/Token.html" title="class in org.krmdemo.core.dump">Token</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/Token.html" title="class in org.krmdemo.core.dump">Token</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A piece of a dumped line: its <a href="org/krmdemo/core/dump/Token.Kind.html" title="enum class in org.krmdemo.core.dump"><code>Token.Kind</code></a> decides how a <a href="org/krmdemo/core/dump/Theme.html" title="class in org.krmdemo.core.dump"><code>Theme</code></a> colors it,
 the <a href="org/krmdemo/core/dump/Token.html#text()"><code>Token.text()</code></a> is the raw, unescaped text (renderers escape it for their target).</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/Token.Kind.html" title="enum class in org.krmdemo.core.dump">Token.Kind</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/Token.Kind.html" title="enum class in org.krmdemo.core.dump">Token.Kind</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Kinds of tokens that JSON and YAML layouts produce.</div>
 </div>
 </div>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolProcDir.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolProcDir.java</span></div><h1>ThymeleafToolProcDir.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -51,8 +52,8 @@ import static org.krmdemo.core.io.MoreFiles.saveFileContent;
         The result is exactly the same as each file would be processed individually with the command @|bold process|@.
         &quot;&quot;&quot;
 )
-<span class="fc" id="L54">@Slf4j</span>
-<span class="fc" id="L55">public class ThymeleafToolProcDir implements Callable&lt;Integer&gt; {</span>
+<span class="fc" id="L55">@Slf4j</span>
+<span class="fc" id="L56">public class ThymeleafToolProcDir implements Callable&lt;Integer&gt; {</span>
 
     @ParentCommand
     ThymeleafTool tt;
@@ -105,50 +106,60 @@ import static org.krmdemo.core.io.MoreFiles.saveFileContent;
      */
     @Override
     public Integer call() throws Exception {
-<span class="fc" id="L108">        System.out.println(&quot;... executing 'th-tool' to process the directory: ...&quot;);</span>
-<span class="fc" id="L109">        tt.initVars();</span>
+<span class="fc" id="L109">        System.out.println(&quot;... executing 'th-tool' to process the directory: ...&quot;);</span>
+<span class="fc" id="L110">        tt.initVars();</span>
 
         // we have to add the file-resolver to be possible to work with Thymeleaf-Fragments
-<span class="fc" id="L112">        FileTemplateResolver fileResolver = new FileTemplateResolver();</span>
-<span class="fc" id="L113">        fileResolver.setOrder(1);</span>
-<span class="fc" id="L114">        fileResolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
-<span class="fc" id="L115">        fileResolver.setCacheable(false); // &lt;-- there's no need to cache things like that for CLI-application</span>
-<span class="fc" id="L116">        fileResolver.setCheckExistence(true);  // &lt;-- very important for the chain of resolvers</span>
-<span class="fc" id="L117">        tt.templateEngine.addTemplateResolver(fileResolver);</span>
+<span class="fc" id="L113">        FileTemplateResolver fileResolver = new FileTemplateResolver();</span>
+<span class="fc" id="L114">        fileResolver.setOrder(1);</span>
+<span class="fc" id="L115">        fileResolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L116">        fileResolver.setCacheable(false); // &lt;-- there's no need to cache things like that for CLI-application</span>
+<span class="fc" id="L117">        fileResolver.setCheckExistence(true);  // &lt;-- very important for the chain of resolvers</span>
+<span class="fc" id="L118">        tt.templateEngine.addTemplateResolver(fileResolver);</span>
 
-<span class="fc" id="L119">        System.out.println(&quot;- inputLocation --&gt; &quot; + inputLocation);</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (!Objects.requireNonNull(inputLocation).isDirectory()) {</span>
-<span class="fc" id="L121">            throw new IllegalArgumentException(String.format(</span>
+<span class="fc" id="L120">        System.out.println(&quot;- inputLocation --&gt; &quot; + inputLocation);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (!Objects.requireNonNull(inputLocation).isDirectory()) {</span>
+<span class="fc" id="L122">            throw new IllegalArgumentException(String.format(</span>
                 &quot;input location '%s' is not a directory&quot;, inputLocation));
         }
-<span class="fc" id="L124">        tt.varsCtx.getThToolHelper().setInputDir(inputLocation);</span>
+<span class="fc" id="L125">        tt.varsCtx.getThToolHelper().setInputDir(inputLocation);</span>
 
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (outputLocation == null) {</span>
-<span class="fc" id="L127">            System.out.println(&quot;- no processing and copying because output directory is not specified;&quot;);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (outputLocation == null) {</span>
+<span class="fc" id="L128">            System.out.println(&quot;- no processing and copying because output directory is not specified;&quot;);</span>
         } else {
-<span class="fc" id="L129">            System.out.println(&quot;- outputLocation --&gt; &quot; + outputLocation);</span>
+<span class="fc" id="L130">            System.out.println(&quot;- outputLocation --&gt; &quot; + outputLocation);</span>
         }
 
-<span class="fc" id="L132">        Result result = new Result();</span>
-<span class="fc" id="L133">        System.out.println(&quot;- processing result before --&gt; &quot; + DumpUtils.dumpAsJsonTxt(result));</span>
-<span class="fc bfc" id="L134" title="All 6 branches covered.">        if (result.countTotal() &gt; 0 &amp;&amp; outputLocation != null &amp;&amp; cleanOutput) {</span>
-<span class="fc" id="L135">            int removedCount = MoreFiles.removeSilent(outputLocation);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (removedCount &gt; 0) {</span>
-<span class="fc" id="L137">                System.out.printf(&quot;- output directory has been cleaned (%d items were removed);%n&quot;, removedCount);</span>
+<span class="fc" id="L133">        Result result = new Result();</span>
+<span class="fc" id="L134">        System.out.println(&quot;- processing result before --&gt; &quot; + DumpUtils.dumpAsJsonTxt(result));</span>
+<span class="fc bfc" id="L135" title="All 6 branches covered.">        if (result.countTotal() &gt; 0 &amp;&amp; outputLocation != null &amp;&amp; cleanOutput) {</span>
+<span class="fc" id="L136">            int removedCount = MoreFiles.removeSilent(outputLocation);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (removedCount &gt; 0) {</span>
+<span class="fc" id="L138">                System.out.printf(&quot;- output directory has been cleaned (%d items were removed);%n&quot;, removedCount);</span>
             }
         }
 
-<span class="fc" id="L141">        result.processPairs.forEach(Result.Pair::handle);</span>
-<span class="fc" id="L142">        System.out.println(&quot;- processing result after ---&gt; &quot; + DumpUtils.dumpAsJsonTxt(result));</span>
+<span class="fc" id="L142">        result.processPairs.forEach(Result.Pair::handle);</span>
+<span class="fc" id="L143">        System.out.println(&quot;- processing result after ---&gt; &quot; + DumpUtils.dumpAsJsonTxt(result));</span>
 
-<span class="fc" id="L144">        return 0;</span>
+        // every broken template is reported (not only the first), like a compiler does
+<span class="fc" id="L146">        List&lt;String&gt; errors = result.processPairs.stream()</span>
+<span class="fc" id="L147">            .map(Result.Pair::getError).filter(Objects::nonNull).toList();</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        if (!errors.isEmpty()) {</span>
+<span class="fc" id="L149">            errors.forEach(System.err::print);</span>
+<span class="fc" id="L150">            System.err.printf(&quot;%d of %d templates failed%n&quot;, errors.size(),</span>
+<span class="fc" id="L151">                result.processPairs.stream().filter(Result.Pair::isProcessing).count());</span>
+<span class="fc" id="L152">            return 1;</span>
+        }
+<span class="fc" id="L154">        return 0;</span>
     }
 
-<span class="fc" id="L147">    private enum HandleStatus {</span>
-<span class="fc" id="L148">        UNHANDLED,</span>
-<span class="fc" id="L149">        NO_OUTPUT,</span>
-<span class="fc" id="L150">        COPIED,</span>
-<span class="fc" id="L151">        PROCESSED</span>
+<span class="fc" id="L157">    private enum HandleStatus {</span>
+<span class="fc" id="L158">        UNHANDLED,</span>
+<span class="fc" id="L159">        NO_OUTPUT,</span>
+<span class="fc" id="L160">        COPIED,</span>
+<span class="fc" id="L161">        PROCESSED,</span>
+<span class="fc" id="L162">        FAILED</span>
     }
 
     @JsonPropertyOrder(alphabetic = true)
@@ -157,36 +168,36 @@ import static org.krmdemo.core.io.MoreFiles.saveFileContent;
 
         @JsonGetter(&quot;count-total&quot;)
         public int countTotal() {
-<span class="fc" id="L160">            return processPairs.size();</span>
+<span class="fc" id="L171">            return processPairs.size();</span>
         }
 
         @JsonGetter(&quot;count-to-process&quot;)
         public int countToProcess() {
-<span class="fc" id="L165">            return (int) processPairs.stream().filter(Pair::isProcessing).count();</span>
+<span class="fc" id="L176">            return (int) processPairs.stream().filter(Pair::isProcessing).count();</span>
         }
 
         @JsonGetter(&quot;count-to-copy&quot;)
         public int countToCopy() {
-<span class="fc" id="L170">            return countTotal() - countToProcess();</span>
+<span class="fc" id="L181">            return countTotal() - countToProcess();</span>
         }
 
         @JsonGetter(&quot;files-to-process&quot;)
         public SortedSet&lt;String&gt; filesToProcess() {
-<span class="fc" id="L175">            final Path inputDirPath = inputLocation.toPath().toAbsolutePath();</span>
-<span class="fc" id="L176">            return processPairs.stream()</span>
-<span class="fc" id="L177">                .filter(Pair::isProcessing)</span>
-<span class="fc" id="L178">                .map(pair -&gt; inputDirPath.relativize(pair.input.toPath().toAbsolutePath()))</span>
-<span class="fc" id="L179">                .map(String::valueOf)</span>
-<span class="fc" id="L180">                .collect(toSortedSet());</span>
+<span class="fc" id="L186">            final Path inputDirPath = inputLocation.toPath().toAbsolutePath();</span>
+<span class="fc" id="L187">            return processPairs.stream()</span>
+<span class="fc" id="L188">                .filter(Pair::isProcessing)</span>
+<span class="fc" id="L189">                .map(pair -&gt; inputDirPath.relativize(pair.input.toPath().toAbsolutePath()))</span>
+<span class="fc" id="L190">                .map(String::valueOf)</span>
+<span class="fc" id="L191">                .collect(toSortedSet());</span>
         }
 
         @JsonGetter(&quot;result-status-map&quot;)
         public EnumMap&lt;HandleStatus, Integer&gt; resultStatusMap() {
-<span class="fc" id="L185">            return processPairs.stream().collect(</span>
-<span class="fc" id="L186">                groupingBy(</span>
+<span class="fc" id="L196">            return processPairs.stream().collect(</span>
+<span class="fc" id="L197">                groupingBy(</span>
                     Pair::getHandleStatus,
-<span class="fc" id="L188">                    () -&gt; new EnumMap&lt;&gt;(HandleStatus.class),  // new EnumMap&lt;&gt;(map) fails when the map is empty</span>
-<span class="fc" id="L189">                    summingInt(v -&gt; 1)</span>
+<span class="fc" id="L199">                    () -&gt; new EnumMap&lt;&gt;(HandleStatus.class),  // new EnumMap&lt;&gt;(map) fails when the map is empty</span>
+<span class="fc" id="L200">                    summingInt(v -&gt; 1)</span>
                 )
             );
         }
@@ -196,106 +207,112 @@ import static org.krmdemo.core.io.MoreFiles.saveFileContent;
             @Getter private final File input;
             @Getter private final File output;
             @Getter private final boolean processing;
-<span class="fc" id="L199">            @Getter private HandleStatus handleStatus = HandleStatus.UNHANDLED;</span>
-<span class="fc" id="L200">            private Pair(Path walkPath) {</span>
-<span class="fc" id="L201">                Path inputDirPath = inputLocation.toPath().toAbsolutePath();</span>
-<span class="fc" id="L202">                Path relativePath = inputDirPath.relativize(walkPath.toAbsolutePath());</span>
-<span class="fc" id="L203">                this.input = walkPath.toFile();</span>
-<span class="fc bfc" id="L204" title="All 2 branches covered.">                this.output = outputLocation == null ? null</span>
-<span class="fc" id="L205">                    : outputLocation.toPath().toAbsolutePath().normalize().resolve(relativePath).toFile();</span>
-<span class="fc bfc" id="L206" title="All 4 branches covered.">                this.processing = shouldProcess(walkPath) &amp;&amp; !shouldSkip(walkPath);</span>
-<span class="fc" id="L207">            }</span>
+<span class="fc" id="L210">            @Getter private HandleStatus handleStatus = HandleStatus.UNHANDLED;</span>
+            @Getter @JsonIgnore private String error;
+<span class="fc" id="L212">            private Pair(Path walkPath) {</span>
+<span class="fc" id="L213">                Path inputDirPath = inputLocation.toPath().toAbsolutePath();</span>
+<span class="fc" id="L214">                Path relativePath = inputDirPath.relativize(walkPath.toAbsolutePath());</span>
+<span class="fc" id="L215">                this.input = walkPath.toFile();</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">                this.output = outputLocation == null ? null</span>
+<span class="fc" id="L217">                    : outputLocation.toPath().toAbsolutePath().normalize().resolve(relativePath).toFile();</span>
+<span class="fc bfc" id="L218" title="All 4 branches covered.">                this.processing = shouldProcess(walkPath) &amp;&amp; !shouldSkip(walkPath);</span>
+<span class="fc" id="L219">            }</span>
             private void handle() {
-<span class="fc bfc" id="L209" title="All 2 branches covered.">                if (output == null) {</span>
-<span class="fc" id="L210">                    handleStatus = HandleStatus.NO_OUTPUT;</span>
-<span class="fc bfc" id="L211" title="All 2 branches covered.">                } else if (isProcessing()) {</span>
-<span class="fc" id="L212">                    tt.varsCtx.getThToolHelper().setInputFile(input);</span>
-<span class="fc" id="L213">                    String outputContent = tt.templateEngine.process(input.getPath(), tt.varsCtx);</span>
-<span class="fc" id="L214">                    saveFileContent(output, outputContent);</span>
-<span class="fc" id="L215">                    handleStatus = HandleStatus.PROCESSED;</span>
-<span class="fc" id="L216">                } else {</span>
-<span class="fc" id="L217">                    copyFile(input, output);</span>
-<span class="fc" id="L218">                    handleStatus = HandleStatus.COPIED;</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                if (output == null) {</span>
+<span class="fc" id="L222">                    handleStatus = HandleStatus.NO_OUTPUT;</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">                } else if (isProcessing()) {</span>
+<span class="fc" id="L224">                    tt.varsCtx.getThToolHelper().setInputFile(input);</span>
+                    try {
+<span class="fc" id="L226">                        String outputContent = tt.templateEngine.process(input.getPath(), tt.varsCtx);</span>
+<span class="fc" id="L227">                        saveFileContent(output, outputContent);</span>
+<span class="fc" id="L228">                        handleStatus = HandleStatus.PROCESSED;</span>
+<span class="fc" id="L229">                    } catch (RuntimeException ex) {</span>
+<span class="fc" id="L230">                        error = tt.errorReport(ex);</span>
+<span class="fc" id="L231">                        handleStatus = HandleStatus.FAILED;</span>
+<span class="fc" id="L232">                    }</span>
+                } else {
+<span class="fc" id="L234">                    copyFile(input, output);</span>
+<span class="fc" id="L235">                    handleStatus = HandleStatus.COPIED;</span>
                 }
-<span class="fc" id="L220">            }</span>
+<span class="fc" id="L237">            }</span>
         }
 
-<span class="fc" id="L223">        @JsonProperty(&quot;match-patterns-to-process&quot;)</span>
+<span class="fc" id="L240">        @JsonProperty(&quot;match-patterns-to-process&quot;)</span>
         final List&lt;String&gt; matchPatternsToProc = new ArrayList&lt;&gt;();
 
-<span class="fc" id="L226">        @JsonProperty(&quot;match-patterns-to-skip&quot;)</span>
+<span class="fc" id="L243">        @JsonProperty(&quot;match-patterns-to-skip&quot;)</span>
         final List&lt;String&gt; matchPatternsToSkip = new ArrayList&lt;&gt;();
 
         final List&lt;Pair&gt; processPairs;
 
-<span class="fc" id="L231">        private Result() {</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">            if (matcherPatterns == null) {</span>
-<span class="fc" id="L233">                System.out.println(&quot;- no matching-patters specified - all files will be processed;&quot;);</span>
+<span class="fc" id="L248">        private Result() {</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (matcherPatterns == null) {</span>
+<span class="fc" id="L250">                System.out.println(&quot;- no matching-patters specified - all files will be processed;&quot;);</span>
             } else {
-<span class="fc" id="L235">                System.out.println(&quot;- matcherPatterns --&gt; &quot; + Arrays.toString(matcherPatterns));</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">                for (String patternStr : matcherPatterns) {</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">                    if (patternStr.startsWith(&quot;!&quot;)) {</span>
-<span class="fc" id="L238">                        matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(1)));</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">                    } else if (patternStr.startsWith(&quot;:-:&quot;)) {</span>
-<span class="fc" id="L240">                        matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(3)));</span>
+<span class="fc" id="L252">                System.out.println(&quot;- matcherPatterns --&gt; &quot; + Arrays.toString(matcherPatterns));</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">                for (String patternStr : matcherPatterns) {</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">                    if (patternStr.startsWith(&quot;!&quot;)) {</span>
+<span class="fc" id="L255">                        matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(1)));</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">                    } else if (patternStr.startsWith(&quot;:-:&quot;)) {</span>
+<span class="fc" id="L257">                        matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(3)));</span>
                     } else {
-<span class="fc" id="L242">                        matchPatternsToProc.add(pathMatcherPattern(patternStr));</span>
+<span class="fc" id="L259">                        matchPatternsToProc.add(pathMatcherPattern(patternStr));</span>
                     }
                 }
             }
-<span class="fc" id="L246">            this.processPairs = buildPairList();</span>
-<span class="fc" id="L247">        }</span>
+<span class="fc" id="L263">            this.processPairs = buildPairList();</span>
+<span class="fc" id="L264">        }</span>
 
         private String pathMatcherPattern(String patternStr) {
-<span class="fc bfc" id="L250" title="All 2 branches covered.">            if (StringUtils.isBlank(patternStr)) {</span>
-<span class="fc" id="L251">                throw new IllegalArgumentException(&quot;path-matcher pattern must not be blank&quot;);</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            if (StringUtils.isBlank(patternStr)) {</span>
+<span class="fc" id="L268">                throw new IllegalArgumentException(&quot;path-matcher pattern must not be blank&quot;);</span>
             }
-<span class="fc bfc" id="L253" title="All 5 branches covered.">            return switch (patternStr.trim()) {</span>
-<span class="fc bfc" id="L254" title="All 2 branches covered.">                case String patternGlob when patternGlob.startsWith(&quot;glob:&quot;) -&gt; patternGlob;</span>
-<span class="fc bfc" id="L255" title="All 2 branches covered.">                case String patternRegex when patternRegex.startsWith(&quot;regex:&quot;) -&gt; patternRegex;</span>
-<span class="fc bfc" id="L256" title="All 2 branches covered.">                case String patternUnknown when patternUnknown.contains(&quot;:&quot;) -&gt; {</span>
-<span class="fc" id="L257">                    String syntaxUnknown = patternUnknown.substring(0, patternUnknown.indexOf(':') + 1);</span>
-<span class="fc" id="L258">                    throw new IllegalArgumentException(String.format(</span>
+<span class="fc bfc" id="L270" title="All 5 branches covered.">            return switch (patternStr.trim()) {</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">                case String patternGlob when patternGlob.startsWith(&quot;glob:&quot;) -&gt; patternGlob;</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">                case String patternRegex when patternRegex.startsWith(&quot;regex:&quot;) -&gt; patternRegex;</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">                case String patternUnknown when patternUnknown.contains(&quot;:&quot;) -&gt; {</span>
+<span class="fc" id="L274">                    String syntaxUnknown = patternUnknown.substring(0, patternUnknown.indexOf(':') + 1);</span>
+<span class="fc" id="L275">                    throw new IllegalArgumentException(String.format(</span>
                         &quot;invalid syntax-prefix '%s' for path-matcher (only 'glob:' and 'regex:' are allowed)&quot;,
                         syntaxUnknown));
                 }
-<span class="fc bfc" id="L262" title="All 2 branches covered.">                case String patternFirstSlash when patternFirstSlash.startsWith(File.separator) -&gt;</span>
-<span class="fc" id="L263">                    &quot;glob:&quot; + inputLocation + patternFirstSlash;</span>
-<span class="fc" id="L264">                default -&gt; String.format(&quot;glob:%s/**%s&quot;, inputLocation, patternStr.trim());</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                case String patternFirstSlash when patternFirstSlash.startsWith(File.separator) -&gt;</span>
+<span class="fc" id="L280">                    &quot;glob:&quot; + inputLocation + patternFirstSlash;</span>
+<span class="fc" id="L281">                default -&gt; String.format(&quot;glob:%s/**%s&quot;, inputLocation, patternStr.trim());</span>
             };
         }
 
         private static Stream&lt;PathMatcher&gt; pathMatchers(List&lt;String&gt; matchPatterns) {
-<span class="fc" id="L269">            return matchPatterns.stream().map(FileSystems.getDefault()::getPathMatcher);</span>
+<span class="fc" id="L286">            return matchPatterns.stream().map(FileSystems.getDefault()::getPathMatcher);</span>
         }
 
         private boolean shouldProcess(Path walkPath) {
-<span class="fc bfc" id="L273" title="All 2 branches covered.">            if (matchPatternsToProc.isEmpty()) {</span>
-<span class="fc" id="L274">                return true;  // &lt;-- if not specified, all files should be processed as Thymeleaf-templates</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">            if (matchPatternsToProc.isEmpty()) {</span>
+<span class="fc" id="L291">                return true;  // &lt;-- if not specified, all files should be processed as Thymeleaf-templates</span>
             }
-<span class="fc" id="L276">            return pathMatchers(matchPatternsToProc).anyMatch(</span>
-<span class="fc" id="L277">                pathMatcher -&gt; pathMatcher.matches(walkPath)</span>
+<span class="fc" id="L293">            return pathMatchers(matchPatternsToProc).anyMatch(</span>
+<span class="fc" id="L294">                pathMatcher -&gt; pathMatcher.matches(walkPath)</span>
             );
         }
 
         private boolean shouldSkip(Path walkPath) {
-<span class="fc bfc" id="L282" title="All 2 branches covered.">            if (matchPatternsToSkip.isEmpty()) {</span>
-<span class="fc" id="L283">                return false;  // &lt;-- if not specified, nothing should be skipped</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">            if (matchPatternsToSkip.isEmpty()) {</span>
+<span class="fc" id="L300">                return false;  // &lt;-- if not specified, nothing should be skipped</span>
             }
-<span class="fc" id="L285">            return pathMatchers(matchPatternsToSkip).anyMatch(</span>
-<span class="fc" id="L286">                pathMatcher -&gt; pathMatcher.matches(walkPath)</span>
+<span class="fc" id="L302">            return pathMatchers(matchPatternsToSkip).anyMatch(</span>
+<span class="fc" id="L303">                pathMatcher -&gt; pathMatcher.matches(walkPath)</span>
             );
         }
 
         private List&lt;Pair&gt; buildPairList() {
-<span class="fc" id="L291">            try (Stream&lt;Path&gt; walkPathStream = Files.walk(inputLocation.toPath())) {</span>
-<span class="fc" id="L292">                return walkPathStream</span>
-<span class="fc" id="L293">                    .filter(walkPath -&gt; walkPath.toFile().isFile())</span>
-<span class="fc" id="L294">                    .map(Pair::new)</span>
-<span class="fc" id="L295">                    .toList();</span>
-<span class="fc" id="L296">            } catch (IOException ioEx) {</span>
-<span class="fc" id="L297">                logException(ioEx, &quot;an exception when creating a list of pairs to process input-dir '%s'&quot;, inputLocation);</span>
-<span class="fc" id="L298">                return Collections.emptyList();</span>
+<span class="fc" id="L308">            try (Stream&lt;Path&gt; walkPathStream = Files.walk(inputLocation.toPath())) {</span>
+<span class="fc" id="L309">                return walkPathStream</span>
+<span class="fc" id="L310">                    .filter(walkPath -&gt; walkPath.toFile().isFile())</span>
+<span class="fc" id="L311">                    .map(Pair::new)</span>
+<span class="fc" id="L312">                    .toList();</span>
+<span class="fc" id="L313">            } catch (IOException ioEx) {</span>
+<span class="fc" id="L314">                logException(ioEx, &quot;an exception when creating a list of pairs to process input-dir '%s'&quot;, inputLocation);</span>
+<span class="fc" id="L315">                return Collections.emptyList();</span>
             }
         }
     }
@@ -303,7 +320,7 @@ import static org.krmdemo.core.io.MoreFiles.saveFileContent;
     // --------------------------------------------------------------------------------------------
 
     private static void logException(Throwable throwable, String formatString, Object... formatArgs) {
-<span class="fc" id="L306">        log.atWarn().setCause(throwable).log(() -&gt; String.format(formatString, formatArgs));</span>
-<span class="fc" id="L307">    }</span>
+<span class="fc" id="L323">        log.atWarn().setCause(throwable).log(() -&gt; String.format(formatString, formatArgs));</span>
+<span class="fc" id="L324">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
