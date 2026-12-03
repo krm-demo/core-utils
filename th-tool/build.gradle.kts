@@ -1,11 +1,20 @@
 plugins {
-    id("cu.application-conventions")
+    id("cu.library-conventions")
+    id("cu.javadoc-conventions")
+    application
 }
 
 description = "th-tool: renders Thymeleaf templates (Markdown, HTML, any text) with JSON/properties variables and helpers"
 
 application {
     mainClass = "org.krmdemo.thtool.ThymeleafTool"
+}
+
+// "Main-Class" lets JBang run the published jar by its coordinates:  jbang io.github.krm-demo:th-tool:<version> ...
+tasks.jar {
+    manifest {
+        attributes("Main-Class" to application.mainClass.get())
+    }
 }
 
 dependencies {

@@ -34,6 +34,18 @@ jobs:
       - name: Build and test
         run: ./gradlew build --continue
 
+      # End-to-end: the jars as users get them - from a Maven repository (here ~/.m2), run with JBang
+      - name: Install JBang
+        run: |
+          curl -Ls https://sh.jbang.dev | bash -s - app setup
+          echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"
+      - name: JBang end-to-end tests
+        run: |
+          ./gradlew publishToMavenLocal --quiet
+          VERSION=$(./gradlew -q properties --property version | awk '/^version:/ {print $2}')
+          echo "testing version $VERSION"
+          .github/jbang-it.sh "$VERSION"
+
       - name: Test reports
         if: always()
         uses: actions/upload-artifact@v4

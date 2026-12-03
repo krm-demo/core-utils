@@ -1,0 +1,16 @@
+{
+  "aliases": {
+    "th-tool": {
+      "script-ref": "io.github.krm-demo:th-tool:${jbang.app.version:RELEASE}",
+      "description": "Renders Thymeleaf templates (Markdown, HTML, any text) with JSON variables and helpers"
+    },
+    "dump": {
+      "script-ref": "examples/jbang/DumpJson.java",
+      "description": "Shows a JSON file as colored JSON or YAML, or saves it as SVG/HTML"
+    },
+    "sysinfo": {
+      "script-ref": "examples/jbang/SysInfo.java",
+      "description": "A short report about this JVM and host"
+    }
+  }
+}

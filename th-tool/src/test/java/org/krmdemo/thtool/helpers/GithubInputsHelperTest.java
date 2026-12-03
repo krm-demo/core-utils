@@ -31,11 +31,11 @@ public class GithubInputsHelperTest {
         assertThat("" + gih).isEqualTo("""
             {
               "githubInputs": {},
-              "releasing": "false",
-              "releasingInternal": "false",
-              "releasingPublic": "false",
-              "renderingMainPhase": "false",
-              "renderingNextPhase": "false"
+              "releasing": false,
+              "releasingInternal": false,
+              "releasingPublic": false,
+              "renderingMainPhase": false,
+              "renderingNextPhase": false
             }""");
     }
 
@@ -59,11 +59,11 @@ public class GithubInputsHelperTest {
                 "release_type": "INTERNAL",
                 "release_phase": "call-main"
               },
-              "releasing": "true",
-              "releasingInternal": "true",
-              "releasingPublic": "false",
-              "renderingMainPhase": "true",
-              "renderingNextPhase": "false"
+              "releasing": true,
+              "releasingInternal": true,
+              "releasingPublic": false,
+              "renderingMainPhase": true,
+              "renderingNextPhase": false
             }""");
     }
 
@@ -87,11 +87,11 @@ public class GithubInputsHelperTest {
                 "release_type": "PUBLIC",
                 "release_phase": "call-main"
               },
-              "releasing": "true",
-              "releasingInternal": "false",
-              "releasingPublic": "true",
-              "renderingMainPhase": "true",
-              "renderingNextPhase": "false"
+              "releasing": true,
+              "releasingInternal": false,
+              "releasingPublic": true,
+              "renderingMainPhase": true,
+              "renderingNextPhase": false
             }""");
     }
 
@@ -115,11 +115,11 @@ public class GithubInputsHelperTest {
                 "release_type": "INTERNAL",
                 "release_phase": "call-main-next"
               },
-              "releasing": "true",
-              "releasingInternal": "true",
-              "releasingPublic": "false",
-              "renderingMainPhase": "false",
-              "renderingNextPhase": "true"
+              "releasing": true,
+              "releasingInternal": true,
+              "releasingPublic": false,
+              "renderingMainPhase": false,
+              "renderingNextPhase": true
             }""");
     }
 
@@ -143,11 +143,11 @@ public class GithubInputsHelperTest {
                 "release_type": "PUBLIC",
                 "release_phase": "call-main-next"
               },
-              "releasing": "true",
-              "releasingInternal": "false",
-              "releasingPublic": "true",
-              "renderingMainPhase": "false",
-              "renderingNextPhase": "true"
+              "releasing": true,
+              "releasingInternal": false,
+              "releasingPublic": true,
+              "renderingMainPhase": false,
+              "renderingNextPhase": true
             }""");
     }
 }

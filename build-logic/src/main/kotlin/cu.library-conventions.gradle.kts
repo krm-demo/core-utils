@@ -20,7 +20,11 @@ java {
 tasks.jar {
     manifest {
         attributes(
-            "Automatic-Module-Name" to "org.krmdemo.${project.name.substringBefore("-utils").replace("-", "")}",
+            "Automatic-Module-Name" to "org.krmdemo." + when (project.name) {
+                "core-utils" -> "core"
+                "core-utils-javadoc" -> "javadoc"
+                else -> project.name.replace("-", "")
+            },
             "Implementation-Title" to project.name,
             "Implementation-Version" to project.version,
         )
