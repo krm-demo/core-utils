@@ -25,7 +25,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.krmdemo.core.collect.MoreStreams.keyValue;
 import static org.krmdemo.core.collect.MoreStreams.linkedMap;
-import static org.krmdemo.core.collect.MoreStreams.linkedMapWithNulls;
 import static org.krmdemo.core.collect.MoreStreams.linkedSet;
 import static org.krmdemo.core.collect.MoreStreams.nameValue;
 import static org.krmdemo.core.collect.MoreStreams.sortedMap;
@@ -83,21 +82,20 @@ public class MoreStreamsTest {
     }
 
     @Test
-    @DisplayName("Test of linkedMapWithNulls(...)")
-    void testLinkedMapWithNulls() {
-        Map<String, Object> row = linkedMapWithNulls(
+    @DisplayName("linkedMap(...) skips null and blank keys and values; later keys overwrite")
+    void testLinkedMapSkipsMissingValues() {
+        Map<String, Object> row = linkedMap(
             nameValue("day", "2026-12-03"),
             nameValue("n", 2L),
             nameValue("lat", null),
             null,
             keyValue(null, "no key"),
-            nameValue("lon", null),
+            nameValue(" ", "blank key"),
+            nameValue("note", ""),
+            nameValue("memo", " \t"),
             nameValue("n", 3L));
-        assertThat(row.keySet()).containsExactly("day", "n", "lat", "lon");
-        assertThat(row).containsEntry("n", 3L).containsEntry("lat", null).containsEntry("lon", null);
-        assertThat(linkedMap(nameValue("lat", null), nameValue("n", 1)).keySet())
-            .as("linkedMap(...) still skips null values").containsExactly("n");
-        assertThat(linkedMapWithNulls()).isEmpty();
+        assertThat(row).containsExactly(Map.entry("day", "2026-12-03"), Map.entry("n", 3L));
+        assertThat(sortedMap(nameValue("b", "x"), nameValue("a", " "))).containsOnlyKeys("b");
     }
 
     @Test @Order(3)
@@ -228,6 +226,9 @@ public class MoreStreamsTest {
         assertThat(MoreStreams.entryIsValid(keyValue(null, 1))).isFalse();
         assertThat(MoreStreams.entryIsValid(keyValue("a", null))).isFalse();
         assertThat(MoreStreams.entryIsValid(keyValue("a", 1))).isTrue();
+        assertThat(MoreStreams.entryIsValid(keyValue("", 1))).as("blank key").isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue("a", " "))).as("blank value").isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue(new StringBuilder("k"), new StringBuilder("v")))).isTrue();
 
         assertThat(linkedMap(nameValue("b", 1), null, nameValue("a", null), keyValue(null, 3)))
             .containsExactly(Map.entry("b", 1));

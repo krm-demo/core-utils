@@ -1,5 +1,7 @@
 package org.krmdemo.core.collect;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -424,46 +426,26 @@ public class MoreStreams {
     }
 
     /**
-     * The same as {@link #linkedMap(Map.Entry[]) linkedMap(entries...)}, but entries whose value is {@code null}
-     * are kept, so a missing value stays in the map as {@code null} (for example, {@code "lat": null} in a JSON answer).
-     * Entries that are {@code null} themselves or have a {@code null} key are skipped; a later entry with the same key
-     * overwrites an earlier one, as with {@link MergeFunction#OVERWRITE}.
-     * <hr/>
-     * Create the entries with {@link #nameValue(String, Object)} or {@link #keyValue(Object, Object)}
-     * (JDK's {@link Map#entry(Object, Object)} rejects {@code null} values):
+     * The filter of all map-building methods of this class: an entry is skipped when it is {@code null},
+     * or its key or value is {@code null} (JDK's collectors reject those) or blank
+     * (a {@link CharSequence} that is empty or only whitespace). So a map of optional values needs no checks:
      * {@snippet :
-     * Map<String, Object> row = linkedMapWithNulls(
+     * Map<String, Object> row = linkedMap(
      *     nameValue("city", "Madrid"),
-     *     nameValue("lat", null));      // {"city":"Madrid","lat":null}
+     *     nameValue("lat", null),       // skipped
+     *     nameValue("note", " "));      // skipped
+     * // {"city":"Madrid"}
      * }
      *
-     * @param entriesArr var-args-arrays of entries
-     * @return the linked map with the entries in their order, as {@link SequencedMap}
-     * @param <K> the type of key
-     * @param <V> the type of value
-     */
-    @SafeVarargs
-    @SuppressWarnings("varargs")
-    public static <K, V> SequencedMap<K, V>
-    linkedMapWithNulls(Map.Entry<K,V>... entriesArr) {
-        SequencedMap<K, V> map = new LinkedHashMap<>();
-        for (Map.Entry<K, V> entry : entriesArr) {
-            if (entry != null && entry.getKey() != null) {
-                map.put(entry.getKey(), entry.getValue());
-            }
-        }
-        return map;
-    }
-
-    /**
-     * In order to avoid {@link NullPointerException} in JDK's collectors
-     * all entries that are {@code null} or whose key or value is {@code null} should be filtered out.
-     *
      * @param entry an entry to filter
-     * @return {@code true} if the entry is valid and otherwise - {@code false}
+     * @return {@code true} if the entry goes into a map, {@code false} if it is skipped
      */
     public static boolean entryIsValid(Map.Entry<?,?> entry) {
-        return entry != null && entry.getKey() != null && entry.getValue() != null;
+        return entry != null && isPresent(entry.getKey()) && isPresent(entry.getValue());
+    }
+
+    private static boolean isPresent(Object obj) {
+        return obj instanceof CharSequence chars ? StringUtils.isNotBlank(chars) : obj != null;
     }
 
     // --------------------------------------------------------------------------------------------

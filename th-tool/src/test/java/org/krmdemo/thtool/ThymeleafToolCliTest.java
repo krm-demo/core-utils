@@ -103,6 +103,16 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void blankPropertiesAreNotVariables() throws IOException {
+        write(varsDir.resolve("var-opts.properties"), "name=x\nempty=\nspaces=\\u0020\n");
+        assertThat(run("eval", "opts.name + ' ' + opts.containsKey('empty') + ' ' + opts.containsKey('spaces')")).isZero();
+        assertThat(out()).isEqualTo("x false false");
+        write(varsDir.resolve("var-blank.properties"), "only=\n");
+        assertThat(run("eval", "blank == null")).as("nothing left: no variable at all").isZero();
+        assertThat(out()).isEqualTo("true");
+    }
+
+    @Test
     void varsDirWithoutVariables() throws IOException {
         Path none = Files.createDirectories(tmp.resolve("none"));
         write(none.resolve("other.json"), "{}");

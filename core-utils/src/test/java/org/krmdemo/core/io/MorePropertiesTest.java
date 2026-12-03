@@ -30,6 +30,17 @@ public class MorePropertiesTest {
     }
 
     @Test
+    void testBlankValuesAreSkipped(@TempDir Path tempDir) throws Exception {
+        Path file = java.nio.file.Files.writeString(tempDir.resolve("blanks.properties"), """
+            kept = value
+            empty =
+            spaces = \u0020\u0020
+            """);
+        assertThat(MoreProperties.propsMapFromFile(file.toFile())).as("like every map of MoreStreams")
+            .containsExactly(Map.entry("kept", "value"));
+    }
+
+    @Test
     void testMissingOrUnreadableSourcesGiveNothing(@TempDir Path tempDir) throws Exception {
         assertThat(MoreProperties.propsMapFromFile(tempDir.resolve("missing.properties").toFile())).isEmpty();
         assertThat(MoreProperties.propsMapResource("/props/missing.properties")).isEmpty();
