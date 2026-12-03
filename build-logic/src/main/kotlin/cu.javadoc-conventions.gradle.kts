@@ -46,6 +46,15 @@ tasks.javadoc {
     )
     opts.addStringOption("-add-script", tagletsRoot.file("cu-javadoc.js").asFile.path)
     opts.addStringOption("-add-stylesheet", tagletsRoot.file("cu-javadoc.css").asFile.path)
+    // navigation on every page: the release catalog, the sources of exactly this version, its test and coverage reports
+    val ref = repoRef.get()
+    opts.addStringOption("top",
+        "<nav class=\"cu-top\">" +
+        "<a href=\"https://krm-demo.github.io/core-utils/\">core-utils &middot; release catalog</a>" +
+        "<a href=\"https://github.com/krm-demo/core-utils/tree/$ref\">sources at ${ref.take(12)}</a>" +
+        "<a href=\"{@docRoot}/test-report/index.html\">test report</a>" +
+        "<a href=\"{@docRoot}/coverage/index.html\">coverage</a>" +
+        "</nav>")
     opts.jFlags(
         "-Dcu.repo.url=https://github.com/krm-demo/core-utils",
         "-Dcu.repo.ref=${repoRef.get()}",

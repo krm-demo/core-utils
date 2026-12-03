@@ -81,7 +81,11 @@ public class ReleaseCatalog extends GitLogInfo {
 
     @JsonIgnore
     public CommitGroupMajor getFinalMajor() {
-        return majorGroupsMap.isEmpty() ? null : majorGroupsMap.firstEntry().getValue();
+        // the newest group that ends with a public release (a closed line ends with an internal one)
+        return majorGroupsMap.values().stream()
+            .filter(group -> group.versionTag() != null && group.versionTag().isPublicRelease())
+            .findFirst()
+            .orElse(majorGroupsMap.isEmpty() ? null : majorGroupsMap.firstEntry().getValue());
     }
 
     @JsonGetter("current-snapshot-group")

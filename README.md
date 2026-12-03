@@ -1,12 +1,15 @@
 # core-utils
 
-Small, dependable helpers around core Java, a JavaDoc that documents itself, and a template tool built on both.
+Java utilities, badges from build results, JavaDoc that documents itself, and a template tool built on them.
 
-| Module | Maven coordinates | What it is |
+| Module | Maven coordinates | Description |
 |---|---|---|
-| [`core-utils`](core-utils) | `io.github.krm-demo:core-utils` | the library: collections and streams, files and resources, JSON/YAML dumps in color, build info |
-| [`core-utils-javadoc`](core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets `{@cu.src}` `{@cu.tested}` `{@cu.img}` `{@cu.tex}` `{@cu.dot}` |
-| [`th-tool`](th-tool) | `io.github.krm-demo:th-tool` | command-line tool: Thymeleaf templates (Markdown, HTML, any text) with JSON variables and helpers |
+| [`core-utils`](core-utils) | `io.github.krm-demo:core-utils` | Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info |
+| [`core-utils-badges`](core-utils-badges) | `io.github.krm-demo:core-utils-badges` | Badges from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG |
+| [`core-utils-javadoc`](core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.tex} LaTeX formulas, {@cu.dot} Graphviz graphs |
+| [`th-tool`](th-tool) | `io.github.krm-demo:th-tool` | Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables |
+
+All four are released together with one version.
 
 Java 21 or newer. Documentation of every release, with test results and coverage:
 **https://krm-demo.github.io/core-utils/**
@@ -58,6 +61,19 @@ In a GitHub workflow, with the action in this repository:
 | `org.krmdemo.core.time` | `DateTimeTriplet` and friends: compact, "natural" date-time formatting |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
 
+## Badges
+
+`core-utils-badges` makes badges from the results of a build, as [shields.io](https://shields.io) links,
+Markdown, HTML, or SVG drawn locally (no network):
+
+```java
+Badges.coverage(Coverage.fromJacocoXml(Path.of("build/reports/jacoco/test/jacocoTestReport.xml"))).svg();
+Badges.tests(TestSummary.fromJunitXml(Path.of("build/test-results/test"))).markdown();
+Badges.mavenCentral("io.github.krm-demo", "core-utils", "21.30.2").html();
+```
+
+In th-tool templates: `[(${badges.coverage('build/reports/jacoco/test/jacocoTestReport.xml').svg()})]`.
+
 ## Self-documenting JavaDoc
 
 `core-utils-javadoc` adds inline tags to JavaDoc, so the API documentation needs no separate site:
@@ -87,9 +103,29 @@ See the package documentation of `org.krmdemo.javadoc` for the Gradle setup.
 ./gradlew publishToMavenLocal && .github/jbang-it.sh 21.30.1-SNAPSHOT   # JBang end-to-end tests
 ```
 
-All versions of libraries, plugins, Gradle and GitHub actions are in [`gradle/libs.versions.toml`](gradle/libs.versions.toml)
-and the workflow files. Dependabot proposes updates every day; a pull request whose build is green is merged
-automatically ([`dependabot-merge.yml`](.github/workflows/dependabot-merge.yml)).
+Versions of libraries, plugins, Gradle and GitHub actions are kept up to date by Dependabot: it proposes updates
+every day, and a pull request whose build is green is merged automatically
+([`dependabot-merge.yml`](.github/workflows/dependabot-merge.yml)); a failing one stays open.
+
+## Dependencies
+
+Every version is in [`gradle/libs.versions.toml`](gradle/libs.versions.toml), with the reason it is used.
+
+| Module | Depends on | Why |
+|---|---|---|
+| `core-utils` | Jackson (`databind`, `jsr310`) | turning objects into trees for `Dump`, reading JSON (`Json`), `java.time` values |
+| | Apache Commons (`lang3`, `text`, `io`) | core helpers |
+| `core-utils-badges` | - | JDK only |
+| `core-utils-javadoc` | - | JDK only: the taglets run inside the `javadoc` tool |
+| `th-tool` | `core-utils`, `core-utils-badges` | the helpers available in templates (`cu`, `badges`) |
+| | [picocli](https://picocli.info) | the command line: `eval`, `process`, `process-dir`, help |
+| | [Thymeleaf](https://www.thymeleaf.org) | the template engine |
+| | [JGit](https://www.eclipse.org/jgit/) | git history and tags for the release catalog, without the `git` command |
+| | Jackson (`dataformat-xml`), [Open Test Reporting](https://github.com/ota4j-team/open-test-reporting) | reading JaCoCo and JUnit reports for badges and test-report pages |
+| | Apache Commons (`lang3`, `text`) | core helpers |
+| | SLF4J + Logback | logging into `build/logs` (the console is for results only) |
+| | Lombok | compile time only |
+| tests | JUnit 6, AssertJ, Mockito | |
 
 ## Versions and releases
 
@@ -109,4 +145,4 @@ Settings for releases: secrets `GPG_SIGNING_KEY` (base64 of the exported secret 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2025-2026 krm-demo

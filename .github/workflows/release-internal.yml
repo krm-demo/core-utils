@@ -79,6 +79,19 @@ jobs:
           ( cd core-utils/build/docs-site && zip -q -r "../../../build/core-utils-$VERSION-docs.zip" . )
           cp "th-tool/build/libs/th-tool-$VERSION.jar" build/
 
+      - name: Validate the bundle with Maven Central (nothing is published)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          if [ -z "$MAVEN_CENTRAL_USERNAME" ]; then
+            echo "::warning::secrets MAVEN_CENTRAL_USERNAME/PASSWORD are not set: the bundle was not validated by Maven Central"
+            echo "- ⚠️ not validated by Maven Central (no secrets)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          .github/central-publish.sh "build/core-utils-$VERSION-bundle.zip" "core-utils $VERSION (validation)" --validate-only
+
       - name: JBang end-to-end tests of this version
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -99,7 +112,8 @@ jobs:
           cat > build/release-notes.md <<EOF
           Internal release **$VERSION** (staging). Promote it to Maven Central with the workflow *release-public*.
 
-          - Maven (GitHub Packages): \`io.github.krm-demo:core-utils:$VERSION\`, \`io.github.krm-demo:th-tool:$VERSION\`, \`io.github.krm-demo:core-utils-javadoc:$VERSION\`
+          - Maven (GitHub Packages): \`io.github.krm-demo:core-utils:$VERSION\`, \`io.github.krm-demo:core-utils-badges:$VERSION\`, \`io.github.krm-demo:core-utils-javadoc:$VERSION\`, \`io.github.krm-demo:th-tool:$VERSION\`
+          - Release catalog: https://krm-demo.github.io/core-utils/#v$VERSION
           - Documentation: https://krm-demo.github.io/core-utils/$VERSION/core-utils/
           - \`core-utils-$VERSION-bundle.zip\`: the signed Maven Central bundle that a public release uploads as it is
           EOF

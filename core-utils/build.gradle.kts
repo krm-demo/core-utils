@@ -3,7 +3,7 @@ plugins {
     id("cu.javadoc-conventions")
 }
 
-description = "Utilities for core Java: collections and streams, files and resources, JSON/YAML dumps in color, build info"
+description = "Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info"
 
 dependencies {
     api(platform(libs.jackson.bom))

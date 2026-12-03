@@ -1,5 +1,14 @@
-# Every external version lives here. Dependabot reads this file and opens pull requests for newer versions;
-# the auto-merge workflow merges them when the build is green (see .github/dependabot.yml).
+# Every external version of the build lives here, with the reason it is used.
+# Dependabot reads this file every day and opens pull requests for newer versions;
+# dependabot-merge.yml merges them when the build is green (see .github/dependabot.yml).
+#
+# Who uses what (also in README.md, "Dependencies"):
+#   core-utils          jackson, commons-lang3, commons-text, commons-io
+#   core-utils-badges   - (JDK only)
+#   core-utils-javadoc  - (JDK only: the taglets run inside the javadoc tool)
+#   th-tool             core-utils, core-utils-badges, picocli, thymeleaf, jgit, jackson (+xml),
+#                       open-test-reporting, commons-lang3, commons-text, slf4j + logback; lombok at compile time
+#   tests of all        junit, assertj, mockito
 
 [versions]
 jackson = "2.20.1"
@@ -16,27 +25,48 @@ lombok = "1.18.42"
 junit = "6.0.0"
 assertj = "3.27.6"
 mockito = "5.20.0"
+# the JaCoCo agent and reports of the Gradle "jacoco" plugin (test coverage)
 jacoco = "0.8.14"
 
 [libraries]
+# --- core ---------------------------------------------------------------------------------------------------
+# JSON: core-utils turns any object into a tree to dump it as JSON/YAML (Dump), reads JSON (Json), and
+# th-tool loads template variables from JSON files. The BOM keeps all Jackson modules on one version.
 jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+# java.time values (Instant, LocalDate, ...) in dumps and JSON
 jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
+# th-tool: reading the XML report of JaCoCo for coverage badges
 jackson-xml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-xml" }
+# Apache Commons: core helpers (strings, system properties, exceptions; text escaping; IO streams and files)
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
 commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+
+# --- th-tool ------------------------------------------------------------------------------------------------
+# the command line of th-tool: sub-commands eval / process / process-dir, options, help with colors
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+# annotation processor of picocli: checks the commands at compile time and writes GraalVM native-image config
+picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
+# the template engine of th-tool (Markdown, HTML, any text)
+thymeleaf = { module = "org.thymeleaf:thymeleaf", version.ref = "thymeleaf" }
+# reading the git history and tags in th-tool (release catalog, README badges) without the git command
+jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
+# th-tool: HTML test report from the Open Test Reporting XML that JUnit writes
+open-test-reporting-tooling = { module = "org.opentest4j.reporting:open-test-reporting-tooling-core", version.ref = "open-test-reporting" }
+# logging of th-tool into build/logs (never to the console: th-tool prints its results there)
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
-picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
-picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
-thymeleaf = { module = "org.thymeleaf:thymeleaf", version.ref = "thymeleaf" }
-jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
-open-test-reporting-tooling = { module = "org.opentest4j.reporting:open-test-reporting-tooling-core", version.ref = "open-test-reporting" }
+# compile time only: getters and loggers in th-tool (not a dependency of anything published)
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+
+# --- tests --------------------------------------------------------------------------------------------------
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+# writes the Open Test Reporting XML (junit.platform.reporting.open.xml.enabled) that th-tool turns into a report
 junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporting" }
+# fluent assertions
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+# mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
