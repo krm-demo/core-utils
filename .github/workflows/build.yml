@@ -20,16 +20,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # th-tool reads the git history and the release tags
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Build and test
         run: ./gradlew build --continue
@@ -48,7 +48,7 @@ jobs:
 
       - name: Test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports
           path: |
@@ -64,7 +64,7 @@ jobs:
           tar -C ~/.gradle -czf /tmp/gradle-home.tgz caches/modules-2 wrapper/dists
           ls -la /tmp/gradle-home.tgz
       - if: always() && startsWith(github.head_ref, 'reengineer/')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gradle-home
           path: /tmp/gradle-home.tgz
