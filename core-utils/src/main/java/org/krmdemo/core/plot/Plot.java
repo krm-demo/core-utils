@@ -744,7 +744,9 @@ public final class Plot {
         StringBuilder d = new StringBuilder();
         int n = 800;
         boolean pen = false;
-        double limit = (fr.yr[1] - fr.yr[0]) * 20;
+        double span = fr.yr[1] - fr.yr[0];
+        double limit = span * 20;
+        double prev = Double.NaN;
         for (int i = 0; i <= n; i++) {
             double x = fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n;
             double y = f.at(x);
@@ -752,8 +754,13 @@ public final class Plot {
                 pen = false;
                 continue;
             }
+            // a jump across most of the plot between two samples is a pole (tan x, 1/x): no line across it
+            if (pen && Math.abs(y - prev) > span * 0.9 && Math.signum(y - fr.yr[0] - span / 2) != Math.signum(prev - fr.yr[0] - span / 2)) {
+                pen = false;
+            }
             d.append(pen ? " L" : (d.length() == 0 ? "M" : " M")).append(n(fr.px(x))).append(',').append(n(fr.py(y)));
             pen = true;
+            prev = y;
         }
         return d.toString();
     }

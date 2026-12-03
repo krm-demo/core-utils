@@ -54,7 +54,7 @@ tasks.withType<JavaCompile>().configureEach {
 // so its tests run from the repository root.
 tasks.test {
     workingDir = rootDir
-    useJUnitPlatform { excludeTags("integration-test") }
+    useJUnitPlatform { excludeTags("integration-test", "demo") }
 }
 
 // Tests that work on the results of the core-utils build (its JavaDoc, test and coverage reports).
@@ -69,6 +69,41 @@ val integrationTest = tasks.register<Test>("integrationTest") {
     shouldRunAfter(tasks.test)
 }
 tasks.check { dependsOn(integrationTest) }
+
+// The demo tests (@Tag("demo")): templates, data, Java snippets and TeX next to the pictures they make, attached to
+// the test report (TestReporter.publishFile). Their report is written next to its XML and the attached files, so the
+// whole directory is the page: build/test-results/open-xml/demoTest -> GitHub Pages /main/th-tool/demo/.
+val demoDir = layout.buildDirectory.dir("test-results/open-xml/demoTest")
+val demoTest = tasks.register<Test>("demoTest") {
+    description = "Runs the demo tests (tagged 'demo'): what th-tool and core-utils draw, with the sources"
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    workingDir = rootDir
+    useJUnitPlatform { includeTags("demo") }
+    shouldRunAfter(tasks.test)
+}
+tasks.check { dependsOn(demoTest) }
+
+val openTestCliDemo: Configuration by configurations.creating
+dependencies { openTestCliDemo(libs.open.test.reporting.cli) }
+val demoHtml = tasks.register<JavaExec>("demoHtml") {
+    description = "Turns the report of the demo tests into an HTML page next to its pictures"
+    group = "verification"
+    dependsOn(demoTest)
+    inputs.dir(demoDir)
+    outputs.file(demoDir.map { it.file("index.html") })
+    classpath = openTestCliDemo
+    mainClass = "org.opentest4j.reporting.cli.ReportingCli"
+    argumentProviders.add(CommandLineArgumentProvider {
+        val xml = demoDir.get().asFile.walkTopDown().filter { it.name.startsWith("open-test-report") && it.name.endsWith(".xml") }
+            .sortedBy { it.path }.map { it.path }.toList()
+        listOf("html-report", "--output", demoDir.get().file("index.html").asFile.path) + xml
+    })
+}
+tasks.named<Sync>("pages") {
+    from(demoHtml.map { demoDir.get() }) { into("demo") }
+}
 
 tasks.named<JavaExec>("run") {
     workingDir = rootDir

@@ -1,0 +1,374 @@
+package org.krmdemo.thtool;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.ClassOrderer;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MediaType;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
+import org.junit.jupiter.api.TestReporter;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.krmdemo.core.dump.Dump;
+import org.krmdemo.core.dump.StringBuilderOut;
+import org.krmdemo.core.dump.Theme;
+import org.krmdemo.core.plot.Plot;
+import org.krmdemo.core.plot.TexSvg;
+import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.ByteArrayInputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.krmdemo.core.json.Json.jsonObjFromFile;
+
+/**
+ * The demo tests: what th-tool and core-utils draw, each picture next to the source that made it (a template, a
+ * JSON description, a Java snippet, TeX), attached to the test report with {@link TestReporter#publishFile}.
+ * The report is a page to scroll: GitHub Pages {@code /main/th-tool/demo/}. Change a color, a font or a label,
+ * push, scroll: every case shows the change. Run them alone with {@code ./gradlew :th-tool:demoTest demoHtml}.
+ */
+@Tag("demo")
+@DisplayName("th-tool and core-utils: what they draw, and from what")
+@TestClassOrder(ClassOrderer.OrderAnnotation.class)
+class ThToolDemoTest {
+
+    static final MediaType SVG = MediaType.parse("image/svg+xml");
+    static final MediaType TEXT = MediaType.parse("text/plain; charset=UTF-8");
+    static final Path GALLERY = Path.of("examples/th-tool/gallery");
+
+    static void publishText(TestReporter reporter, String name, String text) {
+        reporter.publishFile(name, TEXT, file -> Files.writeString(file, text, StandardCharsets.UTF_8));
+    }
+
+    static void publishSvg(TestReporter reporter, String name, String svg) throws Exception {
+        DocumentBuilderFactory.newInstance().newDocumentBuilder()       // well-formed, or browsers show nothing
+            .parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+        reporter.publishFile(name, SVG, file -> Files.writeString(file, svg, StandardCharsets.UTF_8));
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Nested
+    @Order(1)
+    @DisplayName("1 · The gallery: one JSON file and one-line templates (examples/th-tool/gallery)")
+    class Gallery {
+
+        static Stream<String> plots() {
+            return gallery().get("plots") instanceof Map<?, ?> plots ? plots.keySet().stream().map(String::valueOf) : Stream.empty();
+        }
+
+        @SuppressWarnings("unchecked")
+        static Map<String, Object> gallery() {
+            return jsonObjFromFile(GALLERY.resolve("vars/var-gallery.json").toFile());
+        }
+
+        static String render(String template) {
+            ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> ctx.setVariable("gallery", gallery()));
+            return tt.processTemplateContent(template);
+        }
+
+        @ParameterizedTest(name = "plots.{0}: the template, its part of var-gallery.json, the picture")
+        @MethodSource("plots")
+        void plot(String name, TestReporter reporter) throws Exception {
+            String template = Files.readString(GALLERY.resolve("src/" + name + ".svg"));
+            Object spec = ((Map<?, ?>) gallery().get("plots")).get(name);
+            String svg = render(template);
+            publishText(reporter, "1-template--src-" + name + ".svg.txt", template);
+            publishSvg(reporter, "2-data--plots." + name + ".yaml.svg",
+                Dump.yaml(spec).terminal("plots." + name + " in vars/var-gallery.json").svg());
+            publishSvg(reporter, "3-picture--" + name + ".svg", svg);
+            assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/" + name + ".svg")));
+        }
+
+        @Test
+        @DisplayName("Euler's identity: an SVG template with th:each over the five constants")
+        void euler(TestReporter reporter) throws Exception {
+            String template = Files.readString(GALLERY.resolve("src/euler.svg"));
+            String svg = render(template);
+            publishText(reporter, "1-template--src-euler.svg.txt", template);
+            publishSvg(reporter, "2-data--euler.yaml.svg",
+                Dump.yaml(gallery().get("euler")).terminal("euler in vars/var-gallery.json").svg());
+            publishSvg(reporter, "3-picture--euler.svg", svg);
+            assertThat(svg).contains("imaginary unit");
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /** One plot made with the Java API; {@link #java()} is the code that {@link #plot()} runs. */
+    record Fn(String id, String title, double[] x, double[] y, List<String[]> functions, boolean intercepts,
+              boolean extrema) {
+
+        Plot plot() {
+            Plot p = Plot.plot().title(title);
+            if (x != null) {
+                p.x(x[0], x[1]);
+            }
+            if (y != null) {
+                p.y(y[0], y[1]);
+            }
+            functions.forEach(f -> p.function(f[0], f[1]));
+            if (intercepts) {
+                p.markIntercepts();
+            }
+            if (extrema) {
+                p.markExtrema();
+            }
+            return p;
+        }
+
+        String java() {
+            StringBuilder sb = new StringBuilder("String svg = Plot.plot()\n    .title(" + q(title) + ")\n");
+            if (x != null) {
+                sb.append("    .x(").append(num(x[0])).append(", ").append(num(x[1])).append(")\n");
+            }
+            if (y != null) {
+                sb.append("    .y(").append(num(y[0])).append(", ").append(num(y[1])).append(")\n");
+            }
+            functions.forEach(f -> sb.append("    .function(").append(q(f[0])).append(", ").append(q(f[1])).append(")\n"));
+            if (intercepts) {
+                sb.append("    .markIntercepts()\n");
+            }
+            if (extrema) {
+                sb.append("    .markExtrema()\n");
+            }
+            return sb.append("    .svg();\n").toString();
+        }
+
+        @Override
+        public String toString() {
+            return title;
+        }
+
+        private static String q(String s) {
+            return '"' + s.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
+        }
+
+        private static String num(double v) {
+            return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%s", v);
+        }
+    }
+
+    static List<Fn> functions() {
+        return List.of(
+            new Fn("cubic", "A cubic with three roots: y = x^3 - 3x", new double[]{-3, 3}, new double[]{-4, 4},
+                List.<String[]>of(new String[]{"x^3 - 3x", "y = x^3 - 3x"}), true, true),
+            new Fn("abs", "A corner: y = |x| - 2", null, null,
+                List.<String[]>of(new String[]{"abs(x) - 2", "y = |x| - 2"}), true, true),
+            new Fn("hyperbola", "A pole: y = \\frac{1}{x}", new double[]{-5, 5}, new double[]{-5, 5},
+                List.<String[]>of(new String[]{"1/x", "y = \\frac{1}{x}"}), false, false),
+            new Fn("sqrt-ln", "Square root and logarithm", new double[]{0, 8}, new double[]{-3, 3},
+                List.<String[]>of(new String[]{"sqrt(x)", "y = \\sqrt{x}"}, new String[]{"ln(x)", "y = \\ln x"}), true, false),
+            new Fn("gauss", "The bell: \\varphi(x) = \\frac{1}{\\sqrt{2\\pi}} e^{-x^2/2}", new double[]{-4, 4}, new double[]{0, 0.5},
+                List.<String[]>of(new String[]{"e^(-x^2/2)/sqrt(2pi)", "\\varphi(x)"}), false, true),
+            new Fn("sin-cos", "\\sin x and \\cos x", new double[]{-6.5, 6.5}, new double[]{-1.5, 1.5},
+                List.<String[]>of(new String[]{"sin(x)", "\\sin x"}, new String[]{"cos(x)", "\\cos x"}), false, false),
+            new Fn("tan", "\\tan x: no line across its poles", new double[]{-4.7, 4.7}, new double[]{-5, 5},
+                List.<String[]>of(new String[]{"tan(x)", "y = \\tan x"}), false, false),
+            new Fn("wiggle", "Faster and faster near zero: y = x \\sin\\frac{1}{x}", new double[]{-0.6, 0.6}, new double[]{-0.6, 0.6},
+                List.<String[]>of(new String[]{"x sin(1/x)", "y = x \\sin\\frac{1}{x}"}, new String[]{"abs(x)", "\\pm|x|"},
+                    new String[]{"-abs(x)", ""}), false, false));
+    }
+
+    @Nested
+    @Order(2)
+    @DisplayName("2 · Functions written the way people write them: Java API of core-utils (Plot)")
+    class Functions {
+
+        static List<Fn> cases() {
+            return functions();
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("cases")
+        void plot(Fn fn, TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java--" + fn.id() + ".java.txt", fn.java());
+            publishSvg(reporter, "2-picture--" + fn.id() + ".svg", fn.plot().svg());
+            publishSvg(reporter, "3-picture-dark--" + fn.id() + ".svg", fn.plot().theme("dark").svg());
+        }
+
+        @Test
+        @DisplayName("The same with th-tool: the function and its title come from the template context")
+        void throughTheTemplate(TestReporter reporter) throws Exception {
+            String template = "[(${cu.plot().title(title).function(f).markIntercepts().markExtrema().svg()})]";
+            ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> {
+                ctx.setVariable("f", "x^3 - 3x");
+                ctx.setVariable("title", "y = x^3 - 3x, from the context");
+            });
+            publishText(reporter, "1-java-and-template.txt", """
+                ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> {
+                    ctx.setVariable("f", "x^3 - 3x");
+                    ctx.setVariable("title", "y = x^3 - 3x, from the context");
+                });
+                String svg = tt.processTemplateContent(
+                    "%s");
+                """.formatted(template));
+            String svg = tt.processTemplateContent(template);
+            publishSvg(reporter, "2-picture.svg", svg);
+            assertThat(svg).contains("(1, \u22122)").contains("(\u22121, 2)");
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    static String texCard(String tex) {
+        int width = Math.max(320, (int) (TexSvg.toPlain(tex).length() * 15.5) + 60);
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"96\" viewBox=\"0 0 " + width
+            + " 96\" font-family=\"'DejaVu Sans', Verdana, sans-serif\">"
+            + "<style>.bg{fill:#fff}.ink{fill:#262626}@media (prefers-color-scheme: dark){.bg{fill:#0d1117}.ink{fill:#e6edf3}}</style>"
+            + "<rect class=\"bg\" width=\"100%\" height=\"100%\" rx=\"10\"/>"
+            + "<text class=\"ink\" x=\"" + width / 2 + "\" y=\"60\" text-anchor=\"middle\" font-size=\"28\">"
+            + TexSvg.toTspans(tex) + "</text></svg>\n";
+    }
+
+    static Map<String, String> formulas() {
+        Map<String, String> f = new LinkedHashMap<>();
+        f.put("Euler's identity, every constant in its color",
+            "\\color{C0}{e}^{\\color{C3}{i}\\,\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+        f.put("Pythagoras", "a^2 + b^2 = c^2");
+        f.put("The roots of a quadratic", "x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}");
+        f.put("The golden ratio", "\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618");
+        f.put("Basel problem", "\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}");
+        f.put("Stirling's formula", "n! \\approx \\sqrt{2\\pi n} \\left(\\frac{n}{e}\\right)^n");
+        f.put("The normal density", "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-(x - \\mu)^2/2\\sigma^2}");
+        f.put("Euler's formula", "e^{i\\theta} = \\cos\\theta + i\\sin\\theta");
+        return f;
+    }
+
+    static Stream<String> formulaNames() {
+        return formulas().keySet().stream();
+    }
+
+    @Nested
+    @Order(3)
+    @DisplayName("3 · TeX labels without fonts or JavaScript (TexSvg): the source, the SVG, the plain text")
+    class Formulas {
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("org.krmdemo.thtool.ThToolDemoTest#formulaNames")
+        void formula(String name, TestReporter reporter) throws Exception {
+            String tex = formulas().get(name);
+            publishText(reporter, "1-tex.txt", tex + "\n\nGitHub Markdown / KaTeX:  $" + TexSvg.mathJax(tex) + "$\n"
+                + "plain text (alt texts):   " + TexSvg.toPlain(tex) + "\n");
+            publishSvg(reporter, "2-svg.svg", texCard(tex));
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Nested
+    @Order(4)
+    @DisplayName("4 · Multi-color JSON and YAML, for Markdown too (Dump): light, dark, a terminal frame")
+    class Dumps {
+
+        static final Map<String, Object> SAMPLE = sample();
+
+        static Map<String, Object> sample() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("name", "the most beautiful parabola");
+            m.put("f", "x^2 - 2x - 3");
+            m.put("roots", List.of(-1, 3));
+            m.put("vertex", Map.of("x", 1, "y", -4));
+            m.put("beautiful", true);
+            m.put("comment", null);
+            return m;
+        }
+
+        @Test
+        @DisplayName("JSON and YAML of the same object, light and dark")
+        void jsonAndYaml(TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java.txt", """
+                Dump.json(sample).svg();
+                Dump.yaml(sample).theme(Theme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg();
+                """);
+            publishSvg(reporter, "2-json-light.svg", Dump.json(SAMPLE).svg());
+            publishSvg(reporter, "3-yaml-light.svg", Dump.yaml(SAMPLE).svg());
+            publishSvg(reporter, "4-json-dark-terminal.svg", Dump.json(SAMPLE).theme(Theme.DARK).terminal("$ cat parabola.json").svg());
+            publishSvg(reporter, "5-yaml-dark-terminal.svg",
+                Dump.yaml(SAMPLE).theme(Theme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg());
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    record Typo(String id, String title, String line) {
+        @Override
+        public String toString() {
+            return title;
+        }
+    }
+
+    static List<Typo> typos() {
+        return List.of(
+            new Typo("function", "A misspelled cu function", "<p>[(${cu.splitWordList(page.title)})]</p>"),
+            new Typo("variable", "A misspelled variable", "<h1>[(${pgae.title})]</h1>"),
+            new Typo("null", "A null in the middle of a path", "<i>[(${page.author.name})]</i>"),
+            new Typo("property", "A misspelled property of an object", "<b>[(${cu.rt.javVersion})]</b>"),
+            new Typo("method", "A misspelled method of a String", "<b>[(${page.title.toUperCase()})]</b>"),
+            new Typo("arguments", "Arguments that match no method", "<b>[(${cu.splitWordsList('ab', 2)})]</b>"),
+            new Typo("utility", "An exception inside a utility", "<b>[(${cu.requiredNonBlank('   ')})]</b>"),
+            new Typo("function-expr", "A mistake inside a plotted function", "[(${cu.plot().function('x^2 - 2y').svg()})]"),
+            new Typo("syntax", "An unclosed bracket", "<b>[(${cu.splitWordsList('ab'})]</b>"),
+            new Typo("forbidden", "A static call that Thymeleaf forbids", "<b>[(${@java.util.Arrays@asList('ab')})]</b>"));
+    }
+
+    @Nested
+    @Order(5)
+    @DisplayName("5 · A typo is easy to find: the template line and th-tool's report (compact; --debug for details)")
+    class Typos {
+
+        final StringBuilderOut err = StringBuilderOut.create();
+        final StringBuilderOut out = StringBuilderOut.create();
+        final PrintStream stdErr = System.err;
+        final PrintStream stdOut = System.out;
+
+        @BeforeEach
+        void capture() {
+            System.setErr(err);
+            System.setOut(out);
+        }
+
+        @AfterEach
+        void restore() {
+            System.setErr(stdErr);
+            System.setOut(stdOut);
+        }
+
+        static List<Typo> cases() {
+            return typos();
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("cases")
+        void typo(Typo typo, TestReporter reporter) throws Exception {
+            Path dir = Files.createDirectories(Path.of("build/demo-typos/" + typo.id()));
+            Path template = dir.resolve("page.html");
+            String content = "<p>the first line is fine: [(${cu.splitWordsList('ab cd')})]</p>\n" + typo.line() + "\n";
+            Files.writeString(template, content);
+            Path page = dir.resolve("page.json");
+            Files.writeString(page, "{\"title\": \"Torricelli\", \"author\": null}");
+            int exitCode = ThymeleafTool.executeMain("--var-file", "page=" + page, "process", template.toString());
+            String report = err.toString();
+            publishText(reporter, "1-template--page.html.txt", content);
+            publishText(reporter, "2-data--page.json.txt", Files.readString(page));
+            publishText(reporter, "3-th-tool-report.txt", "$ th-tool --var-file page=" + page + " process " + template + "\n"
+                + report);
+            assertThat(exitCode).isEqualTo(1);
+            assertThat(report).startsWith("error: " + template);
+        }
+    }
+}

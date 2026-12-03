@@ -10,6 +10,12 @@ th-tool --vars-dir examples/th-tool/gallery/vars \
         process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered
 ```
 
+Every picture below has its template and data under "How it is made". More cases, each picture next to the
+template, the JSON, the Java code or the TeX that made it, are in the
+[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/); and
+[`examples/jbang/PlotSvg.java`](../../../jbang/PlotSvg.java) does the same from a script, with th-tool's Java API:
+`jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.
+
 A plot template is one line, for example [`src/parabola.svg`](../src/parabola.svg):
 
 <th:block th:inline="none">```html
@@ -25,6 +31,21 @@ and labelled, TeX labels, matplotlib's colors and look, and light or dark follow
 ### [(${cu.toPlain(p.value.title)})]
 
 ![plot: [(${cu.toPlain(p.value.title)})]]([(${p.key})].svg)
+
+<details><summary>How it is made: the template and its data</summary>
+
+The template [`src/[(${p.key})].svg`](../src/[(${p.key})].svg):
+
+```html
+[(${cu.loadFileAsText('examples/th-tool/gallery/src/' + p.key + '.svg')})]```
+
+Its data, `plots.[(${p.key})]` in [`vars/var-gallery.json`](../vars/var-gallery.json) (shown as YAML):
+
+```yaml
+[(${cu.yaml(p.value).text()})]
+```
+
+</details>
 </th:block>
 The description of the first plot, as th-tool's dump shows it (multi-color YAML, which Markdown cannot do by itself):
 

@@ -12,6 +12,7 @@ JavaDoc, tests and coverage, built by th-tool from the git history and tags (JGi
 [![Reports of main](https://img.shields.io/badge/reports-tests_%C2%B7_coverage_%C2%B7_JavaDoc_of_main-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/)
 [![Test site](https://img.shields.io/badge/test--site-th--tool-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-test-site/processed/)
 [![Gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_colors-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/gallery/)
+[![Demo tests](https://img.shields.io/badge/demo--tests-sources_%E2%86%92_pictures-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
 
 Java utilities, badges from build results, JavaDoc that documents itself, and a template tool built on them.
 
