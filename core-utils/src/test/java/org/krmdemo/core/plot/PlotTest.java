@@ -43,7 +43,7 @@ class PlotTest {
         assertThat(TexSvg.toTspans("y = x^2 - 1")).isEqualTo(
             "<tspan font-style=\"italic\">y</tspan> = <tspan font-style=\"italic\">x</tspan>"
                 + "<tspan dy=\"-0.45em\" font-size=\"75%\">2</tspan><tspan dy=\"0.338em\">​</tspan> − 1");
-        assertThat(TexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B11").endsWith(" \u2264 \u03C0\u20442");
+        assertThat(TexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0\u20442");
         assertThat(TexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).startsWith("1⁄(1 + ");
         assertThat(TexSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
         assertThat(TexSvg.toPlain("Log-normal")).isEqualTo("Log-normal");

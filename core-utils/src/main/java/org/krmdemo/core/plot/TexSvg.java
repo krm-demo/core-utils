@@ -70,8 +70,17 @@ public final class TexSvg {
      * @return the same label as plain Unicode text (for a {@code <title>} or a width estimate)
      */
     public static String toPlain(String tex) {
-        return toTspans(tex).replaceAll("<[^>]+>", "").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+        StringBuilder out = new StringBuilder();
+        Renderer renderer = new Renderer(tex == null ? "" : tex.replace("$", ""), out);
+        renderer.plain = true;
+        renderer.group(false, 0);
+        return out.toString().replaceAll("<[^>]+>", "").replace("\u200B", "")
+            .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
     }
+
+    private static final String PLAIN = "0123456789+\u2212=()ni";
+    private static final String SUPER = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207C\u207D\u207E\u207F\u2071";
+    private static final String SUB = "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208C\u208D\u208E";
 
     /**
      * @param color a CSS color name, {@code #hex}, or matplotlib's {@code C0 ... C9}
@@ -131,6 +140,7 @@ public final class TexSvg {
         private final String src;
         private final StringBuilder out;
         private int pos;
+        private boolean plain;                               // toPlain: Unicode superscripts instead of tspans
 
         Renderer(String src, StringBuilder out) {
             this.src = src;
@@ -177,7 +187,41 @@ public final class TexSvg {
             }
         }
 
+        private void plainScript(boolean sup, int level) {
+            int mark = out.length();
+            if (pos < src.length() && src.charAt(pos) == '{') {
+                pos++;
+                group(true, level + 1);
+            } else if (pos < src.length() && src.charAt(pos) == '\\') {
+                command(level + 1);
+            } else if (pos < src.length()) {
+                char c = src.charAt(pos++);
+                out.append(c == '-' ? "\u2212" : escape(String.valueOf(c)));
+            }
+            String inner = out.substring(mark).replaceAll("<[^>]+>", "");
+            String table = sup ? SUPER : SUB;
+            StringBuilder mapped = new StringBuilder();
+            for (char c : inner.toCharArray()) {
+                int i = PLAIN.indexOf(c);
+                if (i < 0 || i >= table.length()) {
+                    mapped = null;
+                    break;
+                }
+                mapped.append(table.charAt(i));
+            }
+            out.setLength(mark);
+            if (mapped != null) {
+                out.append(mapped);                                  // x², e⁻ⁿ, a₁
+            } else {
+                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : "(" + inner + ")");
+            }
+        }
+
         private void script(boolean sup, int level) {
+            if (plain) {
+                plainScript(sup, level);
+                return;
+            }
             // dy of the script is in its own (75%) em; the way back is in the parent's em: 0.75 of it
             double em = sup ? -0.45 : 0.3;
             String shift = fmt(em);

@@ -46,6 +46,15 @@ jobs:
           echo "testing version $VERSION"
           .github/jbang-it.sh "$VERSION"
 
+      # Manual runs print the rendered examples (base64 of a tar.gz), to review them or to commit them to examples/*/out
+      - name: Rendered examples
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          [ -d build/examples ] || exit 0
+          echo "::group::build/examples as base64 tar.gz"
+          tar czf - -C build examples | base64 -w 3000
+          echo "::endgroup::"
+
       - name: Test reports
         if: always()
         uses: actions/upload-artifact@v7
