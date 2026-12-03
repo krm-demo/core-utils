@@ -4,6 +4,12 @@
 [![main-pages](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
 
+[![Release catalog](https://img.shields.io/badge/release-catalog-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/)
+[![JavaDoc](https://img.shields.io/badge/JavaDoc-latest_release-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/latest/core-utils/)
+[![Reports of main](https://img.shields.io/badge/reports-tests_%C2%B7_coverage_%C2%B7_JavaDoc_of_main-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/)
+[![Test site](https://img.shields.io/badge/test--site-th--tool-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-test-site/processed/)
+[![Gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_colors-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/gallery/)
+
 Java utilities, badges from build results, JavaDoc that documents itself, and a template tool built on them.
 
 | Module | Maven coordinates | Description | Latest build of `main` |
