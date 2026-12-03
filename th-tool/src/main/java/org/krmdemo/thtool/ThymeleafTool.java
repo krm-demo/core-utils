@@ -10,10 +10,12 @@ import org.krmdemo.thtool.helpers.ArtifactoryHelper;
 import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+import org.krmdemo.thtool.helpers.FilesHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
 import org.krmdemo.thtool.helpers.GithubBadgeHelper;
 import org.krmdemo.thtool.helpers.GithubHelper;
 import org.krmdemo.thtool.helpers.GithubInputsHelper;
+import org.krmdemo.thtool.helpers.MarkdownHelper;
 import org.krmdemo.thtool.helpers.MavenHelper;
 import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
 import org.thymeleaf.TemplateEngine;
@@ -204,12 +206,14 @@ public class ThymeleafTool {
             BadgesHelper::register,
             CatalogHelper::register,
             CoreUtilsHelper::register,
+            FilesHelper::register,
             GitHelper::register,
             GithubHelper::register,
             GithubInputsHelper::register,
             GithubBadgeHelper::register,
             OpenTest4jHelper::register,
-            JacocoHelper::register
+            JacocoHelper::register,
+            MarkdownHelper::register
         );
         return new CommandLine(tt).execute(args);
     }
