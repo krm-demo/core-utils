@@ -1,6 +1,9 @@
 package org.krmdemo.thtool.cu;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -50,12 +53,26 @@ public final class CuNamespace implements CuScope {
 
     @Override
     public Object cuProperty(String propertyName) {
-        return CuRegistry.callNoArgs(this::cuMethods, propertyName);
+        Object result = CuRegistry.callNoArgs(this::cuMethods, propertyName);
+        if (result != NOT_FOUND) {
+            return result;
+        }
+        try {                                                     // constants: cu.Math.PI, cu.Math.E
+            Field field = type.getField(propertyName);
+            if (Modifier.isStatic(field.getModifiers())) {
+                return field.get(null);
+            }
+        } catch (NoSuchFieldException | IllegalAccessException ex) {
+            // not a constant either
+        }
+        return NOT_FOUND;
     }
 
     @Override
     public Set<String> cuNames() {
-        return new TreeSet<>(methods.keySet());
+        Set<String> names = new TreeSet<>(methods.keySet());
+        Arrays.stream(type.getFields()).filter(f -> Modifier.isStatic(f.getModifiers())).forEach(f -> names.add(f.getName()));
+        return names;
     }
 
     @Override

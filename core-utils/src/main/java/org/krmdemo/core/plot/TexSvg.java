@@ -1,0 +1,304 @@
+package org.krmdemo.core.plot;
+
+import org.krmdemo.cu.CU;
+
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * A small subset of LaTeX math for labels in SVG, with no fonts or JavaScript: the result is plain
+ * {@code <tspan>} elements, so it shows the same in a browser, on GitHub and in any SVG viewer.
+ * <ul>
+ *     <li>single letters are italic (math variables); words, digits and operators are upright;
+ *         {@code -} becomes a real minus sign;</li>
+ *     <li>{@code x^2}, {@code x^{n+1}}, {@code a_1}, {@code a_{ij}}: superscripts and subscripts;</li>
+ *     <li>{@code \alpha ... \omega}, {@code \Delta}, {@code \pi}: Greek letters;</li>
+ *     <li>{@code \cdot \times \pm \mp \le \ge \ne \approx \infty \to \in \sum \int \partial \circ}: symbols;</li>
+ *     <li>{@code \frac{a}{b}} as {@code a/b}, {@code \sqrt{x}} as {@code √x}, {@code \text{...}} and
+ *         {@code \mathrm{...}} upright, {@code $...$} delimiters are ignored, so {@code y = $x^2$} works too.</li>
+ * </ul>
+ * Colors: {@code \color{red}{i}} or {@code \textcolor{#d62728}{i}}, with CSS names, {@code #hex}, or matplotlib's
+ * {@code C0 ... C9}; GitHub renders the same {@code \color} in Markdown math, so one formula colors all outputs.
+ * <p>
+ * Anything else is shown as written, so a label never disappears. Full LaTeX needs KaTeX or MathJax; this is the
+ * part that plot labels need.
+ */
+@CU
+public final class TexSvg {
+
+    private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|C[0-9]");
+
+    private static final Map<String, String> SYMBOLS = Map.ofEntries(
+        Map.entry("alpha", "α"), Map.entry("beta", "β"), Map.entry("gamma", "γ"), Map.entry("delta", "δ"),
+        Map.entry("epsilon", "ε"), Map.entry("varepsilon", "ε"), Map.entry("zeta", "ζ"), Map.entry("eta", "η"),
+        Map.entry("theta", "θ"), Map.entry("iota", "ι"), Map.entry("kappa", "κ"), Map.entry("lambda", "λ"),
+        Map.entry("mu", "μ"), Map.entry("nu", "ν"), Map.entry("xi", "ξ"), Map.entry("pi", "π"),
+        Map.entry("rho", "ρ"), Map.entry("sigma", "σ"), Map.entry("tau", "τ"), Map.entry("upsilon", "υ"),
+        Map.entry("phi", "φ"), Map.entry("varphi", "φ"), Map.entry("chi", "χ"), Map.entry("psi", "ψ"),
+        Map.entry("omega", "ω"), Map.entry("Gamma", "Γ"), Map.entry("Delta", "Δ"), Map.entry("Theta", "Θ"),
+        Map.entry("Lambda", "Λ"), Map.entry("Xi", "Ξ"), Map.entry("Pi", "Π"), Map.entry("Sigma", "Σ"),
+        Map.entry("Phi", "Φ"), Map.entry("Psi", "Ψ"), Map.entry("Omega", "Ω"),
+        Map.entry("cdot", "·"), Map.entry("times", "×"), Map.entry("div", "÷"), Map.entry("pm", "±"),
+        Map.entry("mp", "∓"), Map.entry("le", "≤"), Map.entry("leq", "≤"), Map.entry("ge", "≥"),
+        Map.entry("geq", "≥"), Map.entry("ne", "≠"), Map.entry("neq", "≠"), Map.entry("approx", "≈"),
+        Map.entry("equiv", "≡"), Map.entry("infty", "∞"), Map.entry("to", "→"), Map.entry("rightarrow", "→"),
+        Map.entry("Rightarrow", "⇒"), Map.entry("in", "∈"), Map.entry("sum", "∑"), Map.entry("prod", "∏"),
+        Map.entry("int", "∫"), Map.entry("partial", "∂"), Map.entry("circ", "∘"), Map.entry("degree", "°"),
+        Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("quad", " "), Map.entry(",", " "),
+        Map.entry(" ", " "), Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"));
+
+    /** words that are written upright, like in LaTeX: \sin, \cos, \ln ... */
+    private static final java.util.Set<String> OPERATOR_NAMES = java.util.Set.of(
+        "sin", "cos", "tan", "cot", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",
+        "exp", "ln", "log", "lg", "min", "max", "lim", "det", "gcd");
+
+    private TexSvg() {
+    }
+
+    /**
+     * @param tex a label with TeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
+     * @return the content of an SVG {@code <text>} element (escaped text and {@code <tspan>}s)
+     */
+    public static String toTspans(String tex) {
+        StringBuilder out = new StringBuilder();
+        new Renderer(tex == null ? "" : tex.replace("$", ""), out).group(false, 0);
+        return out.toString();
+    }
+
+    /**
+     * @param tex a label with TeX math
+     * @return the same label as plain Unicode text (for a {@code <title>} or a width estimate)
+     */
+    public static String toPlain(String tex) {
+        return toTspans(tex).replaceAll("<[^>]+>", "").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+    }
+
+    /**
+     * @param color a CSS color name, {@code #hex}, or matplotlib's {@code C0 ... C9}
+     * @return the color for SVG and CSS
+     * @throws IllegalArgumentException for anything that is not a color
+     */
+    public static String cssColor(String color) {
+        String c = color == null ? "" : color.strip();
+        if (c.matches("C[0-9]")) {
+            return Plot.COLORS.get(c.charAt(1) - '0');
+        }
+        if (!COLOR.matcher(c).matches()) {
+            throw new IllegalArgumentException("'" + color + "' is not a color: use a CSS name, #hex, or C0 ... C9");
+        }
+        return c;
+    }
+
+    /**
+     * @param tex TeX math as this class takes it
+     * @return the same TeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
+     */
+    public static String mathJax(String tex) {
+        return java.util.regex.Pattern.compile("\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}").matcher(tex == null ? "" : tex)
+            .replaceAll(m -> java.util.regex.Matcher.quoteReplacement("\\" + m.group(1) + "{" + cssColor(m.group(2)) + "}"));
+    }
+
+    /**
+     * @param color a CSS color, {@code #hex} or {@code C0 ... C9}
+     * @param tex   TeX math
+     * @return {@code \color{#hex}{tex}}, for templates (expression strings cannot hold a backslash command)
+     */
+    public static String colored(String color, String tex) {
+        return "\\color{" + cssColor(color) + "}{" + tex + "}";
+    }
+
+    /**
+     * @param text any text
+     * @return the text escaped for SVG/XML content and attributes
+     */
+    public static String escape(String text) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            switch (c) {
+                case '<' -> sb.append("&lt;");
+                case '>' -> sb.append("&gt;");
+                case '&' -> sb.append("&amp;");
+                case '"' -> sb.append("&quot;");
+                default -> sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static final class Renderer {
+        private final String src;
+        private final StringBuilder out;
+        private int pos;
+
+        Renderer(String src, StringBuilder out) {
+            this.src = src;
+            this.out = out;
+        }
+
+        /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */
+        void group(boolean inBraces, int level) {
+            while (pos < src.length()) {
+                char c = src.charAt(pos);
+                if (c == '}' && inBraces) {
+                    pos++;
+                    return;
+                }
+                if (c == '{') {
+                    pos++;
+                    group(true, level);
+                } else if (c == '^' || c == '_') {
+                    pos++;
+                    script(c == '^', level);
+                } else if (c == '\\') {
+                    command(level);
+                } else if (Character.isLetter(c)) {
+                    int start = pos;
+                    while (pos < src.length() && Character.isLetter(src.charAt(pos))) {
+                        pos++;
+                    }
+                    String word = src.substring(start, pos);
+                    if (OPERATOR_NAMES.contains(word) || word.length() > 1) {
+                        out.append(escape(word));                       // sin, cos, words: upright
+                    } else {
+                        out.append("<tspan font-style=\"italic\">").append(escape(word)).append("</tspan>");
+                    }
+                } else {
+                    pos++;
+                    out.append(switch (c) {
+                        case '-' -> pos >= 2 && pos < src.length() && Character.isLetter(src.charAt(pos - 2))
+                            && Character.isLetter(src.charAt(pos)) ? "-" : "−";   // log-normal keeps its hyphen
+                        case '*' -> "·";
+                        case '\'' -> "′";
+                        default -> escape(String.valueOf(c));
+                    });
+                }
+            }
+        }
+
+        private void script(boolean sup, int level) {
+            // dy of the script is in its own (75%) em; the way back is in the parent's em: 0.75 of it
+            double em = sup ? -0.45 : 0.3;
+            String shift = fmt(em);
+            String back = fmt(-em * 0.75);
+            out.append("<tspan dy=\"").append(shift).append("em\" font-size=\"75%\">");
+            if (pos < src.length() && src.charAt(pos) == '{') {
+                pos++;
+                group(true, level + 1);
+            } else if (pos < src.length() && src.charAt(pos) == '\\') {
+                command(level + 1);
+            } else if (pos < src.length()) {
+                char c = src.charAt(pos++);
+                out.append(Character.isLetter(c)
+                    ? "<tspan font-style=\"italic\">" + escape(String.valueOf(c)) + "</tspan>"
+                    : c == '-' ? "−" : escape(String.valueOf(c)));
+            }
+            // a zero-width tspan that moves the baseline back
+            out.append("</tspan><tspan dy=\"").append(back).append("em\">​</tspan>");
+        }
+
+        private static String fmt(double v) {
+            return String.valueOf(Math.round(v * 1000) / 1000.0);
+        }
+
+        private void command(int level) {
+            pos++; // backslash
+            int start = pos;
+            if (pos < src.length() && !Character.isLetter(src.charAt(pos))) {
+                pos++;                                              // \, \{ \} \% ...
+            } else {
+                while (pos < src.length() && Character.isLetter(src.charAt(pos))) {
+                    pos++;
+                }
+            }
+            String name = src.substring(start, pos);
+            switch (name) {
+                case "frac" -> {
+                    // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)
+                    fracPart(level);
+                    out.append("⁄");
+                    fracPart(level);
+                }
+                case "color", "textcolor" -> {
+                    String color = rawBraced();
+                    out.append("<tspan fill=\"").append(escape(cssColor(color))).append("\">");
+                    braced(level);
+                    out.append("</tspan>");
+                }
+                case "sqrt" -> {
+                    // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
+                    out.append("√");
+                    fracPart(level);
+                }
+                case "text", "mathrm", "operatorname" -> {
+                    if (pos < src.length() && src.charAt(pos) == '{') {
+                        int end = src.indexOf('}', pos);
+                        end = end < 0 ? src.length() : end;
+                        out.append(escape(src.substring(pos + 1, end)));
+                        pos = Math.min(src.length(), end + 1);
+                    }
+                }
+                case "left", "right", "displaystyle", "big", "Big" -> { /* sizing: ignored */ }
+                default -> {
+                    String symbol = SYMBOLS.get(name);
+                    if (symbol != null) {
+                        out.append(escape(symbol));
+                    } else if (OPERATOR_NAMES.contains(name)) {
+                        out.append(name);
+                    } else {
+                        out.append(escape("\\" + name));            // unknown: shown as written
+                    }
+                }
+            }
+        }
+
+        private void fracPart(int level) {
+            int mark = out.length();
+            braced(level);
+            String part = out.substring(mark).replaceAll("<[^>]+>", "");
+            int depth = 0;
+            boolean compound = false;
+            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses
+                if (c == '(') {
+                    depth++;
+                } else if (c == ')') {
+                    depth--;
+                } else if (depth == 0 && "+−=· ".indexOf(c) >= 0) {
+                    compound = true;
+                }
+            }
+            if (compound) {
+                out.insert(mark, '(');
+                out.append(')');
+            }
+        }
+
+        /** the text of a {...} argument, not rendered */
+        private String rawBraced() {
+            while (pos < src.length() && src.charAt(pos) == ' ') {
+                pos++;
+            }
+            if (pos < src.length() && src.charAt(pos) == '{') {
+                int end = src.indexOf('}', pos);
+                end = end < 0 ? src.length() : end;
+                String text = src.substring(pos + 1, end).strip();
+                pos = Math.min(src.length(), end + 1);
+                return text;
+            }
+            return "";
+        }
+
+        private void braced(int level) {
+            while (pos < src.length() && src.charAt(pos) == ' ') {
+                pos++;
+            }
+            if (pos < src.length() && src.charAt(pos) == '{') {
+                pos++;
+                group(true, level);
+            } else if (pos < src.length()) {
+                out.append(escape(String.valueOf(src.charAt(pos++))));
+            }
+        }
+    }
+}

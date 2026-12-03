@@ -1,0 +1,1 @@
+[(${cu.yaml(gallery.plots.parabola).terminal('$ th-tool: plots.parabola of var-gallery.json').svg()})]
