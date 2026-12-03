@@ -1,0 +1,2 @@
+$ th-tool eval "cu.tex('n! \\approx \\sqrt{2\\pi n} \\left(\\frac{n}{e}\\right)^n')"
+n! ≈ √(2π n) (n/e)ⁿ

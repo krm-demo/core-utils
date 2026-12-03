@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="68" viewBox="0 0 300 68" font-family="'cu-sans', 'DejaVu Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-label="e^(iπ) + 1 = 0">
+<style>.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
+<text class="ink" x="150" y="42" text-anchor="middle" font-size="28"><tspan fill="#1f77b4"><tspan font-style="italic">e</tspan></tspan><tspan dy="-0.45em" font-size="75%"><tspan fill="#d62728"><tspan font-style="italic">i</tspan></tspan><tspan fill="#2ca02c">π</tspan></tspan> <tspan dy="0.338em">+</tspan> <tspan fill="#ff7f0e">1</tspan> = <tspan fill="#9467bd">0</tspan></text>
+</svg>

@@ -1,4 +1,4 @@
 x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
 
 GitHub Markdown / KaTeX:  $x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$
-plain text (alt texts):   x_(1,2) = (−b ± √(b² − 4ac))⁄2a
+plain text (alt texts):   x_(1,2) = (−b ± √(b² − 4ac))/2a

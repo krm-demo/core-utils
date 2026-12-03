@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="265" height="68" viewBox="0 0 265 68" font-family="'cu-sans', 'DejaVu Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-label="a² + b² = c²">
+<style>.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
+<text class="ink" x="132" y="42" text-anchor="middle" font-size="28"><tspan font-style="italic">a</tspan><tspan dy="-0.45em" font-size="75%">2</tspan> <tspan dy="0.338em">+</tspan> <tspan font-style="italic">b</tspan><tspan dy="-0.45em" font-size="75%">2</tspan> <tspan dy="0.338em">=</tspan> <tspan font-style="italic">c</tspan><tspan dy="-0.45em" font-size="75%">2</tspan></text>
+</svg>

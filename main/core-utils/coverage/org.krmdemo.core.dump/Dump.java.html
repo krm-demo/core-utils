@@ -69,8 +69,7 @@ public final class Dump {
 <span class="fc" id="L69">        .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)</span>
 <span class="fc" id="L70">        .build();</span>
 
-    private static final String MONOSPACE =
-        &quot;ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace&quot;;
+    private static final String MONOSPACE = org.krmdemo.core.plot.SvgFonts.MONO;
 
     private final Syntax syntax;
     private final JsonNode root;
@@ -78,20 +77,20 @@ public final class Dump {
     private final String terminalTitle;
     private final int fontSize;
 
-<span class="fc" id="L81">    private Dump(Syntax syntax, JsonNode root, Theme theme, String terminalTitle, int fontSize) {</span>
-<span class="fc" id="L82">        this.syntax = syntax;</span>
-<span class="fc" id="L83">        this.root = root;</span>
-<span class="fc" id="L84">        this.theme = theme;</span>
-<span class="fc" id="L85">        this.terminalTitle = terminalTitle;</span>
-<span class="fc" id="L86">        this.fontSize = fontSize;</span>
-<span class="fc" id="L87">    }</span>
+<span class="fc" id="L80">    private Dump(Syntax syntax, JsonNode root, Theme theme, String terminalTitle, int fontSize) {</span>
+<span class="fc" id="L81">        this.syntax = syntax;</span>
+<span class="fc" id="L82">        this.root = root;</span>
+<span class="fc" id="L83">        this.theme = theme;</span>
+<span class="fc" id="L84">        this.terminalTitle = terminalTitle;</span>
+<span class="fc" id="L85">        this.fontSize = fontSize;</span>
+<span class="fc" id="L86">    }</span>
 
     /**
      * @param value any object (or a {@link JsonNode})
      * @return a JSON dump of that object with the {@link Theme#LIGHT} theme
      */
     public static Dump json(Object value) {
-<span class="fc" id="L94">        return new Dump(Syntax.JSON, toTree(value), Theme.LIGHT, null, 14);</span>
+<span class="fc" id="L93">        return new Dump(Syntax.JSON, toTree(value), Theme.LIGHT, null, 14);</span>
     }
 
     /**
@@ -99,7 +98,7 @@ public final class Dump {
      * @return a YAML dump of that object with the {@link Theme#LIGHT} theme
      */
     public static Dump yaml(Object value) {
-<span class="fc" id="L102">        return new Dump(Syntax.YAML, toTree(value), Theme.LIGHT, null, 14);</span>
+<span class="fc" id="L101">        return new Dump(Syntax.YAML, toTree(value), Theme.LIGHT, null, 14);</span>
     }
 
     /**
@@ -108,7 +107,7 @@ public final class Dump {
      * @return a dump of that object in the given syntax
      */
     public static Dump of(Syntax syntax, Object value) {
-<span class="fc" id="L111">        return new Dump(Objects.requireNonNull(syntax, &quot;syntax&quot;), toTree(value), Theme.LIGHT, null, 14);</span>
+<span class="fc" id="L110">        return new Dump(Objects.requireNonNull(syntax, &quot;syntax&quot;), toTree(value), Theme.LIGHT, null, 14);</span>
     }
 
     /**
@@ -116,7 +115,7 @@ public final class Dump {
      * @return the Jackson tree of that object
      */
     public static JsonNode toTree(Object value) {
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        return value instanceof JsonNode node ? node : MAPPER.valueToTree(value);</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        return value instanceof JsonNode node ? node : MAPPER.valueToTree(value);</span>
     }
 
     /**
@@ -124,7 +123,7 @@ public final class Dump {
      * @return the same dump with other colors
      */
     public Dump theme(Theme theme) {
-<span class="fc" id="L127">        return new Dump(syntax, root, Objects.requireNonNull(theme, &quot;theme&quot;), terminalTitle, fontSize);</span>
+<span class="fc" id="L126">        return new Dump(syntax, root, Objects.requireNonNull(theme, &quot;theme&quot;), terminalTitle, fontSize);</span>
     }
 
     /**
@@ -132,7 +131,7 @@ public final class Dump {
      * @return the same dump, whose SVG is drawn inside a terminal window
      */
     public Dump terminal(String title) {
-<span class="fc bfc" id="L135" title="All 2 branches covered.">        return new Dump(syntax, root, theme, title == null ? &quot;&quot; : title, fontSize);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        return new Dump(syntax, root, theme, title == null ? &quot;&quot; : title, fontSize);</span>
     }
 
     /**
@@ -140,24 +139,24 @@ public final class Dump {
      * @return the same dump with another font size
      */
     public Dump fontSize(int fontSizePx) {
-<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (fontSizePx &lt;= 0) {</span>
-<span class="fc" id="L144">            throw new IllegalArgumentException(&quot;font size must be positive: &quot; + fontSizePx);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (fontSizePx &lt;= 0) {</span>
+<span class="fc" id="L143">            throw new IllegalArgumentException(&quot;font size must be positive: &quot; + fontSizePx);</span>
         }
-<span class="fc" id="L146">        return new Dump(syntax, root, theme, terminalTitle, fontSizePx);</span>
+<span class="fc" id="L145">        return new Dump(syntax, root, theme, terminalTitle, fontSizePx);</span>
     }
 
     /**
      * @return the syntax of this dump
      */
     public Syntax syntax() {
-<span class="fc" id="L153">        return syntax;</span>
+<span class="fc" id="L152">        return syntax;</span>
     }
 
     /**
      * @return the lines of the dump as tokens (for custom renderers)
      */
     public List&lt;List&lt;Token&gt;&gt; lines() {
-<span class="fc bfc" id="L160" title="All 2 branches covered.">        return syntax == Syntax.JSON ? Layout.JSON.lines(root) : Layout.YAML.lines(root);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        return syntax == Syntax.JSON ? Layout.JSON.lines(root) : Layout.YAML.lines(root);</span>
     }
 
     // -------------------------------------------- text ---------------------------------------------
@@ -166,35 +165,35 @@ public final class Dump {
      * @return the dump as plain text, lines separated by {@code '\n'}, without a line break at the end
      */
     public String text() {
-<span class="fc" id="L169">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (List&lt;Token&gt; line : lines()) {</span>
-<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (!sb.isEmpty()) {</span>
-<span class="fc" id="L172">                sb.append('\n');</span>
+<span class="fc" id="L168">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (List&lt;Token&gt; line : lines()) {</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (!sb.isEmpty()) {</span>
+<span class="fc" id="L171">                sb.append('\n');</span>
             }
-<span class="fc" id="L174">            line.forEach(token -&gt; sb.append(token.text()));</span>
-<span class="fc" id="L175">        }</span>
-<span class="fc" id="L176">        return sb.toString();</span>
+<span class="fc" id="L173">            line.forEach(token -&gt; sb.append(token.text()));</span>
+<span class="fc" id="L174">        }</span>
+<span class="fc" id="L175">        return sb.toString();</span>
     }
 
     /**
      * @return the dump as text with ANSI color sequences (for a terminal), without a line break at the end
      */
     public String ansi() {
-<span class="fc" id="L183">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (List&lt;Token&gt; line : lines()) {</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (!sb.isEmpty()) {</span>
-<span class="fc" id="L186">                sb.append('\n');</span>
+<span class="fc" id="L182">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (List&lt;Token&gt; line : lines()) {</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            if (!sb.isEmpty()) {</span>
+<span class="fc" id="L185">                sb.append('\n');</span>
             }
-<span class="fc bfc" id="L188" title="All 2 branches covered.">            for (Token token : line) {</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">                String code = token.kind() == Token.Kind.SPACE ? null : theme.ansi().get(token.kind());</span>
-<span class="fc bfc" id="L190" title="All 2 branches covered.">                if (code == null) {</span>
-<span class="fc" id="L191">                    sb.append(token.text());</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            for (Token token : line) {</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                String code = token.kind() == Token.Kind.SPACE ? null : theme.ansi().get(token.kind());</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                if (code == null) {</span>
+<span class="fc" id="L190">                    sb.append(token.text());</span>
                 } else {
-<span class="fc" id="L193">                    sb.append(&quot;\u001B[&quot;).append(code).append('m').append(token.text()).append(&quot;\u001B[0m&quot;);</span>
+<span class="fc" id="L192">                    sb.append(&quot;\u001B[&quot;).append(code).append('m').append(token.text()).append(&quot;\u001B[0m&quot;);</span>
                 }
-<span class="fc" id="L195">            }</span>
-<span class="fc" id="L196">        }</span>
-<span class="fc" id="L197">        return sb.toString();</span>
+<span class="fc" id="L194">            }</span>
+<span class="fc" id="L195">        }</span>
+<span class="fc" id="L196">        return sb.toString();</span>
     }
 
     /**
@@ -204,20 +203,20 @@ public final class Dump {
      * @param out where to print
      */
     public void print(PrintStream out) {
-<span class="fc" id="L207">        print(out, colored(out, Objects.nonNull(System.console()), System.getenv(&quot;NO_COLOR&quot;)));</span>
-<span class="fc" id="L208">    }</span>
+<span class="fc" id="L206">        print(out, colored(out, Objects.nonNull(System.console()), System.getenv(&quot;NO_COLOR&quot;)));</span>
+<span class="fc" id="L207">    }</span>
 
     void print(PrintStream out, boolean colored) {
-<span class="fc bfc" id="L211" title="All 2 branches covered.">        out.println(colored ? ansi() : text());</span>
-<span class="fc" id="L212">        out.flush();</span>
-<span class="fc" id="L213">    }</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        out.println(colored ? ansi() : text());</span>
+<span class="fc" id="L211">        out.flush();</span>
+<span class="fc" id="L212">    }</span>
 
     /**
      * Colors only for {@link System#out} of a console, and not when the
      * &lt;a href=&quot;https://no-color.org&quot;&gt;{@code NO_COLOR}&lt;/a&gt; environment variable is set.
      */
     static boolean colored(PrintStream out, boolean console, String noColorEnv) {
-<span class="fc bfc" id="L220" title="All 6 branches covered.">        return out == System.out &amp;&amp; console &amp;&amp; noColorEnv == null;</span>
+<span class="fc bfc" id="L219" title="All 6 branches covered.">        return out == System.out &amp;&amp; console &amp;&amp; noColorEnv == null;</span>
     }
 
     // -------------------------------------------- HTML ---------------------------------------------
@@ -226,35 +225,35 @@ public final class Dump {
      * @return the dump as an HTML fragment: a {@code &lt;pre class=&quot;cu-dump cu-dump-json&quot;&gt;} element
      */
     public String html() {
-<span class="fc" id="L229">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc" id="L230">        String syntaxClass = &quot;cu-dump-&quot; + syntax.name().toLowerCase(Locale.ROOT);</span>
-<span class="fc" id="L231">        sb.append(&quot;&lt;pre class=\&quot;cu-dump &quot;).append(syntaxClass).append(&quot; cu-dump-theme-&quot;).append(theme.name()).append('&quot;');</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (theme.mode() != Theme.Mode.CSS_CLASSES) {</span>
-<span class="fc" id="L233">            sb.append(&quot; style=\&quot;background:&quot;).append(theme.cssBackground())</span>
-<span class="fc" id="L234">                .append(&quot;;color:&quot;).append(theme.cssForeground())</span>
-<span class="fc" id="L235">                .append(&quot;;font-family:&quot;).append(MONOSPACE.replace(&quot;'&quot;, &quot;&amp;#39;&quot;))</span>
-<span class="fc" id="L236">                .append(&quot;;font-size:&quot;).append(fontSize).append(&quot;px;padding:0.75em 1em;border-radius:6px\&quot;&quot;);</span>
+<span class="fc" id="L228">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L229">        String syntaxClass = &quot;cu-dump-&quot; + syntax.name().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L230">        sb.append(&quot;&lt;pre class=\&quot;cu-dump &quot;).append(syntaxClass).append(&quot; cu-dump-theme-&quot;).append(theme.name()).append('&quot;');</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (theme.mode() != Theme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L232">            sb.append(&quot; style=\&quot;background:&quot;).append(theme.cssBackground())</span>
+<span class="fc" id="L233">                .append(&quot;;color:&quot;).append(theme.cssForeground())</span>
+<span class="fc" id="L234">                .append(&quot;;font-family:&quot;).append(MONOSPACE.replace(&quot;'&quot;, &quot;&amp;#39;&quot;))</span>
+<span class="fc" id="L235">                .append(&quot;;font-size:&quot;).append(fontSize).append(&quot;px;padding:0.75em 1em;border-radius:6px\&quot;&quot;);</span>
         }
-<span class="fc" id="L238">        sb.append('&gt;');</span>
-<span class="fc" id="L239">        List&lt;List&lt;Token&gt;&gt; lines = lines();</span>
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">            for (Token token : lines.get(i)) {</span>
-<span class="fc" id="L242">                String text = Markup.escape(token.text());</span>
-<span class="fc bfc" id="L243" title="All 2 branches covered.">                if (!theme.colored(token.kind())) {</span>
-<span class="fc" id="L244">                    sb.append(text);</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">                } else if (theme.mode() == Theme.Mode.CSS_CLASSES) {</span>
-<span class="fc" id="L246">                    sb.append(&quot;&lt;span class=\&quot;&quot;).append(Theme.cssClass(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
-<span class="fc" id="L247">                        .append(text).append(&quot;&lt;/span&gt;&quot;);</span>
+<span class="fc" id="L237">        sb.append('&gt;');</span>
+<span class="fc" id="L238">        List&lt;List&lt;Token&gt;&gt; lines = lines();</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (Token token : lines.get(i)) {</span>
+<span class="fc" id="L241">                String text = Markup.escape(token.text());</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">                if (!theme.colored(token.kind())) {</span>
+<span class="fc" id="L243">                    sb.append(text);</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                } else if (theme.mode() == Theme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L245">                    sb.append(&quot;&lt;span class=\&quot;&quot;).append(Theme.cssClass(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L246">                        .append(text).append(&quot;&lt;/span&gt;&quot;);</span>
                 } else {
-<span class="fc" id="L249">                    sb.append(&quot;&lt;span style=\&quot;color:&quot;).append(theme.cssColor(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
-<span class="fc" id="L250">                        .append(text).append(&quot;&lt;/span&gt;&quot;);</span>
+<span class="fc" id="L248">                    sb.append(&quot;&lt;span style=\&quot;color:&quot;).append(theme.cssColor(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L249">                        .append(text).append(&quot;&lt;/span&gt;&quot;);</span>
                 }
-<span class="fc" id="L252">            }</span>
-<span class="fc bfc" id="L253" title="All 2 branches covered.">            if (i &lt; lines.size() - 1) {</span>
-<span class="fc" id="L254">                sb.append('\n');</span>
+<span class="fc" id="L251">            }</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            if (i &lt; lines.size() - 1) {</span>
+<span class="fc" id="L253">                sb.append('\n');</span>
             }
         }
-<span class="fc" id="L257">        return sb.append(&quot;&lt;/pre&gt;&quot;).toString();</span>
+<span class="fc" id="L256">        return sb.append(&quot;&lt;/pre&gt;&quot;).toString();</span>
     }
 
     /**
@@ -262,7 +261,7 @@ public final class Dump {
      * @return a complete HTML page that shows the dump
      */
     public String htmlPage(String title) {
-<span class="fc" id="L265">        return &quot;&quot;&quot;</span>
+<span class="fc" id="L264">        return &quot;&quot;&quot;</span>
             &lt;!DOCTYPE html&gt;
             &lt;html lang=&quot;en&quot;&gt;
             &lt;head&gt;
@@ -274,7 +273,7 @@ public final class Dump {
             %s
             &lt;/body&gt;
             &lt;/html&gt;
-<span class="fc" id="L277">            &quot;&quot;&quot;.formatted(Markup.escape(title), html());</span>
+<span class="fc" id="L276">            &quot;&quot;&quot;.formatted(Markup.escape(title), html());</span>
     }
 
     // --------------------------------------------- SVG ---------------------------------------------
@@ -283,71 +282,73 @@ public final class Dump {
      * @return the dump as a standalone SVG picture (monospace text; a terminal window if {@link #terminal} was set)
      */
     public String svg() {
-<span class="fc" id="L286">        List&lt;List&lt;Token&gt;&gt; lines = lines();</span>
-<span class="fc" id="L287">        int maxLen = lines.stream()</span>
-<span class="fc" id="L288">            .mapToInt(line -&gt; line.stream().mapToInt(t -&gt; t.text().codePointCount(0, t.text().length())).sum())</span>
-<span class="fc" id="L289">            .max().orElse(0);</span>
-<span class="fc" id="L290">        double charWidth = fontSize * 0.6;</span>
-<span class="fc" id="L291">        double lineHeight = fontSize * 1.3;</span>
-<span class="fc" id="L292">        double pad = fontSize;</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">        double barHeight = terminalTitle == null ? 0 : fontSize * 2;</span>
-<span class="fc bfc" id="L294" title="All 2 branches covered.">        long width = Math.round(Math.max(maxLen * charWidth, terminalTitle == null ? 0 : 160) + 2 * pad);</span>
-<span class="fc" id="L295">        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - fontSize));</span>
+<span class="fc" id="L285">        List&lt;List&lt;Token&gt;&gt; lines = lines();</span>
+<span class="fc" id="L286">        int maxLen = lines.stream()</span>
+<span class="fc" id="L287">            .mapToInt(line -&gt; line.stream().mapToInt(t -&gt; t.text().codePointCount(0, t.text().length())).sum())</span>
+<span class="fc" id="L288">            .max().orElse(0);</span>
+<span class="fc" id="L289">        double charWidth = fontSize * 0.6;</span>
+<span class="fc" id="L290">        double lineHeight = fontSize * 1.3;</span>
+<span class="fc" id="L291">        double pad = fontSize;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        double barHeight = terminalTitle == null ? 0 : fontSize * 2;</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        long width = Math.round(Math.max(maxLen * charWidth, terminalTitle == null ? 0 : 160) + 2 * pad);</span>
+<span class="fc" id="L294">        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - fontSize));</span>
 
-<span class="fc" id="L297">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc" id="L298">        sb.append(&quot;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; width=\&quot;&quot;).append(width)</span>
-<span class="fc" id="L299">            .append(&quot;\&quot; height=\&quot;&quot;).append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
-<span class="fc" id="L300">            .append(&quot;\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(Markup.escape(</span>
-<span class="fc bfc" id="L301" title="All 4 branches covered.">                terminalTitle == null || terminalTitle.isEmpty() ? syntax + &quot; dump&quot; : terminalTitle))</span>
-<span class="fc" id="L302">            .append(&quot;\&quot;&gt;\n&quot;);</span>
-<span class="fc" id="L303">        sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
-<span class="fc bfc" id="L304" title="All 2 branches covered.">            .append(&quot;\&quot; rx=\&quot;&quot;).append(terminalTitle == null ? 6 : 10)</span>
-<span class="fc" id="L305">            .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc bfc" id="L306" title="All 2 branches covered.">        if (terminalTitle != null) {</span>
-<span class="fc" id="L307">            double r = fontSize * 0.42;</span>
-<span class="fc" id="L308">            double cy = barHeight / 2;</span>
-<span class="fc" id="L309">            sb.append(&quot;&lt;g&gt;&quot;);</span>
-<span class="fc" id="L310">            String[] dots = {&quot;#ff5f56&quot;, &quot;#ffbd2e&quot;, &quot;#27c93f&quot;};</span>
-<span class="fc bfc" id="L311" title="All 2 branches covered.">            for (int i = 0; i &lt; dots.length; i++) {</span>
-<span class="fc" id="L312">                sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; fill=\&quot;%s\&quot;/&gt;&quot;,</span>
-<span class="fc" id="L313">                    pad + i * r * 3.2, cy, r, dots[i]));</span>
+<span class="fc" id="L296">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L297">        sb.append(&quot;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; width=\&quot;&quot;).append(width)</span>
+<span class="fc" id="L298">            .append(&quot;\&quot; height=\&quot;&quot;).append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
+<span class="fc" id="L299">            .append(&quot;\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(Markup.escape(</span>
+<span class="fc bfc" id="L300" title="All 4 branches covered.">                terminalTitle == null || terminalTitle.isEmpty() ? syntax + &quot; dump&quot; : terminalTitle))</span>
+<span class="fc" id="L301">            .append(&quot;\&quot;&gt;\n&quot;);</span>
+        // the font is in the SVG: a dump looks the same in every browser, on GitHub and in SVG viewers
+<span class="fc" id="L303">        sb.append(&quot;&lt;style&gt;&quot;).append(org.krmdemo.core.plot.SvgFonts.monoFontFaces()).append(&quot;&lt;/style&gt;\n&quot;);</span>
+<span class="fc" id="L304">        sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">            .append(&quot;\&quot; rx=\&quot;&quot;).append(terminalTitle == null ? 6 : 10)</span>
+<span class="fc" id="L306">            .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        if (terminalTitle != null) {</span>
+<span class="fc" id="L308">            double r = fontSize * 0.42;</span>
+<span class="fc" id="L309">            double cy = barHeight / 2;</span>
+<span class="fc" id="L310">            sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L311">            String[] dots = {&quot;#ff5f56&quot;, &quot;#ffbd2e&quot;, &quot;#27c93f&quot;};</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">            for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L313">                sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; fill=\&quot;%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L314">                    pad + i * r * 3.2, cy, r, dots[i]));</span>
             }
-<span class="fc" id="L315">            sb.append(String.format(Locale.ROOT,</span>
+<span class="fc" id="L316">            sb.append(String.format(Locale.ROOT,</span>
                 &quot;&lt;text x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; font-family=\&quot;%s\&quot; font-size=\&quot;%d\&quot; text-anchor=\&quot;middle\&quot; &quot; +
                 &quot;style=\&quot;fill:%s\&quot; opacity=\&quot;0.7\&quot;&gt;%s&lt;/text&gt;&quot;,
-<span class="fc" id="L318">                width / 2.0, cy + fontSize * 0.35, MONOSPACE, Math.round(fontSize * 0.85),</span>
-<span class="fc" id="L319">                theme.cssForeground(), Markup.escape(terminalTitle)));</span>
-<span class="fc" id="L320">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L319">                width / 2.0, cy + fontSize * 0.35, MONOSPACE, Math.round(fontSize * 0.85),</span>
+<span class="fc" id="L320">                theme.cssForeground(), Markup.escape(terminalTitle)));</span>
+<span class="fc" id="L321">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
         }
-<span class="fc" id="L322">        sb.append(String.format(Locale.ROOT,</span>
+<span class="fc" id="L323">        sb.append(String.format(Locale.ROOT,</span>
             &quot;&lt;text font-family=\&quot;%s\&quot; font-size=\&quot;%d\&quot; xml:space=\&quot;preserve\&quot; style=\&quot;fill:%s\&quot;&gt;\n&quot;,
-<span class="fc" id="L324">            MONOSPACE, fontSize, theme.cssForeground()));</span>
-<span class="fc bfc" id="L325" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="fc" id="L326">            sb.append(String.format(Locale.ROOT, &quot;&lt;tspan x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot;&gt;&quot;,</span>
-<span class="fc" id="L327">                pad, barHeight + pad + fontSize * 0.8 + i * lineHeight));</span>
-<span class="fc bfc" id="L328" title="All 2 branches covered.">            for (Token token : lines.get(i)) {</span>
-<span class="fc" id="L329">                String text = Markup.escape(token.text());</span>
-<span class="fc bfc" id="L330" title="All 2 branches covered.">                if (!theme.colored(token.kind())) {</span>
-<span class="fc" id="L331">                    sb.append(text);</span>
-<span class="fc bfc" id="L332" title="All 2 branches covered.">                } else if (theme.mode() == Theme.Mode.CSS_CLASSES) {</span>
-<span class="fc" id="L333">                    sb.append(&quot;&lt;tspan class=\&quot;&quot;).append(Theme.cssClass(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
-<span class="fc" id="L334">                        .append(text).append(&quot;&lt;/tspan&gt;&quot;);</span>
+<span class="fc" id="L325">            MONOSPACE, fontSize, theme.cssForeground()));</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L327">            sb.append(String.format(Locale.ROOT, &quot;&lt;tspan x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot;&gt;&quot;,</span>
+<span class="fc" id="L328">                pad, barHeight + pad + fontSize * 0.8 + i * lineHeight));</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">            for (Token token : lines.get(i)) {</span>
+<span class="fc" id="L330">                String text = Markup.escape(token.text());</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (!theme.colored(token.kind())) {</span>
+<span class="fc" id="L332">                    sb.append(text);</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">                } else if (theme.mode() == Theme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L334">                    sb.append(&quot;&lt;tspan class=\&quot;&quot;).append(Theme.cssClass(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L335">                        .append(text).append(&quot;&lt;/tspan&gt;&quot;);</span>
                 } else {
-<span class="fc" id="L336">                    sb.append(&quot;&lt;tspan style=\&quot;fill:&quot;).append(theme.cssColor(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
-<span class="fc" id="L337">                        .append(text).append(&quot;&lt;/tspan&gt;&quot;);</span>
+<span class="fc" id="L337">                    sb.append(&quot;&lt;tspan style=\&quot;fill:&quot;).append(theme.cssColor(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L338">                        .append(text).append(&quot;&lt;/tspan&gt;&quot;);</span>
                 }
-<span class="fc" id="L339">            }</span>
-<span class="fc" id="L340">            sb.append(&quot;&lt;/tspan&gt;\n&quot;);</span>
+<span class="fc" id="L340">            }</span>
+<span class="fc" id="L341">            sb.append(&quot;&lt;/tspan&gt;\n&quot;);</span>
         }
-<span class="fc" id="L342">        return sb.append(&quot;&lt;/text&gt;\n&lt;/svg&gt;\n&quot;).toString();</span>
+<span class="fc" id="L343">        return sb.append(&quot;&lt;/text&gt;\n&lt;/svg&gt;\n&quot;).toString();</span>
     }
 
     /**
      * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src=&quot;...&quot;&gt;}
      */
     public String svgDataUri() {
-<span class="fc" id="L349">        return &quot;data:image/svg+xml;base64,&quot; +</span>
-<span class="fc" id="L350">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L350">        return &quot;data:image/svg+xml;base64,&quot; +</span>
+<span class="fc" id="L351">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
     }
 
     // -------------------------------------------- files --------------------------------------------
@@ -362,29 +363,29 @@ public final class Dump {
      * @return the same file
      */
     public Path save(Path file) {
-<span class="fc" id="L365">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L366">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
         String content;
-<span class="fc bfc" id="L367" title="All 2 branches covered.">        if (name.endsWith(&quot;.svg&quot;)) {</span>
-<span class="fc" id="L368">            content = svg();</span>
-<span class="fc bfc" id="L369" title="All 4 branches covered.">        } else if (name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;)) {</span>
-<span class="fc" id="L370">            content = htmlPage(file.getFileName().toString());</span>
-<span class="fc bfc" id="L371" title="All 2 branches covered.">        } else if (name.endsWith(&quot;.ansi&quot;)) {</span>
-<span class="fc" id="L372">            content = ansi() + &quot;\n&quot;;</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">        if (name.endsWith(&quot;.svg&quot;)) {</span>
+<span class="fc" id="L369">            content = svg();</span>
+<span class="fc bfc" id="L370" title="All 4 branches covered.">        } else if (name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;)) {</span>
+<span class="fc" id="L371">            content = htmlPage(file.getFileName().toString());</span>
+<span class="fc bfc" id="L372" title="All 2 branches covered.">        } else if (name.endsWith(&quot;.ansi&quot;)) {</span>
+<span class="fc" id="L373">            content = ansi() + &quot;\n&quot;;</span>
         } else {
-<span class="fc" id="L374">            content = text() + &quot;\n&quot;;</span>
+<span class="fc" id="L375">            content = text() + &quot;\n&quot;;</span>
         }
         try {
             // a file name was read above, so the absolute path always has a parent (at least the root)
-<span class="fc" id="L378">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
-<span class="fc" id="L379">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
-<span class="fc" id="L380">        } catch (IOException ioEx) {</span>
-<span class="fc" id="L381">            throw new UncheckedIOException(&quot;could not save the dump into '&quot; + file + &quot;'&quot;, ioEx);</span>
+<span class="fc" id="L379">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
+<span class="fc" id="L380">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L381">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L382">            throw new UncheckedIOException(&quot;could not save the dump into '&quot; + file + &quot;'&quot;, ioEx);</span>
         }
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L387">        return text();</span>
+<span class="fc" id="L388">        return text();</span>
     }
 
     /**
@@ -395,28 +396,28 @@ public final class Dump {
         }
 
         static String escape(String str) {
-<span class="fc" id="L398">            StringBuilder sb = null;</span>
-<span class="fc bfc" id="L399" title="All 2 branches covered.">            for (int i = 0; i &lt; str.length(); i++) {</span>
-<span class="fc bfc" id="L400" title="All 6 branches covered.">                String rep = switch (str.charAt(i)) {</span>
-<span class="fc" id="L401">                    case '&amp;' -&gt; &quot;&amp;amp;&quot;;</span>
-<span class="fc" id="L402">                    case '&lt;' -&gt; &quot;&amp;lt;&quot;;</span>
-<span class="fc" id="L403">                    case '&gt;' -&gt; &quot;&amp;gt;&quot;;</span>
-<span class="fc" id="L404">                    case '&quot;' -&gt; &quot;&amp;quot;&quot;;</span>
-<span class="fc" id="L405">                    case '\'' -&gt; &quot;&amp;#39;&quot;;</span>
-<span class="fc" id="L406">                    default -&gt; null;</span>
-<span class="fc" id="L407">                };</span>
-<span class="fc bfc" id="L408" title="All 4 branches covered.">                if (rep != null &amp;&amp; sb == null) {</span>
-<span class="fc" id="L409">                    sb = new StringBuilder(str.length() + 16).append(str, 0, i);</span>
+<span class="fc" id="L399">            StringBuilder sb = null;</span>
+<span class="fc bfc" id="L400" title="All 2 branches covered.">            for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="fc bfc" id="L401" title="All 6 branches covered.">                String rep = switch (str.charAt(i)) {</span>
+<span class="fc" id="L402">                    case '&amp;' -&gt; &quot;&amp;amp;&quot;;</span>
+<span class="fc" id="L403">                    case '&lt;' -&gt; &quot;&amp;lt;&quot;;</span>
+<span class="fc" id="L404">                    case '&gt;' -&gt; &quot;&amp;gt;&quot;;</span>
+<span class="fc" id="L405">                    case '&quot;' -&gt; &quot;&amp;quot;&quot;;</span>
+<span class="fc" id="L406">                    case '\'' -&gt; &quot;&amp;#39;&quot;;</span>
+<span class="fc" id="L407">                    default -&gt; null;</span>
+<span class="fc" id="L408">                };</span>
+<span class="fc bfc" id="L409" title="All 4 branches covered.">                if (rep != null &amp;&amp; sb == null) {</span>
+<span class="fc" id="L410">                    sb = new StringBuilder(str.length() + 16).append(str, 0, i);</span>
                 }
-<span class="fc bfc" id="L411" title="All 2 branches covered.">                if (sb != null) {</span>
-<span class="fc bfc" id="L412" title="All 2 branches covered.">                    if (rep != null) {</span>
-<span class="fc" id="L413">                        sb.append(rep);</span>
+<span class="fc bfc" id="L412" title="All 2 branches covered.">                if (sb != null) {</span>
+<span class="fc bfc" id="L413" title="All 2 branches covered.">                    if (rep != null) {</span>
+<span class="fc" id="L414">                        sb.append(rep);</span>
                     } else {
-<span class="fc" id="L415">                        sb.append(str.charAt(i));</span>
+<span class="fc" id="L416">                        sb.append(str.charAt(i));</span>
                     }
                 }
             }
-<span class="fc bfc" id="L419" title="All 2 branches covered.">            return sb == null ? str : sb.toString();</span>
+<span class="fc bfc" id="L420" title="All 2 branches covered.">            return sb == null ? str : sb.toString();</span>
         }
     }
 }

@@ -1,4 +1,4 @@
 n! \approx \sqrt{2\pi n} \left(\frac{n}{e}\right)^n
 
 GitHub Markdown / KaTeX:  $n! \approx \sqrt{2\pi n} \left(\frac{n}{e}\right)^n$
-plain text (alt texts):   n! ≈ √(2π n) (n⁄e)ⁿ
+plain text (alt texts):   n! ≈ √(2π n) (n/e)ⁿ

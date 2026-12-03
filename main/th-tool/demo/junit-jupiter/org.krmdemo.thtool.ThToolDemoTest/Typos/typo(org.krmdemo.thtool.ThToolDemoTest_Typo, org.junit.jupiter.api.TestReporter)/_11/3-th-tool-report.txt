@@ -1,0 +1,6 @@
+$ th-tool --var-file page=build/demo-typos/forbidden/page.json process build/demo-typos/forbidden/page.html
+error: build/demo-typos/forbidden/page.html:2:6: Instantiation of new objects and access to static classes or parameters is forbidden in this context
+   2 | <b>[(${@java.util.Arrays@asList('ab')})]</b>
+     |      ^
+  hint: Thymeleaf blocks static calls on JDK and some library classes; call them through cu, like cu.Arrays.asList(...), or register the class: --cu name=some.Class
+  (--debug or TH_TOOL_DEBUG=1 for details)

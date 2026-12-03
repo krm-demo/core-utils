@@ -1,0 +1,2 @@
+$ th-tool eval "cu.tex('f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-(x - \\mu)^2/2\\sigma^2}')"
+f(x) = 1/σ√2π e^(−(x − μ)²/2σ²)

@@ -1,0 +1,3 @@
+$\color{#1f77b4}{e}^{\color{#d62728}{i}\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$
+
+$$\color{#1f77b4}{e}^{\color{#d62728}{i}\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$$

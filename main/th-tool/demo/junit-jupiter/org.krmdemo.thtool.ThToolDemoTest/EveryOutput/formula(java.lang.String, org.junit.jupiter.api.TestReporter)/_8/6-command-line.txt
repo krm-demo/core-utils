@@ -1,0 +1,2 @@
+$ th-tool eval "cu.tex('e^{i\\theta} = \\cos\\theta + i\\sin\\theta')"
+e^(iθ) = cos θ + i sin θ

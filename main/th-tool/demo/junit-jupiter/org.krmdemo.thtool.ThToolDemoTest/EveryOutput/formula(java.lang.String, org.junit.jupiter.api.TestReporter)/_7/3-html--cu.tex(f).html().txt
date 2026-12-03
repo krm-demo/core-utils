@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="595" height="68" viewBox="0 0 595 68" font-family="'cu-sans', 'DejaVu Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-label="f(x) = 1/σ√2π e^(−(x − μ)²/2σ²)">
+<style>.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
+<text class="ink" x="297" y="42" text-anchor="middle" font-size="28"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = 1/σ√2π <tspan font-style="italic">e</tspan><tspan dy="-0.45em" font-size="75%">−(<tspan font-style="italic">x</tspan> − μ)<tspan dy="-0.45em" font-size="75%">2</tspan><tspan dy="0.338em">/</tspan>2σ<tspan dy="-0.45em" font-size="75%">2</tspan></tspan></text>
+</svg>

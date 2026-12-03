@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="473" height="68" viewBox="0 0 473 68" font-family="'cu-sans', 'DejaVu Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-label="e^(iθ) = cos θ + i sin θ">
+<style>.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
+<text class="ink" x="236" y="42" text-anchor="middle" font-size="28"><tspan font-style="italic">e</tspan><tspan dy="-0.45em" font-size="75%"><tspan font-style="italic">i</tspan>θ</tspan> <tspan dy="0.338em">=</tspan> cos θ + <tspan font-style="italic">i</tspan> sin θ</text>
+</svg>

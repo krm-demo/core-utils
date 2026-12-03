@@ -1,4 +1,4 @@
-\color{C0}{e}^{\color{C3}{i}\,\color{C2}{\pi}} + \color{C1}{1} = \color{C4}{0}
+\color{C0}{e}^{\color{C3}{i}\color{C2}{\pi}} + \color{C1}{1} = \color{C4}{0}
 
-GitHub Markdown / KaTeX:  $\color{#1f77b4}{e}^{\color{#d62728}{i}\,\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$
-plain text (alt texts):   e^(i π) + 1 = 0
+GitHub Markdown / KaTeX:  $\color{#1f77b4}{e}^{\color{#d62728}{i}\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$
+plain text (alt texts):   e^(iπ) + 1 = 0
