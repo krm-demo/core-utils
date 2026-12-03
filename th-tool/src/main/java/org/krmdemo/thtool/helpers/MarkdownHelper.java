@@ -159,7 +159,7 @@ public class MarkdownHelper {
 
         @Override
         public void setAttributes(Node node, AttributablePart part, MutableAttributes attributes) {
-            if (node instanceof Heading heading && (part == AttributablePart.NODE || part == AttributablePart.ID)) {
+            if (node instanceof Heading heading) {
                 Matcher m = SECTION.matcher(heading.getText().toString());
                 if (m.find()) {
                     attributes.replaceValue("id", "s" + m.group(1).replace('.', '-'));

@@ -1,8 +1,16 @@
 package org.krmdemo.thtool.helpers;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.krmdemo.thtool.ThymeleafToolCtx;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * A unit-test for <b>{@code th-tool}</b>-helper {@link MarkdownHelper}, on the Markdown that the articles of
@@ -87,5 +95,24 @@ public class MarkdownHelperTest {
             .contains("href=\"fft.html\"");
         assertThat(md.html("[remote](https://github.com/a/b/blob/main/README.md)"))
             .contains("href=\"https://github.com/a/b/blob/main/README.md\"");
+    }
+
+    @Test
+    void testInlineFormulaAloneInAParagraph() {
+        assertThat(md.html("$x^2$")).isEqualTo("<p><span class=\"math inline\">x^2</span></p>\n");
+        assertThat(md.html("$$x^2$$")).isEqualTo("<div class=\"math display\">x^2</div>\n");
+    }
+
+    @Test
+    void testNullFileAndRegistration(@TempDir Path dir) throws IOException {
+        assertThat(md.html(null)).isEmpty();
+        Path file = Files.writeString(dir.resolve("a.md"), "**b**");
+        assertThat(md.file(file.toString())).isEqualTo("<p><strong>b</strong></p>\n");
+        assertThatThrownBy(() -> md.file(dir.resolve("missing.md").toString()))
+            .isInstanceOf(UncheckedIOException.class).hasMessageContaining("missing.md");
+
+        ThymeleafToolCtx ctx = new ThymeleafToolCtx();
+        MarkdownHelper.register(ctx);
+        assertThat(ctx.getVariable(MarkdownHelper.VAR_NAME__HELPER)).isInstanceOf(MarkdownHelper.class);
     }
 }
