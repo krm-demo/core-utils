@@ -74,7 +74,7 @@ public class MoreFilesTest {
 
     @Test
     void testPathParts() {
-        assertThat(pathPartsStr(PATH_TO_SAVE)).isEqualTo("./target/test-dir-1/test-dir-2/test-file.txt");
+        assertThat(pathPartsStr(PATH_TO_SAVE)).isEqualTo("./build/test-dir-1/test-dir-2/test-file.txt");
         assertThat(pathPartsList(PATH_TO_SAVE)).hasSize(5);
     }
 
@@ -87,8 +87,8 @@ public class MoreFilesTest {
                 Paths.get("./src/test/resources/jpeg-samples/NYC-Liberty.jpg").toFile())
             ).hasSize(632_646);
         assertThatIllegalArgumentException().isThrownBy(
-            () -> imageFileData64(Paths.get("./pom.xml").toFile())
-        ).withMessage("could not detect the mime-type of file './pom.xml' by extension '.xml'");
+            () -> imageFileData64(Paths.get("./build.gradle.kts").toFile())
+        ).withMessage("could not detect the mime-type of file './build.gradle.kts' by extension '.kts'");
     }
 
     @Test
@@ -97,8 +97,8 @@ public class MoreFilesTest {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText((File)null))
             .withMessage("could not load the file << NULL >> as text, because it does not exist or it's not a normal file");
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./target"))
-            .withMessage("could not load the file './target' as text, because it does not exist or it's not a normal file");
-        assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./target/classes/org/krmdemo/core/CoreUtilsMain.class"))
+            .withMessage("could not load the file './build' as text, because it does not exist or it's not a normal file");
+        assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build/classes/java/main/org/krmdemo/core/CoreUtilsMain.class"))
             .withMessageEndingWith("because of IOException");
 
     }
@@ -109,13 +109,13 @@ public class MoreFilesTest {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(null))
             .withMessage("could not load the file << NULL >> as bytes, because it does not exist or it's not a normal file");
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(Paths.get("./target").toFile()))
-            .withMessage("could not load the file './target' as bytes, because it does not exist or it's not a normal file");
+            .withMessage("could not load the file './build' as bytes, because it does not exist or it's not a normal file");
 
-        File licenseFile = Paths.get("./LICENSE").toFile();
+        File licenseFile = Paths.get("../LICENSE").toFile();
         try (MockedStatic<Files> mockFiles = mockStatic(Files.class)) {
             mockFiles.when(() -> Files.readAllBytes(any())).thenThrow(new IOException("test IOException"));
             assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(licenseFile))
-                .withMessage("could not load the file './LICENSE' as bytes, because of IOException");
+                .withMessage("could not load the file '../LICENSE' as bytes, because of IOException");
         }
         byte[] contentBytes = loadFileAsBytes(licenseFile);
         List<String> contentLines = loadFileLines(licenseFile.toPath());
