@@ -19,6 +19,7 @@ slf4j = "2.0.20"
 logback = "1.6.8"
 picocli = "4.7.7"
 thymeleaf = "3.1.7.RELEASE"
+flexmark = "0.64.8"
 jgit = "7.8.1.202611041320-r"
 open-test-reporting = "0.3.0"
 lombok = "1.18.48"
@@ -50,6 +51,11 @@ picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
 # the template engine of th-tool (Markdown, HTML, any text)
 thymeleaf = { module = "org.thymeleaf:thymeleaf", version.ref = "thymeleaf" }
+# Markdown to HTML in th-tool templates (helper "md"): CommonMark with tables, strikethrough and {.attributes}
+flexmark = { module = "com.vladsch.flexmark:flexmark", version.ref = "flexmark" }
+flexmark-tables = { module = "com.vladsch.flexmark:flexmark-ext-tables", version.ref = "flexmark" }
+flexmark-strikethrough = { module = "com.vladsch.flexmark:flexmark-ext-gfm-strikethrough", version.ref = "flexmark" }
+flexmark-attributes = { module = "com.vladsch.flexmark:flexmark-ext-attributes", version.ref = "flexmark" }
 # reading the git history and tags in th-tool (release catalog, README badges) without the git command
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 # th-tool: HTML test report from the Open Test Reporting XML that JUnit writes
