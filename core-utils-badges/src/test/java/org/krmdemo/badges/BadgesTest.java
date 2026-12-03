@@ -163,4 +163,44 @@ class BadgesTest {
             Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
         }
     }
+
+    @Test
+    void endpointJson_isShieldsEndpointFormat() {
+        assertThat(new Badge("JUnit tests", "128 passed", "brightgreen").endpointJson())
+            .isEqualTo("{\"schemaVersion\":1,\"label\":\"JUnit tests\",\"message\":\"128 passed\",\"color\":\"4c1\"}");
+        assertThat(new Badge("a\"b\\c", "tab\there", "red").withLogo("openjdk").endpointJson())
+            .isEqualTo("{\"schemaVersion\":1,\"label\":\"a\\\"b\\\\c\",\"message\":\"tab\\u0009here\",\"color\":\"e05d44\","
+                + "\"namedLogo\":\"openjdk\"}");
+    }
+
+    @Test
+    void badgeEndpoints_writeTestsAndCoverage(@TempDir Path dir) throws Exception {
+        Path junit = Files.createDirectories(dir.resolve("test-results"));
+        Files.writeString(junit.resolve("TEST-a.xml"), "<testsuite><testcase name=\"a\"/><testcase name=\"b\"/></testsuite>");
+        Path jacoco = Files.writeString(dir.resolve("jacoco.xml"),
+            "<report name=\"r\"><counter type=\"LINE\" missed=\"0\" covered=\"10\"/></report>");
+        BadgeEndpoints.main(dir.resolve("badges").toString(), junit.toString(), jacoco.toString());
+        assertThat(dir.resolve("badges/tests.json")).hasContent(
+            "{\"schemaVersion\":1,\"label\":\"JUnit tests\",\"message\":\"2 passed\",\"color\":\"4c1\"}");
+        assertThat(dir.resolve("badges/coverage.json")).hasContent(
+            "{\"schemaVersion\":1,\"label\":\"JaCoCo coverage\",\"message\":\"100.0%\",\"color\":\"4c1\"}");
+
+        BadgeEndpoints.write(dir.resolve("none"), dir.resolve("no-tests"), dir.resolve("no-jacoco.xml"));
+        assertThat(dir.resolve("none/tests.json")).content().contains("\"message\":\"no tests\"");
+        assertThat(dir.resolve("none/coverage.json")).content().contains("\"message\":\"unknown\"");
+    }
+
+    @Test
+    void badgeEndpoints_errors(@TempDir Path dir) throws Exception {
+        assertThatIllegalArgumentException().isThrownBy(() -> BadgeEndpoints.main("only-one"))
+            .withMessageStartingWith("usage: BadgeEndpoints");
+        Path aFile = Files.writeString(dir.resolve("a-file"), "not a directory");
+        assertThatExceptionOfType(java.io.UncheckedIOException.class)
+            .isThrownBy(() -> BadgeEndpoints.write(aFile.resolve("badges"), dir, dir.resolve("none.xml")))
+            .withMessageStartingWith("could not write the badges into");
+        var ctor = BadgeEndpoints.class.getDeclaredConstructor();
+        ctor.setAccessible(true);
+        assertThatExceptionOfType(java.lang.reflect.InvocationTargetException.class).isThrownBy(ctor::newInstance)
+            .withCauseInstanceOf(UnsupportedOperationException.class);
+    }
 }

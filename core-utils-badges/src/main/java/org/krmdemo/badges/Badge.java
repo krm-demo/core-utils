@@ -160,6 +160,37 @@ public record Badge(String label, String message, String color, String logo, Str
     }
 
     /**
+     * The badge as a <a href="https://shields.io/badges/endpoint-badge">shields.io endpoint</a>: a small JSON file
+     * on any web server (like GitHub Pages) that {@code https://img.shields.io/endpoint?url=...} turns into the image,
+     * so the numbers of a build can change without changing the README that shows them.
+     *
+     * @return {@code {"schemaVersion":1,"label":"...","message":"...","color":"..."}} (and {@code "namedLogo"} if there is a logo)
+     */
+    public String endpointJson() {
+        return "{\"schemaVersion\":1,\"label\":" + jsonString(label) + ",\"message\":" + jsonString(message)
+            + ",\"color\":" + jsonString(hexColor().substring(1))
+            + (logo == null ? "" : ",\"namedLogo\":" + jsonString(logo)) + "}";
+    }
+
+    private static String jsonString(String text) {
+        StringBuilder sb = new StringBuilder("\"");
+        for (char ch : text.toCharArray()) {
+            switch (ch) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                default -> {
+                    if (ch < 0x20) {
+                        sb.append(String.format(Locale.ROOT, "\\u%04x", (int) ch));
+                    } else {
+                        sb.append(ch);
+                    }
+                }
+            }
+        }
+        return sb.append('"').toString();
+    }
+
+    /**
      * @return the {@link #svg()} as a {@code data:} URI, for {@code <img src="...">} without network
      */
     public String svgDataUri() {
