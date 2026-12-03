@@ -1,29 +1,45 @@
 package org.krmdemo.core.json;
 
 import org.krmdemo.core.io.Resources;
+import org.krmdemo.core.lang.ObjectProps;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeType;
 import com.fasterxml.jackson.databind.type.TypeFactory;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.FieldSource;
 import org.krmdemo.core.dump.DumpUtils;
 import org.krmdemo.core.model.Angle;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.SequencedSet;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
 
 /**
@@ -179,6 +195,88 @@ public class JsonTest {
         SequencedSet<?> listItems = Json.jsonValueFromString(JSON_INPUT_01, linkedSetType);
         assertThat(DumpUtils.dumpAsJsonTxt(listItems)).isEqualTo(JSON_OUTPUT_01);
         listItems.forEach(item -> assertThat(item).isInstanceOf(itemClass));
+    }
+
+    @Test
+    void testFromStringArray() {
+        assertThat(Json.jsonArrFromString("[1, \"two\", null]")).containsExactly(1, "two", null);
+    }
+
+    @Test
+    void testMalformedStrings() {
+        String malformed = "{ \"unterminated\": [1, 2";
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonTreeFromString(malformed))
+            .withMessageStartingWith("could not read the JSON-Tree:").withCauseInstanceOf(JsonProcessingException.class);
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromString(malformed, new TypeReference<Map<String, Object>>(){}))
+            .withMessageStartingWith("could not read by type-ref").withCauseInstanceOf(JsonProcessingException.class);
+        JavaType mapType = TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class);
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromString(malformed, mapType))
+            .withMessageStartingWith("could not read by java-type").withCauseInstanceOf(JsonProcessingException.class);
+    }
+
+    @Test
+    void testMalformedAndMissingResources() {
+        String malformed = "json/malformed.json";
+        JavaType mapType = TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class);
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonTreeFromResource(malformed))
+            .withMessage("could not load the JSON-Tree from JSON-resource by path 'json/malformed.json'");
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromResource(malformed, Angle.class))
+            .withMessageStartingWith("could not load the value of class").withCauseInstanceOf(JsonProcessingException.class);
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromResource(malformed, new TypeReference<Angle>(){}))
+            .withMessageStartingWith("could not load the value of type").withCauseInstanceOf(JsonProcessingException.class);
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromResource(malformed, mapType))
+            .withMessageStartingWith("could not load the value of java-type").withCauseInstanceOf(JsonProcessingException.class);
+        for (ThrowingCallable missing : List.<ThrowingCallable>of(
+                () -> Json.jsonTreeFromResource("json/missing.json"),
+                () -> Json.jsonValueFromResource("json/missing.json", Angle.class),
+                () -> Json.jsonValueFromResource("json/missing.json", new TypeReference<Angle>(){}),
+                () -> Json.jsonValueFromResource("json/missing.json", mapType))) {
+            assertThatIllegalArgumentException().isThrownBy(missing)
+                .withMessage("could not locate the JSON-resource by path 'json/missing.json'");
+        }
+    }
+
+    @Test
+    void testFiles(@TempDir Path tempDir) throws IOException {
+        File object = Path.of("src/test/resources/json/object.json").toFile();
+        assertThat(Json.jsonTreeFromFile(object).get("a").asInt()).isEqualTo(1);
+        assertThat(Json.jsonObjFromFile(object)).containsEntry("a", 1).containsEntry("b", Arrays.asList(true, null));
+        File array = Files.writeString(tempDir.resolve("array.json"), "[\"x\", 2]").toFile();
+        assertThat(Json.jsonArrFromFile(array)).containsExactly("x", 2);
+
+        File missing = tempDir.resolve("missing.json").toFile();
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonTreeFromFile(missing))
+            .withMessage("could not load the JSON-Tree from JSON-file '%s'", missing).withCauseInstanceOf(IOException.class);
+        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonObjFromFile(missing))
+            .withMessageStartingWith("could not load <").withMessageEndingWith("from JSON-file '%s'", missing);
+    }
+
+    @Test
+    void testErrorsAsJson() {
+        Exception cause = new IllegalStateException("the cause");
+        Json.AnyError anyError = Json.errorFrom(new RuntimeException("wrapped", cause));
+        assertThat(anyError.getExceptionClass()).isEqualTo("java.lang.RuntimeException");
+        assertThat(anyError.getMessage()).isEqualTo("wrapped");
+        assertThat(anyError.getStackTrace()).isNotEmpty().first().asString().contains("the cause");
+        assertThat(anyError).hasToString("AnyError(exceptionClass=java.lang.RuntimeException, message=wrapped)");
+        assertThatNullPointerException().isThrownBy(() -> Json.errorFrom((Exception) null)).withMessage("ex");
+
+        JsonProcessingException parseEx = catchThrowableOfType(JsonProcessingException.class,
+            () -> new ObjectMapper().readTree("{ oops }"));
+        Json.JsonError jsonError = Json.errorFrom(parseEx);
+        assertThat(jsonError.getOriginalMessage()).isEqualTo(parseEx.getOriginalMessage());
+        assertThat(jsonError.getLocation()).contains("line: 1, column: 3");
+        assertThat(jsonError.toString()).startsWith("JsonError(exceptionClass=com.fasterxml.jackson.core.JsonParseException")
+            .contains("(originalMessage=" + parseEx.getOriginalMessage() + ", location=");
+        Json.JsonError noLocation = Json.errorFrom(new JsonParseException((JsonParser) null, "no parser"));
+        assertThat(noLocation.getLocation()).isEmpty();
+    }
+
+    @Test
+    void testCreationIsProhibited() {
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+            .isThrownBy(() -> ObjectProps.newInstance(Json.class))
+            .withMessage("Cannot instantiate utility-class org.krmdemo.core.json.Json");
     }
 
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

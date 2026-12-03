@@ -303,7 +303,7 @@ public class MoreStreams {
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(Stream<Map.Entry<K,V>> entries) {
         return entries
-            .filter(e -> e != null && e.getKey() != null && e.getValue() != null)
+            .filter(MoreStreams::entryIsValid)
             .collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -323,7 +323,9 @@ public class MoreStreams {
      */
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
-        return entries.collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
+        return entries
+            .filter(MoreStreams::entryIsValid)
+            .collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
     }
 
     /**
@@ -356,7 +358,7 @@ public class MoreStreams {
     @SuppressWarnings("varargs")
     public static <K, V> SequencedMap<K, V>
     linkedMap(Map.Entry<K,V>... entriesArr) {
-        return linkedMap(Arrays.stream(entriesArr).filter(MoreStreams::entryIsValid));
+        return linkedMap(Arrays.stream(entriesArr));
     }
 
     /**
@@ -395,7 +397,9 @@ public class MoreStreams {
      */
     public static <K, V> SequencedMap<K, V>
     linkedMap(Stream<Map.Entry<K,V>> entries) {
-        return entries.collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
+        return entries
+            .filter(MoreStreams::entryIsValid)
+            .collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     /**
@@ -414,7 +418,9 @@ public class MoreStreams {
      */
     public static <K, V> SequencedMap<K, V>
     linkedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
-        return entries.collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
+        return entries
+            .filter(MoreStreams::entryIsValid)
+            .collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
     }
 
     /**

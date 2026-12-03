@@ -3,10 +3,21 @@ package org.krmdemo.core.sysinfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.krmdemo.core.json.Json;
+import org.krmdemo.core.lang.ObjectProps;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.krmdemo.core.sysinfo.SysDump.dumpEnvVars;
 import static org.krmdemo.core.sysinfo.SysDump.dumpEnvVarsAsJson;
 import static org.krmdemo.core.sysinfo.SysDump.dumpEnvVarsEx;
@@ -80,5 +91,36 @@ public class SysDumpTest {
             .matches("(?s)^\\{.*\"PATH\": \\[.*].*}$")
             .matches("(?s)^\\{.*\"PWD\".*}$")
             .matches("(?s)^\\{.*\"USER\".*}$");
+    }
+
+    @Test
+    void testFileAttrsAsJson(@TempDir Path tempDir) throws IOException {
+        Path file = Files.writeString(tempDir.resolve("five.txt"), "12345");
+        Map<String, Object> attrs = Json.jsonObjFromString(SysDump.fileAttrsAsJson(file.toFile()));
+        assertThat(attrs).containsEntry("fileSize", 5).containsEntry("isRegular", true).containsEntry("isDirectory", false)
+            .containsKeys("filePath", "creationTime", "lastAccessTime", "lastModifiedTime", "isSymbolicLink", "isOther");
+        Map<String, Object> error = Json.jsonObjFromString(SysDump.fileAttrsAsJson(tempDir.resolve("missing")));
+        assertThat(error).containsEntry("exceptionClass", "java.nio.file.NoSuchFileException");
+    }
+
+    @Test
+    void testSeqAndMapAsJson() {
+        assertThat(SysDump.seqAsJson(null, 0)).isEqualTo("null");
+        assertThat(SysDump.seqAsJson(List.of(), 0)).isEqualTo("[]");
+        assertThat(SysDump.mapAsJson(null, 0)).isEqualTo("null");
+        assertThat(SysDump.mapAsJson(Map.of(), 0)).isEqualTo("{}");
+        Map<String, Object> nested = new LinkedHashMap<>();
+        nested.put("quote \"q\"", "line\nbreak \\ \"quoted\"");
+        nested.put("list", Arrays.asList("x", null, Map.of("k", "v")));
+        nested.put("nothing", null);
+        String json = SysDump.mapAsJson(nested, 0);
+        assertThat(Json.jsonObjFromString(json)).as("valid JSON, the same values: " + json).isEqualTo(nested);
+    }
+
+    @Test
+    void testCreationIsProhibited() {
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+            .isThrownBy(() -> ObjectProps.newInstance(SysDump.class))
+            .withMessage("Cannot instantiate utility-class org.krmdemo.core.sysinfo.SysDump");
     }
 }

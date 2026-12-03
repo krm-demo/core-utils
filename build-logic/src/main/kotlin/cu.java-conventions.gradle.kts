@@ -8,10 +8,11 @@ plugins {
 val libs = the<VersionCatalogsExtension>().named("libs")
 fun lib(alias: String) = libs.findLibrary(alias).get()
 
-val minimalJavaVersion = 21
+// the oldest Java the libraries run on (named apart from GenerateBuildInfo.minimalJavaVersion, which it sets)
+val minimalJavaRelease = 21
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = minimalJavaVersion
+    options.release = minimalJavaRelease
     options.encoding = "UTF-8"
     options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all,-serial,-processing,-this-escape"))
 }
@@ -66,7 +67,7 @@ val generateBuildInfo = tasks.register<GenerateBuildInfo>("generateBuildInfo") {
     projectGroup = provider { project.group.toString() }
     projectArtifact = project.name
     projectVersion = provider { project.version.toString() }
-    minimalJavaVersion = "$minimalJavaVersion"
+    minimalJavaVersion = "$minimalJavaRelease"
     outputDir = layout.buildDirectory.dir("generated/build-info")
 }
 sourceSets.main {

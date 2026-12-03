@@ -2,6 +2,7 @@ package org.krmdemo.core.sysinfo;
 
 import java.net.InetAddress;
 import java.nio.file.Path;
+import java.util.concurrent.Callable;
 
 /**
  * A snapshot of the most useful facts about the running JVM and its host, taken with {@link #current()}.
@@ -51,12 +52,20 @@ public record SystemInfo(
     }
 
     private static String resolveHostName() {
-        String fromEnv = System.getenv("HOSTNAME");
+        return resolveHostName(System.getenv("HOSTNAME"), () -> InetAddress.getLocalHost().getHostName());
+    }
+
+    /**
+     * @param fromEnv the value of the {@code HOSTNAME} environment variable (or {@code null})
+     * @param lookup the name of the local host from the network settings
+     * @return {@code fromEnv} if it is not blank, otherwise the result of {@code lookup}, or {@code "unknown"} if it fails
+     */
+    static String resolveHostName(String fromEnv, Callable<String> lookup) {
         if (fromEnv != null && !fromEnv.isBlank()) {
             return fromEnv;
         }
         try {
-            return InetAddress.getLocalHost().getHostName();
+            return lookup.call();
         } catch (Exception ex) {
             return "unknown";
         }
