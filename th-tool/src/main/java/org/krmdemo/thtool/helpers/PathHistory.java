@@ -67,10 +67,21 @@ public record PathHistory(OffsetDateTime first, OffsetDateTime last, String tag,
             if (oldest == null) {
                 return new PathHistory(null, null, null, null);
             }
+            return released(repo, oldest, newest, tagPrefix);
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot read the git history of " + repoDir, e);
+        }
+    }
+
+    /**
+     * The tags are checked with a walk of their own: the path filter above rewrote the parents of the commits it
+     * parsed, so the same walk would see a different history.
+     */
+    private static PathHistory released(Repository repo, RevCommit oldest, RevCommit newest, String tagPrefix)
+            throws IOException {
+        try (RevWalk walk = new RevWalk(repo)) {
             String tag = null;
             OffsetDateTime tagged = null;
-            walk.reset();
-            walk.setTreeFilter(TreeFilter.ALL);
             RevCommit base = walk.parseCommit(oldest);
             for (Ref ref : repo.getRefDatabase().getRefsByPrefix(Constants.R_TAGS + tagPrefix)) {
                 RevCommit tagCommit = walk.parseCommit(ref.getObjectId());   // peels an annotated tag
@@ -86,8 +97,6 @@ public record PathHistory(OffsetDateTime first, OffsetDateTime last, String tag,
                 }
             }
             return new PathHistory(time(oldest.getCommitterIdent()), time(newest.getCommitterIdent()), tag, tagged);
-        } catch (IOException e) {
-            throw new UncheckedIOException("cannot read the git history of " + repoDir, e);
         }
     }
 
