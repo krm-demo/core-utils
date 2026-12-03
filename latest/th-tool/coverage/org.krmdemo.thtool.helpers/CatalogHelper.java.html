@@ -69,7 +69,7 @@ public class CatalogHelper {
 
     /** the whole page */
 <span class="fc" id="L71">    public record Page(String project, String repoUrl, String mavenCentralUrl, String pagesUrl,</span>
-                       String snapshotVersion, List&lt;Commit&gt; unreleased, List&lt;Line&gt; lines,
+                       String nextVersion, List&lt;Commit&gt; unreleased, List&lt;Line&gt; lines,
                        Release latestInternal, Release latestPublic, String generatedAt) {
     }
 
@@ -151,7 +151,7 @@ public class CatalogHelper {
 <span class="fc" id="L151">        List&lt;Release&gt; newestFirst = releasesOldestFirst.reversed();</span>
 <span class="pc bpc" id="L152" title="1 of 2 branches missed.">        Release latestInternal = newestFirst.stream().filter(r -&gt; !r.isPublic()).findFirst().orElse(null);</span>
 <span class="fc" id="L153">        Release latestPublic = newestFirst.stream().filter(Release::isPublic).findFirst().orElse(null);</span>
-<span class="fc" id="L154">        return new Page(&quot;core-utils&quot;, REPO_URL, CENTRAL_URL, PAGES_URL, snapshotVersion(),</span>
+<span class="fc" id="L154">        return new Page(&quot;core-utils&quot;, REPO_URL, CENTRAL_URL, PAGES_URL, nextVersion(snapshotVersion(), newestFirst),</span>
 <span class="fc" id="L155">            commits(pending), List.copyOf(lines), latestInternal, latestPublic,</span>
 <span class="fc" id="L156">            DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + &quot; &quot; + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + &quot; UTC&quot;);</span>
     }
@@ -171,67 +171,86 @@ public class CatalogHelper {
 <span class="fc" id="L171">        return List.copyOf(result);</span>
     }
 
+    /**
+     * @param snapshotVersion the version of main, like {@code 21.30-SNAPSHOT} (only its line matters)
+     * @param newestFirst     all releases, the newest first
+     * @return the version the next internal release will get, like {@code 21.30.3}
+     */
+    static String nextVersion(String snapshotVersion, List&lt;Release&gt; newestFirst) {
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        String line = snapshotVersion == null ? null : snapshotVersion.replaceFirst(&quot;^(\\d+\\.\\d+).*$&quot;, &quot;$1&quot;);</span>
+<span class="pc bpc" id="L181" title="2 of 4 branches missed.">        if (line == null || !line.matches(&quot;\\d+\\.\\d+&quot;)) {</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">            line = newestFirst.isEmpty() ? &quot;0.0&quot; : Objects.requireNonNull(VersionTag.parse(newestFirst.getFirst().version())).line();</span>
+        }
+<span class="fc" id="L184">        String prefix = line + &quot;.&quot;;</span>
+<span class="fc" id="L185">        int last = newestFirst.stream()</span>
+<span class="fc" id="L186">            .map(Release::version)</span>
+<span class="pc bpc" id="L187" title="1 of 4 branches missed.">            .filter(v -&gt; v.startsWith(prefix) &amp;&amp; v.substring(prefix.length()).matches(&quot;\\d+&quot;))</span>
+<span class="fc" id="L188">            .mapToInt(v -&gt; Integer.parseInt(v.substring(prefix.length())))</span>
+<span class="fc" id="L189">            .max().orElse(0);</span>
+<span class="fc" id="L190">        return prefix + (last + 1);</span>
+    }
+
     private static String docsUrl(String version, Set&lt;String&gt; pagesDirs) {
-<span class="pc bpc" id="L175" title="3 of 4 branches missed.">        if (pagesDirs == null || pagesDirs.contains(version)) {</span>
-<span class="fc" id="L176">            return version + &quot;/core-utils/&quot;;</span>
+<span class="pc bpc" id="L194" title="3 of 4 branches missed.">        if (pagesDirs == null || pagesDirs.contains(version)) {</span>
+<span class="fc" id="L195">            return version + &quot;/core-utils/&quot;;</span>
         }
-<span class="nc bnc" id="L178" title="All 2 branches missed.">        if (pagesDirs.contains(&quot;core-utils-&quot; + version)) {</span>
-<span class="nc" id="L179">            return &quot;core-utils-&quot; + version + &quot;/&quot;;</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        if (pagesDirs.contains(&quot;core-utils-&quot; + version)) {</span>
+<span class="nc" id="L198">            return &quot;core-utils-&quot; + version + &quot;/&quot;;</span>
         }
-<span class="nc" id="L181">        return null;</span>
+<span class="nc" id="L200">        return null;</span>
     }
 
     private static ZonedDateTime utc(int epochSeconds) {
-<span class="fc" id="L185">        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneOffset.UTC);</span>
+<span class="fc" id="L204">        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneOffset.UTC);</span>
     }
 
     private static String snapshotVersion() {
         try {
-<span class="fc" id="L190">            return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();</span>
-<span class="nc" id="L191">        } catch (RuntimeException ex) {</span>
-<span class="nc" id="L192">            return null;</span>
+<span class="fc" id="L209">            return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();</span>
+<span class="nc" id="L210">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L211">            return null;</span>
         }
     }
 
     private Set&lt;String&gt; pagesDirs() {
-<span class="fc" id="L197">        Object dirs = ttCtx.getVariable(&quot;pagesDirs&quot;);</span>
-<span class="pc bpc" id="L198" title="1 of 2 branches missed.">        if (dirs instanceof Collection&lt;?&gt; collection) {</span>
-<span class="nc" id="L199">            Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
-<span class="nc" id="L200">            collection.forEach(item -&gt; set.add(String.valueOf(item)));</span>
-<span class="nc" id="L201">            return set;</span>
+<span class="fc" id="L216">        Object dirs = ttCtx.getVariable(&quot;pagesDirs&quot;);</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">        if (dirs instanceof Collection&lt;?&gt; collection) {</span>
+<span class="nc" id="L218">            Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L219">            collection.forEach(item -&gt; set.add(String.valueOf(item)));</span>
+<span class="nc" id="L220">            return set;</span>
         }
-<span class="fc" id="L203">        return null;</span>
+<span class="fc" id="L222">        return null;</span>
     }
 
     private List&lt;Map&lt;?, ?&gt;&gt; ghReleases() {
-<span class="fc" id="L207">        Object releases = ttCtx.getVariable(&quot;ghReleases&quot;);</span>
-<span class="fc" id="L208">        List&lt;Map&lt;?, ?&gt;&gt; list = new ArrayList&lt;&gt;();</span>
-<span class="pc bpc" id="L209" title="1 of 2 branches missed.">        if (releases instanceof Collection&lt;?&gt; collection) {</span>
-<span class="nc" id="L210">            collection.forEach(item -&gt; {</span>
-<span class="nc bnc" id="L211" title="All 2 branches missed.">                if (item instanceof Map&lt;?, ?&gt; map) {</span>
-<span class="nc" id="L212">                    list.add(map);</span>
+<span class="fc" id="L226">        Object releases = ttCtx.getVariable(&quot;ghReleases&quot;);</span>
+<span class="fc" id="L227">        List&lt;Map&lt;?, ?&gt;&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (releases instanceof Collection&lt;?&gt; collection) {</span>
+<span class="nc" id="L229">            collection.forEach(item -&gt; {</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">                if (item instanceof Map&lt;?, ?&gt; map) {</span>
+<span class="nc" id="L231">                    list.add(map);</span>
                 }
-<span class="nc" id="L214">            });</span>
+<span class="nc" id="L233">            });</span>
         }
-<span class="fc" id="L216">        return list;</span>
+<span class="fc" id="L235">        return list;</span>
     }
 
     private Set&lt;String&gt; publicReleases() {
-<span class="fc" id="L220">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L221">        ghReleases().stream()</span>
-<span class="pc" id="L222">            .filter(map -&gt; Boolean.FALSE.equals(map.get(&quot;isPrerelease&quot;)))</span>
-<span class="pc" id="L223">            .forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
-<span class="fc" id="L224">        return set;</span>
+<span class="fc" id="L239">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L240">        ghReleases().stream()</span>
+<span class="pc" id="L241">            .filter(map -&gt; Boolean.FALSE.equals(map.get(&quot;isPrerelease&quot;)))</span>
+<span class="pc" id="L242">            .forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
+<span class="fc" id="L243">        return set;</span>
     }
 
     private Set&lt;String&gt; existingReleases() {
-<span class="fc" id="L228">        List&lt;Map&lt;?, ?&gt;&gt; releases = ghReleases();</span>
-<span class="pc bpc" id="L229" title="1 of 2 branches missed.">        if (releases.isEmpty()) {</span>
-<span class="fc" id="L230">            return null;</span>
+<span class="fc" id="L247">        List&lt;Map&lt;?, ?&gt;&gt; releases = ghReleases();</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">        if (releases.isEmpty()) {</span>
+<span class="fc" id="L249">            return null;</span>
         }
-<span class="nc" id="L232">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
-<span class="nc" id="L233">        releases.forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
-<span class="nc" id="L234">        return set;</span>
+<span class="nc" id="L251">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc" id="L252">        releases.forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
+<span class="nc" id="L253">        return set;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
