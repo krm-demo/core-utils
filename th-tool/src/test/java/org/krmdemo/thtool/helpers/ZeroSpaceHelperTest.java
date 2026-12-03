@@ -45,7 +45,7 @@ public class ZeroSpaceHelperTest {
         assertThat(zeroSpace.mask4("123456789")).isEqualTo("1234&#8203;5&#8203;6789");
         assertThat(zeroSpace.mask4("1234567890")).isEqualTo("1234&#8203;56&#8203;7890");
 
-        assertThat(zeroSpace.mask4("package org.krmdemo.thtool;"))
+        assertThat(zeroSpace.mask4("package org.krmdemo.techlabs.thtool;"))
             .isEqualTo("pack&#8203;age org.krmdemo.techlabs.tht&#8203;ool;");
     }
 
@@ -64,7 +64,7 @@ public class ZeroSpaceHelperTest {
         assertThat(zeroSpace.useLiteral().mask4("123456789")).isEqualTo("1234&ZeroWidthSpace;5&ZeroWidthSpace;6789");
         assertThat(zeroSpace.useLiteral().mask4("1234567890")).isEqualTo("1234&ZeroWidthSpace;56&ZeroWidthSpace;7890");
 
-        assertThat(zeroSpace.useLiteral().mask4("package org.krmdemo.thtool;"))
+        assertThat(zeroSpace.useLiteral().mask4("package org.krmdemo.techlabs.thtool;"))
             .isEqualTo("pack&ZeroWidthSpace;age org.krmdemo.techlabs.tht&ZeroWidthSpace;ool;");
     }
 
@@ -83,7 +83,7 @@ public class ZeroSpaceHelperTest {
         assertThat(zeroSpace.useHex().mask4("123456789")).isEqualTo("1234&#x200B;5&#x200B;6789");
         assertThat(zeroSpace.useHex().mask4("1234567890")).isEqualTo("1234&#x200B;56&#x200B;7890");
 
-        assertThat(zeroSpace.useHex().mask4("package org.krmdemo.thtool;"))
+        assertThat(zeroSpace.useHex().mask4("package org.krmdemo.techlabs.thtool;"))
             .isEqualTo("pack&#x200B;age org.krmdemo.techlabs.tht&#x200B;ool;");
     }
 }

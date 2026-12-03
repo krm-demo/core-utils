@@ -3,7 +3,6 @@ package org.krmdemo.core.sysinfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.junit.jupiter.api.Test;
-import org.krmdemo.thtool.helpers.GitHelper;
 
 import java.util.List;
 

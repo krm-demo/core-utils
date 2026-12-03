@@ -24,5 +24,8 @@ tasks.javadoc {
         docTitle = "core-utils ${project.version}"
         addStringOption("-add-stylesheet", file("src/main/javadoc/javadoc-core-utils.css").path)
         addBooleanOption("linksource", true)
+        // {@snippet file=...} examples are taken from the sources and the tests
+        addStringOption("-snippet-path", listOf("src/main/java", "src/test/java")
+            .joinToString(File.pathSeparator) { file(it).path })
     }
 }
