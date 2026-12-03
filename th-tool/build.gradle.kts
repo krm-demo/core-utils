@@ -5,7 +5,7 @@ plugins {
 description = "th-tool: renders Thymeleaf templates (Markdown, HTML, any text) with JSON/properties variables and helpers"
 
 application {
-    mainClass = "io.github.krmdemo.thtool.ThymeleafTool"
+    mainClass = "org.krmdemo.techlabs.thtool.ThymeleafTool"
 }
 
 dependencies {

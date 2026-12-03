@@ -56,7 +56,7 @@ tasks.jacocoTestReport {
     }
 }
 
-// Build information, read at runtime by io.github.krmdemo.core.buildinfo.MavenBuildInfo
+// Build information, read at runtime by org.krmdemo.techlabs.core.buildinfo.MavenBuildInfo
 val generateBuildInfo = tasks.register<GenerateBuildInfo>("generateBuildInfo") {
     projectGroup = provider { project.group.toString() }
     projectArtifact = project.name
