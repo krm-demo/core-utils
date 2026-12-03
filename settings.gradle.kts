@@ -1,0 +1,22 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = "core-utils-build"
+
+include(
+    "core-utils",          // the library published to Maven Central
+    "core-utils-javadoc",  // JavaDoc taglets {@cu.src}, {@cu.tested}, {@cu.img}, {@cu.tex}, {@cu.dot}
+    "th-tool",             // command-line tool built on core-utils and Thymeleaf
+)

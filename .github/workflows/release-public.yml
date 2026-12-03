@@ -1,168 +1,119 @@
 name: release-public
-run-name: ${{ github.actor }} has executed 'release-public' №${{ github.run_number }}
-on: workflow_dispatch
+run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ github.actor }}
+
+# PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
+# without building anything: the signed bundle attached to that pre-release is uploaded as it is.
+# Then the GitHub release becomes "latest", main moves to the next line (21.30.x -> 21.31.1-SNAPSHOT),
+# and JBang checks the version as users get it from Maven Central.
+#
+# Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD - a user token of https://central.sonatype.com
+# The job runs in the environment "maven-central": require a reviewer there to approve every public release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Internal version to promote, like 21.30.4 (empty: the newest pre-release)"
+        required: false
 
 permissions:
   contents: write
-  packages: write
 
-# this workflow consists of 4 jobs - two phase-jobs, each following by call-workflow
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-
-  # the first phase is about updating the project version to 'public release' and PUSH #1
-  release-public-start:
+  promote:
     runs-on: ubuntu-latest
-
+    environment: maven-central
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: "[1] Checkout the latest version of repo in '${{ github.ref }}'"
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
 
-      - name: "[1] Set up JDK 25 (Amazon Corretto)"
-        uses: actions/setup-java@v4
-        with:
-          java-version: '25'
-          distribution: 'corretto'
-          check-latest: true
-          cache: 'maven'
-          cache-dependency-path: pom.xml
-
-      - name: "[1] Perform the build and install using 'Apache Maven'"
+      - name: Which version
+        id: version
         run: |
-          # [1] upgrade 'th-tool' var-files
-          echo '${{ toJson(github) }}' > .github/th-vars/var-github.json
-          echo '${{ toJson(inputs) }}' > .github/th-vars/var-githubInputs.json
-          echo '${{ toJson(job) }}' > .github/th-vars/var-githubJob.json
-          echo '${{ toJson(steps) }}' > .github/th-vars/var-githubSteps.json
-          echo '${{ toJson(secrets)  }}' > .github/th-vars/var-secrets.json
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(gh release list --exclude-drafts --limit 50 --json tagName,isPrerelease \
+                        -q '[.[] | select(.isPrerelease)][0].tagName')
+          fi
+          [ -n "$VERSION" ] && [ "$VERSION" != "null" ] || { echo "no internal release to promote"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "### Public release \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
-          # build and install to the local maven repository
-          echo "[1] ~~~~~~~~~~~~~ ( execute the default-lifecycle of the build up to 'verify' phase ) ~~~~~~~~~~~~~"
-          mvn -B verify
-          
-          echo "[1] ~~~~~~~~~~~~~ ( dump the content of './target/' into summary ) ~~~~~~~~~~~~~"
-          echo "
-          the result of maven-build before <b>public release</b> (content of \`./target\` directory):
-          \`\`\`bash
-          $(ls -laxo "./target")
-          \`\`\`
-          " >> $GITHUB_STEP_SUMMARY
-
-      - name: "[1] Changing the version of project to public release, creating a tag and PUSH #1"
+      - name: Download the staged bundle
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          # the first phase pf public release
-          INITIAL_VERSION=$(.github/th-tool.sh eval mh.currentProjectVersion)
-          NEW_RELEASE_VERSION=$(.github/th-tool.sh eval mh.publicReleaseVersion)
-          NEW_VERSION_NEXT=$(.github/th-tool.sh eval mh.publicNextVersion)
-          echo "(1) INITIAL_VERSION = '$INITIAL_VERSION'"
-          echo "(1) NEW_RELEASE_VERSION = '$NEW_RELEASE_VERSION'"
-          echo "(1) NEW_VERSION_NEXT = '$NEW_VERSION_NEXT'"
+          gh release download "$VERSION" -p "core-utils-$VERSION-bundle.zip" -D build
+          unzip -l "build/core-utils-$VERSION-bundle.zip"
 
+      - name: Upload to Maven Central and wait until it is published
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: .github/central-publish.sh "build/core-utils-$VERSION-bundle.zip" "core-utils $VERSION"
+
+      - name: Mark the GitHub release as public
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release edit "$VERSION" --prerelease=false --latest --title "$VERSION"
+          echo "- GitHub release $VERSION is now the latest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Move main to the next line
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          MAJOR=${VERSION%%.*}
+          REST=${VERSION#*.}
+          MINOR=${REST%%.*}
+          NEXT="$MAJOR.$(( 10#$MINOR + 1 )).1-SNAPSHOT"
+          CURRENT=$(sed -nE 's/^version=(.*)$/\1/p' gradle.properties)
+          if [ "${CURRENT%.*}" != "$MAJOR.$MINOR" ]; then
+            echo "main is already on $CURRENT - not moving it"; exit 0
+          fi
+          sed -i -E "s/^version=.*/version=$NEXT/" gradle.properties
           git config user.name github-actions
           git config user.email github-actions@github.com
+          git commit -am "Next line after the public release $VERSION: $NEXT"
+          git push origin main
+          echo "- main moved to $NEXT" >> "$GITHUB_STEP_SUMMARY"
 
-          echo "- [1] changing the version from '$INITIAL_VERSION' to '$NEW_RELEASE_VERSION';"
-          mvn -B --quiet versions:set -DnewVersion=$NEW_RELEASE_VERSION
-          mvn -B --quiet test-compile
-
-          echo "- [1] going to commit the updated 'pom.xml' into git (THE FIRST COMMIT);"
-          git add pom.xml
-
-          echo "- [1] render the root 'README.md' file for the just created PUBLIC-release"
-          .github/th-tool.sh process .github/th-templates/ROOT-Readme.md.th --output ./README.md
-          git add README.md
-
-          echo "- [1] commit the just added changes:"
-          git commit -m "<< public release >> $NEW_RELEASE_VERSION"
-
-          echo "- [1] going to create a tag '$NEW_RELEASE_VERSION';"
-          git tag $NEW_RELEASE_VERSION
-
-          echo "- [1] going to push the the first commit and tag"
-          git push --atomic origin $GITHUB_REF $NEW_RELEASE_VERSION
-
-  # call the workflow 'on-main-push.yml' to build and publish the public release
-  call-main:
-    needs: release-public-start
-    uses: ./.github/workflows/on-main-push.yml
-    secrets: inherit
-    with:
-      release_type: "PUBLIC"
-      release_phase: "call-main"
-
-  # the second phase is about updating the project version to the next snapshot version and PUSH #2
-  release-public-next:
-    needs: call-main
+  verify:
+    needs: promote
     runs-on: ubuntu-latest
-
     steps:
-      - name: "[2] Checkout the latest version of repo in '${{ github.ref }}'"
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
-          ref: main
-          fetch-depth: 0
-
-      - name: "[2] Set up JDK 25 (Amazon Corretto)"
-        uses: actions/setup-java@v4
+          ref: ${{ needs.promote.outputs.version }}
+      - uses: actions/setup-java@v5
         with:
-          java-version: '25'
-          distribution: 'corretto'
-          check-latest: true
-          cache: 'maven'
-          cache-dependency-path: pom.xml
-
-      - name: "[2] Changing the version of project to next snapshot after public release and and PUSH #2"
+          distribution: temurin
+          java-version: 25
+      - name: JBang end-to-end tests against Maven Central
+        env:
+          VERSION: ${{ needs.promote.outputs.version }}
         run: |
-          # [2] upgrade 'th-tool' var-files
-          echo '${{ toJson(github) }}' > .github/th-vars/var-github.json
-          echo '${{ toJson(inputs) }}' > .github/th-vars/var-githubInputs.json
-          echo '${{ toJson(job) }}' > .github/th-vars/var-githubJob.json
-          echo '${{ toJson(steps) }}' > .github/th-vars/var-githubSteps.json
-          echo '${{ toJson(secrets)  }}' > .github/th-vars/var-secrets.json
-
-          # [2] generate maven-props and compile 'th-tool'
-          mvn -B --quiet test-compile
-
-          # the second phase of public release
-          INITIAL_VERSION=$(.github/th-tool.sh eval mh.currentProjectVersion)
-          NEW_RELEASE_VERSION=$(.github/th-tool.sh eval mh.publicReleaseVersion)
-          NEW_VERSION_NEXT=$(.github/th-tool.sh eval mh.publicNextVersion)
-          echo "(2) INITIAL_VERSION = '$INITIAL_VERSION'"
-          echo "(2) NEW_RELEASE_VERSION = '$NEW_RELEASE_VERSION'"
-          echo "(2) NEW_VERSION_NEXT = '$NEW_VERSION_NEXT'"
-          
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-
-          echo "- [2] pull the latest changes after previous atomic-push"
-          git pull origin
-
-          echo "- [2] changing the version from '$NEW_RELEASE_VERSION' to '$NEW_VERSION_NEXT';"
-          mvn -B --quiet versions:set -DnewVersion=$NEW_VERSION_NEXT
-
-          echo "- [2] ~~~~~~~~~~~~~ ( execute the default-lifecycle of the build up to 'verify' phase ) ~~~~~~~~~~~~~"
-          mvn -B install
-
-          echo "- [2] going to commit the updated 'pom.xml' into git (THE SECOND COMMIT);"
-          git add pom.xml
-
-          echo "- [2] render the root 'README.md' file for the just created SNAPSHOT-version"
-          .github/th-tool.sh process .github/th-templates/ROOT-Readme.md.th --output ./README.md
-          git add README.md
-
-          echo "- [2] commit the just added changes:"
-          git commit -m "<< new snapshot version >> $NEW_VERSION_NEXT"
-
-          echo "- [2] going to push the second-phase commit"
-          git push
-
-  # call the workflow 'on-main-push.yml' to build and publish the next snapshot version
-  call-main-next:
-    needs: release-public-next
-    uses: ./.github/workflows/on-main-push.yml
-    secrets: inherit
-    with:
-      release_type: "PUBLIC"
-      release_phase: "call-main-next"
+          curl -Ls https://sh.jbang.dev | bash -s - app setup
+          export PATH="$HOME/.jbang/bin:$PATH"
+          mkdir -p build
+          # a new version can take a while to reach repo1.maven.org after Central says PUBLISHED
+          for attempt in $(seq 1 30); do
+            if .github/jbang-it.sh "$VERSION" --remote; then
+              echo "### $VERSION works from Maven Central" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            echo "attempt $attempt: not available yet, waiting a minute"; sleep 60
+          done
+          echo "$VERSION is still not usable from Maven Central after 30 minutes"; exit 1

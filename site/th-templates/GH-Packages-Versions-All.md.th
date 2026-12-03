@@ -1,0 +1,25 @@
+### List of the last [[${ghPkgVer.size()}]] INTERNAL-releases that were performed so far
+> [!NOTE]
+> This is the result of executing the bash-script [`gh-api--list-package-versions-all.sh`]([[${ ghPkgInfo.repository.html_url }]]/tree/main/.github/scripts/gh-api--list-package-versions-all.sh),
+> which invokes `gh api ...`, saves the result of that invocation as JSON in [`site/th-vars`]([[${ ghPkgInfo.repository.html_url }]]/tree/main/site/th-vars)-directory
+> and after that **`th-tool`** is processing the th-template [`GH-Packages-Versions-All.md.th`]([[${ ghPkgInfo.repository.html_url }]]/tree/main/site/th-templates/GH-Packages-Versions-All.md.th)
+> and appends the rendered [GitHub Markdown](https://github.github.com/gfm/) into `$GITHUB_STEP_SUMMARY`.
+
+The default maximum number of items to fetch is `30` (that value could be configured with `--limit N` option
+of `gh`-cli utility), but for this particular case the _last 30_ versions of _INTERNAL_-releases is enough. 
+
+<details>
+<summary>
+    the content of <code>ghPkgVer</code>-variable as JSON 
+    (<code>th-tool</code>-expression is <code>[&#8203;(${ cu.dumpAsJsonTxt(ghPkgVer) })&#8203;]</code>)
+</summary>
+
+```json
+[(${ cu.dumpAsJsonTxt(ghPkgVer) })]
+```
+</details>
+
+| # | Version-Tag | Short Badge | Long Badge | "Created At" as [ISO_INSTANT](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html#ISO_INSTANT) | "Created At" as [DateTimeTriplet]([[${ ghPkgInfo.repository.html_url }]]/tree/main/core-utils/src/main/java/org/krmdemo/core/time/DateTimeTriplet.java) |
+|--:|:-----------:|:---:|:---:|:---:|:---:|<th:block th:each=="verItem, verItemSt: ${ghPkgVer}">
+| `#[[${ verItemSt.index + 1 }]]` | [ [[${ verItem.name }]] ]( [[${ verItem.package_html_url }]]?version=[[${ verItem.name }]] ) | [(${ ah.ghPkgShort.of(verItem.name).badgeMD })] | [(${ ah.ghPkgLong.of(verItem.name).badgeMD })] | [[${ verItem.created_at }]] | `[[${ cu.dtt(verItem.created_at) }]]` |</th:block>
+ 

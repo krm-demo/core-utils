@@ -1,0 +1,19 @@
+<body>
+<p><b>core-utils</b> - small, dependable helpers around core Java: collectors for sorted and linked collections,
+files and classpath resources, JSON with Jackson, and dumps of any object as JSON or YAML in plain text,
+ANSI colors, HTML or SVG.</p>
+
+<pre>
+dependencies {
+    implementation("io.github.krm-demo:core-utils:&lt;version&gt;")
+}
+</pre>
+
+<p>The quickest way to try it is <a href="https://www.jbang.dev/">JBang</a>:</p>
+<pre>
+jbang --deps io.github.krm-demo:core-utils:RELEASE --code 'org.krmdemo.core.dump.Dump.json(System.getenv()).print(System.out)'
+</pre>
+
+<p>Sources, releases and the release catalog:
+<a href="https://github.com/krm-demo/core-utils">github.com/krm-demo/core-utils</a>.</p>
+</body>

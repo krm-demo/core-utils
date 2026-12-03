@@ -1,0 +1,66 @@
+name: th-tool
+description: >-
+  Renders Thymeleaf templates (Markdown, HTML, any text) with JSON/properties variables and helpers,
+  using th-tool from Maven Central (io.github.krm-demo:th-tool) through JBang.
+branding:
+  icon: file-text
+  color: blue
+
+inputs:
+  args:
+    description: 'th-tool command line, like: process docs/README.md.th --output README.md'
+    required: true
+  version:
+    description: 'th-tool version (default: the newest one on Maven Central)'
+    required: false
+    default: RELEASE
+  java-version:
+    description: 'Java version to run with (21 or newer)'
+    required: false
+    default: '25'
+  working-directory:
+    description: 'Directory to run in'
+    required: false
+    default: '.'
+
+outputs:
+  stdout:
+    description: 'What th-tool printed (for eval)'
+    value: ${{ steps.run.outputs.stdout }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+
+    - name: Install JBang
+      shell: bash
+      run: |
+        if ! command -v jbang >/dev/null; then
+          curl -Ls https://sh.jbang.dev | bash -s - app setup
+          echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"
+        fi
+
+    - name: Run th-tool
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        TH_TOOL_VERSION: ${{ inputs.version }}
+        TH_TOOL_ARGS: ${{ inputs.args }}
+        JBANG_NO_VERSION_CHECK: '1'
+      run: |
+        set -euo pipefail
+        export PATH="$HOME/.jbang/bin:$PATH"
+        # split the arguments like a shell does (quotes are respected), without running anything in them
+        mapfile -t ARGS < <(printf '%s' "$TH_TOOL_ARGS" | xargs -n1 printf '%s\n')
+        OUT=$(jbang --quiet "io.github.krm-demo:th-tool:$TH_TOOL_VERSION" "${ARGS[@]}")
+        printf '%s\n' "$OUT"
+        {
+          echo "stdout<<TH_TOOL_EOF"
+          printf '%s\n' "$OUT"
+          echo "TH_TOOL_EOF"
+        } >> "$GITHUB_OUTPUT"

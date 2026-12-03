@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Uploads a bundle to the Maven Central Publisher API and waits until it is published.
+#
+#   .github/central-publish.sh <bundle.zip> <deployment name>
+#
+# Needs MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a user token of https://central.sonatype.com).
+# Exits with 1 when Central rejects the bundle (its errors are printed) or when it takes longer than 30 minutes.
+# See https://central.sonatype.org/publish/publish-portal-api/
+set -euo pipefail
+BUNDLE="$1"
+NAME="${2:-$(basename "$BUNDLE")}"
+: "${MAVEN_CENTRAL_USERNAME:?not set}" "${MAVEN_CENTRAL_PASSWORD:?not set}"
+API=https://central.sonatype.com/api/v1/publisher
+AUTH="Authorization: Bearer $(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)"
+SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+ID=$(curl -sS --fail-with-body -X POST -H "$AUTH" \
+  -F "bundle=@$BUNDLE;type=application/zip" \
+  "$API/upload?publishingType=AUTOMATIC&name=$(jq -rn --arg n "$NAME" '$n|@uri')")
+echo "deployment id: $ID"
+echo "- Maven Central deployment \`$ID\`" >> "$SUMMARY"
+
+for i in $(seq 1 180); do
+  STATUS=$(curl -sS --fail-with-body -X POST -H "$AUTH" "$API/status?id=$ID")
+  STATE=$(echo "$STATUS" | jq -r .deploymentState)
+  echo "$(date -u +%H:%M:%S) $STATE"
+  case "$STATE" in
+    PUBLISHED)
+      echo "- published: $(echo "$STATUS" | jq -r '.purls | join(", ")')" >> "$SUMMARY"
+      exit 0 ;;
+    FAILED)
+      echo "$STATUS" | jq .
+      { echo "- **FAILED**:"; echo '```json'; echo "$STATUS" | jq .errors; echo '```'; } >> "$SUMMARY"
+      exit 1 ;;
+  esac
+  sleep 10
+done
+echo "Maven Central did not finish within 30 minutes; the last state was $STATE" | tee -a "$SUMMARY"
+exit 1

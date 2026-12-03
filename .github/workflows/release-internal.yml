@@ -1,171 +1,123 @@
 name: release-internal
-run-name: ${{ github.actor }} has executed 'release-internal' №${{ github.run_number }}
-on: workflow_dispatch
+run-name: internal release by ${{ github.actor }} (#${{ github.run_number }})
+
+# STAGING. Builds and tests main once, signs it, and publishes the result as the next internal version
+# (line from gradle.properties + next build number, like 21.30.4):
+#   - to GitHub Packages (Maven);
+#   - as a GitHub pre-release with the signed Maven Central bundle, the th-tool jar and the docs;
+#   - its documentation (JavaDoc + test report + coverage) to GitHub Pages under /<version>/.
+# Nothing is committed: the version lives in the tag. release-public.yml promotes one of these pre-releases
+# to Maven Central without building again.
+
+on:
+  workflow_dispatch:
 
 permissions:
   contents: write
   packages: write
 
-# this workflow consists of 4 jobs - two phase-jobs, each following by call-workflow
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-
-  # the first phase is about updating the project version to 'internal release' and PUSH #1
-  release-internal-start:
+  release:
     runs-on: ubuntu-latest
-
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: "[1] Checkout the latest version of repo in '${{ github.ref }}'"
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
 
-      - name: "[1] Set up JDK 25 (Amazon Corretto)"
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
-          java-version: '25'
-          distribution: 'corretto'
-          check-latest: true
-          cache: 'maven'
-          cache-dependency-path: pom.xml
+          distribution: temurin
+          java-version: 25
 
-      - name: "[1] Perform the build and install using 'Apache Maven'"
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Next internal version
+        id: version
         run: |
-          # [1] upgrade 'th-tool' var-files
-          echo '${{ toJson(github) }}' > .github/th-vars/var-github.json
-          echo '${{ toJson(inputs) }}' > .github/th-vars/var-githubInputs.json
-          echo '${{ toJson(job) }}' > .github/th-vars/var-githubJob.json
-          echo '${{ toJson(steps) }}' > .github/th-vars/var-githubSteps.json
-          echo '${{ toJson(secrets)  }}' > .github/th-vars/var-secrets.json
+          set -euo pipefail
+          LINE=$(sed -nE 's/^version=([0-9]+\.[0-9]+)\..*/\1/p' gradle.properties)
+          LAST=$(git tag -l "$LINE.*" | sed -nE "s/^${LINE//./\\.}\.([0-9]+)$/\1/p" | sort -n | tail -1)
+          VERSION="$LINE.$(( 10#${LAST:-0} + 1 ))"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "### Internal release \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
-          echo "[1] ~~~~~~~~~~~~~ ( execute the default-lifecycle of the build up to 'install' phase ) ~~~~~~~~~~~~~"
-          mvn -B install
-          echo "[1] ~~~~~~~~~~~~~ ( execute integration tests, that require some results from main lifecycle ) ~~~~~~~~~~~~~"
-          mvn -B failsafe:integration-test
-          
-          echo "[1] ~~~~~~~~~~~~~ ( dump the content of './target/' into summary ) ~~~~~~~~~~~~~"
-          echo "
-          the result of maven-build before <b>internal release</b> (content of \`./target\` directory):
-          \`\`\`bash
-          $(ls -laxo "./target")
-          \`\`\`
-          " >> $GITHUB_STEP_SUMMARY
+      - name: Import the signing key
+        env:
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+        run: echo -n "$GPG_SIGNING_KEY" | base64 --decode | gpg --batch --import
 
-      - name: "[1] Changing the version of project to internal release, creating a tag and PUSH #1"
+      - name: Build, test, sign and publish
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ORG_GRADLE_PROJECT_signing.gnupg.keyName: ${{ vars.GPG_KEY_ID }}
+          ORG_GRADLE_PROJECT_signing.gnupg.passphrase: ${{ secrets.GPG_PASSPHRASE }}
+          ORG_GRADLE_PROJECT_GitHubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_GitHubPackagesPassword: ${{ github.token }}
         run: |
-          # the first phase pf internal release
-          INITIAL_VERSION=$(.github/th-tool.sh eval mh.currentProjectVersion)
-          NEW_RELEASE_VERSION=$(.github/th-tool.sh eval mh.internalReleaseVersion)
-          NEW_VERSION_NEXT=$(.github/th-tool.sh eval mh.internalNextVersion)
-          echo "(1) INITIAL_VERSION = '$INITIAL_VERSION'"
-          echo "(1) NEW_RELEASE_VERSION = '$NEW_RELEASE_VERSION'"
-          echo "(1) NEW_VERSION_NEXT = '$NEW_VERSION_NEXT'"
+          ./gradlew build docs \
+            publishAllPublicationsToStagingRepository \
+            publishAllPublicationsToGitHubPackagesRepository \
+            -Pversion="$VERSION" -Pcu.repo.ref="$VERSION"
 
-          git config user.name github-actions
-          git config user.email github-actions@github.com
+      - name: Maven Central bundle
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd build/staging-deploy
+          # the bundle is the Maven layout of the signed files; repository metadata is not part of it
+          zip -q -r "../core-utils-$VERSION-bundle.zip" . -x '*maven-metadata*'
+          unzip -l "../core-utils-$VERSION-bundle.zip" | tail -1
+          cd ../..
+          ( cd core-utils/build/docs-site && zip -q -r "../../../build/core-utils-$VERSION-docs.zip" . )
+          cp "th-tool/build/libs/th-tool-$VERSION.jar" build/
 
-          echo "- [1] changing the version from '$INITIAL_VERSION' to '$NEW_RELEASE_VERSION';"
-          mvn -B --quiet versions:set -DnewVersion=$NEW_RELEASE_VERSION
+      - name: JBang end-to-end tests of this version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          curl -Ls https://sh.jbang.dev | bash -s - app setup
+          export PATH="$HOME/.jbang/bin:$PATH"
+          ./gradlew publishToMavenLocal -Pversion="$VERSION" --quiet
+          .github/jbang-it.sh "$VERSION"
 
-          echo "- [1] ~~~~~~~~~~~~~ ( execute the default-lifecycle of the build up to 'verify' phase ) ~~~~~~~~~~~~~"
-          mvn -B verify
+      - name: Tag and GitHub pre-release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git tag "$VERSION"
+          git push origin "$VERSION"
+          cat > build/release-notes.md <<EOF
+          Internal release **$VERSION** (staging). Promote it to Maven Central with the workflow *release-public*.
 
-          echo "- [1] going to commit the updated 'pom.xml' into git (THE FIRST COMMIT);"
-          git add pom.xml
+          - Maven (GitHub Packages): \`io.github.krm-demo:core-utils:$VERSION\`, \`io.github.krm-demo:th-tool:$VERSION\`, \`io.github.krm-demo:core-utils-javadoc:$VERSION\`
+          - Documentation: https://krm-demo.github.io/core-utils/$VERSION/core-utils/
+          - \`core-utils-$VERSION-bundle.zip\`: the signed Maven Central bundle that a public release uploads as it is
+          EOF
+          gh release create "$VERSION" --prerelease --title "$VERSION (internal)" \
+            --notes-file build/release-notes.md --generate-notes \
+            "build/core-utils-$VERSION-bundle.zip" "build/core-utils-$VERSION-docs.zip" "build/th-tool-$VERSION.jar"
 
-          echo "- [1] render the root 'README.md' file for the just created INTERNAL-release"
-          .github/th-tool.sh process .github/th-templates/ROOT-Readme.md.th --output ./README.md
-          git add README.md
+      - name: Upload the documentation for GitHub Pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs
+          path: |
+            core-utils/build/docs-site/
+            th-tool/build/docs-site/
+          retention-days: 1
 
-          echo "- [1] commit the just added changes:"
-          git commit -m "<< internal release >> $NEW_RELEASE_VERSION"
-
-          echo "- [1] going to create a tag '$NEW_RELEASE_VERSION';"
-          git tag $NEW_RELEASE_VERSION
-
-          echo "- [1] going to push the the first-phase commit and tag"
-          git push --atomic origin $GITHUB_REF $NEW_RELEASE_VERSION
-
-  # call the workflow 'on-main-push.yml' to build and publish the internal release
-  call-main:
-    needs: release-internal-start
-    uses: ./.github/workflows/on-main-push.yml
-    secrets: inherit
+  pages:
+    needs: release
+    uses: ./.github/workflows/pages.yml
     with:
-      release_type: "INTERNAL"
-      release_phase: "call-main"
-
-  # the second phase is about updating the project version to the next snapshot version and PUSH #2
-  release-internal-next:
-    needs: call-main
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: "[2] Checkout the latest version of repo in '${{ github.ref }}'"
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - name: "[2] Set up JDK 25 (Amazon Corretto)"
-        uses: actions/setup-java@v4
-        with:
-          java-version: '25'
-          distribution: 'corretto'
-          check-latest: true
-          cache: 'maven'
-          cache-dependency-path: pom.xml
-
-      - name: "[2] Changing the version of project to next snapshot after internal release and and PUSH #2"
-        run: |
-          # [2] upgrade 'th-tool' var-files
-          echo '${{ toJson(github) }}' > .github/th-vars/var-github.json
-          echo '${{ toJson(inputs) }}' > .github/th-vars/var-githubInputs.json
-          echo '${{ toJson(job) }}' > .github/th-vars/var-githubJob.json
-          echo '${{ toJson(steps) }}' > .github/th-vars/var-githubSteps.json
-          echo '${{ toJson(secrets)  }}' > .github/th-vars/var-secrets.json
-
-          # [2] generate maven-props and compile 'th-tool'
-          mvn -B --quiet test-compile
-
-          # the second phase of internal release
-          INITIAL_VERSION=$(.github/th-tool.sh eval mh.currentProjectVersion)
-          NEW_RELEASE_VERSION=$(.github/th-tool.sh eval mh.internalReleaseVersion)
-          NEW_VERSION_NEXT=$(.github/th-tool.sh eval mh.internalNextVersion)
-          echo "(2) INITIAL_VERSION = '$INITIAL_VERSION'"
-          echo "(2) NEW_RELEASE_VERSION = '$NEW_RELEASE_VERSION'"
-          echo "(2) NEW_VERSION_NEXT = '$NEW_VERSION_NEXT'"
-          
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-
-          echo "- [2] pull the latest changes after previous atomic-push"
-          git pull origin
-
-          echo "- [2] changing the version from '$NEW_RELEASE_VERSION' to '$NEW_VERSION_NEXT';"
-          mvn -B --quiet versions:set -DnewVersion=$NEW_VERSION_NEXT
-
-          echo "- [2] ~~~~~~~~~~~~~ ( execute the default-lifecycle of the build up to 'verify' phase ) ~~~~~~~~~~~~~"
-          mvn -B verify
-
-          echo "- [2] going to commit the updated 'pom.xml' into git (THE SECOND COMMIT);"
-          git add pom.xml
-
-          echo "- [2] render the root 'README.md' file for the just created SNAPSHOT-version"
-          .github/th-tool.sh process .github/th-templates/ROOT-Readme.md.th --output ./README.md
-          git add README.md
-
-          echo "- [2] commit the just added changes:"
-          git commit -m "<< new snapshot version >> $NEW_VERSION_NEXT"
-
-          echo "- [2] going to push the second-phase commit"
-          git push
-
-  # call the workflow 'on-main-push.yml' to build and publish the next snapshot version
-  call-main-next:
-    needs: release-internal-next
-    uses: ./.github/workflows/on-main-push.yml
-    secrets: inherit
-    with:
-      release_type: "INTERNAL"
-      release_phase: "call-main-next"
+      version: ${{ needs.release.outputs.version }}
