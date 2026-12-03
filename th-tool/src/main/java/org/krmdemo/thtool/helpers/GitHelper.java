@@ -233,6 +233,17 @@ public class GitHelper {
         return this.releaseCatalog;
     }
 
+    /**
+     * When files first appeared, last changed and were first released ({@code v*} tags), e.g. for an article page:
+     * {@code ${git.pathHistory('docs/fft{.json,.md,.*.md}')}}.
+     *
+     * @param glob a path glob relative to the repository root ({@code {a,b}} for alternatives)
+     * @return see {@link PathHistory}
+     */
+    public PathHistory pathHistory(String glob) {
+        return PathHistory.of(gitRepoDir, "v", glob);
+    }
+
     @Override
     public String toString() {
         return DumpUtils.dumpAsJsonTxt(this);
