@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/7fa99228ef0fdeb31a1442542caabbc2a8f7e4d5">sources at 7fa99228ef0f</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/02ae07734c8dd6a06cf8a38ca527526108114fad">sources at 02ae07734c8d</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -81,6 +81,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#getGitLog()" tabindex="0">getGitLog()</a></li>
 <li><a href="#getGitLogInfo()" tabindex="0">getGitLogInfo()</a></li>
 <li><a href="#getReleaseCatalog()" tabindex="0">getReleaseCatalog()</a></li>
+<li><a href="#pathHistory(java.lang.String)" tabindex="0">pathHistory(String)</a></li>
 <li><a href="#toString()" tabindex="0">toString()</a></li>
 </ol>
 </li>
@@ -209,14 +210,19 @@ P.S.: useful git-CLI command is also <code>git config --list --show-origin</code
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedSet.html" title="class or interface in java.util" class="external-link">SequencedSet</a><wbr>&lt;<a href="VersionTag.html" title="class in org.krmdemo.thtool.helpers">VersionTag</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVersionTags()" class="member-name-link">getVersionTags</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register</a><wbr>(<a href="../ThymeleafToolCtx.html" title="class in org.krmdemo.thtool">ThymeleafToolCtx</a>&nbsp;ttCtx)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="PathHistory.html" title="class in org.krmdemo.thtool.helpers">PathHistory</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pathHistory(java.lang.String)" class="member-name-link">pathHistory</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;glob)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">When files first appeared, last changed and were first released (<code>v*</code> tags), e.g.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register</a><wbr>(<a href="../ThymeleafToolCtx.html" title="class in org.krmdemo.thtool">ThymeleafToolCtx</a>&nbsp;ttCtx)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Context-registering method of functional type <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link"><code>Consumer&lt;ThymeleafToolCtx&gt;</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -413,6 +419,22 @@ Once invoked the same result will be returned subsequently in the same instance 
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>new or previously built instance of <a href="ReleaseCatalog.html" title="class in org.krmdemo.thtool.helpers"><code>release-catalog</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="pathHistory(java.lang.String)">
+<h3>pathHistory</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="PathHistory.html" title="class in org.krmdemo.thtool.helpers">PathHistory</a></span>&nbsp;<span class="element-name">pathHistory</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;glob)</span></div>
+<div class="block">When files first appeared, last changed and were first released (<code>v*</code> tags), e.g. for an article page:
+<code>${git.pathHistory('docs/fft{.json,.md,.*.md}')}</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>glob</code> - a path glob relative to the repository root (<code>{a,b}</code> for alternatives)</dd>
+<dt>Returns:</dt>
+<dd>see <a href="PathHistory.html" title="class in org.krmdemo.thtool.helpers"><code>PathHistory</code></a></dd>
 </dl>
 </div>
 </section>

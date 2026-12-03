@@ -233,9 +233,20 @@ public class GitHelper {
 <span class="fc" id="L233">        return this.releaseCatalog;</span>
     }
 
+    /**
+     * When files first appeared, last changed and were first released ({@code v*} tags), e.g. for an article page:
+     * {@code ${git.pathHistory('docs/fft{.json,.md,.*.md}')}}.
+     *
+     * @param glob a path glob relative to the repository root ({@code {a,b}} for alternatives)
+     * @return see {@link PathHistory}
+     */
+    public PathHistory pathHistory(String glob) {
+<span class="fc" id="L244">        return PathHistory.of(gitRepoDir, &quot;v&quot;, glob);</span>
+    }
+
     @Override
     public String toString() {
-<span class="fc" id="L238">        return DumpUtils.dumpAsJsonTxt(this);</span>
+<span class="fc" id="L249">        return DumpUtils.dumpAsJsonTxt(this);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
