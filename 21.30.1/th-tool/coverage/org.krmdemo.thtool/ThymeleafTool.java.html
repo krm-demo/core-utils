@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafTool.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafTool.java</span></div><h1>ThymeleafTool.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.krmdemo.thtool.jacoco.JacocoHelper;
+import org.krmdemo.thtool.opentest4j.OpenTest4jHelper;
+import org.krmdemo.thtool.helpers.ArtifactoryHelper;
+import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+import org.krmdemo.thtool.helpers.GitHelper;
+import org.krmdemo.thtool.helpers.GithubBadgeHelper;
+import org.krmdemo.thtool.helpers.GithubHelper;
+import org.krmdemo.thtool.helpers.GithubInputsHelper;
+import org.krmdemo.thtool.helpers.MavenHelper;
+import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
+import org.thymeleaf.TemplateEngine;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Spec;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+
+import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
+import static org.krmdemo.core.collect.MoreStreams.sortedSet;
+import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
+
+/**
+ * This class represents &lt;b&gt;{@code th-tool}&lt;/b&gt; that could be used to process {@code *.md.th}, {@code *.html.th}
+ * and other &lt;a href=&quot;https://www.thymeleaf.org/&quot;&gt;Thymeleaf&lt;/a&gt;-templates
+ * in the current project during the build and preparing the documentation for releases.
+ * &lt;hr/&gt;
+ * This is an internal version that is available in the current project only (mostly via maven-exec plugin)
+ *
+ * @see &lt;a href=&quot;https://picocli.info/&quot;&gt;
+ *     &lt;b&gt;picocli&lt;/b&gt; - a mighty tiny command line interface
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://aragost.com/blog/java/picocli-subcommands/&quot;&gt;
+ *     &lt;b&gt;picocli&lt;/b&gt; subcommands
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://www.mojohaus.org/exec-maven-plugin/&quot;&gt;
+ *     Exec &lt;b&gt;Maven Plugin&lt;/b&gt;
+ * &lt;/a&gt;
+ *
+ * @see &lt;a href=&quot;https://belief-driven-design.com/thymeleaf-part-1-basics-3a1d9/&quot;&gt;
+ *     Templating with &lt;b&gt;Thymeleaf&lt;/b&gt;: The Basics (Part 1)
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://belief-driven-design.com/thymeleaf-part-2-fragments-reusability-b2e61/&quot;&gt;
+ *     Templating with &lt;b&gt;Thymeleaf&lt;/b&gt;: Fragments and Reusability (Part 2)
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://belief-driven-design.com/thymeleaf-part-3-custom-dialects-0beee/&quot;&gt;
+ *     Templating with &lt;b&gt;Thymeleaf&lt;/b&gt;: Custom Dialects and More (Part 3)
+ * &lt;/a&gt;
+ */
+@Command(name = &quot;th-tool&quot;,
+    version = &quot;0.0.1&quot;, // &lt;-- TODO: inject the version from maven properties via &quot;versionProvider&quot;
+    subcommands = { ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class },
+    mixinStandardHelpOptions = true, usageHelpWidth = 140,
+    description = &quot;&quot;&quot;
+        A tool to process the input-templates and evaluate the expressions using Thymeleaf.
+        Following helper-objects and props-containers are available out of the box:
+          @|blue mh|@ - to work with maven-project versions;
+          @|blue cu|@ - to invoke most of utility-methods of @|bold,italic core-utils|@ library;
+        Other custom variables could be introduced using folllowing command-line options:&quot;&quot;&quot;
+)
+<span class="fc" id="L69">@Slf4j</span>
+public class ThymeleafTool {
+
+    @Option(
+        names = {&quot;--vars-dir&quot;},
+        paramLabel = &quot;&lt;path&gt;&quot;,
+        defaultValue = DEFAULT_VARS_DIR,
+        description = &quot;&quot;&quot;
+            directory with files like '@|bold,yellow var-|@@|blue XXX|@@|bold,yellow .json|@' and '@|bold,yellow var-|@@|blue YYY|@@|bold,yellow .properties|@',
+            where @|blue XXX|@ and @|blue YYY|@ are going to be the names of corresponding 'th-tool' variables
+            (default: '@|white,bold ${DEFAULT-VALUE}|@').&quot;&quot;&quot;,
+        required = true)
+    File varsDir;
+
+    @Option(
+        names = {&quot;--var-file&quot;},
+        paramLabel = &quot;name=path&quot;,
+        description = &quot;&quot;&quot;
+            a pair of variable name and a path to the file with either '@|bold,yellow .json|@' or '@|bold,yellow .properties|@' extension,
+            which should be provided in format '@|blue varName|@@|yellow,bold =|@&lt;@|white,bold path-to-file/without/extension|@&gt;@|bold,yellow .json|@'
+            or '@|blue varName|@@|yellow,bold =|@&lt;@|white,bold path-to-file/without/extension|@&gt;@|bold,yellow .json|@'.&quot;&quot;&quot;)
+    String[] varFilePairs;
+
+    @Option(
+        names = {&quot;--var-res&quot;},
+        paramLabel = &quot;name=path&quot;,
+        description = &quot;&quot;&quot;
+            a pair of variable name and a classpath-resource with either '@|yellow,bold .json|@' or '@|yellow,bold .properties|@' extension,
+            which should be provided in format '@|blue varName|@@|yellow,bold =|@&lt;@|white,bold path-to-resource/without/extension|@&gt;@|yellow,bold .json|@'
+            or '@|blue varName|@@|yellow,bold =|@&lt;@|white,bold path-to-resource/without/extension|@&gt;@|yellow,bold .json|@'.&quot;&quot;&quot;)
+    String[] varResPairs;
+
+    @Option(names = {&quot;--help&quot;}, usageHelp = true, description = &quot;Display this help message.&quot;)
+    boolean usageHelpRequested; // &lt;-- required to display help option
+
+    @Spec
+    CommandSpec spec; // &lt;-- injected by picocli
+
+    /**
+     * An instance of {@link TemplateEngine Thymeleaf's Template Engine}
+     */
+<span class="fc" id="L110">    final TemplateEngine templateEngine = new TemplateEngine();</span>
+
+    /**
+     * An instance of {@link TemplateEngine Thymeleaf's Context} that holds the variables for templates
+     */
+<span class="fc" id="L115">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
+
+    @SafeVarargs
+    @SuppressWarnings(&quot;varargs&quot;)
+<span class="fc" id="L119">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
+<span class="fc" id="L120">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
+<span class="fc" id="L121">    }</span>
+
+    /**
+     * Initialize &lt;b&gt;{@code th-tool}&lt;/b&gt; variables to be used in subcommands.
+     *
+     * @throws Exception in case of any un-handled error
+     */
+    public void initVars() throws Exception {
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (varsDir != null) {</span>
+<span class="fc" id="L130">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
+<span class="fc" id="L131">            varsCtx.processDirectory(varsDir);</span>
+        }
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (varFilePairs != null) {</span>
+<span class="nc" id="L134">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">            for (String varPair : varFilePairs) {</span>
+<span class="nc" id="L136">                varsCtx.processVarFilePair(varPair);</span>
+            }
+        }
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (varResPairs != null) {</span>
+<span class="nc" id="L140">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">            for (String varPair : varResPairs) {</span>
+<span class="nc" id="L142">                varsCtx.processVarResourcePair(varPair);</span>
+            }
+        }
+        // Here the predefined helper-objects are registered in Thymeleaf-Context
+<span class="fc" id="L146">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
+<span class="fc" id="L147">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
+<span class="fc" id="L148">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
+<span class="fc" id="L149">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
+<span class="fc" id="L150">    }</span>
+
+    /**
+     * @param templateContent the content of 'th-tool' template to process
+     *                        by {@link ThymeleafTool#templateEngine Thymeleaf-Engine}
+     *                        with {@link ThymeleafTool#varsCtx th-tool variables}
+     * @return {@code true} if the template was processed successfully (and {@code false} otherwise)
+     */
+    public String processTemplateContent(String templateContent) {
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">        if (StringUtils.isBlank(templateContent)) {</span>
+<span class="nc" id="L160">            return null;</span>
+        } else {
+<span class="fc" id="L162">            varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
+<span class="fc" id="L163">            return templateEngine.process(templateContent, varsCtx);</span>
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * JVM entry-point of &lt;b&gt;{@code th-tool}&lt;/b&gt;
+     *
+     * @param args command-line arguments that will be processed by PicoCli-framework
+     *
+     * @see &lt;a href=&quot;https://foojay.io/today/creating-a-command-line-tool-with-jbang-and-picocli-to-generate-release-notes/&quot;&gt;
+     *     Creating a Command Line Tool with JBang and PicoCLI to Generate Release Notes
+     * &lt;/a&gt;
+     */
+    public static void main(String... args) {
+<span class="nc" id="L179">        System.exit(executeMain(args));</span>
+<span class="nc" id="L180">    }</span>
+
+    /**
+     * Used in functional-tests - the same as {@link #main(String...)},
+     * but without invocation of {@link System#exit(int)} to be able to verify things.
+     *
+     * @param args command-line arguments that will be processed by PicoCli-framework
+     * @return system exit-code ({@code 0} means that everything is OK)
+     *
+     * @see &lt;a href=&quot;https://github.com/atteo/classindex&quot;&gt;
+     *     (GitHub) classindex
+     * &lt;/a&gt;
+     */
+    static int executeMain(String... args) {
+        // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
+<span class="fc" id="L195">        ThymeleafTool tt = new ThymeleafTool(</span>
+            ArtifactoryHelper::register,
+            CoreUtilsHelper::register,
+            GitHelper::register,
+            GithubHelper::register,
+            GithubInputsHelper::register,
+            GithubBadgeHelper::register,
+            OpenTest4jHelper::register,
+            JacocoHelper::register
+        );
+<span class="fc" id="L205">        return new CommandLine(tt).execute(args);</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static void logInfo(String formatString, Callable&lt;?&gt;... formatArgs) {
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        if (log.isDebugEnabled()) {</span>
+<span class="fc" id="L212">            Object[] args = Arrays.stream(formatArgs).map(argFunc -&gt; {</span>
+                try {
+<span class="fc" id="L214">                    return argFunc.call();</span>
+<span class="nc" id="L215">                } catch (Exception ex) {</span>
+<span class="nc" id="L216">                    throw new IllegalStateException(ex);</span>
+                }
+<span class="fc" id="L218">            }).toArray();</span>
+<span class="fc" id="L219">            log.debug(String.format(formatString, args));</span>
+        }
+<span class="fc" id="L221">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

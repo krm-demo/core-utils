@@ -1,0 +1,10 @@
+org.krmdemo.core
+org.krmdemo.core.buildinfo
+org.krmdemo.core.collect
+org.krmdemo.core.dump
+org.krmdemo.core.io
+org.krmdemo.core.json
+org.krmdemo.core.lang
+org.krmdemo.core.sysinfo
+org.krmdemo.core.text
+org.krmdemo.core.time

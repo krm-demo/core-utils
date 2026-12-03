@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DumpUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">DumpUtils.java</span></div><h1>DumpUtils.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+/**
+ * Shortcuts to {@link Dump} for the most common cases: an object as JSON or YAML text, HTML or SVG
+ * with the default {@link Theme#LIGHT} colors. Use {@link Dump} directly for other themes, ANSI colors
+ * or a terminal-window frame.
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+public final class DumpUtils {
+
+<span class="nc" id="L11">    private DumpUtils() {</span>
+<span class="nc" id="L12">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
+    }
+
+    /**
+     * @param value object to dump
+     * @return JSON text of the object, ending with a line separator
+     */
+    public static String dumpAsJsonTxt(Object value) {
+<span class="fc" id="L20">        return Dump.json(value).text();</span>
+    }
+
+    /**
+     * @param value object to dump
+     * @return JSON of the object as an HTML fragment ({@code &lt;pre&gt;} with colored spans)
+     */
+    public static String dumpAsJsonHtml(Object value) {
+<span class="fc" id="L28">        return Dump.json(value).html();</span>
+    }
+
+    /**
+     * @param value object to dump
+     * @return JSON of the object as an SVG picture
+     */
+    public static String dumpAsJsonSvg(Object value) {
+<span class="nc" id="L36">        return Dump.json(value).svg();</span>
+    }
+
+    /**
+     * @param value object to dump
+     * @return YAML text of the object, ending with a line separator
+     */
+    public static String dumpAsYamlTxt(Object value) {
+<span class="fc" id="L44">        return Dump.yaml(value).text();</span>
+    }
+
+    /**
+     * @param value object to dump
+     * @return YAML of the object as an HTML fragment ({@code &lt;pre&gt;} with colored spans)
+     */
+    public static String dumpAsYamlHtml(Object value) {
+<span class="nc" id="L52">        return Dump.yaml(value).html();</span>
+    }
+
+    /**
+     * @param value object to dump
+     * @return YAML of the object as an SVG picture
+     */
+    public static String dumpAsYamlSvg(Object value) {
+<span class="fc" id="L60">        return Dump.yaml(value).svg();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
