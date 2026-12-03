@@ -37,80 +37,80 @@ public class CoreDateTimeUtils {
     /**
      * Transform the string-representation of {@link Instant}
      * in {@link DateTimeFormatter#ISO_INSTANT ISO_INSTANT}-format
-     * into {@link DateTimeTriplet}
+     * into {@link DateTimeParts}
      *
      * @param instantStr string-representation of {@link Instant} in format like {@code 2007-12-03T10:15:30.00Z}.
-     * @return the instance of {@link DateTimeTriplet}
+     * @return the instance of {@link DateTimeParts}
      * @throws IllegalArgumentException in case of {@code null}, blank or any invalid string
      *
      * @see Instant#parse(CharSequence)
      */
-    public static DateTimeTriplet parseIsoInstant(String instantStr) {
-        return new DateTimeTriplet(Instant.parse(instantStr));
+    public static DateTimeParts parseIsoInstant(String instantStr) {
+        return new DateTimeParts(Instant.parse(instantStr));
     }
 
     /**
-     * Transform the string-representation of epoch-seconds into {@link DateTimeTriplet}
+     * Transform the string-representation of epoch-seconds into {@link DateTimeParts}
      *
      * @param epochSecondsStr string-representation of epoch-seconds (that is a standard {@code long})
-     * @return the instance of {@link DateTimeTriplet}
+     * @return the instance of {@link DateTimeParts}
      * @throws IllegalArgumentException in case of {@code null}, blank or any invalid string
      */
-    public static DateTimeTriplet parseEpochSeconds(String epochSecondsStr) {
+    public static DateTimeParts parseEpochSeconds(String epochSecondsStr) {
         long epochSeconds = Long.parseLong(epochSecondsStr);
-        return new DateTimeTriplet(epochSeconds);
+        return new DateTimeParts(epochSeconds);
     }
 
     /**
-     * Parse the result of {@link DateTimeTriplet#dump()} or {@link DateTimeTriplet#dumpNoWeek()}
-     * back to original instance of {@link DateTimeTriplet}.
+     * Parse the result of {@link DateTimeParts#dump()} or {@link DateTimeParts#dumpNoWeek()}
+     * back to original instance of {@link DateTimeParts}.
      *
-     * @param dttStr the string with data-time in format {@value #dttNaturalFmtPattern}
-     * @return the instance of {@link DateTimeTriplet}
+     * @param dateTimeStr the string with data-time in format {@value #PARTS_FORMAT_PATTERN}
+     * @return the instance of {@link DateTimeParts}
      * @throws IllegalArgumentException in case of {@code null}, blank or any invalid string
      */
-    public static DateTimeTriplet parseNatural(String dttStr) {
-        LocalDateTime localDateTimeUTC = LocalDateTime.parse(dttStr, dttNaturalFormatter);
-        return new DateTimeTriplet(localDateTimeUTC);
+    public static DateTimeParts parseParts(String dateTimeStr) {
+        LocalDateTime localDateTimeUTC = LocalDateTime.parse(dateTimeStr, PARTS_FORMATTER);
+        return new DateTimeParts(localDateTimeUTC);
     }
 
-    private static final String dttNaturalFmtPattern = "yyyy-MM-dd ['('EEE') ']HH:mm";
-    private static final DateTimeFormatter dttNaturalFormatter = DateTimeFormatter.ofPattern(dttNaturalFmtPattern);
+    private static final String PARTS_FORMAT_PATTERN = "yyyy-MM-dd ['('EEE') ']HH:mm";
+    private static final DateTimeFormatter PARTS_FORMATTER = DateTimeFormatter.ofPattern(PARTS_FORMAT_PATTERN);
 
     /**
-     * Performs the subsequent attempts to parse the passed string {@code dttStr} with:<ul>
+     * Performs the subsequent attempts to parse the passed string {@code dateTimeStr} with:<ul>
      *     <li>{@link #parseIsoInstant(String)}</li>
      *     <li>{@link #parseEpochSeconds(String)}</li>
-     *     <li>{@link #parseNatural(String)}</li>
+     *     <li>{@link #parseParts(String)}</li>
      * </ul>
-     * ... and returns either an instance of {@link DateTimeTriplet} or {@code null} if the input string is blank.
+     * ... and returns either an instance of {@link DateTimeParts} or {@code null} if the input string is blank.
      *
-     * @param dttStr the string in any supported formats (ISO_INSTANT, epoch-seconds, natural)
-     * @return the instance of {@link DateTimeTriplet}
+     * @param dateTimeStr the string in any supported formats (ISO_INSTANT, epoch-seconds or the parts format of {@link DateTimeParts#dump()})
+     * @return the instance of {@link DateTimeParts}
      * @throws IllegalArgumentException in case of the passed string is not blank and could not be parsed
      */
-    public static DateTimeTriplet parseAny(String dttStr) {
-        if (StringUtils.isBlank(dttStr)) {
+    public static DateTimeParts parseAny(String dateTimeStr) {
+        if (StringUtils.isBlank(dateTimeStr)) {
             return null;
         }
         return parseFuncChain.stream()
-            .map(optFunc -> optFunc.apply(dttStr))
+            .map(optFunc -> optFunc.apply(dateTimeStr))
             .flatMap(Optional::stream)
             .findFirst().orElseThrow(() ->
                 new IllegalArgumentException(String.format(
-                    "could not parse the string '%s' as DateTimeTriplet with any of supported ways", dttStr)
+                    "could not parse the string '%s' as DateTimeParts with any of supported ways", dateTimeStr)
             ));
     }
 
-    private static final List<Function<String, Optional<DateTimeTriplet>>> parseFuncChain = List.of(
+    private static final List<Function<String, Optional<DateTimeParts>>> parseFuncChain = List.of(
         parseOptional(CoreDateTimeUtils::parseIsoInstant),
         parseOptional(CoreDateTimeUtils::parseEpochSeconds),
-        parseOptional(CoreDateTimeUtils::parseNatural)
+        parseOptional(CoreDateTimeUtils::parseParts)
     );
 
     private static
-    Function<String, Optional<DateTimeTriplet>>
-    parseOptional(Function<String, DateTimeTriplet> parseFunc) {
+    Function<String, Optional<DateTimeParts>>
+    parseOptional(Function<String, DateTimeParts> parseFunc) {
         return str -> {
             try {
                 return Optional.of(parseFunc.apply(str));
@@ -121,35 +121,35 @@ public class CoreDateTimeUtils {
     }
 
     /**
-     * Jackson-Serializer for {@link DateTimeTriplet}
+     * Jackson-Serializer for {@link DateTimeParts}
      */
-    public static final JsonDeserializer<DateTimeTriplet> DTT_DESERIALIZER = new StdDeserializer<>(DateTimeTriplet.class) {
+    public static final JsonDeserializer<DateTimeParts> DATE_TIME_PARTS_DESERIALIZER = new StdDeserializer<>(DateTimeParts.class) {
         @Override
-        public DateTimeTriplet deserialize(JsonParser parser, DeserializationContext ctxt) throws IOException {
+        public DateTimeParts deserialize(JsonParser parser, DeserializationContext ctxt) throws IOException {
             return parseAny(parser.getText());
         }
     };
 
     /**
-     * Jackson-Deserializer for {@link DateTimeTriplet}
+     * Jackson-Deserializer for {@link DateTimeParts}
      */
-    public static final JsonSerializer<DateTimeTriplet> DTT_SERIALIZER = new StdSerializer<>(DateTimeTriplet.class) {
+    public static final JsonSerializer<DateTimeParts> DATE_TIME_PARTS_SERIALIZER = new StdSerializer<>(DateTimeParts.class) {
         @Override
-        public void serialize(DateTimeTriplet dtt, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-            gen.writeString(dtt.dump());
+        public void serialize(DateTimeParts parts, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            gen.writeString(parts.dump());
         }
     };
 
     /**
-     * Custom Jackson-Module that provides serialization and deserialization for {@link DateTimeTriplet},
+     * Custom Jackson-Module that provides serialization and deserialization for {@link DateTimeParts},
      * which is useful to register in {@link com.fasterxml.jackson.databind.ObjectMapper ObjectMapper}
      *
-     * @return an instance of {@link SimpleModule} that provides serialization and deserialization for {@link DateTimeTriplet}
+     * @return an instance of {@link SimpleModule} that provides serialization and deserialization for {@link DateTimeParts}
      */
-    public static SimpleModule jacksonModuleDTT() {
+    public static SimpleModule jacksonModuleDateTimeParts() {
         SimpleModule jacksonModule = new SimpleModule();
-        jacksonModule.addDeserializer(DateTimeTriplet.class, DTT_DESERIALIZER);
-        jacksonModule.addSerializer(DTT_SERIALIZER);
+        jacksonModule.addDeserializer(DateTimeParts.class, DATE_TIME_PARTS_DESERIALIZER);
+        jacksonModule.addSerializer(DATE_TIME_PARTS_SERIALIZER);
         return jacksonModule;
     }
 }

@@ -60,11 +60,11 @@ public final class Dump {
 
     /**
      * The Jackson mapper that turns objects into trees: {@code java.time} values and
-     * {@link org.krmdemo.core.time.DateTimeTriplet} as ISO strings, empty beans allowed.
+     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed.
      */
     public static final ObjectMapper MAPPER = JsonMapper.builder()
         .addModule(new JavaTimeModule())
-        .addModule(CoreDateTimeUtils.jacksonModuleDTT())
+        .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())
         .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
         .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
         .build();

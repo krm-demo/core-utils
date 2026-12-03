@@ -87,13 +87,13 @@ public class GitHelperTest {
             CommitInfo lastCommit = commits.getFirst();  // git-log has reversed chronological order (the first is the last)
             System.out.printf("--** commiterName = '%s', commiterEmail = '%s', commitsCount = %d;%n",
                 committerName, firstCommit.getCommitterEmail(), commits.size());
-            System.out.println("-->  firstCommit dtt --> " + gitLog.linkedTriplet(firstCommit));
+            System.out.println("-->  firstCommit parts --> " + gitLog.linkedParts(firstCommit));
             System.out.printf( "--   firstCommit ID = '%s';%n", firstCommit.commitID);
             System.out.printf( "--   firstCommit msg = '%s';%n", firstCommit.getMessageShort());
             if (firstCommit.hasVersionTag()) {
                 System.out.printf("--<  firstCommit VersionTag is '%s';%n", firstCommit.getVersionTag());
             }
-            System.out.println("-->  lastCommit dtt --> " + gitLog.linkedTriplet(lastCommit));
+            System.out.println("-->  lastCommit parts --> " + gitLog.linkedParts(lastCommit));
             System.out.printf( "--   lastCommit ID = '%s';%n", lastCommit.commitID);
             System.out.printf( "--   lastCommit msg = '%s';%n", lastCommit.getMessageShort());
             if (lastCommit.hasVersionTag()) {

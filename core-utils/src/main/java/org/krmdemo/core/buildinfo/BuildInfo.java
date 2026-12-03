@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import org.krmdemo.core.time.DateTimeTriplet;
+import org.krmdemo.core.time.DateTimeParts;
 
 import java.util.Collections;
 import java.util.List;
@@ -84,12 +84,12 @@ public interface BuildInfo {
     }
 
     /**
-     * Getting the date-time when the project was built as {@link DateTimeTriplet}.
+     * Getting the date-time when the project was built as {@link DateTimeParts}.
      *
-     * @return the data-time, when the build was made, as {@link DateTimeTriplet}
+     * @return the data-time, when the build was made, as {@link DateTimeParts}
      */
     @JsonIgnore
-    DateTimeTriplet getBuildDateTime();
+    DateTimeParts getBuildDateTime();
 
     /**
      * Getting the build date-time without information about day of week,

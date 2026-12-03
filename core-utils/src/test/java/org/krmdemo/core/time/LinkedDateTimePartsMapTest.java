@@ -2,7 +2,7 @@ package org.krmdemo.core.time;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.krmdemo.core.time.LinkedDateTimeTripletMap.LinkedTriplet;
+import org.krmdemo.core.time.LinkedDateTimePartsMap.LinkedParts;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -15,9 +15,9 @@ import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
 import static org.krmdemo.core.text.MoreStrings.multiLine;
 
 /**
- * A unit-test for {@link LinkedDateTimeTripletMap}
+ * A unit-test for {@link LinkedDateTimePartsMap}
  */
-public class LinkedDateTimeTripletMapTest {
+public class LinkedDateTimePartsMapTest {
 
     private static int eventCount = 0;
 
@@ -34,11 +34,11 @@ public class LinkedDateTimeTripletMapTest {
         public Event(int year, int month, int day, int hours, int minutes, String subject) {
             this(epochSecondsUTC(year, month, day, hours, minutes), ++eventCount, subject);
         }
-        public DateTimeTriplet timeTriplet() {
-            return new DateTimeTriplet(epochSeconds);
+        public DateTimeParts timeParts() {
+            return new DateTimeParts(epochSeconds);
         }
         public String scheduleLine() {
-            return String.format("|%3d) %s | %s", eventNum, timeTriplet().dump(), subject);
+            return String.format("|%3d) %s | %s", eventNum, timeParts().dump(), subject);
         }
         private static int epochSecondsUTC(int year, int month, int day, int hours, int minutes) {
             LocalDateTime ldt = LocalDateTime.of(year, month, day, hours, minutes);
@@ -64,9 +64,9 @@ public class LinkedDateTimeTripletMapTest {
 //        System.out.println("eventsMapForTwoDays --> " + dumpAsJsonTxt(eventsMapForTwoDays));
         System.out.println("---- original schedule of events for two days: ----");
         System.out.println(buildSchedule(eventsMapForTwoDays));
-        System.out.println("---- schedule of events for two days with linked date-time-triplets: ----");
+        System.out.println("---- schedule of events for two days with linked date-time parts: ----");
         System.out.println(buildScheduleLinked(eventsMapForTwoDays));
-        System.out.println("---- reversed schedule of events for two days with reversed linked date-time-triplets: ----");
+        System.out.println("---- reversed schedule of events for two days with reversed linked date-time parts: ----");
         System.out.println(buildScheduleLinkedReversed(eventsMapForTwoDays));
         System.out.println();
 
@@ -116,9 +116,9 @@ public class LinkedDateTimeTripletMapTest {
 //        System.out.println("eventsMapForVacation --> " + dumpAsJsonTxt(eventsMapForVacation));
         System.out.println("---- original schedule of events for vacation: ----");
         System.out.println(buildSchedule(eventsMapForVacation));
-        System.out.println("---- schedule of events for vacation with linked date-time-triplets: ----");
+        System.out.println("---- schedule of events for vacation with linked date-time parts: ----");
         System.out.println(buildScheduleLinked(eventsMapForVacation));
-        System.out.println("---- reversed schedule of events for vacation with reversed linked date-time-triplets: ----");
+        System.out.println("---- reversed schedule of events for vacation with reversed linked date-time parts: ----");
         System.out.println(buildScheduleLinkedReversed(eventsMapForVacation));
         System.out.println();
 
@@ -166,26 +166,26 @@ public class LinkedDateTimeTripletMapTest {
     }
 
     private String buildScheduleLinked(SequencedMap<Integer, Event> eventsMap) {
-        SequencedMap<Integer, LinkedTriplet> linkedTripletsMap =
-            LinkedDateTimeTripletMap.createByEpochSecondsInt(eventsMap, Event::epochSeconds);
-        assertThat(linkedTripletsMap).hasSize(eventsMap.size());
-        assertThat(linkedTripletsMap.keySet()).isEqualTo(eventsMap.keySet());
+        SequencedMap<Integer, LinkedParts> linkedPartsMap =
+            LinkedDateTimePartsMap.createByEpochSecondsInt(eventsMap, Event::epochSeconds);
+        assertThat(linkedPartsMap).hasSize(eventsMap.size());
+        assertThat(linkedPartsMap.keySet()).isEqualTo(eventsMap.keySet());
         return eventsMap.keySet().stream().map(eventNum -> {
             Event event = eventsMap.get(eventNum);
-            LinkedTriplet linkedTriplet = linkedTripletsMap.get(eventNum);
-            return String.format("|%3d) %s | %s", eventNum, linkedTriplet.dumpLinked(), event.subject);
+            LinkedParts linkedParts = linkedPartsMap.get(eventNum);
+            return String.format("|%3d) %s | %s", eventNum, linkedParts.dumpLinked(), event.subject);
         }).collect(multiLine());
     }
 
     private String buildScheduleLinkedReversed(SequencedMap<Integer, Event> eventsMap) {
-        SequencedMap<Integer, LinkedTriplet> linkedTripletsMap =
-            LinkedDateTimeTripletMap.createByEpochSecondsInt(eventsMap, Event::epochSeconds);
-        assertThat(linkedTripletsMap).hasSize(eventsMap.size());
-        assertThat(linkedTripletsMap.keySet()).isEqualTo(eventsMap.keySet());
+        SequencedMap<Integer, LinkedParts> linkedPartsMap =
+            LinkedDateTimePartsMap.createByEpochSecondsInt(eventsMap, Event::epochSeconds);
+        assertThat(linkedPartsMap).hasSize(eventsMap.size());
+        assertThat(linkedPartsMap.keySet()).isEqualTo(eventsMap.keySet());
         return eventsMap.reversed().keySet().stream().map(eventNum -> {
             Event event = eventsMap.get(eventNum);
-            LinkedTriplet linkedTriplet = linkedTripletsMap.get(eventNum);
-            return String.format("|%3d) %s | %s", eventNum, linkedTriplet.dumpLinkedReversed(), event.subject);
+            LinkedParts linkedParts = linkedPartsMap.get(eventNum);
+            return String.format("|%3d) %s | %s", eventNum, linkedParts.dumpLinkedReversed(), event.subject);
         }).collect(multiLine());
     }
 }
