@@ -38,9 +38,10 @@ Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-<th:block th:each="c : ${gallery.euler.constants}">| $\color{[(${cu.cssColor(c.color)})]}{[(${c.tex})]}$ | [(${c.name})] | $[(${c.value})]$ | [(${#strings.listJoin(c.lines, ' ')})] |
+<th:block th:each="c : ${gallery.euler.constants}">| $\color{[(${cu.cssColor(c.color)})]}{[(${c.tex})]}$ | [(${c.name})] | $[(${c.value})]$ | [(${#strings.listJoin(c.lines.{cu.toPlain(#this)}, ' ')})] |
 </th:block>
-Why it holds: $[(${cu.mathJax(gallery.euler.why)})]$, because $\cos\pi = -1$ and $\sin\pi = 0$.
+Why it holds: Euler's formula $[(${cu.mathJax(gallery.euler.formula)})]$ at $\theta = \pi$ gives
+$[(${cu.mathJax(gallery.euler.atPi)})]$, so $e^{i\pi} + 1 = 0$.
 
 Computed by th-tool while generating this page, in double precision:
 `cos(π) = [(${cu.Math.cos(cu.Math.PI)})]` and `sin(π) = [(${cu.Math.sin(cu.Math.PI)})]`,

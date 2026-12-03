@@ -45,10 +45,11 @@
       <td class="sym" th:text="${'$' + cu.colored(c.color, c.tex) + '$'}">e</td>
       <td th:text="${c.name}">name</td>
       <td th:text="${'$' + c.value + '$'}">value</td>
-      <td th:text="${#strings.listJoin(c.lines, ' ')}">lines</td>
+      <td th:text="${#strings.listJoin(c.lines.{cu.toPlain(#this)}, ' ')}">lines</td>
     </tr>
   </table>
-  <p>Why it holds: <span th:text="${'$' + cu.mathJax(gallery.euler.why) + '$'}">why</span>.
+  <p>Why it holds: Euler's formula <span th:text="${'$' + cu.mathJax(gallery.euler.formula) + '$'}">formula</span>
+     at <span>$\theta = \pi$</span> gives <span th:text="${'$' + cu.mathJax(gallery.euler.atPi) + '$'}">at pi</span>.
      Computed by th-tool in double precision: <code th:text="${'cos(π) = ' + cu.Math.cos(cu.Math.PI)}">cos</code>,
      <code th:text="${'sin(π) = ' + cu.Math.sin(cu.Math.PI)}">sin</code>.</p>
   <img class="card" src="euler.svg" th:alt="${gallery.euler.name}" alt="Euler's identity">

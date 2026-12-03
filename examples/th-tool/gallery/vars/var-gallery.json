@@ -96,7 +96,8 @@
   "euler": {
     "name": "Euler's identity",
     "tex": "\\color{C0}{e}^{\\color{C3}{i}\\,\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}",
-    "why": "Euler's formula e^{i\\theta} = \\cos\\theta + i\\sin\\theta at \\theta = \\pi gives e^{i\\pi} = -1",
+    "formula": "e^{i\\theta} = \\cos\\theta + i\\sin\\theta",
+    "atPi": "e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1",
     "constants": [
       {
         "tex": "e",

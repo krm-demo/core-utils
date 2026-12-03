@@ -51,7 +51,8 @@ class GalleryExampleTest {
             .contains("[(${cu.plotOf(gallery.plots.parabola).svg()})]")   // shown, not evaluated
             .contains("cos(π) = -1.0").doesNotContain("[(${gallery");
         assertThat(Files.readString(RENDERED.resolve("euler.svg")))
-            .contains("viewBox=\"0 0 860 420\"").contains("fill=\"#d62728\"").contains("imaginary unit");
+            .contains("viewBox=\"0 0 860 420\"").contains("fill=\"#d62728\"").contains("imaginary unit")
+            .contains("translate(31,212)").contains("translate(679,212)");   // five cards side by side
         assertThat(Files.readString(RENDERED.resolve("index.html"))).contains("katex").contains("<svg");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
 

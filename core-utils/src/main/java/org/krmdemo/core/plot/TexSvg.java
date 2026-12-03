@@ -180,7 +180,8 @@ public final class TexSvg {
                         case '-' -> pos >= 2 && pos < src.length() && Character.isLetter(src.charAt(pos - 2))
                             && Character.isLetter(src.charAt(pos)) ? "-" : "−";   // log-normal keeps its hyphen
                         case '*' -> "·";
-                        case '\'' -> "′";
+                        case '\'' -> pos >= 2 && pos < src.length() && Character.isLetter(src.charAt(pos - 2))
+                            && Character.isLetter(src.charAt(pos)) ? "’" : "′";   // Euler's, but f'
                         default -> escape(String.valueOf(c));
                     });
                 }
@@ -289,7 +290,11 @@ public final class TexSvg {
                     if (symbol != null) {
                         out.append(escape(symbol));
                     } else if (OPERATOR_NAMES.contains(name)) {
-                        out.append(name);
+                        boolean before = out.length() > 0 && !Character.isWhitespace(out.charAt(out.length() - 1));
+                        out.append(before ? " " : "").append(name);   // i\sin\theta is i sin θ, like LaTeX
+                        if (pos < src.length() && (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\')) {
+                            out.append(' ');
+                        }
                     } else {
                         out.append(escape("\\" + name));            // unknown: shown as written
                     }
