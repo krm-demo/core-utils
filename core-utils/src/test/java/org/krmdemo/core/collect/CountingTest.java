@@ -27,7 +27,7 @@ import static org.krmdemo.core.collect.Counting.countingSortedMap;
  */
 public class CountingTest {
 
-    String LICENSE_TEXT = MoreFiles.loadFileAsText("../LICENSE");
+    String LICENSE_TEXT = MoreFiles.loadFileAsText("src/test/resources/counting/mit-license.txt");
 
     @Test
     void testCountingMap() {
