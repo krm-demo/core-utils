@@ -3,7 +3,7 @@ run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ git
 
 # PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
 # without building anything: the signed bundle attached to that pre-release is uploaded as it is.
-# Then the GitHub release becomes "latest", main moves to the next line (21.30.x -> 21.31.1-SNAPSHOT),
+# Then the GitHub release becomes "latest", main moves to the next line (21.30-SNAPSHOT -> 21.31-SNAPSHOT),
 # and JBang checks the version as users get it from Maven Central.
 #
 # Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD - a user token of https://central.sonatype.com
@@ -79,9 +79,9 @@ jobs:
           MAJOR=${VERSION%%.*}
           REST=${VERSION#*.}
           MINOR=${REST%%.*}
-          NEXT="$MAJOR.$(( 10#$MINOR + 1 )).1-SNAPSHOT"
-          CURRENT=$(sed -nE 's/^version=(.*)$/\1/p' gradle.properties)
-          if [ "${CURRENT%.*}" != "$MAJOR.$MINOR" ]; then
+          NEXT="$MAJOR.$(( 10#$MINOR + 1 ))-SNAPSHOT"
+          CURRENT=$(sed -nE 's/^version=([0-9]+\.[0-9]+)[.-].*$/\1/p' gradle.properties)
+          if [ "$CURRENT" != "$MAJOR.$MINOR" ]; then
             echo "main is already on $CURRENT - not moving it"; exit 0
           fi
           sed -i -E "s/^version=.*/version=$NEXT/" gradle.properties

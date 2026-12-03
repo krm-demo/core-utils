@@ -42,10 +42,13 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          LINE=$(sed -nE 's/^version=([0-9]+\.[0-9]+)\..*/\1/p' gradle.properties)
+          LINE=$(sed -nE 's/^version=([0-9]+\.[0-9]+)[.-].*/\1/p' gradle.properties)
           LAST=$(git tag -l "$LINE.*" | sed -nE "s/^${LINE//./\\.}\.([0-9]+)$/\1/p" | sort -n | tail -1)
           VERSION="$LINE.$(( 10#${LAST:-0} + 1 ))"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # every Gradle call of this job builds exactly this version, linked to its tag
+          echo "ORG_GRADLE_PROJECT_version=$VERSION" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_cu.repo.ref=$VERSION" >> "$GITHUB_ENV"
           echo "### Internal release \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Import the signing key
@@ -63,8 +66,7 @@ jobs:
         run: |
           ./gradlew build docs \
             publishAllPublicationsToStagingRepository \
-            publishAllPublicationsToGitHubPackagesRepository \
-            -Pversion="$VERSION" -Pcu.repo.ref="$VERSION"
+            publishAllPublicationsToGitHubPackagesRepository
 
       - name: Maven Central bundle
         env:
@@ -98,7 +100,7 @@ jobs:
         run: |
           curl -Ls https://sh.jbang.dev | bash -s - app setup
           export PATH="$HOME/.jbang/bin:$PATH"
-          ./gradlew publishToMavenLocal -Pversion="$VERSION" --quiet
+          ./gradlew publishToMavenLocal --quiet
           .github/jbang-it.sh "$VERSION"
 
       - name: Tag and GitHub pre-release
