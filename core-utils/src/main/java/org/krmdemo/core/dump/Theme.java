@@ -23,6 +23,7 @@ import java.util.Objects;
  * @param colors      color of each kind of token, {@code #rrggbb}; kinds without a color use the foreground
  * @param ansi        ANSI SGR code of each kind of token (like {@code "34"} for blue); kinds without one stay plain
  * @param mode        how colors are written into HTML and SVG
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public record Theme(
     String name,

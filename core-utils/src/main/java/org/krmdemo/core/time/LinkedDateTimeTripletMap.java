@@ -18,6 +18,7 @@ import static org.krmdemo.core.lang.ObjectProps.equalProps;
  * TODO: think about making it immutable somehow
  *
  * @param <Key> a type of original map's key
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class LinkedDateTimeTripletMap<Key> extends LinkedHashMap<Key, LinkedDateTimeTripletMap.LinkedTriplet> {
 

@@ -35,6 +35,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
  * @see <a href="https://github.com/FasterXML/jackson-docs">
  *     Jackson Library Documentation
  * </a>
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class Json {
 

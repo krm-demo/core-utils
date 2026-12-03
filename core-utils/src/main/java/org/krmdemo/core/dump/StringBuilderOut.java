@@ -14,6 +14,7 @@ import java.util.stream.Stream;
  * A {@link PrintWriter} over {@link StringBuilderWriter} that could simplify
  * the substitution of {@link System#out} and {@link System#err} in unit-tests,
  * and it's also used by other classes of the current package.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class StringBuilderOut extends PrintStream implements CharSequence {
     private final StringBuilderWriter sbw;

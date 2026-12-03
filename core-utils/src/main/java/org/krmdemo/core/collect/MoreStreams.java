@@ -27,6 +27,7 @@ import static org.krmdemo.core.collect.MoreCollectors.toSortedSet;
  * An enumeration {@link MergeFunction} could be used to handle the entries with the same {@link Map.Entry#getKey() key}.
  * <hr/>
  * Some miscellaneous helper utility-methods to work with primitive streams are also added...
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class MoreStreams {
 

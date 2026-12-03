@@ -6,6 +6,7 @@ import java.util.function.BinaryOperator;
 /**
  * This enumeration is used to handle the entries with the same {@link Map.Entry#getKey() key},
  * when the stream of {@link Map.Entry entries} are collected into linked map or sorted map.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public enum MergeFunction {
 

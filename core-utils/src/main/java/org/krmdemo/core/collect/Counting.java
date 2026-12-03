@@ -16,6 +16,10 @@ import static java.util.stream.Collectors.summingInt;
  * Utility-Class to build a counting-map from the {@link Stream} of any objects
  * that have properly implemented {@link Object#equals(Object)} and {@link Object#hashCode()}
  * (and {@link Comparable#compareTo(Object) for sorted counting-maps}).
+ * For a stream of {@cu.tex n} elements with {@cu.tex k} distinct values the map has {@cu.tex k} entries,
+ * and the counts add up to the size of the stream:
+ * {@cu.tex.block \sum_{v} \mathrm{count}(v) = n, \quad k \le n}
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class Counting {
 

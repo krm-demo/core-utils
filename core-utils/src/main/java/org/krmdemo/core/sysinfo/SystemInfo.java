@@ -17,6 +17,7 @@ import java.nio.file.Path;
  * @param tempDir       the temporary directory ({@code java.io.tmpdir})
  * @param processors    number of available processors
  * @param maxMemoryMb   the maximum heap size in megabytes
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public record SystemInfo(
     String hostName,

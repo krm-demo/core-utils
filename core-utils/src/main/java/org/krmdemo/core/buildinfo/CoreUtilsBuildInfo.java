@@ -4,6 +4,7 @@ package org.krmdemo.core.buildinfo;
 /**
  * This Java-singleton represents the build-information of {@value #MAVEN_PROJECT_ARTIFACT}-library,
  * which is loaded from {@code maven-project.properties} resource via parent class {@link MavenBuildInfo}.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class CoreUtilsBuildInfo extends MavenBuildInfo {
 

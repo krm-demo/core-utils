@@ -20,6 +20,7 @@ import java.util.stream.StreamSupport;
  * Utility-class to load, to save and to copy files,
  * that invokes standard JDK utilities, but wraps {@link java.io.IOException}
  * into {@link IllegalStateException} and creates missing parent directories.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class MoreFiles {
 

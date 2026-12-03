@@ -16,6 +16,7 @@ import static org.krmdemo.core.collect.Counting.countingMap;
 /**
  * Utility-class to work with strings, words and characters
  * (some extension to JDK and {@link org.apache.commons.lang3.StringUtils})
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class MoreStrings {
 

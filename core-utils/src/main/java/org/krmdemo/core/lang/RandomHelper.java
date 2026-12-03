@@ -12,6 +12,7 @@ import static org.krmdemo.core.collect.MoreStreams.reversedArr;
 
 /**
  * Helper-wrapper over standard {@link Random} to generate random arrays and strings
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class RandomHelper extends Random {
 

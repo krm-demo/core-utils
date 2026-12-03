@@ -20,6 +20,7 @@ import java.util.NavigableMap;
  *     <li>{@code 'project-group'} - maven-project group</li>
  *     <li>{@code 'project-artifact'} - maven-project artifact</li>
  * </ul>
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class MavenBuildInfo implements BuildInfo {
 

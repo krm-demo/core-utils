@@ -22,9 +22,9 @@ echo "$OUT"
 [ "$OUT" = $'name: core-utils\ntags:\n- json\n- yaml\n"yes": "yes"' ] || { echo "unexpected YAML"; exit 1; }
 
 echo "== th-tool: run the published jar by its coordinates"
-RESULT=$(jbang $FRESH "io.github.krm-demo:th-tool:$VERSION" eval "'th-tool says ' + (1 + 1)")
+RESULT=$(jbang $FRESH "io.github.krm-demo:th-tool:$VERSION" eval "6 * 7")
 echo "$RESULT"
-[[ "$RESULT" == *"th-tool says 2"* ]] || { echo "unexpected th-tool output"; exit 1; }
+[ "$RESULT" = "42" ] || { echo "unexpected th-tool output"; exit 1; }
 
 echo "== th-tool: dump helper"
 RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.yaml(#{'a': 1}).text()")

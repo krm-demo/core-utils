@@ -4,6 +4,7 @@ package org.krmdemo.core.dump;
  * Shortcuts to {@link Dump} for the most common cases: an object as JSON or YAML text, HTML or SVG
  * with the default {@link Theme#LIGHT} colors. Use {@link Dump} directly for other themes, ANSI colors
  * or a terminal-window frame.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public final class DumpUtils {
 

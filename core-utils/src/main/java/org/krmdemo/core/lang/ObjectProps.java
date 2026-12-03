@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 /**
  * Utility-class to work with properties of any Java-object (some extension to JDK's reflection)
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class ObjectProps {
 

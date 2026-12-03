@@ -23,6 +23,7 @@ import static org.krmdemo.core.collect.MoreStreams.sortedMap;
 
 /**
  * TODO: provide the comprehensive Java-Doc
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class SysDump {
 

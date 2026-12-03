@@ -5,6 +5,7 @@ import org.krmdemo.core.buildinfo.CoreUtilsBuildInfo;
 
 /**
  * TODO: provide the comprehensive Java-Doc !!!
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class CoreUtilsMain {
 

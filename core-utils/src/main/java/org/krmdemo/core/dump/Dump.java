@@ -21,6 +21,11 @@ import java.util.Objects;
 /**
  * Dumps any object as JSON or YAML: plain text, text with ANSI colors, HTML or SVG.
  * <p>
+ * {@cu.dot digraph { rankdir=LR; node [shape=box, fontname="sans-serif", fontsize=11];
+ *   object -> "Jackson tree" -> Layout; Layout -> "JSON lines" ; Layout -> "YAML lines";
+ *   "JSON lines" -> text; "JSON lines" -> ansi; "JSON lines" -> html; "JSON lines" -> svg;
+ *   "YAML lines" -> text; "YAML lines" -> ansi; "YAML lines" -> html; "YAML lines" -> svg }}
+ * <p>
  * The object is first turned into a tree by Jackson ({@link #MAPPER}), so whatever Jackson can serialize
  * can be dumped, including records, maps, collections and {@code java.time} values. The output is always
  * a valid document of its syntax: strings are escaped (JSON) or quoted where needed (YAML), numbers, booleans
@@ -39,6 +44,7 @@ import java.util.Objects;
  * Dump.yaml(Map.of("tags", List.of("a", "b"))).html();             // <pre class="cu-dump ..."> with colored spans
  * Dump.json(data).theme(Theme.DARK).terminal("$ cat data.json").svg(); // a picture of a terminal window
  * }
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public final class Dump {
 

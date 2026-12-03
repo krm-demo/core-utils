@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
  * A factory of {@link Collector}s that allows to collect the stream of values into linked or sorted sets
  * and the stream of {@link Map.Entry entries} and any other types into the linked or the sorted map.
  * An enumeration {@link MergeFunction} could be used to handle the entries with the same {@link Map.Entry#getKey() key}.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class MoreCollectors {
 

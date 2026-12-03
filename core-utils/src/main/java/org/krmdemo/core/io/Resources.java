@@ -22,6 +22,7 @@ import java.util.Optional;
  * into {@link IllegalStateException} and creates missing parent directories.
  * <hr/>
  * TODO: cover each method with tests
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class Resources {
 

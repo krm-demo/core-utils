@@ -8,6 +8,7 @@ import java.util.Objects;
  *
  * @param kind what this piece is
  * @param text raw text of this piece
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public record Token(Kind kind, String text) {
 
