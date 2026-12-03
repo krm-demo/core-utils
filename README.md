@@ -38,6 +38,14 @@ jbang th-tool@krm-demo/core-utils eval "1 + 2"        # th-tool from Maven Centr
 jbang th-tool:21.30.2@krm-demo/core-utils --help      # a fixed version
 ```
 
+In a GitHub workflow, with the action in this repository:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: process docs/README.md.th --output README.md
+```
+
 ## Packages of core-utils
 
 | Package | Contents |
