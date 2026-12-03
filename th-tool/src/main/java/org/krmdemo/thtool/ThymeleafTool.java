@@ -148,12 +148,23 @@ public class ThymeleafTool {
     }
 
     /**
+     * The default {@value ThymeleafToolCtx#DEFAULT_VARS_DIR} is read only when it exists, so th-tool runs in any
+     * directory; a {@code --vars-dir} given explicitly must exist.
+     *
+     * @param dir the value of {@code --vars-dir}
+     * @return {@code true} if the directory should be read (a missing explicit one is then reported)
+     */
+    static boolean shouldReadVarsDir(File dir) {
+        return dir != null && (dir.isDirectory() || !DEFAULT_VARS_DIR.equals(dir.getPath()));
+    }
+
+    /**
      * Initialize <b>{@code th-tool}</b> variables to be used in subcommands.
      *
      * @throws Exception in case of any un-handled error
      */
     public void initVars() throws Exception {
-        if (varsDir != null) {
+        if (shouldReadVarsDir(varsDir)) {
             logInfo("- varsDir = '%s';", () -> varsDir.getCanonicalPath());
             varsCtx.processDirectory(varsDir);
         }
