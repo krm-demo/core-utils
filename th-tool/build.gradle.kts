@@ -92,21 +92,23 @@ val demoReportDir = layout.buildDirectory.dir("reports/demo")
 val demoReportFiles = tasks.register<Sync>("demoReportFiles") {
     description = "Copies the results of the demo tests (XML and the attached pictures) into build/reports/demo"
     group = "verification"
-    from(demoTest.map { demoDir.get() })
-    into(demoReportDir)
+    dependsOn(demoTest)
+    from(layout.buildDirectory.dir("test-results/open-xml/demoTest"))
+    into(layout.buildDirectory.dir("reports/demo"))
 }
 val demoHtml = tasks.register<JavaExec>("demoHtml") {
     description = "Turns the report of the demo tests into build/reports/demo/index.html, next to its pictures"
     group = "verification"
     dependsOn(demoReportFiles)
-    outputs.file(demoReportDir.map { it.file("index.html") })
+    // only local values in the argument provider: the configuration cache cannot keep references to this script
+    val reportDir = layout.buildDirectory.dir("reports/demo")
+    val xmlFiles = objects.fileTree().from(reportDir).matching { include("**/open-test-report*.xml") }
+    outputs.file(reportDir.map { it.file("index.html") })
     classpath = openTestCliDemo
     mainClass = "org.opentest4j.reporting.cli.ReportingCli"
     argumentProviders.add(CommandLineArgumentProvider {
-        val dir = demoReportDir.get().asFile
-        val xml = dir.walkTopDown().filter { it.name.startsWith("open-test-report") && it.name.endsWith(".xml") }
-            .sortedBy { it.path }.map { it.path }.toList()
-        listOf("html-report", "--output", File(dir, "index.html").path) + xml
+        listOf("html-report", "--output", reportDir.get().file("index.html").asFile.path) +
+            xmlFiles.files.map { it.path }.sorted()
     })
 }
 tasks.named<Sync>("pages") {
