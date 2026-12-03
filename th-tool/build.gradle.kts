@@ -87,22 +87,31 @@ tasks.check { dependsOn(demoTest) }
 
 val openTestCliDemo: Configuration by configurations.creating
 dependencies { openTestCliDemo(libs.open.test.reporting.cli) }
-val demoHtml = tasks.register<JavaExec>("demoHtml") {
-    description = "Turns the report of the demo tests into an HTML page next to its pictures"
+// the report is a page next to its pictures: the results are copied out of test-results (which the badges read)
+val demoReportDir = layout.buildDirectory.dir("reports/demo")
+val demoReportFiles = tasks.register<Sync>("demoReportFiles") {
+    description = "Copies the results of the demo tests (XML and the attached pictures) into build/reports/demo"
     group = "verification"
-    dependsOn(demoTest)
-    inputs.dir(demoDir)
-    outputs.file(demoDir.map { it.file("index.html") })
+    from(demoTest.map { demoDir.get() })
+    into(demoReportDir)
+}
+val demoHtml = tasks.register<JavaExec>("demoHtml") {
+    description = "Turns the report of the demo tests into build/reports/demo/index.html, next to its pictures"
+    group = "verification"
+    dependsOn(demoReportFiles)
+    outputs.file(demoReportDir.map { it.file("index.html") })
     classpath = openTestCliDemo
     mainClass = "org.opentest4j.reporting.cli.ReportingCli"
     argumentProviders.add(CommandLineArgumentProvider {
-        val xml = demoDir.get().asFile.walkTopDown().filter { it.name.startsWith("open-test-report") && it.name.endsWith(".xml") }
+        val dir = demoReportDir.get().asFile
+        val xml = dir.walkTopDown().filter { it.name.startsWith("open-test-report") && it.name.endsWith(".xml") }
             .sortedBy { it.path }.map { it.path }.toList()
-        listOf("html-report", "--output", demoDir.get().file("index.html").asFile.path) + xml
+        listOf("html-report", "--output", File(dir, "index.html").path) + xml
     })
 }
 tasks.named<Sync>("pages") {
-    from(demoHtml.map { demoDir.get() }) { into("demo") }
+    dependsOn(demoHtml)
+    from(demoReportDir) { into("demo") }
 }
 
 tasks.named<JavaExec>("run") {
