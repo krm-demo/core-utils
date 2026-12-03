@@ -7,9 +7,12 @@ name: pages
 #   /core-utils-<version>/   documentation of the releases made before the Gradle build (kept as they are)
 #
 # release-internal.yml calls it with the version and the documentation of a new release;
-# run it by hand (Actions -> pages -> Run workflow) to re-render only the catalog.
+# every push to main re-renders only the catalog (its "next release" card follows main), and so does a manual run.
+# main-pages.yml writes /main/ of the same branch; the shared concurrency group keeps them one after the other.
 
 on:
+  push:
+    branches: [ main ]
   workflow_call:
     inputs:
       version:
