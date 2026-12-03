@@ -45,7 +45,7 @@
       <td class="sym" th:text="${'$' + cu.colored(c.color, c.tex) + '$'}">e</td>
       <td th:text="${c.name}">name</td>
       <td th:text="${'$' + c.value + '$'}">value</td>
-      <td th:text="${#strings.listJoin(c.lines.{cu.toPlain(#this)}, ' ')}">lines</td>
+      <td th:text="${cu.toPlain(c.lines, ' ')}">lines</td>
     </tr>
   </table>
   <p>Why it holds: Euler's formula <span th:text="${'$' + cu.mathJax(gallery.euler.formula) + '$'}">formula</span>

@@ -38,7 +38,7 @@ Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-<th:block th:each="c : ${gallery.euler.constants}">| $\color{[(${cu.cssColor(c.color)})]}{[(${c.tex})]}$ | [(${c.name})] | $[(${c.value})]$ | [(${#strings.listJoin(c.lines.{cu.toPlain(#this)}, ' ')})] |
+<th:block th:each="c : ${gallery.euler.constants}">| $\color{[(${cu.cssColor(c.color)})]}{[(${c.tex})]}$ | [(${c.name})] | $[(${c.value})]$ | [(${cu.toPlain(c.lines, ' ')})] |
 </th:block>
 Why it holds: Euler's formula $[(${cu.mathJax(gallery.euler.formula)})]$ at $\theta = \pi$ gives
 $[(${cu.mathJax(gallery.euler.atPi)})]$, so $e^{i\pi} + 1 = 0$.
