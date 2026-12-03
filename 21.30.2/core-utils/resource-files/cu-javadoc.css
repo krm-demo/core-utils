@@ -1,0 +1,32 @@
+/* Styles of the {@cu.*} taglets; added with `javadoc --add-stylesheet cu-javadoc.css`. */
+
+.cu-src { font-family: var(--code-font-family, monospace); font-size: 0.9em; }
+
+.cu-tested { white-space: nowrap; font-size: 0.9em; padding: 0 0.3em; border-radius: 3px; }
+.cu-tested-passed { background: #e6f4ea; }
+.cu-tested-failed { background: #fce8e6; }
+.cu-tested-none { color: #6e7781; }
+
+.cu-img, figure.cu-dot { margin: 0.75em 0; }
+.cu-img svg, .cu-img img, figure.cu-dot svg { max-width: 100%; height: auto; }
+.cu-img figcaption { font-size: 0.85em; color: #57606a; margin-top: 0.25em; }
+
+.cu-tex-block { display: block; text-align: center; margin: 0.75em 0; }
+pre.cu-dot { color: #57606a; }
+
+.cu-error { color: #cf222e; font-family: var(--code-font-family, monospace); }
+
+/* the navigation strip above the JavaDoc navbar (javadoc -top) */
+.cu-top {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-items: center;
+  padding: 0.35rem 1rem; font-size: 0.85rem;
+  background: #24292f; color: #c9d1d9;
+}
+.cu-top a { color: #c9d1d9; text-decoration: none; }
+.cu-top a:hover { color: #ffffff; text-decoration: underline; }
+.cu-top a:first-child { font-weight: 600; color: #ffffff; }
+
+/* colors of org.krmdemo.core.dump.Dump when embedded with CSS variables */
+:root {
+  --cu-dump-bg: #f6f8fa;
+}

@@ -5,6 +5,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.thtool.jacoco.JacocoHelper;
 import org.krmdemo.thtool.opentest4j.OpenTest4jHelper;
 import org.krmdemo.thtool.helpers.ArtifactoryHelper;
+import org.krmdemo.thtool.helpers.BadgesHelper;
+import org.krmdemo.thtool.helpers.CatalogHelper;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
 import org.krmdemo.thtool.helpers.GithubBadgeHelper;
@@ -66,7 +68,7 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
           @|blue cu|@ - to invoke most of utility-methods of @|bold,italic core-utils|@ library;
         Other custom variables could be introduced using folllowing command-line options:&quot;&quot;&quot;
 )
-<span class="fc" id="L69">@Slf4j</span>
+<span class="fc" id="L71">@Slf4j</span>
 public class ThymeleafTool {
 
     @Option(
@@ -107,18 +109,18 @@ public class ThymeleafTool {
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Template Engine}
      */
-<span class="fc" id="L110">    final TemplateEngine templateEngine = new TemplateEngine();</span>
+<span class="fc" id="L112">    final TemplateEngine templateEngine = new TemplateEngine();</span>
 
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Context} that holds the variables for templates
      */
-<span class="fc" id="L115">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
+<span class="fc" id="L117">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
 
     @SafeVarargs
     @SuppressWarnings(&quot;varargs&quot;)
-<span class="fc" id="L119">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
-<span class="fc" id="L120">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
-<span class="fc" id="L121">    }</span>
+<span class="fc" id="L121">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
+<span class="fc" id="L122">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
+<span class="fc" id="L123">    }</span>
 
     /**
      * Initialize &lt;b&gt;{@code th-tool}&lt;/b&gt; variables to be used in subcommands.
@@ -126,28 +128,28 @@ public class ThymeleafTool {
      * @throws Exception in case of any un-handled error
      */
     public void initVars() throws Exception {
-<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (varsDir != null) {</span>
-<span class="fc" id="L130">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
-<span class="fc" id="L131">            varsCtx.processDirectory(varsDir);</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (varsDir != null) {</span>
+<span class="fc" id="L132">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
+<span class="fc" id="L133">            varsCtx.processDirectory(varsDir);</span>
         }
-<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (varFilePairs != null) {</span>
-<span class="nc" id="L134">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
-<span class="nc bnc" id="L135" title="All 2 branches missed.">            for (String varPair : varFilePairs) {</span>
-<span class="nc" id="L136">                varsCtx.processVarFilePair(varPair);</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">        if (varFilePairs != null) {</span>
+<span class="nc" id="L136">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            for (String varPair : varFilePairs) {</span>
+<span class="nc" id="L138">                varsCtx.processVarFilePair(varPair);</span>
             }
         }
-<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (varResPairs != null) {</span>
-<span class="nc" id="L140">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
-<span class="nc bnc" id="L141" title="All 2 branches missed.">            for (String varPair : varResPairs) {</span>
-<span class="nc" id="L142">                varsCtx.processVarResourcePair(varPair);</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        if (varResPairs != null) {</span>
+<span class="nc" id="L142">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            for (String varPair : varResPairs) {</span>
+<span class="nc" id="L144">                varsCtx.processVarResourcePair(varPair);</span>
             }
         }
         // Here the predefined helper-objects are registered in Thymeleaf-Context
-<span class="fc" id="L146">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
-<span class="fc" id="L147">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
-<span class="fc" id="L148">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
-<span class="fc" id="L149">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
-<span class="fc" id="L150">    }</span>
+<span class="fc" id="L148">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
+<span class="fc" id="L149">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
+<span class="fc" id="L150">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
+<span class="fc" id="L151">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
+<span class="fc" id="L152">    }</span>
 
     /**
      * @param templateContent the content of 'th-tool' template to process
@@ -156,11 +158,11 @@ public class ThymeleafTool {
      * @return {@code true} if the template was processed successfully (and {@code false} otherwise)
      */
     public String processTemplateContent(String templateContent) {
-<span class="pc bpc" id="L159" title="1 of 2 branches missed.">        if (StringUtils.isBlank(templateContent)) {</span>
-<span class="nc" id="L160">            return null;</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (StringUtils.isBlank(templateContent)) {</span>
+<span class="nc" id="L162">            return null;</span>
         } else {
-<span class="fc" id="L162">            varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
-<span class="fc" id="L163">            return templateEngine.process(templateContent, varsCtx);</span>
+<span class="fc" id="L164">            varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
+<span class="fc" id="L165">            return templateEngine.process(templateContent, varsCtx);</span>
         }
     }
 
@@ -176,8 +178,8 @@ public class ThymeleafTool {
      * &lt;/a&gt;
      */
     public static void main(String... args) {
-<span class="nc" id="L179">        System.exit(executeMain(args));</span>
-<span class="nc" id="L180">    }</span>
+<span class="nc" id="L181">        System.exit(executeMain(args));</span>
+<span class="nc" id="L182">    }</span>
 
     /**
      * Used in functional-tests - the same as {@link #main(String...)},
@@ -192,8 +194,10 @@ public class ThymeleafTool {
      */
     static int executeMain(String... args) {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
-<span class="fc" id="L195">        ThymeleafTool tt = new ThymeleafTool(</span>
+<span class="fc" id="L197">        ThymeleafTool tt = new ThymeleafTool(</span>
             ArtifactoryHelper::register,
+            BadgesHelper::register,
+            CatalogHelper::register,
             CoreUtilsHelper::register,
             GitHelper::register,
             GithubHelper::register,
@@ -202,23 +206,23 @@ public class ThymeleafTool {
             OpenTest4jHelper::register,
             JacocoHelper::register
         );
-<span class="fc" id="L205">        return new CommandLine(tt).execute(args);</span>
+<span class="fc" id="L209">        return new CommandLine(tt).execute(args);</span>
     }
 
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, Callable&lt;?&gt;... formatArgs) {
-<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        if (log.isDebugEnabled()) {</span>
-<span class="fc" id="L212">            Object[] args = Arrays.stream(formatArgs).map(argFunc -&gt; {</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        if (log.isDebugEnabled()) {</span>
+<span class="fc" id="L216">            Object[] args = Arrays.stream(formatArgs).map(argFunc -&gt; {</span>
                 try {
-<span class="fc" id="L214">                    return argFunc.call();</span>
-<span class="nc" id="L215">                } catch (Exception ex) {</span>
-<span class="nc" id="L216">                    throw new IllegalStateException(ex);</span>
+<span class="fc" id="L218">                    return argFunc.call();</span>
+<span class="nc" id="L219">                } catch (Exception ex) {</span>
+<span class="nc" id="L220">                    throw new IllegalStateException(ex);</span>
                 }
-<span class="fc" id="L218">            }).toArray();</span>
-<span class="fc" id="L219">            log.debug(String.format(formatString, args));</span>
+<span class="fc" id="L222">            }).toArray();</span>
+<span class="fc" id="L223">            log.debug(String.format(formatString, args));</span>
         }
-<span class="fc" id="L221">    }</span>
+<span class="fc" id="L225">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

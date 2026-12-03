@@ -1,0 +1,161 @@
+/* Release catalog of core-utils (rendered by th-tool from site/th-templates/release-catalog.html.th) */
+
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #59636e;
+  --faint: #818b98;
+  --line: #d1d9e0;
+  --panel: #f6f8fa;
+  --accent: #0969da;
+  --head-bg: #24292f;
+  --head-fg: #ffffff;
+  --internal: #8250df;
+  --internal-bg: #fbefff;
+  --public: #1a7f37;
+  --public-bg: #dafbe1;
+  --snapshot: #9a6700;
+  --snapshot-bg: #fff8c5;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --faint: #656c76;
+    --line: #30363d;
+    --panel: #151b23;
+    --accent: #4493f8;
+    --head-bg: #010409;
+    --internal: #ab7df8;
+    --internal-bg: #2a1d40;
+    --public: #3fb950;
+    --public-bg: #12301b;
+    --snapshot: #d29922;
+    --snapshot-bg: #33280c;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------------------------------------------- header ---------------------------------------------- */
+
+.top {
+  background: var(--head-bg);
+  color: var(--head-fg);
+}
+.top .wrap {
+  display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;
+  padding: 0.75rem 1.25rem;
+}
+.top .brand { font-weight: 600; font-size: 1.15rem; color: var(--head-fg); white-space: nowrap; }
+.top .brand code { font-family: var(--mono); }
+.top .brand small { font-weight: 400; opacity: 0.75; margin-left: 0.35rem; }
+.top nav { display: flex; gap: 1rem; flex-wrap: wrap; margin-left: auto; }
+.top nav a { color: #c9d1d9; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.92rem; }
+.top nav a:hover { color: #ffffff; text-decoration: none; }
+.top svg { width: 18px; height: 18px; fill: currentColor; }
+
+.wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+
+/* ---------------------------------------------- summary --------------------------------------------- */
+
+.overview {
+  display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: stretch;
+  margin: 1.25rem 0 0.75rem;
+}
+.card {
+  flex: 1 1 14rem;
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem;
+  background: var(--panel);
+}
+.card .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.card .value { font-family: var(--mono); font-size: 1.15rem; font-weight: 600; }
+.card .value a { color: inherit; }
+.card .links { font-size: 0.85rem; }
+.card .links a + a::before { content: "·"; color: var(--faint); margin: 0 0.4rem; display: inline-block; }
+
+.toolbar { display: flex; gap: 0.5rem; justify-content: flex-end; margin: 0.5rem 0; }
+.toolbar button {
+  font: inherit; font-size: 0.85rem; color: var(--fg); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.7rem;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ------------------------------------------- collapsible --------------------------------------------- */
+
+details { border: 1px solid var(--line); border-radius: 8px; margin: 0.6rem 0; background: var(--bg); }
+details details { border-radius: 6px; margin: 0.4rem 0.6rem; }
+summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.55rem 0.8rem;
+}
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--panel); }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+details:not([open]) > summary { border-radius: inherit; }
+
+/* the chevron points right when closed and down when open: it always shows the state of its own section */
+.chev {
+  flex: none; width: 16px; height: 16px;
+  fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.15s ease;
+}
+details[open] > summary > .chev { transform: rotate(90deg); }
+summary:hover > .chev { stroke: var(--accent); }
+
+.line > summary .name { font-family: var(--mono); font-weight: 700; font-size: 1.1rem; }
+.release > summary .name { font-family: var(--mono); font-weight: 600; }
+summary .meta { color: var(--muted); font-size: 0.85rem; }
+summary .links { margin-left: auto; font-size: 0.85rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.pill {
+  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  border-radius: 999px; padding: 0.05rem 0.55rem; border: 1px solid currentColor;
+}
+.pill.public { color: var(--public); background: var(--public-bg); }
+.pill.internal { color: var(--internal); background: var(--internal-bg); }
+.pill.snapshot { color: var(--snapshot); background: var(--snapshot-bg); }
+.pill.current { color: var(--accent); }
+
+/* ---------------------------------------------- commits --------------------------------------------- */
+
+ol.commits { list-style: none; margin: 0; padding: 0.3rem 0; }
+ol.commits li {
+  display: grid; grid-template-columns: 8.6rem 3rem 4.6rem 1fr; gap: 0.5rem;
+  padding: 0.12rem 0.9rem; font-size: 0.9rem; align-items: baseline;
+}
+ol.commits li:hover { background: var(--panel); }
+ol.commits time { color: var(--muted); font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; }
+ol.commits time.same { visibility: hidden; }
+ol.commits .sha { font-family: var(--mono); font-size: 0.82rem; }
+ol.commits .msg { overflow-wrap: anywhere; }
+ol.commits li.technical .msg { color: var(--faint); font-style: italic; }
+ol.commits li.tagged .msg { font-weight: 600; }
+
+.empty { color: var(--muted); padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+
+footer { color: var(--faint); font-size: 0.8rem; margin: 2rem 0 1.5rem; }
+
+@media (max-width: 40rem) {
+  /* on a phone the date becomes a separator row above the commits of that day */
+  ol.commits li { grid-template-columns: 4.2rem 1fr; row-gap: 0; }
+  ol.commits li time:not(.hm) { grid-column: 1 / -1; padding-top: 0.3rem; }
+  ol.commits li time.same { display: none; }
+  ol.commits li .hm { display: none; }
+  summary .links { margin-left: 1.6rem; width: 100%; }
+  .top nav { margin-left: 0; }
+}
