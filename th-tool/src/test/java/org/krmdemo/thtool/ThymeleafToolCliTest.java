@@ -229,6 +229,15 @@ class ThymeleafToolCliTest {
     // ------------------------------------------- the rest -------------------------------------------
 
     @Test
+    void varsDirIsOptionalOnlyByDefault() {
+        assertThat(ThymeleafTool.shouldReadVarsDir(null)).isFalse();
+        assertThat(ThymeleafTool.shouldReadVarsDir(varsDir.toFile())).isTrue();
+        assertThat(ThymeleafTool.shouldReadVarsDir(new File("no-such-dir/th-vars"))).isTrue();   // explicit: reported
+        File defaultDir = new File(ThymeleafToolCtx.DEFAULT_VARS_DIR);
+        assertThat(ThymeleafTool.shouldReadVarsDir(defaultDir)).isEqualTo(defaultDir.isDirectory());
+    }
+
+    @Test
     void mainExitsWithTheCode() {
         IntConsumer original = ThymeleafTool.exit;
         List<Integer> codes = new ArrayList<>();
