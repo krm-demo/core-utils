@@ -1,5 +1,6 @@
 package org.krmdemo.core.sysinfo;
 
+import org.krmdemo.cu.CU;
 import org.krmdemo.core.io.MoreProperties;
 import org.krmdemo.core.json.Json;
 
@@ -27,6 +28,7 @@ import static org.krmdemo.core.collect.MoreStreams.sortedMap;
  * TODO: provide the comprehensive Java-Doc
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CU
 public class SysDump {
 
     public static String dumpSysPropsAsJson() {

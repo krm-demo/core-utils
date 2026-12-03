@@ -14,6 +14,11 @@ dependencies {
     api(libs.commons.text)
     api(libs.commons.io)
 
+    // @CU marks the utility classes for the th-tool variable "cu"; only the generated index
+    // META-INF/cu/utilities ends up in the jar, so this is not a dependency of core-utils users
+    compileOnly(project(":core-utils-index"))
+    annotationProcessor(project(":core-utils-index"))
+
     testImplementation(libs.slf4j.api)
     testRuntimeOnly(libs.logback.classic)
 }

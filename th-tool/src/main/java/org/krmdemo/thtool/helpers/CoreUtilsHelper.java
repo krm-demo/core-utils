@@ -8,35 +8,76 @@ import org.krmdemo.core.dump.Theme;
 import org.krmdemo.thtool.ThymeleafTool;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
+import org.krmdemo.cu.CuIndex;
+import org.krmdemo.thtool.cu.CuNamespace;
+import org.krmdemo.thtool.cu.CuOgnl;
+import org.krmdemo.thtool.cu.CuRegistry;
+import org.krmdemo.thtool.cu.CuRuntime;
+import org.krmdemo.thtool.cu.CuScope;
+
+import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 
 /**
- * This class represents a <b>{@code th-tool}</b>-helper that is a delegate to utility-classes of <b>core-utils</b>-library.
- * The properties of this helper are available from <b>{@code th-tool}</b>-templates by name {@code cu}.
- * <hr/>
- * TODO: think about automatic registration and delegation either via <a href="https://asm.ow2.io/">ASM</a>-library<br/>
- * TODO: or via automatic interface generation using annotation-processor like <a href="https://projectlombok.org/">Lombok</a> does.
- * <hr/>
- * TODO: think of using the custom Thymeleaf-Dialect instead of registering the variable in Thymeleaf-Context
- *
- * @see <a href="https://github.com/adityasolge93/G3CodeGenerator">
- *     (GitHub) G3CodeGenerator
- * </a>
- * @see <a href="https://www.baeldung.com/java-annotation-processing-builder">
- *     (Baeldung) Java Annotation Processing and <i>Creating a Builder</i>
- * </a>
- * @see <a href="https://github.com/thymeleaf/thymeleaf-extras-java8time/tree/3.0-master">
- *     (GitHub) Thymeleaf - Module for Java 8 Time API <br/><small>an example of the custom Thymeleaf-Dialect</small>
- * </a>
+ * The template variable {@code cu}: <b>one name for every registered utility method</b>, plus the environment,
+ * the system properties and the runtime. The rest of the variable names belong to the user.
+ * <pre>{@code
+ *   [(${ cu.splitWordsList('a b c') })]             any public static method of a registered utility class
+ *   [(${ cu.MoreStrings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
+ *   [(${ cu.capitalize('hello') })]                 any registered class, JDK and Apache Commons included
+ *   [(${ cu.StringUtils.capitalize('hello') })]     the same, choosing the class explicitly
+ *   [(${ cu.env.HOME })]  [(${ cu.env('BUILD_ID', 'local') })]    environment variables
+ *   [(${ cu.sys['java.version'] })]                 system properties
+ *   [(${ cu.rt.javaVersion })]  [(${ cu.rt.ci })]   runtime of the process (see CuRuntime)
+ *   [(${ cu.now })]                                 the current instant
+ *   [(${ cu.help })]                                every function with its signature
+ * }</pre>
+ * Utility classes are registered with {@link org.krmdemo.cu.CU @CU} (an annotation processor writes
+ * them into {@value CuIndex#RESOURCE}), with a hand-written line in that index, or with {@code --cu <class>}
+ * on the command line. See {@link CuRegistry} for the rules, and {@link CuOgnl} for how the calls reach them.
  */
-public class CoreUtilsHelper {
+public class CoreUtilsHelper implements CuScope {
+
+    static {
+        CuOgnl.install(CoreUtilsHelper.class);
+    }
 
     /**
      * The name of <b>{@code th-tool}</b>-variable for helper-object {@link CoreUtilsHelper}
      */
     public static final String VAR_NAME__HELPER = "cu";
+
+    private static final List<String> OWN_NAMES = List.of(
+        "env", "env(name, default)", "sys", "sys(name, default)", "rt", "now", "help", "which(name)",
+        "json(obj)", "yaml(obj)", "light", "dark", "dateTimeParts(isoInstant)");
+
+    private final CuRegistry registry;
+
+    /**
+     * A helper with every utility class of the {@link Thread#getContextClassLoader() context class loader}.
+     */
+    public CoreUtilsHelper() {
+        this(CuRegistry.discover(classLoader()));
+    }
+
+    /**
+     * @param registry the utility classes to expose
+     */
+    public CoreUtilsHelper(CuRegistry registry) {
+        this.registry = registry;
+    }
+
+    private static ClassLoader classLoader() {
+        ClassLoader loader = Thread.currentThread().getContextClassLoader();
+        return loader != null ? loader : CoreUtilsHelper.class.getClassLoader();
+    }
 
     /**
      * A factory-method that returns an instance of {@link CoreUtilsHelper}
@@ -63,6 +104,107 @@ public class CoreUtilsHelper {
      */
     public static void register(ThymeleafToolCtx ttCtx) {
         ttCtx.setVariable(VAR_NAME__HELPER, new CoreUtilsHelper());
+    }
+
+    /**
+     * @return the utility classes behind this {@code cu} (to add more with {@link CuRegistry#add(String, ClassLoader)})
+     */
+    public CuRegistry registry() {
+        return registry;
+    }
+
+    // ------------------------------------------------------------------------------- CuScope ----
+
+    @Override
+    public List<Method> cuMethods(String name) {
+        return registry.methods(name);
+    }
+
+    @Override
+    public Object cuProperty(String name) {
+        CuNamespace namespace = registry.namespace(name);
+        if (namespace != null) {
+            return namespace;
+        }
+        return CuRegistry.callNoArgs(registry::methods, name);
+    }
+
+    @Override
+    public Set<String> cuNames() {
+        Set<String> names = new TreeSet<>(registry.names());
+        OWN_NAMES.forEach(n -> names.add(n.replaceAll("\\(.*", "")));
+        return names;
+    }
+
+    @Override
+    public String cuPath() {
+        return VAR_NAME__HELPER;
+    }
+
+    // ------------------------------------------------------------------ environment, runtime ----
+
+    /**
+     * @return the environment variables: {@code ${cu.env.HOME}}, {@code ${cu.env['GITHUB_SHA']}}
+     */
+    public Map<String, String> getEnv() {
+        return new TreeMap<>(System.getenv());
+    }
+
+    /**
+     * @param name         the name of an environment variable
+     * @param defaultValue the value when the variable is not set or blank
+     * @return {@code ${cu.env('BUILD_ID', 'local')}}
+     */
+    public String env(String name, String defaultValue) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank() ? defaultValue : value;
+    }
+
+    /**
+     * @return the system properties: {@code ${cu.sys['java.version']}}
+     */
+    public Map<String, String> getSys() {
+        Map<String, String> props = new TreeMap<>();
+        System.getProperties().forEach((k, v) -> props.put(String.valueOf(k), String.valueOf(v)));
+        return props;
+    }
+
+    /**
+     * @param name         the name of a system property
+     * @param defaultValue the value when the property is not set
+     * @return {@code ${cu.sys('site.target', 'gh-pages')}}
+     */
+    public String sys(String name, String defaultValue) {
+        return System.getProperty(name, defaultValue);
+    }
+
+    /**
+     * @return the runtime of th-tool: {@code ${cu.rt.javaVersion}}, {@code ${cu.rt.ci}}
+     */
+    public CuRuntime getRt() {
+        return CuRuntime.current();
+    }
+
+    /**
+     * @return the current instant: {@code ${cu.now}}
+     */
+    public Instant getNow() {
+        return Instant.now();
+    }
+
+    /**
+     * @param name a function or namespace name
+     * @return where {@code cu.name(...)} resolves: {@code th-tool eval "cu.which('capitalize')"}
+     */
+    public String which(String name) {
+        return registry.which(name);
+    }
+
+    /**
+     * @return every function of {@code cu} with its signature: {@code th-tool eval cu.help}
+     */
+    public String getHelp() {
+        return registry.help(OWN_NAMES);
     }
 
     // --------------------------------------------------------------------------------------------

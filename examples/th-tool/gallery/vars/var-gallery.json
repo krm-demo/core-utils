@@ -1,0 +1,157 @@
+{
+  "title": "th-tool gallery: plots and formulas from one JSON file",
+  "plots": {
+    "parabola": {
+      "title": "The most beautiful parabola: y = x^2 - 2x - 3",
+      "functions": [
+        {
+          "f": "x^2 - 2x - 3"
+        }
+      ],
+      "markIntercepts": true,
+      "markExtrema": true
+    },
+    "dampedSinc": {
+      "title": "sinc and its damped twin",
+      "x": [
+        -15,
+        15
+      ],
+      "y": [
+        -0.35,
+        1.1
+      ],
+      "functions": [
+        {
+          "f": "sin(x)/x",
+          "label": "y = \\frac{\\sin x}{x}"
+        },
+        {
+          "f": "e^(-abs(x)/4) sin(x)/x",
+          "label": "y = e^{-|x|/4} \\frac{\\sin x}{x}"
+        },
+        {
+          "f": "1/abs(x)",
+          "label": "\\pm \\frac{1}{|x|}",
+          "color": "C7",
+          "dashed": true
+        },
+        {
+          "f": "-1/abs(x)",
+          "label": "",
+          "color": "C7",
+          "dashed": true
+        }
+      ]
+    },
+    "logNormal": {
+      "title": "Log-normal densities (\\mu = 0)",
+      "x": [
+        0,
+        3.5
+      ],
+      "y": [
+        0,
+        1
+      ],
+      "functions": [
+        {
+          "f": "exp(-(ln(x))^2/(2*0.25)) / (x*0.5*sqrt(2pi))",
+          "label": "\\sigma = 0.5"
+        },
+        {
+          "f": "exp(-(ln(x))^2/2) / (x*sqrt(2pi))",
+          "label": "\\sigma = 1"
+        }
+      ],
+      "markExtrema": true
+    },
+    "sigmoids": {
+      "title": "Sigmoids: three ways from -1 or 0 to 1",
+      "x": [
+        -6,
+        6
+      ],
+      "y": [
+        -1.25,
+        1.25
+      ],
+      "functions": [
+        {
+          "f": "1/(1 + e^(-x))",
+          "label": "\\sigma(x) = \\frac{1}{1 + e^{-x}}"
+        },
+        {
+          "f": "tanh(x)",
+          "label": "\\tanh x"
+        },
+        {
+          "f": "x/sqrt(1 + x^2)",
+          "label": "\\frac{x}{\\sqrt{1 + x^2}}"
+        }
+      ],
+      "markIntercepts": true
+    }
+  },
+  "euler": {
+    "name": "Euler's identity",
+    "tex": "\\color{C0}{e}^{\\color{C3}{i}\\,\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}",
+    "formula": "e^{i\\theta} = \\cos\\theta + i\\sin\\theta",
+    "atPi": "e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1",
+    "constants": [
+      {
+        "tex": "e",
+        "color": "C0",
+        "name": "Euler's number",
+        "value": "2.71828...",
+        "lines": [
+          "the base of natural",
+          "logarithms: the limit",
+          "of (1 + 1/n)^n"
+        ]
+      },
+      {
+        "tex": "i",
+        "color": "C3",
+        "name": "imaginary unit",
+        "value": "i^2 = -1",
+        "lines": [
+          "the square root of -1,",
+          "the step from the real",
+          "line into the plane"
+        ]
+      },
+      {
+        "tex": "\\pi",
+        "color": "C2",
+        "name": "pi",
+        "value": "3.14159...",
+        "lines": [
+          "circumference over",
+          "diameter of any",
+          "circle"
+        ]
+      },
+      {
+        "tex": "1",
+        "color": "C1",
+        "name": "one",
+        "value": "1 \\cdot a = a",
+        "lines": [
+          "the identity of",
+          "multiplication"
+        ]
+      },
+      {
+        "tex": "0",
+        "color": "C4",
+        "name": "zero",
+        "value": "0 + a = a",
+        "lines": [
+          "the identity of",
+          "addition"
+        ]
+      }
+    ]
+  }
+}

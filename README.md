@@ -11,9 +11,10 @@ Java utilities, badges from build results, JavaDoc that documents itself, and a 
 | [`core-utils`](core-utils) | `io.github.krm-demo:core-utils` | Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/index.html) |
 | [`core-utils-badges`](core-utils-badges) | `io.github.krm-demo:core-utils-badges` | Badges from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-badges/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-badges/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-badges/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-badges/coverage/index.html) |
 | [`core-utils-javadoc`](core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.tex} LaTeX formulas, {@cu.dot} Graphviz graphs | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-javadoc/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-javadoc/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-javadoc/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-javadoc/coverage/index.html) |
+| [`core-utils-index`](core-utils-index) | `io.github.krm-demo:core-utils-index` | The @CU annotation and its annotation processor: an index of utility classes whose static methods th-tool templates call through the single variable 'cu' | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-index/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-index/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-index/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-index/coverage/index.html) |
 | [`th-tool`](th-tool) | `io.github.krm-demo:th-tool` | Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/th-tool/badges/tests.json)](https://krm-demo.github.io/core-utils/main/th-tool/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/th-tool/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/th-tool/coverage/index.html) |
 
-All four are released together with one version.
+All five are released together with one version.
 
 Java 21 or newer. Documentation of every release, with test results and coverage:
 **https://krm-demo.github.io/core-utils/**
@@ -74,6 +75,72 @@ In a GitHub workflow, with the action in this repository:
 | `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
 
+## One variable for every utility: `cu`
+
+In a th-tool template, `cu` is the only reserved name. It has every public static method of every registered
+utility class, the environment, the system properties and the runtime, so templates need no Java code and no
+class names:
+
+```html
+<p>[(${ cu.splitWordsList('a b c') })]</p>                 <!-- core-utils, flat on cu -->
+<p>[(${ cu.MoreStrings.splitWordsList('a b') })]</p>       <!-- the same, through its namespace -->
+<p>[(${ cu.slug(page.title) })]</p>                        <!-- your own @CU class -->
+<p>[(${ cu.capitalize('hello') })]</p>                     <!-- Apache Commons: the namespace is optional -->
+<p>[(${ cu.WordUtils.capitalize('a b') })]</p>             <!-- ...and picks the class when two have the name -->
+<p>[(${ cu.Math.max(a, b) })] [(${ cu.Arrays.asList('x', 'y') })]</p>   <!-- the JDK, by its usual names -->
+<p>[(${ cu.env.GITHUB_SHA })] [(${ cu.env('BUILD_ID', 'local') })] [(${ cu.sys['java.version'] })]</p>
+<p>[(${ cu.rt.javaVersion })] on [(${ cu.rt.hostName })], CI: [(${ cu.rt.ci })], at [(${ cu.now })]</p>
+```
+
+A gallery of what that gives, rendered by th-tool from one JSON file into Markdown, HTML and SVG:
+[examples/th-tool/gallery/rendered](examples/th-tool/gallery/rendered): matplotlib-like plots of a parabola, sinc, log-normal
+densities and sigmoids (`cu.plotOf(...)`), Euler's identity with each constant in its own color, and multi-color YAML.
+
+`th-tool eval cu.help` lists everything with signatures, `th-tool eval "cu.which('capitalize')"` shows where a
+name resolves. `cu.name(...)` finds a method in any registered class: your own and core-utils first, then the JDK
+and Apache Commons; overloads are chosen by the arguments, like in Java.
+
+A mistake in a template is reported like a compiler does: file, line, column, the line itself with a caret under
+the wrong name, and what to write instead. `process-dir` reports every broken template, not only the first.
+`--debug` (or `TH_TOOL_DEBUG=1`) adds the chain of causes and the stack trace.
+
+```
+error: site/index.html:12:9: cu has no 'splitWordList' - did you mean cu.splitWordsList(...)?
+   12 |   <p>[(${cu.splitWordList(page.title)})]</p>
+      |            ^^^^^^^^^^^^^
+  (--debug or TH_TOOL_DEBUG=1 for details)
+```
+
+Other typos are caught the same way: an unknown variable (`pgae.title` → did you mean `page`?), a null in the
+middle of a path, a missing property or method of any object, wrong arguments (the existing signatures are
+listed), an exception inside a utility, an unbalanced bracket or quote.
+
+Your own utilities: annotate the class and add the annotation processor, and the class is found on the class path
+with no configuration:
+
+```java
+@CU                                     // cu.slug(...), and cu.TextUtils.slug(...)
+public final class TextUtils {
+    public static String slug(String title) { ... }
+}
+
+@CU(include = { com.google.common.base.Strings.class })   // external classes, on any class or package-info
+package com.acme.site;
+```
+
+```kotlin
+compileOnly("io.github.krm-demo:core-utils-index:<version>")
+annotationProcessor("io.github.krm-demo:core-utils-index:<version>")
+```
+
+A class you cannot annotate: `th-tool --cu com.acme.TextUtils ...` (flat), `--cu text=com.acme.TextUtils`
+(namespace only), or one line `com.acme.TextUtils text nested` in `META-INF/cu/utilities` of your jar.
+JDK and Apache Commons classes are listed in th-tool's own index under their usual names
+(`Math`, `String`, `Objects`, `Arrays`, `Collections`, `List`, `Map`, `UUID`, `java.time`, `StringUtils`, `WordUtils`, ...).
+Since Thymeleaf 3.1, a template cannot call static methods of these classes directly
+(`@java.util.Arrays@asList(...)` is "forbidden"), so `cu` is the easy way to reach them. The list is curated:
+nothing that starts processes, exits the JVM or uses reflection.
+
 ## Badges
 
 `core-utils-badges` makes badges from the results of a build, as [shields.io](https://shields.io) links,
@@ -131,7 +198,8 @@ Every version is in [`gradle/libs.versions.toml`](gradle/libs.versions.toml), wi
 | | Apache Commons (`lang3`, `text`, `io`) | core helpers |
 | `core-utils-badges` | - | JDK only |
 | `core-utils-javadoc` | - | JDK only: the taglets run inside the `javadoc` tool |
-| `th-tool` | `core-utils`, `core-utils-badges` | the helpers available in templates (`cu`, `badges`) |
+| `core-utils-index` | - | JDK only: the annotation processor runs inside `javac` |
+| `th-tool` | `core-utils`, `core-utils-badges`, `core-utils-index` | the helpers available in templates (`cu`, `badges`) |
 | | [picocli](https://picocli.info) | the command line: `eval`, `process`, `process-dir`, help |
 | | [Thymeleaf](https://www.thymeleaf.org) | the template engine |
 | | [JGit](https://www.eclipse.org/jgit/) | git history and tags for the release catalog, without the `git` command |

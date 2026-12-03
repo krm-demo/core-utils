@@ -9,6 +9,7 @@ import org.krmdemo.thtool.opentest4j.OpenTest4jHelper;
 import org.krmdemo.thtool.helpers.ArtifactoryHelper;
 import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
+import org.krmdemo.thtool.cu.CuRegistry;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 import org.krmdemo.thtool.helpers.FilesHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
@@ -69,7 +70,9 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
         A tool to process the input-templates and evaluate the expressions using Thymeleaf.
         Following helper-objects and props-containers are available out of the box:
           @|blue mh|@ - to work with maven-project versions;
-          @|blue cu|@ - to invoke most of utility-methods of @|bold,italic core-utils|@ library;
+          @|blue cu|@ - every registered utility method (@|cyan cu.splitWordsList('a b')|@, @|cyan cu.StringUtils.capitalize('x')|@),
+               the environment (@|cyan cu.env.HOME|@), system properties (@|cyan cu.sys['java.version']|@), the runtime (@|cyan cu.rt|@);
+               the list of everything: @|cyan th-tool eval cu.help|@
         Other custom variables could be introduced using folllowing command-line options:"""
 )
 @Slf4j
@@ -103,6 +106,24 @@ public class ThymeleafTool {
             which should be provided in format '@|blue varName|@@|yellow,bold =|@<@|white,bold path-to-resource/without/extension|@>@|yellow,bold .json|@'
             or '@|blue varName|@@|yellow,bold =|@<@|white,bold path-to-resource/without/extension|@>@|yellow,bold .json|@'.""")
     String[] varResPairs;
+
+    @Option(
+        names = {"--cu"},
+        paramLabel = "[name=]class",
+        description = """
+            a utility class whose public static methods become available through '@|blue cu|@':
+            '@|white,bold com.acme.TextUtils|@' puts them right on '@|blue cu|@' (and in '@|blue cu.TextUtils|@'),
+            '@|blue text|@@|yellow,bold =|@@|white,bold com.acme.TextUtils|@' only in the namespace '@|blue cu.text|@';
+            classes annotated with @|bold CU|@ are found without this option.""")
+    String[] cuClasses;
+
+    @Option(
+        names = {"--debug"},
+        description = """
+            on errors, print the whole chain of causes and the stack trace
+            (by default an error is a short report: file, line, column, what is wrong and how to fix it;
+            the environment variable '@|bold TH_TOOL_DEBUG=1|@' does the same).""")
+    boolean debug;
 
     @Option(names = {"--help"}, usageHelp = true, description = "Display this help message.")
     boolean usageHelpRequested; // <-- required to display help option
@@ -148,6 +169,13 @@ public class ThymeleafTool {
                 varsCtx.processVarResourcePair(varPair);
             }
         }
+        if (cuClasses != null) {
+            logInfo("- cuClasses --> %s", () -> Arrays.toString(cuClasses));
+            CuRegistry cuRegistry = CoreUtilsHelper.fromCtx(varsCtx).registry();
+            for (String cuClass : cuClasses) {
+                cuRegistry.add(cuClass, Thread.currentThread().getContextClassLoader());
+            }
+        }
         // Here the predefined helper-objects are registered in Thymeleaf-Context
         varsCtx.setVariable("mh", new MavenHelper());
         varsCtx.setVariable("zh", new ZeroSpaceHelper());
@@ -168,6 +196,15 @@ public class ThymeleafTool {
             varsCtx.getThToolHelper().setInputFile(null); // <-- no input-file is available in this thread
             return templateEngine.process(templateContent, varsCtx);
         }
+    }
+
+    /**
+     * @param failure what was thrown while processing a template
+     * @return a short report (or a detailed one with {@code --debug}): where the error is and how to fix it
+     */
+    public String errorReport(Throwable failure) {
+        log.error("template processing failed", failure);
+        return ThToolErrors.report(failure, varsCtx.getVariableNames(), debug || ThToolErrors.debugFromEnv());
     }
 
     // --------------------------------------------------------------------------------------------
@@ -215,7 +252,13 @@ public class ThymeleafTool {
             JacocoHelper::register,
             MarkdownHelper::register
         );
-        return new CommandLine(tt).execute(args);
+        return new CommandLine(tt)
+            .setExecutionExceptionHandler((ex, cmd, parseResult) -> {
+                cmd.getErr().print(tt.errorReport(ex));
+                cmd.getErr().flush();
+                return 1;
+            })
+            .execute(args);
     }
 
     // --------------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 package org.krmdemo.thtool;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -141,6 +142,15 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
         result.processPairs.forEach(Result.Pair::handle);
         System.out.println("- processing result after ---> " + DumpUtils.dumpAsJsonTxt(result));
 
+        // every broken template is reported (not only the first), like a compiler does
+        List<String> errors = result.processPairs.stream()
+            .map(Result.Pair::getError).filter(Objects::nonNull).toList();
+        if (!errors.isEmpty()) {
+            errors.forEach(System.err::print);
+            System.err.printf("%d of %d templates failed%n", errors.size(),
+                result.processPairs.stream().filter(Result.Pair::isProcessing).count());
+            return 1;
+        }
         return 0;
     }
 
@@ -148,7 +158,8 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
         UNHANDLED,
         NO_OUTPUT,
         COPIED,
-        PROCESSED
+        PROCESSED,
+        FAILED
     }
 
     @JsonPropertyOrder(alphabetic = true)
@@ -197,6 +208,7 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
             @Getter private final File output;
             @Getter private final boolean processing;
             @Getter private HandleStatus handleStatus = HandleStatus.UNHANDLED;
+            @Getter @JsonIgnore private String error;
             private Pair(Path walkPath) {
                 Path inputDirPath = inputLocation.toPath().toAbsolutePath();
                 Path relativePath = inputDirPath.relativize(walkPath.toAbsolutePath());
@@ -210,9 +222,14 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
                     handleStatus = HandleStatus.NO_OUTPUT;
                 } else if (isProcessing()) {
                     tt.varsCtx.getThToolHelper().setInputFile(input);
-                    String outputContent = tt.templateEngine.process(input.getPath(), tt.varsCtx);
-                    saveFileContent(output, outputContent);
-                    handleStatus = HandleStatus.PROCESSED;
+                    try {
+                        String outputContent = tt.templateEngine.process(input.getPath(), tt.varsCtx);
+                        saveFileContent(output, outputContent);
+                        handleStatus = HandleStatus.PROCESSED;
+                    } catch (RuntimeException ex) {
+                        error = tt.errorReport(ex);
+                        handleStatus = HandleStatus.FAILED;
+                    }
                 } else {
                     copyFile(input, output);
                     handleStatus = HandleStatus.COPIED;

@@ -23,6 +23,7 @@ tasks.jar {
             "Automatic-Module-Name" to "org.krmdemo." + when (project.name) {
                 "core-utils" -> "core"
                 "core-utils-javadoc" -> "javadoc"
+                "core-utils-index" -> "cu"
                 else -> project.name.replace("-", "")
             },
             "Implementation-Title" to project.name,

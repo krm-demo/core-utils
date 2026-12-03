@@ -1,5 +1,6 @@
 package org.krmdemo.core.io;
 
+import org.krmdemo.cu.CU;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.text.StringEscapeUtils;
 
@@ -21,6 +22,7 @@ import static org.krmdemo.core.collect.MoreStreams.sortedMap;
  * Utility-class that simplifies the access to the content of any properties-files at file-system or in classpath.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CU
 public class MoreProperties {
 
     /**

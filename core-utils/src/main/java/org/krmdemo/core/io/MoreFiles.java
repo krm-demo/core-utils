@@ -1,5 +1,6 @@
 package org.krmdemo.core.io;
 
+import org.krmdemo.cu.CU;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -22,6 +23,7 @@ import java.util.stream.StreamSupport;
  * into {@link IllegalStateException} and creates missing parent directories.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CU
 public class MoreFiles {
 
     /**

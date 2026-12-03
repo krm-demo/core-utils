@@ -1,5 +1,6 @@
 package org.krmdemo.core.text;
 
+import org.krmdemo.cu.CU;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
@@ -18,6 +19,7 @@ import static org.krmdemo.core.collect.Counting.countingMap;
  * (some extension to JDK and {@link org.apache.commons.lang3.StringUtils})
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CU
 public class MoreStrings {
 
     /**

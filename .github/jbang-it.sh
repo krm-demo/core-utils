@@ -31,4 +31,12 @@ RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.yaml(#{'a': 1}).te
 echo "$RESULT"
 [ "$RESULT" = "a: 1" ] || { echo "unexpected th-tool dump output"; exit 1; }
 
+echo "== th-tool: one variable 'cu' for core-utils, the JDK and Apache Commons"
+RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.splitWordsList('ab cd')")
+echo "$RESULT"
+[ "$RESULT" = "[ab, cd]" ] || { echo "unexpected cu (core-utils) output"; exit 1; }
+RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.StringUtils.capitalize('hello') + cu.Math.max(3, 7)")
+echo "$RESULT"
+[ "$RESULT" = "Hello7" ] || { echo "unexpected cu (JDK/Commons) output"; exit 1; }
+
 echo "all JBang end-to-end tests passed for $VERSION"

@@ -1,5 +1,6 @@
 package org.krmdemo.core.io;
 
+import org.krmdemo.cu.CU;
 import org.apache.commons.io.IOUtils;
 
 import java.io.File;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * into {@link IllegalStateException} and creates missing parent directories.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
+@CU
 public class Resources {
 
     /**
