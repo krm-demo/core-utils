@@ -17,6 +17,7 @@ import org.krmdemo.core.dump.Dump;
 import org.krmdemo.core.dump.StringBuilderOut;
 import org.krmdemo.core.dump.Theme;
 import org.krmdemo.core.plot.Plot;
+import org.krmdemo.core.plot.Tex;
 import org.krmdemo.core.plot.TexSvg;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 
@@ -225,20 +226,10 @@ class ThToolDemoTest {
 
     // --------------------------------------------------------------------------------------------
 
-    static String texCard(String tex) {
-        int width = Math.max(320, (int) (TexSvg.toPlain(tex).length() * 15.5) + 60);
-        return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + width + "\" height=\"96\" viewBox=\"0 0 " + width
-            + " 96\" font-family=\"'DejaVu Sans', Verdana, sans-serif\">"
-            + "<style>.bg{fill:#fff}.ink{fill:#262626}@media (prefers-color-scheme: dark){.bg{fill:#0d1117}.ink{fill:#e6edf3}}</style>"
-            + "<rect class=\"bg\" width=\"100%\" height=\"100%\" rx=\"10\"/>"
-            + "<text class=\"ink\" x=\"" + width / 2 + "\" y=\"60\" text-anchor=\"middle\" font-size=\"28\">"
-            + TexSvg.toTspans(tex) + "</text></svg>\n";
-    }
-
     static Map<String, String> formulas() {
         Map<String, String> f = new LinkedHashMap<>();
         f.put("Euler's identity, every constant in its color",
-            "\\color{C0}{e}^{\\color{C3}{i}\\,\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+            "\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
         f.put("Pythagoras", "a^2 + b^2 = c^2");
         f.put("The roots of a quadratic", "x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}");
         f.put("The golden ratio", "\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618");
@@ -264,7 +255,7 @@ class ThToolDemoTest {
             String tex = formulas().get(name);
             publishText(reporter, "1-tex.txt", tex + "\n\nGitHub Markdown / KaTeX:  $" + TexSvg.mathJax(tex) + "$\n"
                 + "plain text (alt texts):   " + TexSvg.toPlain(tex) + "\n");
-            publishSvg(reporter, "2-svg.svg", texCard(tex));
+            publishSvg(reporter, "2-svg.svg", Tex.of(tex).svg());
         }
     }
 
@@ -323,6 +314,8 @@ class ThToolDemoTest {
             new Typo("utility", "An exception inside a utility", "<b>[(${cu.requiredNonBlank('   ')})]</b>"),
             new Typo("function-expr", "A mistake inside a plotted function", "[(${cu.plot().function('x^2 - 2y').svg()})]"),
             new Typo("syntax", "An unclosed bracket", "<b>[(${cu.splitWordsList('ab'})]</b>"),
+            new Typo("tex-backslash", "TeX with a single backslash in an expression string",
+                "<p>[(${cu.tex('e^{i\\pi} + 1 = 0').svg()})]</p>"),
             new Typo("forbidden", "A static call that Thymeleaf forbids", "<b>[(${@java.util.Arrays@asList('ab')})]</b>"));
     }
 
@@ -369,6 +362,68 @@ class ThToolDemoTest {
                 + report);
             assertThat(exitCode).isEqualTo(1);
             assertThat(report).startsWith("error: " + template);
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /** the letters, digits and symbols of a formula, without layout: x² and x<tspan>2</tspan> both give x2 */
+    static String symbols(String text) {
+        String base = text.replaceAll("<[^>]+>", "");
+        String sup = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207C\u207D\u207E\u207F\u2071";
+        String sub = "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208C\u208D\u208E";
+        String plain = "0123456789+\u2212=()ni";
+        StringBuilder sb = new StringBuilder();
+        for (char c : base.toCharArray()) {
+            int i = sup.indexOf(c) >= 0 ? sup.indexOf(c) : sub.indexOf(c);
+            char d = i >= 0 ? plain.charAt(i) : c;
+            if (!Character.isWhitespace(d) && "^_()\u2009".indexOf(d) < 0) {
+                sb.append(d);
+            }
+        }
+        return sb.toString();
+    }
+
+    @Nested
+    @Order(6)
+    @DisplayName("6 · One formula, every output: SVG, HTML, Markdown, plain text, the command line (cu.tex)")
+    class EveryOutput {
+
+        final StringBuilderOut out = StringBuilderOut.create();
+        final PrintStream stdOut = System.out;
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("org.krmdemo.thtool.ThToolDemoTest#formulaNames")
+        void formula(String name, TestReporter reporter) throws Exception {
+            Tex tex = Tex.of(formulas().get(name));
+            publishText(reporter, "1-tex--written-once.txt", tex.source() + "\n");
+            publishSvg(reporter, "2-svg--cu.tex(f).svg().svg", tex.svg());
+            publishText(reporter, "3-html--cu.tex(f).html().txt", tex.html() + "\n");
+            publishText(reporter, "4-markdown--cu.tex(f).md().txt", tex.md() + "\n\n" + tex.mdBlock() + "\n");
+            publishText(reporter, "5-plain--cu.tex(f).txt", tex + "\n");
+
+            // the same colors everywhere
+            for (String color : tex.colors()) {
+                assertThat(tex.svg()).contains("fill=\"" + color + "\"");
+                assertThat(tex.html()).contains("fill=\"" + color + "\"");
+                assertThat(tex.md()).contains(color);
+            }
+            // the same symbols in the SVG and in the plain text; HTML is the same SVG
+            assertThat(symbols(tex.plain())).isEqualTo(symbols(tex.tspans()));
+            assertThat(tex.html()).contains(tex.tspans());
+
+            // and the command line prints the plain text (backslashes of TeX are doubled in an expression)
+            System.setOut(out);
+            try {
+                out.clear();
+                int exitCode = ThymeleafTool.executeMain("eval", "cu.tex('" + tex.source().replace("\\", "\\\\") + "')");
+                assertThat(exitCode).isZero();
+            } finally {
+                System.setOut(stdOut);
+            }
+            publishText(reporter, "6-command-line.txt", "$ th-tool eval \"cu.tex('" + tex.source().replace("\\", "\\\\")
+                + "')\"\n" + out);
+            assertThat(out.toString().strip()).isEqualTo(tex.plain());
         }
     }
 }

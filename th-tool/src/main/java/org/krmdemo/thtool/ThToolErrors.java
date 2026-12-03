@@ -52,6 +52,8 @@ public final class ThToolErrors {
     private static final Pattern NO_SUCH_METHOD = Pattern.compile("^([\\w.$]+)\\.(\\w+)\\((.*)\\)$");
     private static final Pattern NO_SUCH_PROPERTY = Pattern.compile("([\\w.$]+)\\.(\\w+)\\s*$");
     private static final int MAX_LINE = 110;
+    /** a single backslash before a letter inside a quoted string: '\pi' must be written '\\pi' in OGNL */
+    private static final Pattern TEX_IN_STRING = Pattern.compile("'[^']*?(?<!\\\\)(\\\\[a-zA-Z]+)");
 
     private ThToolErrors() {
     }
@@ -155,6 +157,12 @@ public final class ThToolErrors {
         } else if (syntax != null || messages.contains("Could not parse as expression")) {
             d.message = "syntax error in " + (d.expression == null ? "the expression" : "'" + d.expression + "'");
             d.hint = balanceHint(d.expression);
+            Matcher tex = TEX_IN_STRING.matcher(d.expression == null ? "" : d.expression);
+            if (tex.find()) {
+                d.token = tex.group(1);
+                d.hint = "TeX in an expression string needs a double backslash: '\\\\" + tex.group(1).substring(1)
+                    + "' (or keep the TeX in a JSON file: cu.tex(data.formula))";
+            }
         } else if (nullSource != null) {
             nullValue(d, nullSource.group(1).equals("callMethod"), nullSource.group(2), variables);
         } else if (noProperty != null) {

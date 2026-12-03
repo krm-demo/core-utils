@@ -22,7 +22,7 @@
     <nav>
       <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
       <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>
-      <a th:href="${p.repoUrl() + '#use'}">Usage</a>
+      <a th:href="${p.repoUrl() + '#get-it'}">Usage</a>
       <a href="latest/core-utils/">Latest docs</a>
       <a href="main/">Reports of main</a>
       <a href="main/th-test-site/processed/">Test site</a>

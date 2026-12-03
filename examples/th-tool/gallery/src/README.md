@@ -53,20 +53,28 @@ The description of the first plot, as th-tool's dump shows it (multi-color YAML,
 
 ## [(${gallery.euler.name})]
 
-$$[(${cu.mathJax(gallery.euler.tex)})]$$
+[(${cu.tex(gallery.euler.tex).mdBlock()})]
+
+The same TeX drawn by core-utils (`cu.tex(...).svg()`), as in the [HTML page](index.html) and the card below:
+
+![Euler's identity as SVG](euler-formula.svg)
 
 Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-<th:block th:each="c : ${gallery.euler.constants}">| $\color{[(${cu.cssColor(c.color)})]}{[(${c.tex})]}$ | [(${c.name})] | $[(${c.value})]$ | [(${cu.toPlain(c.lines, ' ')})] |
+<th:block th:each="c : ${gallery.euler.constants}">| [(${cu.tex(cu.colored(c.color, c.tex)).md()})] | [(${c.name})] | [(${cu.tex(c.value).md()})] | [(${cu.toPlain(c.lines, ' ')})] |
 </th:block>
-Why it holds: Euler's formula $[(${cu.mathJax(gallery.euler.formula)})]$ at $\theta = \pi$ gives
-$[(${cu.mathJax(gallery.euler.atPi)})]$, so $e^{i\pi} + 1 = 0$.
+Why it holds: Euler's formula [(${cu.tex(gallery.euler.formula).md()})] at $\theta = \pi$ gives
+[(${cu.tex(gallery.euler.atPi).md()})], so $e^{i\pi} + 1 = 0$.
 
 Computed by th-tool while generating this page, in double precision:
 `cos(π) = [(${cu.Math.cos(cu.Math.PI)})]` and `sin(π) = [(${cu.Math.sin(cu.Math.PI)})]`,
 which is not exactly 0: the nearest double to π is not π.
+
+One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils
+(embedded fonts: the same picture in every browser and viewer), `.md()` and `.mdBlock()` give `$…$` for GitHub's
+MathJax (same symbols and colors, MathJax's own layout), and `cu.tex(f)` alone is plain text: `[(${cu.tex(gallery.euler.tex)})]`.
 
 The same formula as a standalone SVG card, with the same colors:
 

@@ -69,8 +69,7 @@ public final class Dump {
         .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
         .build();
 
-    private static final String MONOSPACE =
-        "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+    private static final String MONOSPACE = org.krmdemo.core.plot.SvgFonts.MONO;
 
     private final Syntax syntax;
     private final JsonNode root;
@@ -300,6 +299,8 @@ public final class Dump {
             .append("\" role=\"img\" aria-label=\"").append(Markup.escape(
                 terminalTitle == null || terminalTitle.isEmpty() ? syntax + " dump" : terminalTitle))
             .append("\">\n");
+        // the font is in the SVG: a dump looks the same in every browser, on GitHub and in SVG viewers
+        sb.append("<style>").append(org.krmdemo.core.plot.SvgFonts.monoFontFaces()).append("</style>\n");
         sb.append("<rect width=\"").append(width).append("\" height=\"").append(height)
             .append("\" rx=\"").append(terminalTitle == null ? 6 : 10)
             .append("\" style=\"fill:").append(theme.cssBackground()).append("\"/>\n");

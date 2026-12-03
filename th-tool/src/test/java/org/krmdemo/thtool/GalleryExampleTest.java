@@ -32,7 +32,7 @@ class GalleryExampleTest {
             "process-dir", "--input-dir", GALLERY.resolve("src").toString(), "--output-dir", RENDERED.toString());
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
-        List<String> names = List.of("README.md", "index.html", "euler.svg", "parabola.svg", "parabola.yaml.svg",
+        List<String> names = List.of("README.md", "index.html", "euler.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
             "dampedSinc.svg", "logNormal.svg", "sigmoids.svg");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
@@ -53,7 +53,8 @@ class GalleryExampleTest {
         assertThat(Files.readString(RENDERED.resolve("euler.svg")))
             .contains("viewBox=\"0 0 860 420\"").contains("fill=\"#d62728\"").contains("imaginary unit")
             .contains("translate(31,212)").contains("translate(679,212)");   // five cards side by side
-        assertThat(Files.readString(RENDERED.resolve("index.html"))).contains("katex").contains("<svg");
+        assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
+            .contains("@font-face{font-family:'cu-sans'");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
 
         Path committed = GALLERY.resolve("rendered");
