@@ -1,0 +1,42 @@
+# Every external version lives here. Dependabot reads this file and opens pull requests for newer versions;
+# the auto-merge workflow merges them when the build is green (see .github/dependabot.yml).
+
+[versions]
+jackson = "2.20.1"
+commons-lang3 = "3.19.0"
+commons-text = "1.14.0"
+commons-io = "2.20.0"
+slf4j = "2.0.17"
+logback = "1.5.21"
+picocli = "4.7.7"
+thymeleaf = "3.1.3.RELEASE"
+jgit = "7.4.0.202509020913-r"
+open-test-reporting = "0.2.5"
+lombok = "1.18.42"
+junit = "6.0.0"
+assertj = "3.27.6"
+mockito = "5.20.0"
+jacoco = "0.8.14"
+
+[libraries]
+jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
+jackson-xml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-xml" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
+commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
+thymeleaf = { module = "org.thymeleaf:thymeleaf", version.ref = "thymeleaf" }
+jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
+open-test-reporting-tooling = { module = "org.opentest4j.reporting:open-test-reporting-tooling-core", version.ref = "open-test-reporting" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporting" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }

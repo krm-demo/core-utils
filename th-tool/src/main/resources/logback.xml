@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  th-tool writes its results to the standard output, so logging never goes to the console:
+  everything is written into files under build/logs of the current directory.
+-->
+<configuration>
+  <property name="LOG_DIR" value="${user.dir}/build/logs"/>
+
+  <appender name="TH_TOOL_LOG" class="ch.qos.logback.core.FileAppender">
+    <file>${LOG_DIR}/th-tool.log</file>
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <appender name="DEFAULT_LOG" class="ch.qos.logback.core.FileAppender">
+    <file>${LOG_DIR}/default.log</file>
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <logger name="io.github.krmdemo" level="DEBUG" additivity="false">
+    <appender-ref ref="TH_TOOL_LOG"/>
+  </logger>
+
+  <!-- not DEBUG: Thymeleaf is very talkative -->
+  <root level="INFO">
+    <appender-ref ref="DEFAULT_LOG"/>
+  </root>
+</configuration>

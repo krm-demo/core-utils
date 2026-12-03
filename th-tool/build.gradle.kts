@@ -1,0 +1,58 @@
+plugins {
+    id("cu.application-conventions")
+}
+
+description = "th-tool: renders Thymeleaf templates (Markdown, HTML, any text) with JSON/properties variables and helpers"
+
+application {
+    mainClass = "io.github.krmdemo.thtool.ThymeleafTool"
+}
+
+dependencies {
+    implementation(project(":core-utils"))
+    implementation(platform(libs.jackson.bom))
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.xml)
+    implementation(libs.commons.lang3)
+    implementation(libs.commons.text)
+    implementation(libs.picocli)
+    implementation(libs.thymeleaf)
+    implementation(libs.jgit)
+    implementation(libs.open.test.reporting.tooling)
+    implementation(libs.slf4j.api)
+    runtimeOnly(libs.logback.classic)
+
+    compileOnly(libs.lombok)
+    annotationProcessor(libs.lombok)
+    annotationProcessor(libs.picocli.codegen)
+    testCompileOnly(libs.lombok)
+    testAnnotationProcessor(libs.lombok)
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-Aproject=${project.group}/${project.name}")
+}
+
+// The tool works on the whole repository (templates in site/, sources of core-utils, git history),
+// so its tests run from the repository root.
+tasks.test {
+    workingDir = rootDir
+    useJUnitPlatform { excludeTags("integration-test") }
+}
+
+// Tests that work on the results of the core-utils build (its JavaDoc, test and coverage reports).
+val integrationTest = tasks.register<Test>("integrationTest") {
+    description = "Runs the tests tagged 'integration-test' against the reports of :core-utils"
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    workingDir = rootDir
+    useJUnitPlatform { includeTags("integration-test") }
+    dependsOn(":core-utils:javadoc", ":core-utils:test", ":core-utils:jacocoTestReport")
+    shouldRunAfter(tasks.test)
+}
+tasks.check { dependsOn(integrationTest) }
+
+tasks.named<JavaExec>("run") {
+    workingDir = rootDir
+}

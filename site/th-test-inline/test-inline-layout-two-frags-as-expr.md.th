@@ -1,0 +1,19 @@
+This layout contains two inline fragments, included via `~{...}` ( someIntProp = [( ${this.someIntProp} )] ):
+- inlineFragmentA = "[( ${this.inlineFragmentA} )]";
+- inlineFragmentB = "[( ${this.inlineFragmentB} )]";
+- staticFragmentName = "[( ${this.staticFragmentName} )]";
+- <th:block th:replace="~{site/th-test-inline/test-inline-fragment-A.md.th}"> !!! Error Inline A !!!</th:block>
+- <th:block th:insert= "~{site/th-test-inline/test-inline-fragment-B.md.th}"> !!! Error Inline B !!!</th:block>
+. . . . .
+- <th:block th:replace="~{${'site/th-test-inline/test-inline-fragment-A.md.th'}}"> !!! Error Inline A !!!</th:block>
+- <th:block th:insert= "~{${'site/th-test-inline/test-inline-fragment-B.md.th'}}"> !!! Error Inline B !!!</th:block>
+. . . . .
+- <th:block th:replace="~{${'site/th-test-inline/' + this.inlineFragmentA}}"> !!! Error Inline A !!!</th:block>
+- <th:block th:insert= "~{${'site/th-test-inline/' + this.inlineFragmentB}}"> !!! Error Inline B !!!</th:block>
+. . . . . just inline with direct path: . . . . .
+[( ~{site/th-test-inline/test-static-fragment.md} )]
+. . . . . just inline with calculated path: . . . . .
+- [( ~{${'site/th-test-inline/' + 'test-static-fragment.md'}} )]
+. . . . . using some variable in calculation the path: . . . . .
+- [( ~{${'site/th-test-inline/' + this.staticFragmentName}} )]
+. . . . .

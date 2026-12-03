@@ -1,0 +1,35 @@
+# Keeps every external version up to date:
+# - gradle:          gradle/libs.versions.toml (libraries and plugins) and the Gradle wrapper;
+# - github-actions:  the actions used in .github/workflows.
+# Each pull request is built by build.yml and merged by dependabot-merge.yml when the build is green.
+# A failing update stays open as a pull request with the failing build attached.
+
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:17"
+      timezone: America/New_York
+    open-pull-requests-limit: 10
+    groups:
+      # all minor and patch updates in one pull request; every major update gets its own
+      minor-and-patch:
+        patterns: [ "*" ]
+        update-types: [ minor, patch ]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:23"
+      timezone: America/New_York
+    groups:
+      actions:
+        patterns: [ "*" ]
+    commit-message:
+      prefix: ci

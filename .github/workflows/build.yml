@@ -1,0 +1,59 @@
+name: build
+
+# Every push to main and every pull request: compile, run all tests (unit + integration), JavaDoc, coverage.
+# Dependabot pull requests are merged by dependabot-merge.yml when this workflow is green.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0          # th-tool reads the git history and the release tags
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Build and test
+        run: ./gradlew build --continue
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            */build/reports/
+            */build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # Only for the re-engineering branch: the resolved dependencies, so that a build can run offline elsewhere.
+      - name: Dependency cache for offline builds
+        if: always() && startsWith(github.head_ref, 'reengineer/')
+        run: |
+          tar -C ~/.gradle -czf /tmp/gradle-home.tgz caches/modules-2 wrapper/dists
+          ls -la /tmp/gradle-home.tgz
+      - if: always() && startsWith(github.head_ref, 'reengineer/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-home
+          path: /tmp/gradle-home.tgz
+          retention-days: 3
