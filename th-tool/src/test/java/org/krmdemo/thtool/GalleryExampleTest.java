@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Renders {@code examples/th-tool/gallery} (plots, Euler's identity in Markdown, HTML and SVG from one JSON file)
- * and checks the result; when the rendered pages are committed in {@code examples/th-tool/gallery/out}, they must
+ * and checks the result; when the rendered pages are committed in {@code examples/th-tool/gallery/rendered}, they must
  * be exactly what the templates give today, so the example never goes stale.
  */
 class GalleryExampleTest {
@@ -56,12 +56,12 @@ class GalleryExampleTest {
         assertThat(Files.readString(RENDERED.resolve("index.html"))).contains("katex").contains("<svg");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
 
-        Path committed = GALLERY.resolve("out");
+        Path committed = GALLERY.resolve("rendered");
         if (Files.isDirectory(committed)) {
             for (String name : names) {
                 assertThat(Files.readString(committed.resolve(name)))
-                    .as("examples/th-tool/gallery/out/%s is out of date: render the gallery again "
-                        + "(the command is in examples/th-tool/gallery/out/README.md)", name)
+                    .as("examples/th-tool/gallery/rendered/%s is out of date: render the gallery again "
+                        + "(the command is in examples/th-tool/gallery/rendered/README.md)", name)
                     .isEqualTo(Files.readString(RENDERED.resolve(name)));
             }
             try (Stream<Path> files = Files.list(committed)) {

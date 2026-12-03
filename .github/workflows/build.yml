@@ -35,9 +35,15 @@ jobs:
         run: ./gradlew build --continue
 
       # End-to-end: the jars as users get them - from a Maven repository (here ~/.m2), run with JBang
+      # -f: an HTTP error fails the download (an empty answer used to "install" nothing, silently); 3 tries
       - name: Install JBang
         run: |
-          curl -Ls https://sh.jbang.dev | bash -s - app setup
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            curl -fsSL https://sh.jbang.dev | bash -s - app setup && break
+            echo "JBang download failed (attempt $attempt), retrying"; sleep 10
+          done
+          "$HOME/.jbang/bin/jbang" --version
           echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"
       - name: JBang end-to-end tests
         run: |

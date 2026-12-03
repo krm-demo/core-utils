@@ -7,7 +7,7 @@ th-tool renders them into this Markdown page, an [HTML page](index.html) and sta
 
 ```shell
 th-tool --vars-dir examples/th-tool/gallery/vars \
-        process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/out
+        process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered
 ```
 
 A plot template is one line, for example [`src/parabola.svg`](../src/parabola.svg):

@@ -92,6 +92,10 @@ class names:
 <p>[(${ cu.rt.javaVersion })] on [(${ cu.rt.hostName })], CI: [(${ cu.rt.ci })], at [(${ cu.now })]</p>
 ```
 
+A gallery of what that gives, rendered by th-tool from one JSON file into Markdown, HTML and SVG:
+[examples/th-tool/gallery/rendered](examples/th-tool/gallery/rendered): matplotlib-like plots of a parabola, sinc, log-normal
+densities and sigmoids (`cu.plotOf(...)`), Euler's identity with each constant in its own color, and multi-color YAML.
+
 `th-tool eval cu.help` lists everything with signatures, `th-tool eval "cu.which('capitalize')"` shows where a
 name resolves. `cu.name(...)` finds a method in any registered class: your own and core-utils first, then the JDK
 and Apache Commons; overloads are chosen by the arguments, like in Java.
