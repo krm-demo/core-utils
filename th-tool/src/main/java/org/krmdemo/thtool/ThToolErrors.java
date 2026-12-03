@@ -194,7 +194,10 @@ public final class ThToolErrors {
 
     private static void location(Diagnosis d, String templateName) {
         if (templateName.length() < 1000 && !templateName.contains("\n") && Files.isRegularFile(Path.of(templateName))) {
-            d.file = templateName;
+            // relative to the current directory, as people type it (Thymeleaf's file resolver makes it absolute)
+            Path path = Path.of(templateName);
+            Path cwd = Path.of("").toAbsolutePath();
+            d.file = path.isAbsolute() && path.startsWith(cwd) ? cwd.relativize(path).toString() : templateName;
         } else {
             d.inline = templateName;
         }

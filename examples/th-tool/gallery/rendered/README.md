@@ -10,6 +10,12 @@ th-tool --vars-dir examples/th-tool/gallery/vars \
         process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered
 ```
 
+Every picture below has its template and data under "How it is made". More cases, each picture next to the
+template, the JSON, the Java code or the TeX that made it, are in the
+[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/); and
+[`examples/jbang/PlotSvg.java`](../../../jbang/PlotSvg.java) does the same from a script, with th-tool's Java API:
+`jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.
+
 A plot template is one line, for example [`src/parabola.svg`](../src/parabola.svg):
 
 ```html
@@ -26,17 +32,130 @@ and labelled, TeX labels, matplotlib's colors and look, and light or dark follow
 
 ![plot: The most beautiful parabola: y = x² − 2x − 3](parabola.svg)
 
+<details><summary>How it is made: the template and its data</summary>
+
+The template [`src/parabola.svg`](../src/parabola.svg):
+
+```html
+[(${cu.plotOf(gallery.plots.parabola).svg()})]
+```
+
+Its data, `plots.parabola` in [`vars/var-gallery.json`](../vars/var-gallery.json) (shown as YAML):
+
+```yaml
+title: "The most beautiful parabola: y = x^2 - 2x - 3"
+functions:
+- f: x^2 - 2x - 3
+markIntercepts: true
+markExtrema: true
+```
+
+</details>
+
 ### sinc and its damped twin
 
 ![plot: sinc and its damped twin](dampedSinc.svg)
+
+<details><summary>How it is made: the template and its data</summary>
+
+The template [`src/dampedSinc.svg`](../src/dampedSinc.svg):
+
+```html
+[(${cu.plotOf(gallery.plots.dampedSinc).svg()})]
+```
+
+Its data, `plots.dampedSinc` in [`vars/var-gallery.json`](../vars/var-gallery.json) (shown as YAML):
+
+```yaml
+title: sinc and its damped twin
+x:
+- -15
+- 15
+"y":
+- -0.35
+- 1.1
+functions:
+- f: sin(x)/x
+  label: y = \frac{\sin x}{x}
+- f: e^(-abs(x)/4) sin(x)/x
+  label: y = e^{-|x|/4} \frac{\sin x}{x}
+- f: 1/abs(x)
+  label: \pm \frac{1}{|x|}
+  color: C7
+  dashed: true
+- f: "-1/abs(x)"
+  label: ""
+  color: C7
+  dashed: true
+```
+
+</details>
 
 ### Log-normal densities (μ = 0)
 
 ![plot: Log-normal densities (μ = 0)](logNormal.svg)
 
+<details><summary>How it is made: the template and its data</summary>
+
+The template [`src/logNormal.svg`](../src/logNormal.svg):
+
+```html
+[(${cu.plotOf(gallery.plots.logNormal).svg()})]
+```
+
+Its data, `plots.logNormal` in [`vars/var-gallery.json`](../vars/var-gallery.json) (shown as YAML):
+
+```yaml
+title: Log-normal densities (\mu = 0)
+x:
+- 0
+- 3.5
+"y":
+- 0
+- 1
+functions:
+- f: exp(-(ln(x))^2/(2*0.25)) / (x*0.5*sqrt(2pi))
+  label: \sigma = 0.5
+- f: exp(-(ln(x))^2/2) / (x*sqrt(2pi))
+  label: \sigma = 1
+markExtrema: true
+```
+
+</details>
+
 ### Sigmoids: three ways from −1 or 0 to 1
 
 ![plot: Sigmoids: three ways from −1 or 0 to 1](sigmoids.svg)
+
+<details><summary>How it is made: the template and its data</summary>
+
+The template [`src/sigmoids.svg`](../src/sigmoids.svg):
+
+```html
+[(${cu.plotOf(gallery.plots.sigmoids).svg()})]
+```
+
+Its data, `plots.sigmoids` in [`vars/var-gallery.json`](../vars/var-gallery.json) (shown as YAML):
+
+```yaml
+title: "Sigmoids: three ways from -1 or 0 to 1"
+x:
+- -6
+- 6
+"y":
+- -1.25
+- 1.25
+functions:
+- f: 1/(1 + e^(-x))
+  label: \sigma(x) = \frac{1}{1 + e^{-x}}
+- f: tanh(x)
+  label: \tanh x
+- f: x/sqrt(1 + x^2)
+  label: \frac{x}{\sqrt{1 + x^2}}
+markIntercepts: true
+```
+
+</details>
 
 The description of the first plot, as th-tool's dump shows it (multi-color YAML, which Markdown cannot do by itself):
 
