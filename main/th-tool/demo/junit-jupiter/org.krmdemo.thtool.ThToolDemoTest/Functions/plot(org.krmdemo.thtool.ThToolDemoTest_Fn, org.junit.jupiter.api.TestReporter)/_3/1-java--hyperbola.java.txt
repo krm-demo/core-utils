@@ -1,0 +1,6 @@
+String svg = Plot.plot()
+    .title("A pole: y = \\frac{1}{x}")
+    .x(-5, 5)
+    .y(-5, 5)
+    .function("1/x", "y = \\frac{1}{x}")
+    .svg();

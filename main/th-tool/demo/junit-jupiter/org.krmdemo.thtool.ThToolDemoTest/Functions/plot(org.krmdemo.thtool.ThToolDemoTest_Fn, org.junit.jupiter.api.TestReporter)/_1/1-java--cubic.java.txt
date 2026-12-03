@@ -1,0 +1,8 @@
+String svg = Plot.plot()
+    .title("A cubic with three roots: y = x^3 - 3x")
+    .x(-3, 3)
+    .y(-4, 4)
+    .function("x^3 - 3x", "y = x^3 - 3x")
+    .markIntercepts()
+    .markExtrema()
+    .svg();

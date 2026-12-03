@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="364" height="279" viewBox="0 0 364 279" role="img" aria-label="JSON dump">
+<rect width="364" height="279" rx="6" style="fill:#ffffff"/>
+<text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="fill:#1f2328">
+<tspan x="14.0" y="25.2"><tspan style="fill:#808080">{</tspan></tspan>
+<tspan x="14.0" y="43.4">  <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000">the most beautiful parabola</tspan><tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="61.6">  <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">f</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000">x^2 - 2x - 3</tspan><tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="79.8">  <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">roots</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#808080">[</tspan></tspan>
+<tspan x="14.0" y="98.0">    <tspan style="fill:#1750eb">-1</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="116.2">    <tspan style="fill:#1750eb">3</tspan></tspan>
+<tspan x="14.0" y="134.4">  <tspan style="fill:#808080">]</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="152.6">  <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">vertex</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#808080">{</tspan></tspan>
+<tspan x="14.0" y="170.8">    <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">y</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#1750eb">-4</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="189.0">    <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">x</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#1750eb">1</tspan></tspan>
+<tspan x="14.0" y="207.2">  <tspan style="fill:#808080">}</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="225.4">  <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">beautiful</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#800080">true</tspan><tspan style="fill:#808080">,</tspan></tspan>
+<tspan x="14.0" y="243.6">  <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">comment</tspan><tspan style="fill:#808080">&quot;:</tspan> <tspan style="fill:#800080">null</tspan></tspan>
+<tspan x="14.0" y="261.8"><tspan style="fill:#808080">}</tspan></tspan>
+</text>
+</svg>

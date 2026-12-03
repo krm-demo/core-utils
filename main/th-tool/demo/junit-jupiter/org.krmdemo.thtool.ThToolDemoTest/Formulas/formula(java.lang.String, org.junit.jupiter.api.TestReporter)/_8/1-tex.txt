@@ -1,0 +1,4 @@
+e^{i\theta} = \cos\theta + i\sin\theta
+
+GitHub Markdown / KaTeX:  $e^{i\theta} = \cos\theta + i\sin\theta$
+plain text (alt texts):   e^(iθ) = cos θ + i sin θ

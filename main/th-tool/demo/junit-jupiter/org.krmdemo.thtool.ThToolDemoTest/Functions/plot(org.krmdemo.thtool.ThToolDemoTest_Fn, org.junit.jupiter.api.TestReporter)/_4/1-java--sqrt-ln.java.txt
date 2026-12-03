@@ -1,0 +1,8 @@
+String svg = Plot.plot()
+    .title("Square root and logarithm")
+    .x(0, 8)
+    .y(-3, 3)
+    .function("sqrt(x)", "y = \\sqrt{x}")
+    .function("ln(x)", "y = \\ln x")
+    .markIntercepts()
+    .svg();

@@ -1,0 +1,7 @@
+String svg = Plot.plot()
+    .title("The bell: \\varphi(x) = \\frac{1}{\\sqrt{2\\pi}} e^{-x^2/2}")
+    .x(-4, 4)
+    .y(0, 0.5)
+    .function("e^(-x^2/2)/sqrt(2pi)", "\\varphi(x)")
+    .markExtrema()
+    .svg();

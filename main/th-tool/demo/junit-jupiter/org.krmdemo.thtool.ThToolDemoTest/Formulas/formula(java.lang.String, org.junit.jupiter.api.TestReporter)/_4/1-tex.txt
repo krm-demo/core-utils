@@ -1,0 +1,4 @@
+\varphi = \frac{1 + \sqrt{5}}{2} \approx 1.618
+
+GitHub Markdown / KaTeX:  $\varphi = \frac{1 + \sqrt{5}}{2} \approx 1.618$
+plain text (alt texts):   φ = (1 + √5)⁄2 ≈ 1.618

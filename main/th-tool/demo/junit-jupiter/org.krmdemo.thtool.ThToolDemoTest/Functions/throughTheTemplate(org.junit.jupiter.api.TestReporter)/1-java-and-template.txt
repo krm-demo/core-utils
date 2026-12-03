@@ -1,0 +1,6 @@
+ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> {
+    ctx.setVariable("f", "x^3 - 3x");
+    ctx.setVariable("title", "y = x^3 - 3x, from the context");
+});
+String svg = tt.processTemplateContent(
+    "[(${cu.plot().title(title).function(f).markIntercepts().markExtrema().svg()})]");

@@ -1,0 +1,6 @@
+String svg = Plot.plot()
+    .title("\\tan x: no line across its poles")
+    .x(-4.7, 4.7)
+    .y(-5, 5)
+    .function("tan(x)", "y = \\tan x")
+    .svg();

@@ -1,0 +1,5 @@
+$ th-tool --var-file page=build/demo-typos/function-expr/page.json process build/demo-typos/function-expr/page.html
+error: build/demo-typos/function-expr/page.html:2:3: a method in the expression failed with IllegalArgumentException: "x^2 - 2y": unknown name 'y' (the variable is x; constants: pi, e) at 7
+   2 | [(${cu.plot().function('x^2 - 2y').svg()})]
+     |   ^
+  (--debug or TH_TOOL_DEBUG=1 for details)

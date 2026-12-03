@@ -1,0 +1,5 @@
+$ th-tool --var-file page=build/demo-typos/function/page.json process build/demo-typos/function/page.html
+error: build/demo-typos/function/page.html:2:6: cu has no 'splitWordList' - did you mean cu.splitWordsList(...)?
+   2 | <p>[(${cu.splitWordList(page.title)})]</p>
+     |           ^^^^^^^^^^^^^
+  (--debug or TH_TOOL_DEBUG=1 for details)

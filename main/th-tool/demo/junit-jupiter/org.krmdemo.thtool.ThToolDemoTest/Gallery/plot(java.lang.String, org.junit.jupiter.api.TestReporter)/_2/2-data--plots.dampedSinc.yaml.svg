@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="364" height="416" viewBox="0 0 364 416" role="img" aria-label="plots.dampedSinc in vars/var-gallery.json">
+<rect width="364" height="416" rx="10" style="fill:#ffffff"/>
+<g><circle cx="14.0" cy="14.0" r="5.9" fill="#ff5f56"/><circle cx="32.8" cy="14.0" r="5.9" fill="#ffbd2e"/><circle cx="51.6" cy="14.0" r="5.9" fill="#27c93f"/><text x="182.0" y="18.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" text-anchor="middle" style="fill:#1f2328" opacity="0.7">plots.dampedSinc in vars/var-gallery.json</text></g>
+<text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="fill:#1f2328">
+<tspan x="14.0" y="53.2"><tspan style="fill:#000080">title</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">sinc and its damped twin</tspan></tspan>
+<tspan x="14.0" y="71.4"><tspan style="fill:#000080">x</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="89.6"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#1750eb">-15</tspan></tspan>
+<tspan x="14.0" y="107.8"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#1750eb">15</tspan></tspan>
+<tspan x="14.0" y="126.0"><tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#000080">y</tspan><tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="144.2"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#1750eb">-0.35</tspan></tspan>
+<tspan x="14.0" y="162.4"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#1750eb">1.1</tspan></tspan>
+<tspan x="14.0" y="180.6"><tspan style="fill:#000080">functions</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="198.8"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">f</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">sin(x)/x</tspan></tspan>
+<tspan x="14.0" y="217.0">  <tspan style="fill:#000080">label</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">y = \frac{\sin x}{x}</tspan></tspan>
+<tspan x="14.0" y="235.2"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">f</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">e^(-abs(x)/4) sin(x)/x</tspan></tspan>
+<tspan x="14.0" y="253.4">  <tspan style="fill:#000080">label</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">y = e^{-|x|/4} \frac{\sin x}{x}</tspan></tspan>
+<tspan x="14.0" y="271.6"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">f</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">1/abs(x)</tspan></tspan>
+<tspan x="14.0" y="289.8">  <tspan style="fill:#000080">label</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">\pm \frac{1}{|x|}</tspan></tspan>
+<tspan x="14.0" y="308.0">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C7</tspan></tspan>
+<tspan x="14.0" y="326.2">  <tspan style="fill:#000080">dashed</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#800080">true</tspan></tspan>
+<tspan x="14.0" y="344.4"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">f</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000">-1/abs(x)</tspan><tspan style="fill:#808080">&quot;</tspan></tspan>
+<tspan x="14.0" y="362.6">  <tspan style="fill:#000080">label</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000"></tspan><tspan style="fill:#808080">&quot;</tspan></tspan>
+<tspan x="14.0" y="380.8">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C7</tspan></tspan>
+<tspan x="14.0" y="399.0">  <tspan style="fill:#000080">dashed</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#800080">true</tspan></tspan>
+</text>
+</svg>

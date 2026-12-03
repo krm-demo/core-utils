@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="305" height="234" viewBox="0 0 305 234" role="img" aria-label="$ th-tool eval &#39;cu.yaml(sample)&#39;">
+<rect width="305" height="234" rx="10" style="fill:#0d1117"/>
+<g><circle cx="14.0" cy="14.0" r="5.9" fill="#ff5f56"/><circle cx="32.8" cy="14.0" r="5.9" fill="#ffbd2e"/><circle cx="51.6" cy="14.0" r="5.9" fill="#27c93f"/><text x="152.5" y="18.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" text-anchor="middle" style="fill:#e6edf3" opacity="0.7">$ th-tool eval &#39;cu.yaml(sample)&#39;</text></g>
+<text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="fill:#e6edf3">
+<tspan x="14.0" y="53.2"><tspan style="fill:#79c0ff">name</tspan><tspan style="fill:#8b949e">:</tspan> <tspan style="fill:#a5d6ff">the most beautiful parabola</tspan></tspan>
+<tspan x="14.0" y="71.4"><tspan style="fill:#79c0ff">f</tspan><tspan style="fill:#8b949e">:</tspan> <tspan style="fill:#a5d6ff">x^2 - 2x - 3</tspan></tspan>
+<tspan x="14.0" y="89.6"><tspan style="fill:#79c0ff">roots</tspan><tspan style="fill:#8b949e">:</tspan></tspan>
+<tspan x="14.0" y="107.8"><tspan style="fill:#8b949e">-</tspan> <tspan style="fill:#ffa657">-1</tspan></tspan>
+<tspan x="14.0" y="126.0"><tspan style="fill:#8b949e">-</tspan> <tspan style="fill:#ffa657">3</tspan></tspan>
+<tspan x="14.0" y="144.2"><tspan style="fill:#79c0ff">vertex</tspan><tspan style="fill:#8b949e">:</tspan></tspan>
+<tspan x="14.0" y="162.4">  <tspan style="fill:#8b949e">&quot;</tspan><tspan style="fill:#79c0ff">y</tspan><tspan style="fill:#8b949e">&quot;</tspan><tspan style="fill:#8b949e">:</tspan> <tspan style="fill:#ffa657">-4</tspan></tspan>
+<tspan x="14.0" y="180.6">  <tspan style="fill:#79c0ff">x</tspan><tspan style="fill:#8b949e">:</tspan> <tspan style="fill:#ffa657">1</tspan></tspan>
+<tspan x="14.0" y="198.8"><tspan style="fill:#79c0ff">beautiful</tspan><tspan style="fill:#8b949e">:</tspan> <tspan style="fill:#ff7b72">true</tspan></tspan>
+<tspan x="14.0" y="217.0"><tspan style="fill:#79c0ff">comment</tspan><tspan style="fill:#8b949e">:</tspan> <tspan style="fill:#d2a8ff">null</tspan></tspan>
+</text>
+</svg>

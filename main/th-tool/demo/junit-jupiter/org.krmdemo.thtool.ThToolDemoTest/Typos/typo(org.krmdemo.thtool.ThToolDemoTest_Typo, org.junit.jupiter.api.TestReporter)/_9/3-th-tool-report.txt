@@ -1,0 +1,6 @@
+$ th-tool --var-file page=build/demo-typos/syntax/page.json process build/demo-typos/syntax/page.html
+error: build/demo-typos/syntax/page.html:2:6: syntax error in 'cu.splitWordsList('ab''
+   2 | <b>[(${cu.splitWordsList('ab'})]</b>
+     |      ^
+  hint: 1 '(' not closed
+  (--debug or TH_TOOL_DEBUG=1 for details)

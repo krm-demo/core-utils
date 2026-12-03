@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="725" height="834" viewBox="0 0 725 834" role="img" aria-label="euler in vars/var-gallery.json">
+<rect width="725" height="834" rx="10" style="fill:#ffffff"/>
+<g><circle cx="14.0" cy="14.0" r="5.9" fill="#ff5f56"/><circle cx="32.8" cy="14.0" r="5.9" fill="#ffbd2e"/><circle cx="51.6" cy="14.0" r="5.9" fill="#27c93f"/><text x="362.5" y="18.9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" text-anchor="middle" style="fill:#1f2328" opacity="0.7">euler in vars/var-gallery.json</text></g>
+<text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="fill:#1f2328">
+<tspan x="14.0" y="53.2"><tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">Euler&#39;s identity</tspan></tspan>
+<tspan x="14.0" y="71.4"><tspan style="fill:#000080">tex</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">\color{C0}{e}^{\color{C3}{i}\,\color{C2}{\pi}} + \color{C1}{1} = \color{C4}{0}</tspan></tspan>
+<tspan x="14.0" y="89.6"><tspan style="fill:#000080">formula</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">e^{i\theta} = \cos\theta + i\sin\theta</tspan></tspan>
+<tspan x="14.0" y="107.8"><tspan style="fill:#000080">atPi</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">e^{i\pi} = \cos\pi + i\sin\pi = -1</tspan></tspan>
+<tspan x="14.0" y="126.0"><tspan style="fill:#000080">constants</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="144.2"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">tex</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">e</tspan></tspan>
+<tspan x="14.0" y="162.4">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C0</tspan></tspan>
+<tspan x="14.0" y="180.6">  <tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">Euler&#39;s number</tspan></tspan>
+<tspan x="14.0" y="198.8">  <tspan style="fill:#000080">value</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">2.71828...</tspan></tspan>
+<tspan x="14.0" y="217.0">  <tspan style="fill:#000080">lines</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="235.2">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">the base of natural</tspan></tspan>
+<tspan x="14.0" y="253.4">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000">logarithms: the limit</tspan><tspan style="fill:#808080">&quot;</tspan></tspan>
+<tspan x="14.0" y="271.6">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">of (1 + 1/n)^n</tspan></tspan>
+<tspan x="14.0" y="289.8"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">tex</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">i</tspan></tspan>
+<tspan x="14.0" y="308.0">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C3</tspan></tspan>
+<tspan x="14.0" y="326.2">  <tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">imaginary unit</tspan></tspan>
+<tspan x="14.0" y="344.4">  <tspan style="fill:#000080">value</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">i^2 = -1</tspan></tspan>
+<tspan x="14.0" y="362.6">  <tspan style="fill:#000080">lines</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="380.8">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">the square root of -1,</tspan></tspan>
+<tspan x="14.0" y="399.0">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">the step from the real</tspan></tspan>
+<tspan x="14.0" y="417.2">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">line into the plane</tspan></tspan>
+<tspan x="14.0" y="435.4"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">tex</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">\pi</tspan></tspan>
+<tspan x="14.0" y="453.6">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C2</tspan></tspan>
+<tspan x="14.0" y="471.8">  <tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">pi</tspan></tspan>
+<tspan x="14.0" y="490.0">  <tspan style="fill:#000080">value</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">3.14159...</tspan></tspan>
+<tspan x="14.0" y="508.2">  <tspan style="fill:#000080">lines</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="526.4">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">circumference over</tspan></tspan>
+<tspan x="14.0" y="544.6">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">diameter of any</tspan></tspan>
+<tspan x="14.0" y="562.8">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">circle</tspan></tspan>
+<tspan x="14.0" y="581.0"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">tex</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000">1</tspan><tspan style="fill:#808080">&quot;</tspan></tspan>
+<tspan x="14.0" y="599.2">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C1</tspan></tspan>
+<tspan x="14.0" y="617.4">  <tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">one</tspan></tspan>
+<tspan x="14.0" y="635.6">  <tspan style="fill:#000080">value</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">1 \cdot a = a</tspan></tspan>
+<tspan x="14.0" y="653.8">  <tspan style="fill:#000080">lines</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="672.0">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">the identity of</tspan></tspan>
+<tspan x="14.0" y="690.2">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">multiplication</tspan></tspan>
+<tspan x="14.0" y="708.4"><tspan style="fill:#808080">-</tspan> <tspan style="fill:#000080">tex</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#808080">&quot;</tspan><tspan style="fill:#008000">0</tspan><tspan style="fill:#808080">&quot;</tspan></tspan>
+<tspan x="14.0" y="726.6">  <tspan style="fill:#000080">color</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">C4</tspan></tspan>
+<tspan x="14.0" y="744.8">  <tspan style="fill:#000080">name</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">zero</tspan></tspan>
+<tspan x="14.0" y="763.0">  <tspan style="fill:#000080">value</tspan><tspan style="fill:#808080">:</tspan> <tspan style="fill:#008000">0 + a = a</tspan></tspan>
+<tspan x="14.0" y="781.2">  <tspan style="fill:#000080">lines</tspan><tspan style="fill:#808080">:</tspan></tspan>
+<tspan x="14.0" y="799.4">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">the identity of</tspan></tspan>
+<tspan x="14.0" y="817.6">  <tspan style="fill:#808080">-</tspan> <tspan style="fill:#008000">addition</tspan></tspan>
+</text>
+</svg>

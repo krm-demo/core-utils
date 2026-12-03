@@ -1,0 +1,6 @@
+String svg = Plot.plot()
+    .title("A corner: y = |x| - 2")
+    .function("abs(x) - 2", "y = |x| - 2")
+    .markIntercepts()
+    .markExtrema()
+    .svg();

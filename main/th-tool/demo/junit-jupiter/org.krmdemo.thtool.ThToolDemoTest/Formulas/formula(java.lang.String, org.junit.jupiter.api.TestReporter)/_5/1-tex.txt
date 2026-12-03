@@ -1,0 +1,4 @@
+\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}
+
+GitHub Markdown / KaTeX:  $\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$
+plain text (alt texts):   ∑_(n=1)^∞ 1⁄n² = π²⁄6

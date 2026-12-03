@@ -1,0 +1,5 @@
+$ th-tool --var-file page=build/demo-typos/utility/page.json process build/demo-typos/utility/page.html
+error: build/demo-typos/utility/page.html:2:6: cu.requiredNonBlank(...) failed with IllegalArgumentException: input string must NOT be blank
+   2 | <b>[(${cu.requiredNonBlank('   ')})]</b>
+     |           ^^^^^^^^^^^^^^^^
+  (--debug or TH_TOOL_DEBUG=1 for details)

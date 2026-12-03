@@ -1,0 +1,8 @@
+String svg = Plot.plot()
+    .title("Faster and faster near zero: y = x \\sin\\frac{1}{x}")
+    .x(-0.6, 0.6)
+    .y(-0.6, 0.6)
+    .function("x sin(1/x)", "y = x \\sin\\frac{1}{x}")
+    .function("abs(x)", "\\pm|x|")
+    .function("-abs(x)", "")
+    .svg();
