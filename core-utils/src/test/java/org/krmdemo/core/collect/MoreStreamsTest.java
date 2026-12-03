@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.krmdemo.core.collect.MoreStreams.keyValue;
 import static org.krmdemo.core.collect.MoreStreams.linkedMap;
+import static org.krmdemo.core.collect.MoreStreams.linkedMapWithNulls;
 import static org.krmdemo.core.collect.MoreStreams.linkedSet;
 import static org.krmdemo.core.collect.MoreStreams.nameValue;
 import static org.krmdemo.core.collect.MoreStreams.sortedMap;
@@ -78,6 +79,24 @@ public class MoreStreamsTest {
         System.out.println("linkedMap(...) --> " + DumpUtils.dumpAsJsonTxt(numbersMap));
         assertThat(numbersMap.keySet()).containsExactly("one", "two", "three", "four", "five");
         assertThat(numbersMap.values()).containsExactly(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    @DisplayName("Test of linkedMapWithNulls(...)")
+    void testLinkedMapWithNulls() {
+        Map<String, Object> row = linkedMapWithNulls(
+            nameValue("day", "2026-12-03"),
+            nameValue("n", 2L),
+            nameValue("lat", null),
+            null,
+            keyValue(null, "no key"),
+            nameValue("lon", null),
+            nameValue("n", 3L));
+        assertThat(row.keySet()).containsExactly("day", "n", "lat", "lon");
+        assertThat(row).containsEntry("n", 3L).containsEntry("lat", null).containsEntry("lon", null);
+        assertThat(linkedMap(nameValue("lat", null), nameValue("n", 1)).keySet())
+            .as("linkedMap(...) still skips null values").containsExactly("n");
+        assertThat(linkedMapWithNulls()).isEmpty();
     }
 
     @Test @Order(3)

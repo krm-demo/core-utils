@@ -22,6 +22,9 @@ dependencies {
 }
 ```
 
+This one dependency also brings Jackson (`databind`, `jsr310`) and Apache Commons (`lang3`, `text`, `io`) on the versions
+core-utils is tested with: no need to declare them or their versions.
+
 ```java
 import org.krmdemo.core.dump.Dump;
 import org.krmdemo.core.dump.Theme;

@@ -3,6 +3,7 @@ package org.krmdemo.core.collect;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -414,6 +415,38 @@ public class MoreStreams {
     public static <K, V> SequencedMap<K, V>
     linkedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
         return entries.collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
+    }
+
+    /**
+     * The same as {@link #linkedMap(Map.Entry[]) linkedMap(entries...)}, but entries whose value is {@code null}
+     * are kept, so a missing value stays in the map as {@code null} (for example, {@code "lat": null} in a JSON answer).
+     * Entries that are {@code null} themselves or have a {@code null} key are skipped; a later entry with the same key
+     * overwrites an earlier one, as with {@link MergeFunction#OVERWRITE}.
+     * <hr/>
+     * Create the entries with {@link #nameValue(String, Object)} or {@link #keyValue(Object, Object)}
+     * (JDK's {@link Map#entry(Object, Object)} rejects {@code null} values):
+     * {@snippet :
+     * Map<String, Object> row = linkedMapWithNulls(
+     *     nameValue("city", "Madrid"),
+     *     nameValue("lat", null));      // {"city":"Madrid","lat":null}
+     * }
+     *
+     * @param entriesArr var-args-arrays of entries
+     * @return the linked map with the entries in their order, as {@link SequencedMap}
+     * @param <K> the type of key
+     * @param <V> the type of value
+     */
+    @SafeVarargs
+    @SuppressWarnings("varargs")
+    public static <K, V> SequencedMap<K, V>
+    linkedMapWithNulls(Map.Entry<K,V>... entriesArr) {
+        SequencedMap<K, V> map = new LinkedHashMap<>();
+        for (Map.Entry<K, V> entry : entriesArr) {
+            if (entry != null && entry.getKey() != null) {
+                map.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return map;
     }
 
     /**
