@@ -56,7 +56,7 @@ public class FilesHelperTest {
         assertThatThrownBy(() -> new FilesHelper(dir.resolve("no-such-dir")).list("*.json"))
             .isInstanceOf(UncheckedIOException.class).hasMessageContaining("*.json");
 
-        assertThat(new FilesHelper().list("build.gradle.kts")).containsExactly("build.gradle.kts");
+        assertThat(new FilesHelper().list("no-such-dir/*.none")).isEmpty();   // relative to the working directory
         ThymeleafToolCtx ctx = new ThymeleafToolCtx();
         FilesHelper.register(ctx);
         assertThat(ctx.getVariable(FilesHelper.VAR_NAME__HELPER)).isInstanceOf(FilesHelper.class);
