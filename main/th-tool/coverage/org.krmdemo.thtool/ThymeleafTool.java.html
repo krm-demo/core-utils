@@ -10,10 +10,12 @@ import org.krmdemo.thtool.helpers.ArtifactoryHelper;
 import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+import org.krmdemo.thtool.helpers.FilesHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
 import org.krmdemo.thtool.helpers.GithubBadgeHelper;
 import org.krmdemo.thtool.helpers.GithubHelper;
 import org.krmdemo.thtool.helpers.GithubInputsHelper;
+import org.krmdemo.thtool.helpers.MarkdownHelper;
 import org.krmdemo.thtool.helpers.MavenHelper;
 import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
 import org.thymeleaf.TemplateEngine;
@@ -70,7 +72,7 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
           @|blue cu|@ - to invoke most of utility-methods of @|bold,italic core-utils|@ library;
         Other custom variables could be introduced using folllowing command-line options:&quot;&quot;&quot;
 )
-<span class="fc" id="L73">@Slf4j</span>
+<span class="fc" id="L75">@Slf4j</span>
 public class ThymeleafTool {
 
     @Option(
@@ -111,18 +113,18 @@ public class ThymeleafTool {
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Template Engine}
      */
-<span class="fc" id="L114">    final TemplateEngine templateEngine = new TemplateEngine();</span>
+<span class="fc" id="L116">    final TemplateEngine templateEngine = new TemplateEngine();</span>
 
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Context} that holds the variables for templates
      */
-<span class="fc" id="L119">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
+<span class="fc" id="L121">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
 
     @SafeVarargs
     @SuppressWarnings(&quot;varargs&quot;)
-<span class="fc" id="L123">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
-<span class="fc" id="L124">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
-<span class="fc" id="L125">    }</span>
+<span class="fc" id="L125">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
+<span class="fc" id="L126">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
+<span class="fc" id="L127">    }</span>
 
     /**
      * Initialize &lt;b&gt;{@code th-tool}&lt;/b&gt; variables to be used in subcommands.
@@ -130,28 +132,28 @@ public class ThymeleafTool {
      * @throws Exception in case of any un-handled error
      */
     public void initVars() throws Exception {
-<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (varsDir != null) {</span>
-<span class="fc" id="L134">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
-<span class="fc" id="L135">            varsCtx.processDirectory(varsDir);</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (varsDir != null) {</span>
+<span class="fc" id="L136">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
+<span class="fc" id="L137">            varsCtx.processDirectory(varsDir);</span>
         }
-<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (varFilePairs != null) {</span>
-<span class="fc" id="L138">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">            for (String varPair : varFilePairs) {</span>
-<span class="fc" id="L140">                varsCtx.processVarFilePair(varPair);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (varFilePairs != null) {</span>
+<span class="fc" id="L140">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            for (String varPair : varFilePairs) {</span>
+<span class="fc" id="L142">                varsCtx.processVarFilePair(varPair);</span>
             }
         }
-<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (varResPairs != null) {</span>
-<span class="fc" id="L144">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
-<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (String varPair : varResPairs) {</span>
-<span class="fc" id="L146">                varsCtx.processVarResourcePair(varPair);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (varResPairs != null) {</span>
+<span class="fc" id="L146">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            for (String varPair : varResPairs) {</span>
+<span class="fc" id="L148">                varsCtx.processVarResourcePair(varPair);</span>
             }
         }
         // Here the predefined helper-objects are registered in Thymeleaf-Context
-<span class="fc" id="L150">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
-<span class="fc" id="L151">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
-<span class="fc" id="L152">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
-<span class="fc" id="L153">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
-<span class="fc" id="L154">    }</span>
+<span class="fc" id="L152">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
+<span class="fc" id="L153">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
+<span class="fc" id="L154">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
+<span class="fc" id="L155">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
+<span class="fc" id="L156">    }</span>
 
     /**
      * @param templateContent the content of 'th-tool' template to process
@@ -160,11 +162,11 @@ public class ThymeleafTool {
      * @return {@code true} if the template was processed successfully (and {@code false} otherwise)
      */
     public String processTemplateContent(String templateContent) {
-<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (StringUtils.isBlank(templateContent)) {</span>
-<span class="fc" id="L164">            return null;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (StringUtils.isBlank(templateContent)) {</span>
+<span class="fc" id="L166">            return null;</span>
         } else {
-<span class="fc" id="L166">            varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
-<span class="fc" id="L167">            return templateEngine.process(templateContent, varsCtx);</span>
+<span class="fc" id="L168">            varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
+<span class="fc" id="L169">            return templateEngine.process(templateContent, varsCtx);</span>
         }
     }
 
@@ -180,11 +182,11 @@ public class ThymeleafTool {
      * &lt;/a&gt;
      */
     public static void main(String... args) {
-<span class="fc" id="L183">        exit.accept(executeMain(args));</span>
-<span class="fc" id="L184">    }</span>
+<span class="fc" id="L185">        exit.accept(executeMain(args));</span>
+<span class="fc" id="L186">    }</span>
 
     /** how {@link #main} ends the JVM with the exit code; a test replaces it to check the code */
-<span class="fc" id="L187">    static IntConsumer exit = System::exit;</span>
+<span class="fc" id="L189">    static IntConsumer exit = System::exit;</span>
 
     /**
      * Used in functional-tests - the same as {@link #main(String...)},
@@ -199,26 +201,28 @@ public class ThymeleafTool {
      */
     static int executeMain(String... args) {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
-<span class="fc" id="L202">        ThymeleafTool tt = new ThymeleafTool(</span>
+<span class="fc" id="L204">        ThymeleafTool tt = new ThymeleafTool(</span>
             ArtifactoryHelper::register,
             BadgesHelper::register,
             CatalogHelper::register,
             CoreUtilsHelper::register,
+            FilesHelper::register,
             GitHelper::register,
             GithubHelper::register,
             GithubInputsHelper::register,
             GithubBadgeHelper::register,
             OpenTest4jHelper::register,
-            JacocoHelper::register
+            JacocoHelper::register,
+            MarkdownHelper::register
         );
-<span class="fc" id="L214">        return new CommandLine(tt).execute(args);</span>
+<span class="fc" id="L218">        return new CommandLine(tt).execute(args);</span>
     }
 
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, IOSupplier&lt;?&gt;... formatArgs) {
-<span class="fc" id="L220">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
-<span class="fc" id="L221">    }</span>
+<span class="fc" id="L224">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
+<span class="fc" id="L225">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

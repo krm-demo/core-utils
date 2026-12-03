@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/183a62e0717d0d05f1d28205be72f0d213ccf60a">sources at 183a62e0717d</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/7fa99228ef0fdeb31a1442542caabbc2a8f7e4d5">sources at 7fa99228ef0f</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -423,9 +423,28 @@ and corresponds to its <code>outputFile</code> configuration parameter.</div>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#exists(java.lang.String)" class="member-name-link">exists(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:F">F</h2>
 <dl class="index">
+<dt><a href="org/krmdemo/thtool/helpers/MarkdownHelper.html#file(java.lang.String)" class="member-name-link">file(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MarkdownHelper.html" title="class in org.krmdemo.thtool.helpers">MarkdownHelper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#FILE_KEY" class="member-name-link">FILE_KEY</a> - Static variable in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>
+<div class="block">The key under which <a href="org/krmdemo/thtool/helpers/FilesHelper.html#jsonAll(java.lang.String)"><code>FilesHelper.jsonAll(String)</code></a> adds the file's path to each object</div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html" class="type-name-link" title="class in org.krmdemo.thtool.helpers">FilesHelper</a> - Class in <a href="org/krmdemo/thtool/helpers/package-summary.html">org.krmdemo.thtool.helpers</a></dt>
+<dd>
+<div class="block"><b><code>th-tool</code></b>-helper <code>files</code>: lists files by a glob and reads text and JSON files,
+so one template can render many data files (all article profiles <code>docs/*.json</code>, for example).</div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#%3Cinit%3E()" class="member-name-link">FilesHelper()</a> - Constructor for class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>
+<div class="block">Paths relative to the working directory.</div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#%3Cinit%3E(java.nio.file.Path)" class="member-name-link">FilesHelper(Path)</a> - Constructor for class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/helpers/CommitGroupMinor.html#finalCommit()" class="member-name-link">finalCommit()</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CommitGroupMinor.html" title="class in org.krmdemo.thtool.helpers">CommitGroupMinor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/helpers/CommitGroupMajor.html#finalDateTimeStr()" class="member-name-link">finalDateTimeStr()</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CommitGroupMajor.html" title="class in org.krmdemo.thtool.helpers">CommitGroupMajor</a></dt>
@@ -941,6 +960,8 @@ and with environment variables that are specific for release phases of Github-Wo
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/jacoco/JacocoPercentageRange.html#hexValueHash()" class="member-name-link">hexValueHash()</a> - Method in enum class org.krmdemo.thtool.jacoco.<a href="org/krmdemo/thtool/jacoco/JacocoPercentageRange.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoPercentageRange</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/thtool/helpers/MarkdownHelper.html#html(java.lang.String)" class="member-name-link">html(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MarkdownHelper.html" title="class in org.krmdemo.thtool.helpers">MarkdownHelper</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
@@ -1042,6 +1063,10 @@ The properties of this helper are available from <b><code>th-tool</code></b>-tem
 <div class="block">A JSON-dump to render in a template, like <code>[(${cu.json(data).html()})]</code>
 or <code>[(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]</code>.</div>
 </dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#json(java.lang.String)" class="member-name-link">json(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#jsonAll(java.lang.String)" class="member-name-link">jsonAll(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:L">L</h2>
 <dl class="index">
@@ -1084,6 +1109,8 @@ coverage information for individual lines can be calculated.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/helpers/GitLogInfo.html#linkedParts(org.krmdemo.thtool.helpers.CommitInfo)" class="member-name-link">linkedParts(CommitInfo)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/GitLogInfo.html" title="class in org.krmdemo.thtool.helpers">GitLogInfo</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#list(java.lang.String)" class="member-name-link">list(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/helpers/CommitInfo.html#localCommitTimeStr()" class="member-name-link">localCommitTimeStr()</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CommitInfo.html" title="class in org.krmdemo.thtool.helpers">CommitInfo</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/jacoco/JacocoPercentageRange.html#LOW" class="member-name-link">LOW</a> - Enum constant in enum class org.krmdemo.thtool.jacoco.<a href="org/krmdemo/thtool/jacoco/JacocoPercentageRange.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoPercentageRange</a></dt>
@@ -1100,6 +1127,14 @@ coverage information for individual lines can be calculated.</div>
 <dt><a href="org/krmdemo/thtool/helpers/VersionTag.html#major()" class="member-name-link">major()</a> - Method in record class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/VersionTag.html" title="class in org.krmdemo.thtool.helpers">VersionTag</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/thtool/helpers/VersionTag.html#param-major"><code>major</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/MarkdownHelper.html" class="type-name-link" title="class in org.krmdemo.thtool.helpers">MarkdownHelper</a> - Class in <a href="org/krmdemo/thtool/helpers/package-summary.html">org.krmdemo.thtool.helpers</a></dt>
+<dd>
+<div class="block"><b><code>th-tool</code></b>-helper <code>md</code>: Markdown to HTML, for sites and documents built from Markdown sources.</div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/MarkdownHelper.html#%3Cinit%3E()" class="member-name-link">MarkdownHelper()</a> - Constructor for class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MarkdownHelper.html" title="class in org.krmdemo.thtool.helpers">MarkdownHelper</a></dt>
+<dd>
+<div class="block">Creates the parser and the renderer (both are thread-safe and reused).</div>
 </dd>
 <dt><a href="org/krmdemo/thtool/helpers/ZeroSpaceHelper.html#mask4(java.lang.CharSequence)" class="member-name-link">mask4(CharSequence)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/ZeroSpaceHelper.html" title="class in org.krmdemo.thtool.helpers">ZeroSpaceHelper</a></dt>
 <dd>
@@ -1301,6 +1336,10 @@ and returning <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.b
 <dd>
 <div class="block">Context-registering method of functional type <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link"><code>Consumer&lt;ThymeleafToolCtx&gt;</code></a>.</div>
 </dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register(ThymeleafToolCtx)</a> - Static method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>
+<div class="block">Context-registering method, see <a href="org/krmdemo/thtool/helpers/CoreUtilsHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)"><code>CoreUtilsHelper.register(ThymeleafToolCtx)</code></a>.</div>
+</dd>
 <dt><a href="org/krmdemo/thtool/helpers/GitHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register(ThymeleafToolCtx)</a> - Static method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/GitHelper.html" title="class in org.krmdemo.thtool.helpers">GitHelper</a></dt>
 <dd>
 <div class="block">Context-registering method of functional type <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link"><code>Consumer&lt;ThymeleafToolCtx&gt;</code></a>.</div>
@@ -1316,6 +1355,10 @@ and returning <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.b
 <dt><a href="org/krmdemo/thtool/helpers/GithubInputsHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register(ThymeleafToolCtx)</a> - Static method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/GithubInputsHelper.html" title="class in org.krmdemo.thtool.helpers">GithubInputsHelper</a></dt>
 <dd>
 <div class="block">Context-registering method of functional type <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link"><code>Consumer&lt;ThymeleafToolCtx&gt;</code></a>.</div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/MarkdownHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register(ThymeleafToolCtx)</a> - Static method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MarkdownHelper.html" title="class in org.krmdemo.thtool.helpers">MarkdownHelper</a></dt>
+<dd>
+<div class="block">Context-registering method, see <a href="org/krmdemo/thtool/helpers/CoreUtilsHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)"><code>CoreUtilsHelper.register(ThymeleafToolCtx)</code></a>.</div>
 </dd>
 <dt><a href="org/krmdemo/thtool/helpers/MavenHelper.html#register(org.krmdemo.thtool.ThymeleafToolCtx)" class="member-name-link">register(ThymeleafToolCtx)</a> - Static method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MavenHelper.html" title="class in org.krmdemo.thtool.helpers">MavenHelper</a></dt>
 <dd>
@@ -1426,6 +1469,8 @@ and <code>xxx</code> is a property that corresponds to the type of that badge.</
 <dd>
 <div class="block">Returns the value of the <code>testsUrl</code> record component.</div>
 </dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#text(java.lang.String)" class="member-name-link">text(String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/ThymeleafTool.html" class="type-name-link" title="class in org.krmdemo.thtool">ThymeleafTool</a> - Class in <a href="org/krmdemo/thtool/package-summary.html">org.krmdemo.thtool</a></dt>
 <dd>
 <div class="block">This class represents <b><code>th-tool</code></b> that could be used to process <code>*.md.th</code>, <code>*.html.th</code>
@@ -1640,6 +1685,10 @@ echo '${{ toJson(inputs) }}' &gt; site/th-vars/var-githubInputs.json }</div>
 <dd>
 <div class="block">The name of <b><code>th-tool</code></b>-variable for helper-object <a href="org/krmdemo/thtool/helpers/CoreUtilsHelper.html" title="class in org.krmdemo.thtool.helpers"><code>CoreUtilsHelper</code></a></div>
 </dd>
+<dt><a href="org/krmdemo/thtool/helpers/FilesHelper.html#VAR_NAME__HELPER" class="member-name-link">VAR_NAME__HELPER</a> - Static variable in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/FilesHelper.html" title="class in org.krmdemo.thtool.helpers">FilesHelper</a></dt>
+<dd>
+<div class="block">The name of the variable in templates</div>
+</dd>
 <dt><a href="org/krmdemo/thtool/helpers/GitHelper.html#VAR_NAME__HELPER" class="member-name-link">VAR_NAME__HELPER</a> - Static variable in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/GitHelper.html" title="class in org.krmdemo.thtool.helpers">GitHelper</a></dt>
 <dd>
 <div class="block">The name of <b><code>th-tool</code></b>-variable for helper-object <a href="org/krmdemo/thtool/helpers/GitHelper.html" title="class in org.krmdemo.thtool.helpers"><code>GitHelper</code></a></div>
@@ -1655,6 +1704,10 @@ echo '${{ toJson(inputs) }}' &gt; site/th-vars/var-githubInputs.json }</div>
 <dt><a href="org/krmdemo/thtool/helpers/GithubInputsHelper.html#VAR_NAME__HELPER" class="member-name-link">VAR_NAME__HELPER</a> - Static variable in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/GithubInputsHelper.html" title="class in org.krmdemo.thtool.helpers">GithubInputsHelper</a></dt>
 <dd>
 <div class="block">The name of <b><code>th-tool</code></b>-variable for helper-object <a href="org/krmdemo/thtool/helpers/GithubInputsHelper.html" title="class in org.krmdemo.thtool.helpers"><code>GithubInputsHelper</code></a></div>
+</dd>
+<dt><a href="org/krmdemo/thtool/helpers/MarkdownHelper.html#VAR_NAME__HELPER" class="member-name-link">VAR_NAME__HELPER</a> - Static variable in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MarkdownHelper.html" title="class in org.krmdemo.thtool.helpers">MarkdownHelper</a></dt>
+<dd>
+<div class="block">The name of the variable in templates</div>
 </dd>
 <dt><a href="org/krmdemo/thtool/helpers/MavenHelper.html#VAR_NAME__HELPER" class="member-name-link">VAR_NAME__HELPER</a> - Static variable in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MavenHelper.html" title="class in org.krmdemo.thtool.helpers">MavenHelper</a></dt>
 <dd>
