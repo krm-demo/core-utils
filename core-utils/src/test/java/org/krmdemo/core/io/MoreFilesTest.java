@@ -44,10 +44,10 @@ import static org.mockito.Mockito.when;
 public class MoreFilesTest {
 
     private final static Path PATH_TO_SAVE =
-        Paths.get(".", "target", "test-dir-1", "test-dir-2", "test-file.txt");
+        Paths.get(".", "build", "test-dir-1", "test-dir-2", "test-file.txt");
 
     private final static Path PATH_TO_COPY =
-        Paths.get(".", "target", "test-dir-1", "test-dir-to-copy", "test-file-copy.txt");
+        Paths.get(".", "build", "test-dir-1", "test-dir-to-copy", "test-file-copy.txt");
 
     @Test
     @Order(1)
@@ -96,7 +96,7 @@ public class MoreFilesTest {
     void testLoadFileAsText() {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText((File)null))
             .withMessage("could not load the file << NULL >> as text, because it does not exist or it's not a normal file");
-        assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./target"))
+        assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build"))
             .withMessage("could not load the file './build' as text, because it does not exist or it's not a normal file");
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build/classes/java/main/org/krmdemo/core/CoreUtilsMain.class"))
             .withMessageEndingWith("because of IOException");
@@ -108,7 +108,7 @@ public class MoreFilesTest {
     void testLoadFileAsBytes() {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(null))
             .withMessage("could not load the file << NULL >> as bytes, because it does not exist or it's not a normal file");
-        assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(Paths.get("./target").toFile()))
+        assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(Paths.get("./build").toFile()))
             .withMessage("could not load the file './build' as bytes, because it does not exist or it's not a normal file");
 
         File licenseFile = Paths.get("../LICENSE").toFile();
