@@ -163,7 +163,11 @@ The description of the first plot, as th-tool's dump shows it (multi-color YAML,
 
 ## Euler's identity
 
-$$\color{#1f77b4}{e}^{\color{#d62728}{i}\,\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$$
+$$\color{#1f77b4}{e}^{\color{#d62728}{i}\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$$
+
+The same TeX drawn by core-utils (`cu.tex(...).svg()`), as in the [HTML page](index.html) and the card below:
+
+![Euler's identity as SVG](euler-formula.svg)
 
 Five fundamental constants in one equation, each used exactly once:
 
@@ -181,6 +185,10 @@ $e^{i\pi} = \cos\pi + i\sin\pi = -1$, so $e^{i\pi} + 1 = 0$.
 Computed by th-tool while generating this page, in double precision:
 `cos(π) = -1.0` and `sin(π) = 1.2246467991473532E-16`,
 which is not exactly 0: the nearest double to π is not π.
+
+One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils
+(embedded fonts: the same picture in every browser and viewer), `.md()` and `.mdBlock()` give `$…$` for GitHub's
+MathJax (same symbols and colors, MathJax's own layout), and `cu.tex(f)` alone is plain text: `e^(iπ) + 1 = 0`.
 
 The same formula as a standalone SVG card, with the same colors:
 
