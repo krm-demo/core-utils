@@ -64,10 +64,10 @@ val docs = tasks.register<Sync>("docs") {
     description = "Assembles JavaDoc with the test and coverage reports into build/docs-site"
     group = "documentation"
     from(tasks.javadoc)
-    from(tasks.test.flatMap { it.reports.html.outputLocation }) { into("test-report") }
-    from(tasks.jacocoTestReport.flatMap { it.reports.html.outputLocation }) { into("coverage") }
+    from(layout.buildDirectory.dir("reports/tests/test")) { into("test-report") }
+    from(layout.buildDirectory.dir("reports/jacoco/test/html")) { into("coverage") }
     into(layout.buildDirectory.dir("docs-site"))
-    dependsOn(tasks.jacocoTestReport)
+    dependsOn(tasks.test, tasks.jacocoTestReport)
 }
 
 tasks.withType<Jar>().matching { it.name == "javadocJar" }.configureEach {

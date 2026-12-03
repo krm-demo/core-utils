@@ -1,0 +1,119 @@
+name: release-public
+run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ github.actor }}
+
+# PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
+# without building anything: the signed bundle attached to that pre-release is uploaded as it is.
+# Then the GitHub release becomes "latest", main moves to the next line (21.30.x -> 21.31.1-SNAPSHOT),
+# and JBang checks the version as users get it from Maven Central.
+#
+# Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD - a user token of https://central.sonatype.com
+# The job runs in the environment "maven-central": require a reviewer there to approve every public release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Internal version to promote, like 21.30.4 (empty: the newest pre-release)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    environment: maven-central
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Which version
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(gh release list --exclude-drafts --limit 50 --json tagName,isPrerelease \
+                        -q '[.[] | select(.isPrerelease)][0].tagName')
+          fi
+          [ -n "$VERSION" ] && [ "$VERSION" != "null" ] || { echo "no internal release to promote"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "### Public release \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download the staged bundle
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release download "$VERSION" -p "core-utils-$VERSION-bundle.zip" -D build
+          unzip -l "build/core-utils-$VERSION-bundle.zip"
+
+      - name: Upload to Maven Central and wait until it is published
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: .github/central-publish.sh "build/core-utils-$VERSION-bundle.zip" "core-utils $VERSION"
+
+      - name: Mark the GitHub release as public
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release edit "$VERSION" --prerelease=false --latest --title "$VERSION"
+          echo "- GitHub release $VERSION is now the latest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Move main to the next line
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          MAJOR=${VERSION%%.*}
+          REST=${VERSION#*.}
+          MINOR=${REST%%.*}
+          NEXT="$MAJOR.$(( 10#$MINOR + 1 )).1-SNAPSHOT"
+          CURRENT=$(sed -nE 's/^version=(.*)$/\1/p' gradle.properties)
+          if [ "${CURRENT%.*}" != "$MAJOR.$MINOR" ]; then
+            echo "main is already on $CURRENT - not moving it"; exit 0
+          fi
+          sed -i -E "s/^version=.*/version=$NEXT/" gradle.properties
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git commit -am "Next line after the public release $VERSION: $NEXT"
+          git push origin main
+          echo "- main moved to $NEXT" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    needs: promote
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.promote.outputs.version }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: JBang end-to-end tests against Maven Central
+        env:
+          VERSION: ${{ needs.promote.outputs.version }}
+        run: |
+          curl -Ls https://sh.jbang.dev | bash -s - app setup
+          export PATH="$HOME/.jbang/bin:$PATH"
+          mkdir -p build
+          # a new version can take a while to reach repo1.maven.org after Central says PUBLISHED
+          for attempt in $(seq 1 30); do
+            if .github/jbang-it.sh "$VERSION" --remote; then
+              echo "### $VERSION works from Maven Central" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            echo "attempt $attempt: not available yet, waiting a minute"; sleep 60
+          done
+          echo "$VERSION is still not usable from Maven Central after 30 minutes"; exit 1

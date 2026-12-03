@@ -74,13 +74,20 @@ publishing {
     }
 }
 
-// Signing key and passphrase come from the environment (GitHub secrets); without them nothing is signed.
-val signingKey = providers.environmentVariable("GPG_SIGNING_KEY")
+// Signing (only when a key is given, so local builds and pull requests need no key):
+// - GPG_SIGNING_KEY_ARMORED (+ GPG_PASSPHRASE): an ASCII-armored secret key, kept in memory;
+// - -Psigning.gnupg.keyName=<id> (+ -Psigning.gnupg.passphrase): a key already imported into the local gpg.
+val armoredKey = providers.environmentVariable("GPG_SIGNING_KEY_ARMORED")
+val gpgKeyName = providers.gradleProperty("signing.gnupg.keyName")
 val signingPassword = providers.environmentVariable("GPG_PASSPHRASE")
 signing {
-    isRequired = signingKey.isPresent
-    if (signingKey.isPresent) {
-        useInMemoryPgpKeys(signingKey.get(), signingPassword.orNull)
+    isRequired = armoredKey.isPresent || gpgKeyName.isPresent
+    if (armoredKey.isPresent) {
+        useInMemoryPgpKeys(armoredKey.get(), signingPassword.orNull)
+    } else if (gpgKeyName.isPresent) {
+        useGpgCmd()
+    }
+    if (isRequired) {
         sign(publishing.publications["maven"])
     }
 }
