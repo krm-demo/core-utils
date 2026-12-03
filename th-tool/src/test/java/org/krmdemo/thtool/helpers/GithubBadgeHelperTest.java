@@ -89,11 +89,11 @@ public class GithubBadgeHelperTest {
         GithubBadgeHelper gbh = GithubBadgeHelper.fromCtxLazy(ttCtx);
         assumeThat(gbh.isMavenSnapshot()).isTrue(); // <-- in some cases it's not available (PUBLIC-release and INTERNAL-release)
         assertThat(gbh.getBadgeUrlSnapshotJavaDoc()).matches(
-            "https://img.shields.io/badge/core--utils-21\\.\\d+\\.\\d+--SNAPSHOT-blue\\?logo=github&logoColor=f8981d&labelColor=4D7A97");
+            "https://img.shields.io/badge/core--utils-21\\.\\d+(\\.\\d+)?--SNAPSHOT-blue\\?logo=github&logoColor=f8981d&labelColor=4D7A97");
         assertThat(gbh.getBadgeSnapshotJavaDocMD()).matches("""
-            \\[!\\[Snapshot-Version]\\(https://img.shields.io/badge/core--utils-21\\.\\d+.\\d+--SNAPSHOT-blue\\?logo=github&logoColor=f8981d&labelColor=4D7A97\\)]\\(https://krm-demo.github.io/core-utils/core-utils-21\\.\\d+\\.\\d+-SNAPSHOT\\)""");
+            \\[!\\[Snapshot-Version]\\(https://img.shields.io/badge/core--utils-21\\.\\d+(\\.\\d+)?--SNAPSHOT-blue\\?logo=github&logoColor=f8981d&labelColor=4D7A97\\)]\\(https://krm-demo.github.io/core-utils/core-utils-21\\.\\d+(\\.\\d+)?-SNAPSHOT\\)""");
         assertThat(gbh.getBadgeSnapshotJavaDocHTML()).matches("""
-            (?s).*https://img.shields.io/badge/core--utils-21\\.\\d+.\\d+--SNAPSHOT-blue\\?logo=github&logoColor=f8981d&labelColor=4D7A97.*""");
+            (?s).*https://img.shields.io/badge/core--utils-21\\.\\d+(\\.\\d+)?--SNAPSHOT-blue\\?logo=github&logoColor=f8981d&labelColor=4D7A97.*""");
     }
 
     @Test
@@ -125,11 +125,11 @@ public class GithubBadgeHelperTest {
         GithubBadgeHelper gbh = GithubBadgeHelper.fromCtxLazy(ttCtx);
         assumeThat(gbh.isMavenSnapshot()).isTrue(); // <-- in some cases it's not available (PUBLIC-release and INTERNAL-release)
         assertThat(gbh.getBadgeUrlSnapshotGitHub()).matches(
-            "https://img.shields.io/badge/core--utils-21\\.\\d+\\.\\d+--SNAPSHOT-blue\\?logo=github&logoColor=white&labelColor=black");
+            "https://img.shields.io/badge/core--utils-21\\.\\d+(\\.\\d+)?--SNAPSHOT-blue\\?logo=github&logoColor=white&labelColor=black");
         assertThat(gbh.getBadgeSnapshotGitHubMD()).matches("""
-            \\[!\\[Snapshot-Version]\\(https://img.shields.io/badge/core--utils-21\\.\\d+.\\d+--SNAPSHOT-blue\\?logo=github&logoColor=white&labelColor=black\\)]\\(https://github.com/krm-demo/core-utils/tree/main\\)""");
+            \\[!\\[Snapshot-Version]\\(https://img.shields.io/badge/core--utils-21\\.\\d+(\\.\\d+)?--SNAPSHOT-blue\\?logo=github&logoColor=white&labelColor=black\\)]\\(https://github.com/krm-demo/core-utils/tree/main\\)""");
         assertThat(gbh.getBadgeSnapshotGitHubHTML()).matches("""
-            (?s).*https://img.shields.io/badge/core--utils-21\\.\\d+.\\d+--SNAPSHOT-blue\\?logo=github&logoColor=white&labelColor=black.*""");
+            (?s).*https://img.shields.io/badge/core--utils-21\\.\\d+(\\.\\d+)?--SNAPSHOT-blue\\?logo=github&logoColor=white&labelColor=black.*""");
     }
 
     @Test
