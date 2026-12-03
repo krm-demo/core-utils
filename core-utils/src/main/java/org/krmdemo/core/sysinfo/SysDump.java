@@ -1,8 +1,8 @@
 package org.krmdemo.core.sysinfo;
 
 import org.krmdemo.cu.CU;
-import org.krmdemo.core.io.MoreProperties;
-import org.krmdemo.core.json.Json;
+import org.krmdemo.core.io.CuProperties;
+import org.krmdemo.core.json.CuJson;
 
 
 import org.apache.commons.text.StringEscapeUtils;
@@ -19,10 +19,10 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
-import static org.krmdemo.core.collect.MoreStreams.linkedMap;
-import static org.krmdemo.core.collect.MoreStreams.nameValue;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuStreams.linkedMap;
+import static org.krmdemo.core.collect.CuStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
 
 /**
  * TODO: provide the comprehensive Java-Doc
@@ -55,7 +55,7 @@ public class SysDump {
     public static NavigableMap<String,String> dumpSysProps() {
         return sortedMap(System.getProperties().entrySet()
             .stream()
-            .map(MoreProperties::propEntryEsc));
+            .map(CuProperties::propEntryEsc));
     }
 
     /**
@@ -128,7 +128,7 @@ public class SysDump {
                 nameValue("isOther", fileAtrrs.isOther())
             ));
         } catch (Exception ex) {
-            return dumpAsJsonTxt(Json.errorFrom(ex));
+            return dumpAsJsonTxt(CuJson.errorFrom(ex));
         }
     }
 

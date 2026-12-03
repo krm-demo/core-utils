@@ -15,7 +15,7 @@ import java.nio.file.Path;
  *   jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg dark          # any function, file and theme
  *   jbang -Dcu.version=21.30.4 examples/jbang/PlotSvg.java ...            # a fixed version of th-tool
  * </pre>
- * The template is one line: everything else (axes, ticks, intercepts and extrema, labels) is core-utils' Plot.
+ * The template is one line: everything else (axes, ticks, intercepts and extrema, labels) is core-utils' CuPlot.
  */
 public class PlotSvg {
 

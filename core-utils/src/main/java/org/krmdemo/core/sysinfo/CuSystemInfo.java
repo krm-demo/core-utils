@@ -6,7 +6,7 @@ import java.util.concurrent.Callable;
 
 /**
  * A snapshot of the most useful facts about the running JVM and its host, taken with {@link #current()}.
- * Dumped with {@link org.krmdemo.core.dump.Dump} it gives a short environment report for logs and bug reports.
+ * Dumped with {@link org.krmdemo.core.dump.CuDump} it gives a short environment report for logs and bug reports.
  *
  * @param hostName      the host name (or {@code "unknown"})
  * @param userName      the user that runs the JVM ({@code user.name})
@@ -20,7 +20,7 @@ import java.util.concurrent.Callable;
  * @param maxMemoryMb   the maximum heap size in megabytes
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public record SystemInfo(
+public record CuSystemInfo(
     String hostName,
     String userName,
     String osName,
@@ -36,8 +36,8 @@ public record SystemInfo(
     /**
      * @return the facts about the current JVM and host
      */
-    public static SystemInfo current() {
-        return new SystemInfo(
+    public static CuSystemInfo current() {
+        return new CuSystemInfo(
             resolveHostName(),
             System.getProperty("user.name"),
             System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ")",

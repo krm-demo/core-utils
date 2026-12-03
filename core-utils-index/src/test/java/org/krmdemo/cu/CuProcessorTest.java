@@ -127,6 +127,12 @@ class CuProcessorTest {
         assertThat(CuIndex.isName("")).isFalse();
         assertThat(CuIndex.isName("a-b")).isFalse();
         assertThat(CuIndex.isName("_ok1")).isTrue();
+        // the Cu prefix of core-utils' entry points is not part of their namespace
+        assertThat(CuIndex.namespaceOf("org.krmdemo.core.text.CuStrings")).isEqualTo("Strings");
+        assertThat(CuIndex.namespaceOf("org.krmdemo.core.plot.LaTex")).isEqualTo("LaTex");
+        assertThat(CuIndex.namespaceOf("a.Cup")).isEqualTo("Cup");
+        assertThat(CuIndex.namespaceOf("a.Cu")).isEqualTo("Cu");
+        assertThat(CuIndex.parseLine("a.b.CuText", "t").namespace()).isEqualTo("Text");
     }
 
     // --------------------------------------------------------------------------------------------

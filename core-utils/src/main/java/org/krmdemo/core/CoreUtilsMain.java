@@ -1,6 +1,6 @@
 package org.krmdemo.core;
 
-import org.krmdemo.core.buildinfo.BuildInfo;
+import org.krmdemo.core.buildinfo.CuBuildInfo;
 import org.krmdemo.core.buildinfo.CoreUtilsBuildInfo;
 
 /**
@@ -16,7 +16,7 @@ public class CoreUtilsMain {
      */
     public static void main(String... args) {
         System.out.println("This is a Main-class of 'core-utils' library (just a test message here)");
-        BuildInfo buildInfo = CoreUtilsBuildInfo.getInstance();
+        CuBuildInfo buildInfo = CoreUtilsBuildInfo.getInstance();
         System.out.println(buildInfo);
     }
 

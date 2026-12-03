@@ -2,8 +2,8 @@
 //JAVA 21+
 //DEPS io.github.krm-demo:core-utils:${cu.version:RELEASE}
 
-import org.krmdemo.core.dump.Dump;
-import org.krmdemo.core.dump.Theme;
+import org.krmdemo.core.dump.CuDump;
+import org.krmdemo.core.dump.DumpTheme;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,10 +30,10 @@ public class DumpJson {
             if (args[i].equals("--yaml")) yaml = true;
             if (args[i].equals("--save") && i + 1 < args.length) save = args[++i];
         }
-        Object tree = Dump.MAPPER.readTree(input);
-        Dump dump = yaml ? Dump.yaml(tree) : Dump.json(tree);
+        Object tree = CuDump.MAPPER.readTree(input);
+        CuDump dump = yaml ? CuDump.yaml(tree) : CuDump.json(tree);
         if (save != null) {
-            dump.theme(Theme.DARK).terminal("$ " + String.join(" ", args)).save(Path.of(save));
+            dump.theme(DumpTheme.DARK).terminal("$ " + String.join(" ", args)).save(Path.of(save));
             System.out.println("saved " + save);
         } else {
             dump.print(System.out);

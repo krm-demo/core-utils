@@ -34,19 +34,19 @@ import java.util.Objects;
  * {@snippet :
  * record Point(int x, int y, String label) {}
  *
- * Dump.json(new Point(1, 2, "A")).text();
+ * CuDump.json(new Point(1, 2, "A")).text();
  * // {
  * //   "x": 1,
  * //   "y": 2,
  * //   "label": "A"
  * // }
  *
- * Dump.yaml(Map.of("tags", List.of("a", "b"))).html();             // <pre class="cu-dump ..."> with colored spans
- * Dump.json(data).theme(Theme.DARK).terminal("$ cat data.json").svg(); // a picture of a terminal window
+ * CuDump.yaml(Map.of("tags", List.of("a", "b"))).html();             // <pre class="cu-dump ..."> with colored spans
+ * CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a picture of a terminal window
  * }
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public final class Dump {
+public final class CuDump {
 
     /**
      * The syntax of a dump.
@@ -73,11 +73,11 @@ public final class Dump {
 
     private final Syntax syntax;
     private final JsonNode root;
-    private final Theme theme;
+    private final DumpTheme theme;
     private final String terminalTitle;
     private final int fontSize;
 
-    private Dump(Syntax syntax, JsonNode root, Theme theme, String terminalTitle, int fontSize) {
+    private CuDump(Syntax syntax, JsonNode root, DumpTheme theme, String terminalTitle, int fontSize) {
         this.syntax = syntax;
         this.root = root;
         this.theme = theme;
@@ -87,18 +87,18 @@ public final class Dump {
 
     /**
      * @param value any object (or a {@link JsonNode})
-     * @return a JSON dump of that object with the {@link Theme#LIGHT} theme
+     * @return a JSON dump of that object with the {@link DumpTheme#LIGHT} theme
      */
-    public static Dump json(Object value) {
-        return new Dump(Syntax.JSON, toTree(value), Theme.LIGHT, null, 14);
+    public static CuDump json(Object value) {
+        return new CuDump(Syntax.JSON, toTree(value), DumpTheme.LIGHT, null, 14);
     }
 
     /**
      * @param value any object (or a {@link JsonNode})
-     * @return a YAML dump of that object with the {@link Theme#LIGHT} theme
+     * @return a YAML dump of that object with the {@link DumpTheme#LIGHT} theme
      */
-    public static Dump yaml(Object value) {
-        return new Dump(Syntax.YAML, toTree(value), Theme.LIGHT, null, 14);
+    public static CuDump yaml(Object value) {
+        return new CuDump(Syntax.YAML, toTree(value), DumpTheme.LIGHT, null, 14);
     }
 
     /**
@@ -106,8 +106,8 @@ public final class Dump {
      * @param value  any object (or a {@link JsonNode})
      * @return a dump of that object in the given syntax
      */
-    public static Dump of(Syntax syntax, Object value) {
-        return new Dump(Objects.requireNonNull(syntax, "syntax"), toTree(value), Theme.LIGHT, null, 14);
+    public static CuDump of(Syntax syntax, Object value) {
+        return new CuDump(Objects.requireNonNull(syntax, "syntax"), toTree(value), DumpTheme.LIGHT, null, 14);
     }
 
     /**
@@ -122,27 +122,27 @@ public final class Dump {
      * @param theme colors to use
      * @return the same dump with other colors
      */
-    public Dump theme(Theme theme) {
-        return new Dump(syntax, root, Objects.requireNonNull(theme, "theme"), terminalTitle, fontSize);
+    public CuDump theme(DumpTheme theme) {
+        return new CuDump(syntax, root, Objects.requireNonNull(theme, "theme"), terminalTitle, fontSize);
     }
 
     /**
      * @param title the title of the window (like the command that printed the dump), or {@code null}
      * @return the same dump, whose SVG is drawn inside a terminal window
      */
-    public Dump terminal(String title) {
-        return new Dump(syntax, root, theme, title == null ? "" : title, fontSize);
+    public CuDump terminal(String title) {
+        return new CuDump(syntax, root, theme, title == null ? "" : title, fontSize);
     }
 
     /**
      * @param fontSizePx font size of HTML and SVG output in pixels
      * @return the same dump with another font size
      */
-    public Dump fontSize(int fontSizePx) {
+    public CuDump fontSize(int fontSizePx) {
         if (fontSizePx <= 0) {
             throw new IllegalArgumentException("font size must be positive: " + fontSizePx);
         }
-        return new Dump(syntax, root, theme, terminalTitle, fontSizePx);
+        return new CuDump(syntax, root, theme, terminalTitle, fontSizePx);
     }
 
     /**
@@ -155,7 +155,7 @@ public final class Dump {
     /**
      * @return the lines of the dump as tokens (for custom renderers)
      */
-    public List<List<Token>> lines() {
+    public List<List<DumpToken>> lines() {
         return syntax == Syntax.JSON ? Layout.JSON.lines(root) : Layout.YAML.lines(root);
     }
 
@@ -166,7 +166,7 @@ public final class Dump {
      */
     public String text() {
         StringBuilder sb = new StringBuilder();
-        for (List<Token> line : lines()) {
+        for (List<DumpToken> line : lines()) {
             if (!sb.isEmpty()) {
                 sb.append('\n');
             }
@@ -180,12 +180,12 @@ public final class Dump {
      */
     public String ansi() {
         StringBuilder sb = new StringBuilder();
-        for (List<Token> line : lines()) {
+        for (List<DumpToken> line : lines()) {
             if (!sb.isEmpty()) {
                 sb.append('\n');
             }
-            for (Token token : line) {
-                String code = token.kind() == Token.Kind.SPACE ? null : theme.ansi().get(token.kind());
+            for (DumpToken token : line) {
+                String code = token.kind() == DumpToken.Kind.SPACE ? null : theme.ansi().get(token.kind());
                 if (code == null) {
                     sb.append(token.text());
                 } else {
@@ -228,21 +228,21 @@ public final class Dump {
         StringBuilder sb = new StringBuilder();
         String syntaxClass = "cu-dump-" + syntax.name().toLowerCase(Locale.ROOT);
         sb.append("<pre class=\"cu-dump ").append(syntaxClass).append(" cu-dump-theme-").append(theme.name()).append('"');
-        if (theme.mode() != Theme.Mode.CSS_CLASSES) {
+        if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {
             sb.append(" style=\"background:").append(theme.cssBackground())
                 .append(";color:").append(theme.cssForeground())
                 .append(";font-family:").append(MONOSPACE.replace("'", "&#39;"))
                 .append(";font-size:").append(fontSize).append("px;padding:0.75em 1em;border-radius:6px\"");
         }
         sb.append('>');
-        List<List<Token>> lines = lines();
+        List<List<DumpToken>> lines = lines();
         for (int i = 0; i < lines.size(); i++) {
-            for (Token token : lines.get(i)) {
+            for (DumpToken token : lines.get(i)) {
                 String text = Markup.escape(token.text());
                 if (!theme.colored(token.kind())) {
                     sb.append(text);
-                } else if (theme.mode() == Theme.Mode.CSS_CLASSES) {
-                    sb.append("<span class=\"").append(Theme.cssClass(token.kind())).append("\">")
+                } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
+                    sb.append("<span class=\"").append(DumpTheme.cssClass(token.kind())).append("\">")
                         .append(text).append("</span>");
                 } else {
                     sb.append("<span style=\"color:").append(theme.cssColor(token.kind())).append("\">")
@@ -282,7 +282,7 @@ public final class Dump {
      * @return the dump as a standalone SVG picture (monospace text; a terminal window if {@link #terminal} was set)
      */
     public String svg() {
-        List<List<Token>> lines = lines();
+        List<List<DumpToken>> lines = lines();
         int maxLen = lines.stream()
             .mapToInt(line -> line.stream().mapToInt(t -> t.text().codePointCount(0, t.text().length())).sum())
             .max().orElse(0);
@@ -326,12 +326,12 @@ public final class Dump {
         for (int i = 0; i < lines.size(); i++) {
             sb.append(String.format(Locale.ROOT, "<tspan x=\"%.1f\" y=\"%.1f\">",
                 pad, barHeight + pad + fontSize * 0.8 + i * lineHeight));
-            for (Token token : lines.get(i)) {
+            for (DumpToken token : lines.get(i)) {
                 String text = Markup.escape(token.text());
                 if (!theme.colored(token.kind())) {
                     sb.append(text);
-                } else if (theme.mode() == Theme.Mode.CSS_CLASSES) {
-                    sb.append("<tspan class=\"").append(Theme.cssClass(token.kind())).append("\">")
+                } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
+                    sb.append("<tspan class=\"").append(DumpTheme.cssClass(token.kind())).append("\">")
                         .append(text).append("</tspan>");
                 } else {
                     sb.append("<tspan style=\"fill:").append(theme.cssColor(token.kind())).append("\">")

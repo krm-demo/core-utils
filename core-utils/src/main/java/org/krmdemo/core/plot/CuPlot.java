@@ -14,7 +14,7 @@ import java.util.function.DoubleUnaryOperator;
 /**
  * Simple math plots as SVG, with the look of matplotlib's defaults, from Java or from a th-tool template:
  * {@snippet :
- * String svg = Plot.plot()
+ * String svg = CuPlot.plot()
  *     .title("y = x^2 - 2x - 3")
  *     .function("x^2 - 2x - 3")
  *     .markIntercepts().markExtrema()
@@ -25,7 +25,7 @@ import java.util.function.DoubleUnaryOperator;
  *     <li>functions as text ({@link MathExpr}), data points from JSON ({@code [[x, y], ...]} or
  *         {@code [{"x": .., "y": ..}, ...]}), single marks with labels;</li>
  *     <li>intercepts with the axes and extrema are found and labelled, like {@code (−1, 0)};</li>
- *     <li>labels and titles take TeX math ({@link TexSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};</li>
+ *     <li>labels and titles take TeX math ({@link LaTexSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};</li>
  *     <li>ranges, ticks and the legend corner are chosen automatically, and can be set;</li>
  *     <li>axes through the origin when it is visible (like a math textbook), a box otherwise;</li>
  *     <li>{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,
@@ -33,7 +33,7 @@ import java.util.function.DoubleUnaryOperator;
  * </ul>
  */
 @CU
-public final class Plot {
+public final class CuPlot {
 
     /** matplotlib's default color cycle ("tab10") */
     static final List<String> COLORS = List.of("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
@@ -65,7 +65,7 @@ public final class Plot {
         // anchor: 0 above-right, 1 below-left, 2 below-right, 3 below, 4 above
     }
 
-    private Plot(int width, int height) {
+    private CuPlot(int width, int height) {
         this.width = width;
         this.height = height;
     }
@@ -73,8 +73,8 @@ public final class Plot {
     /**
      * @return a plot of 640 x 480 pixels (matplotlib's default figure size)
      */
-    public static Plot plot() {
-        return new Plot(640, 480);
+    public static CuPlot plot() {
+        return new CuPlot(640, 480);
     }
 
     /**
@@ -82,15 +82,15 @@ public final class Plot {
      * @param height the height in pixels
      * @return an empty plot of that size
      */
-    public static Plot plot(int width, int height) {
-        return new Plot(width, height);
+    public static CuPlot plot(int width, int height) {
+        return new CuPlot(width, height);
     }
 
     /**
      * @param tex the title, TeX math allowed: {@code y = x^2 - 2x - 3}
      * @return this plot
      */
-    public Plot title(String tex) {
+    public CuPlot title(String tex) {
         this.title = tex;
         return this;
     }
@@ -100,7 +100,7 @@ public final class Plot {
      * @param yTex the label of the vertical axis (default {@code y})
      * @return this plot
      */
-    public Plot labels(String xTex, String yTex) {
+    public CuPlot labels(String xTex, String yTex) {
         this.xLabel = xTex;
         this.yLabel = yTex;
         return this;
@@ -111,7 +111,7 @@ public final class Plot {
      * @param max the right end
      * @return this plot
      */
-    public Plot x(double min, double max) {
+    public CuPlot x(double min, double max) {
         this.xMin = Math.min(min, max);
         this.xMax = Math.max(min, max);
         return this;
@@ -122,7 +122,7 @@ public final class Plot {
      * @param max the top
      * @return this plot
      */
-    public Plot y(double min, double max) {
+    public CuPlot y(double min, double max) {
         this.yMin = Math.min(min, max);
         this.yMax = Math.max(min, max);
         return this;
@@ -132,7 +132,7 @@ public final class Plot {
      * @param on whether to draw the grid (default: on)
      * @return this plot
      */
-    public Plot grid(boolean on) {
+    public CuPlot grid(boolean on) {
         this.grid = on;
         return this;
     }
@@ -142,7 +142,7 @@ public final class Plot {
      *              everywhere; {@code false}: about 40 KB smaller, drawn with the fonts of the viewer's machine
      * @return this plot
      */
-    public Plot embedFonts(boolean embed) {
+    public CuPlot embedFonts(boolean embed) {
         this.embedFonts = embed;
         return this;
     }
@@ -151,7 +151,7 @@ public final class Plot {
      * @param name {@code auto} (follows the viewer's light or dark mode), {@code light} or {@code dark}
      * @return this plot
      */
-    public Plot theme(String name) {
+    public CuPlot theme(String name) {
         String n = name == null ? "auto" : name.toLowerCase(Locale.ROOT);
         if (!List.of("auto", "light", "dark").contains(n)) {
             throw new IllegalArgumentException("theme '" + name + "': use 'auto', 'light' or 'dark'");
@@ -164,7 +164,7 @@ public final class Plot {
      * @param expr a function of {@code x}, like {@code x^2 - 2x - 3}; its legend label is {@code y = <expr>}
      * @return this plot
      */
-    public Plot function(String expr) {
+    public CuPlot function(String expr) {
         return function(expr, "y = " + expr);
     }
 
@@ -173,7 +173,7 @@ public final class Plot {
      * @param texLabel its label in the legend (TeX math allowed); empty for none
      * @return this plot
      */
-    public Plot function(String expr, String texLabel) {
+    public CuPlot function(String expr, String texLabel) {
         series.add(new Series(texLabel, MathExpr.parse(expr), null, true, nextColor(), false));
         return this;
     }
@@ -183,7 +183,7 @@ public final class Plot {
      * @param texLabel the label in the legend
      * @return this plot
      */
-    public Plot points(Collection<?> points, String texLabel) {
+    public CuPlot points(Collection<?> points, String texLabel) {
         series.add(new Series(texLabel, null, toPoints(points), false, nextColor(), false));
         return this;
     }
@@ -193,7 +193,7 @@ public final class Plot {
      * @param texLabel the label in the legend
      * @return this plot
      */
-    public Plot line(Collection<?> points, String texLabel) {
+    public CuPlot line(Collection<?> points, String texLabel) {
         series.add(new Series(texLabel, null, toPoints(points), true, nextColor(), false));
         return this;
     }
@@ -202,16 +202,16 @@ public final class Plot {
      * @param color the color of the last function or data series: a CSS color, {@code #hex} or {@code C0 ... C9}
      * @return this plot
      */
-    public Plot color(String color) {
+    public CuPlot color(String color) {
         Series last = last();
-        series.set(series.size() - 1, last.with(TexSvg.cssColor(color), last.dashed));
+        series.set(series.size() - 1, last.with(LaTexSvg.cssColor(color), last.dashed));
         return this;
     }
 
     /**
      * @return this plot, with the last function or line dashed (an envelope, an asymptote, a guide)
      */
-    public Plot dashed() {
+    public CuPlot dashed() {
         Series last = last();
         series.set(series.size() - 1, last.with(last.color, true));
         return this;
@@ -238,8 +238,8 @@ public final class Plot {
      * @param spec the description
      * @return the plot
      */
-    public static Plot plotOf(Map<String, ?> spec) {
-        Plot plot = plot(intOf(spec, "width", 640), intOf(spec, "height", 480));
+    public static CuPlot plotOf(Map<String, ?> spec) {
+        CuPlot plot = plot(intOf(spec, "width", 640), intOf(spec, "height", 480));
         if (spec.get("title") != null) {
             plot.title(String.valueOf(spec.get("title")));
         }
@@ -324,7 +324,7 @@ public final class Plot {
      * @param texLabel its label; {@code null} for the coordinates, like {@code (1, −4)}
      * @return this plot
      */
-    public Plot mark(double x, double y, String texLabel) {
+    public CuPlot mark(double x, double y, String texLabel) {
         marks.add(new Mark(x, y, texLabel == null ? coordinates(x, y) : texLabel, COLORS.get(0), 0));
         return this;
     }
@@ -332,7 +332,7 @@ public final class Plot {
     /**
      * @return this plot, with the points where each function crosses the axes marked and labelled
      */
-    public Plot markIntercepts() {
+    public CuPlot markIntercepts() {
         this.markIntercepts = true;
         return this;
     }
@@ -340,7 +340,7 @@ public final class Plot {
     /**
      * @return this plot, with the minima and maxima of each function marked and labelled
      */
-    public Plot markExtrema() {
+    public CuPlot markExtrema() {
         this.markExtrema = true;
         return this;
     }
@@ -473,7 +473,7 @@ public final class Plot {
             .append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)
             .append("\" font-family=\"").append(FONT.replace("\"", "'")).append("\">\n");
         if (title != null) {
-            svg.append("  <title>").append(TexSvg.escape(TexSvg.toPlain(title))).append("</title>\n");
+            svg.append("  <title>").append(LaTexSvg.escape(LaTexSvg.toPlain(title))).append("</title>\n");
         }
         svg.append("  <style>").append(css()).append("</style>\n");
         svg.append("  <defs><clipPath id=\"area\"><rect x=\"").append(left).append("\" y=\"").append(top)
@@ -523,7 +523,7 @@ public final class Plot {
             }
             svg.append("  <circle class=\"mark\" cx=\"").append(n(px)).append("\" cy=\"").append(n(py))
                 .append("\" r=\"4.5\" fill=\"").append(m.color).append("\"/>\n");
-            double textW = TexSvg.toPlain(m.label).length() * 7.4;
+            double textW = LaTexSvg.toPlain(m.label).length() * 7.4;
             List<Integer> anchors = new ArrayList<>(List.of(m.anchor, 0, 2, 1, 4, 3));
             for (int a : anchors.stream().distinct().toList()) {
                 String anchor = a == 1 ? "end" : (a == 3 || a == 4) ? "middle" : "start";
@@ -537,7 +537,7 @@ public final class Plot {
                 if (inside && taken.stream().noneMatch(t -> box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) {
                     taken.add(box);
                     svg.append("  <text class=\"ml\" x=\"").append(n(tx)).append("\" y=\"").append(n(ty))
-                        .append("\" text-anchor=\"").append(anchor).append("\">").append(TexSvg.toTspans(m.label))
+                        .append("\" text-anchor=\"").append(anchor).append("\">").append(LaTexSvg.toTspans(m.label))
                         .append("</text>\n");
                     break;
                 }
@@ -546,7 +546,7 @@ public final class Plot {
 
         if (title != null) {
             svg.append("  <text class=\"title\" x=\"").append(width / 2).append("\" y=\"30\" text-anchor=\"middle\">")
-                .append(TexSvg.toTspans(title)).append("</text>\n");
+                .append(LaTexSvg.toTspans(title)).append("</text>\n");
         }
         legend(svg, fr);
         svg.append("</svg>\n");
@@ -625,7 +625,7 @@ public final class Plot {
             ticks.append(" M").append(n(px)).append(',').append(n(axisY - 3)).append(" v6");
             if (!skipXTicks.contains(Math.round(t * 1e6))) {
                 labels.append("    <text x=\"").append(n(px)).append("\" y=\"").append(n(axisY + 18))
-                    .append("\" text-anchor=\"middle\">").append(TexSvg.toTspans(number(t))).append("</text>\n");
+                    .append("\" text-anchor=\"middle\">").append(LaTexSvg.toTspans(number(t))).append("</text>\n");
             }
         }
         for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v <= fr.yr[1] + 1e-9; v += yStep) {
@@ -638,7 +638,7 @@ public final class Plot {
             ticks.append(" M").append(n(axisX - 3)).append(',').append(n(py)).append(" h6");
             if (!skipYTicks.contains(Math.round(t * 1e6))) {
                 labels.append("    <text x=\"").append(n(axisX - 7)).append("\" y=\"").append(n(py + 4))
-                    .append("\" text-anchor=\"end\">").append(TexSvg.toTspans(number(t))).append("</text>\n");
+                    .append("\" text-anchor=\"end\">").append(LaTexSvg.toTspans(number(t))).append("</text>\n");
             }
         }
         if (originX && originY) {
@@ -657,9 +657,9 @@ public final class Plot {
         svg.append("  <path class=\"tick\" d=\"").append(ticks.toString().strip()).append("\"/>\n");
         svg.append("  <g class=\"tl\">\n").append(labels).append("  </g>\n");
         svg.append("  <text class=\"al\" x=\"").append(n(xEnd + 2)).append("\" y=\"").append(n(axisY - 9))
-            .append("\" text-anchor=\"end\">").append(TexSvg.toTspans(xLabel)).append("</text>\n");
+            .append("\" text-anchor=\"end\">").append(LaTexSvg.toTspans(xLabel)).append("</text>\n");
         svg.append("  <text class=\"al\" x=\"").append(n(axisX + 9)).append("\" y=\"").append(n(yEnd + 8))
-            .append("\">").append(TexSvg.toTspans(yLabel)).append("</text>\n");
+            .append("\">").append(LaTexSvg.toTspans(yLabel)).append("</text>\n");
     }
 
     private void legend(StringBuilder svg, Frame fr) {
@@ -668,7 +668,7 @@ public final class Plot {
             return;
         }
         int lineH = 22;
-        double textW = shown.stream().mapToDouble(s -> TexSvg.toPlain(s.label).length() * 8.0).max().orElse(40);
+        double textW = shown.stream().mapToDouble(s -> LaTexSvg.toPlain(s.label).length() * 8.0).max().orElse(40);
         double w = textW + 50;
         double h = shown.size() * lineH + 10;
         double[][] corners = {
@@ -702,7 +702,7 @@ public final class Plot {
             if (s.f == null) {
                 svg.append("    <circle cx=\"23\" cy=\"").append(n(y)).append("\" r=\"3.5\" fill=\"").append(s.color).append("\"/>\n");
             }
-            svg.append("    <text class=\"lt\" x=\"44\" y=\"").append(n(y + 5)).append("\">").append(TexSvg.toTspans(s.label))
+            svg.append("    <text class=\"lt\" x=\"44\" y=\"").append(n(y + 5)).append("\">").append(LaTexSvg.toTspans(s.label))
                 .append("</text>\n");
         }
         svg.append("  </g>\n");

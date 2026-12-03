@@ -18,12 +18,12 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedListReversed;
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedSet;
-import static org.krmdemo.core.collect.MoreCollectors.toListReversed;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedSet;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedListReversed;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedMap;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedSet;
+import static org.krmdemo.core.collect.CuCollectors.toListReversed;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toSortedSet;
 
 /**
  * Utility-class that provides methods to transform the stream or var-args-arrays of values into linked or sorted sets
@@ -34,7 +34,7 @@ import static org.krmdemo.core.collect.MoreCollectors.toSortedSet;
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
-public class MoreStreams {
+public class CuStreams {
 
     // ===========================================================================================
     //            Utility-methods to convert IntStreams to List<Integer>
@@ -267,7 +267,7 @@ public class MoreStreams {
     @SuppressWarnings("varargs")
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(Map.Entry<K,V>... entriesArr) {
-        return sortedMap(Arrays.stream(entriesArr).filter(MoreStreams::entryIsValid));
+        return sortedMap(Arrays.stream(entriesArr).filter(CuStreams::entryIsValid));
     }
 
     /**
@@ -307,7 +307,7 @@ public class MoreStreams {
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(Stream<Map.Entry<K,V>> entries) {
         return entries
-            .filter(MoreStreams::entryIsValid)
+            .filter(CuStreams::entryIsValid)
             .collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -328,7 +328,7 @@ public class MoreStreams {
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
         return entries
-            .filter(MoreStreams::entryIsValid)
+            .filter(CuStreams::entryIsValid)
             .collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
     }
 
@@ -402,7 +402,7 @@ public class MoreStreams {
     public static <K, V> SequencedMap<K, V>
     linkedMap(Stream<Map.Entry<K,V>> entries) {
         return entries
-            .filter(MoreStreams::entryIsValid)
+            .filter(CuStreams::entryIsValid)
             .collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -423,7 +423,7 @@ public class MoreStreams {
     public static <K, V> SequencedMap<K, V>
     linkedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
         return entries
-            .filter(MoreStreams::entryIsValid)
+            .filter(CuStreams::entryIsValid)
             .collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
     }
 
@@ -452,7 +452,7 @@ public class MoreStreams {
 
     // --------------------------------------------------------------------------------------------
 
-    private MoreStreams() {
+    private CuStreams() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }

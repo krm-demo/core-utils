@@ -12,7 +12,7 @@ import org.thymeleaf.context.Context;
 import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.krmdemo.core.io.MoreProperties.propsMapResource;
+import static org.krmdemo.core.io.CuProperties.propsMapResource;
 
 /**
  * This unit-test is just a sandbox for using Thymeleaf-Engine for expression and iterations

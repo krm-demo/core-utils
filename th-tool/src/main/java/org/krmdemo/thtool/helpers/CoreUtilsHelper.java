@@ -3,8 +3,8 @@ package org.krmdemo.thtool.helpers;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 import org.krmdemo.core.time.DateTimeParts;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.dump.Dump;
-import org.krmdemo.core.dump.Theme;
+import org.krmdemo.core.dump.CuDump;
+import org.krmdemo.core.dump.DumpTheme;
 import org.krmdemo.thtool.ThymeleafTool;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
@@ -30,7 +30,7 @@ import java.util.function.Consumer;
  * the system properties and the runtime. The rest of the variable names belong to the user.
  * <pre>{@code
  *   [(${ cu.splitWordsList('a b c') })]             any public static method of a registered utility class
- *   [(${ cu.MoreStrings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
+ *   [(${ cu.Strings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
  *   [(${ cu.capitalize('hello') })]                 any registered class, JDK and Apache Commons included
  *   [(${ cu.StringUtils.capitalize('hello') })]     the same, choosing the class explicitly
  *   [(${ cu.env.HOME })]  [(${ cu.env('BUILD_ID', 'local') })]    environment variables
@@ -234,34 +234,34 @@ public class CoreUtilsHelper implements CuScope {
      * or {@code [(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]}.
      *
      * @param value object to dump
-     * @return {@link Dump#json(Object)}
+     * @return {@link CuDump#json(Object)}
      */
-    public Dump json(Object value) {
-        return Dump.json(value);
+    public CuDump json(Object value) {
+        return CuDump.json(value);
     }
 
     /**
      * A YAML-dump to render in a template, like {@code [(${cu.yaml(data).html()})]}.
      *
      * @param value object to dump
-     * @return {@link Dump#yaml(Object)}
+     * @return {@link CuDump#yaml(Object)}
      */
-    public Dump yaml(Object value) {
-        return Dump.yaml(value);
+    public CuDump yaml(Object value) {
+        return CuDump.yaml(value);
     }
 
     /**
-     * @return {@link Theme#LIGHT}
+     * @return {@link DumpTheme#LIGHT}
      */
-    public Theme getLight() {
-        return Theme.LIGHT;
+    public DumpTheme getLight() {
+        return DumpTheme.LIGHT;
     }
 
     /**
-     * @return {@link Theme#DARK}
+     * @return {@link DumpTheme#DARK}
      */
-    public Theme getDark() {
-        return Theme.DARK;
+    public DumpTheme getDark() {
+        return DumpTheme.DARK;
     }
 
     /**

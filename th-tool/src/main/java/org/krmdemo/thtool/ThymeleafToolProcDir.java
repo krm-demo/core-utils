@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.io.MoreFiles;
+import org.krmdemo.core.io.CuFiles;
 import org.thymeleaf.templateresolver.FileTemplateResolver;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -34,9 +34,9 @@ import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.summingInt;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedSet;
-import static org.krmdemo.core.io.MoreFiles.copyFile;
-import static org.krmdemo.core.io.MoreFiles.saveFileContent;
+import static org.krmdemo.core.collect.CuCollectors.toSortedSet;
+import static org.krmdemo.core.io.CuFiles.copyFile;
+import static org.krmdemo.core.io.CuFiles.saveFileContent;
 
 /**
  * Sub-command {@code process} of <b>{@code th-tool}</b> that transforms the input-templates
@@ -133,7 +133,7 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
         Result result = new Result();
         System.out.println("- processing result before --> " + DumpUtils.dumpAsJsonTxt(result));
         if (result.countTotal() > 0 && outputLocation != null && cleanOutput) {
-            int removedCount = MoreFiles.removeSilent(outputLocation);
+            int removedCount = CuFiles.removeSilent(outputLocation);
             if (removedCount > 0) {
                 System.out.printf("- output directory has been cleaned (%d items were removed);%n", removedCount);
             }

@@ -6,8 +6,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.util.Map;
 
-import static org.krmdemo.core.collect.MoreStreams.linkedMap;
-import static org.krmdemo.core.collect.MoreStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.linkedMap;
+import static org.krmdemo.core.collect.CuStreams.nameValue;
 
 /**
  * An example of Java-record to demonstrate the usage of Jackson-annotations

@@ -10,7 +10,7 @@ class names:
 
 ```html
 <p>[(${ cu.splitWordsList('a b c') })]</p>                 <!-- core-utils, flat on cu -->
-<p>[(${ cu.MoreStrings.splitWordsList('a b') })]</p>       <!-- the same, through its namespace -->
+<p>[(${ cu.Strings.splitWordsList('a b') })]</p>       <!-- the same, through its namespace -->
 <p>[(${ cu.slug(page.title) })]</p>                        <!-- your own @CU class -->
 <p>[(${ cu.capitalize('hello') })]</p>                     <!-- Apache Commons: the namespace is optional -->
 <p>[(${ cu.WordUtils.capitalize('a b') })]</p>             <!-- ...and picks the class when two have the name -->
@@ -71,7 +71,7 @@ nothing that starts processes, exits the JVM or uses reflection.
 ## TeX in templates
 
 Write a formula once in TeX, and ask each output for its form, with the same colors and symbols everywhere
-(`Tex` in core-utils, `cu.tex(...)` in templates):
+(`LaTex` in core-utils, `cu.tex(...)` in templates):
 
 | In a template | Gives | Drawn by |
 |---|---|---|

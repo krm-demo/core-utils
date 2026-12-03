@@ -23,18 +23,18 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.krmdemo.core.collect.MoreStreams.keyValue;
-import static org.krmdemo.core.collect.MoreStreams.linkedMap;
-import static org.krmdemo.core.collect.MoreStreams.linkedSet;
-import static org.krmdemo.core.collect.MoreStreams.nameValue;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
-import static org.krmdemo.core.collect.MoreStreams.sortedSet;
+import static org.krmdemo.core.collect.CuStreams.keyValue;
+import static org.krmdemo.core.collect.CuStreams.linkedMap;
+import static org.krmdemo.core.collect.CuStreams.linkedSet;
+import static org.krmdemo.core.collect.CuStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
+import static org.krmdemo.core.collect.CuStreams.sortedSet;
 
 /**
- * A unit-test to verify the utility-class {@link MoreStreams}
+ * A unit-test to verify the utility-class {@link CuStreams}
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class MoreStreamsTest {
+public class CuStreamsTest {
 
     @Test @Order(1)
     @DisplayName("Test of linkedSet(...) and sortedSet(...)")
@@ -189,32 +189,32 @@ public class MoreStreamsTest {
     @Test
     @DisplayName("ints and IntStream helpers")
     void testIntsHelpers() {
-        assertThat(MoreStreams.intsListRange(3, 6)).containsExactly(3, 4, 5);
-        assertThat(MoreStreams.intsListRangeClosed(3, 6)).containsExactly(3, 4, 5, 6);
-        assertThat(MoreStreams.intStream(Stream.of(1, 2, 3)).sum()).isEqualTo(6);
-        assertThat(MoreStreams.intStream(List.of(4, 5)).toArray()).containsExactly(4, 5);
+        assertThat(CuStreams.intsListRange(3, 6)).containsExactly(3, 4, 5);
+        assertThat(CuStreams.intsListRangeClosed(3, 6)).containsExactly(3, 4, 5, 6);
+        assertThat(CuStreams.intStream(Stream.of(1, 2, 3)).sum()).isEqualTo(6);
+        assertThat(CuStreams.intStream(List.of(4, 5)).toArray()).containsExactly(4, 5);
     }
 
     @Test
     @DisplayName("reversed(...), reversedArr(...), reversedList(...) and reversedLinkedList(...) of every input kind")
     void testReversedHelpers() {
-        assertThat(MoreStreams.reversed(List.of(1, 2, 3)).toArray()).containsExactly(3, 2, 1);
-        assertThat(MoreStreams.reversedArr(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
-        assertThat(MoreStreams.reversedList(1, 2, 3)).containsExactly(3, 2, 1);
-        assertThat(MoreStreams.reversedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
-        assertThat(MoreStreams.reversedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
-        assertThat(MoreStreams.reversedLinkedList(1, 2, 3)).containsExactly(3, 2, 1);
-        assertThat(MoreStreams.reversedLinkedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
-        assertThat(MoreStreams.reversedLinkedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
-        assertThat(MoreStreams.reversedList(List.of())).isEmpty();
+        assertThat(CuStreams.reversed(List.of(1, 2, 3)).toArray()).containsExactly(3, 2, 1);
+        assertThat(CuStreams.reversedArr(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
+        assertThat(CuStreams.reversedList(1, 2, 3)).containsExactly(3, 2, 1);
+        assertThat(CuStreams.reversedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
+        assertThat(CuStreams.reversedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
+        assertThat(CuStreams.reversedLinkedList(1, 2, 3)).containsExactly(3, 2, 1);
+        assertThat(CuStreams.reversedLinkedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
+        assertThat(CuStreams.reversedLinkedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
+        assertThat(CuStreams.reversedList(List.of())).isEmpty();
     }
 
     @Test
     @DisplayName("streamOf(Iterable), listTwiceOf(Iterable), sortedSet(Iterable) and linkedSet(Iterable)")
     void testIterableHelpers() {
         Iterable<String> letters = List.of("b", "a", "c", "a");
-        assertThat(MoreStreams.streamOf(letters)).containsExactly("b", "a", "c", "a");
-        assertThat(MoreStreams.listTwiceOf(letters)).containsExactly("b", "a", "c", "a", "b", "a", "c", "a");
+        assertThat(CuStreams.streamOf(letters)).containsExactly("b", "a", "c", "a");
+        assertThat(CuStreams.listTwiceOf(letters)).containsExactly("b", "a", "c", "a", "b", "a", "c", "a");
         assertThat(sortedSet(letters)).containsExactly("a", "b", "c");
         assertThat(linkedSet(letters)).containsExactly("b", "a", "c");
     }
@@ -222,13 +222,13 @@ public class MoreStreamsTest {
     @Test
     @DisplayName("Entries that are null, or have a null key or value, are skipped by every linkedMap/sortedMap")
     void testInvalidEntriesAreSkipped() {
-        assertThat(MoreStreams.entryIsValid(null)).isFalse();
-        assertThat(MoreStreams.entryIsValid(keyValue(null, 1))).isFalse();
-        assertThat(MoreStreams.entryIsValid(keyValue("a", null))).isFalse();
-        assertThat(MoreStreams.entryIsValid(keyValue("a", 1))).isTrue();
-        assertThat(MoreStreams.entryIsValid(keyValue("", 1))).as("blank key").isFalse();
-        assertThat(MoreStreams.entryIsValid(keyValue("a", " "))).as("blank value").isFalse();
-        assertThat(MoreStreams.entryIsValid(keyValue(new StringBuilder("k"), new StringBuilder("v")))).isTrue();
+        assertThat(CuStreams.entryIsValid(null)).isFalse();
+        assertThat(CuStreams.entryIsValid(keyValue(null, 1))).isFalse();
+        assertThat(CuStreams.entryIsValid(keyValue("a", null))).isFalse();
+        assertThat(CuStreams.entryIsValid(keyValue("a", 1))).isTrue();
+        assertThat(CuStreams.entryIsValid(keyValue("", 1))).as("blank key").isFalse();
+        assertThat(CuStreams.entryIsValid(keyValue("a", " "))).as("blank value").isFalse();
+        assertThat(CuStreams.entryIsValid(keyValue(new StringBuilder("k"), new StringBuilder("v")))).isTrue();
 
         assertThat(linkedMap(nameValue("b", 1), null, nameValue("a", null), keyValue(null, 3)))
             .containsExactly(Map.entry("b", 1));
@@ -245,15 +245,15 @@ public class MoreStreamsTest {
     @Test
     void testCreationIsProhibited() {
         UnsupportedOperationException uoExCSU = assertThrows(UnsupportedOperationException.class,
-            () -> ObjectProps.newInstance(MoreStreams.class)
+            () -> ObjectProps.newInstance(CuStreams.class)
         );
         assertThat(uoExCSU.getMessage()).isEqualTo(
-            "Cannot instantiate utility-class org.krmdemo.core.collect.MoreStreams");
+            "Cannot instantiate utility-class org.krmdemo.core.collect.CuStreams");
         // there's no dedicated test for collectors, because it's just a set of factory-methods
         UnsupportedOperationException uoExCC = assertThrows(UnsupportedOperationException.class,
-            () -> ObjectProps.newInstance(MoreCollectors.class)
+            () -> ObjectProps.newInstance(CuCollectors.class)
         );
         assertThat(uoExCC.getMessage()).isEqualTo(
-            "Cannot instantiate utility-class org.krmdemo.core.collect.MoreCollectors");
+            "Cannot instantiate utility-class org.krmdemo.core.collect.CuCollectors");
     }
 }

@@ -21,7 +21,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-class DumpTest {
+class CuDumpTest {
 
     static Map<String, Object> sample() {
         Map<String, Object> map = new LinkedHashMap<>();
@@ -36,7 +36,7 @@ class DumpTest {
 
     @Test
     void jsonText_keepsTypes() {
-        assertThat(Dump.json(sample()).text()).isEqualTo("""
+        assertThat(CuDump.json(sample()).text()).isEqualTo("""
             {
               "name": "core-utils",
               "version": 21.3,
@@ -54,7 +54,7 @@ class DumpTest {
 
     @Test
     void yamlText_keepsTypes() {
-        assertThat(Dump.yaml(sample()).text()).isEqualTo("""
+        assertThat(CuDump.yaml(sample()).text()).isEqualTo("""
             name: core-utils
             version: 21.3
             released: true
@@ -72,19 +72,19 @@ class DumpTest {
         tricky.put("quote", "say \"hi\"");
         tricky.put("multi", "line1\nline2\ttab \\ slash");
         tricky.put("control", "bell\u0007");
-        String json = Dump.json(tricky).text();
+        String json = CuDump.json(tricky).text();
         assertThat(json).contains("\"say \\\"hi\\\"\"", "\"line1\\nline2\\ttab \\\\ slash\"", "\"bell\\u0007\"");
-        assertThat(Dump.MAPPER.readValue(json, Map.class)).isEqualTo(tricky);
+        assertThat(CuDump.MAPPER.readValue(json, Map.class)).isEqualTo(tricky);
     }
 
     @Test
     void jsonText_emptyContainersAndScalars() {
-        assertThat(Dump.json(Map.of()).text()).isEqualTo("{}");
-        assertThat(Dump.json(List.of()).text()).isEqualTo("[]");
-        assertThat(Dump.json(42).text()).isEqualTo("42");
-        assertThat(Dump.json("x").text()).isEqualTo("\"x\"");
-        assertThat(Dump.json(null).text()).isEqualTo("null");
-        assertThat(Dump.json(LocalDate.of(2026, 12, 3)).text()).isEqualTo("\"2026-12-03\"");
+        assertThat(CuDump.json(Map.of()).text()).isEqualTo("{}");
+        assertThat(CuDump.json(List.of()).text()).isEqualTo("[]");
+        assertThat(CuDump.json(42).text()).isEqualTo("42");
+        assertThat(CuDump.json("x").text()).isEqualTo("\"x\"");
+        assertThat(CuDump.json(null).text()).isEqualTo("null");
+        assertThat(CuDump.json(LocalDate.of(2026, 12, 3)).text()).isEqualTo("\"2026-12-03\"");
     }
 
     @ParameterizedTest
@@ -93,14 +93,14 @@ class DumpTest {
         "'single", "\"double", "line1\nline2", "y", "N"})
     void yaml_quotesWhatWouldBeMisread(String value) {
         assertThat(Layout.yamlNeedsQuotes(value)).isTrue();
-        assertThat(Dump.yaml(Map.of("k", value)).text()).startsWith("k: \"");
+        assertThat(CuDump.yaml(Map.of("k", value)).text()).startsWith("k: \"");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"plain", "core-utils", "a:b", "x#y", "hello world", "v21.30", "C:\\dir", "ümlaut", "1.2.3"})
     void yaml_leavesPlainStringsAlone(String value) {
         assertThat(Layout.yamlNeedsQuotes(value)).isFalse();
-        assertThat(Dump.yaml(Map.of("k", value)).text()).isEqualTo("k: " + value);
+        assertThat(CuDump.yaml(Map.of("k", value)).text()).isEqualTo("k: " + value);
     }
 
     @Test
@@ -109,7 +109,7 @@ class DumpTest {
         map.put("list-of-obj", List.of(Map.of("a", 1), Map.of("b", List.of(1, 2))));
         map.put("matrix", List.of(List.of(1, 2), List.of()));
         map.put("empty", Map.of());
-        assertThat(Dump.yaml(map).text()).isEqualTo("""
+        assertThat(CuDump.yaml(map).text()).isEqualTo("""
             list-of-obj:
             - a: 1
             - b:
@@ -124,7 +124,7 @@ class DumpTest {
 
     @Test
     void html_escapesMarkup() {
-        String html = Dump.json(Map.of("k", "a\"b<c>&")).html();
+        String html = CuDump.json(Map.of("k", "a\"b<c>&")).html();
         assertThat(html)
             .startsWith("<pre class=\"cu-dump cu-dump-json cu-dump-theme-light\" style=\"background:#ffffff;")
             .contains("<span style=\"color:#008000\">a\\&quot;b&lt;c&gt;&amp;</span>")
@@ -134,33 +134,33 @@ class DumpTest {
 
     @Test
     void html_cssVariablesAndClasses() {
-        Dump dump = Dump.json(Map.of("k", 1));
-        assertThat(dump.theme(Theme.LIGHT.withMode(Theme.Mode.CSS_VARS)).html())
+        CuDump dump = CuDump.json(Map.of("k", 1));
+        assertThat(dump.theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_VARS)).html())
             .contains("background:var(--cu-dump-bg,#ffffff)")
             .contains("<span style=\"color:var(--cu-dump-key,#000080)\">k</span>")
             .contains("<span style=\"color:var(--cu-dump-number,#1750eb)\">1</span>");
-        assertThat(dump.theme(Theme.LIGHT.withMode(Theme.Mode.CSS_CLASSES)).html()).isEqualTo("""
+        assertThat(dump.theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).html()).isEqualTo("""
             <pre class="cu-dump cu-dump-json cu-dump-theme-light"><span class="cu-dump-punct">{</span>
               <span class="cu-dump-punct">&quot;</span><span class="cu-dump-key">k</span>\
             <span class="cu-dump-punct">&quot;:</span> <span class="cu-dump-number">1</span>
             <span class="cu-dump-punct">}</span></pre>""");
-        assertThat(dump.theme(Theme.PLAIN).html()).doesNotContain("<span");
+        assertThat(dump.theme(DumpTheme.PLAIN).html()).doesNotContain("<span");
     }
 
     @Test
     void ansi_colorsTokensButNotSpaces() {
-        assertThat(Dump.json(Map.of("a", true)).ansi()).isEqualTo(
+        assertThat(CuDump.json(Map.of("a", true)).ansi()).isEqualTo(
             "\u001B[90m{\u001B[0m\n" +
             "  \u001B[90m\"\u001B[0m\u001B[34ma\u001B[0m\u001B[90m\":\u001B[0m \u001B[35mtrue\u001B[0m\n" +
             "\u001B[90m}\u001B[0m");
-        assertThat(Dump.json(Map.of("a", true)).theme(Theme.PLAIN).ansi()).isEqualTo("{\n  \"a\": true\n}");
+        assertThat(CuDump.json(Map.of("a", true)).theme(DumpTheme.PLAIN).ansi()).isEqualTo("{\n  \"a\": true\n}");
     }
 
     @ParameterizedTest
     @CsvSource({"JSON,false", "YAML,false", "JSON,true", "YAML,true"})
-    void svg_isWellFormedXml(Dump.Syntax syntax, boolean terminal) throws Exception {
+    void svg_isWellFormedXml(CuDump.Syntax syntax, boolean terminal) throws Exception {
         Map<String, Object> tricky = Map.of("<tag>", "a & b \"c\" 'd'");
-        Dump dump = Dump.of(syntax, tricky).theme(Theme.DARK);
+        CuDump dump = CuDump.of(syntax, tricky).theme(DumpTheme.DARK);
         String svg = (terminal ? dump.terminal("$ cat x.json") : dump).svg();
         Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
@@ -172,7 +172,7 @@ class DumpTest {
 
     @Test
     void svgDataUri_decodesToSvg() {
-        Dump dump = Dump.yaml(sample());
+        CuDump dump = CuDump.yaml(sample());
         String uri = dump.svgDataUri();
         assertThat(uri).startsWith("data:image/svg+xml;base64,");
         String decoded = new String(Base64.getDecoder().decode(uri.substring(uri.indexOf(',') + 1)), StandardCharsets.UTF_8);
@@ -181,7 +181,7 @@ class DumpTest {
 
     @Test
     void save_choosesFormatByExtension(@TempDir Path dir) throws Exception {
-        Dump dump = Dump.json(sample());
+        CuDump dump = CuDump.json(sample());
         assertThat(Files.readString(dump.save(dir.resolve("a/b/x.json")))).isEqualTo(dump.text() + "\n");
         assertThat(Files.readString(dump.save(dir.resolve("x.svg")))).isEqualTo(dump.svg());
         assertThat(Files.readString(dump.save(dir.resolve("x.html")))).contains("<title>x.html</title>", dump.html());
@@ -190,16 +190,16 @@ class DumpTest {
 
     @Test
     void fontSize_mustBePositive() {
-        assertThatIllegalArgumentException().isThrownBy(() -> Dump.json(1).fontSize(0));
-        assertThat(Dump.json(1).fontSize(20).svg()).contains("font-size=\"20\"");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuDump.json(1).fontSize(0));
+        assertThat(CuDump.json(1).fontSize(20).svg()).contains("font-size=\"20\"");
     }
 
     @Test
     void dumpUtils_delegatesToDump() {
         Object value = sample();
-        assertThat(DumpUtils.dumpAsJsonTxt(value)).isEqualTo(Dump.json(value).text());
-        assertThat(DumpUtils.dumpAsYamlTxt(value)).isEqualTo(Dump.yaml(value).text());
-        assertThat(DumpUtils.dumpAsJsonHtml(value)).isEqualTo(Dump.json(value).html());
-        assertThat(DumpUtils.dumpAsYamlSvg(value)).isEqualTo(Dump.yaml(value).svg());
+        assertThat(DumpUtils.dumpAsJsonTxt(value)).isEqualTo(CuDump.json(value).text());
+        assertThat(DumpUtils.dumpAsYamlTxt(value)).isEqualTo(CuDump.yaml(value).text());
+        assertThat(DumpUtils.dumpAsJsonHtml(value)).isEqualTo(CuDump.json(value).html());
+        assertThat(DumpUtils.dumpAsYamlSvg(value)).isEqualTo(CuDump.yaml(value).svg());
     }
 }

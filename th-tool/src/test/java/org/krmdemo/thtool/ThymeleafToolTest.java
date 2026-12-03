@@ -16,7 +16,7 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.krmdemo.core.io.MoreFiles.loadFileAsText;
+import static org.krmdemo.core.io.CuFiles.loadFileAsText;
 
 /**
  * A functional-test for {@link ThymeleafTool} that executes it as the command-line application from the same JVM

@@ -13,7 +13,7 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.concurrent.Callable;
 
-import static org.krmdemo.core.io.MoreFiles.saveFileContent;
+import static org.krmdemo.core.io.CuFiles.saveFileContent;
 import static org.krmdemo.core.sysinfo.SysDump.fileAttrsAsJson;
 
 /**

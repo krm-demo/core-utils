@@ -39,7 +39,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
-public class Json {
+public class CuJson {
 
     @JsonInclude(Include.NON_EMPTY)
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -297,7 +297,7 @@ public class Json {
         return resourceStream;
     }
 
-    private Json() {
+    private CuJson() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }

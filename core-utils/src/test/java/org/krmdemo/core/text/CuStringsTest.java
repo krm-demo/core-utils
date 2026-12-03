@@ -13,18 +13,18 @@ import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.krmdemo.core.collect.MoreStreams.keyValue;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
-import static org.krmdemo.core.text.MoreStrings.countingCharsMap;
-import static org.krmdemo.core.text.MoreStrings.hasNoNewLineAtTheEnd;
-import static org.krmdemo.core.text.MoreStrings.joiningReversed;
-import static org.krmdemo.core.text.MoreStrings.requiredNonBlank;
-import static org.krmdemo.core.text.MoreStrings.splitWordsList;
+import static org.krmdemo.core.collect.CuStreams.keyValue;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
+import static org.krmdemo.core.text.CuStrings.countingCharsMap;
+import static org.krmdemo.core.text.CuStrings.hasNoNewLineAtTheEnd;
+import static org.krmdemo.core.text.CuStrings.joiningReversed;
+import static org.krmdemo.core.text.CuStrings.requiredNonBlank;
+import static org.krmdemo.core.text.CuStrings.splitWordsList;
 
 /**
- * A unit-test to verify the utility-class {@link MoreStrings}
+ * A unit-test to verify the utility-class {@link CuStrings}
  */
-public class MoreStringsTest {
+public class CuStringsTest {
 
     @Test
     void testRequiredNonBlank() {
@@ -73,8 +73,8 @@ public class MoreStringsTest {
     @Test
     void testSplitWords() {
         assertThat(splitWordsList("")).isEmpty();
-        assertThat(splitWordsList("A unit-test to verify the utility-class {@link MoreStrings}"))
-            .isEqualTo(List.of("A", "unit", "test", "to", "verify", "the",  "utility", "class", "link", "MoreStrings"));
+        assertThat(splitWordsList("A unit-test to verify the utility-class {@link CuStrings}"))
+            .isEqualTo(List.of("A", "unit", "test", "to", "verify", "the",  "utility", "class", "link", "CuStrings"));
     }
 
     @Test
@@ -120,9 +120,9 @@ public class MoreStringsTest {
     @Test
     void testCreationIsProhibited() {
         UnsupportedOperationException uoEx = assertThrows(UnsupportedOperationException.class,
-            () -> ObjectProps.newInstance(MoreStrings.class)
+            () -> ObjectProps.newInstance(CuStrings.class)
         );
         assertThat(uoEx.getMessage()).isEqualTo(
-            "Cannot instantiate utility-class org.krmdemo.core.text.MoreStrings");
+            "Cannot instantiate utility-class org.krmdemo.core.text.CuStrings");
     }
 }

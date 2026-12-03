@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  * An enumeration {@link MergeFunction} could be used to handle the entries with the same {@link Map.Entry#getKey() key}.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public class MoreCollectors {
+public class CuCollectors {
 
     /**
      * The same as {@link Collectors#toList()}, but tp collect the items in <b>reverse order</b>.
@@ -278,7 +278,7 @@ public class MoreCollectors {
 
     // --------------------------------------------------------------------------------------------
 
-    private MoreCollectors() {
+    private CuCollectors() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }

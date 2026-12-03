@@ -7,7 +7,7 @@ import org.krmdemo.core.time.LinkedDateTimePartsMap.LinkedParts;
 import java.util.Collection;
 import java.util.SequencedMap;
 
-import static org.krmdemo.core.text.MoreStrings.multiLine;
+import static org.krmdemo.core.text.CuStrings.multiLine;
 
 /**
  * This class represents a plain sequence of <b>{@code git}</b>-commits.
@@ -25,7 +25,7 @@ public class GitLogInfo {
     }
 
     /**
-     * Dump <b>{@code git}</b>-commits in a way similar to command-line statement:<pre>{code
+     * CuDump <b>{@code git}</b>-commits in a way similar to command-line statement:<pre>{code
      *      ...> git log --oneline}
      * </pre>
      *

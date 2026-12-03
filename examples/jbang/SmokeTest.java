@@ -3,8 +3,8 @@
 //DEPS io.github.krm-demo:core-utils:${cu.version:RELEASE}
 
 import org.krmdemo.core.buildinfo.CoreUtilsBuildInfo;
-import org.krmdemo.core.collect.MoreCollectors;
-import org.krmdemo.core.dump.Dump;
+import org.krmdemo.core.collect.CuCollectors;
+import org.krmdemo.core.dump.CuDump;
 
 import java.util.List;
 import java.util.Map;
@@ -36,10 +36,10 @@ public class SmokeTest {
             check("build info has the requested version", info.getProjectVersion(), expectedVersion);
         }
         check("build info loads without errors", info.getLoadingErrors(), List.of());
-        check("JSON keeps types", Dump.json(Map.of("n", 1)).text(), "{\n  \"n\": 1\n}");
-        check("YAML quotes what would be misread", Dump.yaml(Map.of("k", "yes")).text(), "k: \"yes\"");
-        check("HTML is escaped", Dump.json("<b>").html().contains("&lt;b&gt;"), true);
-        check("sorted set collector", Stream.of("b", "a").collect(MoreCollectors.toSortedSet()).first(), "a");
+        check("JSON keeps types", CuDump.json(Map.of("n", 1)).text(), "{\n  \"n\": 1\n}");
+        check("YAML quotes what would be misread", CuDump.yaml(Map.of("k", "yes")).text(), "k: \"yes\"");
+        check("HTML is escaped", CuDump.json("<b>").html().contains("&lt;b&gt;"), true);
+        check("sorted set collector", Stream.of("b", "a").collect(CuCollectors.toSortedSet()).first(), "a");
         System.out.println(failures == 0 ? "core-utils " + info.getProjectVersion() + ": all checks passed" : failures + " check(s) failed");
         System.exit(failures == 0 ? 0 : 1);
     }

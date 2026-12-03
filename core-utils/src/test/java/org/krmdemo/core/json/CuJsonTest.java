@@ -1,6 +1,6 @@
 package org.krmdemo.core.json;
 
-import org.krmdemo.core.io.Resources;
+import org.krmdemo.core.io.CuResources;
 import org.krmdemo.core.lang.ObjectProps;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -40,49 +40,49 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedMap;
 
 /**
- * A unit-test to verify the utility-class {@link Json}
+ * A unit-test to verify the utility-class {@link CuJson}
  */
-public class JsonTest {
+public class CuJsonTest {
 
     private static final String RESOURCE_PATH__SINGE_RECORD =
         "org/krmdemo/core/dump/testSingleRecord/testSingleRecord--expected.json";
 
     @Test
     void testSingleResource_JsonTree() {
-        JsonNode jsonRoot = Json.jsonTreeFromResource(RESOURCE_PATH__SINGE_RECORD);
+        JsonNode jsonRoot = CuJson.jsonTreeFromResource(RESOURCE_PATH__SINGE_RECORD);
         assertThat(jsonRoot.getNodeType()).isEqualTo(JsonNodeType.OBJECT);
         assertThat(jsonRoot.get("degrees").asInt()).isEqualTo(40);
         assertThat(jsonRoot.get("radians").asDouble()).isEqualTo(0.6981317007977318);
         assertThat(jsonRoot.get("formulas-result-map").get("sin").asDouble())
             .isEqualTo(0.642787609687);
 
-        JsonNode jsonRootFromString = Json.jsonTreeFromString(
-            Resources.resourceAsText(RESOURCE_PATH__SINGE_RECORD)
+        JsonNode jsonRootFromString = CuJson.jsonTreeFromString(
+            CuResources.resourceAsText(RESOURCE_PATH__SINGE_RECORD)
         );
         assertThat(jsonRootFromString).isEqualTo(jsonRoot);
     }
 
     @Test
     void testSingleResource_JsonObj() {
-        Map<String, Object> jsonObj = Json.jsonObjFromResource(RESOURCE_PATH__SINGE_RECORD);
+        Map<String, Object> jsonObj = CuJson.jsonObjFromResource(RESOURCE_PATH__SINGE_RECORD);
         assertThat(jsonObj).containsEntry("degrees", "40");
         assertThat(jsonObj).containsEntry("radians", "0.6981317007977318");
         @SuppressWarnings("unchecked") Map<String, Object> resultMap =
             (Map<String, Object>) jsonObj.get("formulas-result-map");
         assertThat(resultMap).containsEntry("sin", "0.642787609687");
 
-        Map<String, Object> jsonObjFromString = Json.jsonObjFromString(
-            Resources.resourceAsText(RESOURCE_PATH__SINGE_RECORD)
+        Map<String, Object> jsonObjFromString = CuJson.jsonObjFromString(
+            CuResources.resourceAsText(RESOURCE_PATH__SINGE_RECORD)
         );
         assertThat(jsonObjFromString).isEqualTo(jsonObj);
     }
 
     @Test
     void testSingleResource_JsonValue_Class() {
-        Angle angle =  Json.jsonValueFromResource(RESOURCE_PATH__SINGE_RECORD, Angle.class);
+        Angle angle =  CuJson.jsonValueFromResource(RESOURCE_PATH__SINGE_RECORD, Angle.class);
         assertThat(angle.degrees()).isEqualTo(40);
         assertThat(angle.radians()).isEqualTo(0.6981317007977318);
         assertThat(angle.formulasMap()).containsEntry("sin", 0.642787609687);
@@ -90,7 +90,7 @@ public class JsonTest {
 
     @Test
     void testSingleResource_JsonValue_TypeReference() {
-        Angle angle = Json.jsonValueFromResource(RESOURCE_PATH__SINGE_RECORD, new TypeReference<>(){});
+        Angle angle = CuJson.jsonValueFromResource(RESOURCE_PATH__SINGE_RECORD, new TypeReference<>(){});
         assertThat(angle.degrees()).isEqualTo(40);
         assertThat(angle.radians()).isEqualTo(0.6981317007977318);
         assertThat(angle.formulasMap()).containsEntry("sin", 0.642787609687);
@@ -101,7 +101,7 @@ public class JsonTest {
 
     @Test
     void testArrayResource_JsonTree() {
-        JsonNode jsonArr = Json.jsonTreeFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS);
+        JsonNode jsonArr = CuJson.jsonTreeFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS);
         assertThat(jsonArr.getNodeType()).isEqualTo(JsonNodeType.ARRAY);
         assertThat(jsonArr.size()).isEqualTo(8);
         List<Integer> degrees = StreamSupport.stream(jsonArr.spliterator(), false)
@@ -112,7 +112,7 @@ public class JsonTest {
 
     @Test
     void testArrayResource_JsonArr() {
-        List<Object> listObj = Json.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS);
+        List<Object> listObj = CuJson.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS);
         assertThat(listObj).hasSize(8);
         List<Integer> degrees = listObj.stream()
             .map(Map.class::cast)
@@ -124,7 +124,7 @@ public class JsonTest {
 
     @Test
     void testArrayResource_JsonValue_TypeReference() {
-        List<Angle> anglesList = Json.jsonValueFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, new TypeReference<>(){});
+        List<Angle> anglesList = CuJson.jsonValueFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, new TypeReference<>(){});
         assertThat(anglesList).hasSize(8);
         List<Integer> degrees = anglesList.stream().map(Angle::degrees).toList();
         assertThat(degrees).containsExactly(180, 120, 90, 60, 45, 40, 30, 20);
@@ -132,7 +132,7 @@ public class JsonTest {
 
     @Test
     void testArrayResource_JsonArr_Class() {
-        List<Angle> anglesList = Json.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, Angle.class);
+        List<Angle> anglesList = CuJson.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, Angle.class);
         assertThat(anglesList).hasSize(8);
         List<Integer> degrees = anglesList.stream().map(Angle::degrees).toList();
         assertThat(degrees).containsExactly(180, 120, 90, 60, 45, 40, 30, 20);
@@ -141,7 +141,7 @@ public class JsonTest {
     @Test
     void testArrayResource_JsonArr_JavaType() {
         JavaType listType = TypeFactory.defaultInstance().constructType(Angle.class);
-        List<Angle> anglesList = Json.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, listType);
+        List<Angle> anglesList = CuJson.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, listType);
         assertThat(anglesList).hasSize(8);
         List<Integer> degrees = anglesList.stream().map(Angle::degrees).toList();
         assertThat(degrees).containsExactly(180, 120, 90, 60, 45, 40, 30, 20);
@@ -149,28 +149,28 @@ public class JsonTest {
 
     @Test
     void testStaticLoad_List_PropsA() {
-        List<PropsA> listA = Json.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
+        List<PropsA> listA = CuJson.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
         assertThat(DumpUtils.dumpAsJsonTxt(listA)).isEqualTo(JSON_OUTPUT_01);
         listA.forEach(item -> assertThat(item).isInstanceOf(PropsA.class));
     }
 
     @Test
     void testStaticLoad_List_PropsB() {
-        List<PropsB> listB = Json.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
+        List<PropsB> listB = CuJson.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
         assertThat(DumpUtils.dumpAsJsonTxt(listB)).isEqualTo(JSON_OUTPUT_01);
         listB.forEach(item -> assertThat(item).isInstanceOf(PropsB.class));
     }
 
     @Test
     void testStaticLoad_LinkedSet_PropsA() {
-        SequencedSet<PropsA> linkedSetA = Json.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
+        SequencedSet<PropsA> linkedSetA = CuJson.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
         assertThat(DumpUtils.dumpAsJsonTxt(linkedSetA)).isEqualTo(JSON_OUTPUT_01);
         linkedSetA.forEach(item -> assertThat(item).isInstanceOf(PropsA.class));
     }
 
     @Test
     void testStaticLoad_LinkedSet_PropsB() {
-        SequencedSet<PropsB> linkedSetB = Json.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
+        SequencedSet<PropsB> linkedSetB = CuJson.jsonValueFromString(JSON_INPUT_01, new TypeReference<>(){});
         assertThat(DumpUtils.dumpAsJsonTxt(linkedSetB)).isEqualTo(JSON_OUTPUT_01);
         linkedSetB.forEach(item -> assertThat(item).isInstanceOf(PropsB.class));
     }
@@ -183,7 +183,7 @@ public class JsonTest {
     void testDynamicLoad_List_byClass(Class<?> itemClass) {
         System.out.println("itemClass --> " + itemClass);
         JavaType listType = TypeFactory.defaultInstance().constructCollectionType(List.class, itemClass);
-        List<?> listItems = Json.jsonValueFromString(JSON_INPUT_01, listType);
+        List<?> listItems = CuJson.jsonValueFromString(JSON_INPUT_01, listType);
         assertThat(DumpUtils.dumpAsJsonTxt(listItems)).isEqualTo(JSON_OUTPUT_01);
         listItems.forEach(item -> assertThat(item).isInstanceOf(itemClass));
     }
@@ -192,25 +192,25 @@ public class JsonTest {
     @FieldSource("ITEM_CLASSES")
     void testDynamicLoad_LinkedSet_byClass(Class<?> itemClass) {
         JavaType linkedSetType = TypeFactory.defaultInstance().constructCollectionType(SequencedSet.class, itemClass);
-        SequencedSet<?> listItems = Json.jsonValueFromString(JSON_INPUT_01, linkedSetType);
+        SequencedSet<?> listItems = CuJson.jsonValueFromString(JSON_INPUT_01, linkedSetType);
         assertThat(DumpUtils.dumpAsJsonTxt(listItems)).isEqualTo(JSON_OUTPUT_01);
         listItems.forEach(item -> assertThat(item).isInstanceOf(itemClass));
     }
 
     @Test
     void testFromStringArray() {
-        assertThat(Json.jsonArrFromString("[1, \"two\", null]")).containsExactly(1, "two", null);
+        assertThat(CuJson.jsonArrFromString("[1, \"two\", null]")).containsExactly(1, "two", null);
     }
 
     @Test
     void testMalformedStrings() {
         String malformed = "{ \"unterminated\": [1, 2";
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonTreeFromString(malformed))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonTreeFromString(malformed))
             .withMessageStartingWith("could not read the JSON-Tree:").withCauseInstanceOf(JsonProcessingException.class);
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromString(malformed, new TypeReference<Map<String, Object>>(){}))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromString(malformed, new TypeReference<Map<String, Object>>(){}))
             .withMessageStartingWith("could not read by type-ref").withCauseInstanceOf(JsonProcessingException.class);
         JavaType mapType = TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class);
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromString(malformed, mapType))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromString(malformed, mapType))
             .withMessageStartingWith("could not read by java-type").withCauseInstanceOf(JsonProcessingException.class);
     }
 
@@ -218,19 +218,19 @@ public class JsonTest {
     void testMalformedAndMissingResources() {
         String malformed = "json/malformed.json";
         JavaType mapType = TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class);
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonTreeFromResource(malformed))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonTreeFromResource(malformed))
             .withMessage("could not load the JSON-Tree from JSON-resource by path 'json/malformed.json'");
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromResource(malformed, Angle.class))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromResource(malformed, Angle.class))
             .withMessageStartingWith("could not load the value of class").withCauseInstanceOf(JsonProcessingException.class);
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromResource(malformed, new TypeReference<Angle>(){}))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromResource(malformed, new TypeReference<Angle>(){}))
             .withMessageStartingWith("could not load the value of type").withCauseInstanceOf(JsonProcessingException.class);
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonValueFromResource(malformed, mapType))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromResource(malformed, mapType))
             .withMessageStartingWith("could not load the value of java-type").withCauseInstanceOf(JsonProcessingException.class);
         for (ThrowingCallable missing : List.<ThrowingCallable>of(
-                () -> Json.jsonTreeFromResource("json/missing.json"),
-                () -> Json.jsonValueFromResource("json/missing.json", Angle.class),
-                () -> Json.jsonValueFromResource("json/missing.json", new TypeReference<Angle>(){}),
-                () -> Json.jsonValueFromResource("json/missing.json", mapType))) {
+                () -> CuJson.jsonTreeFromResource("json/missing.json"),
+                () -> CuJson.jsonValueFromResource("json/missing.json", Angle.class),
+                () -> CuJson.jsonValueFromResource("json/missing.json", new TypeReference<Angle>(){}),
+                () -> CuJson.jsonValueFromResource("json/missing.json", mapType))) {
             assertThatIllegalArgumentException().isThrownBy(missing)
                 .withMessage("could not locate the JSON-resource by path 'json/missing.json'");
         }
@@ -239,44 +239,44 @@ public class JsonTest {
     @Test
     void testFiles(@TempDir Path tempDir) throws IOException {
         File object = Path.of("src/test/resources/json/object.json").toFile();
-        assertThat(Json.jsonTreeFromFile(object).get("a").asInt()).isEqualTo(1);
-        assertThat(Json.jsonObjFromFile(object)).containsEntry("a", 1).containsEntry("b", Arrays.asList(true, null));
+        assertThat(CuJson.jsonTreeFromFile(object).get("a").asInt()).isEqualTo(1);
+        assertThat(CuJson.jsonObjFromFile(object)).containsEntry("a", 1).containsEntry("b", Arrays.asList(true, null));
         File array = Files.writeString(tempDir.resolve("array.json"), "[\"x\", 2]").toFile();
-        assertThat(Json.jsonArrFromFile(array)).containsExactly("x", 2);
+        assertThat(CuJson.jsonArrFromFile(array)).containsExactly("x", 2);
 
         File missing = tempDir.resolve("missing.json").toFile();
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonTreeFromFile(missing))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonTreeFromFile(missing))
             .withMessage("could not load the JSON-Tree from JSON-file '%s'", missing).withCauseInstanceOf(IOException.class);
-        assertThatIllegalArgumentException().isThrownBy(() -> Json.jsonObjFromFile(missing))
+        assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonObjFromFile(missing))
             .withMessageStartingWith("could not load <").withMessageEndingWith("from JSON-file '%s'", missing);
     }
 
     @Test
     void testErrorsAsJson() {
         Exception cause = new IllegalStateException("the cause");
-        Json.AnyError anyError = Json.errorFrom(new RuntimeException("wrapped", cause));
+        CuJson.AnyError anyError = CuJson.errorFrom(new RuntimeException("wrapped", cause));
         assertThat(anyError.getExceptionClass()).isEqualTo("java.lang.RuntimeException");
         assertThat(anyError.getMessage()).isEqualTo("wrapped");
         assertThat(anyError.getStackTrace()).isNotEmpty().first().asString().contains("the cause");
         assertThat(anyError).hasToString("AnyError(exceptionClass=java.lang.RuntimeException, message=wrapped)");
-        assertThatNullPointerException().isThrownBy(() -> Json.errorFrom((Exception) null)).withMessage("ex");
+        assertThatNullPointerException().isThrownBy(() -> CuJson.errorFrom((Exception) null)).withMessage("ex");
 
         JsonProcessingException parseEx = catchThrowableOfType(JsonProcessingException.class,
             () -> new ObjectMapper().readTree("{ oops }"));
-        Json.JsonError jsonError = Json.errorFrom(parseEx);
+        CuJson.JsonError jsonError = CuJson.errorFrom(parseEx);
         assertThat(jsonError.getOriginalMessage()).isEqualTo(parseEx.getOriginalMessage());
         assertThat(jsonError.getLocation()).contains("line: 1, column: 3");
         assertThat(jsonError.toString()).startsWith("JsonError(exceptionClass=com.fasterxml.jackson.core.JsonParseException")
             .contains("(originalMessage=" + parseEx.getOriginalMessage() + ", location=");
-        Json.JsonError noLocation = Json.errorFrom(new JsonParseException((JsonParser) null, "no parser"));
+        CuJson.JsonError noLocation = CuJson.errorFrom(new JsonParseException((JsonParser) null, "no parser"));
         assertThat(noLocation.getLocation()).isEmpty();
     }
 
     @Test
     void testCreationIsProhibited() {
         assertThatExceptionOfType(UnsupportedOperationException.class)
-            .isThrownBy(() -> ObjectProps.newInstance(Json.class))
-            .withMessage("Cannot instantiate utility-class org.krmdemo.core.json.Json");
+            .isThrownBy(() -> ObjectProps.newInstance(CuJson.class))
+            .withMessage("Cannot instantiate utility-class org.krmdemo.core.json.CuJson");
     }
 
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

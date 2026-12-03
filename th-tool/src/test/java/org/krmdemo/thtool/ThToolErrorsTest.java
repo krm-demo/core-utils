@@ -64,9 +64,9 @@ class ThToolErrorsTest {
 
     @Test
     void misspelledNamespace() throws IOException {
-        String report = processLine("<p>[(${cu.MoreStrinks.splitWordsList('ab')})]</p>");
-        assertThat(report).contains("did you mean cu.MoreStrings?");
-        assertCaretUnder(report, "MoreStrinks");
+        String report = processLine("<p>[(${cu.Strinks.splitWordsList('ab')})]</p>");
+        assertThat(report).contains("did you mean cu.Strings");
+        assertCaretUnder(report, "Strinks");
     }
 
     @Test

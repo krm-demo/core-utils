@@ -13,12 +13,12 @@ import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.krmdemo.core.dump.Dump;
+import org.krmdemo.core.dump.CuDump;
 import org.krmdemo.core.dump.StringBuilderOut;
-import org.krmdemo.core.dump.Theme;
-import org.krmdemo.core.plot.Plot;
-import org.krmdemo.core.plot.Tex;
-import org.krmdemo.core.plot.TexSvg;
+import org.krmdemo.core.dump.DumpTheme;
+import org.krmdemo.core.plot.CuPlot;
+import org.krmdemo.core.plot.LaTex;
+import org.krmdemo.core.plot.LaTexSvg;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.krmdemo.core.json.Json.jsonObjFromFile;
+import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
 
 /**
  * The demo tests: what th-tool and core-utils draw, each picture next to the source that made it (a template, a
@@ -90,7 +90,7 @@ class ThToolDemoTest {
             String svg = render(template);
             publishText(reporter, "1-template--src-" + name + ".svg.txt", template);
             publishSvg(reporter, "2-data--plots." + name + ".yaml.svg",
-                Dump.yaml(spec).terminal("plots." + name + " in vars/var-gallery.json").svg());
+                CuDump.yaml(spec).terminal("plots." + name + " in vars/var-gallery.json").svg());
             publishSvg(reporter, "3-picture--" + name + ".svg", svg);
             assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/" + name + ".svg")));
         }
@@ -102,7 +102,7 @@ class ThToolDemoTest {
             String svg = render(template);
             publishText(reporter, "1-template--src-euler.svg.txt", template);
             publishSvg(reporter, "2-data--euler.yaml.svg",
-                Dump.yaml(gallery().get("euler")).terminal("euler in vars/var-gallery.json").svg());
+                CuDump.yaml(gallery().get("euler")).terminal("euler in vars/var-gallery.json").svg());
             publishSvg(reporter, "3-picture--euler.svg", svg);
             assertThat(svg).contains("imaginary unit");
         }
@@ -114,8 +114,8 @@ class ThToolDemoTest {
     record Fn(String id, String title, double[] x, double[] y, List<String[]> functions, boolean intercepts,
               boolean extrema) {
 
-        Plot plot() {
-            Plot p = Plot.plot().title(title);
+        CuPlot plot() {
+            CuPlot p = CuPlot.plot().title(title);
             if (x != null) {
                 p.x(x[0], x[1]);
             }
@@ -133,7 +133,7 @@ class ThToolDemoTest {
         }
 
         String java() {
-            StringBuilder sb = new StringBuilder("String svg = Plot.plot()\n    .title(" + q(title) + ")\n");
+            StringBuilder sb = new StringBuilder("String svg = CuPlot.plot()\n    .title(" + q(title) + ")\n");
             if (x != null) {
                 sb.append("    .x(").append(num(x[0])).append(", ").append(num(x[1])).append(")\n");
             }
@@ -187,7 +187,7 @@ class ThToolDemoTest {
 
     @Nested
     @Order(2)
-    @DisplayName("2 · Functions written the way people write them: Java API of core-utils (Plot)")
+    @DisplayName("2 · Functions written the way people write them: Java API of core-utils (CuPlot)")
     class Functions {
 
         static List<Fn> cases() {
@@ -246,16 +246,16 @@ class ThToolDemoTest {
 
     @Nested
     @Order(3)
-    @DisplayName("3 · TeX labels without fonts or JavaScript (TexSvg): the source, the SVG, the plain text")
+    @DisplayName("3 · TeX labels without fonts or JavaScript (LaTexSvg): the source, the SVG, the plain text")
     class Formulas {
 
         @ParameterizedTest(name = "{0}")
         @MethodSource("org.krmdemo.thtool.ThToolDemoTest#formulaNames")
         void formula(String name, TestReporter reporter) throws Exception {
             String tex = formulas().get(name);
-            publishText(reporter, "1-tex.txt", tex + "\n\nGitHub Markdown / KaTeX:  $" + TexSvg.mathJax(tex) + "$\n"
-                + "plain text (alt texts):   " + TexSvg.toPlain(tex) + "\n");
-            publishSvg(reporter, "2-svg.svg", Tex.of(tex).svg());
+            publishText(reporter, "1-tex.txt", tex + "\n\nGitHub Markdown / KaTeX:  $" + LaTexSvg.mathJax(tex) + "$\n"
+                + "plain text (alt texts):   " + LaTexSvg.toPlain(tex) + "\n");
+            publishSvg(reporter, "2-svg.svg", LaTex.of(tex).svg());
         }
     }
 
@@ -263,7 +263,7 @@ class ThToolDemoTest {
 
     @Nested
     @Order(4)
-    @DisplayName("4 · Multi-color JSON and YAML, for Markdown too (Dump): light, dark, a terminal frame")
+    @DisplayName("4 · Multi-color JSON and YAML, for Markdown too (CuDump): light, dark, a terminal frame")
     class Dumps {
 
         static final Map<String, Object> SAMPLE = sample();
@@ -283,14 +283,14 @@ class ThToolDemoTest {
         @DisplayName("JSON and YAML of the same object, light and dark")
         void jsonAndYaml(TestReporter reporter) throws Exception {
             publishText(reporter, "1-java.txt", """
-                Dump.json(sample).svg();
-                Dump.yaml(sample).theme(Theme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg();
+                CuDump.json(sample).svg();
+                CuDump.yaml(sample).theme(DumpTheme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg();
                 """);
-            publishSvg(reporter, "2-json-light.svg", Dump.json(SAMPLE).svg());
-            publishSvg(reporter, "3-yaml-light.svg", Dump.yaml(SAMPLE).svg());
-            publishSvg(reporter, "4-json-dark-terminal.svg", Dump.json(SAMPLE).theme(Theme.DARK).terminal("$ cat parabola.json").svg());
+            publishSvg(reporter, "2-json-light.svg", CuDump.json(SAMPLE).svg());
+            publishSvg(reporter, "3-yaml-light.svg", CuDump.yaml(SAMPLE).svg());
+            publishSvg(reporter, "4-json-dark-terminal.svg", CuDump.json(SAMPLE).theme(DumpTheme.DARK).terminal("$ cat parabola.json").svg());
             publishSvg(reporter, "5-yaml-dark-terminal.svg",
-                Dump.yaml(SAMPLE).theme(Theme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg());
+                CuDump.yaml(SAMPLE).theme(DumpTheme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg());
         }
     }
 
@@ -395,7 +395,7 @@ class ThToolDemoTest {
         @ParameterizedTest(name = "{0}")
         @MethodSource("org.krmdemo.thtool.ThToolDemoTest#formulaNames")
         void formula(String name, TestReporter reporter) throws Exception {
-            Tex tex = Tex.of(formulas().get(name));
+            LaTex tex = LaTex.of(formulas().get(name));
             publishText(reporter, "1-tex--written-once.txt", tex.source() + "\n");
             publishSvg(reporter, "2-svg--cu.tex(f).svg().svg", tex.svg());
             publishText(reporter, "3-html--cu.tex(f).html().txt", tex.html() + "\n");

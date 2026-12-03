@@ -8,13 +8,13 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A unit-test to verify {@link SystemInfo}
+ * A unit-test to verify {@link CuSystemInfo}
  */
-public class SystemInfoTest {
+public class CuSystemInfoTest {
 
     @Test
     void testCurrent() {
-        SystemInfo info = SystemInfo.current();
+        CuSystemInfo info = CuSystemInfo.current();
         assertThat(info.hostName()).isNotBlank();
         assertThat(info.userName()).isEqualTo(System.getProperty("user.name"));
         assertThat(info.osName()).startsWith(System.getProperty("os.name")).endsWith("(" + System.getProperty("os.arch") + ")");
@@ -29,10 +29,10 @@ public class SystemInfoTest {
 
     @Test
     void testHostName() {
-        assertThat(SystemInfo.resolveHostName("from-env", () -> "from-lookup")).isEqualTo("from-env");
-        assertThat(SystemInfo.resolveHostName(null, () -> "from-lookup")).isEqualTo("from-lookup");
-        assertThat(SystemInfo.resolveHostName("  ", () -> "from-lookup")).isEqualTo("from-lookup");
-        assertThat(SystemInfo.resolveHostName(null, () -> { throw new UnknownHostException("offline"); }))
+        assertThat(CuSystemInfo.resolveHostName("from-env", () -> "from-lookup")).isEqualTo("from-env");
+        assertThat(CuSystemInfo.resolveHostName(null, () -> "from-lookup")).isEqualTo("from-lookup");
+        assertThat(CuSystemInfo.resolveHostName("  ", () -> "from-lookup")).isEqualTo("from-lookup");
+        assertThat(CuSystemInfo.resolveHostName(null, () -> { throw new UnknownHostException("offline"); }))
             .isEqualTo("unknown");
     }
 }

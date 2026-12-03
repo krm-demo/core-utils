@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.krmdemo.core.json.Json;
+import org.krmdemo.core.json.CuJson;
 import org.krmdemo.core.lang.ObjectProps;
 
 import java.io.IOException;
@@ -96,10 +96,10 @@ public class SysDumpTest {
     @Test
     void testFileAttrsAsJson(@TempDir Path tempDir) throws IOException {
         Path file = Files.writeString(tempDir.resolve("five.txt"), "12345");
-        Map<String, Object> attrs = Json.jsonObjFromString(SysDump.fileAttrsAsJson(file.toFile()));
+        Map<String, Object> attrs = CuJson.jsonObjFromString(SysDump.fileAttrsAsJson(file.toFile()));
         assertThat(attrs).containsEntry("fileSize", 5).containsEntry("isRegular", true).containsEntry("isDirectory", false)
             .containsKeys("filePath", "creationTime", "lastAccessTime", "lastModifiedTime", "isSymbolicLink", "isOther");
-        Map<String, Object> error = Json.jsonObjFromString(SysDump.fileAttrsAsJson(tempDir.resolve("missing")));
+        Map<String, Object> error = CuJson.jsonObjFromString(SysDump.fileAttrsAsJson(tempDir.resolve("missing")));
         assertThat(error).containsEntry("exceptionClass", "java.nio.file.NoSuchFileException");
     }
 
@@ -114,7 +114,7 @@ public class SysDumpTest {
         nested.put("list", Arrays.asList("x", null, Map.of("k", "v")));
         nested.put("nothing", null);
         String json = SysDump.mapAsJson(nested, 0);
-        assertThat(Json.jsonObjFromString(json)).as("valid JSON, the same values: " + json).isEqualTo(nested);
+        assertThat(CuJson.jsonObjFromString(json)).as("valid JSON, the same values: " + json).isEqualTo(nested);
     }
 
     @Test

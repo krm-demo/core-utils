@@ -4,7 +4,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.krmdemo.core.io.MoreFiles;
+import org.krmdemo.core.io.CuFiles;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
 import java.io.File;
@@ -278,7 +278,7 @@ public class GithubBadgeHelperTest {
     private static void dumpImageDataAndBadges(File... pathArr) {
         GithubBadgeHelper gbh = GithubBadgeHelper.fromCtxLazy(ttCtx);
         for (File imageFile : pathArr) {
-            String imageData64 = MoreFiles.imageFileData64(imageFile);
+            String imageData64 = CuFiles.imageFileData64(imageFile);
             System.out.println(imageFile + "(bas64) --> '" + imageData64 + "'");
             System.out.println(imageFile + "(.url.) --> '" + URLEncoder.encode(imageData64, StandardCharsets.UTF_8) + "'");
             String badgeUrlTxt = gbh.badgeUrlShiedsIO("left-part", "right-part",
@@ -296,7 +296,7 @@ public class GithubBadgeHelperTest {
     private static void dumpMavenCentralBadge() {
         GithubBadgeHelper gbh = GithubBadgeHelper.fromCtxLazy(ttCtx);
         File imageFile = Path.of("site/images/maven-central-logo-short.svg").toFile();
-        String imageData64 = MoreFiles.imageFileData64(imageFile);
+        String imageData64 = CuFiles.imageFileData64(imageFile);
         System.out.println(imageFile + "(bas64) --> '" + imageData64 + "'");
         System.out.println(imageFile + "(.url.) --> '" + URLEncoder.encode(imageData64, StandardCharsets.UTF_8) + "'");
         String badgeUrlTxt = gbh.badgeUrlShiedsIO("maven-central", "21.23",
@@ -313,7 +313,7 @@ public class GithubBadgeHelperTest {
     private static void dumpMvnRepoBadge_3_letters() {
         GithubBadgeHelper gbh = GithubBadgeHelper.fromCtxLazy(ttCtx);
         File imageFile = Path.of("site/images/mvnrepo-3-letters.svg").toFile();
-        String imageData64 = MoreFiles.imageFileData64(imageFile);
+        String imageData64 = CuFiles.imageFileData64(imageFile);
         System.out.println(imageFile + "(bas64) --> '" + imageData64 + "'");
         System.out.println(imageFile + "(.url.) --> '" + URLEncoder.encode(imageData64, StandardCharsets.UTF_8) + "'");
         String badgeUrlTxt = gbh.badgeUrlShiedsIO("mvn-repo", "21.23",
@@ -330,7 +330,7 @@ public class GithubBadgeHelperTest {
     private static void dumpMvnRepoBadge_1_letter() {
         GithubBadgeHelper gbh = GithubBadgeHelper.fromCtxLazy(ttCtx);
         File imageFile = Path.of("site/images/mvnrepo-1-letter.svg").toFile();
-        String imageData64 = MoreFiles.imageFileData64(imageFile);
+        String imageData64 = CuFiles.imageFileData64(imageFile);
         System.out.println(imageFile + "(bas64) --> '" + imageData64 + "'");
         System.out.println(imageFile + "(.url.) --> '" + URLEncoder.encode(imageData64, StandardCharsets.UTF_8) + "'");
         String badgeUrlTxt = gbh.badgeUrlShiedsIO("mvn-repo", "21.23",

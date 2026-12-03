@@ -3,14 +3,14 @@ package org.krmdemo.core.dump;
 import java.util.Objects;
 
 /**
- * A piece of a dumped line: its {@link Kind} decides how a {@link Theme} colors it,
+ * A piece of a dumped line: its {@link Kind} decides how a {@link DumpTheme} colors it,
  * the {@link #text()} is the raw, unescaped text (renderers escape it for their target).
  *
  * @param kind what this piece is
  * @param text raw text of this piece
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public record Token(Kind kind, String text) {
+public record DumpToken(Kind kind, String text) {
 
     /**
      * Kinds of tokens that JSON and YAML layouts produce.
@@ -36,16 +36,16 @@ public record Token(Kind kind, String text) {
      * @param kind what this piece is
      * @param text raw text of this piece
      */
-    public Token {
+    public DumpToken {
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(text, "text");
     }
 
-    static Token punct(String text) {
-        return new Token(Kind.PUNCT, text);
+    static DumpToken punct(String text) {
+        return new DumpToken(Kind.PUNCT, text);
     }
 
-    static Token space(String text) {
-        return new Token(Kind.SPACE, text);
+    static DumpToken space(String text) {
+        return new DumpToken(Kind.SPACE, text);
     }
 }

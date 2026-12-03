@@ -26,11 +26,11 @@ The numbers count every test task of a module: for `th-tool` its unit tests and 
 
 | Package | Contents |
 |---|---|
-| `org.krmdemo.core.collect` | `MoreCollectors` (sorted and linked maps and sets, reversed lists), `MoreStreams`, `Counting`, `MergeFunction` |
-| `org.krmdemo.core.text` | `MoreStrings` |
-| `org.krmdemo.core.io` | `MoreFiles`, `Resources` (classpath), `MoreProperties` |
-| `org.krmdemo.core.json` | `Json`: reading JSON with Jackson from strings, files and resources |
-| `org.krmdemo.core.dump` | `Dump`, `Theme`, `Token`: any object as JSON or YAML in text, ANSI, HTML or SVG |
+| `org.krmdemo.core.collect` | `CuCollectors` (sorted and linked maps and sets, reversed lists), `CuStreams`, `Counting`, `MergeFunction` |
+| `org.krmdemo.core.text` | `CuStrings` |
+| `org.krmdemo.core.io` | `CuFiles`, `CuResources` (classpath), `CuProperties` |
+| `org.krmdemo.core.json` | `CuJson`: reading JSON with Jackson from strings, files and resources |
+| `org.krmdemo.core.dump` | `CuDump`, `DumpTheme`, `DumpToken`: any object as JSON or YAML in text, ANSI, HTML or SVG |
 | `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
 
@@ -54,7 +54,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 
 | Module | Depends on | Why |
 |---|---|---|
-| `core-utils` | Jackson (`databind`, `jsr310`) | turning objects into trees for `Dump`, reading JSON (`Json`), `java.time` values |
+| `core-utils` | Jackson (`databind`, `jsr310`) | turning objects into trees for `CuDump`, reading JSON (`CuJson`), `java.time` values |
 | | Apache Commons (`lang3`, `text`, `io`) | core helpers |
 | `core-utils-badges` | - | JDK only |
 | `core-utils-javadoc` | - | JDK only: the taglets run inside the `javadoc` tool |

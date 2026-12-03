@@ -31,7 +31,7 @@ jacoco = "0.8.14"
 
 [libraries]
 # --- core ---------------------------------------------------------------------------------------------------
-# JSON: core-utils turns any object into a tree to dump it as JSON/YAML (Dump), reads JSON (Json), and
+# JSON: core-utils turns any object into a tree to dump it as JSON/YAML (CuDump), reads JSON (CuJson), and
 # th-tool loads template variables from JSON files. The BOM keeps all Jackson modules on one version.
 jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }

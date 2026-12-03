@@ -1,6 +1,6 @@
 package org.krmdemo.core.collect;
 
-import org.krmdemo.core.io.MoreFiles;
+import org.krmdemo.core.io.CuFiles;
 import org.krmdemo.core.lang.ObjectProps;
 
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ import java.util.SequencedMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.krmdemo.core.text.MoreStrings.splitWords;
+import static org.krmdemo.core.text.CuStrings.splitWords;
 import static org.krmdemo.core.collect.Counting.countingLinkedMap;
 import static org.krmdemo.core.collect.Counting.countingMap;
 import static org.krmdemo.core.collect.Counting.countingMapLong;
@@ -27,7 +27,7 @@ import static org.krmdemo.core.collect.Counting.countingSortedMap;
  */
 public class CountingTest {
 
-    String LICENSE_TEXT = MoreFiles.loadFileAsText("src/test/resources/counting/mit-license.txt");
+    String LICENSE_TEXT = CuFiles.loadFileAsText("src/test/resources/counting/mit-license.txt");
 
     @Test
     void testCountingMap() {

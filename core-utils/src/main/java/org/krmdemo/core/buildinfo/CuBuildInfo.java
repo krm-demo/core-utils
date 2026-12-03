@@ -25,7 +25,7 @@ import java.util.NavigableMap;
     "minimal-java-version",
     "loading-errors",
 })
-public interface BuildInfo {
+public interface CuBuildInfo {
 
     /**
      * The path to resource that is used to represent the build-information

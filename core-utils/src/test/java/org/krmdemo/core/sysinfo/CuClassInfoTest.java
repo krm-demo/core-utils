@@ -18,49 +18,49 @@ import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
  * TODO: get rid of extra garbage in standard output
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class ClassInfoTest {
+public class CuClassInfoTest {
 
-    private static final Logger log = LoggerFactory.getLogger(ClassInfoTest.class);
+    private static final Logger log = LoggerFactory.getLogger(CuClassInfoTest.class);
 
 
     @Test
     @Order(1)
     void testClassInfo_This() {
-        ClassInfo thisClassInfo = new ClassInfo(getClass());
+        CuClassInfo thisClassInfo = new CuClassInfo(getClass());
         System.out.println("thisClassInfo --> " + dumpAsJsonTxt(thisClassInfo));
     }
 
     @Test
     @Order(2)
     void testClassInfo_System() {
-        ClassInfo systemClassInfo = new ClassInfo(System.class);
+        CuClassInfo systemClassInfo = new CuClassInfo(System.class);
         System.out.println("systemClassInfo --> " + dumpAsJsonTxt(systemClassInfo));
     }
 
     @Test
     @Order(3)
     void testClassInfo_JdbcDriverManager() {
-        ClassInfo driverManagerClassInfo = new ClassInfo(DriverManager.class);
+        CuClassInfo driverManagerClassInfo = new CuClassInfo(DriverManager.class);
         System.out.println("driverManagerClassInfo --> " + dumpAsJsonTxt(driverManagerClassInfo));
     }
 
     @Test
     @Order(4)
     void testClassInfo_Sl4j() {
-        ClassInfo sl4jLoggerClassInfo = new ClassInfo(Logger.class);
+        CuClassInfo sl4jLoggerClassInfo = new CuClassInfo(Logger.class);
         System.out.println("sl4jLoggerClassInfo --> " + dumpAsJsonTxt(sl4jLoggerClassInfo));
     }
 
     @Test
     @Order(5)
     void testClassInfo_Jackson() {
-        ClassInfo objectMapperClassInfo = new ClassInfo(ObjectMapper.class);
+        CuClassInfo objectMapperClassInfo = new CuClassInfo(ObjectMapper.class);
         System.out.println("objectMapperClassInfo --> " + dumpAsJsonTxt(objectMapperClassInfo));
     }
 
     @Test
     void testToStringIsJson() {
-        ClassInfo info = new ClassInfo(String.class);
+        CuClassInfo info = new CuClassInfo(String.class);
         assertThat(info.toString()).isEqualTo(dumpAsJsonTxt(info)).contains("\"java.lang.String\"");
     }
 }
