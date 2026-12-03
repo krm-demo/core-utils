@@ -204,9 +204,20 @@ public final class Dump {
      * @param out where to print
      */
     public void print(PrintStream out) {
-        boolean tty = out == System.out && System.console() != null && System.getenv("NO_COLOR") == null;
-        out.println(tty ? ansi() : text());
+        print(out, colored(out, Objects.nonNull(System.console()), System.getenv("NO_COLOR")));
+    }
+
+    void print(PrintStream out, boolean colored) {
+        out.println(colored ? ansi() : text());
         out.flush();
+    }
+
+    /**
+     * Colors only for {@link System#out} of a console, and not when the
+     * <a href="https://no-color.org">{@code NO_COLOR}</a> environment variable is set.
+     */
+    static boolean colored(PrintStream out, boolean console, String noColorEnv) {
+        return out == System.out && console && noColorEnv == null;
     }
 
     // -------------------------------------------- HTML ---------------------------------------------
@@ -363,10 +374,8 @@ public final class Dump {
             content = text() + "\n";
         }
         try {
-            Path parent = file.toAbsolutePath().getParent();
-            if (parent != null) {
-                Files.createDirectories(parent);
-            }
+            // a file name was read above, so the absolute path always has a parent (at least the root)
+            Files.createDirectories(file.toAbsolutePath().getParent());
             return Files.writeString(file, content, StandardCharsets.UTF_8);
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not save the dump into '" + file + "'", ioEx);

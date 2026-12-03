@@ -109,12 +109,12 @@ public class CommitGroupMajor {
                 versionTag(),
                 minorGroupsMap.size()
             );
-        } else if (currentMinor().isEmpty() && !minorGroupsMap.isEmpty()) {
+        } else if (currentMinor().isEmpty()) {   // not empty: so there are finalized minor groups
             return String.format("%s (current major group with all %d minor groups finalized)",
                 versionTag(),
                 minorGroupsMap.size()
             );
-        } else if (!currentMinor().isEmpty() && minorGroupsMap.isEmpty()) {
+        } else if (minorGroupsMap.isEmpty()) {
             return String.format("%s (open current major group without any finalized minor groups)",
                 versionTag()
             );

@@ -5,12 +5,10 @@ import org.apache.commons.io.IOUtils;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.List;
@@ -20,8 +18,6 @@ import java.util.Optional;
  * Utility-class to load the classpath-resources and copy them to the local file system,
  * that invokes standard JDK utilities, but wraps {@link java.io.IOException}
  * into {@link IllegalStateException} and creates missing parent directories.
- * <hr/>
- * TODO: cover each method with tests
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class Resources {
@@ -39,7 +35,7 @@ public class Resources {
         URL resourceUrl = classLoader.getResource(resourcePath);
         if (resourceUrl == null) {
             throw new IllegalArgumentException(String.format(
-                "could not locate teh resource by path '%s'", resourcePath));
+                "could not locate the resource by path '%s'", resourcePath));
         }
         try (InputStream resourceStream = resourceUrl.openStream()) {
             return IOUtils.toString(resourceStream, Charset.defaultCharset());
@@ -138,12 +134,18 @@ public class Resources {
         }
         try (InputStream resourceStream = resourceUrl.openStream()) {
             Files.createDirectories(targetDir.toPath());
-            Path targetPath = targetDir.toPath().resolve(Paths.get(resourceUrl.toURI()).getFileName());
+            // the name is taken from the resource path, not from the URL: a resource in a jar has no file-system path
+            Path targetPath = targetDir.toPath().resolve(Path.of(resourcePath).getFileName());
             Files.copy(resourceStream, targetPath, StandardCopyOption.REPLACE_EXISTING);
-        } catch (URISyntaxException | IOException ex) {
+        } catch (IOException ex) {
             throw new IllegalStateException(String.format(
                 "could not copy the resource by path '%s' (resource URL is '%s') into the target file '%s'",
                 resourcePath, resourceUrl, targetDir.getAbsoluteFile()), ex);
         }
+    }
+
+    private Resources() {
+        // prohibit the creation of utility-class instance
+        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }
 }

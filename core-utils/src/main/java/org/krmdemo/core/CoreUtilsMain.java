@@ -19,4 +19,9 @@ public class CoreUtilsMain {
         BuildInfo buildInfo = CoreUtilsBuildInfo.getInstance();
         System.out.println(buildInfo);
     }
+
+    private CoreUtilsMain() {
+        // prohibit the creation of utility-class instance
+        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
+    }
 }

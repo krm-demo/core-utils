@@ -1,9 +1,9 @@
 package org.krmdemo.core.dump;
 
+import org.apache.commons.io.function.Uncheck;
 import org.apache.commons.io.output.StringBuilderWriter;
 import org.apache.commons.io.output.WriterOutputStream;
 
-import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
@@ -25,16 +25,10 @@ public class StringBuilderOut extends PrintStream implements CharSequence {
     }
 
     static OutputStream outputStream(Writer originWriter) {
-        try {
-            return WriterOutputStream.builder()
-                .setWriter(originWriter)
-                .setWriteImmediately(true)
-                .get();
-        } catch (IOException ioEx) {
-            throw new IllegalArgumentException(
-                "could not create a wrapper over originWriter - " + originWriter,
-                ioEx);
-        }
+        // WriterOutputStream.Builder#get() declares IOException, but over a Writer it has nothing to read or open
+        return Uncheck.get(WriterOutputStream.builder()
+            .setWriter(originWriter)
+            .setWriteImmediately(true)::get);
     }
 
     public static StringBuilderOut create() {

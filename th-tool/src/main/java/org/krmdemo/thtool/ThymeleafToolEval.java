@@ -1,5 +1,7 @@
 package org.krmdemo.thtool;
 
+import org.apache.commons.io.function.Uncheck;
+import org.apache.commons.io.function.IOSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
@@ -127,21 +129,10 @@ public class ThymeleafToolEval implements Callable<Integer> {
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, Object... formatArgs) {
-        if (log.isInfoEnabled()) {
-            log.info(String.format(formatString, formatArgs));
-        }
+        log.atInfo().log(() -> String.format(formatString, formatArgs));
     }
 
-    private static void logDebug(String formatString, Callable<?>... formatArgs) {
-        if (log.isDebugEnabled()) {
-            Object[] args = Arrays.stream(formatArgs).map(argFunc -> {
-                try {
-                    return argFunc.call();
-                } catch (Exception ex) {
-                    throw new IllegalStateException(ex);
-                }
-            }).toArray();
-            log.debug(String.format(formatString, args));
-        }
+    private static void logDebug(String formatString, IOSupplier<?>... formatArgs) {
+        log.atDebug().log(() -> String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));
     }
 }

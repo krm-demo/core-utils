@@ -1,0 +1,38 @@
+package org.krmdemo.core.sysinfo;
+
+import org.junit.jupiter.api.Test;
+
+import java.net.UnknownHostException;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * A unit-test to verify {@link SystemInfo}
+ */
+public class SystemInfoTest {
+
+    @Test
+    void testCurrent() {
+        SystemInfo info = SystemInfo.current();
+        assertThat(info.hostName()).isNotBlank();
+        assertThat(info.userName()).isEqualTo(System.getProperty("user.name"));
+        assertThat(info.osName()).startsWith(System.getProperty("os.name")).endsWith("(" + System.getProperty("os.arch") + ")");
+        assertThat(info.javaVersion()).isEqualTo(Runtime.version().toString());
+        assertThat(info.javaVendor()).isEqualTo(System.getProperty("java.vendor"));
+        assertThat(info.javaHome()).isEqualTo(Path.of(System.getProperty("java.home")));
+        assertThat(info.currentDir()).isEqualTo(Path.of(System.getProperty("user.dir")));
+        assertThat(info.tempDir()).isEqualTo(Path.of(System.getProperty("java.io.tmpdir")));
+        assertThat(info.processors()).isPositive();
+        assertThat(info.maxMemoryMb()).isPositive();
+    }
+
+    @Test
+    void testHostName() {
+        assertThat(SystemInfo.resolveHostName("from-env", () -> "from-lookup")).isEqualTo("from-env");
+        assertThat(SystemInfo.resolveHostName(null, () -> "from-lookup")).isEqualTo("from-lookup");
+        assertThat(SystemInfo.resolveHostName("  ", () -> "from-lookup")).isEqualTo("from-lookup");
+        assertThat(SystemInfo.resolveHostName(null, () -> { throw new UnknownHostException("offline"); }))
+            .isEqualTo("unknown");
+    }
+}

@@ -1,0 +1,88 @@
+name: main-pages
+run-name: reports of main ${{ github.sha }}
+
+# On every push to main: the reports of the latest build, for the badges in README.md, on GitHub Pages under /main/
+# (branch gh-pages, folder main/ only; the releases, /latest/ and the catalog are left to pages.yml):
+#   https://krm-demo.github.io/core-utils/main/                       links to every module
+#   https://krm-demo.github.io/core-utils/main/<module>/tests/        test results (Open Test Reporting of JUnit, HTML)
+#   https://krm-demo.github.io/core-utils/main/<module>/coverage/     JaCoCo coverage report
+#   https://krm-demo.github.io/core-utils/main/<module>/apidocs/      JavaDoc (core-utils, th-tool)
+#   https://krm-demo.github.io/core-utils/main/<module>/badges/tests.json, coverage.json   shields.io endpoints
+# Built by ./gradlew pages (see build-logic: cu.java-conventions). With failing tests the reports and red badges are
+# published all the same, and then this workflow fails.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write         # push to gh-pages
+
+concurrency:
+  group: gh-pages         # the same as pages.yml: one writer of the gh-pages branch at a time
+  cancel-in-progress: false
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: src
+          fetch-depth: 0          # th-tool reads the git history and the release tags
+
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build, test, reports
+        working-directory: src
+        run: ./gradlew pages -PignoreTestFailures
+
+      - name: Put the reports into main/
+        run: |
+          set -euo pipefail
+          rm -rf gh-pages/main
+          mkdir -p gh-pages/main
+          {
+            echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title></head><body>'
+            echo "<h1>core-utils: reports of main</h1><p>commit <a href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\"><code>${GITHUB_SHA:0:8}</code></a></p><ul>"
+          } > gh-pages/main/index.html
+          for pages in src/*/build/pages; do
+            module=$(basename "$(dirname "$(dirname "$pages")")")
+            cp -r "$pages" "gh-pages/main/$module"
+            tests=$(jq -r .message "$pages/badges/tests.json")
+            coverage=$(jq -r .message "$pages/badges/coverage.json")
+            docs=""
+            if [ -d "$pages/apidocs" ]; then docs=" · <a href=\"$module/apidocs/\">JavaDoc</a>"; fi
+            echo "<li><b>$module</b>: <a href=\"$module/tests/\">tests</a> ($tests) · <a href=\"$module/coverage/\">coverage</a> ($coverage)$docs</li>" >> gh-pages/main/index.html
+            echo "- **$module**: $tests · coverage $coverage" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo '</ul></body></html>' >> gh-pages/main/index.html
+          touch gh-pages/.nojekyll
+
+      - name: Commit and push
+        working-directory: gh-pages
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A main .nojekyll
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "Reports of main ${GITHUB_SHA:0:8}"
+          git push
+
+      - name: Fail on failed tests
+        run: |
+          if grep -l '"color":"e05d44"' src/*/build/pages/badges/tests.json; then
+            echo "::error::tests failed (the reports are published)"; exit 1
+          fi

@@ -73,6 +73,7 @@ public class CommitInfo {
     final String committerEmail;
 
     CommitTagInfo tagInfo;
+    /** the version tag of this commit (always a {@link VersionTag#isValid() valid} one), or {@code null} */
     VersionTag versionTag;
     NavigableMap<String, CommitTagInfo> tagInfoAll = new TreeMap<>();
 
@@ -116,7 +117,7 @@ public class CommitInfo {
 
     @JsonGetter("hasVersionTag")
     public boolean hasVersionTag() {
-        return versionTag != null && versionTag.isValid();
+        return versionTag != null;
     }
 
     public boolean isPublicRelease() {

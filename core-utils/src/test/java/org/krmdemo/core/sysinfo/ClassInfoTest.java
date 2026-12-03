@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 
 import java.sql.DriverManager;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 
 /**
@@ -55,5 +56,11 @@ public class ClassInfoTest {
     void testClassInfo_Jackson() {
         ClassInfo objectMapperClassInfo = new ClassInfo(ObjectMapper.class);
         System.out.println("objectMapperClassInfo --> " + dumpAsJsonTxt(objectMapperClassInfo));
+    }
+
+    @Test
+    void testToStringIsJson() {
+        ClassInfo info = new ClassInfo(String.class);
+        assertThat(info.toString()).isEqualTo(dumpAsJsonTxt(info)).contains("\"java.lang.String\"");
     }
 }

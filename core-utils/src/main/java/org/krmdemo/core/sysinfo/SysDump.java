@@ -4,6 +4,8 @@ import org.krmdemo.core.io.MoreProperties;
 import org.krmdemo.core.json.Json;
 
 
+import org.apache.commons.text.StringEscapeUtils;
+
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -116,7 +118,7 @@ public class SysDump {
                 nameValue("filePath", filePath),
                 nameValue("fileSize", fileAtrrs.size()),
                 nameValue("creationTime", fileAtrrs.creationTime()),
-                nameValue("lastModifiedTime", fileAtrrs.lastAccessTime()),
+                nameValue("lastAccessTime", fileAtrrs.lastAccessTime()),
                 nameValue("lastModifiedTime", fileAtrrs.lastModifiedTime()),
                 nameValue("isRegular", fileAtrrs.isRegularFile()),
                 nameValue("isDirectory", fileAtrrs.isDirectory()),
@@ -161,17 +163,19 @@ public class SysDump {
     }
 
     private static String entryAsJson(Map.Entry<?,?> entry, int indent) {
-        String entryKeyStr = "" + entry.getKey();
-        String entryValueStr = valueAsJson(entry.getValue(), indent);
-        return String.format("\"%s\": %s", entryKeyStr, entryValueStr);
+        return jsonString(entry.getKey()) + ": " + valueAsJson(entry.getValue(), indent);
     }
 
     private static String valueAsJson(Object obj, int indent) {
         return obj == null ? "null" : switch (obj) {
             case Map<?,?> mapObj -> mapAsJson(mapObj, indent);
             case Collection<?> seqObj -> seqAsJson(seqObj, indent);
-            default -> String.format("\"%s\"", obj); // <-- think about escaping
+            default -> jsonString(obj);
         };
+    }
+
+    private static String jsonString(Object obj) {
+        return '"' + StringEscapeUtils.escapeJson(String.valueOf(obj)) + '"';
     }
 
     private static final int INDENT_JSON_PRETTY_PRINT = 2;

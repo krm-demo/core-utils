@@ -54,6 +54,8 @@ thymeleaf = { module = "org.thymeleaf:thymeleaf", version.ref = "thymeleaf" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 # th-tool: HTML test report from the Open Test Reporting XML that JUnit writes
 open-test-reporting-tooling = { module = "org.opentest4j.reporting:open-test-reporting-tooling-core", version.ref = "open-test-reporting" }
+# every module: the same HTML test report on the command line (Gradle task openTestHtml, for the GitHub Pages of main)
+open-test-reporting-cli = { module = "org.opentest4j.reporting:open-test-reporting-cli", version.ref = "open-test-reporting" }
 # logging of th-tool into build/logs (never to the console: th-tool prints its results there)
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }

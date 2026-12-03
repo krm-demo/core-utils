@@ -9,9 +9,10 @@ dependencies {
     api(platform(libs.jackson.bom))
     api(libs.jackson.databind)
     api(libs.jackson.jsr310)
+    // api: one dependency on core-utils gives its users Jackson and Apache Commons too, on the versions tested here
     api(libs.commons.lang3)
-    implementation(libs.commons.text)
-    implementation(libs.commons.io)
+    api(libs.commons.text)
+    api(libs.commons.io)
 
     testImplementation(libs.slf4j.api)
     testRuntimeOnly(libs.logback.classic)

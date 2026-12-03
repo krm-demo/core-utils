@@ -123,8 +123,7 @@ public class Json {
     }
 
     public static JsonNode jsonTreeFromResource(String resourcePath) {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        try (InputStream resourceStream = classLoader.getResourceAsStream(resourcePath)) {
+        try (InputStream resourceStream = resourceStream(resourcePath)) {
             return OBJECT_MAPPER_DUMP.readTree(resourceStream);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
@@ -142,8 +141,7 @@ public class Json {
      * @param <T> the type of returning object
      */
     public static <T> T jsonValueFromResource(String resourcePath, Class<T> classValue) {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        try (InputStream resourceStream = classLoader.getResourceAsStream(resourcePath)) {
+        try (InputStream resourceStream = resourceStream(resourcePath)) {
             return OBJECT_MAPPER_DUMP.readValue(resourceStream, classValue);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
@@ -162,8 +160,7 @@ public class Json {
      * @param <T> the type of returning object
      */
     public static <T> T jsonValueFromResource(String resourcePath, TypeReference<T> typeRef) {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        try (InputStream resourceStream = classLoader.getResourceAsStream(resourcePath)) {
+        try (InputStream resourceStream = resourceStream(resourcePath)) {
             return OBJECT_MAPPER_DUMP.readValue(resourceStream, typeRef);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
@@ -186,8 +183,7 @@ public class Json {
      * @param <T> the type of returning object
      */
     public static <T> T jsonValueFromResource(String resourcePath, JavaType javaType) {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        try (InputStream resourceStream = classLoader.getResourceAsStream(resourcePath)) {
+        try (InputStream resourceStream = resourceStream(resourcePath)) {
             return OBJECT_MAPPER_DUMP.readValue(resourceStream, javaType);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
@@ -289,6 +285,14 @@ public class Json {
     public static List<Object> jsonArrFromFile(File jsonFile) {
         // automatic casting to "java.util.List" looks like a magic
         return jsonValueFromFile(jsonFile, new TypeReference<>(){});
+    }
+
+    private static InputStream resourceStream(String resourcePath) {
+        InputStream resourceStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath);
+        if (resourceStream == null) {
+            throw new IllegalArgumentException(String.format("could not locate the JSON-resource by path '%s'", resourcePath));
+        }
+        return resourceStream;
     }
 
     private Json() {

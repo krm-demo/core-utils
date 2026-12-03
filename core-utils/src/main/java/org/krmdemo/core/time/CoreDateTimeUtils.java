@@ -121,7 +121,7 @@ public class CoreDateTimeUtils {
     }
 
     /**
-     * Jackson-Serializer for {@link DateTimeParts}
+     * Jackson-Deserializer for {@link DateTimeParts}: any string that {@link #parseAny(String)} accepts
      */
     public static final JsonDeserializer<DateTimeParts> DATE_TIME_PARTS_DESERIALIZER = new StdDeserializer<>(DateTimeParts.class) {
         @Override
@@ -131,7 +131,7 @@ public class CoreDateTimeUtils {
     };
 
     /**
-     * Jackson-Deserializer for {@link DateTimeParts}
+     * Jackson-Serializer for {@link DateTimeParts}: the string of {@link DateTimeParts#dump()}
      */
     public static final JsonSerializer<DateTimeParts> DATE_TIME_PARTS_SERIALIZER = new StdSerializer<>(DateTimeParts.class) {
         @Override
@@ -151,5 +151,10 @@ public class CoreDateTimeUtils {
         jacksonModule.addDeserializer(DateTimeParts.class, DATE_TIME_PARTS_DESERIALIZER);
         jacksonModule.addSerializer(DATE_TIME_PARTS_SERIALIZER);
         return jacksonModule;
+    }
+
+    private CoreDateTimeUtils() {
+        // prohibit the creation of utility-class instance
+        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }
 }

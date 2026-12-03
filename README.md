@@ -1,18 +1,28 @@
 # core-utils
 
+[![build](https://github.com/krm-demo/core-utils/actions/workflows/build.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/build.yml)
+[![main-pages](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
+
 Java utilities, badges from build results, JavaDoc that documents itself, and a template tool built on them.
 
-| Module | Maven coordinates | Description |
-|---|---|---|
-| [`core-utils`](core-utils) | `io.github.krm-demo:core-utils` | Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info |
-| [`core-utils-badges`](core-utils-badges) | `io.github.krm-demo:core-utils-badges` | Badges from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG |
-| [`core-utils-javadoc`](core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.tex} LaTeX formulas, {@cu.dot} Graphviz graphs |
-| [`th-tool`](th-tool) | `io.github.krm-demo:th-tool` | Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables |
+| Module | Maven coordinates | Description | Latest build of `main` |
+|---|---|---|---|
+| [`core-utils`](core-utils) | `io.github.krm-demo:core-utils` | Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/index.html) |
+| [`core-utils-badges`](core-utils-badges) | `io.github.krm-demo:core-utils-badges` | Badges from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-badges/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-badges/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-badges/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-badges/coverage/index.html) |
+| [`core-utils-javadoc`](core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.tex} LaTeX formulas, {@cu.dot} Graphviz graphs | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-javadoc/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-javadoc/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-javadoc/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-javadoc/coverage/index.html) |
+| [`th-tool`](th-tool) | `io.github.krm-demo:th-tool` | Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/th-tool/badges/tests.json)](https://krm-demo.github.io/core-utils/main/th-tool/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/th-tool/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/th-tool/coverage/index.html) |
 
 All four are released together with one version.
 
 Java 21 or newer. Documentation of every release, with test results and coverage:
 **https://krm-demo.github.io/core-utils/**
+
+The latest build of `main`: **[https://krm-demo.github.io/core-utils/main/](https://krm-demo.github.io/core-utils/main/)**: per module the test results
+(`<module>/tests/`, JUnit as Open Test Reporting HTML), the coverage (`<module>/coverage/`, JaCoCo)
+and, for `core-utils` and `th-tool`, the JavaDoc (`<module>/apidocs/`). The badges in the table above link there.
+The numbers count every test task of a module: for `th-tool` its unit tests and its integration tests
+(`./gradlew :th-tool:integrationTest`, which work on this repository itself).
 
 ## Use
 
@@ -21,6 +31,9 @@ dependencies {
     implementation("io.github.krm-demo:core-utils:<version>")
 }
 ```
+
+This one dependency also brings Jackson (`databind`, `jsr310`) and Apache Commons (`lang3`, `text`, `io`) on the versions
+core-utils is tested with: no need to declare them or their versions.
 
 ```java
 import org.krmdemo.core.dump.Dump;
@@ -99,6 +112,7 @@ See the package documentation of `org.krmdemo.javadoc` for the Gradle setup.
 ```bash
 ./gradlew build          # compile, unit and integration tests, JavaDoc, coverage
 ./gradlew docs           # <module>/build/docs-site: JavaDoc + test-report/ + coverage/
+./gradlew pages          # <module>/build/pages: tests/ + coverage/ + badges/*.json (+ apidocs/), as on GitHub Pages under main/
 ./gradlew :th-tool:run --args="eval 1 + 2"
 ./gradlew publishToMavenLocal && .github/jbang-it.sh 21.30-SNAPSHOT   # JBang end-to-end tests
 ```
@@ -134,6 +148,7 @@ Every version is in [`gradle/libs.versions.toml`](gradle/libs.versions.toml), wi
 | Step | Workflow | Result |
 |---|---|---|
 | every push to `main` | [`build`](.github/workflows/build.yml) | tests, JavaDoc, JBang end-to-end tests |
+| every push to `main` | [`main-pages`](.github/workflows/main-pages.yml) | the reports and badges of the latest build on GitHub Pages under `main/` |
 | **internal release** (staging) | [`release-internal`](.github/workflows/release-internal.yml), run by hand | the next `21.30.N`: one signed build in GitHub Packages, a GitHub pre-release with the Maven Central bundle, docs on GitHub Pages |
 | **public release** (production) | [`release-public`](.github/workflows/release-public.yml), run by hand | the chosen internal release, byte for byte, on Maven Central; `main` moves to the next line `21.31` |
 
