@@ -43,10 +43,12 @@ public class TestedTaglet extends CuTaglet {
             return "<span class=\"cu-tested cu-tested-none\" title=\"no results for " + escape(testClass)
                 + "\">⚪ not tested</span>";
         }
-        boolean member = text.isEmpty() && element != null
+        // without a text the test class comes from the top-level class of the element (see testClassName),
+        // so here the element is a type or a member of one, never null or a package
+        boolean member = text.isEmpty()
             && element.getKind() != ElementKind.CLASS && element.getKind() != ElementKind.INTERFACE
             && element.getKind() != ElementKind.ENUM && element.getKind() != ElementKind.RECORD
-            && element.getKind() != ElementKind.ANNOTATION_TYPE && element.getKind() != ElementKind.PACKAGE;
+            && element.getKind() != ElementKind.ANNOTATION_TYPE;
         TestResults.Suite shown = suite;
         String scope = simpleName(testClass);
         if (member) {

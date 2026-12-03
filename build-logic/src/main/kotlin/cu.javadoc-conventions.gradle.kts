@@ -83,3 +83,8 @@ tasks.withType<Jar>().matching { it.name == "javadocJar" }.configureEach {
     from(docs)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+// the JavaDoc is part of the GitHub Pages of main too (see cu.java-conventions: "pages")
+tasks.named<Sync>("pages") {
+    from(tasks.javadoc) { into("apidocs") }
+}

@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
 import java.io.File;
@@ -15,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -23,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.krmdemo.core.io.MoreFiles.copyFile;
 import static org.krmdemo.core.io.MoreFiles.imageFileData64;
 import static org.krmdemo.core.io.MoreFiles.loadFileAsBytes;
@@ -146,6 +151,106 @@ public class MoreFilesTest {
             testInfo.getDisplayName(),
             testInfo.getTestClass(),
             testInfo.getTestMethod());
+    }
+
+    @Test
+    void testEncodeBase64AndImageTypes(@TempDir Path tempDir) throws IOException {
+        assertThat(MoreFiles.encodeBase64("core-utils")).isEqualTo("Y29yZS11dGlscw==");
+        for (String[] extAndPrefix : new String[][] {
+                {"png", "data:image/png;base64,"}, {"GIF", "data:image/gif;base64,"}, {"svg", "data:image/svg+xml;base64,"}}) {
+            File image = Files.write(tempDir.resolve("image." + extAndPrefix[0]), new byte[] {1, 2, 3}).toFile();
+            assertThat(imageFileData64(image)).isEqualTo(extAndPrefix[1] + "AQID");
+        }
+    }
+
+    @Test
+    void testSaveFileContentErrors(@TempDir Path tempDir) throws IOException {
+        assertThatIllegalStateException().isThrownBy(() -> saveFileContent(null, "x"))
+            .withMessage("could not save the file content, because fileToSave is null");
+        File aFile = Files.writeString(tempDir.resolve("a-file"), "not a directory").toFile();
+        assertThatIllegalStateException().isThrownBy(() -> saveFileContent(new File(aFile, "under-a-file.txt"), "x"))
+            .withMessageStartingWith("could not save the content into the file")
+            .withCauseInstanceOf(IOException.class);
+    }
+
+    @Test
+    void testSaveAndCopyWithoutParent() {
+        File noParent = new File("save-without-parent-" + System.nanoTime() + ".txt");
+        File copied = new File("copy-without-parent-" + System.nanoTime() + ".txt");
+        try {
+            saveFileContent(noParent, "in the current directory");
+            copyFile(noParent, copied);
+            assertThat(copied).hasContent("in the current directory");
+        } finally {
+            assertThat(MoreFiles.removeSilent(noParent)).isEqualTo(1);
+            assertThat(MoreFiles.removeSilent(copied)).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void testCopyFileErrors(@TempDir Path tempDir) throws IOException {
+        assertThatIllegalStateException().isThrownBy(() -> copyFile(null, tempDir.resolve("x").toFile()))
+            .withMessage("could not copy the file << NULL >> because it's not a normal file");
+        assertThatIllegalStateException().isThrownBy(() -> copyFile(tempDir.toFile(), tempDir.resolve("x").toFile()))
+            .withMessage("could not copy the file '%s' because it's not a normal file", tempDir.toFile());
+        File aFile = Files.writeString(tempDir.resolve("a-file"), "content").toFile();
+        assertThatIllegalStateException().isThrownBy(() -> copyFile(aFile, null))
+            .withMessage("could not copy the file '%s' because the target file is null", aFile);
+        assertThatIllegalStateException().isThrownBy(() -> copyFile(aFile, new File(aFile, "under-a-file")))
+            .withMessageContaining("because of IOException")
+            .withCauseInstanceOf(IOException.class);
+    }
+
+    @Test
+    void testRemovePathSilent(@TempDir Path tempDir) throws IOException {
+        assertThat(MoreFiles.removePathSilent(null)).isFalse();
+        assertThat(MoreFiles.removePathSilent(tempDir.resolve("does-not-exist"))).isFalse();
+        Path file = Files.writeString(tempDir.resolve("file.txt"), "x");
+        assertThat(MoreFiles.removePathSilent(file)).isTrue();
+        Path notEmpty = Files.createDirectories(tempDir.resolve("not-empty"));
+        Files.writeString(notEmpty.resolve("inside.txt"), "x");
+        assertThat(MoreFiles.removePathSilent(notEmpty)).as("a directory that is not empty stays").isFalse();
+        assertThat(notEmpty).exists();
+    }
+
+    @Test
+    void testRemoveSilent(@TempDir Path tempDir) throws IOException {
+        assertThat(MoreFiles.removeSilent(null)).isEqualTo(-1);
+        assertThat(MoreFiles.removeSilent(tempDir.resolve("does-not-exist").toFile())).isZero();
+        Path dir = Files.createDirectories(tempDir.resolve("dir/sub"));
+        Files.writeString(dir.resolve("a.txt"), "a");
+        Files.writeString(dir.getParent().resolve("b.txt"), "b");
+        assertThat(MoreFiles.removeSilent(dir.getParent().toFile()))
+            .as("dir, dir/sub, dir/sub/a.txt and dir/b.txt").isEqualTo(4);
+        assertThat(dir.getParent()).doesNotExist();
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)  // POSIX permissions
+    void testRemoveSilentFileInReadOnlyDir(@TempDir Path tempDir) throws IOException {
+        Path readOnly = Files.createDirectories(tempDir.resolve("read-only"));
+        Path file = Files.writeString(readOnly.resolve("stays.txt"), "x");
+        Files.setPosixFilePermissions(readOnly, PosixFilePermissions.fromString("r-x------"));
+        try {
+            assumeFalse(Files.isWritable(readOnly), "running as a user who can write anywhere (root)");
+            assertThat(MoreFiles.removeSilent(file.toFile())).as("the file cannot be deleted").isZero();
+            assertThat(file).exists();
+        } finally {
+            Files.setPosixFilePermissions(readOnly, PosixFilePermissions.fromString("rwx------"));
+        }
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)  // POSIX permissions
+    void testRemoveSilentWithoutPermission(@TempDir Path tempDir) throws IOException {
+        Path locked = Files.createDirectories(tempDir.resolve("locked"));
+        Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("---------"));
+        try {
+            assumeFalse(Files.isReadable(locked), "running as a user who can read anything (root)");
+            assertThat(MoreFiles.removeSilent(locked.toFile())).as("the directory cannot be listed").isEqualTo(-2);
+        } finally {
+            Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
+        }
     }
 
     // --------------------------------------------------------------------------------------------

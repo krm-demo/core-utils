@@ -32,7 +32,7 @@ public class ReleaseCatalog extends GitLogInfo {
         commitsMap.sequencedEntrySet().reversed().forEach(entry -> {
             VersionTag tag = entry.getValue().versionTag;
             String lastLine = currentMajor.lastLine();
-            if (tag != null && tag.isValid() && !tag.isPublicRelease()
+            if (tag != null && !tag.isPublicRelease()
                     && lastLine != null && !lastLine.equals(tag.line())) {
                 // a release of the next line: the previous line is complete (there are no separate public tags
                 // any more - a public release promotes one of the internal releases of its line)
@@ -83,7 +83,7 @@ public class ReleaseCatalog extends GitLogInfo {
     public CommitGroupMajor getFinalMajor() {
         // the newest group that ends with a public release (a closed line ends with an internal one)
         return majorGroupsMap.values().stream()
-            .filter(group -> group.versionTag() != null && group.versionTag().isPublicRelease())
+            .filter(group -> group.versionTag().isPublicRelease())   // a group in the map is always finalized
             .findFirst()
             .orElse(majorGroupsMap.isEmpty() ? null : majorGroupsMap.firstEntry().getValue());
     }

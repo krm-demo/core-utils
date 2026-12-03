@@ -34,7 +34,8 @@ public class MoreProperties {
     }
 
     /**
-     * @param propsResourcePath the path to properties-file in classpath
+     * @param propsResourcePath the path to properties-file in classpath, from its root
+     *                          (with or without the leading {@code '/'}, like the other resource utilities)
      * @return the loaded properties as {@link NavigableMap sorted-map}
      */
     public static NavigableMap<String, String> propsMapResource(String propsResourcePath) {
@@ -63,7 +64,9 @@ public class MoreProperties {
 
     public static Stream<Map.Entry<String, String>> propEntriesResource(String propsResourcePath) {
         try {
-            return propEntriesFromURL(IOUtils.resourceToURL(propsResourcePath));
+            // IOUtils resolves a path without '/' relative to its own package: always start from the root
+            return propEntriesFromURL(IOUtils.resourceToURL(
+                propsResourcePath.startsWith("/") ? propsResourcePath : "/" + propsResourcePath));
         } catch (IOException ex) {
             return Stream.empty();
         }

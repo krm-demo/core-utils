@@ -8,6 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -94,12 +95,8 @@ public record Coverage(Map<Counter, Count> counters) {
             if (Double.isNaN(percent) || percent < 0 || percent > 100) {
                 return UNKNOWN;
             }
-            for (Range range : values()) {
-                if (range != UNKNOWN && percent >= range.from) {
-                    return range;
-                }
-            }
-            return LOW;
+            // from the highest range down; LOW starts at 0, so it takes whatever the others do not
+            return Arrays.stream(values()).filter(range -> percent >= range.from).findFirst().orElseThrow();
         }
     }
 

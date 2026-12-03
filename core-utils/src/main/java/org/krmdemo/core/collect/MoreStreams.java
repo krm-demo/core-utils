@@ -1,9 +1,12 @@
 package org.krmdemo.core.collect;
 
+import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.cu.CU;
+
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -304,7 +307,7 @@ public class MoreStreams {
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(Stream<Map.Entry<K,V>> entries) {
         return entries
-            .filter(e -> e != null && e.getKey() != null && e.getValue() != null)
+            .filter(MoreStreams::entryIsValid)
             .collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -324,7 +327,9 @@ public class MoreStreams {
      */
     public static <K extends Comparable<K>, V> NavigableMap<K, V>
     sortedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
-        return entries.collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
+        return entries
+            .filter(MoreStreams::entryIsValid)
+            .collect(toSortedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
     }
 
     /**
@@ -357,7 +362,7 @@ public class MoreStreams {
     @SuppressWarnings("varargs")
     public static <K, V> SequencedMap<K, V>
     linkedMap(Map.Entry<K,V>... entriesArr) {
-        return linkedMap(Arrays.stream(entriesArr).filter(MoreStreams::entryIsValid));
+        return linkedMap(Arrays.stream(entriesArr));
     }
 
     /**
@@ -396,7 +401,9 @@ public class MoreStreams {
      */
     public static <K, V> SequencedMap<K, V>
     linkedMap(Stream<Map.Entry<K,V>> entries) {
-        return entries.collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
+        return entries
+            .filter(MoreStreams::entryIsValid)
+            .collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     /**
@@ -415,18 +422,32 @@ public class MoreStreams {
      */
     public static <K, V> SequencedMap<K, V>
     linkedMap(MergeFunction mergeFunction, Stream<Map.Entry<K,V>> entries) {
-        return entries.collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
+        return entries
+            .filter(MoreStreams::entryIsValid)
+            .collect(toLinkedMap(Map.Entry::getKey, Map.Entry::getValue, mergeFunction));
     }
 
     /**
-     * In order to avoid {@link NullPointerException} in JDK's collectors
-     * all entries that are {@code null} or whose key or value is {@code null} should be filtered out.
+     * The filter of all map-building methods of this class: an entry is skipped when it is {@code null},
+     * or its key or value is {@code null} (JDK's collectors reject those) or blank
+     * (a {@link CharSequence} that is empty or only whitespace). So a map of optional values needs no checks:
+     * {@snippet :
+     * Map<String, Object> row = linkedMap(
+     *     nameValue("city", "Madrid"),
+     *     nameValue("lat", null),       // skipped
+     *     nameValue("note", " "));      // skipped
+     * // {"city":"Madrid"}
+     * }
      *
      * @param entry an entry to filter
-     * @return {@code true} if the entry is valid and otherwise - {@code false}
+     * @return {@code true} if the entry goes into a map, {@code false} if it is skipped
      */
     public static boolean entryIsValid(Map.Entry<?,?> entry) {
-        return entry != null && entry.getKey() != null && entry.getValue() != null;
+        return entry != null && isPresent(entry.getKey()) && isPresent(entry.getValue());
+    }
+
+    private static boolean isPresent(Object obj) {
+        return obj instanceof CharSequence chars ? StringUtils.isNotBlank(chars) : obj != null;
     }
 
     // --------------------------------------------------------------------------------------------

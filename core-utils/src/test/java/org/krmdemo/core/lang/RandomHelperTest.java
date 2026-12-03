@@ -77,4 +77,13 @@ public class RandomHelperTest {
         assertThat(Arrays.stream(zeroIntArr(153)).sum()).isZero();
         assertThat(Arrays.stream(zeroIntArr(432)).sum()).isZero();
     }
+
+    @Test
+    void testRandomDistinctIntArr() {
+        int[] distinct = new RandomHelper(42).randomDistinctIntArr(10, 0, 100);
+        assertThat(distinct).hasSize(10).doesNotHaveDuplicates();
+        assertThat(Arrays.stream(distinct).allMatch(i -> i >= 0 && i < 100)).isTrue();
+        assertThat(new RandomHelper(42).randomDistinctIntArr(10, 0, 100)).as("the same seed, the same numbers")
+            .containsExactly(distinct);
+    }
 }

@@ -24,7 +24,7 @@ public class MoreCollectors {
             ArrayList::new,
             ArrayList::addFirst,
             (left, right) -> {
-                right.addAll(0, left);
+                right.addAll(left);  // reversed(left + right) == reversed(right) + reversed(left)
                 return right;
             }
         );
@@ -51,7 +51,7 @@ public class MoreCollectors {
             LinkedList::new,
             LinkedList::addFirst,
             (left, right) -> {
-                right.addAll(0, left);
+                right.addAll(left);  // reversed(left + right) == reversed(right) + reversed(left)
                 return right;
             }
         );

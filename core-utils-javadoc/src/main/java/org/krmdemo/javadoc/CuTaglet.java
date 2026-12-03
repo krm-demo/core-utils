@@ -13,6 +13,7 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.PackageElement;
 import javax.lang.model.element.TypeElement;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
@@ -106,7 +107,20 @@ public abstract class CuTaglet implements Taglet {
     }
 
     static Path repoRoot() {
-        return Path.of(setting(PROP_REPO_ROOT, ".")).toAbsolutePath().normalize();
+        return realPath(Path.of(setting(PROP_REPO_ROOT, ".")));
+    }
+
+    /**
+     * @param path a path
+     * @return the real path (symbolic links resolved, like {@code /var -> /private/var} on macOS), so that a source
+     *     file reported by javadoc and the repository root compare correctly; the absolute path if it does not exist
+     */
+    static Path realPath(Path path) {
+        try {
+            return path.toRealPath();
+        } catch (IOException ioEx) {
+            return path.toAbsolutePath().normalize();
+        }
     }
 
     /**
@@ -137,7 +151,7 @@ public abstract class CuTaglet implements Taglet {
             return null;
         }
         CompilationUnitTree unit = path.getCompilationUnit();
-        Path file = Path.of(unit.getSourceFile().toUri()).toAbsolutePath().normalize();
+        Path file = realPath(Path.of(unit.getSourceFile().toUri()));
         Path root = repoRoot();
         String relative = (file.startsWith(root) ? root.relativize(file) : file.getFileName()).toString()
             .replace('\\', '/');

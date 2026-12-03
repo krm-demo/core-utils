@@ -1,5 +1,7 @@
 package org.krmdemo.thtool;
 
+import org.apache.commons.io.function.Uncheck;
+import org.apache.commons.io.function.IOSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.thtool.jacoco.JacocoHelper;
@@ -9,10 +11,12 @@ import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
 import org.krmdemo.thtool.cu.CuRegistry;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+import org.krmdemo.thtool.helpers.FilesHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
 import org.krmdemo.thtool.helpers.GithubBadgeHelper;
 import org.krmdemo.thtool.helpers.GithubHelper;
 import org.krmdemo.thtool.helpers.GithubInputsHelper;
+import org.krmdemo.thtool.helpers.MarkdownHelper;
 import org.krmdemo.thtool.helpers.MavenHelper;
 import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
 import org.thymeleaf.TemplateEngine;
@@ -24,7 +28,7 @@ import picocli.CommandLine.Spec;
 
 import java.io.File;
 import java.util.Arrays;
-import java.util.concurrent.Callable;
+import java.util.function.IntConsumer;
 import java.util.function.Consumer;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
@@ -215,8 +219,11 @@ public class ThymeleafTool {
      * </a>
      */
     public static void main(String... args) {
-        System.exit(executeMain(args));
+        exit.accept(executeMain(args));
     }
+
+    /** how {@link #main} ends the JVM with the exit code; a test replaces it to check the code */
+    static IntConsumer exit = System::exit;
 
     /**
      * Used in functional-tests - the same as {@link #main(String...)},
@@ -236,12 +243,14 @@ public class ThymeleafTool {
             BadgesHelper::register,
             CatalogHelper::register,
             CoreUtilsHelper::register,
+            FilesHelper::register,
             GitHelper::register,
             GithubHelper::register,
             GithubInputsHelper::register,
             GithubBadgeHelper::register,
             OpenTest4jHelper::register,
-            JacocoHelper::register
+            JacocoHelper::register,
+            MarkdownHelper::register
         );
         return new CommandLine(tt)
             .setExecutionExceptionHandler((ex, cmd, parseResult) -> {
@@ -254,17 +263,8 @@ public class ThymeleafTool {
 
     // --------------------------------------------------------------------------------------------
 
-    private static void logInfo(String formatString, Callable<?>... formatArgs) {
-        if (log.isDebugEnabled()) {
-            Object[] args = Arrays.stream(formatArgs).map(argFunc -> {
-                try {
-                    return argFunc.call();
-                } catch (Exception ex) {
-                    throw new IllegalStateException(ex);
-                }
-            }).toArray();
-            log.debug(String.format(formatString, args));
-        }
+    private static void logInfo(String formatString, IOSupplier<?>... formatArgs) {
+        log.atInfo().log(() -> String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));
     }
 
 }

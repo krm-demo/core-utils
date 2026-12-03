@@ -48,11 +48,6 @@ public class LinkedDateTimePartsMap<Key> extends LinkedHashMap<Key, LinkedDateTi
             prev.next = this;
         }
 
-        void linkNext(LinkedParts next) {
-            this.next = next;
-            next.prev = this;
-        }
-
         LinkedParts(Instant instant) {
             super(instant);
         }

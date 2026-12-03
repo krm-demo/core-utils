@@ -18,6 +18,7 @@ import java.util.NavigableSet;
 import java.util.SequencedMap;
 import java.util.SequencedSet;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
@@ -78,6 +79,23 @@ public class MoreStreamsTest {
         System.out.println("linkedMap(...) --> " + DumpUtils.dumpAsJsonTxt(numbersMap));
         assertThat(numbersMap.keySet()).containsExactly("one", "two", "three", "four", "five");
         assertThat(numbersMap.values()).containsExactly(1, 2, 3, 4, 5);
+    }
+
+    @Test
+    @DisplayName("linkedMap(...) skips null and blank keys and values; later keys overwrite")
+    void testLinkedMapSkipsMissingValues() {
+        Map<String, Object> row = linkedMap(
+            nameValue("day", "2026-12-03"),
+            nameValue("n", 2L),
+            nameValue("lat", null),
+            null,
+            keyValue(null, "no key"),
+            nameValue(" ", "blank key"),
+            nameValue("note", ""),
+            nameValue("memo", " \t"),
+            nameValue("n", 3L));
+        assertThat(row).containsExactly(Map.entry("day", "2026-12-03"), Map.entry("n", 3L));
+        assertThat(sortedMap(nameValue("b", "x"), nameValue("a", " "))).containsOnlyKeys("b");
     }
 
     @Test @Order(3)
@@ -166,6 +184,62 @@ public class MoreStreamsTest {
         assertThatIllegalStateException().isThrownBy(() ->
             sortedMap(MergeFunction.THROW, numberWords.stream())
         ).withMessage("attempt to overwrite the value 'two' with the value 'couple', which is NOT allowed");
+    }
+
+    @Test
+    @DisplayName("ints and IntStream helpers")
+    void testIntsHelpers() {
+        assertThat(MoreStreams.intsListRange(3, 6)).containsExactly(3, 4, 5);
+        assertThat(MoreStreams.intsListRangeClosed(3, 6)).containsExactly(3, 4, 5, 6);
+        assertThat(MoreStreams.intStream(Stream.of(1, 2, 3)).sum()).isEqualTo(6);
+        assertThat(MoreStreams.intStream(List.of(4, 5)).toArray()).containsExactly(4, 5);
+    }
+
+    @Test
+    @DisplayName("reversed(...), reversedArr(...), reversedList(...) and reversedLinkedList(...) of every input kind")
+    void testReversedHelpers() {
+        assertThat(MoreStreams.reversed(List.of(1, 2, 3)).toArray()).containsExactly(3, 2, 1);
+        assertThat(MoreStreams.reversedArr(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
+        assertThat(MoreStreams.reversedList(1, 2, 3)).containsExactly(3, 2, 1);
+        assertThat(MoreStreams.reversedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
+        assertThat(MoreStreams.reversedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
+        assertThat(MoreStreams.reversedLinkedList(1, 2, 3)).containsExactly(3, 2, 1);
+        assertThat(MoreStreams.reversedLinkedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
+        assertThat(MoreStreams.reversedLinkedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
+        assertThat(MoreStreams.reversedList(List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("streamOf(Iterable), listTwiceOf(Iterable), sortedSet(Iterable) and linkedSet(Iterable)")
+    void testIterableHelpers() {
+        Iterable<String> letters = List.of("b", "a", "c", "a");
+        assertThat(MoreStreams.streamOf(letters)).containsExactly("b", "a", "c", "a");
+        assertThat(MoreStreams.listTwiceOf(letters)).containsExactly("b", "a", "c", "a", "b", "a", "c", "a");
+        assertThat(sortedSet(letters)).containsExactly("a", "b", "c");
+        assertThat(linkedSet(letters)).containsExactly("b", "a", "c");
+    }
+
+    @Test
+    @DisplayName("Entries that are null, or have a null key or value, are skipped by every linkedMap/sortedMap")
+    void testInvalidEntriesAreSkipped() {
+        assertThat(MoreStreams.entryIsValid(null)).isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue(null, 1))).isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue("a", null))).isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue("a", 1))).isTrue();
+        assertThat(MoreStreams.entryIsValid(keyValue("", 1))).as("blank key").isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue("a", " "))).as("blank value").isFalse();
+        assertThat(MoreStreams.entryIsValid(keyValue(new StringBuilder("k"), new StringBuilder("v")))).isTrue();
+
+        assertThat(linkedMap(nameValue("b", 1), null, nameValue("a", null), keyValue(null, 3)))
+            .containsExactly(Map.entry("b", 1));
+        assertThat(linkedMap(MergeFunction.IGNORE, nameValue("b", 1), null, nameValue("a", null), nameValue("b", 2)))
+            .containsExactly(Map.entry("b", 1));
+        assertThat(linkedMap(Stream.of(nameValue("b", 1), nameValue("a", null))))
+            .containsExactly(Map.entry("b", 1));
+        assertThat(sortedMap(nameValue("b", 1), null, nameValue("a", null), keyValue(null, 3)))
+            .containsExactly(Map.entry("b", 1));
+        assertThat(sortedMap(MergeFunction.IGNORE, nameValue("b", 1), null, nameValue("a", 2), nameValue("b", 3)))
+            .containsExactly(Map.entry("a", 2), Map.entry("b", 1));
     }
 
     @Test
