@@ -1,0 +1,236 @@
+package org.krmdemo.thtool.helpers;
+
+import org.krmdemo.thtool.ThymeleafToolCtx;
+
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * The model of the release catalog page ({@code site/th-templates/release-catalog.html.th}),
+ * available in templates as {@code catalog}.
+ * <p>
+ * It reads the git history (commits and version tags) and groups it the way the release process works:
+ * <ul>
+ *   <li>a <b>release line</b> is the first two parts of a version ({@code 21.30});</li>
+ *   <li>a <b>release</b> is a version tag ({@code 21.30.4}) with the commits made since the previous tag;</li>
+ *   <li>a release is <b>public</b> when it was promoted to Maven Central (its GitHub release is not a pre-release),
+ *       or when it is a legacy two-part tag ({@code 21.28});</li>
+ *   <li>the commits after the newest tag are <b>unreleased</b>.</li>
+ * </ul>
+ * Two optional variables make the links exact:
+ * <ul>
+ *   <li>{@code pagesDirs} - the names of the top-level directories on GitHub Pages
+ *       (to link only to documentation that exists);</li>
+ *   <li>{@code ghReleases} - the GitHub releases as {@code gh release list --json tagName,isPrerelease} prints them.</li>
+ * </ul>
+ */
+public class CatalogHelper {
+
+    /** the name of the variable in templates */
+    public static final String VAR_NAME__HELPER = "catalog";
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd (EEE)", Locale.US);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.US);
+
+    /** one commit */
+    public record Commit(String id, String shortId, String url, String date, String time, String message,
+                         boolean technical, boolean sameDayAsPrevious, boolean tagged) {
+    }
+
+    /** one release (a version tag and the commits since the previous one) */
+    public record Release(String version, boolean isPublic, String date, String time,
+                          String treeUrl, String releaseUrl, String docsUrl, String testsUrl, String mavenCentralUrl,
+                          List<Commit> commits) {
+        /** @return the anchor of this release on the page */
+        public String anchor() {
+            return "v" + version;
+        }
+    }
+
+    /** one release line, like {@code 21.30} */
+    public record Line(String name, boolean current, List<Release> releases, Release latestPublic,
+                       String firstDate, String lastDate) {
+        /** @return the anchor of this line on the page */
+        public String anchor() {
+            return "line-" + name;
+        }
+    }
+
+    /** the whole page */
+    public record Page(String project, String repoUrl, String mavenCentralUrl, String pagesUrl,
+                       String snapshotVersion, List<Commit> unreleased, List<Line> lines,
+                       Release latestInternal, Release latestPublic, String generatedAt) {
+    }
+
+    private final ThymeleafToolCtx ttCtx;
+    private Page page;
+
+    private CatalogHelper(ThymeleafToolCtx ttCtx) {
+        this.ttCtx = Objects.requireNonNull(ttCtx);
+    }
+
+    /**
+     * @param ttCtx th-tool context to register this helper in
+     */
+    public static void register(ThymeleafToolCtx ttCtx) {
+        ttCtx.setVariable(VAR_NAME__HELPER, new CatalogHelper(ttCtx));
+    }
+
+    /**
+     * @return the model of the page, built once
+     */
+    public synchronized Page getPage() {
+        if (page == null) {
+            page = build(GitHelper.fromCtx(ttCtx).getGitLog().values(), pagesDirs(), publicReleases(), existingReleases());
+        }
+        return page;
+    }
+
+    // ------------------------------------------------------------------------------------------------
+
+    static final String REPO_URL = "https://github.com/krm-demo/core-utils";
+    static final String PAGES_URL = "https://krm-demo.github.io/core-utils/";
+    static final String CENTRAL_URL = "https://central.sonatype.com/artifact/io.github.krm-demo/core-utils";
+
+    /**
+     * @param gitLogNewestFirst commits as {@link GitHelper#getGitLog()} returns them (the newest first)
+     * @param pagesDirs         top-level directories on GitHub Pages ({@code null} - unknown, link to everything)
+     * @param publicTags        tags whose GitHub releases are public
+     * @param releaseTags       tags that have GitHub releases ({@code null} - unknown)
+     * @return the model of the page
+     */
+    static Page build(Collection<CommitInfo> gitLogNewestFirst, Set<String> pagesDirs,
+                      Set<String> publicTags, Set<String> releaseTags) {
+        List<CommitInfo> oldestFirst = new ArrayList<>(gitLogNewestFirst).reversed();
+        List<CommitInfo> pending = new ArrayList<>();
+        List<Release> releasesOldestFirst = new ArrayList<>();
+        for (CommitInfo commit : oldestFirst) {
+            pending.add(commit);
+            VersionTag tag = commit.versionTag;
+            if (tag != null && tag.isValid()) {
+                String version = tag.toString();
+                boolean isPublic = tag.isPublicRelease() || publicTags.contains(version);
+                ZonedDateTime at = utc(commit.commitTime);
+                String docs = docsUrl(version, pagesDirs);
+                releasesOldestFirst.add(new Release(
+                    version, isPublic, DATE.format(at), TIME.format(at),
+                    REPO_URL + "/tree/" + version,
+                    releaseTags == null || releaseTags.contains(version) ? REPO_URL + "/releases/tag/" + version : null,
+                    docs,
+                    docs != null && docs.endsWith("/core-utils/") ? docs + "test-report/" : null,
+                    isPublic ? CENTRAL_URL + "/" + version : null,
+                    commits(pending)));
+                pending = new ArrayList<>();
+            }
+        }
+        Map<String, List<Release>> byLine = new LinkedHashMap<>();
+        for (Release release : releasesOldestFirst.reversed()) {
+            String line = Objects.requireNonNull(VersionTag.parse(release.version())).line();
+            byLine.computeIfAbsent(line, k -> new ArrayList<>()).add(release);
+        }
+        List<Line> lines = new ArrayList<>();
+        boolean first = true;
+        for (Map.Entry<String, List<Release>> entry : byLine.entrySet()) {
+            List<Release> releases = entry.getValue();
+            Release latestPublic = releases.stream().filter(Release::isPublic).findFirst().orElse(null);
+            lines.add(new Line(entry.getKey(), first, List.copyOf(releases), latestPublic,
+                releases.getLast().date(), releases.getFirst().date()));
+            first = false;
+        }
+        List<Release> newestFirst = releasesOldestFirst.reversed();
+        Release latestInternal = newestFirst.stream().filter(r -> !r.isPublic()).findFirst().orElse(null);
+        Release latestPublic = newestFirst.stream().filter(Release::isPublic).findFirst().orElse(null);
+        return new Page("core-utils", REPO_URL, CENTRAL_URL, PAGES_URL, snapshotVersion(),
+            commits(pending), List.copyOf(lines), latestInternal, latestPublic,
+            DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + " " + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + " UTC");
+    }
+
+    /** the commits of one group, the newest first, with the date shown only when it changes */
+    private static List<Commit> commits(List<CommitInfo> oldestFirst) {
+        List<Commit> result = new ArrayList<>();
+        String previousDate = null;
+        for (CommitInfo c : oldestFirst.reversed()) {
+            ZonedDateTime at = utc(c.commitTime);
+            String date = DATE.format(at);
+            result.add(new Commit(c.commitID, c.getShortCommitHash(), REPO_URL + "/commit/" + c.commitID,
+                date, TIME.format(at), c.messageShort, c.isTechnical(), date.equals(previousDate),
+                c.versionTag != null && c.versionTag.isValid()));
+            previousDate = date;
+        }
+        return List.copyOf(result);
+    }
+
+    private static String docsUrl(String version, Set<String> pagesDirs) {
+        if (pagesDirs == null || pagesDirs.contains(version)) {
+            return version + "/core-utils/";
+        }
+        if (pagesDirs.contains("core-utils-" + version)) {
+            return "core-utils-" + version + "/";
+        }
+        return null;
+    }
+
+    private static ZonedDateTime utc(int epochSeconds) {
+        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneOffset.UTC);
+    }
+
+    private static String snapshotVersion() {
+        try {
+            return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private Set<String> pagesDirs() {
+        Object dirs = ttCtx.getVariable("pagesDirs");
+        if (dirs instanceof Collection<?> collection) {
+            Set<String> set = new LinkedHashSet<>();
+            collection.forEach(item -> set.add(String.valueOf(item)));
+            return set;
+        }
+        return null;
+    }
+
+    private List<Map<?, ?>> ghReleases() {
+        Object releases = ttCtx.getVariable("ghReleases");
+        List<Map<?, ?>> list = new ArrayList<>();
+        if (releases instanceof Collection<?> collection) {
+            collection.forEach(item -> {
+                if (item instanceof Map<?, ?> map) {
+                    list.add(map);
+                }
+            });
+        }
+        return list;
+    }
+
+    private Set<String> publicReleases() {
+        Set<String> set = new LinkedHashSet<>();
+        ghReleases().stream()
+            .filter(map -> Boolean.FALSE.equals(map.get("isPrerelease")))
+            .forEach(map -> set.add(String.valueOf(map.get("tagName"))));
+        return set;
+    }
+
+    private Set<String> existingReleases() {
+        List<Map<?, ?>> releases = ghReleases();
+        if (releases.isEmpty()) {
+            return null;
+        }
+        Set<String> set = new LinkedHashSet<>();
+        releases.forEach(map -> set.add(String.valueOf(map.get("tagName"))));
+        return set;
+    }
+}

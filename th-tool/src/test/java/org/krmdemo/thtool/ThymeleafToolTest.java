@@ -31,7 +31,7 @@ public class ThymeleafToolTest {
             stdErr.println(sbErr);
         }
         // stdErr.println(sbOut);
-        assertThat(exitCode).isZero();
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
         assertThat(sbErr).isEmpty();
         assertThat(sbOut.toString()).isEqualTo("4");
     }
@@ -46,7 +46,7 @@ public class ThymeleafToolTest {
             stdErr.println(sbErr);
         }
         // stdErr.println(sbOut);
-        assertThat(exitCode).isZero();
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
         assertThat(sbErr).isEmpty();
         assertThat(sbOut).isNotBlank();
 
@@ -65,18 +65,18 @@ public class ThymeleafToolTest {
         int exitCode = ThymeleafTool.executeMain("process",
             "--output",
             "site/th-release-catalog/index.html",
-            "site/th-templates/GH-PAGES--Release-Catalog.html.th"
+            "site/th-templates/release-catalog.html.th"
         );
         if (!sbErr.isEmpty()) {
             stdErr.println(sbErr);
         }
         // stdErr.println(sbOut);
-        assertThat(exitCode).isZero();
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
         assertThat(sbErr).isEmpty();
         assertThat(sbOut).isEmpty();
 
         assertThat(loadFileAsText("site/th-release-catalog/index.html"))
-            .contains("core-utils (Release Catalog)")
+            .contains("core-utils · release catalog")
             .contains("https://github.com/krm-demo/core-utils/commit/");
     }
 
@@ -91,7 +91,7 @@ public class ThymeleafToolTest {
             stdErr.println(sbErr);
         }
         // stdErr.println(sbOut);
-        assertThat(exitCode).isZero();
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
         assertThat(sbErr).isEmpty();
         assertThat(sbOut).isNotBlank();
     }
@@ -110,7 +110,7 @@ public class ThymeleafToolTest {
             stdErr.println(sbErr);
         }
         // stdErr.println(sbOut);
-        assertThat(exitCode).isZero();
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
         assertThat(sbErr).isEmpty();
         assertThat(sbOut).isNotBlank();
 

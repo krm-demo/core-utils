@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org/" th:with="p=${catalog.page}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="th-tool">
+  <title>[[${p.project()}]] · release catalog</title>
+  <meta name="description" content="All releases of core-utils: internal and public versions, their commits, documentation and test reports">
+  <link rel="stylesheet" href="resource-files/catalog.css">
+</head>
+<body>
+
+<!-- the chevron of every collapsible section: points right when closed, down when open (see catalog.css) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></symbol>
+  <symbol id="github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><code th:text="${p.project()}">core-utils</code><small>release catalog</small></a>
+    <nav>
+      <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
+      <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>
+      <a href="latest/core-utils/">Latest docs</a>
+      <a th:href="${p.mavenCentralUrl()}">Maven Central</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="overview">
+    <div class="card">
+      <div class="label">In development</div>
+      <div class="value" th:text="${p.snapshotVersion()} ?: 'main'">21.30.2-SNAPSHOT</div>
+      <div class="links">
+        <a th:href="${p.repoUrl() + '/commits/main'}"
+           th:text="${p.unreleased().isEmpty()} ? 'no unreleased commits' : ${#lists.size(p.unreleased()) + ' unreleased commits'}">3 unreleased commits</a>
+      </div>
+    </div>
+    <div class="card" th:with="r=${p.latestInternal()}">
+      <div class="label">Latest internal release</div>
+      <div class="value" th:if="${r != null}"><a th:href="${'#' + r.anchor()}" th:text="${r.version()}">21.30.1</a></div>
+      <div class="value" th:if="${r == null}">none yet</div>
+      <div class="links" th:if="${r != null}">
+        <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
+        <a th:if="${r.testsUrl() != null}" th:href="${r.testsUrl()}">tests</a>
+        <a th:if="${r.releaseUrl() != null}" th:href="${r.releaseUrl()}">GitHub release</a>
+      </div>
+    </div>
+    <div class="card" th:with="r=${p.latestPublic()}">
+      <div class="label">Latest public release</div>
+      <div class="value" th:if="${r != null}"><a th:href="${'#' + r.anchor()}" th:text="${r.version()}">21.28</a></div>
+      <div class="value" th:if="${r == null}">none yet</div>
+      <div class="links" th:if="${r != null}">
+        <a th:href="${r.mavenCentralUrl()}">Maven Central</a>
+        <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <button type="button" data-open="true">Expand all</button>
+    <button type="button" data-open="false">Collapse all</button>
+  </div>
+
+  <details class="line" id="unreleased" open th:if="${!p.unreleased().isEmpty()}">
+    <summary>
+      <svg class="chev"><use href="#chev"/></svg>
+      <span class="name">Unreleased</span>
+      <span class="pill snapshot" th:text="${p.snapshotVersion()} ?: 'main'">21.30.2-SNAPSHOT</span>
+      <span class="meta" th:text="${#lists.size(p.unreleased()) + ' commits on main after the latest release'}">3 commits</span>
+    </summary>
+    <ol class="commits">
+      <li th:each="c : ${p.unreleased()}" th:classappend="${c.technical()} ? 'technical'">
+        <time th:classappend="${c.sameDayAsPrevious()} ? 'same'" th:text="${c.date()}">2026-12-03 (Thu)</time>
+        <time class="hm" th:text="${c.time()}">15:14</time>
+        <a class="sha" th:href="${c.url()}" th:text="${c.shortId()}">f4bc413</a>
+        <span class="msg" th:text="${c.message()}">a commit message</span>
+      </li>
+    </ol>
+  </details>
+
+  <details class="line" th:each="line, st : ${p.lines()}" th:id="${line.anchor()}" th:open="${st.first}">
+    <summary>
+      <svg class="chev"><use href="#chev"/></svg>
+      <span class="name" th:text="${line.name()}">21.30</span>
+      <span class="pill current" th:if="${line.current()}">current line</span>
+      <span class="pill public" th:if="${line.latestPublic() != null}" th:text="${'public ' + line.latestPublic().version()}">public 21.28</span>
+      <span class="meta" th:text="${#lists.size(line.releases()) + (#lists.size(line.releases()) == 1 ? ' release' : ' releases') + ' · ' + line.firstDate() + (line.firstDate() == line.lastDate() ? '' : ' … ' + line.lastDate())}">2 releases</span>
+    </summary>
+
+    <details class="release" th:each="r, rs : ${line.releases()}" th:id="${r.anchor()}" th:open="${st.first and rs.first}">
+      <summary>
+        <svg class="chev"><use href="#chev"/></svg>
+        <span class="name" th:text="${r.version()}">21.30.1</span>
+        <span class="pill" th:classappend="${r.isPublic()} ? 'public' : 'internal'" th:text="${r.isPublic()} ? 'public' : 'internal'">internal</span>
+        <span class="meta" th:text="${r.date() + ' ' + r.time() + ' · ' + #lists.size(r.commits()) + (#lists.size(r.commits()) == 1 ? ' commit' : ' commits')}">2026-12-03 15:20 · 14 commits</span>
+        <span class="links">
+          <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
+          <a th:if="${r.testsUrl() != null}" th:href="${r.testsUrl()}">tests</a>
+          <a th:href="${r.treeUrl()}">sources</a>
+          <a th:if="${r.releaseUrl() != null}" th:href="${r.releaseUrl()}">release</a>
+          <a th:if="${r.mavenCentralUrl() != null}" th:href="${r.mavenCentralUrl()}">Maven Central</a>
+        </span>
+      </summary>
+      <ol class="commits">
+        <li th:each="c : ${r.commits()}" th:classappend="${(c.technical() ? 'technical ' : '') + (c.tagged() ? 'tagged' : '')}">
+          <time th:classappend="${c.sameDayAsPrevious()} ? 'same'" th:text="${c.date()}">2026-12-03 (Thu)</time>
+          <time class="hm" th:text="${c.time()}">15:14</time>
+          <a class="sha" th:href="${c.url()}" th:text="${c.shortId()}">f4bc413</a>
+          <span class="msg" th:text="${c.message()}">a commit message</span>
+        </li>
+      </ol>
+    </details>
+  </details>
+
+  <footer>
+    Generated by <a th:href="${p.repoUrl() + '/tree/main/th-tool'}">th-tool</a> from the git history
+    on [[${p.generatedAt()}]]. Every release links to its sources at the tag, its GitHub release, its documentation
+    (JavaDoc with test report and coverage) and, when it is public, Maven Central.
+  </footer>
+</main>
+
+<script>
+  // "Expand all" / "Collapse all", and opening the section that the address points to (#v21.30.1, #line-21.30)
+  document.querySelectorAll(".toolbar button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var open = button.dataset.open === "true";
+      document.querySelectorAll("details").forEach(function (d) { d.open = open; });
+    });
+  });
+  function openTarget() {
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.substring(1)));
+    for (var el = target; el; el = el.parentElement) {
+      if (el.tagName === "DETAILS") el.open = true;
+    }
+    if (target) target.scrollIntoView({block: "start"});
+  }
+  window.addEventListener("hashchange", openTarget);
+  openTarget();
+</script>
+</body>
+</html>
