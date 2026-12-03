@@ -4,7 +4,7 @@ plugins {
     application
 }
 
-description = "th-tool: renders Thymeleaf templates (Markdown, HTML, any text) with JSON/properties variables and helpers"
+description = "Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables"
 
 application {
     mainClass = "org.krmdemo.thtool.ThymeleafTool"
@@ -19,6 +19,7 @@ tasks.jar {
 
 dependencies {
     implementation(project(":core-utils"))
+    implementation(project(":core-utils-badges"))
     implementation(platform(libs.jackson.bom))
     implementation(libs.jackson.databind)
     implementation(libs.jackson.xml)
