@@ -39,11 +39,15 @@ tasks.test {
     systemProperty("junit.platform.reporting.open.xml.enabled", "true")
     systemProperty("junit.platform.reporting.output.dir", layout.buildDirectory.dir("test-results/open-xml").get().asFile.path)
     jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+// every test task (also integration tests) shows the whole failure in the build log
+tasks.withType<Test>().configureEach {
     testLogging {
         events("failed", "skipped")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
-    finalizedBy(tasks.jacocoTestReport)
 }
 
 jacoco {
