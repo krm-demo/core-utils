@@ -34,7 +34,8 @@ public final class SampleUtils {
         return 42;
     }
 
-    public static List<String> splitWordsList(String ignored) {
-        return List.of("shadowed by MoreStrings in the flat namespace");
+    /** the same signature as MoreStrings.splitWords: this project's class is earlier on the class path, so it wins */
+    public static List<String> splitWords(String ignored) {
+        return List.of("overridden by SampleUtils");
     }
 }

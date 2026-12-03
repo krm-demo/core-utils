@@ -30,7 +30,8 @@ import java.util.stream.Collectors;
  * </ul>
  * <b>How {@code cu.name(...)} is resolved</b> (the namespace is optional):
  * <ol>
- *     <li>methods of "flat" classes (core-utils, your own {@code @CU} classes) come first,</li>
+ *     <li>methods of "flat" classes (your own and core-utils {@code @CU} classes) come first, in class path order,
+ *         so the classes of your project (earlier on the class path) can override those of a library,</li>
  *     <li>then methods of "nested" classes (the JDK, Apache Commons, {@code @CU(include = ...)}),
  *         in the order of registration;</li>
  *     <li>among them the template engine picks the overload that fits the arguments best, like Java does;
@@ -94,8 +95,11 @@ public final class CuRegistry {
      * @return this registry
      */
     public synchronized CuRegistry add(Class<?> type, String name, boolean flat) {
-        if (ordered.stream().anyMatch(ns -> ns.type() == type)) {
-            log.debug("cu: {} is registered already", type.getName());
+        CuNamespace existing = ordered.stream().filter(ns -> ns.type() == type).findFirst().orElse(null);
+        if (existing != null) {
+            if (!byName.containsKey(name)) {   // one more name for the same class: --cu fmt=java.time.format.DateTimeFormatter
+                byName.put(name, new CuNamespace(name, type, existing.flat(), existing.methods()));
+            }
             return this;
         }
         if (byName.containsKey(name)) {
@@ -176,7 +180,7 @@ public final class CuRegistry {
     public Set<String> names() {
         Set<String> names = new TreeSet<>(primary.keySet());
         names.addAll(fallback.keySet());
-        ordered.forEach(ns -> names.add(ns.name()));
+        names.addAll(byName.keySet());
         return names;
     }
 
@@ -291,17 +295,23 @@ public final class CuRegistry {
             return List.of();
         }
         LevenshteinDistance distance = LevenshteinDistance.getDefaultInstance();
-        Map<String, Integer> scored = new LinkedHashMap<>();
+        Map<String, Integer> close = new LinkedHashMap<>();
+        Map<String, Integer> containing = new LinkedHashMap<>();
         String lower = wanted.toLowerCase();
         for (String name : names) {
             String candidate = name.toLowerCase();
             int d = distance.apply(lower, candidate);
-            if (d <= Math.max(2, wanted.length() / 3)
-                || (lower.length() >= 4 && (candidate.contains(lower) || lower.contains(candidate)))) {
-                scored.put(name, d);
+            if (d <= Math.max(2, wanted.length() / 3)) {
+                close.put(name, d);
+            } else if (lower.length() >= 4 && (candidate.contains(lower) || lower.contains(candidate))) {
+                containing.put(name, d);
             }
         }
-        return scored.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(3)
+        // only the nearest ones: a clear best match is not buried among weaker ones
+        Map<String, Integer> scored = close.isEmpty() ? containing : close;
+        int best = scored.values().stream().min(Integer::compare).orElse(0);
+        return scored.entrySet().stream().filter(e -> e.getValue() <= best + 1)
+            .sorted(Map.Entry.comparingByValue()).limit(3)
             .map(Map.Entry::getKey).toList();
     }
 }

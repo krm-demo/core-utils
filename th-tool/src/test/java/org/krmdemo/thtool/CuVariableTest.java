@@ -44,11 +44,12 @@ class CuVariableTest {
         assertThat(render("cu.square(12)")).isEqualTo("144");
         assertThat(render("cu.answer")).isEqualTo("42");
         assertThat(render("cu.sample.answer")).isEqualTo("42");
-        // MoreStrings came first, so the flat name is its method; the sample one is still in its namespace
-        assertThat(render("cu.splitWordsList('qq')")).isEqualTo("[qq]");
-        assertThat(render("cu.sample.splitWordsList('qq')")).contains("shadowed");
+        // the project's own class is earlier on the class path, so it overrides the library one;
+        // the library one stays reachable through its namespace
+        assertThat(render("cu.splitWords('ab cd')")).isEqualTo("[overridden by SampleUtils]");
+        assertThat(render("cu.MoreStrings.splitWords('ab cd').count()")).isEqualTo("2");
         assertThat(CoreUtilsHelper.fromCtx(tt.varsCtx).registry().warnings())
-            .anyMatch(w -> w.contains("splitWordsList(String)") && w.contains("SampleUtils"));
+            .anyMatch(w -> w.contains("splitWords(String)") && w.contains("MoreStrings"));
     }
 
     @Test

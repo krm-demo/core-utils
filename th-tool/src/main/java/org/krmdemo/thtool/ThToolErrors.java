@@ -50,6 +50,7 @@ public final class ThToolErrors {
     private static final Pattern TEMPLATE_SUFFIX = Pattern.compile("\\s*\\(template: .*\\)\\s*$", Pattern.DOTALL);
     private static final Pattern NULL_SOURCE = Pattern.compile("source is null for (getProperty|callMethod)\\(null, \"(\\w+)\"\\)");
     private static final Pattern NO_SUCH_METHOD = Pattern.compile("^([\\w.$]+)\\.(\\w+)\\((.*)\\)$");
+    private static final Pattern NO_SUCH_PROPERTY = Pattern.compile("([\\w.$]+)\\.(\\w+)\\s*$");
     private static final int MAX_LINE = 110;
 
     private ThToolErrors() {
@@ -139,7 +140,9 @@ public final class ThToolErrors {
         }
         Throwable last = chain.get(chain.size() - 1);
         CuException cu = find(chain, CuException.class);
-        NoSuchPropertyException noProperty = find(chain, NoSuchPropertyException.class);
+        NoSuchPropertyException noProperty = chain.stream()
+            .filter(t -> t instanceof NoSuchPropertyException).map(NoSuchPropertyException.class::cast)
+            .filter(e -> e.getName() != null).findFirst().orElse(find(chain, NoSuchPropertyException.class));
         ExpressionSyntaxException syntax = find(chain, ExpressionSyntaxException.class);
         MethodFailedException methodFailed = find(chain, MethodFailedException.class);
         Matcher nullSource = chain.stream().map(t -> NULL_SOURCE.matcher(String.valueOf(t.getMessage())))
@@ -156,8 +159,14 @@ public final class ThToolErrors {
             nullValue(d, nullSource.group(1).equals("callMethod"), nullSource.group(2), variables);
         } else if (noProperty != null) {
             Object target = noProperty.getTarget();
-            String name = String.valueOf(noProperty.getName());
-            Class<?> type = target instanceof Class<?> c ? c : target == null ? Object.class : target.getClass();
+            String name = noProperty.getName() == null ? null : String.valueOf(noProperty.getName());
+            Class<?> type = target instanceof Class<?> c ? c : target == null ? null : target.getClass();
+            Matcher m = NO_SUCH_PROPERTY.matcher(String.valueOf(noProperty.getMessage()));
+            if ((name == null || type == null) && m.find()) {
+                name = name != null ? name : m.group(2);
+                type = type != null ? type : classOrNull(m.group(1));
+            }
+            type = type == null ? Object.class : type;
             List<String> similar = CuRegistry.suggest(name, propertyNames(type));
             d.message = type.getSimpleName() + " has no property '" + name + "'"
                 + (similar.isEmpty() ? "" : " - did you mean '" + String.join("' or '", similar) + "'?");
@@ -246,6 +255,14 @@ public final class ThToolErrors {
             List<String> similar = CuRegistry.suggest(name, names);
             d.message = simple + " has no method '" + name + "'"
                 + (similar.isEmpty() ? "" : " - did you mean '" + String.join("' or '", similar) + "'?");
+        }
+    }
+
+    private static Class<?> classOrNull(String className) {
+        try {
+            return Class.forName(className, false, Thread.currentThread().getContextClassLoader());
+        } catch (ClassNotFoundException | LinkageError ex) {
+            return null;
         }
     }
 
