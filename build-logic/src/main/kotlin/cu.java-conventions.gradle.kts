@@ -30,6 +30,7 @@ dependencies {
     testImplementation(lib("assertj"))
     testImplementation(lib("mockito-junit"))
     testRuntimeOnly(lib("junit-platform-launcher"))
+    testRuntimeOnly(lib("junit-platform-reporting"))
 }
 
 tasks.test {

@@ -5,6 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.thtool.jacoco.JacocoHelper;
 import org.krmdemo.thtool.opentest4j.OpenTest4jHelper;
 import org.krmdemo.thtool.helpers.ArtifactoryHelper;
+import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
@@ -195,6 +196,7 @@ public class ThymeleafTool {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
         ThymeleafTool tt = new ThymeleafTool(
             ArtifactoryHelper::register,
+            BadgesHelper::register,
             CatalogHelper::register,
             CoreUtilsHelper::register,
             GitHelper::register,

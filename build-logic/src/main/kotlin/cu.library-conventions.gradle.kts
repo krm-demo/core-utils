@@ -35,27 +35,49 @@ publishing {
     publications {
         create<MavenPublication>("maven") {
             from(components["java"])
+            // Everything Maven Central shows on the page of an artifact. The same addresses are in README.md,
+            // LICENSE, the "About" of the GitHub repository and the release catalog.
             pom {
                 name = project.name
                 description = provider { project.description ?: project.name }
-                url = "https://github.com/krm-demo/core-utils"
+                url = "https://krm-demo.github.io/core-utils/"
+                inceptionYear = "2025"
+                organization {
+                    name = "krm-demo"
+                    url = "https://krm-demo.org"
+                }
                 licenses {
                     license {
                         name = "MIT License"
                         url = "https://opensource.org/license/mit"
+                        distribution = "repo"
                     }
                 }
                 developers {
                     developer {
                         id = "krm-demo"
-                        name = "Aleksey Kurmanov"
+                        name = "krm-demo"
+                        email = providers.gradleProperty("pom.developer.email")
+                            .orElse("krm-demo@users.noreply.github.com")
                         url = "https://github.com/krm-demo"
+                        organization = "krm-demo"
+                        organizationUrl = "https://krm-demo.org"
+                        roles.addAll("developer", "maintainer")
                     }
                 }
                 scm {
+                    url = "https://github.com/krm-demo/core-utils"
                     connection = "scm:git:https://github.com/krm-demo/core-utils.git"
                     developerConnection = "scm:git:ssh://git@github.com/krm-demo/core-utils.git"
-                    url = "https://github.com/krm-demo/core-utils"
+                    tag = provider { project.version.toString() }
+                }
+                issueManagement {
+                    system = "GitHub Issues"
+                    url = "https://github.com/krm-demo/core-utils/issues"
+                }
+                ciManagement {
+                    system = "GitHub Actions"
+                    url = "https://github.com/krm-demo/core-utils/actions"
                 }
             }
         }
