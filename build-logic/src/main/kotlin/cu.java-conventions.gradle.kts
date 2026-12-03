@@ -34,14 +34,19 @@ dependencies {
     testRuntimeOnly(lib("junit-platform-reporting"))
 }
 
-tasks.test {
-    useJUnitPlatform()
-    // the reports of JUnit "Open Test Reporting" (XML), used for badges and the test-report pages
+// every test task (the unit tests and others, like the integration tests of th-tool)
+tasks.withType<Test>().configureEach {
+    // the reports of JUnit "Open Test Reporting" (XML), used for the test-report pages: one directory per task
     systemProperty("junit.platform.reporting.open.xml.enabled", "true")
-    systemProperty("junit.platform.reporting.output.dir", layout.buildDirectory.dir("test-results/open-xml").get().asFile.path)
+    systemProperty("junit.platform.reporting.output.dir",
+        layout.buildDirectory.dir("test-results/open-xml/$name").get().asFile.path)
     jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
     // -PignoreTestFailures: main-pages.yml publishes the reports (and a red badge) of a failing build too
     ignoreFailures = providers.gradleProperty("ignoreTestFailures").isPresent
+}
+
+tasks.test {
+    useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -58,6 +63,9 @@ jacoco {
 }
 
 tasks.jacocoTestReport {
+    // the coverage of all test tasks that ran (a missing *.exec file is ignored)
+    executionData(fileTree(layout.buildDirectory.dir("jacoco")) { include("*.exec") })
+    mustRunAfter(tasks.withType<Test>())
     reports {
         xml.required = true
         html.required = true
@@ -102,26 +110,28 @@ dependencies {
     badgesTool(project(":core-utils-badges"))
 }
 
-val openTestXml = layout.buildDirectory.file("test-results/open-xml/open-test-report.xml")
-
 val openTestHtml = tasks.register<JavaExec>("openTestHtml") {
-    description = "Turns the Open Test Reporting XML of the tests into build/reports/open-test/index.html"
+    description = "Turns the Open Test Reporting XML of all test tasks into build/reports/open-test/index.html"
     group = "verification"
-    dependsOn(tasks.test)
+    dependsOn(tasks.withType<Test>())
     val html = layout.buildDirectory.file("reports/open-test/index.html")
-    inputs.file(openTestXml)
+    val openTestXmlFiles = fileTree(layout.buildDirectory.dir("test-results/open-xml")) {
+        include("*/open-test-report*.xml")
+    }
+    inputs.files(openTestXmlFiles)
     outputs.file(html)
     classpath = openTestCli
     mainClass = "org.opentest4j.reporting.cli.ReportingCli"
-    args("html-report", "--output", html.get().asFile.path, openTestXml.get().asFile.path)
+    args("html-report", "--output", html.get().asFile.path)
+    argumentProviders.add(CommandLineArgumentProvider { openTestXmlFiles.files.map { it.path }.sorted() })
 }
 
 val badgeJson = tasks.register<JavaExec>("badgeJson") {
     description = "Writes the README badges of this module (tests, coverage) as shields.io endpoints into build/badges"
     group = "verification"
-    dependsOn(tasks.test, tasks.jacocoTestReport)
+    dependsOn(tasks.withType<Test>(), tasks.jacocoTestReport)
     val outDir = layout.buildDirectory.dir("badges")
-    val junitXml = layout.buildDirectory.dir("test-results/test")
+    val junitXml = layout.buildDirectory.dir("test-results")   // all test tasks (searched recursively)
     val jacocoXml = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
     inputs.dir(junitXml)
     inputs.file(jacocoXml)

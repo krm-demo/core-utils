@@ -21,6 +21,8 @@ Java 21 or newer. Documentation of every release, with test results and coverage
 The latest build of `main`: **[https://krm-demo.github.io/core-utils/main/](https://krm-demo.github.io/core-utils/main/)**: per module the test results
 (`<module>/tests/`, JUnit as Open Test Reporting HTML), the coverage (`<module>/coverage/`, JaCoCo)
 and, for `core-utils` and `th-tool`, the JavaDoc (`<module>/apidocs/`). The badges in the table above link there.
+The numbers count every test task of a module: for `th-tool` its unit tests and its integration tests
+(`./gradlew :th-tool:integrationTest`, which work on this repository itself).
 
 ## Use
 
