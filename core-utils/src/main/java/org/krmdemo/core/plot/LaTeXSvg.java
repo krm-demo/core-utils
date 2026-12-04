@@ -96,7 +96,6 @@ public final class LaTeXSvg {
     public static String toPlain(String latex) {
         StringBuilder out = new StringBuilder();
         Renderer renderer = new Renderer(latex == null ? "" : latex.replace("$", ""), out);
-        renderer.plain = true;
         renderer.group(false, 0);
         return out.toString().replaceAll("<[^>]+>", "").replace("\u200B", "")
             .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
@@ -178,33 +177,20 @@ public final class LaTeXSvg {
 
     // --------------------------------------------------------------------------------------------
 
+    /** LaTeX as plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
     private static final class Renderer {
         private final String src;
         private final StringBuilder out;
         private int pos;
-        private boolean plain;                               // toPlain: Unicode superscripts instead of tspans
-        /** the baseline still to restore after a script, in em of the current level: carried by the next text */
-        private double pending;
 
         Renderer(String src, StringBuilder out) {
             this.src = src;
             this.out = out;
         }
 
-        /**
-         * Appends text (escaped, may be a tspan). After a superscript or subscript the baseline goes back on the
-         * first text that follows, so no invisible character is needed (some fonts draw a zero-width space as a box).
-         */
+        /** appends text (escaped) */
         private void emit(String text) {
-            if (text.isEmpty()) {
-                return;
-            }
-            if (plain || pending == 0 || text.isBlank()) {
-                out.append(text);
-                return;
-            }
-            out.append("<tspan dy=\"").append(fmt(pending)).append("em\">").append(text).append("</tspan>");
-            pending = 0;
+            out.append(text);
         }
 
         /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */
@@ -232,7 +218,7 @@ public final class LaTeXSvg {
                     if (OPERATOR_NAMES.contains(word) || word.length() > 2 || ENGLISH.contains(word.toLowerCase())) {
                         emit(escape(word));                             // sin, cos, words: upright
                     } else {
-                        emit("<tspan font-style=\"italic\">" + escape(word) + "</tspan>");   // x, ac, dx
+                        emit(escape(word));                             // x, ac, dx
                     }
                 } else {
                     pos++;
@@ -279,34 +265,7 @@ public final class LaTeXSvg {
         }
 
         private void script(boolean sup, int level) {
-            if (plain) {
-                plainScript(sup, level);
-                return;
-            }
-            // dy of the script is in its own (75%) em, so a baseline still pending (parent em) counts 1/0.75 there;
-            // the way back is in the parent's em: 0.75 of the script's own, plus what the script left pending
-            double em = sup ? -0.45 : 0.3;
-            double shift = em + pending / 0.75;
-            pending = 0;
-            out.append("<tspan dy=\"").append(fmt(shift)).append("em\" font-size=\"75%\">");
-            if (pos < src.length() && src.charAt(pos) == '{') {
-                pos++;
-                group(true, level + 1);
-            } else if (pos < src.length() && src.charAt(pos) == '\\') {
-                command(level + 1);
-            } else if (pos < src.length()) {
-                char c = src.charAt(pos++);
-                emit(Character.isLetter(c)
-                    ? "<tspan font-style=\"italic\">" + escape(String.valueOf(c)) + "</tspan>"
-                    : c == '-' ? "−" : escape(String.valueOf(c)));
-            }
-            double inner = pending;
-            out.append("</tspan>");
-            pending = -em * 0.75 + inner * 0.75;
-        }
-
-        private static String fmt(double v) {
-            return String.valueOf(Math.round(v * 1000) / 1000.0);
+            plainScript(sup, level);
         }
 
         private void command(int level) {
@@ -329,9 +288,8 @@ public final class LaTeXSvg {
                 }
                 case "color", "textcolor" -> {
                     String color = rawBraced();
-                    out.append("<tspan fill=\"").append(escape(cssColor(color))).append("\">");
+                    cssColor(color);                                // a wrong color is an error in every output
                     braced(level);
-                    out.append("</tspan>");
                 }
                 case "sqrt" -> {
                     // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
@@ -379,9 +337,7 @@ public final class LaTeXSvg {
                 }
             }
             if (compound) {
-                // inside the tspan that carries a pending baseline, if the part starts with one
-                int at = out.indexOf("<tspan dy=\"", mark) == mark ? out.indexOf(">", mark) + 1 : mark;
-                out.insert(at, '(');
+                out.insert(mark, '(');
                 emit(")");
             }
         }
