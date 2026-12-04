@@ -8,6 +8,8 @@ run-name: reports of main ${{ github.sha }}
 #   https://krm-demo.github.io/core-utils/main/<module>/coverage/     JaCoCo coverage report
 #   https://krm-demo.github.io/core-utils/main/<module>/apidocs/      JavaDoc (core-utils, th-tool)
 #   https://krm-demo.github.io/core-utils/main/<module>/badges/tests.json, coverage.json   shields.io endpoints
+#   https://krm-demo.github.io/core-utils/main/th-test-site/processed/  the test site, rendered by th-tool of this commit
+#   https://krm-demo.github.io/core-utils/main/gallery/                 examples/th-tool/gallery/rendered (plots, formulas)
 # Built by ./gradlew pages (see build-logic: cu.java-conventions). With failing tests the reports and red badges are
 # published all the same, and then this workflow fails.
 
@@ -68,6 +70,13 @@ jobs:
             echo "<li><b>$module</b>: <a href=\"$module/tests/\">tests</a> ($tests) · <a href=\"$module/coverage/\">coverage</a> ($coverage)$docs</li>" >> gh-pages/main/index.html
             echo "- **$module**: $tests · coverage $coverage" >> "$GITHUB_STEP_SUMMARY"
           done
+          # th-tool demos: the test site rendered by the th-tool of this commit, and the gallery (checked by GalleryExampleTest)
+          (cd src && ./gradlew -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $GITHUB_WORKSPACE/gh-pages/main/th-test-site/processed --clean-output")
+          cp -r src/site/th-test-site/original gh-pages/main/th-test-site/original
+          cp -r src/examples/th-tool/gallery/rendered gh-pages/main/gallery
+          echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
+          echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
+          echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="gallery/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
           echo '</ul></body></html>' >> gh-pages/main/index.html
           touch gh-pages/.nojekyll
 

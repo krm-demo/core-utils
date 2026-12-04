@@ -4,6 +4,15 @@
 [![main-pages](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
 
+**Docs and usage start here: the [release catalog](https://krm-demo.github.io/core-utils/)**, every release with its
+JavaDoc, tests and coverage, built by th-tool from the git history and tags (JGit), with links to everything below.
+
+[![Release catalog](https://img.shields.io/badge/release-catalog-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/)
+[![JavaDoc](https://img.shields.io/badge/JavaDoc-latest_release-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/latest/core-utils/)
+[![Reports of main](https://img.shields.io/badge/reports-tests_%C2%B7_coverage_%C2%B7_JavaDoc_of_main-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/)
+[![Test site](https://img.shields.io/badge/test--site-th--tool-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-test-site/processed/)
+[![Gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_colors-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/gallery/)
+
 Java utilities, badges from build results, JavaDoc that documents itself, and a template tool built on them.
 
 | Module | Maven coordinates | Description | Latest build of `main` |
@@ -16,8 +25,8 @@ Java utilities, badges from build results, JavaDoc that documents itself, and a 
 
 All five are released together with one version.
 
-Java 21 or newer. Documentation of every release, with test results and coverage:
-**https://krm-demo.github.io/core-utils/**
+Java 21 or newer. Documentation of every release, with test results and coverage, is in the
+[release catalog](https://krm-demo.github.io/core-utils/).
 
 The latest build of `main`: **[https://krm-demo.github.io/core-utils/main/](https://krm-demo.github.io/core-utils/main/)**: per module the test results
 (`<module>/tests/`, JUnit as Open Test Reporting HTML), the coverage (`<module>/coverage/`, JaCoCo)

@@ -22,7 +22,11 @@
     <nav>
       <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
       <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>
+      <a th:href="${p.repoUrl() + '#use'}">Usage</a>
       <a href="latest/core-utils/">Latest docs</a>
+      <a href="main/">Reports of main</a>
+      <a href="main/th-test-site/processed/">Test site</a>
+      <a href="main/gallery/">Gallery</a>
       <a th:href="${p.mavenCentralUrl()}">Maven Central</a>
     </nav>
   </div>
@@ -37,6 +41,9 @@
       <div class="links">
         <a th:href="${p.repoUrl() + '/commits/main'}"
            th:text="${p.unreleased().isEmpty()} ? 'no unreleased commits' : ${#lists.size(p.unreleased()) + ' unreleased commits'}">3 unreleased commits</a>
+        <a href="main/">reports of main</a>
+        <a href="main/th-test-site/processed/">test site</a>
+        <a href="main/gallery/">gallery</a>
       </div>
     </div>
     <div class="card" th:with="r=${p.latestInternal()}">
