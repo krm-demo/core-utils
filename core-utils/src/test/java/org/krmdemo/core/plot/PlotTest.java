@@ -42,9 +42,14 @@ class PlotTest {
     void texSvgLabels() {
         assertThat(TexSvg.toTspans("y = x^2 - 1")).isEqualTo(
             "<tspan font-style=\"italic\">y</tspan> = <tspan font-style=\"italic\">x</tspan>"
-                + "<tspan dy=\"-0.45em\" font-size=\"75%\">2</tspan><tspan dy=\"0.338em\">​</tspan> − 1");
-        assertThat(TexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0\u20442");
-        assertThat(TexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).startsWith("1⁄(1 + ");
+                + "<tspan dy=\"-0.45em\" font-size=\"75%\">2</tspan> <tspan dy=\"0.338em\">\u2212</tspan> 1");
+        // nested scripts come back to the baseline exactly: 0.75 * 0.45 + 0.75 * (0.75 * 0.45)
+        assertThat(TexSvg.toTspans("x^{a^b} c")).endsWith("<tspan dy=\"0.591em\"><tspan font-style=\"italic\">c</tspan></tspan>");
+        assertThat(TexSvg.toTspans("x^2")).doesNotContain("\u200B");          // no invisible characters
+        assertThat(TexSvg.toPlain("4ac + ab of x")).isEqualTo("4ac + ab of x");
+        assertThat(TexSvg.toTspans("4ac")).isEqualTo("4<tspan font-style=\"italic\">ac</tspan>");
+        assertThat(TexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0/2");
+        assertThat(TexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).isEqualTo("1/(1 + e^(\u2212x))");
         assertThat(TexSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
         assertThat(TexSvg.toPlain("Log-normal")).isEqualTo("Log-normal");
         assertThat(TexSvg.toPlain("\\unknown x")).isEqualTo("\\unknown x");
@@ -53,6 +58,34 @@ class PlotTest {
         assertThat(TexSvg.mathJax("\\color{C0}{e} + \\textcolor{red}{1}")).isEqualTo("\\color{#1f77b4}{e} + \\textcolor{red}{1}");
         assertThat(TexSvg.colored("C2", "\\pi")).isEqualTo("\\color{#2ca02c}{\\pi}");
         assertThatThrownBy(() -> TexSvg.cssColor("red;}")).hasMessageContaining("is not a color");
+    }
+
+    @Test
+    void oneFormulaEveryOutput() throws Exception {
+        Tex euler = Tex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+        assertThat(euler.toString()).isEqualTo("e^(i\u03C0) + 1 = 0");
+        assertThat(euler.mdBlock()).isEqualTo("$$\\color{#1f77b4}{e}^{\\color{#d62728}{i}\\color{#2ca02c}{\\pi}} + "
+            + "\\color{#ff7f0e}{1} = \\color{#9467bd}{0}$$");
+        assertThat(euler.colors()).containsExactly("#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd");
+        for (String color : euler.colors()) {                       // the same colors in the SVG and in Markdown
+            assertThat(euler.svg()).contains("fill=\"" + color + "\"");
+            assertThat(euler.md()).contains(color);
+        }
+        parse(euler.svg());
+        assertThat(euler.svg()).contains("@font-face{font-family:'cu-sans'");
+        assertThat(euler.html()).doesNotContain("@font-face").contains(euler.tspans());
+        assertThat(TexSvg.tex("x^2").size(40).svg()).contains("font-size=\"40\"");
+        assertThat(Tex.all(List.of("a", "b"))).extracting(Tex::source).containsExactly("a", "b");
+    }
+
+    @Test
+    void fontsAreEmbedded() {
+        assertThat(SvgFonts.fontFaces()).contains("font-style:italic").doesNotContain("font-weight:bold");
+        assertThat(SvgFonts.boldFontFace()).contains("font-weight:bold");
+        assertThat(SvgFonts.monoFontFaces()).contains("'cu-mono'");
+        assertThat(Plot.plot().function("x").svg()).contains("@font-face{font-family:'cu-sans'");
+        assertThat(Plot.plot().function("x").embedFonts(false).svg()).doesNotContain("@font-face");
+        assertThat(org.krmdemo.core.dump.Dump.json(1).svg()).contains("@font-face{font-family:'cu-mono'");
     }
 
     @Test

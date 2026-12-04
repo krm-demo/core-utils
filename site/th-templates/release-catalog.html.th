@@ -22,11 +22,12 @@
     <nav>
       <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
       <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>
-      <a th:href="${p.repoUrl() + '#use'}">Usage</a>
+      <a th:href="${p.repoUrl() + '#get-it'}">Usage</a>
       <a href="latest/core-utils/">Latest docs</a>
       <a href="main/">Reports of main</a>
       <a href="main/th-test-site/processed/">Test site</a>
       <a href="main/gallery/">Gallery</a>
+      <a href="main/th-tool/demo/">Demo tests</a>
       <a th:href="${p.mavenCentralUrl()}">Maven Central</a>
     </nav>
   </div>

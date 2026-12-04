@@ -39,7 +39,7 @@ public final class Plot {
     static final List<String> COLORS = List.of("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
         "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf");
 
-    private static final String FONT = "'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif";
+    private static final String FONT = SvgFonts.SANS;
 
     private final int width;
     private final int height;
@@ -49,6 +49,7 @@ public final class Plot {
     private Double xMin, xMax, yMin, yMax;
     private boolean grid = true;
     private String theme = "auto";
+    private boolean embedFonts = true;
     private boolean markIntercepts;
     private boolean markExtrema;
     private final List<Series> series = new ArrayList<>();
@@ -133,6 +134,16 @@ public final class Plot {
      */
     public Plot grid(boolean on) {
         this.grid = on;
+        return this;
+    }
+
+    /**
+     * @param embed {@code true} (the default): the fonts are in the SVG ({@link SvgFonts}), so it looks the same
+     *              everywhere; {@code false}: about 40 KB smaller, drawn with the fonts of the viewer's machine
+     * @return this plot
+     */
+    public Plot embedFonts(boolean embed) {
+        this.embedFonts = embed;
         return this;
     }
 
@@ -246,6 +257,9 @@ public final class Plot {
         }
         if (spec.get("theme") != null) {
             plot.theme(String.valueOf(spec.get("theme")));
+        }
+        if (spec.get("embedFonts") instanceof Boolean b) {
+            plot.embedFonts(b);
         }
         if (spec.get("functions") instanceof List<?> functions) {
             for (Object o : functions) {
@@ -654,7 +668,7 @@ public final class Plot {
             return;
         }
         int lineH = 22;
-        double textW = shown.stream().mapToDouble(s -> TexSvg.toPlain(s.label).length() * 7.6).max().orElse(40);
+        double textW = shown.stream().mapToDouble(s -> TexSvg.toPlain(s.label).length() * 8.0).max().orElse(40);
         double w = textW + 50;
         double h = shown.size() * lineH + 10;
         double[][] corners = {
@@ -705,7 +719,8 @@ public final class Plot {
         String dark = ".bg{fill:#0d1117}.grid{stroke:#8b949e;stroke-opacity:.25}.axis,.tick{stroke:#c9d1d9}.arrow{fill:#c9d1d9}"
             + ".tl text,.al,.title,.lt,.ml{fill:#c9d1d9}.lbox{fill:#161b22;stroke:#30363d}.mark{stroke:#0d1117}"
             + ".tl text,.ml{stroke:#0d1117}";
-        return switch (theme) {
+        String fonts = embedFonts ? SvgFonts.fontFaces() : "";
+        return fonts + switch (theme) {
             case "light" -> light;
             case "dark" -> light + dark;
             default -> light + "@media (prefers-color-scheme: dark){" + dark + "}";
@@ -744,7 +759,9 @@ public final class Plot {
         StringBuilder d = new StringBuilder();
         int n = 800;
         boolean pen = false;
-        double limit = (fr.yr[1] - fr.yr[0]) * 20;
+        double span = fr.yr[1] - fr.yr[0];
+        double limit = span * 20;
+        double prev = Double.NaN;
         for (int i = 0; i <= n; i++) {
             double x = fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n;
             double y = f.at(x);
@@ -752,8 +769,13 @@ public final class Plot {
                 pen = false;
                 continue;
             }
+            // a jump across most of the plot between two samples is a pole (tan x, 1/x): no line across it
+            if (pen && Math.abs(y - prev) > span * 0.9 && Math.signum(y - fr.yr[0] - span / 2) != Math.signum(prev - fr.yr[0] - span / 2)) {
+                pen = false;
+            }
             d.append(pen ? " L" : (d.length() == 0 ? "M" : " M")).append(n(fr.px(x))).append(',').append(n(fr.py(y)));
             pen = true;
+            prev = y;
         }
         return d.toString();
     }

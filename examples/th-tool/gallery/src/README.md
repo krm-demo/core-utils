@@ -10,6 +10,12 @@ th-tool --vars-dir examples/th-tool/gallery/vars \
         process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered
 ```
 
+Every picture below has its template and data under "How it is made". More cases, each picture next to the
+template, the JSON, the Java code or the TeX that made it, are in the
+[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/); and
+[`examples/jbang/PlotSvg.java`](../../../jbang/PlotSvg.java) does the same from a script, with th-tool's Java API:
+`jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.
+
 A plot template is one line, for example [`src/parabola.svg`](../src/parabola.svg):
 
 <th:block th:inline="none">```html
@@ -25,6 +31,21 @@ and labelled, TeX labels, matplotlib's colors and look, and light or dark follow
 ### [(${cu.toPlain(p.value.title)})]
 
 ![plot: [(${cu.toPlain(p.value.title)})]]([(${p.key})].svg)
+
+<details><summary>How it is made: the template and its data</summary>
+
+The template [`src/[(${p.key})].svg`](../src/[(${p.key})].svg):
+
+```html
+[(${cu.loadFileAsText('examples/th-tool/gallery/src/' + p.key + '.svg')})]```
+
+Its data, `plots.[(${p.key})]` in [`vars/var-gallery.json`](../vars/var-gallery.json) (shown as YAML):
+
+```yaml
+[(${cu.yaml(p.value).text()})]
+```
+
+</details>
 </th:block>
 The description of the first plot, as th-tool's dump shows it (multi-color YAML, which Markdown cannot do by itself):
 
@@ -32,20 +53,28 @@ The description of the first plot, as th-tool's dump shows it (multi-color YAML,
 
 ## [(${gallery.euler.name})]
 
-$$[(${cu.mathJax(gallery.euler.tex)})]$$
+[(${cu.tex(gallery.euler.tex).mdBlock()})]
+
+The same TeX drawn by core-utils (`cu.tex(...).svg()`), as in the [HTML page](index.html) and the card below:
+
+![Euler's identity as SVG](euler-formula.svg)
 
 Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-<th:block th:each="c : ${gallery.euler.constants}">| $\color{[(${cu.cssColor(c.color)})]}{[(${c.tex})]}$ | [(${c.name})] | $[(${c.value})]$ | [(${cu.toPlain(c.lines, ' ')})] |
+<th:block th:each="c : ${gallery.euler.constants}">| [(${cu.tex(cu.colored(c.color, c.tex)).md()})] | [(${c.name})] | [(${cu.tex(c.value).md()})] | [(${cu.toPlain(c.lines, ' ')})] |
 </th:block>
-Why it holds: Euler's formula $[(${cu.mathJax(gallery.euler.formula)})]$ at $\theta = \pi$ gives
-$[(${cu.mathJax(gallery.euler.atPi)})]$, so $e^{i\pi} + 1 = 0$.
+Why it holds: Euler's formula [(${cu.tex(gallery.euler.formula).md()})] at $\theta = \pi$ gives
+[(${cu.tex(gallery.euler.atPi).md()})], so $e^{i\pi} + 1 = 0$.
 
 Computed by th-tool while generating this page, in double precision:
 `cos(π) = [(${cu.Math.cos(cu.Math.PI)})]` and `sin(π) = [(${cu.Math.sin(cu.Math.PI)})]`,
 which is not exactly 0: the nearest double to π is not π.
+
+One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils
+(embedded fonts: the same picture in every browser and viewer), `.md()` and `.mdBlock()` give `$…$` for GitHub's
+MathJax (same symbols and colors, MathJax's own layout), and `cu.tex(f)` alone is plain text: `[(${cu.tex(gallery.euler.tex)})]`.
 
 The same formula as a standalone SVG card, with the same colors:
 

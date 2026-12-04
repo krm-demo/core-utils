@@ -117,6 +117,7 @@ val openTestHtml = tasks.register<JavaExec>("openTestHtml") {
     val html = layout.buildDirectory.file("reports/open-test/index.html")
     val openTestXmlFiles = fileTree(layout.buildDirectory.dir("test-results/open-xml")) {
         include("*/open-test-report*.xml")
+        exclude("demoTest/**")            // th-tool's demo tests have a report of their own, next to their pictures
     }
     inputs.files(openTestXmlFiles)
     outputs.file(html)

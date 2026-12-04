@@ -1,0 +1,87 @@
+# core-utils: structure, build and releases
+
+[← README](../README.md) · [Release catalog](https://krm-demo.github.io/core-utils/) · [th-tool reference](th-tool.md)
+
+## Modules
+
+One repository, five published modules, released together with one version. Java 21 or newer.
+
+| Module | Maven coordinates | Description | Latest build of `main` |
+|---|---|---|---|
+| [`core-utils`](../core-utils) | `io.github.krm-demo:core-utils` | Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/index.html) |
+| [`core-utils-badges`](../core-utils-badges) | `io.github.krm-demo:core-utils-badges` | Badges from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-badges/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-badges/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-badges/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-badges/coverage/index.html) |
+| [`core-utils-javadoc`](../core-utils-javadoc) | `io.github.krm-demo:core-utils-javadoc` | JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.tex} LaTeX formulas, {@cu.dot} Graphviz graphs | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-javadoc/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-javadoc/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-javadoc/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-javadoc/coverage/index.html) |
+| [`core-utils-index`](../core-utils-index) | `io.github.krm-demo:core-utils-index` | The @CU annotation and its annotation processor: an index of utility classes whose static methods th-tool templates call through the single variable 'cu' | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-index/badges/tests.json)](https://krm-demo.github.io/core-utils/main/core-utils-index/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils-index/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/core-utils-index/coverage/index.html) |
+| [`th-tool`](../th-tool) | `io.github.krm-demo:th-tool` | Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables | [![JUnit tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/th-tool/badges/tests.json)](https://krm-demo.github.io/core-utils/main/th-tool/tests/index.html) [![JaCoCo coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/th-tool/badges/coverage.json)](https://krm-demo.github.io/core-utils/main/th-tool/coverage/index.html) |
+
+
+The latest build of `main`: **[https://krm-demo.github.io/core-utils/main/](https://krm-demo.github.io/core-utils/main/)**: per module the test results
+(`<module>/tests/`, JUnit as Open Test Reporting HTML), the coverage (`<module>/coverage/`, JaCoCo)
+and, for `core-utils` and `th-tool`, the JavaDoc (`<module>/apidocs/`). The badges in the table above link there.
+The numbers count every test task of a module: for `th-tool` its unit tests and its integration tests
+(`./gradlew :th-tool:integrationTest`, which work on this repository itself).
+
+
+## Packages of core-utils
+
+| Package | Contents |
+|---|---|
+| `org.krmdemo.core.collect` | `MoreCollectors` (sorted and linked maps and sets, reversed lists), `MoreStreams`, `Counting`, `MergeFunction` |
+| `org.krmdemo.core.text` | `MoreStrings` |
+| `org.krmdemo.core.io` | `MoreFiles`, `Resources` (classpath), `MoreProperties` |
+| `org.krmdemo.core.json` | `Json`: reading JSON with Jackson from strings, files and resources |
+| `org.krmdemo.core.dump` | `Dump`, `Theme`, `Token`: any object as JSON or YAML in text, ANSI, HTML or SVG |
+| `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
+| `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
+
+## Build
+
+```bash
+./gradlew build          # compile, unit and integration tests, JavaDoc, coverage
+./gradlew docs           # <module>/build/docs-site: JavaDoc + test-report/ + coverage/
+./gradlew pages          # <module>/build/pages: tests/ + coverage/ + badges/*.json (+ apidocs/), as on GitHub Pages under main/
+./gradlew :th-tool:run --args="eval 1 + 2"
+./gradlew publishToMavenLocal && .github/jbang-it.sh 21.30-SNAPSHOT   # JBang end-to-end tests
+```
+
+Versions of libraries, plugins, Gradle and GitHub actions are kept up to date by Dependabot: it proposes updates
+every day, and a pull request whose build is green is merged automatically
+([`dependabot-merge.yml`](../.github/workflows/dependabot-merge.yml)); a failing one stays open.
+
+## Dependencies
+
+Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml), with the reason it is used.
+
+| Module | Depends on | Why |
+|---|---|---|
+| `core-utils` | Jackson (`databind`, `jsr310`) | turning objects into trees for `Dump`, reading JSON (`Json`), `java.time` values |
+| | Apache Commons (`lang3`, `text`, `io`) | core helpers |
+| `core-utils-badges` | - | JDK only |
+| `core-utils-javadoc` | - | JDK only: the taglets run inside the `javadoc` tool |
+| `core-utils-index` | - | JDK only: the annotation processor runs inside `javac` |
+| `th-tool` | `core-utils`, `core-utils-badges`, `core-utils-index` | the helpers available in templates (`cu`, `badges`) |
+| | [picocli](https://picocli.info) | the command line: `eval`, `process`, `process-dir`, help |
+| | [Thymeleaf](https://www.thymeleaf.org) | the template engine |
+| | [JGit](https://www.eclipse.org/jgit/) | git history and tags for the release catalog, without the `git` command |
+| | Jackson (`dataformat-xml`), [Open Test Reporting](https://github.com/ota4j-team/open-test-reporting) | reading JaCoCo and JUnit reports for badges and test-report pages |
+| | Apache Commons (`lang3`, `text`) | core helpers |
+| | SLF4J + Logback | logging into `build/logs` (the console is for results only) |
+| | Lombok | compile time only |
+| tests | JUnit 6, AssertJ, Mockito | |
+
+## Versions and releases
+
+`21.30.4` = minimal Java version `.` public line `.` build in that line.
+
+| Step | Workflow | Result |
+|---|---|---|
+| every push to `main` | [`build`](../.github/workflows/build.yml) | tests, JavaDoc, JBang end-to-end tests |
+| every push to `main` | [`main-pages`](../.github/workflows/main-pages.yml) | the reports and badges of the latest build on GitHub Pages under `main/` |
+| **internal release** (staging) | [`release-internal`](../.github/workflows/release-internal.yml), run by hand | the next `21.30.N`: one signed build in GitHub Packages, a GitHub pre-release with the Maven Central bundle, docs on GitHub Pages |
+| **public release** (production) | [`release-public`](../.github/workflows/release-public.yml), run by hand | the chosen internal release, byte for byte, on Maven Central; `main` moves to the next line `21.31` |
+
+Nothing is built twice: what reaches Maven Central is exactly what was tested as an internal release.
+
+Settings for releases: secrets `GPG_SIGNING_KEY` (base64 of the exported secret key), `GPG_PASSPHRASE`,
+`MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (a user token of central.sonatype.com), the variable
+`GPG_KEY_ID`, and the environment `maven-central` (add a required reviewer to approve every public release).

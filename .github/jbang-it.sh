@@ -39,4 +39,10 @@ RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.StringUtils.capita
 echo "$RESULT"
 [ "$RESULT" = "Hello7" ] || { echo "unexpected cu (JDK/Commons) output"; exit 1; }
 
+echo "== th-tool: Java API from a script (PlotSvg.java): a cubic with its roots and extrema"
+jbang -Dcu.version="$VERSION" examples/jbang/PlotSvg.java "x^3 - 3x" build/jbang-cubic.svg > /dev/null
+grep -q '<svg' build/jbang-cubic.svg || { echo "no SVG"; exit 1; }
+grep -q '(1, −2)' build/jbang-cubic.svg || { echo 'no minimum (1, −2)'; exit 1; }
+echo "build/jbang-cubic.svg: $(wc -c < build/jbang-cubic.svg) bytes"
+
 echo "all JBang end-to-end tests passed for $VERSION"

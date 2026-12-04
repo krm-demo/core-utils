@@ -54,7 +54,7 @@ tasks.withType<JavaCompile>().configureEach {
 // so its tests run from the repository root.
 tasks.test {
     workingDir = rootDir
-    useJUnitPlatform { excludeTags("integration-test") }
+    useJUnitPlatform { excludeTags("integration-test", "demo") }
 }
 
 // Tests that work on the results of the core-utils build (its JavaDoc, test and coverage reports).
@@ -69,6 +69,52 @@ val integrationTest = tasks.register<Test>("integrationTest") {
     shouldRunAfter(tasks.test)
 }
 tasks.check { dependsOn(integrationTest) }
+
+// The demo tests (@Tag("demo")): templates, data, Java snippets and TeX next to the pictures they make, attached to
+// the test report (TestReporter.publishFile). Their report is written next to its XML and the attached files, so the
+// whole directory is the page: build/test-results/open-xml/demoTest -> GitHub Pages /main/th-tool/demo/.
+val demoDir = layout.buildDirectory.dir("test-results/open-xml/demoTest")
+val demoTest = tasks.register<Test>("demoTest") {
+    description = "Runs the demo tests (tagged 'demo'): what th-tool and core-utils draw, with the sources"
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    workingDir = rootDir
+    useJUnitPlatform { includeTags("demo") }
+    shouldRunAfter(tasks.test)
+}
+tasks.check { dependsOn(demoTest) }
+
+val openTestCliDemo: Configuration by configurations.creating
+dependencies { openTestCliDemo(libs.open.test.reporting.cli) }
+// the report is a page next to its pictures: the results are copied out of test-results (which the badges read)
+val demoReportDir = layout.buildDirectory.dir("reports/demo")
+val demoReportFiles = tasks.register<Sync>("demoReportFiles") {
+    description = "Copies the results of the demo tests (XML and the attached pictures) into build/reports/demo"
+    group = "verification"
+    dependsOn(demoTest)
+    from(layout.buildDirectory.dir("test-results/open-xml/demoTest"))
+    into(layout.buildDirectory.dir("reports/demo"))
+}
+val demoHtml = tasks.register<JavaExec>("demoHtml") {
+    description = "Turns the report of the demo tests into build/reports/demo/index.html, next to its pictures"
+    group = "verification"
+    dependsOn(demoReportFiles)
+    // only local values in the argument provider: the configuration cache cannot keep references to this script
+    val reportDir = layout.buildDirectory.dir("reports/demo")
+    val xmlFiles = objects.fileTree().from(reportDir).matching { include("**/open-test-report*.xml") }
+    outputs.file(reportDir.map { it.file("index.html") })
+    classpath = openTestCliDemo
+    mainClass = "org.opentest4j.reporting.cli.ReportingCli"
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf("html-report", "--output", reportDir.get().file("index.html").asFile.path) +
+            xmlFiles.files.map { it.path }.sorted()
+    })
+}
+tasks.named<Sync>("pages") {
+    dependsOn(demoHtml)
+    from(demoReportDir) { into("demo") }
+}
 
 tasks.named<JavaExec>("run") {
     workingDir = rootDir

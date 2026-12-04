@@ -9,7 +9,8 @@ import java.util.regex.Pattern;
  * A small subset of LaTeX math for labels in SVG, with no fonts or JavaScript: the result is plain
  * {@code <tspan>} elements, so it shows the same in a browser, on GitHub and in any SVG viewer.
  * <ul>
- *     <li>single letters are italic (math variables); words, digits and operators are upright;
+ *     <li>runs of one or two letters are italic (variables: {@code x}, {@code 4ac}); words, digits and operators
+ *         are upright;
  *         {@code -} becomes a real minus sign;</li>
  *     <li>{@code x^2}, {@code x^{n+1}}, {@code a_1}, {@code a_{ij}}: superscripts and subscripts;</li>
  *     <li>{@code \alpha ... \omega}, {@code \Delta}, {@code \pi}: Greek letters;</li>
@@ -46,6 +47,11 @@ public final class TexSvg {
         Map.entry("int", "∫"), Map.entry("partial", "∂"), Map.entry("circ", "∘"), Map.entry("degree", "°"),
         Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("quad", " "), Map.entry(",", " "),
         Map.entry(" ", " "), Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"));
+
+    /** two-letter English words, upright in a label; any other run of one or two letters is a product: 4ac */
+    private static final java.util.Set<String> ENGLISH = java.util.Set.of(
+        "of", "to", "in", "is", "it", "at", "by", "or", "if", "on", "as", "an", "be", "do", "no", "so", "up", "we",
+        "vs", "my", "me", "he", "us", "go", "am");
 
     /** words that are written upright, like in LaTeX: \sin, \cos, \ln ... */
     private static final java.util.Set<String> OPERATOR_NAMES = java.util.Set.of(
@@ -118,6 +124,14 @@ public final class TexSvg {
     }
 
     /**
+     * @param tex a formula in TeX
+     * @return the formula for every output: {@code cu.tex(f).svg()}, {@code .md()}, {@code .html()}, plain text
+     */
+    public static Tex tex(String tex) {
+        return Tex.of(tex);
+    }
+
+    /**
      * @param color a CSS color, {@code #hex} or {@code C0 ... C9}
      * @param tex   TeX math
      * @return {@code \color{#hex}{tex}}, for templates (expression strings cannot hold a backslash command)
@@ -151,10 +165,28 @@ public final class TexSvg {
         private final StringBuilder out;
         private int pos;
         private boolean plain;                               // toPlain: Unicode superscripts instead of tspans
+        /** the baseline still to restore after a script, in em of the current level: carried by the next text */
+        private double pending;
 
         Renderer(String src, StringBuilder out) {
             this.src = src;
             this.out = out;
+        }
+
+        /**
+         * Appends text (escaped, may be a tspan). After a superscript or subscript the baseline goes back on the
+         * first text that follows, so no invisible character is needed (some fonts draw a zero-width space as a box).
+         */
+        private void emit(String text) {
+            if (text.isEmpty()) {
+                return;
+            }
+            if (plain || pending == 0 || text.isBlank()) {
+                out.append(text);
+                return;
+            }
+            out.append("<tspan dy=\"").append(fmt(pending)).append("em\">").append(text).append("</tspan>");
+            pending = 0;
         }
 
         /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */
@@ -179,14 +211,14 @@ public final class TexSvg {
                         pos++;
                     }
                     String word = src.substring(start, pos);
-                    if (OPERATOR_NAMES.contains(word) || word.length() > 1) {
-                        out.append(escape(word));                       // sin, cos, words: upright
+                    if (OPERATOR_NAMES.contains(word) || word.length() > 2 || ENGLISH.contains(word.toLowerCase())) {
+                        emit(escape(word));                             // sin, cos, words: upright
                     } else {
-                        out.append("<tspan font-style=\"italic\">").append(escape(word)).append("</tspan>");
+                        emit("<tspan font-style=\"italic\">" + escape(word) + "</tspan>");   // x, ac, dx
                     }
                 } else {
                     pos++;
-                    out.append(switch (c) {
+                    emit(switch (c) {
                         case '-' -> pos >= 2 && pos < src.length() && Character.isLetter(src.charAt(pos - 2))
                             && Character.isLetter(src.charAt(pos)) ? "-" : "−";   // log-normal keeps its hyphen
                         case '*' -> "·";
@@ -233,11 +265,12 @@ public final class TexSvg {
                 plainScript(sup, level);
                 return;
             }
-            // dy of the script is in its own (75%) em; the way back is in the parent's em: 0.75 of it
+            // dy of the script is in its own (75%) em, so a baseline still pending (parent em) counts 1/0.75 there;
+            // the way back is in the parent's em: 0.75 of the script's own, plus what the script left pending
             double em = sup ? -0.45 : 0.3;
-            String shift = fmt(em);
-            String back = fmt(-em * 0.75);
-            out.append("<tspan dy=\"").append(shift).append("em\" font-size=\"75%\">");
+            double shift = em + pending / 0.75;
+            pending = 0;
+            out.append("<tspan dy=\"").append(fmt(shift)).append("em\" font-size=\"75%\">");
             if (pos < src.length() && src.charAt(pos) == '{') {
                 pos++;
                 group(true, level + 1);
@@ -245,12 +278,13 @@ public final class TexSvg {
                 command(level + 1);
             } else if (pos < src.length()) {
                 char c = src.charAt(pos++);
-                out.append(Character.isLetter(c)
+                emit(Character.isLetter(c)
                     ? "<tspan font-style=\"italic\">" + escape(String.valueOf(c)) + "</tspan>"
                     : c == '-' ? "−" : escape(String.valueOf(c)));
             }
-            // a zero-width tspan that moves the baseline back
-            out.append("</tspan><tspan dy=\"").append(back).append("em\">​</tspan>");
+            double inner = pending;
+            out.append("</tspan>");
+            pending = -em * 0.75 + inner * 0.75;
         }
 
         private static String fmt(double v) {
@@ -272,7 +306,7 @@ public final class TexSvg {
                 case "frac" -> {
                     // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)
                     fracPart(level);
-                    out.append("⁄");
+                    emit("/");                                       // the fraction slash is missing in many fonts
                     fracPart(level);
                 }
                 case "color", "textcolor" -> {
@@ -283,14 +317,14 @@ public final class TexSvg {
                 }
                 case "sqrt" -> {
                     // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
-                    out.append("√");
+                    emit("√");
                     fracPart(level);
                 }
                 case "text", "mathrm", "operatorname" -> {
                     if (pos < src.length() && src.charAt(pos) == '{') {
                         int end = src.indexOf('}', pos);
                         end = end < 0 ? src.length() : end;
-                        out.append(escape(src.substring(pos + 1, end)));
+                        emit(escape(src.substring(pos + 1, end)));
                         pos = Math.min(src.length(), end + 1);
                     }
                 }
@@ -298,15 +332,14 @@ public final class TexSvg {
                 default -> {
                     String symbol = SYMBOLS.get(name);
                     if (symbol != null) {
-                        out.append(escape(symbol));
+                        emit(escape(symbol));
                     } else if (OPERATOR_NAMES.contains(name)) {
                         boolean before = out.length() > 0 && !Character.isWhitespace(out.charAt(out.length() - 1));
-                        out.append(before ? " " : "").append(name);   // i\sin\theta is i sin θ, like LaTeX
-                        if (pos < src.length() && (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\')) {
-                            out.append(' ');
-                        }
+                        boolean after = pos < src.length() && (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');
+                        emit((before ? " " : "") + name + (after ? " " : ""));   // i\sin\theta is i sin θ
+
                     } else {
-                        out.append(escape("\\" + name));            // unknown: shown as written
+                        emit(escape("\\" + name));                 // unknown: shown as written
                     }
                 }
             }
@@ -328,8 +361,10 @@ public final class TexSvg {
                 }
             }
             if (compound) {
-                out.insert(mark, '(');
-                out.append(')');
+                // inside the tspan that carries a pending baseline, if the part starts with one
+                int at = out.indexOf("<tspan dy=\"", mark) == mark ? out.indexOf(">", mark) + 1 : mark;
+                out.insert(at, '(');
+                emit(")");
             }
         }
 
@@ -356,7 +391,7 @@ public final class TexSvg {
                 pos++;
                 group(true, level);
             } else if (pos < src.length()) {
-                out.append(escape(String.valueOf(src.charAt(pos++))));
+                emit(escape(String.valueOf(src.charAt(pos++))));
             }
         }
     }
