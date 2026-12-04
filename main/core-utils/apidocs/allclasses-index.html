@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/845a44d0c396fcb35170bb2598d506c082ba8459">sources at 845a44d0c396</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/adef5a9456b2fb9d0094d1c6fd8983bfb600a903">sources at adef5a9456b2</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -191,8 +191,8 @@ what the formula is, and each output asks for its own form, with the same colors
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/LaTexSvg.html" title="class in org.krmdemo.core.plot">LaTexSvg</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">A small subset of LaTeX math for labels in SVG, with no fonts or JavaScript: the result is plain
-<code>&lt;tspan&gt;</code> elements, so it shows the same in a browser, on GitHub and in any SVG viewer.</div>
+<div class="block">TeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
+<code>&lt;path&gt;</code> (Latin Modern, the Computer Modern of TeX), so it looks like LaTeX and the same everywhere.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/time/LinkedDateTimePartsMap.html" title="class in org.krmdemo.core.time">LinkedDateTimePartsMap&lt;Key&gt;</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -233,11 +233,10 @@ when the stream of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/j
 the substitution of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#out" title="class or interface in java.lang" class="external-link"><code>System.out</code></a> and <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#err" title="class or interface in java.lang" class="external-link"><code>System.err</code></a> in unit-tests,
 and it's also used by other classes of the current package.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/SvgFonts.html" title="class in org.krmdemo.core.plot">SvgFonts</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">The fonts of the SVG that core-utils makes (<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot"><code>CuPlot</code></a>, <a href="org/krmdemo/core/plot/LaTex.html" title="class in org.krmdemo.core.plot"><code>LaTex</code></a>, <a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a>):
-subsets of DejaVu Sans (matplotlib's default font) and DejaVu Sans Mono, embedded as <code>@font-face</code> with a
-data URI.</div>
+<div class="block">Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of TeX), so a
+picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/sysinfo/SysDump.html" title="class in org.krmdemo.core.sysinfo">SysDump</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">

@@ -1,0 +1,743 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TexLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">TexLayout.java</span></div><h1>TexLayout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Lays out a formula the way TeX does, and draws it as SVG paths: math italic letters, upright digits, words and
+ * operators; TeX's spacing around {@code +} and {@code =}; scripts at 70% and 50%; stacked fractions with a rule;
+ * a radical sign with a bar. The measures come from the MATH table of Latin Modern Math, the glyphs from
+ * {@link SvgGlyphs}: no font is needed to show the result.
+ * &lt;p&gt;
+ * All lengths are in em of the base size; y grows down, 0 is the baseline.
+ */
+final class TexLayout {
+
+    /** TeX's atom classes: they decide the spacing */
+<span class="fc" id="L21">    enum Kind { ORD, OP, BIN, REL, OPEN, CLOSE, PUNCT }</span>
+
+    /** a glyph (or, when the fonts have none, a character for a {@code &lt;text&gt;}) or a rule */
+<span class="fc" id="L24">    static final class Item {</span>
+        SvgGlyphs.Glyph glyph;
+        String fallback;
+        boolean rule;
+        double x;
+        double y;
+        double scale;                 // em of the glyph, or the width of a rule
+        double height;                // of a rule
+        String color;
+
+        Item copy(double dx, double dy) {
+<span class="fc" id="L35">            Item i = new Item();</span>
+<span class="fc" id="L36">            i.glyph = glyph;</span>
+<span class="fc" id="L37">            i.fallback = fallback;</span>
+<span class="fc" id="L38">            i.rule = rule;</span>
+<span class="fc" id="L39">            i.x = x + dx;</span>
+<span class="fc" id="L40">            i.y = y + dy;</span>
+<span class="fc" id="L41">            i.scale = scale;</span>
+<span class="fc" id="L42">            i.height = height;</span>
+<span class="fc" id="L43">            i.color = color;</span>
+<span class="fc" id="L44">            return i;</span>
+        }
+    }
+
+    /** what is drawn, and how big it is */
+<span class="fc" id="L49">    static final class Box {</span>
+<span class="fc" id="L50">        final List&lt;Item&gt; items = new ArrayList&lt;&gt;();</span>
+        double w;
+        double h;                     // above the baseline
+        double d;                     // below the baseline
+<span class="fc" id="L54">        Kind kind = Kind.ORD;</span>
+        boolean italicEnd;
+        /** a word of text: a space in the source next to it is a word space (math ignores spaces, like TeX) */
+        boolean word;
+
+        void add(Box other, double dx, double dy) {
+<span class="fc" id="L60">            other.items.forEach(i -&gt; items.add(i.copy(dx, dy)));</span>
+<span class="fc" id="L61">            h = Math.max(h, other.h - dy);</span>
+<span class="fc" id="L62">            d = Math.max(d, other.d + dy);</span>
+<span class="fc" id="L63">        }</span>
+    }
+
+    private static final String BIN_CHARS = &quot;+−±∓·×÷∘∧∨∩∪&quot;;
+    private static final String REL_CHARS = &quot;=&lt;&gt;≤≥≠≈≡→⇒←⇔∈∉∼≃≪≫∝⊂⊆&quot;;
+
+<span class="fc" id="L69">    private static final Map&lt;String, String&gt; SYMBOLS = Map.ofEntries(</span>
+<span class="fc" id="L70">        Map.entry(&quot;alpha&quot;, &quot;α&quot;), Map.entry(&quot;beta&quot;, &quot;β&quot;), Map.entry(&quot;gamma&quot;, &quot;γ&quot;), Map.entry(&quot;delta&quot;, &quot;δ&quot;),</span>
+<span class="fc" id="L71">        Map.entry(&quot;epsilon&quot;, &quot;ϵ&quot;), Map.entry(&quot;varepsilon&quot;, &quot;ε&quot;), Map.entry(&quot;zeta&quot;, &quot;ζ&quot;), Map.entry(&quot;eta&quot;, &quot;η&quot;),</span>
+<span class="fc" id="L72">        Map.entry(&quot;theta&quot;, &quot;θ&quot;), Map.entry(&quot;vartheta&quot;, &quot;ϑ&quot;), Map.entry(&quot;iota&quot;, &quot;ι&quot;), Map.entry(&quot;kappa&quot;, &quot;κ&quot;),</span>
+<span class="fc" id="L73">        Map.entry(&quot;lambda&quot;, &quot;λ&quot;), Map.entry(&quot;mu&quot;, &quot;μ&quot;), Map.entry(&quot;nu&quot;, &quot;ν&quot;), Map.entry(&quot;xi&quot;, &quot;ξ&quot;),</span>
+<span class="fc" id="L74">        Map.entry(&quot;pi&quot;, &quot;π&quot;), Map.entry(&quot;rho&quot;, &quot;ρ&quot;), Map.entry(&quot;sigma&quot;, &quot;σ&quot;), Map.entry(&quot;tau&quot;, &quot;τ&quot;),</span>
+<span class="fc" id="L75">        Map.entry(&quot;upsilon&quot;, &quot;υ&quot;), Map.entry(&quot;phi&quot;, &quot;ϕ&quot;), Map.entry(&quot;varphi&quot;, &quot;φ&quot;), Map.entry(&quot;chi&quot;, &quot;χ&quot;),</span>
+<span class="fc" id="L76">        Map.entry(&quot;psi&quot;, &quot;ψ&quot;), Map.entry(&quot;omega&quot;, &quot;ω&quot;), Map.entry(&quot;Gamma&quot;, &quot;Γ&quot;), Map.entry(&quot;Delta&quot;, &quot;Δ&quot;),</span>
+<span class="fc" id="L77">        Map.entry(&quot;Theta&quot;, &quot;Θ&quot;), Map.entry(&quot;Lambda&quot;, &quot;Λ&quot;), Map.entry(&quot;Xi&quot;, &quot;Ξ&quot;), Map.entry(&quot;Pi&quot;, &quot;Π&quot;),</span>
+<span class="fc" id="L78">        Map.entry(&quot;Sigma&quot;, &quot;Σ&quot;), Map.entry(&quot;Phi&quot;, &quot;Φ&quot;), Map.entry(&quot;Psi&quot;, &quot;Ψ&quot;), Map.entry(&quot;Omega&quot;, &quot;Ω&quot;),</span>
+<span class="fc" id="L79">        Map.entry(&quot;cdot&quot;, &quot;·&quot;), Map.entry(&quot;times&quot;, &quot;×&quot;), Map.entry(&quot;div&quot;, &quot;÷&quot;), Map.entry(&quot;pm&quot;, &quot;±&quot;),</span>
+<span class="fc" id="L80">        Map.entry(&quot;mp&quot;, &quot;∓&quot;), Map.entry(&quot;le&quot;, &quot;≤&quot;), Map.entry(&quot;leq&quot;, &quot;≤&quot;), Map.entry(&quot;ge&quot;, &quot;≥&quot;),</span>
+<span class="fc" id="L81">        Map.entry(&quot;geq&quot;, &quot;≥&quot;), Map.entry(&quot;ne&quot;, &quot;≠&quot;), Map.entry(&quot;neq&quot;, &quot;≠&quot;), Map.entry(&quot;approx&quot;, &quot;≈&quot;),</span>
+<span class="fc" id="L82">        Map.entry(&quot;equiv&quot;, &quot;≡&quot;), Map.entry(&quot;sim&quot;, &quot;∼&quot;), Map.entry(&quot;propto&quot;, &quot;∝&quot;), Map.entry(&quot;infty&quot;, &quot;∞&quot;),</span>
+<span class="fc" id="L83">        Map.entry(&quot;to&quot;, &quot;→&quot;), Map.entry(&quot;rightarrow&quot;, &quot;→&quot;), Map.entry(&quot;leftarrow&quot;, &quot;←&quot;), Map.entry(&quot;Rightarrow&quot;, &quot;⇒&quot;),</span>
+<span class="fc" id="L84">        Map.entry(&quot;Leftrightarrow&quot;, &quot;⇔&quot;), Map.entry(&quot;in&quot;, &quot;∈&quot;), Map.entry(&quot;notin&quot;, &quot;∉&quot;), Map.entry(&quot;subset&quot;, &quot;⊂&quot;),</span>
+<span class="fc" id="L85">        Map.entry(&quot;subseteq&quot;, &quot;⊆&quot;), Map.entry(&quot;cup&quot;, &quot;∪&quot;), Map.entry(&quot;cap&quot;, &quot;∩&quot;), Map.entry(&quot;land&quot;, &quot;∧&quot;),</span>
+<span class="fc" id="L86">        Map.entry(&quot;lor&quot;, &quot;∨&quot;), Map.entry(&quot;sum&quot;, &quot;∑&quot;), Map.entry(&quot;prod&quot;, &quot;∏&quot;), Map.entry(&quot;int&quot;, &quot;∫&quot;),</span>
+<span class="fc" id="L87">        Map.entry(&quot;partial&quot;, &quot;∂&quot;), Map.entry(&quot;nabla&quot;, &quot;∇&quot;), Map.entry(&quot;circ&quot;, &quot;∘&quot;), Map.entry(&quot;degree&quot;, &quot;°&quot;),</span>
+<span class="fc" id="L88">        Map.entry(&quot;ldots&quot;, &quot;…&quot;), Map.entry(&quot;cdots&quot;, &quot;⋯&quot;), Map.entry(&quot;prime&quot;, &quot;′&quot;), Map.entry(&quot;forall&quot;, &quot;∀&quot;),</span>
+<span class="fc" id="L89">        Map.entry(&quot;exists&quot;, &quot;∃&quot;), Map.entry(&quot;emptyset&quot;, &quot;∅&quot;),</span>
+<span class="fc" id="L90">        Map.entry(&quot;{&quot;, &quot;{&quot;), Map.entry(&quot;}&quot;, &quot;}&quot;), Map.entry(&quot;%&quot;, &quot;%&quot;), Map.entry(&quot;$&quot;, &quot;$&quot;), Map.entry(&quot;#&quot;, &quot;#&quot;),</span>
+<span class="fc" id="L91">        Map.entry(&quot;&amp;&quot;, &quot;&amp;&quot;), Map.entry(&quot;_&quot;, &quot;_&quot;));</span>
+
+    /**
+     * Two-letter words of English, Spanish, German and French, upright in a label; any other run of one or two
+     * Latin letters is a product: {@code 4ac}. Words in other alphabets (Cyrillic) are always upright; for anything
+     * else there is {@code \text{...}}.
+     */
+<span class="fc" id="L98">    static final Set&lt;String&gt; SHORT_WORDS = Set.of(</span>
+        &quot;of&quot;, &quot;to&quot;, &quot;in&quot;, &quot;is&quot;, &quot;it&quot;, &quot;at&quot;, &quot;by&quot;, &quot;or&quot;, &quot;if&quot;, &quot;on&quot;, &quot;as&quot;, &quot;an&quot;, &quot;be&quot;, &quot;do&quot;, &quot;no&quot;, &quot;so&quot;, &quot;up&quot;, &quot;we&quot;,
+        &quot;vs&quot;, &quot;my&quot;, &quot;me&quot;, &quot;he&quot;, &quot;us&quot;, &quot;go&quot;, &quot;am&quot;,
+        &quot;de&quot;, &quot;la&quot;, &quot;el&quot;, &quot;al&quot;, &quot;en&quot;, &quot;es&quot;, &quot;lo&quot;, &quot;se&quot;, &quot;da&quot;, &quot;un&quot;,
+        &quot;le&quot;, &quot;du&quot;, &quot;et&quot;, &quot;au&quot;, &quot;ou&quot;, &quot;ce&quot;, &quot;il&quot;, &quot;ne&quot;,
+        &quot;im&quot;, &quot;um&quot;, &quot;zu&quot;, &quot;ab&quot;, &quot;ob&quot;, &quot;wo&quot;, &quot;er&quot;);
+
+    /** written upright with a thin space, like in LaTeX: \sin, \cos, \ln ... */
+<span class="fc" id="L106">    static final Set&lt;String&gt; OPERATOR_NAMES = Set.of(</span>
+        &quot;sin&quot;, &quot;cos&quot;, &quot;tan&quot;, &quot;cot&quot;, &quot;sec&quot;, &quot;csc&quot;, &quot;arcsin&quot;, &quot;arccos&quot;, &quot;arctan&quot;, &quot;sinh&quot;, &quot;cosh&quot;, &quot;tanh&quot;,
+        &quot;exp&quot;, &quot;ln&quot;, &quot;log&quot;, &quot;lg&quot;, &quot;min&quot;, &quot;max&quot;, &quot;lim&quot;, &quot;det&quot;, &quot;gcd&quot;, &quot;sup&quot;, &quot;inf&quot;, &quot;arg&quot;, &quot;deg&quot;);
+
+    private static final double THIN = 3 / 18.0;
+    private static final double MEDIUM = 4 / 18.0;
+    private static final double THICK = 5 / 18.0;
+    private static final double WORD = 0.333;
+
+    private final String src;
+    private int pos;
+
+<span class="fc" id="L118">    private TexLayout(String src) {</span>
+<span class="fc" id="L119">        this.src = src;</span>
+<span class="fc" id="L120">    }</span>
+
+    /** the state of a group: size, font, color */
+<span class="fc" id="L123">    private record Style(int level, String font, boolean text, String color) {</span>
+        double scale() {
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">            return level == 0 ? 1 : level == 1 ? SvgGlyphs.constant(&quot;ScriptPercentScaleDown&quot;) * 10</span>
+<span class="nc" id="L126">                : SvgGlyphs.constant(&quot;ScriptScriptPercentScaleDown&quot;) * 10;</span>
+        }
+
+        Style smaller() {
+<span class="fc" id="L130">            return new Style(Math.min(level + 1, 2), font, text, color);</span>
+        }
+
+        Style font(String f, boolean t) {
+<span class="fc" id="L134">            return new Style(level, f, t, color);</span>
+        }
+
+        Style color(String c) {
+<span class="fc" id="L138">            return new Style(level, font, text, c);</span>
+        }
+    }
+
+    /**
+     * @param tex  a formula, like {@code e^{i\pi} + 1 = 0}
+     * @param font {@code null} for math; {@link SvgGlyphs#RM} or {@link SvgGlyphs#BF} for literal text (no TeX)
+     * @return the laid out formula, in em
+     */
+    static Box layout(String tex, String font) {
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        String s = tex == null ? &quot;&quot; : tex;</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        TexLayout layout = new TexLayout(s.replace(&quot;$&quot;, font == null ? &quot;&quot; : &quot;$&quot;));</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (font != null) {</span>
+<span class="fc" id="L151">            return layout.literal(new Style(0, font, true, null));</span>
+        }
+<span class="fc" id="L153">        return layout.row(false, new Style(0, null, false, null));</span>
+    }
+
+    private Box literal(Style st) {
+<span class="fc" id="L157">        List&lt;Object&gt; atoms = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        src.codePoints().forEach(cp -&gt; atoms.add(cp == ' ' ? (Object) WORD : glyphBox(cp, st, false)));</span>
+<span class="fc" id="L159">        return join(atoms, st);</span>
+    }
+
+    // ------------------------------------------------------------------------------------------ parse ---
+
+    private Box row(boolean inBraces, Style st) {
+<span class="fc" id="L165">        List&lt;Object&gt; atoms = new ArrayList&lt;&gt;();      // Box, or Double for an explicit space, or SPACE</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        while (pos &lt; src.length()) {</span>
+<span class="fc" id="L167">            char c = src.charAt(pos);</span>
+<span class="pc bpc" id="L168" title="1 of 4 branches missed.">            if (c == '}' &amp;&amp; inBraces) {</span>
+<span class="fc" id="L169">                pos++;</span>
+<span class="fc" id="L170">                break;</span>
+            }
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            if (c == '{') {</span>
+<span class="nc" id="L173">                pos++;</span>
+<span class="nc" id="L174">                atoms.add(row(true, st));</span>
+<span class="pc bpc" id="L175" title="1 of 4 branches missed.">            } else if (c == '^' || c == '_') {</span>
+<span class="fc" id="L176">                scripts(atoms, st);</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            } else if (c == '\\') {</span>
+<span class="fc" id="L178">                command(atoms, st);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            } else if (Character.isWhitespace(c)) {</span>
+<span class="fc" id="L180">                pos++;</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">                if (st.text) {</span>
+<span class="nc" id="L182">                    atoms.add(WORD * st.scale());</span>
+<span class="pc bpc" id="L183" title="2 of 4 branches missed.">                } else if (!atoms.isEmpty() &amp;&amp; atoms.getLast() != SOURCE_SPACE) {</span>
+<span class="fc" id="L184">                    atoms.add(SOURCE_SPACE);</span>
+                }
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            } else if (Character.isLetter(c)) {</span>
+<span class="fc" id="L187">                word(atoms, st);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            } else if (Character.isDigit(c)) {</span>
+<span class="fc" id="L189">                int start = pos;</span>
+<span class="fc bfc" id="L190" title="All 4 branches covered.">                while (pos &lt; src.length() &amp;&amp; (Character.isDigit(src.charAt(pos))</span>
+<span class="pc bpc" id="L191" title="2 of 6 branches missed.">                    || src.charAt(pos) == '.' &amp;&amp; pos + 1 &lt; src.length() &amp;&amp; Character.isDigit(src.charAt(pos + 1)))) {</span>
+<span class="fc" id="L192">                    pos++;</span>
+                }
+<span class="fc" id="L194">                atoms.add(text(src.substring(start, pos), st, false));</span>
+<span class="fc" id="L195">            } else {</span>
+<span class="fc" id="L196">                int cp = src.codePointAt(pos);</span>
+<span class="fc" id="L197">                pos += Character.charCount(cp);</span>
+<span class="fc" id="L198">                atoms.add(symbol(cp, atoms, st));</span>
+            }
+<span class="fc" id="L200">        }</span>
+<span class="pc bpc" id="L201" title="2 of 4 branches missed.">        if (!atoms.isEmpty() &amp;&amp; atoms.getLast() == SOURCE_SPACE) {</span>
+<span class="nc" id="L202">            atoms.removeLast();</span>
+        }
+<span class="fc" id="L204">        return join(atoms, st);</span>
+    }
+
+<span class="fc" id="L207">    private static final Object SOURCE_SPACE = new Object();</span>
+
+    private Box symbol(int cp, List&lt;Object&gt; atoms, Style st) {
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">        if (st.text) {</span>
+<span class="nc" id="L211">            return glyphBox(cp, st, false);</span>
+        }
+<span class="fc bfc" id="L213" title="All 6 branches covered.">        boolean betweenLetters = pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            &amp;&amp; Character.isLetter(src.charAt(pos));</span>
+<span class="pc bpc" id="L215" title="2 of 4 branches missed.">        int c = switch (cp) {</span>
+<span class="fc" id="L216">            case '-' -&gt; '−';</span>
+<span class="nc" id="L217">            case '*' -&gt; '·';</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">            case '\'' -&gt; betweenLetters ? '’' : '′';</span>
+<span class="fc" id="L219">            default -&gt; cp;</span>
+<span class="fc" id="L220">        };</span>
+<span class="fc" id="L221">        Box box = glyphBox(c, st, isGreekLower(c));</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (c == '′') {                                  // f': a prime is a superscript-like ordinary</span>
+<span class="nc" id="L223">            box.kind = Kind.ORD;</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        } else if (BIN_CHARS.indexOf(c) &gt;= 0) {</span>
+<span class="fc" id="L225">            box.kind = Kind.BIN;</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        } else if (REL_CHARS.indexOf(c) &gt;= 0) {</span>
+<span class="fc" id="L227">            box.kind = Kind.REL;</span>
+<span class="pc bpc" id="L228" title="2 of 6 branches missed.">        } else if (c == '(' || c == '[' || c == '{') {</span>
+<span class="fc" id="L229">            box.kind = Kind.OPEN;</span>
+<span class="pc bpc" id="L230" title="3 of 8 branches missed.">        } else if (c == ')' || c == ']' || c == '}' || c == '!') {</span>
+<span class="fc" id="L231">            box.kind = Kind.CLOSE;</span>
+<span class="pc bpc" id="L232" title="1 of 6 branches missed.">        } else if (c == ',' || c == ';' || c == ':') {</span>
+<span class="fc" id="L233">            box.kind = Kind.PUNCT;</span>
+<span class="pc bpc" id="L234" title="3 of 6 branches missed.">        } else if (c == '∑' || c == '∏' || c == '∫') {</span>
+<span class="nc" id="L235">            box.kind = Kind.OP;</span>
+        }
+<span class="fc" id="L237">        return box;</span>
+    }
+
+    private static boolean isGreekLower(int c) {
+<span class="pc bpc" id="L241" title="3 of 10 branches missed.">        return c &gt;= 0x3B1 &amp;&amp; c &lt;= 0x3C9 || c == 0x3D1 || c == 0x3D5 || c == 0x3F5;</span>
+    }
+
+    /** a run of letters: a variable (italic), an operator name or a word (upright) */
+    private void word(List&lt;Object&gt; atoms, Style st) {
+<span class="fc" id="L246">        int start = pos;</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        while (pos &lt; src.length()) {</span>
+<span class="fc" id="L248">            char c = src.charAt(pos);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (Character.isLetter(c)) {</span>
+<span class="fc" id="L250">                pos++;</span>
+<span class="pc bpc" id="L251" title="5 of 10 branches missed.">            } else if ((c == '’' || (c == '\'' || c == '-') &amp;&amp; pos - start &gt;= 3) &amp;&amp; pos &gt; start</span>
+<span class="pc bpc" id="L252" title="2 of 4 branches missed.">                &amp;&amp; pos + 1 &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos + 1))) {</span>
+<span class="fc" id="L253">                pos++;                                        // Euler's, log-normal, l’élément: one word</span>
+            } else {
+                break;
+            }
+<span class="fc" id="L257">        }</span>
+<span class="fc" id="L258">        String word = src.substring(start, pos).replace('\'', '’');</span>
+<span class="pc bpc" id="L259" title="1 of 4 branches missed.">        if (st.text || st.font != null) {</span>
+<span class="fc" id="L260">            atoms.add(text(word, st, SvgGlyphs.IT.equals(st.font)));</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        } else if (OPERATOR_NAMES.contains(word)) {</span>
+<span class="fc" id="L262">            Box op = text(word, st, false);</span>
+<span class="fc" id="L263">            op.kind = Kind.OP;</span>
+<span class="fc" id="L264">            atoms.add(op);</span>
+<span class="pc bpc" id="L265" title="1 of 6 branches missed.">        } else if (word.length() &gt; 2 || SHORT_WORDS.contains(word.toLowerCase(Locale.ROOT)) || !isLatinOrGreek(word)) {</span>
+<span class="fc" id="L266">            Box w = text(word, st, false);</span>
+<span class="fc" id="L267">            w.kind = Kind.ORD;</span>
+<span class="fc" id="L268">            w.word = true;</span>
+<span class="fc" id="L269">            atoms.add(w);</span>
+<span class="fc" id="L270">        } else {</span>
+<span class="fc" id="L271">            word.codePoints().forEach(cp -&gt; atoms.add(glyphBox(cp, st, true)));     // x, ac, dx: a product</span>
+        }
+<span class="fc" id="L273">    }</span>
+
+    private static boolean isLatinOrGreek(String word) {
+<span class="pc bpc" id="L276" title="5 of 6 branches missed.">        return word.codePoints().allMatch(c -&gt; c &lt; 0x80 || c &gt;= 0x391 &amp;&amp; c &lt;= 0x3F5);</span>
+    }
+
+    private void scripts(List&lt;Object&gt; atoms, Style st) {
+        Box base;
+<span class="pc bpc" id="L281" title="2 of 4 branches missed.">        if (!atoms.isEmpty() &amp;&amp; atoms.getLast() instanceof Box b) {</span>
+<span class="fc" id="L282">            base = b;</span>
+<span class="fc" id="L283">            atoms.removeLast();</span>
+        } else {
+<span class="nc" id="L285">            base = new Box();</span>
+        }
+<span class="fc" id="L287">        Box sup = null;</span>
+<span class="fc" id="L288">        Box sub = null;</span>
+<span class="pc bpc" id="L289" title="1 of 6 branches missed.">        while (pos &lt; src.length() &amp;&amp; (src.charAt(pos) == '^' || src.charAt(pos) == '_')) {</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">            boolean up = src.charAt(pos++) == '^';</span>
+<span class="fc" id="L291">            Box arg = argument(st.smaller());</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">            if (up) {</span>
+<span class="fc" id="L293">                sup = arg;</span>
+            } else {
+<span class="nc" id="L295">                sub = arg;</span>
+            }
+<span class="fc" id="L297">        }</span>
+<span class="fc" id="L298">        atoms.add(attach(base, sup, sub, st.scale()));</span>
+<span class="fc" id="L299">    }</span>
+
+    /** {...}, a command or one character */
+    private Box argument(Style st) {
+<span class="pc bpc" id="L303" title="2 of 4 branches missed.">        while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="nc" id="L304">            pos++;</span>
+        }
+<span class="pc bpc" id="L306" title="1 of 2 branches missed.">        if (pos &gt;= src.length()) {</span>
+<span class="nc" id="L307">            return new Box();</span>
+        }
+<span class="fc" id="L309">        char c = src.charAt(pos);</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        if (c == '{') {</span>
+<span class="fc" id="L311">            pos++;</span>
+<span class="fc" id="L312">            return row(true, st);</span>
+        }
+<span class="fc" id="L314">        List&lt;Object&gt; atoms = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">        if (c == '\\') {</span>
+<span class="nc" id="L316">            command(atoms, st);</span>
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">        } else if (Character.isLetter(c)) {</span>
+<span class="nc" id="L318">            pos++;</span>
+<span class="nc bnc" id="L319" title="All 6 branches missed.">            atoms.add(glyphBox(c, st, !st.text &amp;&amp; st.font == null &amp;&amp; isLatinOrGreek(String.valueOf(c))</span>
+<span class="nc bnc" id="L320" title="All 2 branches missed.">                || SvgGlyphs.IT.equals(st.font)));</span>
+        } else {
+<span class="fc" id="L322">            int cp = src.codePointAt(pos);</span>
+<span class="fc" id="L323">            pos += Character.charCount(cp);</span>
+<span class="fc" id="L324">            atoms.add(symbol(cp, atoms, st));</span>
+        }
+<span class="fc" id="L326">        return join(atoms, st);</span>
+    }
+
+    private String name() {
+<span class="fc" id="L330">        pos++;                                                // the backslash</span>
+<span class="fc" id="L331">        int start = pos;</span>
+<span class="pc bpc" id="L332" title="2 of 4 branches missed.">        if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
+<span class="nc" id="L333">            pos++;</span>
+        } else {
+<span class="pc bpc" id="L335" title="1 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L336">                pos++;</span>
+            }
+        }
+<span class="fc" id="L339">        return src.substring(start, pos);</span>
+    }
+
+    private void command(List&lt;Object&gt; atoms, Style st) {
+<span class="fc" id="L343">        String name = name();</span>
+<span class="pc bpc" id="L344" title="12 of 16 branches missed.">        switch (name) {</span>
+            case &quot;frac&quot;, &quot;tfrac&quot;, &quot;dfrac&quot; -&gt; {
+<span class="fc" id="L346">                boolean display = name.equals(&quot;dfrac&quot;);</span>
+<span class="pc bpc" id="L347" title="1 of 2 branches missed.">                Style part = display ? st : st.smaller();</span>
+<span class="fc" id="L348">                Box num = argument(part);</span>
+<span class="fc" id="L349">                Box den = argument(part);</span>
+<span class="fc" id="L350">                atoms.add(fraction(num, den, st, display));</span>
+<span class="fc" id="L351">            }</span>
+<span class="nc" id="L352">            case &quot;sqrt&quot; -&gt; atoms.add(radical(argument(st), st));</span>
+            case &quot;color&quot;, &quot;textcolor&quot; -&gt; {
+<span class="fc" id="L354">                String color = rawArgument();</span>
+<span class="fc" id="L355">                atoms.add(argument(st.color(LaTexSvg.cssColor(color))));</span>
+<span class="fc" id="L356">            }</span>
+            case &quot;text&quot;, &quot;textrm&quot;, &quot;mbox&quot; -&gt; {
+<span class="fc" id="L358">                Box b = argument(st.font(SvgGlyphs.RM, true));</span>
+<span class="fc" id="L359">                b.word = true;</span>
+<span class="fc" id="L360">                atoms.add(b);</span>
+<span class="fc" id="L361">            }</span>
+            case &quot;mathrm&quot;, &quot;operatorname&quot; -&gt; {
+<span class="nc" id="L363">                Box b = argument(st.font(SvgGlyphs.RM, false));</span>
+<span class="nc bnc" id="L364" title="All 2 branches missed.">                b.kind = name.equals(&quot;operatorname&quot;) ? Kind.OP : Kind.ORD;</span>
+<span class="nc" id="L365">                atoms.add(b);</span>
+<span class="nc" id="L366">            }</span>
+<span class="nc" id="L367">            case &quot;mathbf&quot;, &quot;textbf&quot;, &quot;boldsymbol&quot;, &quot;bm&quot; -&gt; atoms.add(argument(st.font(SvgGlyphs.BF, name.equals(&quot;textbf&quot;))));</span>
+<span class="nc" id="L368">            case &quot;mathit&quot;, &quot;textit&quot; -&gt; atoms.add(argument(st.font(SvgGlyphs.IT, name.equals(&quot;textit&quot;))));</span>
+<span class="nc" id="L369">            case &quot;,&quot; -&gt; atoms.add(THIN * st.scale());</span>
+<span class="nc" id="L370">            case &quot;:&quot;, &quot;&gt;&quot; -&gt; atoms.add(MEDIUM * st.scale());</span>
+<span class="nc" id="L371">            case &quot;;&quot; -&gt; atoms.add(THICK * st.scale());</span>
+<span class="nc" id="L372">            case &quot;!&quot; -&gt; atoms.add(-THIN * st.scale());</span>
+<span class="nc" id="L373">            case &quot; &quot; -&gt; atoms.add(WORD * st.scale());</span>
+<span class="nc" id="L374">            case &quot;quad&quot; -&gt; atoms.add(1.0 * st.scale());</span>
+<span class="nc" id="L375">            case &quot;qquad&quot; -&gt; atoms.add(2.0 * st.scale());</span>
+            case &quot;left&quot;, &quot;right&quot;, &quot;big&quot;, &quot;Big&quot;, &quot;bigg&quot;, &quot;Bigg&quot;, &quot;displaystyle&quot;, &quot;textstyle&quot;, &quot;limits&quot;, &quot;nolimits&quot; -&gt; {
+<span class="nc bnc" id="L377" title="All 8 branches missed.">                if ((name.equals(&quot;left&quot;) || name.equals(&quot;right&quot;)) &amp;&amp; pos &lt; src.length() &amp;&amp; src.charAt(pos) == '.') {</span>
+<span class="nc" id="L378">                    pos++;                                    // \left. : nothing</span>
+                }
+            }
+            default -&gt; {
+<span class="fc" id="L382">                String symbol = SYMBOLS.get(name);</span>
+<span class="pc bpc" id="L383" title="1 of 2 branches missed.">                if (symbol != null) {</span>
+<span class="fc" id="L384">                    atoms.add(symbol(symbol.codePointAt(0), atoms, st));</span>
+<span class="nc bnc" id="L385" title="All 2 branches missed.">                } else if (OPERATOR_NAMES.contains(name)) {</span>
+<span class="nc" id="L386">                    Box op = text(name, st, false);</span>
+<span class="nc" id="L387">                    op.kind = Kind.OP;</span>
+<span class="nc" id="L388">                    atoms.add(op);</span>
+<span class="nc" id="L389">                } else {</span>
+<span class="nc" id="L390">                    atoms.add(text(&quot;\\&quot; + name, st, false));  // unknown: shown as written</span>
+                }
+            }
+        }
+<span class="fc" id="L394">    }</span>
+
+    /** the text of a {...} argument, not laid out */
+    private String rawArgument() {
+<span class="pc bpc" id="L398" title="2 of 4 branches missed.">        while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="nc" id="L399">            pos++;</span>
+        }
+<span class="pc bpc" id="L401" title="2 of 4 branches missed.">        if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L402">            int end = src.indexOf('}', pos);</span>
+<span class="pc bpc" id="L403" title="1 of 2 branches missed.">            end = end &lt; 0 ? src.length() : end;</span>
+<span class="fc" id="L404">            String text = src.substring(pos + 1, end).strip();</span>
+<span class="fc" id="L405">            pos = Math.min(src.length(), end + 1);</span>
+<span class="fc" id="L406">            return text;</span>
+        }
+<span class="nc" id="L408">        return &quot;&quot;;</span>
+    }
+
+    // ----------------------------------------------------------------------------------------- boxes ---
+
+    private static Box glyphBox(int cp, Style st, boolean italic) {
+<span class="fc bfc" id="L414" title="All 4 branches covered.">        String font = st.font != null ? st.font : italic ? SvgGlyphs.IT : SvgGlyphs.RM;</span>
+<span class="fc" id="L415">        double s = st.scale();</span>
+<span class="fc" id="L416">        SvgGlyphs.Glyph g = SvgGlyphs.get(font, cp);</span>
+<span class="pc bpc" id="L417" title="3 of 4 branches missed.">        if (g == null &amp;&amp; !font.equals(SvgGlyphs.RM)) {</span>
+<span class="nc" id="L418">            g = SvgGlyphs.get(SvgGlyphs.RM, cp);              // no italic Cyrillic: upright, like in TeX</span>
+        }
+<span class="fc" id="L420">        Item item = new Item();</span>
+<span class="fc" id="L421">        item.scale = s;</span>
+<span class="fc" id="L422">        item.color = st.color;</span>
+<span class="fc" id="L423">        Box box = new Box();</span>
+<span class="pc bpc" id="L424" title="1 of 2 branches missed.">        if (g == null) {</span>
+<span class="nc" id="L425">            item.fallback = new String(Character.toChars(cp));</span>
+<span class="nc" id="L426">            box.w = 0.55 * s;</span>
+<span class="nc" id="L427">            box.h = 0.7 * s;</span>
+        } else {
+<span class="fc" id="L429">            item.glyph = g;</span>
+<span class="fc" id="L430">            box.w = g.advance() / 1000.0 * s;</span>
+<span class="fc" id="L431">            box.h = Math.max(0, -g.y0() / 1000.0 * s);</span>
+<span class="fc" id="L432">            box.d = Math.max(0, g.y1() / 1000.0 * s);</span>
+<span class="pc bpc" id="L433" title="1 of 4 branches missed.">            box.italicEnd = SvgGlyphs.IT.equals(font) &amp;&amp; SvgGlyphs.get(SvgGlyphs.IT, cp) != null;</span>
+        }
+<span class="fc" id="L435">        box.items.add(item);</span>
+<span class="fc" id="L436">        return box;</span>
+    }
+
+    private static Box text(String text, Style st, boolean italic) {
+<span class="fc" id="L440">        List&lt;Object&gt; atoms = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L441" title="1 of 2 branches missed.">        text.codePoints().forEach(cp -&gt; atoms.add(cp == ' ' ? (Object) (WORD * st.scale()) : glyphBox(cp, st, italic)));</span>
+<span class="fc" id="L442">        Box b = join(atoms, st.font(st.font, true));</span>
+<span class="fc" id="L443">        b.italicEnd = italic;</span>
+<span class="fc" id="L444">        return b;</span>
+    }
+
+    /** TeX's spacing between atom classes (text style; scripts get only the thin spaces) */
+    private static double space(Kind a, Kind b, Style st) {
+<span class="fc bfc" id="L449" title="All 2 branches covered.">        boolean script = st.level &gt; 0;</span>
+<span class="fc" id="L450">        double s = st.scale();</span>
+<span class="fc bfc" id="L451" title="All 6 branches covered.">        return switch (a) {</span>
+<span class="pc bpc" id="L452" title="1 of 4 branches missed.">            case ORD, CLOSE -&gt; switch (b) {</span>
+<span class="nc" id="L453">                case OP -&gt; THIN * s;</span>
+<span class="fc bfc" id="L454" title="All 2 branches covered.">                case BIN -&gt; script ? 0 : MEDIUM * s;</span>
+<span class="pc bpc" id="L455" title="1 of 2 branches missed.">                case REL -&gt; script ? 0 : THICK * s;</span>
+<span class="fc" id="L456">                default -&gt; 0;</span>
+            };
+<span class="pc bpc" id="L458" title="2 of 3 branches missed.">            case OP -&gt; switch (b) {</span>
+<span class="nc" id="L459">                case ORD, OP -&gt; THIN * s;</span>
+<span class="nc bnc" id="L460" title="All 2 branches missed.">                case REL -&gt; script ? 0 : THICK * s;</span>
+<span class="fc" id="L461">                default -&gt; 0;</span>
+            };
+<span class="pc bpc" id="L463" title="3 of 8 branches missed.">            case BIN -&gt; script || b == Kind.CLOSE || b == Kind.PUNCT || b == Kind.REL ? 0 : MEDIUM * s;</span>
+<span class="pc bpc" id="L464" title="4 of 8 branches missed.">            case REL -&gt; script || b == Kind.CLOSE || b == Kind.PUNCT || b == Kind.REL ? 0 : THICK * s;</span>
+<span class="pc bpc" id="L465" title="1 of 2 branches missed.">            case PUNCT -&gt; script ? 0 : THIN * s;</span>
+<span class="fc" id="L466">            case OPEN -&gt; 0;</span>
+        };
+    }
+
+    private static Box join(List&lt;Object&gt; atoms, Style st) {
+        // a binary operator with nothing on its left (or a relation, an open...) is unary: -x
+<span class="fc" id="L472">        Kind prev = null;</span>
+<span class="fc" id="L473">        List&lt;Box&gt; boxes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L474" title="All 2 branches covered.">        for (int j = 0; j &lt; atoms.size(); j++) {</span>
+<span class="fc bfc" id="L475" title="All 2 branches covered.">            if (atoms.get(j) instanceof Box b) {</span>
+<span class="fc bfc" id="L476" title="All 4 branches covered.">                boolean spaceBefore = j &gt; 0 &amp;&amp; atoms.get(j - 1) == SOURCE_SPACE;</span>
+<span class="fc bfc" id="L477" title="All 4 branches covered.">                boolean spaceAfter = j + 1 &lt; atoms.size() &amp;&amp; atoms.get(j + 1) == SOURCE_SPACE;</span>
+<span class="pc bpc" id="L478" title="3 of 18 branches missed.">                if (b.kind == Kind.BIN &amp;&amp; (prev == null || prev == Kind.BIN || prev == Kind.OP || prev == Kind.REL</span>
+                    || prev == Kind.OPEN || prev == Kind.PUNCT || spaceBefore &amp;&amp; !spaceAfter)) {
+<span class="fc" id="L480">                    b.kind = Kind.ORD;                        // the root of -1: a sign, not a minus</span>
+                }
+<span class="fc" id="L482">                prev = b.kind;</span>
+<span class="fc" id="L483">                boxes.add(b);</span>
+            }
+        }
+<span class="fc bfc" id="L486" title="All 2 branches covered.">        for (int i = boxes.size() - 1; i &gt;= 0; i--) {         // ... or nothing on its right: x = -</span>
+<span class="fc" id="L487">            Box b = boxes.get(i);</span>
+<span class="pc bpc" id="L488" title="2 of 6 branches missed.">            if (b.kind == Kind.BIN &amp;&amp; (i == boxes.size() - 1 || boxes.get(i + 1).kind == Kind.REL</span>
+<span class="pc bpc" id="L489" title="2 of 4 branches missed.">                || boxes.get(i + 1).kind == Kind.CLOSE || boxes.get(i + 1).kind == Kind.PUNCT)) {</span>
+<span class="nc" id="L490">                b.kind = Kind.ORD;</span>
+            }
+<span class="fc bfc" id="L492" title="All 2 branches covered.">            if (b.kind == Kind.BIN) {</span>
+<span class="fc" id="L493">                break;</span>
+            }
+        }
+<span class="fc" id="L496">        Box row = new Box();</span>
+<span class="fc" id="L497">        double x = 0;</span>
+<span class="fc" id="L498">        Box last = null;</span>
+<span class="fc" id="L499">        boolean sourceSpace = false;</span>
+<span class="fc" id="L500">        double explicit = 0;</span>
+<span class="fc bfc" id="L501" title="All 2 branches covered.">        for (Object a : atoms) {</span>
+<span class="fc bfc" id="L502" title="All 2 branches covered.">            if (a == SOURCE_SPACE) {</span>
+<span class="fc" id="L503">                sourceSpace = true;</span>
+<span class="fc bfc" id="L504" title="All 2 branches covered.">            } else if (a instanceof Double d) {</span>
+<span class="fc" id="L505">                explicit += d;</span>
+<span class="pc bpc" id="L506" title="1 of 2 branches missed.">            } else if (a instanceof Box b) {</span>
+<span class="fc bfc" id="L507" title="All 2 branches covered.">                if (last != null) {</span>
+<span class="fc" id="L508">                    double gap = space(last.kind, b.kind, st);</span>
+<span class="fc bfc" id="L509" title="All 8 branches covered.">                    boolean operator = last.kind == Kind.BIN || last.kind == Kind.REL || b.kind == Kind.BIN || b.kind == Kind.REL;</span>
+<span class="fc bfc" id="L510" title="All 6 branches covered.">                    boolean words = last.word || b.word || last.kind == Kind.PUNCT;</span>
+<span class="fc bfc" id="L511" title="All 6 branches covered.">                    if (sourceSpace &amp;&amp; !operator &amp;&amp; words) {</span>
+<span class="fc" id="L512">                        gap = Math.max(gap, WORD * st.scale());   // words of a label: a word space</span>
+                    }
+<span class="fc" id="L514">                    x += gap;</span>
+                }
+<span class="fc" id="L516">                x += explicit;</span>
+<span class="fc" id="L517">                row.add(b, x, 0);</span>
+<span class="fc" id="L518">                x += b.w;</span>
+<span class="fc" id="L519">                last = b;</span>
+<span class="fc" id="L520">                sourceSpace = false;</span>
+<span class="fc" id="L521">                explicit = 0;</span>
+            }
+<span class="fc" id="L523">        }</span>
+<span class="fc" id="L524">        row.w = x + explicit;</span>
+<span class="pc bpc" id="L525" title="1 of 2 branches missed.">        if (last != null) {</span>
+<span class="fc" id="L526">            row.italicEnd = last.italicEnd;</span>
+<span class="fc bfc" id="L527" title="All 2 branches covered.">            if (atoms.stream().filter(a -&gt; a instanceof Box).count() == 1) {</span>
+<span class="fc" id="L528">                row.kind = last.kind;</span>
+            }
+        }
+<span class="fc" id="L531">        return row;</span>
+    }
+
+    private static Box attach(Box base, Box sup, Box sub, double s) {
+<span class="fc" id="L535">        Box box = new Box();</span>
+<span class="fc" id="L536">        box.kind = base.kind;</span>
+<span class="fc" id="L537">        box.add(base, 0, 0);</span>
+<span class="fc" id="L538">        double scriptW = 0;</span>
+<span class="fc" id="L539">        double u = 0;</span>
+<span class="fc" id="L540">        double v = 0;</span>
+<span class="pc bpc" id="L541" title="1 of 2 branches missed.">        if (sup != null) {</span>
+<span class="fc" id="L542">            u = Math.max(SvgGlyphs.constant(&quot;SuperscriptShiftUp&quot;) * s, base.h - 0.386 * s * 0.7);</span>
+<span class="fc" id="L543">            u = Math.max(u, sup.d + 0.108 * s);</span>
+        }
+<span class="pc bpc" id="L545" title="1 of 2 branches missed.">        if (sub != null) {</span>
+<span class="nc" id="L546">            v = Math.max(SvgGlyphs.constant(&quot;SubscriptShiftDown&quot;) * s, base.d + 0.05 * s);</span>
+<span class="nc" id="L547">            v = Math.max(v, sub.h - 0.344 * s);</span>
+        }
+<span class="pc bpc" id="L549" title="2 of 4 branches missed.">        if (sup != null &amp;&amp; sub != null) {</span>
+<span class="nc" id="L550">            double gap = (u - sup.d) - (sub.h - v);</span>
+<span class="nc bnc" id="L551" title="All 2 branches missed.">            if (gap &lt; 0.16 * s) {</span>
+<span class="nc" id="L552">                v += 0.16 * s - gap;</span>
+            }
+        }
+<span class="pc bpc" id="L555" title="1 of 2 branches missed.">        double ic = base.italicEnd ? 0.06 * s : 0;           // italic correction: e^x does not touch the e</span>
+<span class="pc bpc" id="L556" title="1 of 2 branches missed.">        if (sup != null) {</span>
+<span class="fc" id="L557">            box.add(sup, base.w + ic, -u);</span>
+<span class="fc" id="L558">            scriptW = sup.w + ic;</span>
+        }
+<span class="pc bpc" id="L560" title="1 of 2 branches missed.">        if (sub != null) {</span>
+<span class="nc" id="L561">            box.add(sub, base.w, v);</span>
+<span class="nc" id="L562">            scriptW = Math.max(scriptW, sub.w);</span>
+        }
+<span class="pc bpc" id="L564" title="3 of 4 branches missed.">        box.w = base.w + scriptW + (sup != null || sub != null ? SvgGlyphs.constant(&quot;SpaceAfterScript&quot;) * s : 0);</span>
+<span class="fc" id="L565">        return box;</span>
+    }
+
+    private static Box fraction(Box num, Box den, Style st, boolean display) {
+<span class="fc" id="L569">        double s = st.scale();</span>
+<span class="fc" id="L570">        double axis = SvgGlyphs.constant(&quot;AxisHeight&quot;) * s;</span>
+<span class="fc" id="L571">        double t = SvgGlyphs.constant(&quot;FractionRuleThickness&quot;) * s;</span>
+<span class="pc bpc" id="L572" title="1 of 2 branches missed.">        double gap = (display ? 3 : 1) * SvgGlyphs.constant(&quot;FractionNumeratorGapMin&quot;) * s;</span>
+<span class="pc bpc" id="L573" title="1 of 2 branches missed.">        double u = Math.max((display ? 0.677 : SvgGlyphs.constant(&quot;FractionNumeratorShiftUp&quot;)) * s, axis + t / 2 + gap + num.d);</span>
+<span class="pc bpc" id="L574" title="1 of 2 branches missed.">        double v = Math.max((display ? 0.686 : SvgGlyphs.constant(&quot;FractionDenominatorShiftDown&quot;)) * s, den.h - axis + t / 2 + gap);</span>
+<span class="fc" id="L575">        double pad = 0.12 * s;</span>
+<span class="fc" id="L576">        double inner = Math.max(num.w, den.w);</span>
+<span class="fc" id="L577">        Box box = new Box();</span>
+<span class="fc" id="L578">        box.add(num, pad + (inner - num.w) / 2, -u);</span>
+<span class="fc" id="L579">        box.add(den, pad + (inner - den.w) / 2, v);</span>
+<span class="fc" id="L580">        Item rule = new Item();</span>
+<span class="fc" id="L581">        rule.rule = true;</span>
+<span class="fc" id="L582">        rule.x = pad;</span>
+<span class="fc" id="L583">        rule.y = -axis - t / 2;</span>
+<span class="fc" id="L584">        rule.scale = inner;</span>
+<span class="fc" id="L585">        rule.height = t;</span>
+<span class="fc" id="L586">        rule.color = st.color;</span>
+<span class="fc" id="L587">        box.items.add(rule);</span>
+<span class="fc" id="L588">        box.w = inner + 2 * pad;</span>
+<span class="fc" id="L589">        return box;</span>
+    }
+
+    private static Box radical(Box body, Style st) {
+<span class="nc" id="L593">        double s = st.scale();</span>
+<span class="nc" id="L594">        double t = SvgGlyphs.constant(&quot;RadicalRuleThickness&quot;) * s;</span>
+<span class="nc" id="L595">        double gap = SvgGlyphs.constant(&quot;RadicalVerticalGap&quot;) * s;</span>
+<span class="nc" id="L596">        double need = body.h + body.d + gap + t;</span>
+<span class="nc" id="L597">        SvgGlyphs.Glyph g = SvgGlyphs.radicals().getFirst();</span>
+<span class="nc bnc" id="L598" title="All 2 branches missed.">        for (SvgGlyphs.Glyph r : SvgGlyphs.radicals()) {</span>
+<span class="nc" id="L599">            g = r;</span>
+<span class="nc bnc" id="L600" title="All 2 branches missed.">            if ((r.y1() - r.y0()) / 1000.0 * s &gt;= need) {</span>
+<span class="nc" id="L601">                break;</span>
+            }
+<span class="nc" id="L603">        }</span>
+<span class="nc" id="L604">        double top = -(body.h + gap + t);                     // the top of the bar</span>
+<span class="nc" id="L605">        Item sign = new Item();</span>
+<span class="nc" id="L606">        sign.glyph = g;</span>
+<span class="nc" id="L607">        sign.scale = s;</span>
+<span class="nc" id="L608">        sign.color = st.color;</span>
+<span class="nc" id="L609">        sign.y = top - g.y0() / 1000.0 * s;</span>
+<span class="nc" id="L610">        Box box = new Box();</span>
+<span class="nc" id="L611">        box.items.add(sign);</span>
+<span class="nc" id="L612">        double x = g.advance() / 1000.0 * s;</span>
+<span class="nc" id="L613">        Item bar = new Item();</span>
+<span class="nc" id="L614">        bar.rule = true;</span>
+<span class="nc" id="L615">        bar.x = g.x1() / 1000.0 * s - t;</span>
+<span class="nc" id="L616">        bar.y = top;</span>
+<span class="nc" id="L617">        bar.scale = x + body.w + 0.05 * s - bar.x;</span>
+<span class="nc" id="L618">        bar.height = t;</span>
+<span class="nc" id="L619">        bar.color = st.color;</span>
+<span class="nc" id="L620">        box.items.add(bar);</span>
+<span class="nc" id="L621">        box.add(body, x, 0);</span>
+<span class="nc" id="L622">        box.h = Math.max(box.h, -top + SvgGlyphs.constant(&quot;RadicalExtraAscender&quot;) * s);</span>
+<span class="nc" id="L623">        box.d = Math.max(box.d, sign.y + g.y1() / 1000.0 * s);</span>
+<span class="nc" id="L624">        box.w = x + body.w + 0.1 * s;</span>
+<span class="nc" id="L625">        return box;</span>
+    }
+
+    // ------------------------------------------------------------------------------------------- SVG ---
+
+    /**
+     * @param box    a laid out formula
+     * @param x      where it starts (or its middle, its end: after {@code anchor})
+     * @param y      its baseline
+     * @param size   the size of 1 em, in px
+     * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}
+     * @return {@code &lt;path&gt;} elements: one per color, the default one without a fill (it comes from the parent)
+     */
+    static String svg(Box box, double x, double y, double size, String anchor) {
+<span class="pc bpc" id="L639" title="1 of 5 branches missed.">        double left = x - switch (anchor == null ? &quot;start&quot; : anchor) {</span>
+<span class="fc" id="L640">            case &quot;middle&quot; -&gt; box.w * size / 2;</span>
+<span class="fc" id="L641">            case &quot;end&quot; -&gt; box.w * size;</span>
+<span class="fc" id="L642">            default -&gt; 0.0;</span>
+        };
+<span class="fc" id="L644">        Map&lt;String, StringBuilder&gt; paths = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L645">        StringBuilder fallbacks = new StringBuilder();</span>
+<span class="fc bfc" id="L646" title="All 2 branches covered.">        for (Item i : box.items) {</span>
+<span class="fc bfc" id="L647" title="All 2 branches covered.">            String key = i.color == null ? &quot;&quot; : i.color;</span>
+<span class="fc" id="L648">            StringBuilder d = paths.computeIfAbsent(key, k -&gt; new StringBuilder());</span>
+<span class="fc" id="L649">            double ox = left + i.x * size;</span>
+<span class="fc" id="L650">            double oy = y + i.y * size;</span>
+<span class="pc bpc" id="L651" title="1 of 2 branches missed.">            if (i.rule) {</span>
+<span class="nc" id="L652">                d.append('M').append(n(ox)).append(' ').append(n(oy)).append('h').append(n(i.scale * size))</span>
+<span class="nc" id="L653">                    .append('v').append(n(i.height * size)).append('h').append(n(-i.scale * size)).append('Z');</span>
+<span class="pc bpc" id="L654" title="1 of 2 branches missed.">            } else if (i.glyph != null) {</span>
+<span class="fc" id="L655">                glyphPath(d, i.glyph, ox, oy, i.scale * size / 1000);</span>
+            } else {
+<span class="nc" id="L657">                fallbacks.append(&quot;&lt;text x=\&quot;&quot;).append(n(ox)).append(&quot;\&quot; y=\&quot;&quot;).append(n(oy)).append(&quot;\&quot; font-size=\&quot;&quot;)</span>
+<span class="nc" id="L658">                    .append(n(i.scale * size)).append(&quot;\&quot; font-family=\&quot;serif\&quot;&quot;)</span>
+<span class="nc bnc" id="L659" title="All 2 branches missed.">                    .append(i.color == null ? &quot;&quot; : &quot; fill=\&quot;&quot; + i.color + &quot;\&quot;&quot;).append('&gt;')</span>
+<span class="nc" id="L660">                    .append(LaTexSvg.escape(i.fallback)).append(&quot;&lt;/text&gt;&quot;);</span>
+            }
+<span class="fc" id="L662">        }</span>
+<span class="fc" id="L663">        StringBuilder out = new StringBuilder();</span>
+<span class="fc" id="L664">        paths.forEach((color, d) -&gt; {</span>
+<span class="pc bpc" id="L665" title="1 of 2 branches missed.">            if (!d.isEmpty()) {</span>
+<span class="fc bfc" id="L666" title="All 2 branches covered.">                out.append(&quot;&lt;path&quot;).append(color.isEmpty() ? &quot;&quot; : &quot; fill=\&quot;&quot; + LaTexSvg.escape(color) + &quot;\&quot;&quot;)</span>
+<span class="fc" id="L667">                    .append(&quot; d=\&quot;&quot;).append(d).append(&quot;\&quot;/&gt;&quot;);</span>
+            }
+<span class="fc" id="L669">        });</span>
+<span class="fc" id="L670">        return out.append(fallbacks).toString();</span>
+    }
+
+    /** the advance of LM Mono 10: every character has the same width */
+    static final double MONO_ADVANCE = 0.525;
+
+    /**
+     * Monospace text as one path: LM Mono 10, and the upright letters (Cyrillic) centered in the cell.
+     *
+     * @param text  one line
+     * @param x     the left of the first cell
+     * @param y     the baseline
+     * @param size  the font size, px
+     * @param attrs attributes of the {@code &lt;path&gt;}, like {@code class=&quot;k&quot;} or {@code style=&quot;fill:#c00&quot;}
+     * @return a {@code &lt;path&gt;} (and {@code &lt;text&gt;} for the characters no font has), or &quot;&quot; for blank text
+     */
+    static String mono(String text, double x, double y, double size, String attrs) {
+<span class="fc" id="L687">        StringBuilder d = new StringBuilder();</span>
+<span class="fc" id="L688">        StringBuilder fallbacks = new StringBuilder();</span>
+<span class="fc" id="L689">        int[] cps = text.codePoints().toArray();</span>
+<span class="fc bfc" id="L690" title="All 2 branches covered.">        for (int i = 0; i &lt; cps.length; i++) {</span>
+<span class="fc" id="L691">            double cell = x + i * MONO_ADVANCE * size;</span>
+<span class="pc bpc" id="L692" title="1 of 4 branches missed.">            if (cps[i] == ' ' || cps[i] == '\t') {</span>
+<span class="nc" id="L693">                continue;</span>
+            }
+<span class="fc" id="L695">            SvgGlyphs.Glyph g = SvgGlyphs.get(&quot;tt&quot;, cps[i]);</span>
+<span class="fc bfc" id="L696" title="All 2 branches covered.">            if (g != null) {</span>
+<span class="fc" id="L697">                glyphPath(d, g, cell, y, size / 1000);</span>
+<span class="fc" id="L698">                continue;</span>
+            }
+<span class="fc" id="L700">            g = SvgGlyphs.get(SvgGlyphs.RM, cps[i]);</span>
+<span class="pc bpc" id="L701" title="1 of 2 branches missed.">            if (g != null) {</span>
+<span class="fc" id="L702">                double k = Math.min(1, MONO_ADVANCE * 1000 / Math.max(1, g.advance()));</span>
+<span class="fc" id="L703">                glyphPath(d, g, cell + (MONO_ADVANCE * size - g.advance() * k * size / 1000) / 2, y, k * size / 1000);</span>
+<span class="fc" id="L704">            } else {</span>
+<span class="nc" id="L705">                fallbacks.append(&quot;&lt;text x=\&quot;&quot;).append(n(cell)).append(&quot;\&quot; y=\&quot;&quot;).append(n(y)).append(&quot;\&quot; font-size=\&quot;&quot;)</span>
+<span class="nc bnc" id="L706" title="All 4 branches missed.">                    .append(n(size)).append(&quot;\&quot; font-family=\&quot;monospace\&quot;&quot;).append(attrs == null || attrs.isBlank() ? &quot;&quot; : &quot; &quot; + attrs.strip()).append('&gt;')</span>
+<span class="nc" id="L707">                    .append(LaTexSvg.escape(new String(Character.toChars(cps[i])))).append(&quot;&lt;/text&gt;&quot;);</span>
+            }
+        }
+<span class="pc bpc" id="L710" title="1 of 4 branches missed.">        String at = attrs == null || attrs.isBlank() ? &quot;&quot; : &quot; &quot; + attrs.strip();</span>
+<span class="fc bfc" id="L711" title="All 2 branches covered.">        return (d.isEmpty() ? &quot;&quot; : &quot;&lt;path&quot; + at + &quot; d=\&quot;&quot; + d + &quot;\&quot;/&gt;&quot;) + fallbacks;</span>
+    }
+
+    private static void glyphPath(StringBuilder d, SvgGlyphs.Glyph g, double ox, double oy, double k) {
+<span class="fc" id="L715">        int c = 0;</span>
+<span class="fc bfc" id="L716" title="All 2 branches covered.">        for (char op : g.ops()) {</span>
+<span class="fc" id="L717">            d.append(op);</span>
+<span class="pc bpc" id="L718" title="1 of 4 branches missed.">            int pairs = switch (op) {</span>
+<span class="fc" id="L719">                case 'M', 'L' -&gt; 1;</span>
+<span class="nc" id="L720">                case 'Q' -&gt; 2;</span>
+<span class="fc" id="L721">                case 'C' -&gt; 3;</span>
+<span class="fc" id="L722">                default -&gt; 0;</span>
+<span class="fc" id="L723">            };</span>
+<span class="fc bfc" id="L724" title="All 2 branches covered.">            for (int p = 0; p &lt; pairs; p++) {</span>
+<span class="fc bfc" id="L725" title="All 2 branches covered.">                if (p &gt; 0) {</span>
+<span class="fc" id="L726">                    d.append(' ');</span>
+                }
+<span class="fc" id="L728">                d.append(n(ox + g.coords()[c++] * k)).append(' ').append(n(oy + g.coords()[c++] * k));</span>
+            }
+        }
+<span class="fc" id="L731">    }</span>
+
+    /** 2 decimals at most: enough for any screen */
+    static String n(double v) {
+<span class="fc" id="L735">        double r = Math.round(v * 100) / 100.0;</span>
+<span class="fc bfc" id="L736" title="All 2 branches covered.">        if (r == Math.rint(r)) {</span>
+<span class="fc" id="L737">            return String.valueOf((long) r);</span>
+        }
+<span class="fc" id="L739">        String s = String.valueOf(r);</span>
+<span class="fc bfc" id="L740" title="All 4 branches covered.">        return s.startsWith(&quot;0.&quot;) ? s.substring(1) : s.startsWith(&quot;-0.&quot;) ? &quot;-&quot; + s.substring(2) : s;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/845a44d0c396fcb35170bb2598d506c082ba8459">sources at 845a44d0c396</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/adef5a9456b2fb9d0094d1c6fd8983bfb600a903">sources at adef5a9456b2</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -59,9 +59,16 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#of(java.lang.String)" tabindex="0">of(String)</a></li>
-<li><a href="#size(int)" tabindex="0">size(int)</a></li>
+<li><a href="#text(java.lang.String)" tabindex="0">text(String)</a></li>
+<li><a href="#size(double)" tabindex="0">size(double)</a></li>
+<li><a href="#fit(double)" tabindex="0">fit(double)</a></li>
+<li><a href="#bold()" tabindex="0">bold()</a></li>
 <li><a href="#source()" tabindex="0">source()</a></li>
-<li><a href="#tspans()" tabindex="0">tspans()</a></li>
+<li><a href="#paths(double,double,java.lang.String)" tabindex="0">paths(double, double, String)</a></li>
+<li><a href="#paths(double,double)" tabindex="0">paths(double, double)</a></li>
+<li><a href="#width()" tabindex="0">width()</a></li>
+<li><a href="#ascent()" tabindex="0">ascent()</a></li>
+<li><a href="#descent()" tabindex="0">descent()</a></li>
 <li><a href="#plain()" tabindex="0">plain()</a></li>
 <li><a href="#katex()" tabindex="0">katex()</a></li>
 <li><a href="#md()" tabindex="0">md()</a></li>
@@ -86,23 +93,22 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-27">LaTex</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-26">LaTex</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">One formula, written once in TeX, for every output, so TeX stays transparent: the template or the code says
 what the formula is, and each output asks for its own form, with the same colors, symbols and text everywhere.
 <pre>
-  [(${ cu.tex(f.tex).svg() })]        an SVG picture (embedded fonts: the same in every viewer)
-  [(${ cu.tex(f.tex).html() })]       the same SVG inline in an HTML page; the page embeds the fonts once:
-                                      <code>&lt;style th:utext="${cu.fontFaces()}"&gt;&lt;/style&gt;</code>
-  [(${ cu.tex(f.tex).md() })]         $...$ for GitHub Markdown (its MathJax); colors C0..C9 as #hex
-  [(${ cu.tex(f.tex).mdBlock() })]    $$...$$ on a line of its own
-  [(${ cu.tex(f.tex).katex() })]      the TeX for KaTeX or MathJax in your own page
-  [(${ cu.tex(f.tex) })]              plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
+  [(${ cu.tex(f.tex).svg() })]                 an SVG picture: the letters are paths, no font is needed
+  [(${ cu.tex(f.tex).html() })]                the same SVG inline in an HTML page
+  &lt;g th:utext="${ cu.tex(f.tex).size(28).paths(430, 132, 'middle') }"/&gt;   inside your own SVG
+  [(${ cu.tex(f.tex).md() })]                  $...$ for GitHub Markdown (its MathJax); colors C0..C9 as #hex
+  [(${ cu.tex(f.tex).mdBlock() })]             $$...$$ on a line of its own
+  [(${ cu.tex(f.tex).katex() })]               the TeX for KaTeX or MathJax in your own page
+  [(${ cu.tex(f.tex) })]                       plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
 </pre>
-SVG and HTML come from one renderer (<a href="LaTexSvg.html" title="class in org.krmdemo.core.plot"><code>LaTexSvg</code></a>) and are identical; Markdown on GitHub is drawn by GitHub's
-MathJax from the same TeX, so it has the same symbols and colors, with MathJax's own layout (a stacked fraction
-where the SVG writes <code>a/b</code>). For a formula that must look exactly the same in Markdown too, put the SVG in:
-<code>![formula](formula.svg)</code>.</div>
+SVG and HTML come from one layout (<code>TexLayout</code>: TeX's rules, Latin Modern glyphs as paths) and are identical
+in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same TeX, in the same
+Computer Modern style. <a href="#text(java.lang.String)"><code>text(String)</code></a> is the same for plain text in any language (no TeX in it).</div>
 </div>
 </section>
 <section class="summary">
@@ -121,8 +127,20 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#all(java.util.List)" class="member-name-link">all</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;tex)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ascent()" class="member-name-link">ascent</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#bold()" class="member-name-link">bold</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#colors()" class="member-name-link">colors</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#descent()" class="member-name-link">descent</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fit(double)" class="member-name-link">fit</a><wbr>(double&nbsp;maxWidth)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#html()" class="member-name-link">html</a>()</code></div>
@@ -140,10 +158,19 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(java.lang.String)" class="member-name-link">of</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tex)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#paths(double,double)" class="member-name-link">paths</a><wbr>(double&nbsp;x,
+ double&nbsp;y)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#paths(double,double,java.lang.String)" class="member-name-link">paths</a><wbr>(double&nbsp;x,
+ double&nbsp;y,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;anchor)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#plain()" class="member-name-link">plain</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#size(int)" class="member-name-link">size</a><wbr>(int&nbsp;size)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#size(double)" class="member-name-link">size</a><wbr>(double&nbsp;size)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#source()" class="member-name-link">source</a>()</code></div>
@@ -151,12 +178,15 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#text(java.lang.String)" class="member-name-link">text</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tspans()" class="member-name-link">tspans</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#width()" class="member-name-link">width</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -178,7 +208,7 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="of(java.lang.String)">
 <h3>of</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-43">of</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tex)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-45">of</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tex)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>tex</code> - a formula in TeX (the subset of <a href="LaTexSvg.html" title="class in org.krmdemo.core.plot"><code>LaTexSvg</code></a>; colors with <code>\color{C3}{i}</code>)</dd>
@@ -189,15 +219,55 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 </section>
 </li>
 <li>
-<section class="detail" id="size(int)">
-<h3>size</h3>
+<section class="detail" id="text(java.lang.String)">
+<h3>text</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-51">size</a></span><wbr><span class="parameters">(int&nbsp;size)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-53">text</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>size</code> - the font size of <a href="#svg()"><code>svg()</code></a> and <a href="#html()"><code>html()</code></a>, in pixels</dd>
+<dd><code>text</code> - plain text in any language (English, Russian, Spanish ...): every character as written</dd>
+<dt>Returns:</dt>
+<dd>the text, drawn with the same (Computer Modern) letters as the formulas</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="size(double)">
+<h3>size</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-61">size</a></span><wbr><span class="parameters">(double&nbsp;size)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>size</code> - the font size of <a href="#svg()"><code>svg()</code></a>, <a href="#html()"><code>html()</code></a> and <a href="#paths(double,double,java.lang.String)"><code>paths(double, double, String)</code></a>, in pixels</dd>
 <dt>Returns:</dt>
 <dd>the same formula at that size</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fit(double)">
+<h3>fit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-69">fit</a></span><wbr><span class="parameters">(double&nbsp;maxWidth)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>maxWidth</code> - the most it may take, px</dd>
+<dt>Returns:</dt>
+<dd>the same at a smaller size when it is wider (a long word of another language in a fixed card)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="bold()">
+<h3>bold</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-75">bold</a></span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the same text in bold (for <a href="#text(java.lang.String)"><code>text(String)</code></a>; a formula uses <code>\mathbf{...}</code>)</dd>
 </dl>
 </div>
 </section>
@@ -206,22 +276,80 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="source()">
 <h3>source</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-56">source</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-80">source</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the TeX as written</dd>
+<dd>the TeX (or the text) as written</dd>
 </dl>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="tspans()">
-<h3>tspans</h3>
+<section class="detail" id="paths(double,double,java.lang.String)">
+<h3>paths</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-61">tspans</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-94">paths</a></span><wbr><span class="parameters">(double&nbsp;x,
+ double&nbsp;y,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;anchor)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - where it starts (its middle, its end: after <code>anchor</code>)</dd>
+<dd><code>y</code> - the baseline</dd>
+<dd><code>anchor</code> - <code>start</code>, <code>middle</code> or <code>end</code>, like SVG's <code>text-anchor</code></dd>
+<dt>Returns:</dt>
+<dd><code>&lt;path&gt;</code> elements for an SVG of your own; the default color is the fill of the parent</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="paths(double,double)">
+<h3>paths</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-103">paths</a></span><wbr><span class="parameters">(double&nbsp;x,
+ double&nbsp;y)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>x</code> - where it starts</dd>
+<dd><code>y</code> - the baseline</dd>
+<dt>Returns:</dt>
+<dd><code>&lt;path&gt;</code> elements, see <a href="#paths(double,double,java.lang.String)"><code>paths(double, double, String)</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="width()">
+<h3>width</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-108">width</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the content of an SVG <code>&lt;text&gt;</code>: tspans</dd>
+<dd>the width, in pixels at <a href="#size(double)"><code>size(double)</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ascent()">
+<h3>ascent</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-113">ascent</a></span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the height above the baseline, in pixels</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="descent()">
+<h3>descent</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-118">descent</a></span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the depth below the baseline, in pixels</dd>
 </dl>
 </div>
 </section>
@@ -230,7 +358,7 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="plain()">
 <h3>plain</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-66">plain</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-123">plain</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>plain Unicode text: x², α₁, 1/(1 + e^(−x))</dd>
@@ -242,7 +370,7 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="katex()">
 <h3>katex</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-71">katex</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-128">katex</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the TeX for MathJax and KaTeX: the same formula, colors C0..C9 as #hex</dd>
@@ -254,10 +382,10 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="md()">
 <h3>md</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-76">md</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-133">md</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd><code>$...$</code>: inline math of GitHub Markdown</dd>
+<dd><code>$...$</code>: inline math of GitHub Markdown (the text itself for <a href="#text(java.lang.String)"><code>text(String)</code></a>)</dd>
 </dl>
 </div>
 </section>
@@ -266,7 +394,7 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="mdBlock()">
 <h3>mdBlock</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-81">mdBlock</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-138">mdBlock</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd><code>$$...$$</code>: display math of GitHub Markdown</dd>
@@ -278,7 +406,7 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="colors()">
 <h3>colors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-88">colors</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-145">colors</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the colors of the formula as CSS colors (#hex for C0..C9), in order: the same in every output</dd>
@@ -290,10 +418,10 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="svg()">
 <h3>svg</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-100">svg</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-159">svg</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a standalone SVG of the formula, with embedded fonts, light or dark after the viewer</dd>
+<dd>a standalone SVG of the formula: paths only, light or dark after the viewer</dd>
 </dl>
 </div>
 </section>
@@ -302,11 +430,10 @@ where the SVG writes <code>a/b</code>). For a formula that must look exactly the
 <section class="detail" id="html()">
 <h3>html</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-121">html</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-176">html</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the same SVG as <a href="#svg()"><code>svg()</code></a> for an HTML page, without the fonts: a page with many formulas embeds
-them once (<a href="SvgFonts.html#fontFaces()"><code>SvgFonts.fontFaces()</code></a> in its <code>&lt;style&gt;</code>), or the viewer's fonts are used</dd>
+<dd>the same SVG as <a href="#svg()"><code>svg()</code></a>, for an HTML page (nothing to load: no fonts, no scripts)</dd>
 </dl>
 </div>
 </section>
@@ -315,7 +442,7 @@ them once (<a href="SvgFonts.html#fontFaces()"><code>SvgFonts.fontFaces()</code>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-126">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-181">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>
@@ -329,7 +456,7 @@ them once (<a href="SvgFonts.html#fontFaces()"><code>SvgFonts.fontFaces()</code>
 <section class="detail" id="all(java.util.List)">
 <h3>all</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-135">all</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;tex)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LaTex.html" title="class in org.krmdemo.core.plot">LaTex</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/LaTex.html#line-190">all</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;tex)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>tex</code> - formulas</dd>
