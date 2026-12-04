@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.krmdemo.core.dump.DumpUtils.dumpAsYamlTxt;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
 
 /**
  * A unit-test for <b>{@code th-tool}</b>-helper {@link GitHelper}.

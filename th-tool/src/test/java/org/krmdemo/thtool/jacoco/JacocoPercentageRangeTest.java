@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.krmdemo.core.dump.DumpUtils.dumpAsYamlTxt;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
 import static org.krmdemo.thtool.jacoco.JacocoPercentageRange.fromPercentageValue;
 
 public class JacocoPercentageRangeTest {

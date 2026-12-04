@@ -34,7 +34,7 @@ public final class SampleUtils {
         return 42;
     }
 
-    /** the same signature as MoreStrings.splitWords: this project's class is earlier on the class path, so it wins */
+    /** the same signature as CuStrings.splitWords: this project's class is earlier on the class path, so it wins */
     public static List<String> splitWords(String ignored) {
         return List.of("overridden by SampleUtils");
     }

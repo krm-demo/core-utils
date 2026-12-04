@@ -3,8 +3,8 @@ package org.krmdemo.thtool.helpers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.krmdemo.badges.Badge;
-import org.krmdemo.core.buildinfo.BuildInfo;
-import org.krmdemo.core.dump.Theme;
+import org.krmdemo.core.buildinfo.CuBuildInfo;
+import org.krmdemo.core.dump.DumpTheme;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
 import java.nio.file.Files;
@@ -26,7 +26,7 @@ class HelpersApiTest {
         ThymeleafToolCtx ttCtx = new ThymeleafToolCtx();
         CoreUtilsHelper cu = CoreUtilsHelper.fromCtx(ttCtx);
         assertThat(cu).isNotNull().isSameAs(CoreUtilsHelper.fromCtx(ttCtx));
-        assertThat(cu.getLight()).isSameAs(Theme.LIGHT);
+        assertThat(cu.getLight()).isSameAs(DumpTheme.LIGHT);
 
         MavenHelper mh = MavenHelper.fromCtx(ttCtx);
         assertThat(mh).isNotNull().isSameAs(MavenHelper.fromCtx(ttCtx));
@@ -64,7 +64,7 @@ class HelpersApiTest {
 
     @Test
     void versionWithoutNumericIncrementalPart() {
-        BuildInfo buildInfo = mock(BuildInfo.class);
+        CuBuildInfo buildInfo = mock(CuBuildInfo.class);
         TreeMap<String, String> props = new TreeMap<>();
         props.put("parsedVersion.incrementalVersion", "beta");
         when(buildInfo.getProjectProps()).thenReturn(props);

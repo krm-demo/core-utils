@@ -70,7 +70,8 @@ public class CatalogHelper {
     /** the whole page */
     public record Page(String project, String repoUrl, String mavenCentralUrl, String pagesUrl,
                        String nextVersion, List<Commit> unreleased, List<Line> lines,
-                       Release latestInternal, Release latestPublic, String generatedAt) {
+                       Release latestInternal, Release latestPublic, String generatedAt,
+                       String since, int olderReleases) {
     }
 
     private final ThymeleafToolCtx ttCtx;
@@ -92,12 +93,22 @@ public class CatalogHelper {
      */
     public synchronized Page getPage() {
         if (page == null) {
-            page = build(GitHelper.fromCtx(ttCtx).getGitLog().values(), pagesDirs(), publicReleases(), existingReleases());
+            Object since = ttCtx.getVariable(VAR_NAME__SINCE);
+            page = build(GitHelper.fromCtx(ttCtx).getGitLog().values(), pagesDirs(), publicReleases(), existingReleases(),
+                since == null ? SINCE_LINE : String.valueOf(since).isBlank() ? null : String.valueOf(since));
         }
         return page;
     }
 
     // ------------------------------------------------------------------------------------------------
+
+    /**
+     * The first release line the catalog shows: 21.30, the re-engineered library (Gradle, promoted releases, the
+     * {@code Cu} names). Older releases stay in git as tags and GitHub releases (nothing is deleted) and are counted
+     * on the page with a link to all tags; the template variable {@code catalogSince} changes it.
+     */
+    static final String SINCE_LINE = "21.30";
+    static final String VAR_NAME__SINCE = "catalogSince";
 
     static final String REPO_URL = "https://github.com/krm-demo/core-utils";
     static final String PAGES_URL = "https://krm-demo.github.io/core-utils/";
@@ -112,6 +123,19 @@ public class CatalogHelper {
      */
     static Page build(Collection<CommitInfo> gitLogNewestFirst, Set<String> pagesDirs,
                       Set<String> publicTags, Set<String> releaseTags) {
+        return build(gitLogNewestFirst, pagesDirs, publicTags, releaseTags, null);
+    }
+
+    /**
+     * @param gitLogNewestFirst commits as {@link GitHelper#getGitLog()} returns them (the newest first)
+     * @param pagesDirs         top-level directories on GitHub Pages ({@code null} - unknown, link to everything)
+     * @param publicTags        tags whose GitHub releases are public
+     * @param releaseTags       tags that have GitHub releases ({@code null} - unknown)
+     * @param sinceLine         the first release line to show, like {@code 21.30} ({@code null} - all)
+     * @return the model of the page
+     */
+    static Page build(Collection<CommitInfo> gitLogNewestFirst, Set<String> pagesDirs,
+                      Set<String> publicTags, Set<String> releaseTags, String sinceLine) {
         List<CommitInfo> oldestFirst = new ArrayList<>(gitLogNewestFirst).reversed();
         List<CommitInfo> pending = new ArrayList<>();
         List<Release> releasesOldestFirst = new ArrayList<>();
@@ -134,6 +158,12 @@ public class CatalogHelper {
                 pending = new ArrayList<>();
             }
         }
+        int older = 0;
+        if (sinceLine != null) {
+            int before = releasesOldestFirst.size();
+            releasesOldestFirst.removeIf(r -> compareLines(Objects.requireNonNull(VersionTag.parse(r.version())).line(), sinceLine) < 0);
+            older = before - releasesOldestFirst.size();
+        }
         Map<String, List<Release>> byLine = new LinkedHashMap<>();
         for (Release release : releasesOldestFirst.reversed()) {
             String line = Objects.requireNonNull(VersionTag.parse(release.version())).line();
@@ -153,7 +183,22 @@ public class CatalogHelper {
         Release latestPublic = newestFirst.stream().filter(Release::isPublic).findFirst().orElse(null);
         return new Page("core-utils", REPO_URL, CENTRAL_URL, PAGES_URL, nextVersion(snapshotVersion(), newestFirst),
             commits(pending), List.copyOf(lines), latestInternal, latestPublic,
-            DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + " " + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + " UTC");
+            DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + " " + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + " UTC",
+            sinceLine, older);
+    }
+
+    /** {@code 21.9} before {@code 21.30}: compared as numbers, part by part */
+    static int compareLines(String a, String b) {
+        String[] pa = a.split("\\.");
+        String[] pb = b.split("\\.");
+        for (int i = 0; i < Math.max(pa.length, pb.length); i++) {
+            int x = i < pa.length ? Integer.parseInt(pa[i]) : 0;
+            int y = i < pb.length ? Integer.parseInt(pb[i]) : 0;
+            if (x != y) {
+                return Integer.compare(x, y);
+            }
+        }
+        return 0;
     }
 
     /** the commits of one group, the newest first, with the date shown only when it changes */

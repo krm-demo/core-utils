@@ -48,7 +48,7 @@ In a GitHub workflow: `uses: krm-demo/core-utils/.github/actions/th-tool@main` w
 ### Plots like matplotlib, in pure Java
 
 ```java
-String svg = Plot.plot()
+String svg = CuPlot.plot()
     .title("The most beautiful parabola: y = x^2 - 2x - 3")
     .function("x^2 - 2x - 3")                 // written the way people write it
     .markIntercepts().markExtrema()           // (−1, 0), (3, 0), (0, −3), (1, −4): found and labelled
@@ -63,7 +63,7 @@ TeX labels, poles (`tan x`, `1/x`) without lines across them: see the
 ### TeX written once, the same in every output
 
 ```java
-Tex euler = Tex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+LaTex euler = LaTex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
 euler.svg();      // a picture (core-utils draws it; fonts embedded)
 euler.html();     // the same picture, inline in a page
 euler.md();       // $…$ for GitHub Markdown: the same symbols and colors
@@ -75,10 +75,10 @@ In templates: `cu.tex(f).svg()`, `.html()`, `.md()`, or `cu.tex(f)` for plain te
 ### Any object as colored JSON or YAML
 
 ```java
-Dump.json(order).text();                                    // pretty JSON, types kept
-Dump.yaml(order).print(System.out);                         // colored in a terminal, plain in a file
-Dump.yaml(order).html();                                    // <pre> with colored, escaped spans
-Dump.json(order).theme(Theme.DARK).terminal("$ cat order.json").save(Path.of("order.svg"));
+CuDump.json(order).text();                                    // pretty JSON, types kept
+CuDump.yaml(order).print(System.out);                         // colored in a terminal, plain in a file
+CuDump.yaml(order).html();                                    // <pre> with colored, escaped spans
+CuDump.json(order).theme(DumpTheme.DARK).terminal("$ cat order.json").save(Path.of("order.svg"));
 ```
 
 An SVG dump is how a Markdown file gets colored JSON or YAML: ![YAML as SVG](examples/th-tool/gallery/rendered/parabola.yaml.svg)

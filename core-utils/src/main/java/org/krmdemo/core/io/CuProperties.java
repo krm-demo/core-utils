@@ -15,15 +15,15 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Stream;
 
-import static org.krmdemo.core.collect.MoreStreams.nameValue;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
+import static org.krmdemo.core.collect.CuStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
 
 /**
  * Utility-class that simplifies the access to the content of any properties-files at file-system or in classpath.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
-public class MoreProperties {
+public class CuProperties {
 
     /**
      * @param propsFile the properties-file to load from file-system
@@ -56,7 +56,7 @@ public class MoreProperties {
         try (InputStream propsInputStream = new FileInputStream(propsFile)) {
             Properties props = new Properties();
             props.load(propsInputStream);
-            return props.entrySet().stream().map(MoreProperties::propEntry);
+            return props.entrySet().stream().map(CuProperties::propEntry);
         } catch (IOException ex) {
             return Stream.empty();
         }
@@ -76,7 +76,7 @@ public class MoreProperties {
         try (InputStream propsInputStream = propsURL.openStream()) {
             Properties props = new Properties();
             props.load(propsInputStream);
-            return props.entrySet().stream().map(MoreProperties::propEntry);
+            return props.entrySet().stream().map(CuProperties::propEntry);
         } catch (IOException ex) {
             return Stream.empty();
         }
@@ -142,7 +142,7 @@ public class MoreProperties {
 
     // --------------------------------------------------------------------------------------------
 
-    private MoreProperties() {
+    private CuProperties() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }

@@ -2,8 +2,8 @@
 //JAVA 21+
 //DEPS io.github.krm-demo:core-utils:${cu.version:RELEASE}
 
-import org.krmdemo.core.dump.Dump;
-import org.krmdemo.core.sysinfo.SystemInfo;
+import org.krmdemo.core.dump.CuDump;
+import org.krmdemo.core.sysinfo.CuSystemInfo;
 
 /**
  * Prints a short report about this JVM and host as colored YAML.
@@ -15,6 +15,6 @@ import org.krmdemo.core.sysinfo.SystemInfo;
 public class SysInfo {
     public static void main(String... args) {
         boolean json = args.length > 0 && args[0].equals("--json");
-        (json ? Dump.json(SystemInfo.current()) : Dump.yaml(SystemInfo.current())).print(System.out);
+        (json ? CuDump.json(CuSystemInfo.current()) : CuDump.yaml(CuSystemInfo.current())).print(System.out);
     }
 }

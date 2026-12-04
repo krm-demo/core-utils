@@ -1,7 +1,7 @@
 package org.krmdemo.thtool.cu;
 
 import lombok.Getter;
-import org.krmdemo.core.sysinfo.SystemInfo;
+import org.krmdemo.core.sysinfo.CuSystemInfo;
 
 import java.lang.management.ManagementFactory;
 import java.time.Duration;
@@ -45,7 +45,7 @@ public final class CuRuntime {
     }
 
     private CuRuntime() {
-        SystemInfo sys = SystemInfo.current();
+        CuSystemInfo sys = CuSystemInfo.current();
         Runtime rt = Runtime.getRuntime();
         this.hostName = sys.hostName();
         this.userName = sys.userName();

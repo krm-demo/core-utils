@@ -307,6 +307,7 @@ class GitHistoryTest {
             Map.of("tagName", "21.1.2", "isPrerelease", false),   // an internal tag released as public
             Map.of("tagName", "21.2.1", "isPrerelease", true),
             "not a release"));
+        ttCtx.setVariable(CatalogHelper.VAR_NAME__SINCE, ""); // the test repository has only old lines
         CatalogHelper.register(ttCtx);
         CatalogHelper helper = ttCtx.typedVar(CatalogHelper.VAR_NAME__HELPER, CatalogHelper.class);
         CatalogHelper.Page page = helper.getPage();
@@ -336,6 +337,7 @@ class GitHistoryTest {
         ThymeleafToolCtx ttCtx = new ThymeleafToolCtx();
         ttCtx.setVariable(GitHelper.VAR_NAME__HELPER, new GitHelper(repoDir));
         ttCtx.setVariable("pagesDirs", "not a list");
+        ttCtx.setVariable(CatalogHelper.VAR_NAME__SINCE, ""); // the test repository has only old lines
         CatalogHelper.register(ttCtx);
         CatalogHelper.Page page = ttCtx.typedVar(CatalogHelper.VAR_NAME__HELPER, CatalogHelper.class).getPage();
         CatalogHelper.Release first = page.lines().getLast().releases().getLast();
@@ -359,6 +361,21 @@ class GitHistoryTest {
         CatalogHelper.Page publicLast = CatalogHelper.build(upToPublic, null, Set.of(), null);
         assertThat(publicLast.latestPublic().version()).isEqualTo("21.1");
         assertThat(publicLast.latestInternal().version()).as("an older one").isEqualTo("21.1.2");
+    }
+
+    @Test
+    void catalogSinceLine() {
+        List<CommitInfo> log = List.copyOf(new GitHelper(repoDir).getGitLog().values());
+        CatalogHelper.Page all = CatalogHelper.build(log, null, Set.of(), null);
+        CatalogHelper.Page cut = CatalogHelper.build(log, null, Set.of(), null, "21.2");
+        assertThat(cut.lines()).map(CatalogHelper.Line::name).doesNotContain("21.1");
+        assertThat(cut.olderReleases()).isPositive();
+        assertThat(cut.lines().stream().mapToInt(l -> l.releases().size()).sum() + cut.olderReleases())
+            .isEqualTo(all.lines().stream().mapToInt(l -> l.releases().size()).sum());
+        assertThat(cut.latestPublic()).as("21.1 is cut").isNull();
+        assertThat(cut.latestInternal().version()).isEqualTo("21.3.1");
+        assertThat(CatalogHelper.compareLines("21.9", "21.30")).isNegative();
+        assertThat(CatalogHelper.compareLines("22.1", "21.30")).isPositive();
     }
 
     // ------------------------------------------------------------------------------------------------

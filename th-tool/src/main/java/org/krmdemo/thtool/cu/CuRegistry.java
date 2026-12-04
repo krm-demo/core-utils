@@ -76,7 +76,7 @@ public final class CuRegistry {
     public CuRegistry add(String spec, ClassLoader classLoader) {
         int eq = spec.indexOf('=');
         String className = (eq < 0 ? spec : spec.substring(eq + 1)).strip();
-        String name = eq < 0 ? CuIndex.simpleName(className) : spec.substring(0, eq).strip();
+        String name = eq < 0 ? CuIndex.namespaceOf(className) : spec.substring(0, eq).strip();
         if (!CuIndex.isName(name)) {
             throw new IllegalArgumentException("--cu '" + spec + "': '" + name + "' is not a valid namespace name");
         }

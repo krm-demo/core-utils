@@ -1,8 +1,8 @@
 # Fonts embedded in the SVG of core-utils
 
 Subsets of [DejaVu Sans](https://dejavu-fonts.github.io/) (matplotlib's default font) and DejaVu Sans Mono:
-Latin, Latin-1, Greek, and the math symbols that `TexSvg` writes. They are embedded in the SVG that
-`Plot`, `Tex` and `Dump` make (as `@font-face` with a data URI), so a picture looks the same in every browser,
+Latin, Latin-1, Greek, and the math symbols that `LaTexSvg` writes. They are embedded in the SVG that
+`CuPlot`, `LaTex` and `CuDump` make (as `@font-face` with a data URI), so a picture looks the same in every browser,
 on GitHub and in SVG viewers, whatever fonts a machine has. The license is in `LICENSE-DejaVu.txt`
 (free to use, embed and redistribute).
 

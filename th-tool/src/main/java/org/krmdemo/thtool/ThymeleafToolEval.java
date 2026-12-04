@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-import static org.krmdemo.core.io.MoreFiles.saveFileContent;
+import static org.krmdemo.core.io.CuFiles.saveFileContent;
 
 /**
  * Sub-command {@code evaluate} of <b>{@code th-tool}</b> that evaluates the passed expression.

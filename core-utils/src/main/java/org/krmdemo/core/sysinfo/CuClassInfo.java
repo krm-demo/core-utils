@@ -15,10 +15,10 @@ import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 
 @JsonPropertyOrder(alphabetic = true)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
-public record ClassInfo(
+public record CuClassInfo(
     @JsonIgnore Class<?> clazz
 ) {
-    public ClassInfo {
+    public CuClassInfo {
         Objects.requireNonNull(clazz);
     }
     Module module() {

@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  * part that plot labels need.
  */
 @CU
-public final class TexSvg {
+public final class LaTexSvg {
 
     private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|C[0-9]");
 
@@ -58,7 +58,7 @@ public final class TexSvg {
         "sin", "cos", "tan", "cot", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",
         "exp", "ln", "log", "lg", "min", "max", "lim", "det", "gcd");
 
-    private TexSvg() {
+    private LaTexSvg() {
     }
 
     /**
@@ -106,7 +106,7 @@ public final class TexSvg {
     public static String cssColor(String color) {
         String c = color == null ? "" : color.strip();
         if (c.matches("C[0-9]")) {
-            return Plot.COLORS.get(c.charAt(1) - '0');
+            return CuPlot.COLORS.get(c.charAt(1) - '0');
         }
         if (!COLOR.matcher(c).matches()) {
             throw new IllegalArgumentException("'" + color + "' is not a color: use a CSS name, #hex, or C0 ... C9");
@@ -127,8 +127,8 @@ public final class TexSvg {
      * @param tex a formula in TeX
      * @return the formula for every output: {@code cu.tex(f).svg()}, {@code .md()}, {@code .html()}, plain text
      */
-    public static Tex tex(String tex) {
-        return Tex.of(tex);
+    public static LaTex tex(String tex) {
+        return LaTex.of(tex);
     }
 
     /**

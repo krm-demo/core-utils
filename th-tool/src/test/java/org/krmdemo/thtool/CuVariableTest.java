@@ -31,9 +31,9 @@ class CuVariableTest {
 
     @Test
     void sameFunctionThroughItsNamespace() {
-        assertThat(render("cu.MoreStrings.splitWordsList('a b')")).isEqualTo("[a, b]");
-        assertThat(render("cu.morestrings.splitWordsList('a b')")).isEqualTo("[a, b]");
-        assertThat(render("cu.MoreStrings")).startsWith("cu.MoreStrings = org.krmdemo.core.text.MoreStrings");
+        assertThat(render("cu.Strings.splitWordsList('a b')")).isEqualTo("[a, b]");
+        assertThat(render("cu.strings.splitWordsList('a b')")).isEqualTo("[a, b]");
+        assertThat(render("cu.Strings")).startsWith("cu.Strings = org.krmdemo.core.text.CuStrings");
     }
 
     @Test
@@ -47,9 +47,9 @@ class CuVariableTest {
         // the project's own class is earlier on the class path, so it overrides the library one;
         // the library one stays reachable through its namespace
         assertThat(render("cu.splitWords('ab cd')")).isEqualTo("[overridden by SampleUtils]");
-        assertThat(render("cu.MoreStrings.splitWords('ab cd').count()")).isEqualTo("2");
+        assertThat(render("cu.Strings.splitWords('ab cd').count()")).isEqualTo("2");
         assertThat(CoreUtilsHelper.fromCtx(tt.varsCtx).registry().warnings())
-            .anyMatch(w -> w.contains("splitWords(String)") && w.contains("MoreStrings"));
+            .anyMatch(w -> w.contains("splitWords(String)") && w.contains("CuStrings"));
     }
 
     @Test
@@ -102,14 +102,14 @@ class CuVariableTest {
         String help = render("cu.help");
         assertThat(help)
             .contains("built-in: env, env(name, default), sys")
-            .contains("cu.MoreStrings = org.krmdemo.core.text.MoreStrings")
+            .contains("cu.Strings = org.krmdemo.core.text.CuStrings")
             .contains("splitWordsList(String) : List<String>")
             .contains("cu.Math = java.lang.Math")
             .contains("cu.sample = org.krmdemo.thtool.cu.SampleUtils");
         assertThatThrownBy(() -> render("cu.splitWordList('a b')"))
             .hasStackTraceContaining("cu has no 'splitWordList' - did you mean cu.splitWordsList(...)?");
-        assertThatThrownBy(() -> render("cu.MoreStrinks"))
-            .hasStackTraceContaining("did you mean cu.MoreStrings?");
+        assertThatThrownBy(() -> render("cu.Strinks"))
+            .hasStackTraceContaining("did you mean cu.Strings");
         assertThat(render("cu.which('capitalize')"))
             .startsWith("cu.capitalize(...) picks by the arguments one of")
             .contains("StringUtils.capitalize(String) : String")

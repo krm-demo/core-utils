@@ -19,37 +19,37 @@ import java.util.regex.Pattern;
  *   [(${ cu.tex(f.tex).katex() })]      the TeX for KaTeX or MathJax in your own page
  *   [(${ cu.tex(f.tex) })]              plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
  * </pre>
- * SVG and HTML come from one renderer ({@link TexSvg}) and are identical; Markdown on GitHub is drawn by GitHub's
+ * SVG and HTML come from one renderer ({@link LaTexSvg}) and are identical; Markdown on GitHub is drawn by GitHub's
  * MathJax from the same TeX, so it has the same symbols and colors, with MathJax's own layout (a stacked fraction
  * where the SVG writes {@code a/b}). For a formula that must look exactly the same in Markdown too, put the SVG in:
  * {@code ![formula](formula.svg)}.
  */
-public final class Tex {
+public final class LaTex {
 
     private static final Pattern COLOR = Pattern.compile("\\\\(?:color|textcolor)\\{\\s*([^}]*)}");
 
     private final String source;
     private final int fontSize;
 
-    private Tex(String source, int fontSize) {
+    private LaTex(String source, int fontSize) {
         this.source = source == null ? "" : source;
         this.fontSize = fontSize;
     }
 
     /**
-     * @param tex a formula in TeX (the subset of {@link TexSvg}; colors with {@code \color{C3}{i}})
+     * @param tex a formula in TeX (the subset of {@link LaTexSvg}; colors with {@code \color{C3}{i}})
      * @return the formula
      */
-    public static Tex of(String tex) {
-        return new Tex(tex, 28);
+    public static LaTex of(String tex) {
+        return new LaTex(tex, 28);
     }
 
     /**
      * @param size the font size of {@link #svg()} and {@link #html()}, in pixels
      * @return the same formula at that size
      */
-    public Tex size(int size) {
-        return new Tex(source, size);
+    public LaTex size(int size) {
+        return new LaTex(source, size);
     }
 
     /** @return the TeX as written */
@@ -59,17 +59,17 @@ public final class Tex {
 
     /** @return the content of an SVG {@code <text>}: tspans */
     public String tspans() {
-        return TexSvg.toTspans(source);
+        return LaTexSvg.toTspans(source);
     }
 
     /** @return plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
     public String plain() {
-        return TexSvg.toPlain(source);
+        return LaTexSvg.toPlain(source);
     }
 
     /** @return the TeX for MathJax and KaTeX: the same formula, colors C0..C9 as #hex */
     public String katex() {
-        return TexSvg.mathJax(source);
+        return LaTexSvg.mathJax(source);
     }
 
     /** @return {@code $...$}: inline math of GitHub Markdown */
@@ -89,7 +89,7 @@ public final class Tex {
         Set<String> colors = new LinkedHashSet<>();
         Matcher m = COLOR.matcher(source);
         while (m.find()) {
-            colors.add(TexSvg.cssColor(m.group(1)));
+            colors.add(LaTexSvg.cssColor(m.group(1)));
         }
         return colors;
     }
@@ -110,7 +110,7 @@ public final class Tex {
             <style>%s.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
             <text class="ink" x="%d" y="%d" text-anchor="middle" font-size="%d">%s</text>
             </svg>
-            """, width, height, width, height, SvgFonts.SANS, TexSvg.escape(plain()), embedFonts ? SvgFonts.fontFaces() : "",
+            """, width, height, width, height, SvgFonts.SANS, LaTexSvg.escape(plain()), embedFonts ? SvgFonts.fontFaces() : "",
             width / 2, (int) Math.round(height * 0.62), fontSize, tspans());
     }
 
@@ -132,7 +132,7 @@ public final class Tex {
      * @param tex formulas
      * @return them, for one template loop
      */
-    public static List<Tex> all(List<String> tex) {
-        return tex.stream().map(Tex::of).toList();
+    public static List<LaTex> all(List<String> tex) {
+        return tex.stream().map(LaTex::of).toList();
     }
 }

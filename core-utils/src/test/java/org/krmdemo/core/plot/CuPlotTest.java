@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-class PlotTest {
+class CuPlotTest {
 
     @Test
     void mathExprReadsWhatPeopleWrite() {
@@ -40,29 +40,29 @@ class PlotTest {
 
     @Test
     void texSvgLabels() {
-        assertThat(TexSvg.toTspans("y = x^2 - 1")).isEqualTo(
+        assertThat(LaTexSvg.toTspans("y = x^2 - 1")).isEqualTo(
             "<tspan font-style=\"italic\">y</tspan> = <tspan font-style=\"italic\">x</tspan>"
                 + "<tspan dy=\"-0.45em\" font-size=\"75%\">2</tspan> <tspan dy=\"0.338em\">\u2212</tspan> 1");
         // nested scripts come back to the baseline exactly: 0.75 * 0.45 + 0.75 * (0.75 * 0.45)
-        assertThat(TexSvg.toTspans("x^{a^b} c")).endsWith("<tspan dy=\"0.591em\"><tspan font-style=\"italic\">c</tspan></tspan>");
-        assertThat(TexSvg.toTspans("x^2")).doesNotContain("\u200B");          // no invisible characters
-        assertThat(TexSvg.toPlain("4ac + ab of x")).isEqualTo("4ac + ab of x");
-        assertThat(TexSvg.toTspans("4ac")).isEqualTo("4<tspan font-style=\"italic\">ac</tspan>");
-        assertThat(TexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0/2");
-        assertThat(TexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).isEqualTo("1/(1 + e^(\u2212x))");
-        assertThat(TexSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
-        assertThat(TexSvg.toPlain("Log-normal")).isEqualTo("Log-normal");
-        assertThat(TexSvg.toPlain("\\unknown x")).isEqualTo("\\unknown x");
-        assertThat(TexSvg.toTspans("a < b & c")).contains("&lt;").contains("&amp;");
-        assertThat(TexSvg.toTspans("\\color{C3}{i}")).isEqualTo("<tspan fill=\"#d62728\"><tspan font-style=\"italic\">i</tspan></tspan>");
-        assertThat(TexSvg.mathJax("\\color{C0}{e} + \\textcolor{red}{1}")).isEqualTo("\\color{#1f77b4}{e} + \\textcolor{red}{1}");
-        assertThat(TexSvg.colored("C2", "\\pi")).isEqualTo("\\color{#2ca02c}{\\pi}");
-        assertThatThrownBy(() -> TexSvg.cssColor("red;}")).hasMessageContaining("is not a color");
+        assertThat(LaTexSvg.toTspans("x^{a^b} c")).endsWith("<tspan dy=\"0.591em\"><tspan font-style=\"italic\">c</tspan></tspan>");
+        assertThat(LaTexSvg.toTspans("x^2")).doesNotContain("\u200B");          // no invisible characters
+        assertThat(LaTexSvg.toPlain("4ac + ab of x")).isEqualTo("4ac + ab of x");
+        assertThat(LaTexSvg.toTspans("4ac")).isEqualTo("4<tspan font-style=\"italic\">ac</tspan>");
+        assertThat(LaTexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0/2");
+        assertThat(LaTexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).isEqualTo("1/(1 + e^(\u2212x))");
+        assertThat(LaTexSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
+        assertThat(LaTexSvg.toPlain("Log-normal")).isEqualTo("Log-normal");
+        assertThat(LaTexSvg.toPlain("\\unknown x")).isEqualTo("\\unknown x");
+        assertThat(LaTexSvg.toTspans("a < b & c")).contains("&lt;").contains("&amp;");
+        assertThat(LaTexSvg.toTspans("\\color{C3}{i}")).isEqualTo("<tspan fill=\"#d62728\"><tspan font-style=\"italic\">i</tspan></tspan>");
+        assertThat(LaTexSvg.mathJax("\\color{C0}{e} + \\textcolor{red}{1}")).isEqualTo("\\color{#1f77b4}{e} + \\textcolor{red}{1}");
+        assertThat(LaTexSvg.colored("C2", "\\pi")).isEqualTo("\\color{#2ca02c}{\\pi}");
+        assertThatThrownBy(() -> LaTexSvg.cssColor("red;}")).hasMessageContaining("is not a color");
     }
 
     @Test
     void oneFormulaEveryOutput() throws Exception {
-        Tex euler = Tex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+        LaTex euler = LaTex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
         assertThat(euler.toString()).isEqualTo("e^(i\u03C0) + 1 = 0");
         assertThat(euler.mdBlock()).isEqualTo("$$\\color{#1f77b4}{e}^{\\color{#d62728}{i}\\color{#2ca02c}{\\pi}} + "
             + "\\color{#ff7f0e}{1} = \\color{#9467bd}{0}$$");
@@ -74,8 +74,8 @@ class PlotTest {
         parse(euler.svg());
         assertThat(euler.svg()).contains("@font-face{font-family:'cu-sans'");
         assertThat(euler.html()).doesNotContain("@font-face").contains(euler.tspans());
-        assertThat(TexSvg.tex("x^2").size(40).svg()).contains("font-size=\"40\"");
-        assertThat(Tex.all(List.of("a", "b"))).extracting(Tex::source).containsExactly("a", "b");
+        assertThat(LaTexSvg.tex("x^2").size(40).svg()).contains("font-size=\"40\"");
+        assertThat(LaTex.all(List.of("a", "b"))).extracting(LaTex::source).containsExactly("a", "b");
     }
 
     @Test
@@ -83,30 +83,30 @@ class PlotTest {
         assertThat(SvgFonts.fontFaces()).contains("font-style:italic").doesNotContain("font-weight:bold");
         assertThat(SvgFonts.boldFontFace()).contains("font-weight:bold");
         assertThat(SvgFonts.monoFontFaces()).contains("'cu-mono'");
-        assertThat(Plot.plot().function("x").svg()).contains("@font-face{font-family:'cu-sans'");
-        assertThat(Plot.plot().function("x").embedFonts(false).svg()).doesNotContain("@font-face");
-        assertThat(org.krmdemo.core.dump.Dump.json(1).svg()).contains("@font-face{font-family:'cu-mono'");
+        assertThat(CuPlot.plot().function("x").svg()).contains("@font-face{font-family:'cu-sans'");
+        assertThat(CuPlot.plot().function("x").embedFonts(false).svg()).doesNotContain("@font-face");
+        assertThat(org.krmdemo.core.dump.CuDump.json(1).svg()).contains("@font-face{font-family:'cu-mono'");
     }
 
     @Test
     void rootsAndExtremaOfTheMostBeautifulParabola() {
         MathExpr f = MathExpr.parse("x^2 - 2x - 3");
-        assertThat(Plot.roots(f, -10, 10)).containsExactly(-1.0, 3.0);
-        assertThat(Plot.extrema(f, -10, 10)).containsExactly(1.0);
-        assertThat(Plot.roots(MathExpr.parse("(x-2)^2"), -5, 5)).containsExactly(2.0);   // touches zero only
-        assertThat(Plot.coordinates(-1, 0)).isEqualTo("(-1, 0)");
-        assertThat(Plot.number(0.77880078)).isEqualTo("0.779");
+        assertThat(CuPlot.roots(f, -10, 10)).containsExactly(-1.0, 3.0);
+        assertThat(CuPlot.extrema(f, -10, 10)).containsExactly(1.0);
+        assertThat(CuPlot.roots(MathExpr.parse("(x-2)^2"), -5, 5)).containsExactly(2.0);   // touches zero only
+        assertThat(CuPlot.coordinates(-1, 0)).isEqualTo("(-1, 0)");
+        assertThat(CuPlot.number(0.77880078)).isEqualTo("0.779");
     }
 
     @Test
     void parabolaSvg() throws Exception {
-        String svg = Plot.plot().title("y = x^2 - 2x - 3").function("x^2 - 2x - 3").markIntercepts().markExtrema().svg();
+        String svg = CuPlot.plot().title("y = x^2 - 2x - 3").function("x^2 - 2x - 3").markIntercepts().markExtrema().svg();
         Document doc = parse(svg);
         assertThat(doc.getDocumentElement().getTagName()).isEqualTo("svg");
         String plain = svg.replaceAll("<[^>]+>", "");
         assertThat(plain).contains("(−1, 0)").contains("(3, 0)").contains("(0, −3)").contains("(1, −4)");
         assertThat(svg).contains("prefers-color-scheme: dark").contains("#1f77b4");
-        assertThat(Plot.plot().function("x").theme("light").svg()).doesNotContain("prefers-color-scheme");
+        assertThat(CuPlot.plot().function("x").theme("light").svg()).doesNotContain("prefers-color-scheme");
     }
 
     @Test
@@ -116,18 +116,18 @@ class PlotTest {
             "functions", List.of(Map.of("f", "x^2", "label", "y = x^2", "color", "C3", "dashed", true)),
             "points", List.of(Map.of("data", List.of(List.of(1, 1.2), Map.of("x", 2, "y", 3.9)), "label", "measured")),
             "marks", List.of(Map.of("x", 4, "y", 16, "label", "here")));
-        String svg = Plot.plotOf(spec).svg();
+        String svg = CuPlot.plotOf(spec).svg();
         parse(svg);
         assertThat(svg).contains("stroke=\"#d62728\"").contains("dashed").contains("measured").contains(">here<");
-        assertThatThrownBy(() -> Plot.plotOf(Map.of("points", List.of(Map.of("data", List.of("oops"))))))
+        assertThatThrownBy(() -> CuPlot.plotOf(Map.of("points", List.of(Map.of("data", List.of("oops"))))))
             .hasMessageContaining("point #0 is oops");
-        assertThatThrownBy(() -> Plot.plot().theme("neon")).hasMessageContaining("use 'auto', 'light' or 'dark'");
-        assertThatThrownBy(() -> Plot.plot().dashed()).hasMessageContaining("apply to the last function");
+        assertThatThrownBy(() -> CuPlot.plot().theme("neon")).hasMessageContaining("use 'auto', 'light' or 'dark'");
+        assertThatThrownBy(() -> CuPlot.plot().dashed()).hasMessageContaining("apply to the last function");
     }
 
     @Test
     void wigglyFunctionsKeepAReadableRange() throws Exception {
-        String svg = Plot.plot().function("sin(x) + 0.5x").markExtrema().svg();
+        String svg = CuPlot.plot().function("sin(x) + 0.5x").markExtrema().svg();
         parse(svg);
         assertThat(svg).contains("viewBox=\"0 0 640 480\"");
         // at most 8 marks per function, and labels never on top of each other

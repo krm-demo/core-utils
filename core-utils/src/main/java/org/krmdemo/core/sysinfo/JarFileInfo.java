@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import org.krmdemo.core.io.MoreProperties;
+import org.krmdemo.core.io.CuProperties;
 
 import java.io.IOException;
 import java.util.Map;
@@ -16,8 +16,8 @@ import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import java.util.stream.Stream;
 
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
 
 @JsonPropertyOrder(alphabetic = true)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -56,7 +56,7 @@ public record JarFileInfo(
     }
 
     private static Stream<Map.Entry<String, String>> manifestAttrs(Attributes attrs) {
-        return attrs.entrySet().stream().map(MoreProperties::propEntry);
+        return attrs.entrySet().stream().map(CuProperties::propEntry);
     }
 
     private static Stream<Map.Entry<String, Attributes>> manifestSections(Map<String, Attributes> sections) {

@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.krmdemo.core.collect.MoreStreams.linkedMap;
-import static org.krmdemo.core.collect.MoreStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.linkedMap;
+import static org.krmdemo.core.collect.CuStreams.nameValue;
 import static org.krmdemo.thtool.helpers.GithubInputsHelper.VAR_NAME__GITHUB_INPUTS;
 import static org.krmdemo.thtool.helpers.GithubInputsHelper.VAR_PROP_NAME__RELEASE_PHASE;
 import static org.krmdemo.thtool.helpers.GithubInputsHelper.VAR_PROP_NAME__RELEASE_TYPE;

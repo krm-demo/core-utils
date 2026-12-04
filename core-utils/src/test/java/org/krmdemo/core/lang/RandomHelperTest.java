@@ -8,11 +8,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.krmdemo.core.collect.MoreStreams.intsList;
-import static org.krmdemo.core.collect.MoreStreams.linkedSet;
-import static org.krmdemo.core.collect.MoreStreams.reversed;
-import static org.krmdemo.core.collect.MoreStreams.reversedArr;
-import static org.krmdemo.core.collect.MoreStreams.sortedSet;
+import static org.krmdemo.core.collect.CuStreams.intsList;
+import static org.krmdemo.core.collect.CuStreams.linkedSet;
+import static org.krmdemo.core.collect.CuStreams.reversed;
+import static org.krmdemo.core.collect.CuStreams.reversedArr;
+import static org.krmdemo.core.collect.CuStreams.sortedSet;
 import static org.krmdemo.core.lang.RandomHelper.constantIntArr;
 import static org.krmdemo.core.lang.RandomHelper.zeroIntArr;
 

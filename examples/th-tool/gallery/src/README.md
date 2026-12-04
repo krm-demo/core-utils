@@ -22,7 +22,7 @@ A plot template is one line, for example [`src/parabola.svg`](../src/parabola.sv
 [(${cu.plotOf(gallery.plots.parabola).svg()})]
 ```</th:block>
 
-`cu.plotOf(...)` is [`Plot`](../../../../core-utils/src/main/java/org/krmdemo/core/plot/Plot.java) from core-utils:
+`cu.plotOf(...)` is [`CuPlot`](../../../../core-utils/src/main/java/org/krmdemo/core/plot/CuPlot.java) from core-utils:
 functions written as you would write them (`x^2 - 2x - 3`, `e^(-abs(x)/4) sin(x)/x`), intercepts and extrema found
 and labelled, TeX labels, matplotlib's colors and look, and light or dark following your GitHub theme.
 

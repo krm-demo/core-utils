@@ -28,25 +28,25 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
-import static org.krmdemo.core.io.MoreFiles.copyFile;
-import static org.krmdemo.core.io.MoreFiles.imageFileData64;
-import static org.krmdemo.core.io.MoreFiles.loadFileAsBytes;
-import static org.krmdemo.core.io.MoreFiles.loadFileAsText;
-import static org.krmdemo.core.io.MoreFiles.loadFileLines;
-import static org.krmdemo.core.io.MoreFiles.pathParts;
-import static org.krmdemo.core.io.MoreFiles.pathPartsList;
-import static org.krmdemo.core.io.MoreFiles.pathPartsStr;
-import static org.krmdemo.core.io.MoreFiles.saveFileContent;
-import static org.krmdemo.core.text.MoreStrings.multiLine;
+import static org.krmdemo.core.io.CuFiles.copyFile;
+import static org.krmdemo.core.io.CuFiles.imageFileData64;
+import static org.krmdemo.core.io.CuFiles.loadFileAsBytes;
+import static org.krmdemo.core.io.CuFiles.loadFileAsText;
+import static org.krmdemo.core.io.CuFiles.loadFileLines;
+import static org.krmdemo.core.io.CuFiles.pathParts;
+import static org.krmdemo.core.io.CuFiles.pathPartsList;
+import static org.krmdemo.core.io.CuFiles.pathPartsStr;
+import static org.krmdemo.core.io.CuFiles.saveFileContent;
+import static org.krmdemo.core.text.CuStrings.multiLine;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * A unit-test to verify the utility-class {@link MoreFiles}
+ * A unit-test to verify the utility-class {@link CuFiles}
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class MoreFilesTest {
+public class CuFilesTest {
 
     private final static Path PATH_TO_SAVE =
         Paths.get(".", "build", "test-dir-1", "test-dir-2", "test-file.txt");
@@ -56,11 +56,11 @@ public class MoreFilesTest {
 
     @Test
     @Order(1)
-    @DisplayName("Checking MoreFiles.saveFileContent(...)")
+    @DisplayName("Checking CuFiles.saveFileContent(...)")
     void testSave(TestInfo testInfo) {
         final File fileToSave = PATH_TO_SAVE.toFile();
         final String contentToSave = fileContent(testInfo);
-        assertThat(contentToSave).contains("MoreFiles.saveFileContent");
+        assertThat(contentToSave).contains("CuFiles.saveFileContent");
         saveFileContent(fileToSave, contentToSave);
         assertThat(fileToSave.exists()).isTrue();
         assertThat(fileToSave.isFile()).isTrue();
@@ -69,7 +69,7 @@ public class MoreFilesTest {
 
     @Test
     @Order(2) // <-- here we assumed that test-file has been already created
-    @DisplayName("Checking MoreFiles.copyFile(...)")
+    @DisplayName("Checking CuFiles.copyFile(...)")
     void testCopy() {
         final File fileSource = PATH_TO_SAVE.toFile();
         final File fileTarget = PATH_TO_COPY.toFile();
@@ -155,7 +155,7 @@ public class MoreFilesTest {
 
     @Test
     void testEncodeBase64AndImageTypes(@TempDir Path tempDir) throws IOException {
-        assertThat(MoreFiles.encodeBase64("core-utils")).isEqualTo("Y29yZS11dGlscw==");
+        assertThat(CuFiles.encodeBase64("core-utils")).isEqualTo("Y29yZS11dGlscw==");
         for (String[] extAndPrefix : new String[][] {
                 {"png", "data:image/png;base64,"}, {"GIF", "data:image/gif;base64,"}, {"svg", "data:image/svg+xml;base64,"}}) {
             File image = Files.write(tempDir.resolve("image." + extAndPrefix[0]), new byte[] {1, 2, 3}).toFile();
@@ -182,8 +182,8 @@ public class MoreFilesTest {
             copyFile(noParent, copied);
             assertThat(copied).hasContent("in the current directory");
         } finally {
-            assertThat(MoreFiles.removeSilent(noParent)).isEqualTo(1);
-            assertThat(MoreFiles.removeSilent(copied)).isEqualTo(1);
+            assertThat(CuFiles.removeSilent(noParent)).isEqualTo(1);
+            assertThat(CuFiles.removeSilent(copied)).isEqualTo(1);
         }
     }
 
@@ -203,24 +203,24 @@ public class MoreFilesTest {
 
     @Test
     void testRemovePathSilent(@TempDir Path tempDir) throws IOException {
-        assertThat(MoreFiles.removePathSilent(null)).isFalse();
-        assertThat(MoreFiles.removePathSilent(tempDir.resolve("does-not-exist"))).isFalse();
+        assertThat(CuFiles.removePathSilent(null)).isFalse();
+        assertThat(CuFiles.removePathSilent(tempDir.resolve("does-not-exist"))).isFalse();
         Path file = Files.writeString(tempDir.resolve("file.txt"), "x");
-        assertThat(MoreFiles.removePathSilent(file)).isTrue();
+        assertThat(CuFiles.removePathSilent(file)).isTrue();
         Path notEmpty = Files.createDirectories(tempDir.resolve("not-empty"));
         Files.writeString(notEmpty.resolve("inside.txt"), "x");
-        assertThat(MoreFiles.removePathSilent(notEmpty)).as("a directory that is not empty stays").isFalse();
+        assertThat(CuFiles.removePathSilent(notEmpty)).as("a directory that is not empty stays").isFalse();
         assertThat(notEmpty).exists();
     }
 
     @Test
     void testRemoveSilent(@TempDir Path tempDir) throws IOException {
-        assertThat(MoreFiles.removeSilent(null)).isEqualTo(-1);
-        assertThat(MoreFiles.removeSilent(tempDir.resolve("does-not-exist").toFile())).isZero();
+        assertThat(CuFiles.removeSilent(null)).isEqualTo(-1);
+        assertThat(CuFiles.removeSilent(tempDir.resolve("does-not-exist").toFile())).isZero();
         Path dir = Files.createDirectories(tempDir.resolve("dir/sub"));
         Files.writeString(dir.resolve("a.txt"), "a");
         Files.writeString(dir.getParent().resolve("b.txt"), "b");
-        assertThat(MoreFiles.removeSilent(dir.getParent().toFile()))
+        assertThat(CuFiles.removeSilent(dir.getParent().toFile()))
             .as("dir, dir/sub, dir/sub/a.txt and dir/b.txt").isEqualTo(4);
         assertThat(dir.getParent()).doesNotExist();
     }
@@ -233,7 +233,7 @@ public class MoreFilesTest {
         Files.setPosixFilePermissions(readOnly, PosixFilePermissions.fromString("r-x------"));
         try {
             assumeFalse(Files.isWritable(readOnly), "running as a user who can write anywhere (root)");
-            assertThat(MoreFiles.removeSilent(file.toFile())).as("the file cannot be deleted").isZero();
+            assertThat(CuFiles.removeSilent(file.toFile())).as("the file cannot be deleted").isZero();
             assertThat(file).exists();
         } finally {
             Files.setPosixFilePermissions(readOnly, PosixFilePermissions.fromString("rwx------"));
@@ -247,7 +247,7 @@ public class MoreFilesTest {
         Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("---------"));
         try {
             assumeFalse(Files.isReadable(locked), "running as a user who can read anything (root)");
-            assertThat(MoreFiles.removeSilent(locked.toFile())).as("the directory cannot be listed").isEqualTo(-2);
+            assertThat(CuFiles.removeSilent(locked.toFile())).as("the directory cannot be listed").isEqualTo(-2);
         } finally {
             Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
         }
@@ -258,9 +258,9 @@ public class MoreFilesTest {
     @Test
     void testCreationIsProhibited() {
         UnsupportedOperationException uoEx = assertThrows(UnsupportedOperationException.class,
-            () -> ObjectProps.newInstance(MoreFiles.class)
+            () -> ObjectProps.newInstance(CuFiles.class)
         );
         assertThat(uoEx.getMessage()).isEqualTo(
-            "Cannot instantiate utility-class org.krmdemo.core.io.MoreFiles");
+            "Cannot instantiate utility-class org.krmdemo.core.io.CuFiles");
     }
 }

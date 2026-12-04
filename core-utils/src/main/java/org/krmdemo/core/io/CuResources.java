@@ -22,7 +22,7 @@ import java.util.Optional;
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
-public class Resources {
+public class CuResources {
 
     /**
      * Loading the content of classpath-resource by path {@code file} as {@link String}
@@ -70,7 +70,7 @@ public class Resources {
 
     public static List<String> resourceAsTextList(String... resourcePathArr) {
         return Arrays.stream(resourcePathArr)
-            .map(Resources::resourceAsTextOpt)
+            .map(CuResources::resourceAsTextOpt)
             .flatMap(Optional::stream)
             .toList();
     }
@@ -146,7 +146,7 @@ public class Resources {
         }
     }
 
-    private Resources() {
+    private CuResources() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }

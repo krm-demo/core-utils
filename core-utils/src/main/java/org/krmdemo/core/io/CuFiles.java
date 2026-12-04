@@ -24,7 +24,7 @@ import java.util.stream.StreamSupport;
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
-public class MoreFiles {
+public class CuFiles {
 
     /**
      * Utility-method that provides Base64-encoding of the passed content
@@ -289,7 +289,7 @@ public class MoreFiles {
             }
             try (Stream<Path> walkPathStream = Files.walk(fileOrDirToRemove.toPath())) {
                 return (int) walkPathStream.sorted(Comparator.reverseOrder()) // Sort in reverse order to delete contents before directories
-                    .filter(MoreFiles::removePathSilent)
+                    .filter(CuFiles::removePathSilent)
                     .count();
             }
         } catch (IOException ioEx) {
@@ -299,7 +299,7 @@ public class MoreFiles {
 
     // --------------------------------------------------------------------------------------------
 
-    private MoreFiles() {
+    private CuFiles() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());
     }

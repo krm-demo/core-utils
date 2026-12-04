@@ -19,7 +19,7 @@ import java.util.Objects;
  * annotations; it can also be written by hand. One class per line:
  * <pre>
  * # class name                           namespace   mode
- * org.krmdemo.core.text.MoreStrings      MoreStrings flat
+ * org.krmdemo.core.text.CuStrings      CuStrings flat
  * org.apache.commons.lang3.StringUtils   StringUtils nested
  * </pre>
  * The namespace and the mode are optional (the simple class name and {@code flat}).
@@ -114,7 +114,7 @@ public final class CuIndex {
             throw new IllegalArgumentException(origin + ": expected '<class> [namespace] [flat|nested]', got '" + content + "'");
         }
         String className = parts[0];
-        String namespace = parts.length > 1 ? parts[1] : simpleName(className);
+        String namespace = parts.length > 1 ? parts[1] : namespaceOf(className);
         boolean flat = true;
         if (parts.length > 2) {
             switch (parts[2]) {
@@ -137,6 +137,19 @@ public final class CuIndex {
     public static String simpleName(String className) {
         String name = className.substring(className.lastIndexOf('.') + 1);
         return name.substring(name.lastIndexOf('$') + 1);
+    }
+
+    /**
+     * The default namespace of a class in {@code cu}: its simple name without the {@code Cu} prefix that
+     * core-utils puts on its entry points ({@code CuStrings} is {@code cu.Strings}, {@code CuPlot} is
+     * {@code cu.Plot}), so templates read the same as the domain they work on.
+     *
+     * @param className a binary class name
+     * @return the namespace name
+     */
+    public static String namespaceOf(String className) {
+        String name = simpleName(className);
+        return name.length() > 2 && name.startsWith("Cu") && Character.isUpperCase(name.charAt(2)) ? name.substring(2) : name;
     }
 
     /**

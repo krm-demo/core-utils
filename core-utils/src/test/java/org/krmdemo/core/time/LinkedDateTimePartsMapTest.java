@@ -11,8 +11,8 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
-import static org.krmdemo.core.text.MoreStrings.multiLine;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedMap;
+import static org.krmdemo.core.text.CuStrings.multiLine;
 
 /**
  * A unit-test for {@link LinkedDateTimePartsMap}

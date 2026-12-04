@@ -4,7 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 import org.krmdemo.core.time.DateTimeParts;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.io.MoreProperties;
+import org.krmdemo.core.io.CuProperties;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.NavigableMap;
 
 /**
- * Implementation of {@link BuildInfo} with build-information that is loaded from properties-file,
+ * Implementation of {@link CuBuildInfo} with build-information that is loaded from properties-file,
  * that is expected to be at classpath as a resource with path: <pre>{@code
  * /META-INF/maven/'project-group'/'project-artifact'/maven-project.properties
  * }</pre>
@@ -22,7 +22,7 @@ import java.util.NavigableMap;
  * </ul>
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public class MavenBuildInfo implements BuildInfo {
+public class MavenBuildInfo implements CuBuildInfo {
 
     /**
      * Property-name that holds the value of maven-project group  ({@code <groupId>}-tag in {@code pom.xml})
@@ -81,7 +81,7 @@ public class MavenBuildInfo implements BuildInfo {
             "/META-INF/maven/%s/%s/maven-project.properties",
             mavenProjectGroup, mavenProjectArtifact
         );
-        this.mvnPropsMap = MoreProperties.propsMapResource(resourcePath);
+        this.mvnPropsMap = CuProperties.propsMapResource(resourcePath);
         this.buildDateTime = parseBuildDateTime();
         checkForErrors();
 

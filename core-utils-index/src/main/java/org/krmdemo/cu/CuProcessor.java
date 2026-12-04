@@ -68,7 +68,7 @@ public class CuProcessor extends AbstractProcessor {
         origins.add(element);
         for (TypeElement type : includes) {
             String className = binaryName(type);
-            included.putIfAbsent(className, new CuIndex.Entry(className, CuIndex.simpleName(className), false, "").toLine());
+            included.putIfAbsent(className, new CuIndex.Entry(className, CuIndex.namespaceOf(className), false, "").toLine());
         }
         if (element.getKind() == ElementKind.PACKAGE) {
             if (includes.isEmpty()) {
@@ -92,7 +92,7 @@ public class CuProcessor extends AbstractProcessor {
             error(element, "a @CU class must be public (and static when nested), otherwise templates cannot call it");
             return;
         }
-        String namespace = cu.value().isEmpty() ? type.getSimpleName().toString() : cu.value();
+        String namespace = cu.value().isEmpty() ? CuIndex.namespaceOf(binaryName(type)) : cu.value();
         if (!CuIndex.isName(namespace)) {
             error(element, "@CU(\"" + namespace + "\"): a namespace must be a Java identifier, like \"text\" or \"TextUtils\"");
             return;

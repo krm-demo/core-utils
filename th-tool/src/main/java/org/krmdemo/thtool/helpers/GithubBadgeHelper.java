@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.krmdemo.core.io.MoreFiles.imageFileData64;
+import static org.krmdemo.core.io.CuFiles.imageFileData64;
 
 /**
  * This class represents a <b>{@code th-tool}</b>-helper to render the individual badge and the whole <i>Badge Line</i>.

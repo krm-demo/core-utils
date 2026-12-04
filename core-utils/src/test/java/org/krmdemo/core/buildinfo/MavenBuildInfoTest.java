@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * A unit-test to verify {@link MavenBuildInfo} and the defaults of {@link BuildInfo}, with the resources
+ * A unit-test to verify {@link MavenBuildInfo} and the defaults of {@link CuBuildInfo}, with the resources
  * {@code META-INF/maven/test.group/<case>/maven-project.properties} of the tests (one per case)
  */
 public class MavenBuildInfoTest {
@@ -75,7 +75,7 @@ public class MavenBuildInfoTest {
 
     @Test
     void testDefaultsOfBuildInfo() {
-        BuildInfo minimal = new BuildInfo() {
+        CuBuildInfo minimal = new CuBuildInfo() {
             public String getResourcePath() { return "none"; }
             public NavigableMap<String, String> getProjectProps() { return new TreeMap<>(); }
             public String getProjectGroup() { return "g"; }

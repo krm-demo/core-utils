@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Colors of a dump: one color per {@link Token.Kind}, plus the background and the default text color.
+ * Colors of a dump: one color per {@link DumpToken.Kind}, plus the background and the default text color.
  * <p>
  * How the colors get into HTML and SVG is decided by the {@link Mode}:
  * <ul>
@@ -25,12 +25,12 @@ import java.util.Objects;
  * @param mode        how colors are written into HTML and SVG
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
-public record Theme(
+public record DumpTheme(
     String name,
     String background,
     String foreground,
-    Map<Token.Kind, String> colors,
-    Map<Token.Kind, String> ansi,
+    Map<DumpToken.Kind, String> colors,
+    Map<DumpToken.Kind, String> ansi,
     Mode mode
 ) {
 
@@ -54,7 +54,7 @@ public record Theme(
      * @param ansi        ANSI SGR code of each kind of token
      * @param mode        how colors are written into HTML and SVG
      */
-    public Theme {
+    public DumpTheme {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(background, "background");
         Objects.requireNonNull(foreground, "foreground");
@@ -64,34 +64,34 @@ public record Theme(
     }
 
     /** dark blue keys, green strings, blue numbers, purple keywords, grey punctuation on white */
-    public static final Theme LIGHT = new Theme("light", "#ffffff", "#1f2328",
+    public static final DumpTheme LIGHT = new DumpTheme("light", "#ffffff", "#1f2328",
         kinds("#808080", "#000080", "#008000", "#1750eb", "#800080", "#800080"),
         kinds("90", "34", "32", "36", "35", "35"),
         Mode.INLINE);
 
     /** the look of a dark terminal (GitHub dark colors) */
-    public static final Theme DARK = new Theme("dark", "#0d1117", "#e6edf3",
+    public static final DumpTheme DARK = new DumpTheme("dark", "#0d1117", "#e6edf3",
         kinds("#8b949e", "#79c0ff", "#a5d6ff", "#ffa657", "#ff7b72", "#d2a8ff"),
         kinds("90", "94", "96", "93", "91", "95"),
         Mode.INLINE);
 
     /** no colors at all */
-    public static final Theme PLAIN = new Theme("plain", "#ffffff", "#000000",
+    public static final DumpTheme PLAIN = new DumpTheme("plain", "#ffffff", "#000000",
         Map.of(), Map.of(), Mode.INLINE);
 
     /**
      * @param mode how colors are written into HTML and SVG
      * @return the same colors with another {@link Mode}
      */
-    public Theme withMode(Mode mode) {
-        return new Theme(name, background, foreground, colors, ansi, mode);
+    public DumpTheme withMode(Mode mode) {
+        return new DumpTheme(name, background, foreground, colors, ansi, mode);
     }
 
     /**
      * @param kind a kind of token
      * @return the hex color of that kind, or the {@link #foreground()} color
      */
-    public String color(Token.Kind kind) {
+    public String color(DumpToken.Kind kind) {
         return colors.getOrDefault(kind, foreground);
     }
 
@@ -99,7 +99,7 @@ public record Theme(
      * @param kind a kind of token
      * @return the CSS class of that kind, like {@code cu-dump-key}
      */
-    public static String cssClass(Token.Kind kind) {
+    public static String cssClass(DumpToken.Kind kind) {
         return "cu-dump-" + kind.name().toLowerCase();
     }
 
@@ -107,7 +107,7 @@ public record Theme(
      * @param kind a kind of token
      * @return CSS value of the color of that kind according to the {@link #mode()}
      */
-    String cssColor(Token.Kind kind) {
+    String cssColor(DumpToken.Kind kind) {
         return mode == Mode.CSS_VARS
             ? "var(--" + cssClass(kind) + "," + color(kind) + ")"
             : color(kind);
@@ -121,19 +121,19 @@ public record Theme(
         return mode == Mode.CSS_VARS ? "var(--cu-dump-fg," + foreground + ")" : foreground;
     }
 
-    boolean colored(Token.Kind kind) {
-        return kind != Token.Kind.SPACE && colors.containsKey(kind);
+    boolean colored(DumpToken.Kind kind) {
+        return kind != DumpToken.Kind.SPACE && colors.containsKey(kind);
     }
 
-    private static Map<Token.Kind, String> kinds(
+    private static Map<DumpToken.Kind, String> kinds(
         String punct, String key, String string, String number, String bool, String nul) {
-        Map<Token.Kind, String> map = new EnumMap<>(Token.Kind.class);
-        map.put(Token.Kind.PUNCT, punct);
-        map.put(Token.Kind.KEY, key);
-        map.put(Token.Kind.STRING, string);
-        map.put(Token.Kind.NUMBER, number);
-        map.put(Token.Kind.BOOLEAN, bool);
-        map.put(Token.Kind.NULL, nul);
+        Map<DumpToken.Kind, String> map = new EnumMap<>(DumpToken.Kind.class);
+        map.put(DumpToken.Kind.PUNCT, punct);
+        map.put(DumpToken.Kind.KEY, key);
+        map.put(DumpToken.Kind.STRING, string);
+        map.put(DumpToken.Kind.NUMBER, number);
+        map.put(DumpToken.Kind.BOOLEAN, bool);
+        map.put(DumpToken.Kind.NULL, nul);
         return map;
     }
 }

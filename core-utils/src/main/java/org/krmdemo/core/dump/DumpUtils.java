@@ -3,8 +3,8 @@ package org.krmdemo.core.dump;
 import org.krmdemo.cu.CU;
 
 /**
- * Shortcuts to {@link Dump} for the most common cases: an object as JSON or YAML text, HTML or SVG
- * with the default {@link Theme#LIGHT} colors. Use {@link Dump} directly for other themes, ANSI colors
+ * Shortcuts to {@link CuDump} for the most common cases: an object as JSON or YAML text, HTML or SVG
+ * with the default {@link DumpTheme#LIGHT} colors. Use {@link CuDump} directly for other themes, ANSI colors
  * or a terminal-window frame.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
@@ -20,7 +20,7 @@ public final class DumpUtils {
      * @return JSON text of the object, ending with a line separator
      */
     public static String dumpAsJsonTxt(Object value) {
-        return Dump.json(value).text();
+        return CuDump.json(value).text();
     }
 
     /**
@@ -28,7 +28,7 @@ public final class DumpUtils {
      * @return JSON of the object as an HTML fragment ({@code <pre>} with colored spans)
      */
     public static String dumpAsJsonHtml(Object value) {
-        return Dump.json(value).html();
+        return CuDump.json(value).html();
     }
 
     /**
@@ -36,7 +36,7 @@ public final class DumpUtils {
      * @return JSON of the object as an SVG picture
      */
     public static String dumpAsJsonSvg(Object value) {
-        return Dump.json(value).svg();
+        return CuDump.json(value).svg();
     }
 
     /**
@@ -44,7 +44,7 @@ public final class DumpUtils {
      * @return YAML text of the object, ending with a line separator
      */
     public static String dumpAsYamlTxt(Object value) {
-        return Dump.yaml(value).text();
+        return CuDump.yaml(value).text();
     }
 
     /**
@@ -52,7 +52,7 @@ public final class DumpUtils {
      * @return YAML of the object as an HTML fragment ({@code <pre>} with colored spans)
      */
     public static String dumpAsYamlHtml(Object value) {
-        return Dump.yaml(value).html();
+        return CuDump.yaml(value).html();
     }
 
     /**
@@ -60,6 +60,6 @@ public final class DumpUtils {
      * @return YAML of the object as an SVG picture
      */
     public static String dumpAsYamlSvg(Object value) {
-        return Dump.yaml(value).svg();
+        return CuDump.yaml(value).svg();
     }
 }

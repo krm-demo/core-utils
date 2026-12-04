@@ -26,9 +26,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.StreamSupport;
 
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedMap;
-import static org.krmdemo.core.collect.MoreCollectors.toLinkedSet;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedMap;
+import static org.krmdemo.core.collect.CuCollectors.toLinkedSet;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
 
 /**
  * This class represents a <b>{@code th-tool}</b>-helper to work with local <b>{@code git}</b>-repository.
