@@ -130,4 +130,4 @@ counts of the same build), `{@cu.tex …}`, `{@cu.dot …}` and `{@cu.img …}` 
 
 ## License
 
-[MIT](LICENSE) © 2025-2026 krm-demo
+[Apache License 2.0](LICENSE) © 2025-2026 krm-demo. See [NOTICE](NOTICE) for bundled third-party files.
