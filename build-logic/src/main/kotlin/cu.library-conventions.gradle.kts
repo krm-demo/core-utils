@@ -19,7 +19,7 @@ java {
 
 // Apache-2.0: every jar (classes, sources, javadoc) carries the LICENSE and NOTICE of the repository
 tasks.withType<Jar>().configureEach {
-    from(rootDir.resolve("LICENSE"), rootDir.resolve("NOTICE")) {
+    from(listOf(rootDir.resolve("LICENSE"), rootDir.resolve("NOTICE"))) {
         into("META-INF")
     }
 }
