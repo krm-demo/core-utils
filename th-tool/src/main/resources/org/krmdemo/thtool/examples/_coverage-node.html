@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--/*
+  One node of the coverage tree (CoverageTree.Node) with its subtree: the fragment calls itself for the children.
+  - the custom properties of "style" (--name, --instructions...) are the ranks of the node among its siblings:
+    the page picks one of them for the CSS "order", that is how it sorts without JavaScript;
+  - a hidden checkbox before the row opens and closes the children; the name in the row is its label.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="node(node)" class="node" th:classappend="${node.kindName + (node.fullyCovered ? ' full' : '')}"
+     th:style="${node.rankStyle}">
+  <input th:if="${node.parent}" type="checkbox" class="tgl" th:id="${'t-' + node.id}"
+         th:checked="${node.kind.name() == 'GROUP' or node.kind.name() == 'PACKAGE'}">
+  <div class="row" th:style="${'--depth:' + node.depth}">
+    <label th:if="${node.parent}" class="name" th:for="${'t-' + node.id}" th:title="${node.fullName}"
+           th:text="${node.name}">org.sample</label>
+    <span th:unless="${node.parent}" class="name" th:title="${node.fullName}" th:text="${node.name}">method()</span>
+    <th:block th:each="counter : ${ {node.instructions, node.branches} }">
+      <span class="bar" th:classappend="${counter.total() == 0 ? 'na' : ''}"
+            th:style="${'--p:' + (counter.ratio() * 100) + '%'}"
+            th:title="${counter.missed() + ' of ' + counter.total() + ' missed'}"></span>
+      <span class="pct" th:text="${counter.percent()}">100%</span>
+    </th:block>
+    <span th:each="counter : ${ {node.complexity, node.lines, node.methods, node.classes} }" class="num"
+          th:classappend="${counter.missed() > 0 ? 'miss' : ''}"
+          th:text="${counter.total() == 0 ? '' : counter.missed() + ' / ' + counter.total()}">0 / 1</span>
+  </div>
+  <div th:if="${node.parent}" class="kids">
+    <th:block th:each="child : ${node.children}"><div th:replace="~{_coverage-node :: node(${child})}"></div></th:block>
+  </div>
+</div>
+</body>
+</html>

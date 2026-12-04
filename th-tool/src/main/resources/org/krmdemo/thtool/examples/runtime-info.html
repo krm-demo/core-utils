@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--/*
+  th-tool example "runtime-info": the variable "info" is a SystemInfo (io.github.krm-demo:core-utils).
+  Render it with:  th-tool example runtime-info --output runtime-info.html
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:with="exampleName='runtime-info'">
+<head th:replace="~{_page :: head(${title}, ~{::style})}">
+<style>
+  .mem { display: flex; gap: .5rem; align-items: center; }
+  .mem b { display: block; width: 12rem; height: .6rem; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .mem i { display: block; height: 100%; background: var(--accent); }
+</style>
+</head>
+<body>
+<h1 th:text="${title}">Runtime of host</h1>
+<p class="sub">
+  <span th:text="${info.javaVendor}">vendor</span> Java <b th:text="${info.javaVersion}">21</b>
+  on <span th:text="${info.osName}">os</span>
+</p>
+
+<h2>Java</h2>
+<table class="kv">
+  <tr><th>version</th><td class="mono" th:text="${info.javaVersion}">21</td></tr>
+  <tr><th>vendor</th><td th:text="${info.javaVendor}">vendor</td></tr>
+  <tr><th>virtual machine</th><td th:text="${info.vmName}">vm</td></tr>
+  <tr><th>home</th><td class="mono" th:text="${info.javaHome}">/jdk</td></tr>
+  <tr><th>default charset</th><td th:text="${info.defaultCharset}">UTF-8</td></tr>
+  <tr><th>time zone</th><td th:text="${info.timeZone}">UTC</td></tr>
+  <tr><th>locale</th><td th:text="${info.locale}">en-US</td></tr>
+</table>
+
+<h2>Process</h2>
+<table class="kv">
+  <tr><th>process id</th><td th:text="${info.pid}">1</td></tr>
+  <tr><th>started</th><td th:text="${info.startTime}">time</td></tr>
+  <tr><th>uptime</th><td th:text="${info.uptime}">1 ms</td></tr>
+  <tr><th>user</th><td th:text="${info.userName}">user</td></tr>
+  <tr><th>working directory</th><td class="mono" th:text="${info.currentDir}">/</td></tr>
+  <tr><th>temporary directory</th><td class="mono" th:text="${info.tempDir}">/tmp</td></tr>
+</table>
+
+<h2>Host</h2>
+<table class="kv">
+  <tr><th>host name</th><td th:text="${info.hostName}">host</td></tr>
+  <tr><th>operating system</th><td th:text="${info.osName + ' ' + info.osVersion}">os</td></tr>
+  <tr><th>processors</th><td th:text="${info.processors}">8</td></tr>
+  <tr><th>heap (used / taken / max)</th>
+    <td><div class="mem">
+      <span th:text="${(info.totalMemoryMb - info.freeMemoryMb) + ' / ' + info.totalMemoryMb + ' / ' + info.maxMemoryMb + ' MB'}">1 / 2 / 4 MB</span>
+      <b><i th:style="${'width:' + (info.totalMemoryMb - info.freeMemoryMb) * 100.0 / info.maxMemoryMb + '%'}"></i></b>
+    </div></td></tr>
+</table>
+
+<footer th:replace="~{_page :: footer}"></footer>
+</body>
+</html>

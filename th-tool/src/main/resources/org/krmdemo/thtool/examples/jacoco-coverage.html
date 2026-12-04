@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!--/*
+  th-tool example "jacoco-coverage": the variable "report" is the root of a CoverageTree (built from a JaCoCo XML report).
+  Render it with:  th-tool example jacoco-coverage --input build/reports/jacoco/test/jacocoTestReport.xml --output coverage.html
+
+  Everything happens in CSS, there is no JavaScript:
+  - sorting: the radio buttons "sort-*" pick the custom property used for the "order" of the rows (body:has(...));
+    each row knows its rank among its siblings for every key; "desc" reverses the direction of the column;
+  - opening: every package or class has a hidden checkbox; the radio buttons "tree-*" open or close all of them;
+  - "gaps" hides everything that is fully covered.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:with="exampleName='jacoco-coverage'">
+<head th:replace="~{_page :: head(${title}, ~{::style})}">
+<style>
+  body { max-width: 90rem; }
+  .ctl { position: absolute; opacity: 0; pointer-events: none; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: 0 0 .75rem; }
+  .toolbar label, .head label { cursor: pointer; user-select: none; }
+  .btn { border: 1px solid var(--line); border-radius: 6px; padding: .15rem .6rem; background: var(--head); }
+  .cols, .row { display: grid; align-items: center; column-gap: .5rem;
+                grid-template-columns: minmax(18rem, 1fr) 8rem 3.2rem 8rem 3.2rem repeat(4, 6.5rem); }
+  .cols { position: sticky; top: 0; background: var(--head); border-bottom: 2px solid var(--line); font-weight: 600;
+          padding: .35rem .5rem; z-index: 1; }
+  .cols label { white-space: nowrap; }
+  .cols label::after { content: ' \2195'; color: var(--muted); font-weight: normal; }
+  .cols .wide { grid-column: span 2; }
+  .row { padding: .15rem .5rem; border-bottom: 1px solid var(--line); }
+  .row:hover { background: var(--head); }
+  .total .row { font-weight: 600; background: var(--head); border-bottom: 2px solid var(--line); }
+  .name { padding-left: calc(var(--depth, 0) * 1.1rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  label.name { cursor: pointer; }
+  label.name::before { content: '\25B8'; display: inline-block; width: 1rem; color: var(--muted); }
+  .tgl:checked + .row label.name::before { content: '\25BE'; }
+  span.name { padding-left: calc(var(--depth, 0) * 1.1rem + 1rem); }
+  .package > .row .name { font-weight: 600; }
+  .group > .row .name { font-weight: 700; }
+  .method > .row { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .bar { height: .7rem; border-radius: 2px; background: linear-gradient(to right, var(--good) var(--p), var(--bad) var(--p)); }
+  .bar.na { background: var(--line); }
+  .pct, .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .num.miss { color: var(--bad); }
+  .tgl { display: none; }
+  .kids { display: flex; flex-direction: column; }
+  .tgl:not(:checked) ~ .kids { display: none; }
+  body:has(#tree-open:checked) .kids { display: flex; }
+  body:has(#tree-open:checked) label.name::before { content: '\25BE'; }
+  body:has(#tree-closed:checked) .kids { display: none; }
+  body:has(#tree-closed:checked) label.name::before { content: '\25B8'; }
+  body:has(#gaps:checked) .node.full { display: none; }
+  body:has(#desc:checked) .kids { flex-direction: column-reverse; }
+
+  .node { order: var(--name); }
+  body:has(#sort-instructions:checked) .node { order: var(--instructions); }
+  body:has(#sort-branches:checked) .node { order: var(--branches); }
+  body:has(#sort-complexity:checked) .node { order: var(--complexity); }
+  body:has(#sort-lines:checked) .node { order: var(--lines); }
+  body:has(#sort-methods:checked) .node { order: var(--methods); }
+  body:has(#sort-classes:checked) .node { order: var(--classes); }
+  body:has(#sort-name:checked) .cols label[for=sort-name],
+  body:has(#sort-instructions:checked) .cols label[for=sort-instructions],
+  body:has(#sort-branches:checked) .cols label[for=sort-branches],
+  body:has(#sort-complexity:checked) .cols label[for=sort-complexity],
+  body:has(#sort-lines:checked) .cols label[for=sort-lines],
+  body:has(#sort-methods:checked) .cols label[for=sort-methods],
+  body:has(#sort-classes:checked) .cols label[for=sort-classes] { color: var(--accent); }
+  body:has(#tree-own:checked) label[for=tree-own], body:has(#tree-open:checked) label[for=tree-open],
+  body:has(#tree-closed:checked) label[for=tree-closed], body:has(#gaps:checked) label[for=gaps],
+  body:has(#desc:checked) label[for=desc] { border-color: var(--accent); color: var(--accent); }
+  .legend { color: var(--muted); font-size: 12px; margin-top: .75rem; }
+</style>
+</head>
+<body>
+<input class="ctl" type="radio" name="sort" id="sort-name" checked>
+<input class="ctl" type="radio" name="sort" id="sort-instructions">
+<input class="ctl" type="radio" name="sort" id="sort-branches">
+<input class="ctl" type="radio" name="sort" id="sort-complexity">
+<input class="ctl" type="radio" name="sort" id="sort-lines">
+<input class="ctl" type="radio" name="sort" id="sort-methods">
+<input class="ctl" type="radio" name="sort" id="sort-classes">
+<input class="ctl" type="checkbox" id="desc">
+<input class="ctl" type="radio" name="tree" id="tree-own" checked>
+<input class="ctl" type="radio" name="tree" id="tree-open">
+<input class="ctl" type="radio" name="tree" id="tree-closed">
+<input class="ctl" type="checkbox" id="gaps">
+
+<h1 th:text="${title}">Coverage of a report</h1>
+<p class="sub">
+  <b th:text="${report.instructions.percent()}">99%</b> of instructions and
+  <b th:text="${report.branches.percent()}">99%</b> of branches are covered
+  &middot; <span th:text="${report.classes.total() + ' classes, ' + report.methods.total() + ' methods, ' + report.lines.total() + ' lines'}">counts</span>
+</p>
+
+<div class="toolbar">
+  <label class="btn" for="tree-own">as clicked</label>
+  <label class="btn" for="tree-open">expand all</label>
+  <label class="btn" for="tree-closed">collapse all</label>
+  <label class="btn" for="gaps">only what is missed</label>
+  <label class="btn" for="desc">reverse order</label>
+</div>
+
+<div class="cols">
+  <label for="sort-name">Element</label>
+  <label class="wide" for="sort-instructions">Instructions</label>
+  <label class="wide" for="sort-branches">Branches</label>
+  <label class="num" for="sort-complexity">Complexity</label>
+  <label class="num" for="sort-lines">Lines</label>
+  <label class="num" for="sort-methods">Methods</label>
+  <label class="num" for="sort-classes">Classes</label>
+</div>
+<div class="node total" th:with="node=${report}">
+  <div class="row">
+    <span class="name">Total</span>
+    <th:block th:each="counter : ${ {node.instructions, node.branches} }">
+      <span class="bar" th:classappend="${counter.total() == 0 ? 'na' : ''}" th:style="${'--p:' + (counter.ratio() * 100) + '%'}"></span>
+      <span class="pct" th:text="${counter.percent()}">100%</span>
+    </th:block>
+    <span th:each="counter : ${ {node.complexity, node.lines, node.methods, node.classes} }" class="num"
+          th:classappend="${counter.missed() > 0 ? 'miss' : ''}"
+          th:text="${counter.missed() + ' / ' + counter.total()}">0 / 1</span>
+  </div>
+</div>
+<div class="kids top">
+  <th:block th:each="child : ${report.children}"><div th:replace="~{_coverage-node :: node(${child})}"></div></th:block>
+</div>
+<p class="legend">
+  Click a column to sort by it: the element by name, every other column with the worst first
+  (the lowest coverage, the most missed); "reverse order" turns it around. Click a package or a class to open it.
+  The numbers are "missed / total"; the percents are rounded down, so 100% means nothing is missed.
+</p>
+
+<footer th:replace="~{_page :: footer}"></footer>
+</body>
+</html>

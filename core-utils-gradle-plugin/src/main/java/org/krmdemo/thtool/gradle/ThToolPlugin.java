@@ -1,0 +1,111 @@
+package org.krmdemo.thtool.gradle;
+
+import org.gradle.api.Plugin;
+import org.gradle.api.Project;
+import org.gradle.api.artifacts.Configuration;
+import org.gradle.api.tasks.TaskContainer;
+import org.gradle.api.tasks.TaskProvider;
+import org.gradle.api.tasks.bundling.Jar;
+import org.gradle.testing.jacoco.tasks.JacocoReport;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.Properties;
+
+/**
+ * The Gradle plugin of <b>{@code th-tool}</b> ({@value #ID}). Applied to a project it adds:
+ * <ul>
+ *     <li>the configuration {@value #CONFIGURATION}: {@code th-tool} with its dependencies, by default
+ *     {@code io.github.krm-demo:th-tool} of the version of this plugin ({@code thTool.version} changes it);</li>
+ *     <li>the task {@value #RUNTIME_INFO}: the page of {@code th-tool example runtime-info};</li>
+ *     <li>with the {@code java} plugin, the task {@value #BUILD_INFO}: the page of the jar of the project;</li>
+ *     <li>with the {@code jacoco} plugin too, the task {@value #JACOCO_COVERAGE}: the coverage of
+ *     {@code jacocoTestReport} (its XML report is switched on) as one page.</li>
+ * </ul>
+ * The pages go to {@code build/reports/th-tool/}. More pages or templates: register tasks of the types
+ * {@link ThToolExample} and {@link ThToolProcessDir}.
+ */
+public abstract class ThToolPlugin implements Plugin<Project> {
+
+    /** the id of this plugin */
+    public static final String ID = "io.github.krm-demo.th-tool";
+
+    /** the name of the configuration (and of the extension) */
+    public static final String CONFIGURATION = "thTool";
+
+    /** the group of the tasks of this plugin */
+    public static final String GROUP = "th-tool";
+
+    /** the task that renders {@code runtime-info} */
+    public static final String RUNTIME_INFO = "thToolRuntimeInfo";
+
+    /** the task that renders {@code build-info} of the jar of the project */
+    public static final String BUILD_INFO = "thToolBuildInfo";
+
+    /** the task that renders {@code jacoco-coverage} of {@code jacocoTestReport} */
+    public static final String JACOCO_COVERAGE = "thToolJacocoCoverage";
+
+    /** the Maven coordinates of th-tool, without the version */
+    public static final String TH_TOOL = "io.github.krm-demo:th-tool";
+
+    @Override
+    public void apply(Project project) {
+        ThToolExtension extension = project.getExtensions().create(CONFIGURATION, ThToolExtension.class);
+        extension.getVersion().convention(pluginVersion());
+        Configuration thTool = project.getConfigurations().create(CONFIGURATION, configuration -> {
+            configuration.setCanBeConsumed(false);
+            configuration.setVisible(false);
+            configuration.setDescription("th-tool with its dependencies, to run it in the build");
+            configuration.defaultDependencies(dependencies -> dependencies.add(
+                project.getDependencies().create(TH_TOOL + ":" + extension.getVersion().get())));
+        });
+        TaskContainer tasks = project.getTasks();
+        tasks.withType(ThToolTask.class).configureEach(task -> {
+            task.setGroup(GROUP);
+            task.getThToolClasspath().from(thTool);
+        });
+
+        tasks.register(RUNTIME_INFO, ThToolExample.class, task -> {
+            task.setDescription("Renders the page of this JVM and its host (th-tool example runtime-info)");
+            task.getExample().set("runtime-info");
+            task.getOutput().set(project.getLayout().getBuildDirectory().file("reports/th-tool/runtime-info.html"));
+            task.getOutputs().upToDateWhen(itself -> false);   // the runtime is new on every build
+        });
+        project.getPluginManager().withPlugin("java", java -> {
+            tasks.register(BUILD_INFO, ThToolExample.class, task -> {
+                task.setDescription("Renders the page of the jar of this project (th-tool example build-info)");
+                task.getExample().set("build-info");
+                task.getInput().set(tasks.named("jar", Jar.class).flatMap(Jar::getArchiveFile));
+                task.getOutput().set(project.getLayout().getBuildDirectory().file("reports/th-tool/build-info.html"));
+            });
+            project.getPluginManager().withPlugin("jacoco", jacoco -> {
+                TaskProvider<JacocoReport> report = tasks.named("jacocoTestReport", JacocoReport.class);
+                report.configure(jacocoReport -> jacocoReport.getReports().getXml().getRequired().set(true));
+                tasks.register(JACOCO_COVERAGE, ThToolExample.class, task -> {
+                    task.setDescription("Renders the coverage of jacocoTestReport as one page (th-tool example jacoco-coverage)");
+                    task.getExample().set("jacoco-coverage");
+                    task.getTitle().set("Coverage of " + project.getName());
+                    task.getInput().set(report.flatMap(jacocoReport -> jacocoReport.getReports().getXml().getOutputLocation()));
+                    task.getOutput().set(project.getLayout().getBuildDirectory().file("reports/th-tool/jacoco-coverage.html"));
+                });
+            });
+        });
+    }
+
+    /** @return the version of this plugin, from the build information in its jar */
+    static String pluginVersion() {
+        return pluginVersion(ThToolPlugin.class.getResourceAsStream(
+            "/META-INF/maven/io.github.krm-demo/core-utils-gradle-plugin/maven-project.properties"));
+    }
+
+    static String pluginVersion(InputStream buildInfo) {
+        try (InputStream in = buildInfo) {
+            Properties props = new Properties();
+            props.load(in);
+            return props.getProperty("maven-project.version");
+        } catch (IOException ioEx) {
+            throw new UncheckedIOException("could not read the version of the plugin " + ID, ioEx);
+        }
+    }
+}

@@ -35,10 +35,13 @@ publishing {
     publications {
         create<MavenPublication>("maven") {
             from(components["java"])
-            // Everything Maven Central shows on the page of an artifact. The same addresses are in README.md,
-            // LICENSE, the "About" of the GitHub repository and the release catalog.
+        }
+        // Everything Maven Central shows on the page of an artifact, for every publication (the library and,
+        // in core-utils-gradle-plugin, the plugin marker). The same addresses are in README.md, LICENSE,
+        // the "About" of the GitHub repository and the release catalog.
+        withType<MavenPublication>().configureEach {
             pom {
-                name = project.name
+                name = provider { project.name }
                 description = provider { project.description ?: project.name }
                 url = "https://krm-demo.github.io/core-utils/"
                 inceptionYear = "2025"
@@ -110,6 +113,6 @@ signing {
         useGpgCmd()
     }
     if (isRequired) {
-        sign(publishing.publications["maven"])
+        sign(publishing.publications)
     }
 }

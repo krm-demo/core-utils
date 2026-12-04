@@ -25,12 +25,15 @@ import picocli.CommandLine.Spec;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.function.IntConsumer;
+import org.krmdemo.core.io.MoreProperties;
 import java.util.function.Consumer;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 import static org.krmdemo.core.collect.MoreStreams.sortedSet;
 import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
+import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR__AS_FILE;
 
 /**
  * This class represents <b>{@code th-tool}</b> that could be used to process {@code *.md.th}, {@code *.html.th}
@@ -60,8 +63,8 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
  * </a>
  */
 @Command(name = "th-tool",
-    version = "0.0.1", // <-- TODO: inject the version from maven properties via "versionProvider"
-    subcommands = { ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class },
+    versionProvider = ThymeleafTool.Version.class,
+    subcommands = { ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolExample.class },
     mixinStandardHelpOptions = true, usageHelpWidth = 140,
     description = """
         A tool to process the input-templates and evaluate the expressions using Thymeleaf.
@@ -76,12 +79,10 @@ public class ThymeleafTool {
     @Option(
         names = {"--vars-dir"},
         paramLabel = "<path>",
-        defaultValue = DEFAULT_VARS_DIR,
         description = """
             directory with files like '@|bold,yellow var-|@@|blue XXX|@@|bold,yellow .json|@' and '@|bold,yellow var-|@@|blue YYY|@@|bold,yellow .properties|@',
             where @|blue XXX|@ and @|blue YYY|@ are going to be the names of corresponding 'th-tool' variables
-            (default: '@|white,bold ${DEFAULT-VALUE}|@').""",
-        required = true)
+            (default: '@|white,bold""" + " " + DEFAULT_VARS_DIR + "|@' if that directory exists).")
     File varsDir;
 
     @Option(
@@ -102,8 +103,14 @@ public class ThymeleafTool {
             or '@|blue varName|@@|yellow,bold =|@<@|white,bold path-to-resource/without/extension|@>@|yellow,bold .json|@'.""")
     String[] varResPairs;
 
+    @Option(names = {"-V", "--version"}, versionHelp = true, description = "Print the version of th-tool and exit.")
+    boolean versionRequested; // <-- required to print the version
+
     @Option(names = {"--help"}, usageHelp = true, description = "Display this help message.")
     boolean usageHelpRequested; // <-- required to display help option
+
+    /** the directory of variables without {@code --vars-dir}, used only if it exists */
+    File defaultVarsDir = DEFAULT_VARS_DIR__AS_FILE;
 
     @Spec
     CommandSpec spec; // <-- injected by picocli
@@ -130,9 +137,10 @@ public class ThymeleafTool {
      * @throws Exception in case of any un-handled error
      */
     public void initVars() throws Exception {
-        if (varsDir != null) {
-            logInfo("- varsDir = '%s';", () -> varsDir.getCanonicalPath());
-            varsCtx.processDirectory(varsDir);
+        File dir = varsDirOrDefault(varsDir, defaultVarsDir);
+        if (dir != null) {
+            logInfo("- varsDir = '%s';", dir::getCanonicalPath);
+            varsCtx.processDirectory(dir);
         }
         if (varFilePairs != null) {
             logInfo("- varFilePairs --> %s", () -> Arrays.toString(varFilePairs));
@@ -151,6 +159,16 @@ public class ThymeleafTool {
         varsCtx.setVariable("zh", new ZeroSpaceHelper());
         logInfo("... variables and helpers with following names are available in templates --> %s",
             () -> dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));
+    }
+
+    /**
+     * @param given        the directory given with {@code --vars-dir}, or {@code null}
+     * @param defaultDir   the directory to use when none is given
+     * @return the given directory; without it the default one if it exists (or {@code null} if it does not:
+     *     outside of a project with {@code site/th-vars} th-tool simply has no variables of a directory)
+     */
+    static File varsDirOrDefault(File given, File defaultDir) {
+        return given != null ? given : defaultDir.isDirectory() ? defaultDir : null;
     }
 
     /**
@@ -197,7 +215,7 @@ public class ThymeleafTool {
      *     (GitHub) classindex
      * </a>
      */
-    static int executeMain(String... args) {
+    public static int executeMain(String... args) {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
         ThymeleafTool tt = new ThymeleafTool(
             ArtifactoryHelper::register,
@@ -212,6 +230,26 @@ public class ThymeleafTool {
             JacocoHelper::register
         );
         return new CommandLine(tt).execute(args);
+    }
+
+    /**
+     * The version of {@code th-tool} for {@code --version}: from the build information in its jar
+     * (see {@link org.krmdemo.core.buildinfo.MavenBuildInfo})
+     */
+    static class Version implements CommandLine.IVersionProvider {
+
+        /** where the build of {@code th-tool} writes its build information */
+        static final String BUILD_INFO = "/META-INF/maven/io.github.krm-demo/th-tool/maven-project.properties";
+
+        @Override
+        public String[] getVersion() {
+            Map<String, String> props = MoreProperties.propsMapResource(BUILD_INFO);
+            return new String[] {
+                "th-tool " + props.getOrDefault("maven-project.version", "(unknown version)"),
+                "built at " + props.getOrDefault("maven-project.build-date-time", "(unknown time)"),
+                "Java " + Runtime.version() + " (" + System.getProperty("java.vendor") + ")"
+            };
+        }
     }
 
     // --------------------------------------------------------------------------------------------
