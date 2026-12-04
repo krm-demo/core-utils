@@ -23,8 +23,18 @@ public class CuSystemInfoTest {
         assertThat(info.javaHome()).isEqualTo(Path.of(System.getProperty("java.home")));
         assertThat(info.currentDir()).isEqualTo(Path.of(System.getProperty("user.dir")));
         assertThat(info.tempDir()).isEqualTo(Path.of(System.getProperty("java.io.tmpdir")));
+        assertThat(info.osVersion()).isEqualTo(System.getProperty("os.version"));
+        assertThat(info.vmName()).isEqualTo(System.getProperty("java.vm.name"));
+        assertThat(info.pid()).isEqualTo(ProcessHandle.current().pid());
+        assertThat(info.startTime()).isBefore(java.time.Instant.now());
+        assertThat(info.uptime()).isPositive();
         assertThat(info.processors()).isPositive();
         assertThat(info.maxMemoryMb()).isPositive();
+        assertThat(info.totalMemoryMb()).isPositive().isLessThanOrEqualTo(info.maxMemoryMb());
+        assertThat(info.freeMemoryMb()).isNotNegative().isLessThanOrEqualTo(info.totalMemoryMb());
+        assertThat(info.defaultCharset()).isEqualTo(java.nio.charset.Charset.defaultCharset().name());
+        assertThat(info.timeZone()).isEqualTo(java.util.TimeZone.getDefault().getID());
+        assertThat(info.locale()).isEqualTo(java.util.Locale.getDefault().toLanguageTag());
     }
 
     @Test

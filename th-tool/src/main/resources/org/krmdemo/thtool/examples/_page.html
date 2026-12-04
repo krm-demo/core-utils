@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--/* Shared parts of the example pages of th-tool: the <head> with the common style, the footer */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, extraStyle)">
+  <!--/* extraStyle: the <style> of the page as a fragment (~{::style}), or nothing (~{}) */-->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="th-tool (io.github.krm-demo:th-tool)">
+  <title th:text="${title}">title</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --bg: #fff; --muted: #59636e; --line: #d1d9e0; --head: #f6f8fa;
+            --accent: #0969da; --good: #1a7f37; --bad: #cf222e; --warn: #9a6700; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --bg: #0d1117; --muted: #9198a1; --line: #3d444d; --head: #151b23;
+              --accent: #4493f8; --good: #3fb950; --bad: #f85149; --warn: #d29922; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 72rem; padding: 1.5rem; color: var(--fg); background: var(--bg);
+           font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+    .sub { color: var(--muted); margin: 0 0 1rem; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+    table.kv { border-collapse: collapse; width: 100%; }
+    table.kv th, table.kv td { text-align: left; vertical-align: top; padding: .3rem .6rem; border-top: 1px solid var(--line); }
+    table.kv th { width: 16rem; font-weight: 600; white-space: nowrap; }
+    table.kv td { word-break: break-all; }
+    footer { margin-top: 2.5rem; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: .5rem; }
+    a { color: var(--accent); }
+  </style>
+  <th:block th:replace="${extraStyle}"></th:block>
+</head>
+<body>
+<footer th:fragment="footer">
+  Rendered by <a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a>
+  <span th:text="${'example ' + exampleName}">example</span> &middot; no JavaScript &middot;
+  <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}">now</span>
+</footer>
+</body>
+</html>

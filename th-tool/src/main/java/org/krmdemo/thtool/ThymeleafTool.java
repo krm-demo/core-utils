@@ -28,8 +28,10 @@ import picocli.CommandLine.Spec;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.function.IntConsumer;
 import java.util.function.Consumer;
+import org.krmdemo.core.io.CuProperties;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 import static org.krmdemo.core.collect.CuStreams.sortedSet;
@@ -63,8 +65,8 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
  * </a>
  */
 @Command(name = "th-tool",
-    version = "0.0.1", // <-- TODO: inject the version from maven properties via "versionProvider"
-    subcommands = { ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class },
+    versionProvider = ThymeleafTool.Version.class,
+    subcommands = { ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolExample.class },
     mixinStandardHelpOptions = true, usageHelpWidth = 140,
     description = """
         A tool to process the input-templates and evaluate the expressions using Thymeleaf.
@@ -124,6 +126,9 @@ public class ThymeleafTool {
             (by default an error is a short report: file, line, column, what is wrong and how to fix it;
             the environment variable '@|bold TH_TOOL_DEBUG=1|@' does the same).""")
     boolean debug;
+
+    @Option(names = {"-V", "--version"}, versionHelp = true, description = "Print the version of th-tool and exit.")
+    boolean versionRequested; // <-- required to print the version
 
     @Option(names = {"--help"}, usageHelp = true, description = "Display this help message.")
     boolean usageHelpRequested; // <-- required to display help option
@@ -247,7 +252,7 @@ public class ThymeleafTool {
      *     (GitHub) classindex
      * </a>
      */
-    static int executeMain(String... args) {
+    public static int executeMain(String... args) {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
         ThymeleafTool tt = new ThymeleafTool(
             ArtifactoryHelper::register,
@@ -270,6 +275,26 @@ public class ThymeleafTool {
                 return 1;
             })
             .execute(args);
+    }
+
+    /**
+     * The version of {@code th-tool} for {@code --version}: from the build information in its jar
+     * (see {@link org.krmdemo.core.buildinfo.MavenBuildInfo})
+     */
+    static class Version implements CommandLine.IVersionProvider {
+
+        /** where the build of {@code th-tool} writes its build information */
+        static final String BUILD_INFO = "/META-INF/maven/io.github.krm-demo/th-tool/maven-project.properties";
+
+        @Override
+        public String[] getVersion() {
+            Map<String, String> props = CuProperties.propsMapResource(BUILD_INFO);
+            return new String[] {
+                "th-tool " + props.getOrDefault("maven-project.version", "(unknown version)"),
+                "built at " + props.getOrDefault("maven-project.build-date-time", "(unknown time)"),
+                "Java " + Runtime.version() + " (" + System.getProperty("java.vendor") + ")"
+            };
+        }
     }
 
     // --------------------------------------------------------------------------------------------

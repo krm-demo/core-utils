@@ -5,11 +5,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.net.URL;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.jar.JarFile;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 
@@ -46,12 +44,15 @@ public record CuClassInfo(
     }
 
 
+    /**
+     * @return the jar file this class was loaded from, or {@code null} if it was not loaded from a jar
+     *     (a directory of classes, the runtime image of the JDK)
+     */
     public JarFileInfo getJarFileInfo() {
         try {
             URL classLocation = clazz.getProtectionDomain().getCodeSource().getLocation();
-            Path jarPath = Paths.get(classLocation.toURI());
-            return new JarFileInfo(new JarFile(jarPath.toFile()));
-        } catch (Exception ex) {
+            return JarFileInfo.read(Paths.get(classLocation.toURI()));
+        } catch (Exception notFromJar) {
             return null;
         }
     }

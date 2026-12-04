@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--/*
+  th-tool example "build-info": the variable "jar" is a JarFileInfo (io.github.krm-demo:core-utils).
+  Render it with:  th-tool example build-info --input some.jar --output build-info.html
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:with="exampleName='build-info'">
+<head th:replace="~{_page :: head(${title}, ~{})}"></head>
+<body>
+<h1 th:text="${title}">Build of some.jar</h1>
+<p class="sub">
+  <span class="mono" th:text="${jar.path}">/path/some.jar</span> &middot;
+  <span th:text="${jar.sizeBytes / 1024 + ' KB'}">1 KB</span> &middot;
+  <span th:text="${jar.entriesCount + ' entries'}">1 entries</span> &middot;
+  modified <span th:text="${jar.lastModified}">time</span>
+</p>
+
+<th:block th:each="project : ${jar.mavenProjects}">
+  <h2>Maven project <code th:text="${project.key}">group:artifact</code></h2>
+  <table class="kv">
+    <tr th:each="prop : ${project.value}"><th th:text="${prop.key}">key</th><td th:text="${prop.value}">value</td></tr>
+  </table>
+</th:block>
+
+<h2>Manifest</h2>
+<p class="sub" th:if="${#maps.isEmpty(jar.manifestMain)}">This jar has no manifest.</p>
+<table class="kv" th:unless="${#maps.isEmpty(jar.manifestMain)}">
+  <tr th:each="attr : ${jar.manifestMain}"><th th:text="${attr.key}">key</th><td th:text="${attr.value}">value</td></tr>
+</table>
+<th:block th:each="section : ${jar.manifestSections}">
+  <h2>Manifest section <code th:text="${section.key}">name</code></h2>
+  <table class="kv">
+    <tr th:each="attr : ${section.value}"><th th:text="${attr.key}">key</th><td th:text="${attr.value}">value</td></tr>
+  </table>
+</th:block>
+
+<footer th:replace="~{_page :: footer}"></footer>
+</body>
+</html>
