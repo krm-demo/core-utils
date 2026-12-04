@@ -1,2 +1,2 @@
-$ th-tool eval "cu.tex('x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}')"
+$ th-tool eval "cu.latex('x_{1,2} = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}')"
 x_(1,2) = (−b ± √(b² − 4ac))/2a

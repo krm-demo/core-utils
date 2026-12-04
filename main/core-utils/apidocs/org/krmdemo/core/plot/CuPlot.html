@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/956393a48470bcbcc1010fb3b6fd78fac4fee1c5">sources at 956393a48470</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/148d9508aef5a183b67cdab003d3eb2b030f2b22">sources at 148d9508aef5</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -112,7 +112,7 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
     <li>functions as text (<a href="MathExpr.html" title="class in org.krmdemo.core.plot"><code>MathExpr</code></a>), data points from JSON (<code>[[x, y], ...]</code> or
         <code>[{"x": .., "y": ..}, ...]</code>), single marks with labels;</li>
     <li>intercepts with the axes and extrema are found and labelled, like <code>(−1, 0)</code>;</li>
-    <li>labels and titles take TeX math (<a href="LaTexSvg.html" title="class in org.krmdemo.core.plot"><code>LaTexSvg</code></a>): <code>y = x^2 - 2x - 3</code>, <code>\alpha_1</code>;</li>
+    <li>labels and titles take LaTeX math (<a href="LaTeXSvg.html" title="class in org.krmdemo.core.plot"><code>LaTeXSvg</code></a>): <code>y = x^2 - 2x - 3</code>, <code>\alpha_1</code>;</li>
     <li>ranges, ticks and the legend corner are chosen automatically, and can be set;</li>
     <li>axes through the origin when it is visible (like a math textbook), a box otherwise;</li>
     <li><a href="#theme(java.lang.String)"><code>theme</code></a> <code>auto</code> (default) follows the light or dark mode of the viewer,
@@ -149,23 +149,23 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#function(java.lang.String,java.lang.String)" class="member-name-link">function</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expr,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#grid(boolean)" class="member-name-link">grid</a><wbr>(boolean&nbsp;on)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#labels(java.lang.String,java.lang.String)" class="member-name-link">labels</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;xTex,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;yTex)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#labels(java.lang.String,java.lang.String)" class="member-name-link">labels</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;xLatex,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;yLatex)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#line(java.util.Collection,java.lang.String)" class="member-name-link">line</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;points,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mark(double,double,java.lang.String)" class="member-name-link">mark</a><wbr>(double&nbsp;x,
  double&nbsp;y,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markExtrema()" class="member-name-link">markExtrema</a>()</code></div>
@@ -187,7 +187,7 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#points(java.util.Collection,java.lang.String)" class="member-name-link">points</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;points,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html" title="class or interface in java.lang" class="external-link">Double</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#roots(java.util.function.DoubleUnaryOperator,double,double)" class="member-name-link">roots</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/DoubleUnaryOperator.html" title="class or interface in java.util.function" class="external-link">DoubleUnaryOperator</a>&nbsp;f,
@@ -201,7 +201,7 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#theme(java.lang.String)" class="member-name-link">theme</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#title(java.lang.String)" class="member-name-link">title</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tex)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#title(java.lang.String)" class="member-name-link">title</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latex)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
@@ -263,10 +263,10 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <section class="detail" id="title(java.lang.String)">
 <h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-91">title</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tex)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-91">title</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latex)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>tex</code> - the title, TeX math allowed: <code>y = x^2 - 2x - 3</code></dd>
+<dd><code>latex</code> - the title, LaTeX math allowed: <code>y = x^2 - 2x - 3</code></dd>
 <dt>Returns:</dt>
 <dd>this plot</dd>
 </dl>
@@ -277,12 +277,12 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <section class="detail" id="labels(java.lang.String,java.lang.String)">
 <h3>labels</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-101">labels</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;xTex,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;yTex)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-101">labels</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;xLatex,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;yLatex)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>xTex</code> - the label of the horizontal axis (default <code>x</code>)</dd>
-<dd><code>yTex</code> - the label of the vertical axis (default <code>y</code>)</dd>
+<dd><code>xLatex</code> - the label of the horizontal axis (default <code>x</code>)</dd>
+<dd><code>yLatex</code> - the label of the vertical axis (default <code>y</code>)</dd>
 <dt>Returns:</dt>
 <dd>this plot</dd>
 </dl>
@@ -368,11 +368,11 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <h3>function</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-164">function</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expr,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>expr</code> - a function of <code>x</code></dd>
-<dd><code>texLabel</code> - its label in the legend (TeX math allowed); empty for none</dd>
+<dd><code>latexLabel</code> - its label in the legend (LaTeX math allowed); empty for none</dd>
 <dt>Returns:</dt>
 <dd>this plot</dd>
 </dl>
@@ -384,11 +384,11 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <h3>points</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-174">points</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;points,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>points</code> - data points: <code>[[x, y], ...]</code> or <code>[{"x": .., "y": ..}, ...]</code> (as JSON gives them)</dd>
-<dd><code>texLabel</code> - the label in the legend</dd>
+<dd><code>latexLabel</code> - the label in the legend</dd>
 <dt>Returns:</dt>
 <dd>this plot</dd>
 </dl>
@@ -400,11 +400,11 @@ In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().sv
 <h3>line</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-184">line</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;points,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>points</code> - data points, connected by a line</dd>
-<dd><code>texLabel</code> - the label in the legend</dd>
+<dd><code>latexLabel</code> - the label in the legend</dd>
 <dt>Returns:</dt>
 <dd>this plot</dd>
 </dl>
@@ -466,12 +466,12 @@ Every key is optional.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuPlot.html#line-312">mark</a></span><wbr><span class="parameters">(double&nbsp;x,
  double&nbsp;y,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;texLabel)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;latexLabel)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>x</code> - the x of the mark</dd>
 <dd><code>y</code> - the y of the mark</dd>
-<dd><code>texLabel</code> - its label; <code>null</code> for the coordinates, like <code>(1, −4)</code></dd>
+<dd><code>latexLabel</code> - its label; <code>null</code> for the coordinates, like <code>(1, −4)</code></dd>
 <dt>Returns:</dt>
 <dd>this plot</dd>
 </dl>

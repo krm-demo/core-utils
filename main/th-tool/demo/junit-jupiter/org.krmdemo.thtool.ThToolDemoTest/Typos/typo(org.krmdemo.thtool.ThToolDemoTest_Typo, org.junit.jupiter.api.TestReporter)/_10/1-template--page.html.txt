@@ -1,2 +1,2 @@
 <p>the first line is fine: [(${cu.splitWordsList('ab cd')})]</p>
-<p>[(${cu.tex('e^{i\pi} + 1 = 0').svg()})]</p>
+<p>[(${cu.latex('e^{i\pi} + 1 = 0').svg()})]</p>

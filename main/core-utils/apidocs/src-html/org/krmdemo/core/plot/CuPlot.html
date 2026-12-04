@@ -39,7 +39,7 @@
 <span class="source-line-no">025</span><span id="line-25"> *     &lt;li&gt;functions as text ({@link MathExpr}), data points from JSON ({@code [[x, y], ...]} or</span>
 <span class="source-line-no">026</span><span id="line-26"> *         {@code [{"x": .., "y": ..}, ...]}), single marks with labels;&lt;/li&gt;</span>
 <span class="source-line-no">027</span><span id="line-27"> *     &lt;li&gt;intercepts with the axes and extrema are found and labelled, like {@code (−1, 0)};&lt;/li&gt;</span>
-<span class="source-line-no">028</span><span id="line-28"> *     &lt;li&gt;labels and titles take TeX math ({@link LaTexSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};&lt;/li&gt;</span>
+<span class="source-line-no">028</span><span id="line-28"> *     &lt;li&gt;labels and titles take LaTeX math ({@link LaTeXSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};&lt;/li&gt;</span>
 <span class="source-line-no">029</span><span id="line-29"> *     &lt;li&gt;ranges, ticks and the legend corner are chosen automatically, and can be set;&lt;/li&gt;</span>
 <span class="source-line-no">030</span><span id="line-30"> *     &lt;li&gt;axes through the origin when it is visible (like a math textbook), a box otherwise;&lt;/li&gt;</span>
 <span class="source-line-no">031</span><span id="line-31"> *     &lt;li&gt;{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,</span>
@@ -99,22 +99,22 @@
 <span class="source-line-no">085</span><span id="line-85">    }</span>
 <span class="source-line-no">086</span><span id="line-86"></span>
 <span class="source-line-no">087</span><span id="line-87">    /**</span>
-<span class="source-line-no">088</span><span id="line-88">     * @param tex the title, TeX math allowed: {@code y = x^2 - 2x - 3}</span>
+<span class="source-line-no">088</span><span id="line-88">     * @param latex the title, LaTeX math allowed: {@code y = x^2 - 2x - 3}</span>
 <span class="source-line-no">089</span><span id="line-89">     * @return this plot</span>
 <span class="source-line-no">090</span><span id="line-90">     */</span>
-<span class="source-line-no">091</span><span id="line-91">    public CuPlot title(String tex) {</span>
-<span class="source-line-no">092</span><span id="line-92">        this.title = tex;</span>
+<span class="source-line-no">091</span><span id="line-91">    public CuPlot title(String latex) {</span>
+<span class="source-line-no">092</span><span id="line-92">        this.title = latex;</span>
 <span class="source-line-no">093</span><span id="line-93">        return this;</span>
 <span class="source-line-no">094</span><span id="line-94">    }</span>
 <span class="source-line-no">095</span><span id="line-95"></span>
 <span class="source-line-no">096</span><span id="line-96">    /**</span>
-<span class="source-line-no">097</span><span id="line-97">     * @param xTex the label of the horizontal axis (default {@code x})</span>
-<span class="source-line-no">098</span><span id="line-98">     * @param yTex the label of the vertical axis (default {@code y})</span>
+<span class="source-line-no">097</span><span id="line-97">     * @param xLatex the label of the horizontal axis (default {@code x})</span>
+<span class="source-line-no">098</span><span id="line-98">     * @param yLatex the label of the vertical axis (default {@code y})</span>
 <span class="source-line-no">099</span><span id="line-99">     * @return this plot</span>
 <span class="source-line-no">100</span><span id="line-100">     */</span>
-<span class="source-line-no">101</span><span id="line-101">    public CuPlot labels(String xTex, String yTex) {</span>
-<span class="source-line-no">102</span><span id="line-102">        this.xLabel = xTex;</span>
-<span class="source-line-no">103</span><span id="line-103">        this.yLabel = yTex;</span>
+<span class="source-line-no">101</span><span id="line-101">    public CuPlot labels(String xLatex, String yLatex) {</span>
+<span class="source-line-no">102</span><span id="line-102">        this.xLabel = xLatex;</span>
+<span class="source-line-no">103</span><span id="line-103">        this.yLabel = yLatex;</span>
 <span class="source-line-no">104</span><span id="line-104">        return this;</span>
 <span class="source-line-no">105</span><span id="line-105">    }</span>
 <span class="source-line-no">106</span><span id="line-106"></span>
@@ -172,31 +172,31 @@
 <span class="source-line-no">158</span><span id="line-158"></span>
 <span class="source-line-no">159</span><span id="line-159">    /**</span>
 <span class="source-line-no">160</span><span id="line-160">     * @param expr    a function of {@code x}</span>
-<span class="source-line-no">161</span><span id="line-161">     * @param texLabel its label in the legend (TeX math allowed); empty for none</span>
+<span class="source-line-no">161</span><span id="line-161">     * @param latexLabel its label in the legend (LaTeX math allowed); empty for none</span>
 <span class="source-line-no">162</span><span id="line-162">     * @return this plot</span>
 <span class="source-line-no">163</span><span id="line-163">     */</span>
-<span class="source-line-no">164</span><span id="line-164">    public CuPlot function(String expr, String texLabel) {</span>
-<span class="source-line-no">165</span><span id="line-165">        series.add(new Series(texLabel, MathExpr.parse(expr), null, true, nextColor(), false));</span>
+<span class="source-line-no">164</span><span id="line-164">    public CuPlot function(String expr, String latexLabel) {</span>
+<span class="source-line-no">165</span><span id="line-165">        series.add(new Series(latexLabel, MathExpr.parse(expr), null, true, nextColor(), false));</span>
 <span class="source-line-no">166</span><span id="line-166">        return this;</span>
 <span class="source-line-no">167</span><span id="line-167">    }</span>
 <span class="source-line-no">168</span><span id="line-168"></span>
 <span class="source-line-no">169</span><span id="line-169">    /**</span>
 <span class="source-line-no">170</span><span id="line-170">     * @param points   data points: {@code [[x, y], ...]} or {@code [{"x": .., "y": ..}, ...]} (as JSON gives them)</span>
-<span class="source-line-no">171</span><span id="line-171">     * @param texLabel the label in the legend</span>
+<span class="source-line-no">171</span><span id="line-171">     * @param latexLabel the label in the legend</span>
 <span class="source-line-no">172</span><span id="line-172">     * @return this plot</span>
 <span class="source-line-no">173</span><span id="line-173">     */</span>
-<span class="source-line-no">174</span><span id="line-174">    public CuPlot points(Collection&lt;?&gt; points, String texLabel) {</span>
-<span class="source-line-no">175</span><span id="line-175">        series.add(new Series(texLabel, null, toPoints(points), false, nextColor(), false));</span>
+<span class="source-line-no">174</span><span id="line-174">    public CuPlot points(Collection&lt;?&gt; points, String latexLabel) {</span>
+<span class="source-line-no">175</span><span id="line-175">        series.add(new Series(latexLabel, null, toPoints(points), false, nextColor(), false));</span>
 <span class="source-line-no">176</span><span id="line-176">        return this;</span>
 <span class="source-line-no">177</span><span id="line-177">    }</span>
 <span class="source-line-no">178</span><span id="line-178"></span>
 <span class="source-line-no">179</span><span id="line-179">    /**</span>
 <span class="source-line-no">180</span><span id="line-180">     * @param points   data points, connected by a line</span>
-<span class="source-line-no">181</span><span id="line-181">     * @param texLabel the label in the legend</span>
+<span class="source-line-no">181</span><span id="line-181">     * @param latexLabel the label in the legend</span>
 <span class="source-line-no">182</span><span id="line-182">     * @return this plot</span>
 <span class="source-line-no">183</span><span id="line-183">     */</span>
-<span class="source-line-no">184</span><span id="line-184">    public CuPlot line(Collection&lt;?&gt; points, String texLabel) {</span>
-<span class="source-line-no">185</span><span id="line-185">        series.add(new Series(texLabel, null, toPoints(points), true, nextColor(), false));</span>
+<span class="source-line-no">184</span><span id="line-184">    public CuPlot line(Collection&lt;?&gt; points, String latexLabel) {</span>
+<span class="source-line-no">185</span><span id="line-185">        series.add(new Series(latexLabel, null, toPoints(points), true, nextColor(), false));</span>
 <span class="source-line-no">186</span><span id="line-186">        return this;</span>
 <span class="source-line-no">187</span><span id="line-187">    }</span>
 <span class="source-line-no">188</span><span id="line-188"></span>
@@ -206,7 +206,7 @@
 <span class="source-line-no">192</span><span id="line-192">     */</span>
 <span class="source-line-no">193</span><span id="line-193">    public CuPlot color(String color) {</span>
 <span class="source-line-no">194</span><span id="line-194">        Series last = last();</span>
-<span class="source-line-no">195</span><span id="line-195">        series.set(series.size() - 1, last.with(LaTexSvg.cssColor(color), last.dashed));</span>
+<span class="source-line-no">195</span><span id="line-195">        series.set(series.size() - 1, last.with(LaTeXSvg.cssColor(color), last.dashed));</span>
 <span class="source-line-no">196</span><span id="line-196">        return this;</span>
 <span class="source-line-no">197</span><span id="line-197">    }</span>
 <span class="source-line-no">198</span><span id="line-198"></span>
@@ -320,11 +320,11 @@
 <span class="source-line-no">306</span><span id="line-306">    /**</span>
 <span class="source-line-no">307</span><span id="line-307">     * @param x        the x of the mark</span>
 <span class="source-line-no">308</span><span id="line-308">     * @param y        the y of the mark</span>
-<span class="source-line-no">309</span><span id="line-309">     * @param texLabel its label; {@code null} for the coordinates, like {@code (1, −4)}</span>
+<span class="source-line-no">309</span><span id="line-309">     * @param latexLabel its label; {@code null} for the coordinates, like {@code (1, −4)}</span>
 <span class="source-line-no">310</span><span id="line-310">     * @return this plot</span>
 <span class="source-line-no">311</span><span id="line-311">     */</span>
-<span class="source-line-no">312</span><span id="line-312">    public CuPlot mark(double x, double y, String texLabel) {</span>
-<span class="source-line-no">313</span><span id="line-313">        marks.add(new Mark(x, y, texLabel == null ? coordinates(x, y) : texLabel, COLORS.get(0), 0));</span>
+<span class="source-line-no">312</span><span id="line-312">    public CuPlot mark(double x, double y, String latexLabel) {</span>
+<span class="source-line-no">313</span><span id="line-313">        marks.add(new Mark(x, y, latexLabel == null ? coordinates(x, y) : latexLabel, COLORS.get(0), 0));</span>
 <span class="source-line-no">314</span><span id="line-314">        return this;</span>
 <span class="source-line-no">315</span><span id="line-315">    }</span>
 <span class="source-line-no">316</span><span id="line-316"></span>
@@ -472,7 +472,7 @@
 <span class="source-line-no">458</span><span id="line-458">            .append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)</span>
 <span class="source-line-no">459</span><span id="line-459">            .append("\"&gt;\n");</span>
 <span class="source-line-no">460</span><span id="line-460">        if (title != null) {</span>
-<span class="source-line-no">461</span><span id="line-461">            svg.append("  &lt;title&gt;").append(LaTexSvg.escape(LaTexSvg.toPlain(title))).append("&lt;/title&gt;\n");</span>
+<span class="source-line-no">461</span><span id="line-461">            svg.append("  &lt;title&gt;").append(LaTeXSvg.escape(LaTeXSvg.toPlain(title))).append("&lt;/title&gt;\n");</span>
 <span class="source-line-no">462</span><span id="line-462">        }</span>
 <span class="source-line-no">463</span><span id="line-463">        svg.append("  &lt;style&gt;").append(css()).append("&lt;/style&gt;\n");</span>
 <span class="source-line-no">464</span><span id="line-464">        svg.append("  &lt;defs&gt;&lt;clipPath id=\"area\"&gt;&lt;rect x=\"").append(left).append("\" y=\"").append(top)</span>
@@ -522,7 +522,7 @@
 <span class="source-line-no">508</span><span id="line-508">            }</span>
 <span class="source-line-no">509</span><span id="line-509">            svg.append("  &lt;circle class=\"mark\" cx=\"").append(n(px)).append("\" cy=\"").append(n(py))</span>
 <span class="source-line-no">510</span><span id="line-510">                .append("\" r=\"4.5\" fill=\"").append(m.color).append("\"/&gt;\n");</span>
-<span class="source-line-no">511</span><span id="line-511">            double textW = LaTexSvg.width(m.label, 13);</span>
+<span class="source-line-no">511</span><span id="line-511">            double textW = LaTeXSvg.width(m.label, 13);</span>
 <span class="source-line-no">512</span><span id="line-512">            List&lt;Integer&gt; anchors = new ArrayList&lt;&gt;(List.of(m.anchor, 0, 2, 1, 4, 3));</span>
 <span class="source-line-no">513</span><span id="line-513">            for (int a : anchors.stream().distinct().toList()) {</span>
 <span class="source-line-no">514</span><span id="line-514">                String anchor = a == 1 ? "end" : (a == 3 || a == 4) ? "middle" : "start";</span>
@@ -620,7 +620,7 @@
 <span class="source-line-no">606</span><span id="line-606">            }</span>
 <span class="source-line-no">607</span><span id="line-607">            ticks.append(" M").append(n(px)).append(',').append(n(axisY - 3)).append(" v6");</span>
 <span class="source-line-no">608</span><span id="line-608">            if (!skipXTicks.contains(Math.round(t * 1e6))) {</span>
-<span class="source-line-no">609</span><span id="line-609">                labels.append("    ").append(LaTexSvg.toPaths(number(t), px, axisY + 18, 12, "middle")).append('\n');</span>
+<span class="source-line-no">609</span><span id="line-609">                labels.append("    ").append(LaTeXSvg.toPaths(number(t), px, axisY + 18, 12, "middle")).append('\n');</span>
 <span class="source-line-no">610</span><span id="line-610">            }</span>
 <span class="source-line-no">611</span><span id="line-611">        }</span>
 <span class="source-line-no">612</span><span id="line-612">        for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v &lt;= fr.yr[1] + 1e-9; v += yStep) {</span>
@@ -632,11 +632,11 @@
 <span class="source-line-no">618</span><span id="line-618">            }</span>
 <span class="source-line-no">619</span><span id="line-619">            ticks.append(" M").append(n(axisX - 3)).append(',').append(n(py)).append(" h6");</span>
 <span class="source-line-no">620</span><span id="line-620">            if (!skipYTicks.contains(Math.round(t * 1e6))) {</span>
-<span class="source-line-no">621</span><span id="line-621">                labels.append("    ").append(LaTexSvg.toPaths(number(t), axisX - 7, py + 4, 12, "end")).append('\n');</span>
+<span class="source-line-no">621</span><span id="line-621">                labels.append("    ").append(LaTeXSvg.toPaths(number(t), axisX - 7, py + 4, 12, "end")).append('\n');</span>
 <span class="source-line-no">622</span><span id="line-622">            }</span>
 <span class="source-line-no">623</span><span id="line-623">        }</span>
 <span class="source-line-no">624</span><span id="line-624">        if (originX &amp;&amp; originY) {</span>
-<span class="source-line-no">625</span><span id="line-625">            labels.append("    ").append(LaTexSvg.toPaths("0", axisX - 7, axisY + 18, 12, "end")).append('\n');</span>
+<span class="source-line-no">625</span><span id="line-625">            labels.append("    ").append(LaTeXSvg.toPaths("0", axisX - 7, axisY + 18, 12, "end")).append('\n');</span>
 <span class="source-line-no">626</span><span id="line-626">        }</span>
 <span class="source-line-no">627</span><span id="line-627">        if (grid) {</span>
 <span class="source-line-no">628</span><span id="line-628">            svg.append("  &lt;path class=\"grid\" d=\"").append(gridLines.toString().strip()).append("\"/&gt;\n");</span>
@@ -659,7 +659,7 @@
 <span class="source-line-no">645</span><span id="line-645">            return;</span>
 <span class="source-line-no">646</span><span id="line-646">        }</span>
 <span class="source-line-no">647</span><span id="line-647">        int lineH = shown.stream().anyMatch(s -&gt; s.label.contains("\\frac")) ? 30 : 22;   // a stacked fraction is taller</span>
-<span class="source-line-no">648</span><span id="line-648">        double textW = shown.stream().mapToDouble(s -&gt; LaTexSvg.width(s.label, 14)).max().orElse(40);</span>
+<span class="source-line-no">648</span><span id="line-648">        double textW = shown.stream().mapToDouble(s -&gt; LaTeXSvg.width(s.label, 14)).max().orElse(40);</span>
 <span class="source-line-no">649</span><span id="line-649">        double w = textW + 50;</span>
 <span class="source-line-no">650</span><span id="line-650">        double h = shown.size() * lineH + 10;</span>
 <span class="source-line-no">651</span><span id="line-651">        double[][] corners = {</span>
@@ -698,10 +698,10 @@
 <span class="source-line-no">684</span><span id="line-684">        svg.append("  &lt;/g&gt;\n");</span>
 <span class="source-line-no">685</span><span id="line-685">    }</span>
 <span class="source-line-no">686</span><span id="line-686"></span>
-<span class="source-line-no">687</span><span id="line-687">    /** a label: TeX laid out as paths, in a group that gives it its color */</span>
-<span class="source-line-no">688</span><span id="line-688">    private static String label(String cls, String tex, double x, double y, double size, String anchor) {</span>
-<span class="source-line-no">689</span><span id="line-689">        return "&lt;g class=\"" + cls + "\" aria-label=\"" + LaTexSvg.escape(LaTexSvg.toPlain(tex)) + "\"&gt;"</span>
-<span class="source-line-no">690</span><span id="line-690">            + LaTexSvg.toPaths(tex, x, y, size, anchor) + "&lt;/g&gt;\n";</span>
+<span class="source-line-no">687</span><span id="line-687">    /** a label: LaTeX laid out as paths, in a group that gives it its color */</span>
+<span class="source-line-no">688</span><span id="line-688">    private static String label(String cls, String latex, double x, double y, double size, String anchor) {</span>
+<span class="source-line-no">689</span><span id="line-689">        return "&lt;g class=\"" + cls + "\" aria-label=\"" + LaTeXSvg.escape(LaTeXSvg.toPlain(latex)) + "\"&gt;"</span>
+<span class="source-line-no">690</span><span id="line-690">            + LaTeXSvg.toPaths(latex, x, y, size, anchor) + "&lt;/g&gt;\n";</span>
 <span class="source-line-no">691</span><span id="line-691">    }</span>
 <span class="source-line-no">692</span><span id="line-692"></span>
 <span class="source-line-no">693</span><span id="line-693">    private String css() {</span>
@@ -899,7 +899,7 @@
 <span class="source-line-no">885</span><span id="line-885">        return COLORS.get(series.size() % COLORS.size());</span>
 <span class="source-line-no">886</span><span id="line-886">    }</span>
 <span class="source-line-no">887</span><span id="line-887"></span>
-<span class="source-line-no">888</span><span id="line-888">    /** {@code (−1, 0)} as TeX: integers stay integers */</span>
+<span class="source-line-no">888</span><span id="line-888">    /** {@code (−1, 0)} as LaTeX: integers stay integers */</span>
 <span class="source-line-no">889</span><span id="line-889">    static String coordinates(double x, double y) {</span>
 <span class="source-line-no">890</span><span id="line-890">        return "(" + number(x) + ", " + number(y) + ")";</span>
 <span class="source-line-no">891</span><span id="line-891">    }</span>

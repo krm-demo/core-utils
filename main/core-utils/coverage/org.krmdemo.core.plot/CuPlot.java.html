@@ -25,7 +25,7 @@ import java.util.function.DoubleUnaryOperator;
  *     &lt;li&gt;functions as text ({@link MathExpr}), data points from JSON ({@code [[x, y], ...]} or
  *         {@code [{&quot;x&quot;: .., &quot;y&quot;: ..}, ...]}), single marks with labels;&lt;/li&gt;
  *     &lt;li&gt;intercepts with the axes and extrema are found and labelled, like {@code (−1, 0)};&lt;/li&gt;
- *     &lt;li&gt;labels and titles take TeX math ({@link LaTexSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};&lt;/li&gt;
+ *     &lt;li&gt;labels and titles take LaTeX math ({@link LaTeXSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};&lt;/li&gt;
  *     &lt;li&gt;ranges, ticks and the legend corner are chosen automatically, and can be set;&lt;/li&gt;
  *     &lt;li&gt;axes through the origin when it is visible (like a math textbook), a box otherwise;&lt;/li&gt;
  *     &lt;li&gt;{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,
@@ -85,22 +85,22 @@ public final class CuPlot {
     }
 
     /**
-     * @param tex the title, TeX math allowed: {@code y = x^2 - 2x - 3}
+     * @param latex the title, LaTeX math allowed: {@code y = x^2 - 2x - 3}
      * @return this plot
      */
-    public CuPlot title(String tex) {
-<span class="fc" id="L92">        this.title = tex;</span>
+    public CuPlot title(String latex) {
+<span class="fc" id="L92">        this.title = latex;</span>
 <span class="fc" id="L93">        return this;</span>
     }
 
     /**
-     * @param xTex the label of the horizontal axis (default {@code x})
-     * @param yTex the label of the vertical axis (default {@code y})
+     * @param xLatex the label of the horizontal axis (default {@code x})
+     * @param yLatex the label of the vertical axis (default {@code y})
      * @return this plot
      */
-    public CuPlot labels(String xTex, String yTex) {
-<span class="nc" id="L102">        this.xLabel = xTex;</span>
-<span class="nc" id="L103">        this.yLabel = yTex;</span>
+    public CuPlot labels(String xLatex, String yLatex) {
+<span class="nc" id="L102">        this.xLabel = xLatex;</span>
+<span class="nc" id="L103">        this.yLabel = yLatex;</span>
 <span class="nc" id="L104">        return this;</span>
     }
 
@@ -158,31 +158,31 @@ public final class CuPlot {
 
     /**
      * @param expr    a function of {@code x}
-     * @param texLabel its label in the legend (TeX math allowed); empty for none
+     * @param latexLabel its label in the legend (LaTeX math allowed); empty for none
      * @return this plot
      */
-    public CuPlot function(String expr, String texLabel) {
-<span class="fc" id="L165">        series.add(new Series(texLabel, MathExpr.parse(expr), null, true, nextColor(), false));</span>
+    public CuPlot function(String expr, String latexLabel) {
+<span class="fc" id="L165">        series.add(new Series(latexLabel, MathExpr.parse(expr), null, true, nextColor(), false));</span>
 <span class="fc" id="L166">        return this;</span>
     }
 
     /**
      * @param points   data points: {@code [[x, y], ...]} or {@code [{&quot;x&quot;: .., &quot;y&quot;: ..}, ...]} (as JSON gives them)
-     * @param texLabel the label in the legend
+     * @param latexLabel the label in the legend
      * @return this plot
      */
-    public CuPlot points(Collection&lt;?&gt; points, String texLabel) {
-<span class="fc" id="L175">        series.add(new Series(texLabel, null, toPoints(points), false, nextColor(), false));</span>
+    public CuPlot points(Collection&lt;?&gt; points, String latexLabel) {
+<span class="fc" id="L175">        series.add(new Series(latexLabel, null, toPoints(points), false, nextColor(), false));</span>
 <span class="fc" id="L176">        return this;</span>
     }
 
     /**
      * @param points   data points, connected by a line
-     * @param texLabel the label in the legend
+     * @param latexLabel the label in the legend
      * @return this plot
      */
-    public CuPlot line(Collection&lt;?&gt; points, String texLabel) {
-<span class="nc" id="L185">        series.add(new Series(texLabel, null, toPoints(points), true, nextColor(), false));</span>
+    public CuPlot line(Collection&lt;?&gt; points, String latexLabel) {
+<span class="nc" id="L185">        series.add(new Series(latexLabel, null, toPoints(points), true, nextColor(), false));</span>
 <span class="nc" id="L186">        return this;</span>
     }
 
@@ -192,7 +192,7 @@ public final class CuPlot {
      */
     public CuPlot color(String color) {
 <span class="fc" id="L194">        Series last = last();</span>
-<span class="fc" id="L195">        series.set(series.size() - 1, last.with(LaTexSvg.cssColor(color), last.dashed));</span>
+<span class="fc" id="L195">        series.set(series.size() - 1, last.with(LaTeXSvg.cssColor(color), last.dashed));</span>
 <span class="fc" id="L196">        return this;</span>
     }
 
@@ -306,11 +306,11 @@ public final class CuPlot {
     /**
      * @param x        the x of the mark
      * @param y        the y of the mark
-     * @param texLabel its label; {@code null} for the coordinates, like {@code (1, −4)}
+     * @param latexLabel its label; {@code null} for the coordinates, like {@code (1, −4)}
      * @return this plot
      */
-    public CuPlot mark(double x, double y, String texLabel) {
-<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        marks.add(new Mark(x, y, texLabel == null ? coordinates(x, y) : texLabel, COLORS.get(0), 0));</span>
+    public CuPlot mark(double x, double y, String latexLabel) {
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        marks.add(new Mark(x, y, latexLabel == null ? coordinates(x, y) : latexLabel, COLORS.get(0), 0));</span>
 <span class="fc" id="L314">        return this;</span>
     }
 
@@ -458,7 +458,7 @@ public final class CuPlot {
 <span class="fc" id="L458">            .append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
 <span class="fc" id="L459">            .append(&quot;\&quot;&gt;\n&quot;);</span>
 <span class="fc bfc" id="L460" title="All 2 branches covered.">        if (title != null) {</span>
-<span class="fc" id="L461">            svg.append(&quot;  &lt;title&gt;&quot;).append(LaTexSvg.escape(LaTexSvg.toPlain(title))).append(&quot;&lt;/title&gt;\n&quot;);</span>
+<span class="fc" id="L461">            svg.append(&quot;  &lt;title&gt;&quot;).append(LaTeXSvg.escape(LaTeXSvg.toPlain(title))).append(&quot;&lt;/title&gt;\n&quot;);</span>
         }
 <span class="fc" id="L463">        svg.append(&quot;  &lt;style&gt;&quot;).append(css()).append(&quot;&lt;/style&gt;\n&quot;);</span>
 <span class="fc" id="L464">        svg.append(&quot;  &lt;defs&gt;&lt;clipPath id=\&quot;area\&quot;&gt;&lt;rect x=\&quot;&quot;).append(left).append(&quot;\&quot; y=\&quot;&quot;).append(top)</span>
@@ -508,7 +508,7 @@ public final class CuPlot {
             }
 <span class="fc" id="L509">            svg.append(&quot;  &lt;circle class=\&quot;mark\&quot; cx=\&quot;&quot;).append(n(px)).append(&quot;\&quot; cy=\&quot;&quot;).append(n(py))</span>
 <span class="fc" id="L510">                .append(&quot;\&quot; r=\&quot;4.5\&quot; fill=\&quot;&quot;).append(m.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L511">            double textW = LaTexSvg.width(m.label, 13);</span>
+<span class="fc" id="L511">            double textW = LaTeXSvg.width(m.label, 13);</span>
 <span class="fc" id="L512">            List&lt;Integer&gt; anchors = new ArrayList&lt;&gt;(List.of(m.anchor, 0, 2, 1, 4, 3));</span>
 <span class="pc bpc" id="L513" title="1 of 2 branches missed.">            for (int a : anchors.stream().distinct().toList()) {</span>
 <span class="fc bfc" id="L514" title="All 6 branches covered.">                String anchor = a == 1 ? &quot;end&quot; : (a == 3 || a == 4) ? &quot;middle&quot; : &quot;start&quot;;</span>
@@ -606,7 +606,7 @@ public final class CuPlot {
             }
 <span class="fc" id="L607">            ticks.append(&quot; M&quot;).append(n(px)).append(',').append(n(axisY - 3)).append(&quot; v6&quot;);</span>
 <span class="fc bfc" id="L608" title="All 2 branches covered.">            if (!skipXTicks.contains(Math.round(t * 1e6))) {</span>
-<span class="fc" id="L609">                labels.append(&quot;    &quot;).append(LaTexSvg.toPaths(number(t), px, axisY + 18, 12, &quot;middle&quot;)).append('\n');</span>
+<span class="fc" id="L609">                labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(number(t), px, axisY + 18, 12, &quot;middle&quot;)).append('\n');</span>
             }
         }
 <span class="fc bfc" id="L612" title="All 2 branches covered.">        for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v &lt;= fr.yr[1] + 1e-9; v += yStep) {</span>
@@ -618,11 +618,11 @@ public final class CuPlot {
             }
 <span class="fc" id="L619">            ticks.append(&quot; M&quot;).append(n(axisX - 3)).append(',').append(n(py)).append(&quot; h6&quot;);</span>
 <span class="fc bfc" id="L620" title="All 2 branches covered.">            if (!skipYTicks.contains(Math.round(t * 1e6))) {</span>
-<span class="fc" id="L621">                labels.append(&quot;    &quot;).append(LaTexSvg.toPaths(number(t), axisX - 7, py + 4, 12, &quot;end&quot;)).append('\n');</span>
+<span class="fc" id="L621">                labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(number(t), axisX - 7, py + 4, 12, &quot;end&quot;)).append('\n');</span>
             }
         }
 <span class="pc bpc" id="L624" title="2 of 4 branches missed.">        if (originX &amp;&amp; originY) {</span>
-<span class="fc" id="L625">            labels.append(&quot;    &quot;).append(LaTexSvg.toPaths(&quot;0&quot;, axisX - 7, axisY + 18, 12, &quot;end&quot;)).append('\n');</span>
+<span class="fc" id="L625">            labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(&quot;0&quot;, axisX - 7, axisY + 18, 12, &quot;end&quot;)).append('\n');</span>
         }
 <span class="pc bpc" id="L627" title="1 of 2 branches missed.">        if (grid) {</span>
 <span class="fc" id="L628">            svg.append(&quot;  &lt;path class=\&quot;grid\&quot; d=\&quot;&quot;).append(gridLines.toString().strip()).append(&quot;\&quot;/&gt;\n&quot;);</span>
@@ -645,7 +645,7 @@ public final class CuPlot {
 <span class="nc" id="L645">            return;</span>
         }
 <span class="pc bpc" id="L647" title="1 of 2 branches missed.">        int lineH = shown.stream().anyMatch(s -&gt; s.label.contains(&quot;\\frac&quot;)) ? 30 : 22;   // a stacked fraction is taller</span>
-<span class="fc" id="L648">        double textW = shown.stream().mapToDouble(s -&gt; LaTexSvg.width(s.label, 14)).max().orElse(40);</span>
+<span class="fc" id="L648">        double textW = shown.stream().mapToDouble(s -&gt; LaTeXSvg.width(s.label, 14)).max().orElse(40);</span>
 <span class="fc" id="L649">        double w = textW + 50;</span>
 <span class="fc" id="L650">        double h = shown.size() * lineH + 10;</span>
 <span class="fc" id="L651">        double[][] corners = {</span>
@@ -684,10 +684,10 @@ public final class CuPlot {
 <span class="fc" id="L684">        svg.append(&quot;  &lt;/g&gt;\n&quot;);</span>
 <span class="fc" id="L685">    }</span>
 
-    /** a label: TeX laid out as paths, in a group that gives it its color */
-    private static String label(String cls, String tex, double x, double y, double size, String anchor) {
-<span class="fc" id="L689">        return &quot;&lt;g class=\&quot;&quot; + cls + &quot;\&quot; aria-label=\&quot;&quot; + LaTexSvg.escape(LaTexSvg.toPlain(tex)) + &quot;\&quot;&gt;&quot;</span>
-<span class="fc" id="L690">            + LaTexSvg.toPaths(tex, x, y, size, anchor) + &quot;&lt;/g&gt;\n&quot;;</span>
+    /** a label: LaTeX laid out as paths, in a group that gives it its color */
+    private static String label(String cls, String latex, double x, double y, double size, String anchor) {
+<span class="fc" id="L689">        return &quot;&lt;g class=\&quot;&quot; + cls + &quot;\&quot; aria-label=\&quot;&quot; + LaTeXSvg.escape(LaTeXSvg.toPlain(latex)) + &quot;\&quot;&gt;&quot;</span>
+<span class="fc" id="L690">            + LaTeXSvg.toPaths(latex, x, y, size, anchor) + &quot;&lt;/g&gt;\n&quot;;</span>
     }
 
     private String css() {
@@ -885,7 +885,7 @@ public final class CuPlot {
 <span class="fc" id="L885">        return COLORS.get(series.size() % COLORS.size());</span>
     }
 
-    /** {@code (−1, 0)} as TeX: integers stay integers */
+    /** {@code (−1, 0)} as LaTeX: integers stay integers */
     static String coordinates(double x, double y) {
 <span class="fc" id="L890">        return &quot;(&quot; + number(x) + &quot;, &quot; + number(y) + &quot;)&quot;;</span>
     }

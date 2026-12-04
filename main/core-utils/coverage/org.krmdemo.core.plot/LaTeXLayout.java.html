@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TexLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">TexLayout.java</span></div><h1>TexLayout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeXLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTeXLayout.java</span></div><h1>LaTeXLayout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -8,16 +8,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Lays out a formula the way TeX does, and draws it as SVG paths: math italic letters, upright digits, words and
- * operators; TeX's spacing around {@code +} and {@code =}; scripts at 70% and 50%; stacked fractions with a rule;
+ * Lays out a formula the way LaTeX does, and draws it as SVG paths: math italic letters, upright digits, words and
+ * operators; LaTeX's spacing around {@code +} and {@code =}; scripts at 70% and 50%; stacked fractions with a rule;
  * a radical sign with a bar. The measures come from the MATH table of Latin Modern Math, the glyphs from
  * {@link SvgGlyphs}: no font is needed to show the result.
  * &lt;p&gt;
  * All lengths are in em of the base size; y grows down, 0 is the baseline.
  */
-final class TexLayout {
+final class LaTeXLayout {
 
-    /** TeX's atom classes: they decide the spacing */
+    /** LaTeX's atom classes: they decide the spacing */
 <span class="fc" id="L21">    enum Kind { ORD, OP, BIN, REL, OPEN, CLOSE, PUNCT }</span>
 
     /** a glyph (or, when the fonts have none, a character for a {@code &lt;text&gt;}) or a rule */
@@ -53,7 +53,7 @@ final class TexLayout {
         double d;                     // below the baseline
 <span class="fc" id="L54">        Kind kind = Kind.ORD;</span>
         boolean italicEnd;
-        /** a word of text: a space in the source next to it is a word space (math ignores spaces, like TeX) */
+        /** a word of text: a space in the source next to it is a word space (math ignores spaces, like LaTeX) */
         boolean word;
 
         void add(Box other, double dx, double dy) {
@@ -115,7 +115,7 @@ final class TexLayout {
     private final String src;
     private int pos;
 
-<span class="fc" id="L118">    private TexLayout(String src) {</span>
+<span class="fc" id="L118">    private LaTeXLayout(String src) {</span>
 <span class="fc" id="L119">        this.src = src;</span>
 <span class="fc" id="L120">    }</span>
 
@@ -140,13 +140,13 @@ final class TexLayout {
     }
 
     /**
-     * @param tex  a formula, like {@code e^{i\pi} + 1 = 0}
-     * @param font {@code null} for math; {@link SvgGlyphs#RM} or {@link SvgGlyphs#BF} for literal text (no TeX)
+     * @param latex  a formula, like {@code e^{i\pi} + 1 = 0}
+     * @param font {@code null} for math; {@link SvgGlyphs#RM} or {@link SvgGlyphs#BF} for literal text (no LaTeX)
      * @return the laid out formula, in em
      */
-    static Box layout(String tex, String font) {
-<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        String s = tex == null ? &quot;&quot; : tex;</span>
-<span class="fc bfc" id="L149" title="All 2 branches covered.">        TexLayout layout = new TexLayout(s.replace(&quot;$&quot;, font == null ? &quot;&quot; : &quot;$&quot;));</span>
+    static Box layout(String latex, String font) {
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        String s = latex == null ? &quot;&quot; : latex;</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        LaTeXLayout layout = new LaTeXLayout(s.replace(&quot;$&quot;, font == null ? &quot;&quot; : &quot;$&quot;));</span>
 <span class="fc bfc" id="L150" title="All 2 branches covered.">        if (font != null) {</span>
 <span class="fc" id="L151">            return layout.literal(new Style(0, font, true, null));</span>
         }
@@ -352,7 +352,7 @@ final class TexLayout {
 <span class="nc" id="L352">            case &quot;sqrt&quot; -&gt; atoms.add(radical(argument(st), st));</span>
             case &quot;color&quot;, &quot;textcolor&quot; -&gt; {
 <span class="fc" id="L354">                String color = rawArgument();</span>
-<span class="fc" id="L355">                atoms.add(argument(st.color(LaTexSvg.cssColor(color))));</span>
+<span class="fc" id="L355">                atoms.add(argument(st.color(LaTeXSvg.cssColor(color))));</span>
 <span class="fc" id="L356">            }</span>
             case &quot;text&quot;, &quot;textrm&quot;, &quot;mbox&quot; -&gt; {
 <span class="fc" id="L358">                Box b = argument(st.font(SvgGlyphs.RM, true));</span>
@@ -415,7 +415,7 @@ final class TexLayout {
 <span class="fc" id="L415">        double s = st.scale();</span>
 <span class="fc" id="L416">        SvgGlyphs.Glyph g = SvgGlyphs.get(font, cp);</span>
 <span class="pc bpc" id="L417" title="3 of 4 branches missed.">        if (g == null &amp;&amp; !font.equals(SvgGlyphs.RM)) {</span>
-<span class="nc" id="L418">            g = SvgGlyphs.get(SvgGlyphs.RM, cp);              // no italic Cyrillic: upright, like in TeX</span>
+<span class="nc" id="L418">            g = SvgGlyphs.get(SvgGlyphs.RM, cp);              // no italic Cyrillic: upright, like in LaTeX</span>
         }
 <span class="fc" id="L420">        Item item = new Item();</span>
 <span class="fc" id="L421">        item.scale = s;</span>
@@ -444,7 +444,7 @@ final class TexLayout {
 <span class="fc" id="L444">        return b;</span>
     }
 
-    /** TeX's spacing between atom classes (text style; scripts get only the thin spaces) */
+    /** LaTeX's spacing between atom classes (text style; scripts get only the thin spaces) */
     private static double space(Kind a, Kind b, Style st) {
 <span class="fc bfc" id="L449" title="All 2 branches covered.">        boolean script = st.level &gt; 0;</span>
 <span class="fc" id="L450">        double s = st.scale();</span>
@@ -657,13 +657,13 @@ final class TexLayout {
 <span class="nc" id="L657">                fallbacks.append(&quot;&lt;text x=\&quot;&quot;).append(n(ox)).append(&quot;\&quot; y=\&quot;&quot;).append(n(oy)).append(&quot;\&quot; font-size=\&quot;&quot;)</span>
 <span class="nc" id="L658">                    .append(n(i.scale * size)).append(&quot;\&quot; font-family=\&quot;serif\&quot;&quot;)</span>
 <span class="nc bnc" id="L659" title="All 2 branches missed.">                    .append(i.color == null ? &quot;&quot; : &quot; fill=\&quot;&quot; + i.color + &quot;\&quot;&quot;).append('&gt;')</span>
-<span class="nc" id="L660">                    .append(LaTexSvg.escape(i.fallback)).append(&quot;&lt;/text&gt;&quot;);</span>
+<span class="nc" id="L660">                    .append(LaTeXSvg.escape(i.fallback)).append(&quot;&lt;/text&gt;&quot;);</span>
             }
 <span class="fc" id="L662">        }</span>
 <span class="fc" id="L663">        StringBuilder out = new StringBuilder();</span>
 <span class="fc" id="L664">        paths.forEach((color, d) -&gt; {</span>
 <span class="pc bpc" id="L665" title="1 of 2 branches missed.">            if (!d.isEmpty()) {</span>
-<span class="fc bfc" id="L666" title="All 2 branches covered.">                out.append(&quot;&lt;path&quot;).append(color.isEmpty() ? &quot;&quot; : &quot; fill=\&quot;&quot; + LaTexSvg.escape(color) + &quot;\&quot;&quot;)</span>
+<span class="fc bfc" id="L666" title="All 2 branches covered.">                out.append(&quot;&lt;path&quot;).append(color.isEmpty() ? &quot;&quot; : &quot; fill=\&quot;&quot; + LaTeXSvg.escape(color) + &quot;\&quot;&quot;)</span>
 <span class="fc" id="L667">                    .append(&quot; d=\&quot;&quot;).append(d).append(&quot;\&quot;/&gt;&quot;);</span>
             }
 <span class="fc" id="L669">        });</span>
@@ -704,7 +704,7 @@ final class TexLayout {
 <span class="fc" id="L704">            } else {</span>
 <span class="nc" id="L705">                fallbacks.append(&quot;&lt;text x=\&quot;&quot;).append(n(cell)).append(&quot;\&quot; y=\&quot;&quot;).append(n(y)).append(&quot;\&quot; font-size=\&quot;&quot;)</span>
 <span class="nc bnc" id="L706" title="All 4 branches missed.">                    .append(n(size)).append(&quot;\&quot; font-family=\&quot;monospace\&quot;&quot;).append(attrs == null || attrs.isBlank() ? &quot;&quot; : &quot; &quot; + attrs.strip()).append('&gt;')</span>
-<span class="nc" id="L707">                    .append(LaTexSvg.escape(new String(Character.toChars(cps[i])))).append(&quot;&lt;/text&gt;&quot;);</span>
+<span class="nc" id="L707">                    .append(LaTeXSvg.escape(new String(Character.toChars(cps[i])))).append(&quot;&lt;/text&gt;&quot;);</span>
             }
         }
 <span class="pc bpc" id="L710" title="1 of 4 branches missed.">        String at = attrs == null || attrs.isBlank() ? &quot;&quot; : &quot; &quot; + attrs.strip();</span>

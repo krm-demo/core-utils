@@ -1,2 +1,2 @@
-$ th-tool eval "cu.tex('\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618')"
+$ th-tool eval "cu.latex('\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618')"
 φ = (1 + √5)/2 ≈ 1.618

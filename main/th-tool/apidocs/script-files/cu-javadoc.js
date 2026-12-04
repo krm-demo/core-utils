@@ -14,7 +14,7 @@
     });
   }
 
-  function renderTex() {
+  function renderLatex() {
     var nodes = document.querySelectorAll(".cu-latex");
     if (!nodes.length) return;
     var base = "https://cdn.jsdelivr.net/npm/katex@0.16/dist/";
@@ -55,7 +55,7 @@
   }
 
   function start() {
-    renderTex();
+    renderLatex();
     renderDot();
   }
 

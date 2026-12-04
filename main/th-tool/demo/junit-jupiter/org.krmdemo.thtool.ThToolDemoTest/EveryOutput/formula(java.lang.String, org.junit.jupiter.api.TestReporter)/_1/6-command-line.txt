@@ -1,2 +1,2 @@
-$ th-tool eval "cu.tex('\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}')"
+$ th-tool eval "cu.latex('\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}')"
 e^(iπ) + 1 = 0

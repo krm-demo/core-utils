@@ -1,2 +1,2 @@
-$ th-tool eval "cu.tex('a^2 + b^2 = c^2')"
+$ th-tool eval "cu.latex('a^2 + b^2 = c^2')"
 a² + b² = c²

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTexSvg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTexSvg.java</span></div><h1>LaTexSvg.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeXSvg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTeXSvg.java</span></div><h1>LaTeXSvg.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
 
 import org.krmdemo.cu.CU;
 
@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * TeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
- * {@code &lt;path&gt;} (Latin Modern, the Computer Modern of TeX), so it looks like LaTeX and the same everywhere.
+ * LaTeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
+ * {@code &lt;path&gt;} (Latin Modern, the Computer Modern of LaTeX), so it looks like LaTeX and the same everywhere.
  * &lt;ul&gt;
  *     &lt;li&gt;runs of one or two letters are math italic (variables: {@code x}, {@code 4ac}); words, digits and
- *         operators are upright; {@code -} becomes a real minus sign; TeX's spacing around {@code +}, {@code =};&lt;/li&gt;
+ *         operators are upright; {@code -} becomes a real minus sign; LaTeX's spacing around {@code +}, {@code =};&lt;/li&gt;
  *     &lt;li&gt;{@code x^2}, {@code x^{n+1}}, {@code a_1}, {@code a_{ij}}: superscripts and subscripts;&lt;/li&gt;
  *     &lt;li&gt;{@code \alpha ... \omega}, {@code \Delta}, {@code \pi}: Greek letters;&lt;/li&gt;
  *     &lt;li&gt;{@code \cdot \times \pm \mp \le \ge \ne \approx \infty \to \in \sum \int \partial \circ}: symbols;&lt;/li&gt;
@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * Anything else is shown as written, so a label never disappears.
  */
 @CU
-public final class LaTexSvg {
+public final class LaTeXSvg {
 
 <span class="fc" id="L29">    private static final Pattern COLOR = Pattern.compile(&quot;#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|C[0-9]&quot;);</span>
 
@@ -57,45 +57,45 @@ public final class LaTexSvg {
         &quot;sin&quot;, &quot;cos&quot;, &quot;tan&quot;, &quot;cot&quot;, &quot;arcsin&quot;, &quot;arccos&quot;, &quot;arctan&quot;, &quot;sinh&quot;, &quot;cosh&quot;, &quot;tanh&quot;,
         &quot;exp&quot;, &quot;ln&quot;, &quot;log&quot;, &quot;lg&quot;, &quot;min&quot;, &quot;max&quot;, &quot;lim&quot;, &quot;det&quot;, &quot;gcd&quot;);
 
-    private LaTexSvg() {
+    private LaTeXSvg() {
     }
 
     /**
-     * @param tex    a label with TeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
+     * @param latex    a label with LaTeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
      * @param x      where the label starts (its middle, its end: after {@code anchor})
      * @param y      its baseline
      * @param size   the font size, px
      * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}
      * @return SVG {@code &lt;path&gt;} elements (no text, no font): the fill of the default color comes from the parent
      */
-    public static String toPaths(String tex, double x, double y, double size, String anchor) {
-<span class="fc" id="L72">        return TexLayout.svg(TexLayout.layout(tex, null), x, y, size, anchor);</span>
+    public static String toPaths(String latex, double x, double y, double size, String anchor) {
+<span class="fc" id="L72">        return LaTeXLayout.svg(LaTeXLayout.layout(latex, null), x, y, size, anchor);</span>
     }
 
     /**
-     * @param tex  a label with TeX math
+     * @param latex  a label with LaTeX math
      * @param size the font size, px
      * @return its width, px
      */
-    public static double width(String tex, double size) {
-<span class="fc" id="L81">        return TexLayout.layout(tex, null).w * size;</span>
+    public static double width(String latex, double size) {
+<span class="fc" id="L81">        return LaTeXLayout.layout(latex, null).w * size;</span>
     }
 
     /**
-     * @param text plain text, in any language: no TeX in it
+     * @param text plain text, in any language: no LaTeX in it
      * @return it, for every output: {@code cu.text('Euler’s number').size(14).bold().paths(75, 84, 'middle')}
      */
-    public static LaTex text(String text) {
-<span class="nc" id="L89">        return LaTex.text(text);</span>
+    public static LaTeX text(String text) {
+<span class="nc" id="L89">        return LaTeX.text(text);</span>
     }
 
     /**
-     * @param tex a label with TeX math
+     * @param latex a label with LaTeX math
      * @return the same label as plain Unicode text (for a {@code &lt;title&gt;} or a width estimate)
      */
-    public static String toPlain(String tex) {
+    public static String toPlain(String latex) {
 <span class="fc" id="L97">        StringBuilder out = new StringBuilder();</span>
-<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        Renderer renderer = new Renderer(tex == null ? &quot;&quot; : tex.replace(&quot;$&quot;, &quot;&quot;), out);</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        Renderer renderer = new Renderer(latex == null ? &quot;&quot; : latex.replace(&quot;$&quot;, &quot;&quot;), out);</span>
 <span class="fc" id="L99">        renderer.plain = true;</span>
 <span class="fc" id="L100">        renderer.group(false, 0);</span>
 <span class="fc" id="L101">        return out.toString().replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;).replace(&quot;\u200B&quot;, &quot;&quot;)</span>
@@ -103,7 +103,7 @@ public final class LaTexSvg {
     }
 
     /**
-     * @param texts     labels with TeX math, like the lines of a caption
+     * @param texts     labels with LaTeX math, like the lines of a caption
      * @param separator what goes between them
      * @return the labels as plain Unicode text, joined
      */
@@ -133,29 +133,29 @@ public final class LaTexSvg {
     }
 
     /**
-     * @param tex TeX math as this class takes it
-     * @return the same TeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
+     * @param latex LaTeX math as this class takes it
+     * @return the same LaTeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
      */
-    public static String mathJax(String tex) {
-<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        return java.util.regex.Pattern.compile(&quot;\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}&quot;).matcher(tex == null ? &quot;&quot; : tex)</span>
+    public static String mathJax(String latex) {
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        return java.util.regex.Pattern.compile(&quot;\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}&quot;).matcher(latex == null ? &quot;&quot; : latex)</span>
 <span class="fc" id="L141">            .replaceAll(m -&gt; java.util.regex.Matcher.quoteReplacement(&quot;\\&quot; + m.group(1) + &quot;{&quot; + cssColor(m.group(2)) + &quot;}&quot;));</span>
     }
 
     /**
-     * @param tex a formula in TeX
-     * @return the formula for every output: {@code cu.tex(f).svg()}, {@code .md()}, {@code .html()}, plain text
+     * @param latex a formula in LaTeX
+     * @return the formula for every output: {@code cu.latex(f).svg()}, {@code .md()}, {@code .html()}, plain text
      */
-    public static LaTex tex(String tex) {
-<span class="fc" id="L149">        return LaTex.of(tex);</span>
+    public static LaTeX latex(String latex) {
+<span class="fc" id="L149">        return LaTeX.of(latex);</span>
     }
 
     /**
      * @param color a CSS color, {@code #hex} or {@code C0 ... C9}
-     * @param tex   TeX math
-     * @return {@code \color{#hex}{tex}}, for templates (expression strings cannot hold a backslash command)
+     * @param latex   LaTeX math
+     * @return {@code \color{#hex}{latex}}, for templates (expression strings cannot hold a backslash command)
      */
-    public static String colored(String color, String tex) {
-<span class="fc" id="L158">        return &quot;\\color{&quot; + cssColor(color) + &quot;}{&quot; + tex + &quot;}&quot;;</span>
+    public static String colored(String color, String latex) {
+<span class="fc" id="L158">        return &quot;\\color{&quot; + cssColor(color) + &quot;}{&quot; + latex + &quot;}&quot;;</span>
     }
 
     /**

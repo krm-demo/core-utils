@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SvgText.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">SvgText.java</span></div><h1>SvgText.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
 
 /**
- * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of TeX), so a
+ * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a
  * picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.
  * &lt;ul&gt;
- *     &lt;li&gt;formulas and labels: {@link LaTex#paths(double, double, String)}, {@link LaTexSvg#toPaths};&lt;/li&gt;
- *     &lt;li&gt;plain text in any language: {@link LaTex#text(String)};&lt;/li&gt;
+ *     &lt;li&gt;formulas and labels: {@link LaTeX#paths(double, double, String)}, {@link LaTeXSvg#toPaths};&lt;/li&gt;
+ *     &lt;li&gt;plain text in any language: {@link LaTeX#text(String)};&lt;/li&gt;
  *     &lt;li&gt;monospace (code, JSON, YAML): {@link #mono(String, double, double, double, String)}.&lt;/li&gt;
  * &lt;/ul&gt;
  */
 public final class SvgText {
 
     /** the width of a character of LM Mono 10, in em */
-    public static final double MONO_ADVANCE = TexLayout.MONO_ADVANCE;
+    public static final double MONO_ADVANCE = LaTeXLayout.MONO_ADVANCE;
 
     private SvgText() {
     }
@@ -26,7 +26,7 @@ public final class SvgText {
      * @return a {@code &lt;path&gt;} with all the letters, or &quot;&quot; for blank text
      */
     public static String mono(String text, double x, double y, double size, String attrs) {
-<span class="fc" id="L29">        return TexLayout.mono(text, x, y, size, attrs);</span>
+<span class="fc" id="L29">        return LaTeXLayout.mono(text, x, y, size, attrs);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

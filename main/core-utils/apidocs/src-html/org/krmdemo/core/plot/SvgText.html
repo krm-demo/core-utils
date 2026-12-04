@@ -15,18 +15,18 @@
 <pre><span class="source-line-no">001</span><span id="line-1">package org.krmdemo.core.plot;</span>
 <span class="source-line-no">002</span><span id="line-2"></span>
 <span class="source-line-no">003</span><span id="line-3">/**</span>
-<span class="source-line-no">004</span><span id="line-4"> * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of TeX), so a</span>
+<span class="source-line-no">004</span><span id="line-4"> * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a</span>
 <span class="source-line-no">005</span><span id="line-5"> * picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.</span>
 <span class="source-line-no">006</span><span id="line-6"> * &lt;ul&gt;</span>
-<span class="source-line-no">007</span><span id="line-7"> *     &lt;li&gt;formulas and labels: {@link LaTex#paths(double, double, String)}, {@link LaTexSvg#toPaths};&lt;/li&gt;</span>
-<span class="source-line-no">008</span><span id="line-8"> *     &lt;li&gt;plain text in any language: {@link LaTex#text(String)};&lt;/li&gt;</span>
+<span class="source-line-no">007</span><span id="line-7"> *     &lt;li&gt;formulas and labels: {@link LaTeX#paths(double, double, String)}, {@link LaTeXSvg#toPaths};&lt;/li&gt;</span>
+<span class="source-line-no">008</span><span id="line-8"> *     &lt;li&gt;plain text in any language: {@link LaTeX#text(String)};&lt;/li&gt;</span>
 <span class="source-line-no">009</span><span id="line-9"> *     &lt;li&gt;monospace (code, JSON, YAML): {@link #mono(String, double, double, double, String)}.&lt;/li&gt;</span>
 <span class="source-line-no">010</span><span id="line-10"> * &lt;/ul&gt;</span>
 <span class="source-line-no">011</span><span id="line-11"> */</span>
 <span class="source-line-no">012</span><span id="line-12">public final class SvgText {</span>
 <span class="source-line-no">013</span><span id="line-13"></span>
 <span class="source-line-no">014</span><span id="line-14">    /** the width of a character of LM Mono 10, in em */</span>
-<span class="source-line-no">015</span><span id="line-15">    public static final double MONO_ADVANCE = TexLayout.MONO_ADVANCE;</span>
+<span class="source-line-no">015</span><span id="line-15">    public static final double MONO_ADVANCE = LaTeXLayout.MONO_ADVANCE;</span>
 <span class="source-line-no">016</span><span id="line-16"></span>
 <span class="source-line-no">017</span><span id="line-17">    private SvgText() {</span>
 <span class="source-line-no">018</span><span id="line-18">    }</span>
@@ -40,7 +40,7 @@
 <span class="source-line-no">026</span><span id="line-26">     * @return a {@code &lt;path&gt;} with all the letters, or "" for blank text</span>
 <span class="source-line-no">027</span><span id="line-27">     */</span>
 <span class="source-line-no">028</span><span id="line-28">    public static String mono(String text, double x, double y, double size, String attrs) {</span>
-<span class="source-line-no">029</span><span id="line-29">        return TexLayout.mono(text, x, y, size, attrs);</span>
+<span class="source-line-no">029</span><span id="line-29">        return LaTeXLayout.mono(text, x, y, size, attrs);</span>
 <span class="source-line-no">030</span><span id="line-30">    }</span>
 <span class="source-line-no">031</span><span id="line-31">}</span>
 

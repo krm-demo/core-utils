@@ -1,6 +1,6 @@
-$ th-tool --var-file page=build/demo-typos/tex-backslash/page.json process build/demo-typos/tex-backslash/page.html
-error: build/demo-typos/tex-backslash/page.html:2:6: syntax error in 'cu.tex('e^{i\pi} + 1 = 0').svg()'
-   2 | <p>[(${cu.tex('e^{i\pi} + 1 = 0').svg()})]</p>
-     |                    ^^^
-  hint: TeX in an expression string needs a double backslash: '\\pi' (or keep the TeX in a JSON file: cu.tex(data.formula))
+$ th-tool --var-file page=build/demo-typos/latex-backslash/page.json process build/demo-typos/latex-backslash/page.html
+error: build/demo-typos/latex-backslash/page.html:2:6: syntax error in 'cu.latex('e^{i\pi} + 1 = 0').svg()'
+   2 | <p>[(${cu.latex('e^{i\pi} + 1 = 0').svg()})]</p>
+     |                      ^^^
+  hint: LaTeX in an expression string needs a double backslash: '\\pi' (or keep the LaTeX in a JSON file: cu.latex(data.formula))
   (--debug or TH_TOOL_DEBUG=1 for details)
