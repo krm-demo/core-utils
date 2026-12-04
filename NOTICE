@@ -1,0 +1,8 @@
+core-utils
+Copyright 2025-2026 krm-demo
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The core-utils jar bundles subsets of the DejaVu fonts
+(org/krmdemo/core/plot/fonts), which are distributed under their own license:
+see LICENSE-DejaVu.txt next to the font files.

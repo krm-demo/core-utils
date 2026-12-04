@@ -80,6 +80,6 @@ public class BadgesHelper {
      * @return the license badge of this project
      */
     public Badge license() {
-        return Badges.license("MIT");
+        return Badges.license("Apache-2.0");
     }
 }

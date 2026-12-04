@@ -65,7 +65,7 @@ public final class Badges {
     }
 
     /**
-     * @param spdxId a license identifier, like {@code MIT}
+     * @param spdxId a license identifier, like {@code Apache-2.0} or {@code MIT}
      * @return a license badge
      */
     public static Badge license(String spdxId) {
