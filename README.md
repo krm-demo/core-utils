@@ -124,7 +124,7 @@ Badges.mavenCentral("io.github.krm-demo", "core-utils", "21.30.2").markdown();
 ```
 
 `core-utils-javadoc` adds `{@cu.src}` (a link to the source at the release tag), `{@cu.tested}` (✅ with the test
-counts of the same build), `{@cu.tex …}`, `{@cu.dot …}` and `{@cu.img …}` to JavaDoc.
+counts of the same build), `{@cu.latex …}`, `{@cu.dot …}` and `{@cu.img …}` to JavaDoc.
 
 ## More
 

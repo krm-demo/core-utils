@@ -1,4 +1,4 @@
-// Renders the output of the {@cu.tex} and {@cu.dot} taglets in JavaDoc pages.
+// Renders the output of the {@cu.latex} and {@cu.dot} taglets in JavaDoc pages.
 // Added to the pages with `javadoc --add-script cu-javadoc.js`; the libraries are loaded from jsDelivr
 // only when a page has something to render.
 (function () {
@@ -15,7 +15,7 @@
   }
 
   function renderTex() {
-    var nodes = document.querySelectorAll(".cu-tex");
+    var nodes = document.querySelectorAll(".cu-latex");
     if (!nodes.length) return;
     var base = "https://cdn.jsdelivr.net/npm/katex@0.16/dist/";
     load("link", { rel: "stylesheet", href: base + "katex.min.css" });
@@ -23,7 +23,7 @@
       nodes.forEach(function (node) {
         try {
           window.katex.render(node.textContent, node, {
-            displayMode: node.classList.contains("cu-tex-block"),
+            displayMode: node.classList.contains("cu-latex-block"),
             throwOnError: false
           });
         } catch (e) {

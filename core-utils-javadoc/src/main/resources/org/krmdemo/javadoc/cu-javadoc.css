@@ -11,7 +11,7 @@
 .cu-img svg, .cu-img img, figure.cu-dot svg { max-width: 100%; height: auto; }
 .cu-img figcaption { font-size: 0.85em; color: #57606a; margin-top: 0.25em; }
 
-.cu-tex-block { display: block; text-align: center; margin: 0.75em 0; }
+.cu-latex-block { display: block; text-align: center; margin: 0.75em 0; }
 pre.cu-dot { color: #57606a; }
 
 .cu-error { color: #cf222e; font-family: var(--code-font-family, monospace); }

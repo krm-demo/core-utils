@@ -40,8 +40,8 @@ tasks.javadoc {
         "org.krmdemo.javadoc.SrcTaglet",
         "org.krmdemo.javadoc.TestedTaglet",
         "org.krmdemo.javadoc.ImgTaglet",
-        "org.krmdemo.javadoc.TexTaglet",
-        "org.krmdemo.javadoc.TexTaglet\$Block",
+        "org.krmdemo.javadoc.LaTexTaglet",
+        "org.krmdemo.javadoc.LaTexTaglet\$Block",
         "org.krmdemo.javadoc.DotTaglet",
     )
     opts.addStringOption("-add-script", tagletsRoot.file("cu-javadoc.js").asFile.path)

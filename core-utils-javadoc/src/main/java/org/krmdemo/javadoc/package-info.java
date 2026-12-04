@@ -4,7 +4,7 @@
  *   <li>{@code {@cu.src}} - {@link org.krmdemo.javadoc.SrcTaglet a link to the source on GitHub};</li>
  *   <li>{@code {@cu.tested}} - {@link org.krmdemo.javadoc.TestedTaglet test results of the same build};</li>
  *   <li>{@code {@cu.img path}} - {@link org.krmdemo.javadoc.ImgTaglet an image inside the page};</li>
- *   <li>{@code {@cu.tex formula}}, {@code {@cu.tex.block formula}} - {@link org.krmdemo.javadoc.TexTaglet LaTeX};</li>
+ *   <li>{@code {@cu.latex formula}}, {@code {@cu.latex.block formula}} - {@link org.krmdemo.javadoc.LaTexTaglet LaTeX};</li>
  *   <li>{@code {@cu.dot graph}} - {@link org.krmdemo.javadoc.DotTaglet a Graphviz graph}.</li>
  * </ul>
  * Use with Gradle:
@@ -15,8 +15,8 @@
  *     (options as StandardJavadocDocletOptions).apply {
  *         tagletPath = taglets.files.toList()
  *         taglets("org.krmdemo.javadoc.SrcTaglet", "org.krmdemo.javadoc.TestedTaglet",
- *             "org.krmdemo.javadoc.ImgTaglet", "org.krmdemo.javadoc.TexTaglet",
- *             "org.krmdemo.javadoc.TexTaglet$Block", "org.krmdemo.javadoc.DotTaglet")
+ *             "org.krmdemo.javadoc.ImgTaglet", "org.krmdemo.javadoc.LaTexTaglet",
+ *             "org.krmdemo.javadoc.LaTexTaglet$Block", "org.krmdemo.javadoc.DotTaglet")
  *         jFlags("-Dcu.repo.url=https://github.com/owner/repo", "-Dcu.repo.ref=v1.0",
  *             "-Dcu.repo.root=" + rootDir, "-Dcu.test.results=" + file("build/test-results/test"))
  *     }
