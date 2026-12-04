@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The fonts of the SVG that core-utils makes ({@link Plot}, {@link Tex}, {@link org.krmdemo.core.dump.Dump}):
+ * The fonts of the SVG that core-utils makes ({@link CuPlot}, {@link LaTex}, {@link org.krmdemo.core.dump.CuDump}):
  * subsets of DejaVu Sans (matplotlib's default font) and DejaVu Sans Mono, embedded as {@code @font-face} with a
  * data URI. A picture then looks the same in every browser, on GitHub and in SVG viewers, whatever fonts the
  * machine has: without them a Mac or a Windows machine falls back to another font, with other widths, and

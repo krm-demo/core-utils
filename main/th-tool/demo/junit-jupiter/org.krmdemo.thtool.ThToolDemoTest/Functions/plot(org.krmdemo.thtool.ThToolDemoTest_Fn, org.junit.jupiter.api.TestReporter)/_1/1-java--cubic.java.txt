@@ -1,4 +1,4 @@
-String svg = Plot.plot()
+String svg = CuPlot.plot()
     .title("A cubic with three roots: y = x^3 - 3x")
     .x(-3, 3)
     .y(-4, 4)

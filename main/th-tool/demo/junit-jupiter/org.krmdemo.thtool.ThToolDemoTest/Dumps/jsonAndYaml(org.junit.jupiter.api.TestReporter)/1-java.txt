@@ -1,2 +1,2 @@
-Dump.json(sample).svg();
-Dump.yaml(sample).theme(Theme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg();
+CuDump.json(sample).svg();
+CuDump.yaml(sample).theme(DumpTheme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg();

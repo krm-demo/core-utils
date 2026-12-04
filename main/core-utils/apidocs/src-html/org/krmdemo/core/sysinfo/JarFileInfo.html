@@ -18,7 +18,7 @@
 <span class="source-line-no">004</span><span id="line-4">import com.fasterxml.jackson.annotation.JsonIgnore;</span>
 <span class="source-line-no">005</span><span id="line-5">import com.fasterxml.jackson.annotation.JsonInclude;</span>
 <span class="source-line-no">006</span><span id="line-6">import com.fasterxml.jackson.annotation.JsonPropertyOrder;</span>
-<span class="source-line-no">007</span><span id="line-7">import org.krmdemo.core.io.MoreProperties;</span>
+<span class="source-line-no">007</span><span id="line-7">import org.krmdemo.core.io.CuProperties;</span>
 <span class="source-line-no">008</span><span id="line-8"></span>
 <span class="source-line-no">009</span><span id="line-9">import java.io.IOException;</span>
 <span class="source-line-no">010</span><span id="line-10">import java.util.Map;</span>
@@ -30,8 +30,8 @@
 <span class="source-line-no">016</span><span id="line-16">import java.util.jar.Manifest;</span>
 <span class="source-line-no">017</span><span id="line-17">import java.util.stream.Stream;</span>
 <span class="source-line-no">018</span><span id="line-18"></span>
-<span class="source-line-no">019</span><span id="line-19">import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;</span>
-<span class="source-line-no">020</span><span id="line-20">import static org.krmdemo.core.collect.MoreStreams.sortedMap;</span>
+<span class="source-line-no">019</span><span id="line-19">import static org.krmdemo.core.collect.CuCollectors.toSortedMap;</span>
+<span class="source-line-no">020</span><span id="line-20">import static org.krmdemo.core.collect.CuStreams.sortedMap;</span>
 <span class="source-line-no">021</span><span id="line-21"></span>
 <span class="source-line-no">022</span><span id="line-22">@JsonPropertyOrder(alphabetic = true)</span>
 <span class="source-line-no">023</span><span id="line-23">@JsonInclude(JsonInclude.Include.NON_EMPTY)</span>
@@ -70,7 +70,7 @@
 <span class="source-line-no">056</span><span id="line-56">    }</span>
 <span class="source-line-no">057</span><span id="line-57"></span>
 <span class="source-line-no">058</span><span id="line-58">    private static Stream&lt;Map.Entry&lt;String, String&gt;&gt; manifestAttrs(Attributes attrs) {</span>
-<span class="source-line-no">059</span><span id="line-59">        return attrs.entrySet().stream().map(MoreProperties::propEntry);</span>
+<span class="source-line-no">059</span><span id="line-59">        return attrs.entrySet().stream().map(CuProperties::propEntry);</span>
 <span class="source-line-no">060</span><span id="line-60">    }</span>
 <span class="source-line-no">061</span><span id="line-61"></span>
 <span class="source-line-no">062</span><span id="line-62">    private static Stream&lt;Map.Entry&lt;String, Attributes&gt;&gt; manifestSections(Map&lt;String, Attributes&gt; sections) {</span>

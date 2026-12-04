@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/b04595bf274822a2dd08831782a0eb546272fe61">sources at b04595bf2748</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/4eac22e46c3803b130aa02effe80f04d08978204">sources at 4eac22e46c38</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -118,7 +118,7 @@ implements <a href="../cu/CuScope.html" title="interface in org.krmdemo.thtool.c
 <div class="block">The template variable <code>cu</code>: <b>one name for every registered utility method</b>, plus the environment,
 the system properties and the runtime. The rest of the variable names belong to the user.
 <pre><code>  [(${ cu.splitWordsList('a b c') })]             any public static method of a registered utility class
-  [(${ cu.MoreStrings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
+  [(${ cu.Strings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
   [(${ cu.capitalize('hello') })]                 any registered class, JDK and Apache Commons included
   [(${ cu.StringUtils.capitalize('hello') })]     the same, choosing the class explicitly
   [(${ cu.env.HOME })]  [(${ cu.env('BUILD_ID', 'local') })]    environment variables
@@ -221,7 +221,7 @@ into <code>DateTimeParts</code></div>
 <div class="block">A factory-method that returns an instance of <a href="CoreUtilsHelper.html" title="class in org.krmdemo.thtool.helpers"><code>CoreUtilsHelper</code></a>
 that was previously registered with <a href="#register(org.krmdemo.thtool.ThymeleafToolCtx)"><code>register(ThymeleafToolCtx)</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.Theme</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.DumpTheme</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDark()" class="member-name-link">getDark</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
@@ -230,7 +230,7 @@ that was previously registered with <a href="#register(org.krmdemo.thtool.Thymel
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getHelp()" class="member-name-link">getHelp</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.Theme</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.DumpTheme</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLight()" class="member-name-link">getLight</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></code></div>
@@ -242,7 +242,7 @@ that was previously registered with <a href="#register(org.krmdemo.thtool.Thymel
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSys()" class="member-name-link">getSys</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.Dump</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.CuDump</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#json(java.lang.Object)" class="member-name-link">json</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A JSON-dump to render in a template, like <code>[(${cu.json(data).html()})]</code>
@@ -263,7 +263,7 @@ or <code>[(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]</
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#which(java.lang.String)" class="member-name-link">which</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.Dump</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.krmdemo.core.dump.CuDump</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#yaml(java.lang.Object)" class="member-name-link">yaml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A YAML-dump to render in a template, like <code>[(${cu.yaml(data).html()})]</code>.</div>
@@ -438,7 +438,7 @@ which allows to decouple the dependencies between <b><code>th-tool</code></b> an
 <dt>Specified by:</dt>
 <dd><code><a href="../cu/CuScope.html#cuPath()">cuPath</a></code>&nbsp;in interface&nbsp;<code><a href="../cu/CuScope.html" title="interface in org.krmdemo.thtool.cu">CuScope</a></code></dd>
 <dt>Returns:</dt>
-<dd>a short description of this scope for error messages, like <code>cu</code> or <code>cu.MoreStrings</code></dd>
+<dd>a short description of this scope for error messages, like <code>cu</code> or <code>cu.Strings</code></dd>
 </dl>
 </div>
 </section>
@@ -583,14 +583,14 @@ which allows to decouple the dependencies between <b><code>th-tool</code></b> an
 <section class="detail" id="json(java.lang.Object)">
 <h3>json</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.Dump</span>&nbsp;<span class="element-name">json</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.CuDump</span>&nbsp;<span class="element-name">json</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <div class="block">A JSON-dump to render in a template, like <code>[(${cu.json(data).html()})]</code>
 or <code>[(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>value</code> - object to dump</dd>
 <dt>Returns:</dt>
-<dd><code>Dump.json(Object)</code></dd>
+<dd><code>CuDump.json(Object)</code></dd>
 </dl>
 </div>
 </section>
@@ -599,13 +599,13 @@ or <code>[(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]</
 <section class="detail" id="yaml(java.lang.Object)">
 <h3>yaml</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.Dump</span>&nbsp;<span class="element-name">yaml</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.CuDump</span>&nbsp;<span class="element-name">yaml</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <div class="block">A YAML-dump to render in a template, like <code>[(${cu.yaml(data).html()})]</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>value</code> - object to dump</dd>
 <dt>Returns:</dt>
-<dd><code>Dump.yaml(Object)</code></dd>
+<dd><code>CuDump.yaml(Object)</code></dd>
 </dl>
 </div>
 </section>
@@ -614,10 +614,10 @@ or <code>[(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]</
 <section class="detail" id="getLight()">
 <h3>getLight</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.Theme</span>&nbsp;<span class="element-name">getLight</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.DumpTheme</span>&nbsp;<span class="element-name">getLight</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd><code>Theme.LIGHT</code></dd>
+<dd><code>DumpTheme.LIGHT</code></dd>
 </dl>
 </div>
 </section>
@@ -626,10 +626,10 @@ or <code>[(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]</
 <section class="detail" id="getDark()">
 <h3>getDark</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.Theme</span>&nbsp;<span class="element-name">getDark</span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.krmdemo.core.dump.DumpTheme</span>&nbsp;<span class="element-name">getDark</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd><code>Theme.DARK</code></dd>
+<dd><code>DumpTheme.DARK</code></dd>
 </dl>
 </div>
 </section>

@@ -32,7 +32,7 @@ import java.util.function.IntConsumer;
 import java.util.function.Consumer;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
-import static org.krmdemo.core.collect.MoreStreams.sortedSet;
+import static org.krmdemo.core.collect.CuStreams.sortedSet;
 import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
 
 /**

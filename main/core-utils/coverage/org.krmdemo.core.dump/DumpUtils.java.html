@@ -3,8 +3,8 @@
 import org.krmdemo.cu.CU;
 
 /**
- * Shortcuts to {@link Dump} for the most common cases: an object as JSON or YAML text, HTML or SVG
- * with the default {@link Theme#LIGHT} colors. Use {@link Dump} directly for other themes, ANSI colors
+ * Shortcuts to {@link CuDump} for the most common cases: an object as JSON or YAML text, HTML or SVG
+ * with the default {@link DumpTheme#LIGHT} colors. Use {@link CuDump} directly for other themes, ANSI colors
  * or a terminal-window frame.
  * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
  */
@@ -20,7 +20,7 @@ public final class DumpUtils {
      * @return JSON text of the object, ending with a line separator
      */
     public static String dumpAsJsonTxt(Object value) {
-<span class="fc" id="L23">        return Dump.json(value).text();</span>
+<span class="fc" id="L23">        return CuDump.json(value).text();</span>
     }
 
     /**
@@ -28,7 +28,7 @@ public final class DumpUtils {
      * @return JSON of the object as an HTML fragment ({@code &lt;pre&gt;} with colored spans)
      */
     public static String dumpAsJsonHtml(Object value) {
-<span class="fc" id="L31">        return Dump.json(value).html();</span>
+<span class="fc" id="L31">        return CuDump.json(value).html();</span>
     }
 
     /**
@@ -36,7 +36,7 @@ public final class DumpUtils {
      * @return JSON of the object as an SVG picture
      */
     public static String dumpAsJsonSvg(Object value) {
-<span class="fc" id="L39">        return Dump.json(value).svg();</span>
+<span class="fc" id="L39">        return CuDump.json(value).svg();</span>
     }
 
     /**
@@ -44,7 +44,7 @@ public final class DumpUtils {
      * @return YAML text of the object, ending with a line separator
      */
     public static String dumpAsYamlTxt(Object value) {
-<span class="fc" id="L47">        return Dump.yaml(value).text();</span>
+<span class="fc" id="L47">        return CuDump.yaml(value).text();</span>
     }
 
     /**
@@ -52,7 +52,7 @@ public final class DumpUtils {
      * @return YAML of the object as an HTML fragment ({@code &lt;pre&gt;} with colored spans)
      */
     public static String dumpAsYamlHtml(Object value) {
-<span class="fc" id="L55">        return Dump.yaml(value).html();</span>
+<span class="fc" id="L55">        return CuDump.yaml(value).html();</span>
     }
 
     /**
@@ -60,7 +60,7 @@ public final class DumpUtils {
      * @return YAML of the object as an SVG picture
      */
     public static String dumpAsYamlSvg(Object value) {
-<span class="fc" id="L63">        return Dump.yaml(value).svg();</span>
+<span class="fc" id="L63">        return CuDump.yaml(value).svg();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

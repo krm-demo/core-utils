@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/b04595bf274822a2dd08831782a0eb546272fe61">sources at b04595bf2748</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/4eac22e46c3803b130aa02effe80f04d08978204">sources at 4eac22e46c38</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -88,41 +88,41 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Dump.html" title="class in org.krmdemo.core.dump">Dump</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Dumps any object as JSON or YAML: plain text, text with ANSI colors, HTML or SVG.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="Dump.Syntax.html" title="enum class in org.krmdemo.core.dump">Dump.Syntax</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">The syntax of a dump.</div>
 </div>
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="block">Colors of a dump: one color per <a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump"><code>DumpToken.Kind</code></a>, plus the background and the default text color.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="DumpTheme.Mode.html" title="enum class in org.krmdemo.core.dump">DumpTheme.Mode</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">How a theme puts its colors into HTML and SVG.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="block">A piece of a dumped line: its <a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump"><code>DumpToken.Kind</code></a> decides how a <a href="DumpTheme.html" title="class in org.krmdemo.core.dump"><code>DumpTheme</code></a> colors it,
+the <a href="DumpToken.html#text()"><code>DumpToken.text()</code></a> is the raw, unescaped text (renderers escape it for their target).</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">Kinds of tokens that JSON and YAML layouts produce.</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">Shortcuts to <a href="Dump.html" title="class in org.krmdemo.core.dump"><code>Dump</code></a> for the most common cases: an object as JSON or YAML text, HTML or SVG
-with the default <a href="Theme.html#LIGHT"><code>Theme.LIGHT</code></a> colors.</div>
+<div class="block">Shortcuts to <a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> for the most common cases: an object as JSON or YAML text, HTML or SVG
+with the default <a href="DumpTheme.html#LIGHT"><code>DumpTheme.LIGHT</code></a> colors.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StringBuilderOut.html" title="class in org.krmdemo.core.dump">StringBuilderOut</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">A <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintWriter.html" title="class or interface in java.io" class="external-link"><code>PrintWriter</code></a> over <code>StringBuilderWriter</code> that could simplify
 the substitution of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#out" title="class or interface in java.lang" class="external-link"><code>System.out</code></a> and <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#err" title="class or interface in java.lang" class="external-link"><code>System.err</code></a> in unit-tests,
 and it's also used by other classes of the current package.</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="Theme.html" title="class in org.krmdemo.core.dump">Theme</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">Colors of a dump: one color per <a href="Token.Kind.html" title="enum class in org.krmdemo.core.dump"><code>Token.Kind</code></a>, plus the background and the default text color.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="Theme.Mode.html" title="enum class in org.krmdemo.core.dump">Theme.Mode</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">
-<div class="block">How a theme puts its colors into HTML and SVG.</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="Token.html" title="class in org.krmdemo.core.dump">Token</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">A piece of a dumped line: its <a href="Token.Kind.html" title="enum class in org.krmdemo.core.dump"><code>Token.Kind</code></a> decides how a <a href="Theme.html" title="class in org.krmdemo.core.dump"><code>Theme</code></a> colors it,
-the <a href="Token.html#text()"><code>Token.text()</code></a> is the raw, unescaped text (renderers escape it for their target).</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="Token.Kind.html" title="enum class in org.krmdemo.core.dump">Token.Kind</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">
-<div class="block">Kinds of tokens that JSON and YAML layouts produce.</div>
 </div>
 </div>
 </div>

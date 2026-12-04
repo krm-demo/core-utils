@@ -76,7 +76,7 @@ import java.util.stream.Collectors;
     public CuRegistry add(String spec, ClassLoader classLoader) {
 <span class="fc" id="L77">        int eq = spec.indexOf('=');</span>
 <span class="fc bfc" id="L78" title="All 2 branches covered.">        String className = (eq &lt; 0 ? spec : spec.substring(eq + 1)).strip();</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        String name = eq &lt; 0 ? CuIndex.simpleName(className) : spec.substring(0, eq).strip();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        String name = eq &lt; 0 ? CuIndex.namespaceOf(className) : spec.substring(0, eq).strip();</span>
 <span class="fc bfc" id="L80" title="All 2 branches covered.">        if (!CuIndex.isName(name)) {</span>
 <span class="fc" id="L81">            throw new IllegalArgumentException(&quot;--cu '&quot; + spec + &quot;': '&quot; + name + &quot;' is not a valid namespace name&quot;);</span>
         }

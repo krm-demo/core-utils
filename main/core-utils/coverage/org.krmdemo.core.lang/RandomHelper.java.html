@@ -8,7 +8,7 @@ import static java.util.stream.Collectors.joining;
 import static java.util.stream.IntStream.range;
 import static java.util.stream.IntStream.rangeClosed;
 import static org.apache.commons.lang3.ArrayUtils.swap;
-import static org.krmdemo.core.collect.MoreStreams.reversedArr;
+import static org.krmdemo.core.collect.CuStreams.reversedArr;
 
 /**
  * Helper-wrapper over standard {@link Random} to generate random arrays and strings

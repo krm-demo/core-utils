@@ -15,14 +15,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
-import static org.krmdemo.core.json.Json.jsonArrFromFile;
-import static org.krmdemo.core.json.Json.jsonArrFromResource;
-import static org.krmdemo.core.json.Json.jsonObjFromFile;
-import static org.krmdemo.core.json.Json.jsonObjFromResource;
-import static org.krmdemo.core.json.Json.jsonTreeFromFile;
-import static org.krmdemo.core.json.Json.jsonTreeFromResource;
-import static org.krmdemo.core.io.MoreProperties.propsMapFromFile;
-import static org.krmdemo.core.io.MoreProperties.propsMapResource;
+import static org.krmdemo.core.json.CuJson.jsonArrFromFile;
+import static org.krmdemo.core.json.CuJson.jsonArrFromResource;
+import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
+import static org.krmdemo.core.json.CuJson.jsonObjFromResource;
+import static org.krmdemo.core.json.CuJson.jsonTreeFromFile;
+import static org.krmdemo.core.json.CuJson.jsonTreeFromResource;
+import static org.krmdemo.core.io.CuProperties.propsMapFromFile;
+import static org.krmdemo.core.io.CuProperties.propsMapResource;
 
 /**
  * This class represents the context of {@link ThymeleafTool}, which holds the variables

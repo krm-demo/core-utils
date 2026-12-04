@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * Something in an expression that has utility methods: the variable {@code cu} itself, or one of its
- * namespaces ({@code cu.MoreStrings}). The template engine binding ({@link CuOgnl} for Thymeleaf's OGNL)
+ * namespaces ({@code cu.Strings}). The template engine binding ({@link CuOgnl} for Thymeleaf's OGNL)
  * asks a scope for the methods and properties that its own class does not have.
  */
 public interface CuScope {
@@ -38,7 +38,7 @@ public interface CuScope {
     Set&lt;String&gt; cuNames();
 
     /**
-     * @return a short description of this scope for error messages, like {@code cu} or {@code cu.MoreStrings}
+     * @return a short description of this scope for error messages, like {@code cu} or {@code cu.Strings}
      */
     String cuPath();
 }

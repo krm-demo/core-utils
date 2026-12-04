@@ -19,7 +19,7 @@ import java.util.Objects;
  * annotations; it can also be written by hand. One class per line:
  * &lt;pre&gt;
  * # class name                           namespace   mode
- * org.krmdemo.core.text.MoreStrings      MoreStrings flat
+ * org.krmdemo.core.text.CuStrings      CuStrings flat
  * org.apache.commons.lang3.StringUtils   StringUtils nested
  * &lt;/pre&gt;
  * The namespace and the mode are optional (the simple class name and {@code flat}).
@@ -114,7 +114,7 @@ public final class CuIndex {
 <span class="fc" id="L114">            throw new IllegalArgumentException(origin + &quot;: expected '&lt;class&gt; [namespace] [flat|nested]', got '&quot; + content + &quot;'&quot;);</span>
         }
 <span class="fc" id="L116">        String className = parts[0];</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        String namespace = parts.length &gt; 1 ? parts[1] : simpleName(className);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        String namespace = parts.length &gt; 1 ? parts[1] : namespaceOf(className);</span>
 <span class="fc" id="L118">        boolean flat = true;</span>
 <span class="fc bfc" id="L119" title="All 2 branches covered.">        if (parts.length &gt; 2) {</span>
 <span class="fc bfc" id="L120" title="All 3 branches covered.">            switch (parts[2]) {</span>
@@ -140,14 +140,27 @@ public final class CuIndex {
     }
 
     /**
+     * The default namespace of a class in {@code cu}: its simple name without the {@code Cu} prefix that
+     * core-utils puts on its entry points ({@code CuStrings} is {@code cu.Strings}, {@code CuPlot} is
+     * {@code cu.Plot}), so templates read the same as the domain they work on.
+     *
+     * @param className a binary class name
+     * @return the namespace name
+     */
+    public static String namespaceOf(String className) {
+<span class="fc" id="L151">        String name = simpleName(className);</span>
+<span class="fc bfc" id="L152" title="All 6 branches covered.">        return name.length() &gt; 2 &amp;&amp; name.startsWith(&quot;Cu&quot;) &amp;&amp; Character.isUpperCase(name.charAt(2)) ? name.substring(2) : name;</span>
+    }
+
+    /**
      * @param name a candidate namespace name
      * @return whether it can be used as {@code cu.&lt;name&gt;} in an expression
      */
     public static boolean isName(String name) {
-<span class="fc bfc" id="L147" title="All 6 branches covered.">        if (name == null || name.isEmpty() || !Character.isJavaIdentifierStart(name.charAt(0))) {</span>
-<span class="fc" id="L148">            return false;</span>
+<span class="fc bfc" id="L160" title="All 6 branches covered.">        if (name == null || name.isEmpty() || !Character.isJavaIdentifierStart(name.charAt(0))) {</span>
+<span class="fc" id="L161">            return false;</span>
         }
-<span class="fc" id="L150">        return name.chars().allMatch(Character::isJavaIdentifierPart);</span>
+<span class="fc" id="L163">        return name.chars().allMatch(Character::isJavaIdentifierPart);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,4 +1,4 @@
-String svg = Plot.plot()
+String svg = CuPlot.plot()
     .title("\\tan x: no line across its poles")
     .x(-4.7, 4.7)
     .y(-5, 5)

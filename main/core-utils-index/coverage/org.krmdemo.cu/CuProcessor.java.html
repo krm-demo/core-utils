@@ -68,7 +68,7 @@ import java.util.TreeMap;
 <span class="fc" id="L68">        origins.add(element);</span>
 <span class="fc bfc" id="L69" title="All 2 branches covered.">        for (TypeElement type : includes) {</span>
 <span class="fc" id="L70">            String className = binaryName(type);</span>
-<span class="fc" id="L71">            included.putIfAbsent(className, new CuIndex.Entry(className, CuIndex.simpleName(className), false, &quot;&quot;).toLine());</span>
+<span class="fc" id="L71">            included.putIfAbsent(className, new CuIndex.Entry(className, CuIndex.namespaceOf(className), false, &quot;&quot;).toLine());</span>
 <span class="fc" id="L72">        }</span>
 <span class="fc bfc" id="L73" title="All 2 branches covered.">        if (element.getKind() == ElementKind.PACKAGE) {</span>
 <span class="fc bfc" id="L74" title="All 2 branches covered.">            if (includes.isEmpty()) {</span>
@@ -92,7 +92,7 @@ import java.util.TreeMap;
 <span class="fc" id="L92">            error(element, &quot;a @CU class must be public (and static when nested), otherwise templates cannot call it&quot;);</span>
 <span class="fc" id="L93">            return;</span>
         }
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        String namespace = cu.value().isEmpty() ? type.getSimpleName().toString() : cu.value();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        String namespace = cu.value().isEmpty() ? CuIndex.namespaceOf(binaryName(type)) : cu.value();</span>
 <span class="fc bfc" id="L96" title="All 2 branches covered.">        if (!CuIndex.isName(namespace)) {</span>
 <span class="fc" id="L97">            error(element, &quot;@CU(\&quot;&quot; + namespace + &quot;\&quot;): a namespace must be a Java identifier, like \&quot;text\&quot; or \&quot;TextUtils\&quot;&quot;);</span>
 <span class="fc" id="L98">            return;</span>

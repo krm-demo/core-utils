@@ -1,4 +1,4 @@
-String svg = Plot.plot()
+String svg = CuPlot.plot()
     .title("Faster and faster near zero: y = x \\sin\\frac{1}{x}")
     .x(-0.6, 0.6)
     .y(-0.6, 0.6)

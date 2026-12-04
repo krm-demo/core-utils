@@ -1,6 +1,6 @@
 $ th-tool --var-file page=build/demo-typos/arguments/page.json process build/demo-typos/arguments/page.html
 error: build/demo-typos/arguments/page.html:2:6: cu.splitWordsList(String, Integer) matches no method; there are:
-      MoreStrings.splitWordsList(String) : List<String>
+      CuStrings.splitWordsList(String) : List<String>
    2 | <b>[(${cu.splitWordsList('ab', 2)})]</b>
      |           ^^^^^^^^^^^^^^
   (--debug or TH_TOOL_DEBUG=1 for details)

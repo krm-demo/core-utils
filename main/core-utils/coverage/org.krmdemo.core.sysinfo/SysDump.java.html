@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SysDump.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.sysinfo</a> &gt; <span class="el_source">SysDump.java</span></div><h1>SysDump.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.sysinfo;
 
 import org.krmdemo.cu.CU;
-import org.krmdemo.core.io.MoreProperties;
-import org.krmdemo.core.json.Json;
+import org.krmdemo.core.io.CuProperties;
+import org.krmdemo.core.json.CuJson;
 
 
 import org.apache.commons.text.StringEscapeUtils;
@@ -19,10 +19,10 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
-import static org.krmdemo.core.collect.MoreStreams.linkedMap;
-import static org.krmdemo.core.collect.MoreStreams.nameValue;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuStreams.linkedMap;
+import static org.krmdemo.core.collect.CuStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
 
 /**
  * TODO: provide the comprehensive Java-Doc
@@ -55,7 +55,7 @@ public class SysDump {
     public static NavigableMap&lt;String,String&gt; dumpSysProps() {
 <span class="fc" id="L56">        return sortedMap(System.getProperties().entrySet()</span>
 <span class="fc" id="L57">            .stream()</span>
-<span class="fc" id="L58">            .map(MoreProperties::propEntryEsc));</span>
+<span class="fc" id="L58">            .map(CuProperties::propEntryEsc));</span>
     }
 
     /**
@@ -128,7 +128,7 @@ public class SysDump {
 <span class="fc" id="L128">                nameValue(&quot;isOther&quot;, fileAtrrs.isOther())</span>
             ));
 <span class="fc" id="L130">        } catch (Exception ex) {</span>
-<span class="fc" id="L131">            return dumpAsJsonTxt(Json.errorFrom(ex));</span>
+<span class="fc" id="L131">            return dumpAsJsonTxt(CuJson.errorFrom(ex));</span>
         }
     }
 

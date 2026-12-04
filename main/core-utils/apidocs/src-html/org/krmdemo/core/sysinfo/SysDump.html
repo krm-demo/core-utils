@@ -15,8 +15,8 @@
 <pre><span class="source-line-no">001</span><span id="line-1">package org.krmdemo.core.sysinfo;</span>
 <span class="source-line-no">002</span><span id="line-2"></span>
 <span class="source-line-no">003</span><span id="line-3">import org.krmdemo.cu.CU;</span>
-<span class="source-line-no">004</span><span id="line-4">import org.krmdemo.core.io.MoreProperties;</span>
-<span class="source-line-no">005</span><span id="line-5">import org.krmdemo.core.json.Json;</span>
+<span class="source-line-no">004</span><span id="line-4">import org.krmdemo.core.io.CuProperties;</span>
+<span class="source-line-no">005</span><span id="line-5">import org.krmdemo.core.json.CuJson;</span>
 <span class="source-line-no">006</span><span id="line-6"></span>
 <span class="source-line-no">007</span><span id="line-7"></span>
 <span class="source-line-no">008</span><span id="line-8">import org.apache.commons.text.StringEscapeUtils;</span>
@@ -33,10 +33,10 @@
 <span class="source-line-no">019</span><span id="line-19">import java.util.stream.Collectors;</span>
 <span class="source-line-no">020</span><span id="line-20"></span>
 <span class="source-line-no">021</span><span id="line-21">import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;</span>
-<span class="source-line-no">022</span><span id="line-22">import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;</span>
-<span class="source-line-no">023</span><span id="line-23">import static org.krmdemo.core.collect.MoreStreams.linkedMap;</span>
-<span class="source-line-no">024</span><span id="line-24">import static org.krmdemo.core.collect.MoreStreams.nameValue;</span>
-<span class="source-line-no">025</span><span id="line-25">import static org.krmdemo.core.collect.MoreStreams.sortedMap;</span>
+<span class="source-line-no">022</span><span id="line-22">import static org.krmdemo.core.collect.CuCollectors.toSortedMap;</span>
+<span class="source-line-no">023</span><span id="line-23">import static org.krmdemo.core.collect.CuStreams.linkedMap;</span>
+<span class="source-line-no">024</span><span id="line-24">import static org.krmdemo.core.collect.CuStreams.nameValue;</span>
+<span class="source-line-no">025</span><span id="line-25">import static org.krmdemo.core.collect.CuStreams.sortedMap;</span>
 <span class="source-line-no">026</span><span id="line-26"></span>
 <span class="source-line-no">027</span><span id="line-27">/**</span>
 <span class="source-line-no">028</span><span id="line-28"> * TODO: provide the comprehensive Java-Doc</span>
@@ -69,7 +69,7 @@
 <span class="source-line-no">055</span><span id="line-55">    public static NavigableMap&lt;String,String&gt; dumpSysProps() {</span>
 <span class="source-line-no">056</span><span id="line-56">        return sortedMap(System.getProperties().entrySet()</span>
 <span class="source-line-no">057</span><span id="line-57">            .stream()</span>
-<span class="source-line-no">058</span><span id="line-58">            .map(MoreProperties::propEntryEsc));</span>
+<span class="source-line-no">058</span><span id="line-58">            .map(CuProperties::propEntryEsc));</span>
 <span class="source-line-no">059</span><span id="line-59">    }</span>
 <span class="source-line-no">060</span><span id="line-60"></span>
 <span class="source-line-no">061</span><span id="line-61">    /**</span>
@@ -142,7 +142,7 @@
 <span class="source-line-no">128</span><span id="line-128">                nameValue("isOther", fileAtrrs.isOther())</span>
 <span class="source-line-no">129</span><span id="line-129">            ));</span>
 <span class="source-line-no">130</span><span id="line-130">        } catch (Exception ex) {</span>
-<span class="source-line-no">131</span><span id="line-131">            return dumpAsJsonTxt(Json.errorFrom(ex));</span>
+<span class="source-line-no">131</span><span id="line-131">            return dumpAsJsonTxt(CuJson.errorFrom(ex));</span>
 <span class="source-line-no">132</span><span id="line-132">        }</span>
 <span class="source-line-no">133</span><span id="line-133">    }</span>
 <span class="source-line-no">134</span><span id="line-134"></span>

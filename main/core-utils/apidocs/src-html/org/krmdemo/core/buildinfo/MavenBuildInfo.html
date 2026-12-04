@@ -18,7 +18,7 @@
 <span class="source-line-no">004</span><span id="line-4">import org.krmdemo.core.time.CoreDateTimeUtils;</span>
 <span class="source-line-no">005</span><span id="line-5">import org.krmdemo.core.time.DateTimeParts;</span>
 <span class="source-line-no">006</span><span id="line-6">import org.krmdemo.core.dump.DumpUtils;</span>
-<span class="source-line-no">007</span><span id="line-7">import org.krmdemo.core.io.MoreProperties;</span>
+<span class="source-line-no">007</span><span id="line-7">import org.krmdemo.core.io.CuProperties;</span>
 <span class="source-line-no">008</span><span id="line-8"></span>
 <span class="source-line-no">009</span><span id="line-9">import java.util.ArrayList;</span>
 <span class="source-line-no">010</span><span id="line-10">import java.util.Collections;</span>
@@ -26,7 +26,7 @@
 <span class="source-line-no">012</span><span id="line-12">import java.util.NavigableMap;</span>
 <span class="source-line-no">013</span><span id="line-13"></span>
 <span class="source-line-no">014</span><span id="line-14">/**</span>
-<span class="source-line-no">015</span><span id="line-15"> * Implementation of {@link BuildInfo} with build-information that is loaded from properties-file,</span>
+<span class="source-line-no">015</span><span id="line-15"> * Implementation of {@link CuBuildInfo} with build-information that is loaded from properties-file,</span>
 <span class="source-line-no">016</span><span id="line-16"> * that is expected to be at classpath as a resource with path: &lt;pre&gt;{@code</span>
 <span class="source-line-no">017</span><span id="line-17"> * /META-INF/maven/'project-group'/'project-artifact'/maven-project.properties</span>
 <span class="source-line-no">018</span><span id="line-18"> * }&lt;/pre&gt;</span>
@@ -36,7 +36,7 @@
 <span class="source-line-no">022</span><span id="line-22"> * &lt;/ul&gt;</span>
 <span class="source-line-no">023</span><span id="line-23"> * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;</span>
 <span class="source-line-no">024</span><span id="line-24"> */</span>
-<span class="source-line-no">025</span><span id="line-25">public class MavenBuildInfo implements BuildInfo {</span>
+<span class="source-line-no">025</span><span id="line-25">public class MavenBuildInfo implements CuBuildInfo {</span>
 <span class="source-line-no">026</span><span id="line-26"></span>
 <span class="source-line-no">027</span><span id="line-27">    /**</span>
 <span class="source-line-no">028</span><span id="line-28">     * Property-name that holds the value of maven-project group  ({@code &lt;groupId&gt;}-tag in {@code pom.xml})</span>
@@ -95,7 +95,7 @@
 <span class="source-line-no">081</span><span id="line-81">            "/META-INF/maven/%s/%s/maven-project.properties",</span>
 <span class="source-line-no">082</span><span id="line-82">            mavenProjectGroup, mavenProjectArtifact</span>
 <span class="source-line-no">083</span><span id="line-83">        );</span>
-<span class="source-line-no">084</span><span id="line-84">        this.mvnPropsMap = MoreProperties.propsMapResource(resourcePath);</span>
+<span class="source-line-no">084</span><span id="line-84">        this.mvnPropsMap = CuProperties.propsMapResource(resourcePath);</span>
 <span class="source-line-no">085</span><span id="line-85">        this.buildDateTime = parseBuildDateTime();</span>
 <span class="source-line-no">086</span><span id="line-86">        checkForErrors();</span>
 <span class="source-line-no">087</span><span id="line-87"></span>

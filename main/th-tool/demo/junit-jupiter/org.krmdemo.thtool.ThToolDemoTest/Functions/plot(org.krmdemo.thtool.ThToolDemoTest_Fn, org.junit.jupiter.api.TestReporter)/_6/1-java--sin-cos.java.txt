@@ -1,4 +1,4 @@
-String svg = Plot.plot()
+String svg = CuPlot.plot()
     .title("\\sin x and \\cos x")
     .x(-6.5, 6.5)
     .y(-1.5, 1.5)

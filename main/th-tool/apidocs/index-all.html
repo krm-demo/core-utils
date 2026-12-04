@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/b04595bf274822a2dd08831782a0eb546272fe61">sources at b04595bf2748</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/4eac22e46c3803b130aa02effe80f04d08978204">sources at 4eac22e46c38</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -361,7 +361,7 @@ the system properties and the runtime.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/cu/CuNamespace.html" class="type-name-link" title="class in org.krmdemo.thtool.cu">CuNamespace</a> - Class in <a href="org/krmdemo/thtool/cu/package-summary.html">org.krmdemo.thtool.cu</a></dt>
 <dd>
-<div class="block">One utility class inside <code>cu</code>: <code>cu.MoreStrings.splitWordsList('a b')</code>.</div>
+<div class="block">One utility class inside <code>cu</code>: <code>cu.Strings.splitWordsList('a b')</code>.</div>
 </dd>
 <dt><a href="org/krmdemo/thtool/cu/CuOgnl.html" class="type-name-link" title="class in org.krmdemo.thtool.cu">CuOgnl</a> - Class in <a href="org/krmdemo/thtool/cu/package-summary.html">org.krmdemo.thtool.cu</a></dt>
 <dd>
@@ -421,7 +421,7 @@ the system properties and the runtime.</div>
 <dt><a href="org/krmdemo/thtool/cu/CuScope.html" class="type-name-link" title="interface in org.krmdemo.thtool.cu">CuScope</a> - Interface in <a href="org/krmdemo/thtool/cu/package-summary.html">org.krmdemo.thtool.cu</a></dt>
 <dd>
 <div class="block">Something in an expression that has utility methods: the variable <code>cu</code> itself, or one of its
-namespaces (<code>cu.MoreStrings</code>).</div>
+namespaces (<code>cu.Strings</code>).</div>
 </dd>
 </dl>
 <h2 class="title" id="I:D">D</h2>
@@ -473,7 +473,7 @@ and corresponds to its <code>outputFile</code> configuration parameter.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/helpers/GitLogInfo.html#dumpOneLine()" class="member-name-link">dumpOneLine()</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/GitLogInfo.html" title="class in org.krmdemo.thtool.helpers">GitLogInfo</a></dt>
 <dd>
-<div class="block">Dump <b><code>git</code></b>-commits in a way similar to command-line statement:</div>
+<div class="block">CuDump <b><code>git</code></b>-commits in a way similar to command-line statement:</div>
 </dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
@@ -1313,7 +1313,7 @@ which is available from <b><code>th-tool</code></b>-templates by name <code>mh</
 <dd>
 <div class="block">Constructor over the test-resource that simulates the real build-information.</div>
 </dd>
-<dt><a href="org/krmdemo/thtool/helpers/MavenHelper.html#%3Cinit%3E(org.krmdemo.core.buildinfo.BuildInfo)" class="member-name-link">MavenHelper(BuildInfo)</a> - Constructor for class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MavenHelper.html" title="class in org.krmdemo.thtool.helpers">MavenHelper</a></dt>
+<dt><a href="org/krmdemo/thtool/helpers/MavenHelper.html#%3Cinit%3E(org.krmdemo.core.buildinfo.CuBuildInfo)" class="member-name-link">MavenHelper(CuBuildInfo)</a> - Constructor for class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/MavenHelper.html" title="class in org.krmdemo.thtool.helpers">MavenHelper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/jacoco/JacocoPercentageRange.html#MEDIUM" class="member-name-link">MEDIUM</a> - Enum constant in enum class org.krmdemo.thtool.jacoco.<a href="org/krmdemo/thtool/jacoco/JacocoPercentageRange.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoPercentageRange</a></dt>
 <dd>
@@ -1402,6 +1402,10 @@ but <a href="org/krmdemo/thtool/helpers/CommitGroupMinor.html" title="class in o
 <dd>
 <div class="block">A non-static version of <i>currying</i>factory-method <a href="org/krmdemo/thtool/badges/BadgeProvider.html#of(org.krmdemo.thtool.badges.BadgeVersionProvider,org.krmdemo.thtool.helpers.CommitGroupMinor)"><code>BadgeProvider.of(BadgeVersionProvider, CommitGroupMinor)</code></a></div>
 </dd>
+<dt><a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html#olderReleases()" class="member-name-link">olderReleases()</a> - Method in record class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html" title="class in org.krmdemo.thtool.helpers">CatalogHelper.Page</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>olderReleases</code> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/thtool/opentest4j/OpenTest4jHelper.html" class="type-name-link" title="class in org.krmdemo.thtool.opentest4j">OpenTest4jHelper</a> - Class in <a href="org/krmdemo/thtool/opentest4j/package-summary.html">org.krmdemo.thtool.opentest4j</a></dt>
 <dd>
 <div class="block">This class represents a <b><code>th-tool</code></b>-helper to work with the result of executing JUnit-tests
@@ -1422,7 +1426,7 @@ in a way provided by <a href="https://github.com/ota4j-team">Open Test Alliance 
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
-<dt><a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,org.krmdemo.thtool.helpers.CatalogHelper.Release,org.krmdemo.thtool.helpers.CatalogHelper.Release,java.lang.String)" class="member-name-link">Page(String, String, String, String, String, List, List, CatalogHelper.Release, CatalogHelper.Release, String)</a> - Constructor for record class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html" title="class in org.krmdemo.thtool.helpers">CatalogHelper.Page</a></dt>
+<dt><a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,org.krmdemo.thtool.helpers.CatalogHelper.Release,org.krmdemo.thtool.helpers.CatalogHelper.Release,java.lang.String,java.lang.String,int)" class="member-name-link">Page(String, String, String, String, String, List, List, CatalogHelper.Release, CatalogHelper.Release, String, String, int)</a> - Constructor for record class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html" title="class in org.krmdemo.thtool.helpers">CatalogHelper.Page</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Page</code> record class.</div>
 </dd>
@@ -1594,6 +1598,10 @@ which are organized as <b><code>git</code></b>-tags to concrete specific commits
 </dd>
 <dt><a href="org/krmdemo/thtool/cu/CuRegistry.html#signature(java.lang.reflect.Method)" class="member-name-link">signature(Method)</a> - Static method in class org.krmdemo.thtool.cu.<a href="org/krmdemo/thtool/cu/CuRegistry.html" title="class in org.krmdemo.thtool.cu">CuRegistry</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html#since()" class="member-name-link">since()</a> - Method in record class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CatalogHelper.Page.html" title="class in org.krmdemo.thtool.helpers">CatalogHelper.Page</a></dt>
+<dd>
+<div class="block">Returns the value of the <code>since</code> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/thtool/cu/CuRegistry.html#suggest(java.lang.String,java.util.Collection)" class="member-name-link">suggest(String, Collection)</a> - Static method in class org.krmdemo.thtool.cu.<a href="org/krmdemo/thtool/cu/CuRegistry.html" title="class in org.krmdemo.thtool.cu">CuRegistry</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/thtool/helpers/CoreUtilsHelper.html#sys(java.lang.String,java.lang.String)" class="member-name-link">sys(String, String)</a> - Method in class org.krmdemo.thtool.helpers.<a href="org/krmdemo/thtool/helpers/CoreUtilsHelper.html" title="class in org.krmdemo.thtool.helpers">CoreUtilsHelper</a></dt>
