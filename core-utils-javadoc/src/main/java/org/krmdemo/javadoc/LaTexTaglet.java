@@ -3,14 +3,14 @@ package org.krmdemo.javadoc;
 import javax.lang.model.element.Element;
 
 /**
- * {@code {@cu.tex formula}} - a LaTeX formula inside the text, like {@code {@cu.tex O(n \log n)}}.
+ * {@code {@cu.latex formula}} - a LaTeX formula inside the text, like {@code {@cu.latex O(n \log n)}}.
  * The formula is rendered in the browser by KaTeX (see {@code cu-javadoc.js}); without JavaScript
  * the reader still sees the LaTeX source.
  */
-public class TexTaglet extends CuTaglet {
+public class LaTexTaglet extends CuTaglet {
 
     /** the name of the tag */
-    public static final String NAME = "cu.tex";
+    public static final String NAME = "cu.latex";
 
     @Override
     public String getName() {
@@ -19,16 +19,16 @@ public class TexTaglet extends CuTaglet {
 
     @Override
     protected String render(String text, Element element) {
-        return "<span class=\"cu-tex\">" + escape(text) + "</span>";
+        return "<span class=\"cu-latex\">" + escape(text) + "</span>";
     }
 
     /**
-     * {@code {@cu.tex.block formula}} - a LaTeX formula on a line of its own, centered.
+     * {@code {@cu.latex.block formula}} - a LaTeX formula on a line of its own, centered.
      */
     public static class Block extends CuTaglet {
 
         /** the name of the tag */
-        public static final String NAME = "cu.tex.block";
+        public static final String NAME = "cu.latex.block";
 
         @Override
         public String getName() {
@@ -37,7 +37,7 @@ public class TexTaglet extends CuTaglet {
 
         @Override
         protected String render(String text, Element element) {
-            return "<span class=\"cu-tex cu-tex-block\">" + escape(text) + "</span>";
+            return "<span class=\"cu-latex cu-latex-block\">" + escape(text) + "</span>";
         }
     }
 }

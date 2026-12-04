@@ -29,7 +29,7 @@ class TagletsJavadocTest {
 
     private static final List<String> TAGLETS = List.of(
         SrcTaglet.class.getName(), TestedTaglet.class.getName(), ImgTaglet.class.getName(),
-        TexTaglet.class.getName(), TexTaglet.Block.class.getName(), DotTaglet.class.getName());
+        LaTexTaglet.class.getName(), LaTexTaglet.Block.class.getName(), DotTaglet.class.getName());
 
     private static final List<String> PROPS = List.of(
         CuTaglet.PROP_REPO_URL, CuTaglet.PROP_REPO_REF, CuTaglet.PROP_REPO_ROOT,
@@ -67,9 +67,9 @@ class TagletsJavadocTest {
         assertThat(html).contains("OtherTest</a>: 1 passed");
         assertThat(html).contains("title=\"no results for org.other.ElsewhereTest\">⚪ not tested</span>");
 
-        // {@cu.tex}, {@cu.tex.block}, {@cu.dot}
-        assertThat(html).contains("<span class=\"cu-tex\">x^2 &lt; y</span>");
-        assertThat(html).contains("<span class=\"cu-tex cu-tex-block\">\\sum_i a_i</span>");
+        // {@cu.latex}, {@cu.latex.block}, {@cu.dot}
+        assertThat(html).contains("<span class=\"cu-latex\">x^2 &lt; y</span>");
+        assertThat(html).contains("<span class=\"cu-latex cu-latex-block\">\\sum_i a_i</span>");
         assertThat(html).contains("<pre class=\"cu-dot\">digraph { a -&gt; b }</pre>");
         assertThat(html).contains("{@cu.dot: the graph is missing}");
 
@@ -165,7 +165,7 @@ class TagletsJavadocTest {
             /**
              * A calculator: {@cu.src} {@cu.src the source}
              * <p>{@cu.tested} {@cu.tested OtherTest} {@cu.tested org.other.ElsewhereTest}
-             * <p>{@cu.tex x^2 < y} {@cu.tex.block \\sum_i a_i} {@cu.dot digraph { a -> b }} {@cu.dot}
+             * <p>{@cu.latex x^2 < y} {@cu.latex.block \\sum_i a_i} {@cu.dot digraph { a -> b }} {@cu.dot}
              * <p>{@cu.img images/pic.svg Cost $5} {@cu.img images/pic.svg} {@cu.img images/dot.png The dot}
              *    {@cu.img images/dot.png} {@cu.img images/pic.bmp} {@cu.img images/missing.png} {@cu.img}
              */
