@@ -96,10 +96,9 @@ public final class LaTeXSvg {
     public static String toPlain(String latex) {
 <span class="fc" id="L97">        StringBuilder out = new StringBuilder();</span>
 <span class="pc bpc" id="L98" title="1 of 2 branches missed.">        Renderer renderer = new Renderer(latex == null ? &quot;&quot; : latex.replace(&quot;$&quot;, &quot;&quot;), out);</span>
-<span class="fc" id="L99">        renderer.plain = true;</span>
-<span class="fc" id="L100">        renderer.group(false, 0);</span>
-<span class="fc" id="L101">        return out.toString().replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;).replace(&quot;\u200B&quot;, &quot;&quot;)</span>
-<span class="fc" id="L102">            .replace(&quot;&amp;lt;&quot;, &quot;&lt;&quot;).replace(&quot;&amp;gt;&quot;, &quot;&gt;&quot;).replace(&quot;&amp;quot;&quot;, &quot;\&quot;&quot;).replace(&quot;&amp;amp;&quot;, &quot;&amp;&quot;);</span>
+<span class="fc" id="L99">        renderer.group(false, 0);</span>
+<span class="fc" id="L100">        return out.toString().replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;).replace(&quot;\u200B&quot;, &quot;&quot;)</span>
+<span class="fc" id="L101">            .replace(&quot;&amp;lt;&quot;, &quot;&lt;&quot;).replace(&quot;&amp;gt;&quot;, &quot;&gt;&quot;).replace(&quot;&amp;quot;&quot;, &quot;\&quot;&quot;).replace(&quot;&amp;amp;&quot;, &quot;&amp;&quot;);</span>
     }
 
     /**
@@ -108,8 +107,8 @@ public final class LaTeXSvg {
      * @return the labels as plain Unicode text, joined
      */
     public static String toPlain(java.util.Collection&lt;?&gt; texts, String separator) {
-<span class="nc" id="L111">        return texts.stream().map(t -&gt; toPlain(String.valueOf(t)))</span>
-<span class="nc" id="L112">            .collect(java.util.stream.Collectors.joining(separator));</span>
+<span class="nc" id="L110">        return texts.stream().map(t -&gt; toPlain(String.valueOf(t)))</span>
+<span class="nc" id="L111">            .collect(java.util.stream.Collectors.joining(separator));</span>
     }
 
     private static final String PLAIN = &quot;0123456789+\u2212=()ni&quot;;
@@ -122,14 +121,14 @@ public final class LaTeXSvg {
      * @throws IllegalArgumentException for anything that is not a color
      */
     public static String cssColor(String color) {
-<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        String c = color == null ? &quot;&quot; : color.strip();</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (c.matches(&quot;C[0-9]&quot;)) {</span>
-<span class="fc" id="L127">            return CuPlot.COLORS.get(c.charAt(1) - '0');</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        String c = color == null ? &quot;&quot; : color.strip();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (c.matches(&quot;C[0-9]&quot;)) {</span>
+<span class="fc" id="L126">            return CuPlot.COLORS.get(c.charAt(1) - '0');</span>
         }
-<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (!COLOR.matcher(c).matches()) {</span>
-<span class="fc" id="L130">            throw new IllegalArgumentException(&quot;'&quot; + color + &quot;' is not a color: use a CSS name, #hex, or C0 ... C9&quot;);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (!COLOR.matcher(c).matches()) {</span>
+<span class="fc" id="L129">            throw new IllegalArgumentException(&quot;'&quot; + color + &quot;' is not a color: use a CSS name, #hex, or C0 ... C9&quot;);</span>
         }
-<span class="nc" id="L132">        return c;</span>
+<span class="nc" id="L131">        return c;</span>
     }
 
     /**
@@ -137,8 +136,8 @@ public final class LaTeXSvg {
      * @return the same LaTeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
      */
     public static String mathJax(String latex) {
-<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        return java.util.regex.Pattern.compile(&quot;\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}&quot;).matcher(latex == null ? &quot;&quot; : latex)</span>
-<span class="fc" id="L141">            .replaceAll(m -&gt; java.util.regex.Matcher.quoteReplacement(&quot;\\&quot; + m.group(1) + &quot;{&quot; + cssColor(m.group(2)) + &quot;}&quot;));</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        return java.util.regex.Pattern.compile(&quot;\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}&quot;).matcher(latex == null ? &quot;&quot; : latex)</span>
+<span class="fc" id="L140">            .replaceAll(m -&gt; java.util.regex.Matcher.quoteReplacement(&quot;\\&quot; + m.group(1) + &quot;{&quot; + cssColor(m.group(2)) + &quot;}&quot;));</span>
     }
 
     /**
@@ -146,7 +145,7 @@ public final class LaTeXSvg {
      * @return the formula for every output: {@code cu.latex(f).svg()}, {@code .md()}, {@code .html()}, plain text
      */
     public static LaTeX latex(String latex) {
-<span class="fc" id="L149">        return LaTeX.of(latex);</span>
+<span class="fc" id="L148">        return LaTeX.of(latex);</span>
     }
 
     /**
@@ -155,7 +154,7 @@ public final class LaTeXSvg {
      * @return {@code \color{#hex}{latex}}, for templates (expression strings cannot hold a backslash command)
      */
     public static String colored(String color, String latex) {
-<span class="fc" id="L158">        return &quot;\\color{&quot; + cssColor(color) + &quot;}{&quot; + latex + &quot;}&quot;;</span>
+<span class="fc" id="L157">        return &quot;\\color{&quot; + cssColor(color) + &quot;}{&quot; + latex + &quot;}&quot;;</span>
     }
 
     /**
@@ -163,255 +162,212 @@ public final class LaTeXSvg {
      * @return the text escaped for SVG/XML content and attributes
      */
     public static String escape(String text) {
-<span class="fc" id="L166">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">        for (char c : text.toCharArray()) {</span>
-<span class="pc bpc" id="L168" title="4 of 5 branches missed.">            switch (c) {</span>
-<span class="nc" id="L169">                case '&lt;' -&gt; sb.append(&quot;&amp;lt;&quot;);</span>
-<span class="nc" id="L170">                case '&gt;' -&gt; sb.append(&quot;&amp;gt;&quot;);</span>
-<span class="nc" id="L171">                case '&amp;' -&gt; sb.append(&quot;&amp;amp;&quot;);</span>
-<span class="nc" id="L172">                case '&quot;' -&gt; sb.append(&quot;&amp;quot;&quot;);</span>
-<span class="fc" id="L173">                default -&gt; sb.append(c);</span>
+<span class="fc" id="L165">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (char c : text.toCharArray()) {</span>
+<span class="pc bpc" id="L167" title="4 of 5 branches missed.">            switch (c) {</span>
+<span class="nc" id="L168">                case '&lt;' -&gt; sb.append(&quot;&amp;lt;&quot;);</span>
+<span class="nc" id="L169">                case '&gt;' -&gt; sb.append(&quot;&amp;gt;&quot;);</span>
+<span class="nc" id="L170">                case '&amp;' -&gt; sb.append(&quot;&amp;amp;&quot;);</span>
+<span class="nc" id="L171">                case '&quot;' -&gt; sb.append(&quot;&amp;quot;&quot;);</span>
+<span class="fc" id="L172">                default -&gt; sb.append(c);</span>
             }
         }
-<span class="fc" id="L176">        return sb.toString();</span>
+<span class="fc" id="L175">        return sb.toString();</span>
     }
 
     // --------------------------------------------------------------------------------------------
 
+    /** LaTeX as plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
     private static final class Renderer {
         private final String src;
         private final StringBuilder out;
         private int pos;
-        private boolean plain;                               // toPlain: Unicode superscripts instead of tspans
-        /** the baseline still to restore after a script, in em of the current level: carried by the next text */
-        private double pending;
 
-<span class="fc" id="L189">        Renderer(String src, StringBuilder out) {</span>
-<span class="fc" id="L190">            this.src = src;</span>
-<span class="fc" id="L191">            this.out = out;</span>
-<span class="fc" id="L192">        }</span>
+<span class="fc" id="L186">        Renderer(String src, StringBuilder out) {</span>
+<span class="fc" id="L187">            this.src = src;</span>
+<span class="fc" id="L188">            this.out = out;</span>
+<span class="fc" id="L189">        }</span>
 
-        /**
-         * Appends text (escaped, may be a tspan). After a superscript or subscript the baseline goes back on the
-         * first text that follows, so no invisible character is needed (some fonts draw a zero-width space as a box).
-         */
+        /** appends text (escaped) */
         private void emit(String text) {
-<span class="pc bpc" id="L199" title="1 of 2 branches missed.">            if (text.isEmpty()) {</span>
-<span class="nc" id="L200">                return;</span>
-            }
-<span class="pc bpc" id="L202" title="5 of 6 branches missed.">            if (plain || pending == 0 || text.isBlank()) {</span>
-<span class="fc" id="L203">                out.append(text);</span>
-<span class="fc" id="L204">                return;</span>
-            }
-<span class="nc" id="L206">            out.append(&quot;&lt;tspan dy=\&quot;&quot;).append(fmt(pending)).append(&quot;em\&quot;&gt;&quot;).append(text).append(&quot;&lt;/tspan&gt;&quot;);</span>
-<span class="nc" id="L207">            pending = 0;</span>
-<span class="nc" id="L208">        }</span>
+<span class="fc" id="L193">            out.append(text);</span>
+<span class="fc" id="L194">        }</span>
 
         /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */
         void group(boolean inBraces, int level) {
-<span class="fc bfc" id="L212" title="All 2 branches covered.">            while (pos &lt; src.length()) {</span>
-<span class="fc" id="L213">                char c = src.charAt(pos);</span>
-<span class="pc bpc" id="L214" title="1 of 4 branches missed.">                if (c == '}' &amp;&amp; inBraces) {</span>
-<span class="fc" id="L215">                    pos++;</span>
-<span class="fc" id="L216">                    return;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            while (pos &lt; src.length()) {</span>
+<span class="fc" id="L199">                char c = src.charAt(pos);</span>
+<span class="pc bpc" id="L200" title="1 of 4 branches missed.">                if (c == '}' &amp;&amp; inBraces) {</span>
+<span class="fc" id="L201">                    pos++;</span>
+<span class="fc" id="L202">                    return;</span>
                 }
-<span class="pc bpc" id="L218" title="1 of 2 branches missed.">                if (c == '{') {</span>
-<span class="nc" id="L219">                    pos++;</span>
-<span class="nc" id="L220">                    group(true, level);</span>
-<span class="fc bfc" id="L221" title="All 4 branches covered.">                } else if (c == '^' || c == '_') {</span>
-<span class="fc" id="L222">                    pos++;</span>
-<span class="fc bfc" id="L223" title="All 2 branches covered.">                    script(c == '^', level);</span>
-<span class="fc bfc" id="L224" title="All 2 branches covered.">                } else if (c == '\\') {</span>
-<span class="fc" id="L225">                    command(level);</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">                } else if (Character.isLetter(c)) {</span>
-<span class="fc" id="L227">                    int start = pos;</span>
-<span class="fc bfc" id="L228" title="All 4 branches covered.">                    while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
-<span class="fc" id="L229">                        pos++;</span>
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">                if (c == '{') {</span>
+<span class="nc" id="L205">                    pos++;</span>
+<span class="nc" id="L206">                    group(true, level);</span>
+<span class="fc bfc" id="L207" title="All 4 branches covered.">                } else if (c == '^' || c == '_') {</span>
+<span class="fc" id="L208">                    pos++;</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                    script(c == '^', level);</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">                } else if (c == '\\') {</span>
+<span class="fc" id="L211">                    command(level);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">                } else if (Character.isLetter(c)) {</span>
+<span class="fc" id="L213">                    int start = pos;</span>
+<span class="fc bfc" id="L214" title="All 4 branches covered.">                    while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L215">                        pos++;</span>
                     }
-<span class="fc" id="L231">                    String word = src.substring(start, pos);</span>
-<span class="fc bfc" id="L232" title="All 6 branches covered.">                    if (OPERATOR_NAMES.contains(word) || word.length() &gt; 2 || ENGLISH.contains(word.toLowerCase())) {</span>
-<span class="fc" id="L233">                        emit(escape(word));                             // sin, cos, words: upright</span>
+<span class="fc" id="L217">                    String word = src.substring(start, pos);</span>
+<span class="fc bfc" id="L218" title="All 6 branches covered.">                    if (OPERATOR_NAMES.contains(word) || word.length() &gt; 2 || ENGLISH.contains(word.toLowerCase())) {</span>
+<span class="fc" id="L219">                        emit(escape(word));                             // sin, cos, words: upright</span>
                     } else {
-<span class="fc" id="L235">                        emit(&quot;&lt;tspan font-style=\&quot;italic\&quot;&gt;&quot; + escape(word) + &quot;&lt;/tspan&gt;&quot;);   // x, ac, dx</span>
+<span class="fc" id="L221">                        emit(escape(word));                             // x, ac, dx</span>
                     }
-<span class="fc" id="L237">                } else {</span>
-<span class="fc" id="L238">                    pos++;</span>
-<span class="pc bpc" id="L239" title="2 of 4 branches missed.">                    emit(switch (c) {</span>
-<span class="pc bpc" id="L240" title="1 of 4 branches missed.">                        case '-' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
-<span class="pc bpc" id="L241" title="2 of 4 branches missed.">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? &quot;-&quot; : &quot;−&quot;;   // log-normal keeps its hyphen</span>
-<span class="nc" id="L242">                        case '*' -&gt; &quot;·&quot;;</span>
-<span class="nc bnc" id="L243" title="All 4 branches missed.">                        case '\'' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
-<span class="nc bnc" id="L244" title="All 4 branches missed.">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? &quot;’&quot; : &quot;′&quot;;   // Euler's, but f'</span>
-<span class="fc" id="L245">                        default -&gt; escape(String.valueOf(c));</span>
+<span class="fc" id="L223">                } else {</span>
+<span class="fc" id="L224">                    pos++;</span>
+<span class="pc bpc" id="L225" title="2 of 4 branches missed.">                    emit(switch (c) {</span>
+<span class="pc bpc" id="L226" title="1 of 4 branches missed.">                        case '-' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="pc bpc" id="L227" title="2 of 4 branches missed.">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? &quot;-&quot; : &quot;−&quot;;   // log-normal keeps its hyphen</span>
+<span class="nc" id="L228">                        case '*' -&gt; &quot;·&quot;;</span>
+<span class="nc bnc" id="L229" title="All 4 branches missed.">                        case '\'' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="nc bnc" id="L230" title="All 4 branches missed.">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? &quot;’&quot; : &quot;′&quot;;   // Euler's, but f'</span>
+<span class="fc" id="L231">                        default -&gt; escape(String.valueOf(c));</span>
                     });
                 }
-<span class="fc" id="L248">            }</span>
-<span class="fc" id="L249">        }</span>
+<span class="fc" id="L234">            }</span>
+<span class="fc" id="L235">        }</span>
 
         private void plainScript(boolean sup, int level) {
-<span class="fc" id="L252">            int mark = out.length();</span>
-<span class="pc bpc" id="L253" title="1 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="fc" id="L254">                pos++;</span>
-<span class="fc" id="L255">                group(true, level + 1);</span>
-<span class="pc bpc" id="L256" title="2 of 4 branches missed.">            } else if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '\\') {</span>
-<span class="nc" id="L257">                command(level + 1);</span>
-<span class="pc bpc" id="L258" title="1 of 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
-<span class="fc" id="L259">                char c = src.charAt(pos++);</span>
-<span class="pc bpc" id="L260" title="1 of 2 branches missed.">                out.append(c == '-' ? &quot;\u2212&quot; : escape(String.valueOf(c)));</span>
+<span class="fc" id="L238">            int mark = out.length();</span>
+<span class="pc bpc" id="L239" title="1 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L240">                pos++;</span>
+<span class="fc" id="L241">                group(true, level + 1);</span>
+<span class="pc bpc" id="L242" title="2 of 4 branches missed.">            } else if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '\\') {</span>
+<span class="nc" id="L243">                command(level + 1);</span>
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
+<span class="fc" id="L245">                char c = src.charAt(pos++);</span>
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">                out.append(c == '-' ? &quot;\u2212&quot; : escape(String.valueOf(c)));</span>
             }
-<span class="fc" id="L262">            String inner = out.substring(mark).replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;);</span>
-<span class="fc bfc" id="L263" title="All 2 branches covered.">            String table = sup ? SUPER : SUB;</span>
-<span class="fc" id="L264">            StringBuilder mapped = new StringBuilder();</span>
-<span class="fc bfc" id="L265" title="All 2 branches covered.">            for (char c : inner.toCharArray()) {</span>
-<span class="fc" id="L266">                int i = PLAIN.indexOf(c);</span>
-<span class="pc bpc" id="L267" title="1 of 4 branches missed.">                if (i &lt; 0 || i &gt;= table.length()) {</span>
-<span class="fc" id="L268">                    mapped = null;</span>
-<span class="fc" id="L269">                    break;</span>
+<span class="fc" id="L248">            String inner = out.substring(mark).replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            String table = sup ? SUPER : SUB;</span>
+<span class="fc" id="L250">            StringBuilder mapped = new StringBuilder();</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            for (char c : inner.toCharArray()) {</span>
+<span class="fc" id="L252">                int i = PLAIN.indexOf(c);</span>
+<span class="pc bpc" id="L253" title="1 of 4 branches missed.">                if (i &lt; 0 || i &gt;= table.length()) {</span>
+<span class="fc" id="L254">                    mapped = null;</span>
+<span class="fc" id="L255">                    break;</span>
                 }
-<span class="fc" id="L271">                mapped.append(table.charAt(i));</span>
+<span class="fc" id="L257">                mapped.append(table.charAt(i));</span>
             }
-<span class="fc" id="L273">            out.setLength(mark);</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (mapped != null) {</span>
-<span class="fc" id="L275">                out.append(mapped);                                  // x², e⁻ⁿ, a₁</span>
+<span class="fc" id="L259">            out.setLength(mark);</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">            if (mapped != null) {</span>
+<span class="fc" id="L261">                out.append(mapped);                                  // x², e⁻ⁿ, a₁</span>
             } else {
-<span class="pc bpc" id="L277" title="2 of 4 branches missed.">                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : &quot;(&quot; + inner + &quot;)&quot;);</span>
+<span class="pc bpc" id="L263" title="2 of 4 branches missed.">                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : &quot;(&quot; + inner + &quot;)&quot;);</span>
             }
-<span class="fc" id="L279">        }</span>
+<span class="fc" id="L265">        }</span>
 
         private void script(boolean sup, int level) {
-<span class="pc bpc" id="L282" title="1 of 2 branches missed.">            if (plain) {</span>
-<span class="fc" id="L283">                plainScript(sup, level);</span>
-<span class="fc" id="L284">                return;</span>
-            }
-            // dy of the script is in its own (75%) em, so a baseline still pending (parent em) counts 1/0.75 there;
-            // the way back is in the parent's em: 0.75 of the script's own, plus what the script left pending
-<span class="nc bnc" id="L288" title="All 2 branches missed.">            double em = sup ? -0.45 : 0.3;</span>
-<span class="nc" id="L289">            double shift = em + pending / 0.75;</span>
-<span class="nc" id="L290">            pending = 0;</span>
-<span class="nc" id="L291">            out.append(&quot;&lt;tspan dy=\&quot;&quot;).append(fmt(shift)).append(&quot;em\&quot; font-size=\&quot;75%\&quot;&gt;&quot;);</span>
-<span class="nc bnc" id="L292" title="All 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="nc" id="L293">                pos++;</span>
-<span class="nc" id="L294">                group(true, level + 1);</span>
-<span class="nc bnc" id="L295" title="All 4 branches missed.">            } else if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '\\') {</span>
-<span class="nc" id="L296">                command(level + 1);</span>
-<span class="nc bnc" id="L297" title="All 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
-<span class="nc" id="L298">                char c = src.charAt(pos++);</span>
-<span class="nc bnc" id="L299" title="All 2 branches missed.">                emit(Character.isLetter(c)</span>
-<span class="nc" id="L300">                    ? &quot;&lt;tspan font-style=\&quot;italic\&quot;&gt;&quot; + escape(String.valueOf(c)) + &quot;&lt;/tspan&gt;&quot;</span>
-<span class="nc bnc" id="L301" title="All 2 branches missed.">                    : c == '-' ? &quot;−&quot; : escape(String.valueOf(c)));</span>
-            }
-<span class="nc" id="L303">            double inner = pending;</span>
-<span class="nc" id="L304">            out.append(&quot;&lt;/tspan&gt;&quot;);</span>
-<span class="nc" id="L305">            pending = -em * 0.75 + inner * 0.75;</span>
-<span class="nc" id="L306">        }</span>
-
-        private static String fmt(double v) {
-<span class="nc" id="L309">            return String.valueOf(Math.round(v * 1000) / 1000.0);</span>
-        }
+<span class="fc" id="L268">            plainScript(sup, level);</span>
+<span class="fc" id="L269">        }</span>
 
         private void command(int level) {
-<span class="fc" id="L313">            pos++; // backslash</span>
-<span class="fc" id="L314">            int start = pos;</span>
-<span class="pc bpc" id="L315" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
-<span class="nc" id="L316">                pos++;                                              // \, \{ \} \% ...</span>
+<span class="fc" id="L272">            pos++; // backslash</span>
+<span class="fc" id="L273">            int start = pos;</span>
+<span class="pc bpc" id="L274" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
+<span class="nc" id="L275">                pos++;                                              // \, \{ \} \% ...</span>
             } else {
-<span class="pc bpc" id="L318" title="1 of 4 branches missed.">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
-<span class="fc" id="L319">                    pos++;</span>
+<span class="pc bpc" id="L277" title="1 of 4 branches missed.">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L278">                    pos++;</span>
                 }
             }
-<span class="fc" id="L322">            String name = src.substring(start, pos);</span>
-<span class="pc bpc" id="L323" title="2 of 6 branches missed.">            switch (name) {</span>
+<span class="fc" id="L281">            String name = src.substring(start, pos);</span>
+<span class="pc bpc" id="L282" title="2 of 6 branches missed.">            switch (name) {</span>
                 case &quot;frac&quot; -&gt; {
                     // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)
-<span class="fc" id="L326">                    fracPart(level);</span>
-<span class="fc" id="L327">                    emit(&quot;/&quot;);                                       // the fraction slash is missing in many fonts</span>
-<span class="fc" id="L328">                    fracPart(level);</span>
-<span class="fc" id="L329">                }</span>
+<span class="fc" id="L285">                    fracPart(level);</span>
+<span class="fc" id="L286">                    emit(&quot;/&quot;);                                       // the fraction slash is missing in many fonts</span>
+<span class="fc" id="L287">                    fracPart(level);</span>
+<span class="fc" id="L288">                }</span>
                 case &quot;color&quot;, &quot;textcolor&quot; -&gt; {
-<span class="fc" id="L331">                    String color = rawBraced();</span>
-<span class="fc" id="L332">                    out.append(&quot;&lt;tspan fill=\&quot;&quot;).append(escape(cssColor(color))).append(&quot;\&quot;&gt;&quot;);</span>
-<span class="fc" id="L333">                    braced(level);</span>
-<span class="fc" id="L334">                    out.append(&quot;&lt;/tspan&gt;&quot;);</span>
-<span class="fc" id="L335">                }</span>
+<span class="fc" id="L290">                    String color = rawBraced();</span>
+<span class="fc" id="L291">                    cssColor(color);                                // a wrong color is an error in every output</span>
+<span class="fc" id="L292">                    braced(level);</span>
+<span class="fc" id="L293">                }</span>
                 case &quot;sqrt&quot; -&gt; {
                     // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
-<span class="fc" id="L338">                    emit(&quot;√&quot;);</span>
-<span class="fc" id="L339">                    fracPart(level);</span>
-<span class="fc" id="L340">                }</span>
+<span class="fc" id="L296">                    emit(&quot;√&quot;);</span>
+<span class="fc" id="L297">                    fracPart(level);</span>
+<span class="fc" id="L298">                }</span>
                 case &quot;text&quot;, &quot;mathrm&quot;, &quot;operatorname&quot; -&gt; {
-<span class="nc bnc" id="L342" title="All 4 branches missed.">                    if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="nc" id="L343">                        int end = src.indexOf('}', pos);</span>
-<span class="nc bnc" id="L344" title="All 2 branches missed.">                        end = end &lt; 0 ? src.length() : end;</span>
-<span class="nc" id="L345">                        emit(escape(src.substring(pos + 1, end)));</span>
-<span class="nc" id="L346">                        pos = Math.min(src.length(), end + 1);</span>
-<span class="nc" id="L347">                    }</span>
+<span class="nc bnc" id="L300" title="All 4 branches missed.">                    if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="nc" id="L301">                        int end = src.indexOf('}', pos);</span>
+<span class="nc bnc" id="L302" title="All 2 branches missed.">                        end = end &lt; 0 ? src.length() : end;</span>
+<span class="nc" id="L303">                        emit(escape(src.substring(pos + 1, end)));</span>
+<span class="nc" id="L304">                        pos = Math.min(src.length(), end + 1);</span>
+<span class="nc" id="L305">                    }</span>
                 }
-<span class="nc" id="L349">                case &quot;left&quot;, &quot;right&quot;, &quot;displaystyle&quot;, &quot;big&quot;, &quot;Big&quot; -&gt; { /* sizing: ignored */ }</span>
+<span class="nc" id="L307">                case &quot;left&quot;, &quot;right&quot;, &quot;displaystyle&quot;, &quot;big&quot;, &quot;Big&quot; -&gt; { /* sizing: ignored */ }</span>
                 default -&gt; {
-<span class="fc" id="L351">                    String symbol = SYMBOLS.get(name);</span>
-<span class="fc bfc" id="L352" title="All 2 branches covered.">                    if (symbol != null) {</span>
-<span class="fc" id="L353">                        emit(escape(symbol));</span>
-<span class="pc bpc" id="L354" title="1 of 2 branches missed.">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
-<span class="nc bnc" id="L355" title="All 4 branches missed.">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
-<span class="nc bnc" id="L356" title="All 6 branches missed.">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
-<span class="nc bnc" id="L357" title="All 4 branches missed.">                        emit((before ? &quot; &quot; : &quot;&quot;) + name + (after ? &quot; &quot; : &quot;&quot;));   // i\sin\theta is i sin θ</span>
+<span class="fc" id="L309">                    String symbol = SYMBOLS.get(name);</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">                    if (symbol != null) {</span>
+<span class="fc" id="L311">                        emit(escape(symbol));</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
+<span class="nc bnc" id="L313" title="All 4 branches missed.">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
+<span class="nc bnc" id="L314" title="All 6 branches missed.">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
+<span class="nc bnc" id="L315" title="All 4 branches missed.">                        emit((before ? &quot; &quot; : &quot;&quot;) + name + (after ? &quot; &quot; : &quot;&quot;));   // i\sin\theta is i sin θ</span>
 
-<span class="nc" id="L359">                    } else {</span>
-<span class="fc" id="L360">                        emit(escape(&quot;\\&quot; + name));                 // unknown: shown as written</span>
+<span class="nc" id="L317">                    } else {</span>
+<span class="fc" id="L318">                        emit(escape(&quot;\\&quot; + name));                 // unknown: shown as written</span>
                     }
                 }
             }
-<span class="fc" id="L364">        }</span>
+<span class="fc" id="L322">        }</span>
 
         private void fracPart(int level) {
-<span class="fc" id="L367">            int mark = out.length();</span>
-<span class="fc" id="L368">            braced(level);</span>
-<span class="fc" id="L369">            String part = out.substring(mark).replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;);</span>
-<span class="fc" id="L370">            int depth = 0;</span>
-<span class="fc" id="L371">            boolean compound = false;</span>
-<span class="fc bfc" id="L372" title="All 2 branches covered.">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
-<span class="fc bfc" id="L373" title="All 2 branches covered.">                if (c == '(') {</span>
-<span class="fc" id="L374">                    depth++;</span>
-<span class="fc bfc" id="L375" title="All 2 branches covered.">                } else if (c == ')') {</span>
-<span class="fc" id="L376">                    depth--;</span>
-<span class="fc bfc" id="L377" title="All 4 branches covered.">                } else if (depth == 0 &amp;&amp; &quot;+−=· &quot;.indexOf(c) &gt;= 0) {</span>
-<span class="fc" id="L378">                    compound = true;</span>
+<span class="fc" id="L325">            int mark = out.length();</span>
+<span class="fc" id="L326">            braced(level);</span>
+<span class="fc" id="L327">            String part = out.substring(mark).replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;);</span>
+<span class="fc" id="L328">            int depth = 0;</span>
+<span class="fc" id="L329">            boolean compound = false;</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (c == '(') {</span>
+<span class="fc" id="L332">                    depth++;</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">                } else if (c == ')') {</span>
+<span class="fc" id="L334">                    depth--;</span>
+<span class="fc bfc" id="L335" title="All 4 branches covered.">                } else if (depth == 0 &amp;&amp; &quot;+−=· &quot;.indexOf(c) &gt;= 0) {</span>
+<span class="fc" id="L336">                    compound = true;</span>
                 }
             }
-<span class="fc bfc" id="L381" title="All 2 branches covered.">            if (compound) {</span>
-                // inside the tspan that carries a pending baseline, if the part starts with one
-<span class="pc bpc" id="L383" title="1 of 2 branches missed.">                int at = out.indexOf(&quot;&lt;tspan dy=\&quot;&quot;, mark) == mark ? out.indexOf(&quot;&gt;&quot;, mark) + 1 : mark;</span>
-<span class="fc" id="L384">                out.insert(at, '(');</span>
-<span class="fc" id="L385">                emit(&quot;)&quot;);</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">            if (compound) {</span>
+<span class="fc" id="L340">                out.insert(mark, '(');</span>
+<span class="fc" id="L341">                emit(&quot;)&quot;);</span>
             }
-<span class="fc" id="L387">        }</span>
+<span class="fc" id="L343">        }</span>
 
         /** the text of a {...} argument, not rendered */
         private String rawBraced() {
-<span class="pc bpc" id="L391" title="2 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
-<span class="nc" id="L392">                pos++;</span>
+<span class="pc bpc" id="L347" title="2 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="nc" id="L348">                pos++;</span>
             }
-<span class="pc bpc" id="L394" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="fc" id="L395">                int end = src.indexOf('}', pos);</span>
-<span class="pc bpc" id="L396" title="1 of 2 branches missed.">                end = end &lt; 0 ? src.length() : end;</span>
-<span class="fc" id="L397">                String text = src.substring(pos + 1, end).strip();</span>
-<span class="fc" id="L398">                pos = Math.min(src.length(), end + 1);</span>
-<span class="fc" id="L399">                return text;</span>
+<span class="pc bpc" id="L350" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L351">                int end = src.indexOf('}', pos);</span>
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">                end = end &lt; 0 ? src.length() : end;</span>
+<span class="fc" id="L353">                String text = src.substring(pos + 1, end).strip();</span>
+<span class="fc" id="L354">                pos = Math.min(src.length(), end + 1);</span>
+<span class="fc" id="L355">                return text;</span>
             }
-<span class="nc" id="L401">            return &quot;&quot;;</span>
+<span class="nc" id="L357">            return &quot;&quot;;</span>
         }
 
         private void braced(int level) {
-<span class="pc bpc" id="L405" title="2 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
-<span class="nc" id="L406">                pos++;</span>
+<span class="pc bpc" id="L361" title="2 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="nc" id="L362">                pos++;</span>
             }
-<span class="pc bpc" id="L408" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="fc" id="L409">                pos++;</span>
-<span class="fc" id="L410">                group(true, level);</span>
-<span class="nc bnc" id="L411" title="All 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
-<span class="nc" id="L412">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
+<span class="pc bpc" id="L364" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L365">                pos++;</span>
+<span class="fc" id="L366">                group(true, level);</span>
+<span class="nc bnc" id="L367" title="All 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
+<span class="nc" id="L368">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
             }
-<span class="fc" id="L414">        }</span>
+<span class="fc" id="L370">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

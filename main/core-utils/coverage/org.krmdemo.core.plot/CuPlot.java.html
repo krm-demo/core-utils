@@ -475,431 +475,462 @@ public final class CuPlot {
 <span class="fc" id="L475">                skipYTicks.add(Math.round(m.y * 1e6));</span>
             }
 <span class="fc" id="L477">        }</span>
-<span class="fc" id="L478">        axes(svg, fr, skipXTicks, skipYTicks);</span>
+<span class="fc bfc" id="L478" title="All 4 branches covered.">        boolean markAtOrigin = allMarks.stream().anyMatch(m -&gt; Math.abs(m.x) &lt; 1e-9 &amp;&amp; Math.abs(m.y) &lt; 1e-9);</span>
+<span class="fc" id="L479">        List&lt;double[]&gt; taken = new ArrayList&lt;&gt;();          // boxes of labels already placed: ticks first</span>
+<span class="fc" id="L480">        double[] axisLines = axes(svg, fr, skipXTicks, skipYTicks, markAtOrigin, taken);</span>
 
-<span class="fc" id="L480">        svg.append(&quot;  &lt;g clip-path=\&quot;url(#area)\&quot;&gt;\n&quot;);</span>
-<span class="fc bfc" id="L481" title="All 2 branches covered.">        for (Series s : series) {</span>
-<span class="fc bfc" id="L482" title="All 2 branches covered.">            if (s.f != null) {</span>
-<span class="fc bfc" id="L483" title="All 2 branches covered.">                svg.append(&quot;    &lt;path class=\&quot;curve&quot;).append(s.dashed ? &quot; dashed&quot; : &quot;&quot;).append(&quot;\&quot; stroke=\&quot;&quot;).append(s.color)</span>
-<span class="fc" id="L484">                    .append(&quot;\&quot; d=\&quot;&quot;).append(curvePath(s.f, fr)).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L482">        svg.append(&quot;  &lt;g clip-path=\&quot;url(#area)\&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L483" title="All 2 branches covered.">        for (Series s : series) {</span>
+<span class="fc bfc" id="L484" title="All 2 branches covered.">            if (s.f != null) {</span>
+<span class="fc bfc" id="L485" title="All 2 branches covered.">                svg.append(&quot;    &lt;path class=\&quot;curve&quot;).append(s.dashed ? &quot; dashed&quot; : &quot;&quot;).append(&quot;\&quot; stroke=\&quot;&quot;).append(s.color)</span>
+<span class="fc" id="L486">                    .append(&quot;\&quot; d=\&quot;&quot;).append(curvePath(s.f, fr)).append(&quot;\&quot;/&gt;\n&quot;);</span>
             } else {
-<span class="pc bpc" id="L486" title="3 of 4 branches missed.">                if (s.line &amp;&amp; s.points.size() &gt; 1) {</span>
-<span class="nc" id="L487">                    StringBuilder d = new StringBuilder();</span>
-<span class="nc bnc" id="L488" title="All 2 branches missed.">                    for (double[] p : s.points) {</span>
-<span class="nc bnc" id="L489" title="All 2 branches missed.">                        d.append(d.length() == 0 ? &quot;M&quot; : &quot; L&quot;).append(n(fr.px(p[0]))).append(',').append(n(fr.py(p[1])));</span>
-<span class="nc" id="L490">                    }</span>
-<span class="nc" id="L491">                    svg.append(&quot;    &lt;path class=\&quot;curve\&quot; stroke=\&quot;&quot;).append(s.color).append(&quot;\&quot; d=\&quot;&quot;).append(d)</span>
-<span class="nc" id="L492">                        .append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="pc bpc" id="L488" title="3 of 4 branches missed.">                if (s.line &amp;&amp; s.points.size() &gt; 1) {</span>
+<span class="nc" id="L489">                    StringBuilder d = new StringBuilder();</span>
+<span class="nc bnc" id="L490" title="All 2 branches missed.">                    for (double[] p : s.points) {</span>
+<span class="nc bnc" id="L491" title="All 2 branches missed.">                        d.append(d.length() == 0 ? &quot;M&quot; : &quot; L&quot;).append(n(fr.px(p[0]))).append(',').append(n(fr.py(p[1])));</span>
+<span class="nc" id="L492">                    }</span>
+<span class="nc" id="L493">                    svg.append(&quot;    &lt;path class=\&quot;curve\&quot; stroke=\&quot;&quot;).append(s.color).append(&quot;\&quot; d=\&quot;&quot;).append(d)</span>
+<span class="nc" id="L494">                        .append(&quot;\&quot;/&gt;\n&quot;);</span>
                 }
-<span class="fc bfc" id="L494" title="All 2 branches covered.">                for (double[] p : s.points) {</span>
-<span class="fc" id="L495">                    svg.append(&quot;    &lt;circle class=\&quot;dot\&quot; cx=\&quot;&quot;).append(n(fr.px(p[0]))).append(&quot;\&quot; cy=\&quot;&quot;)</span>
-<span class="fc" id="L496">                        .append(n(fr.py(p[1]))).append(&quot;\&quot; r=\&quot;3.5\&quot; fill=\&quot;&quot;).append(s.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L497">                }</span>
+<span class="fc bfc" id="L496" title="All 2 branches covered.">                for (double[] p : s.points) {</span>
+<span class="fc" id="L497">                    svg.append(&quot;    &lt;circle class=\&quot;dot\&quot; cx=\&quot;&quot;).append(n(fr.px(p[0]))).append(&quot;\&quot; cy=\&quot;&quot;)</span>
+<span class="fc" id="L498">                        .append(n(fr.py(p[1]))).append(&quot;\&quot; r=\&quot;3.5\&quot; fill=\&quot;&quot;).append(s.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L499">                }</span>
             }
-<span class="fc" id="L499">        }</span>
-<span class="fc" id="L500">        svg.append(&quot;  &lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L501">        }</span>
+<span class="fc" id="L502">        svg.append(&quot;  &lt;/g&gt;\n&quot;);</span>
 
-<span class="fc" id="L502">        List&lt;double[]&gt; taken = new ArrayList&lt;&gt;();          // boxes of labels already placed</span>
-<span class="fc bfc" id="L503" title="All 2 branches covered.">        for (Mark m : allMarks) {</span>
-<span class="fc" id="L504">            double px = fr.px(m.x);</span>
-<span class="fc" id="L505">            double py = fr.py(m.y);</span>
-<span class="pc bpc" id="L506" title="4 of 8 branches missed.">            if (px &lt; fr.x0 - 1 || px &gt; fr.x0 + fr.w + 1 || py &lt; fr.y0 - 1 || py &gt; fr.y0 + fr.h + 1) {</span>
-<span class="nc" id="L507">                continue;</span>
+<span class="fc" id="L504">        List&lt;double[]&gt; curvePoints = new ArrayList&lt;&gt;();    // a label covers as little of the curves as it can</span>
+<span class="fc" id="L505">        series.forEach(s -&gt; curvePoints.addAll(samples(s, fr, 600)));</span>
+<span class="fc bfc" id="L506" title="All 2 branches covered.">        for (Mark m : allMarks) {</span>
+<span class="fc" id="L507">            double px = fr.px(m.x);</span>
+<span class="fc" id="L508">            double py = fr.py(m.y);</span>
+<span class="pc bpc" id="L509" title="4 of 8 branches missed.">            if (px &lt; fr.x0 - 1 || px &gt; fr.x0 + fr.w + 1 || py &lt; fr.y0 - 1 || py &gt; fr.y0 + fr.h + 1) {</span>
+<span class="nc" id="L510">                continue;</span>
             }
-<span class="fc" id="L509">            svg.append(&quot;  &lt;circle class=\&quot;mark\&quot; cx=\&quot;&quot;).append(n(px)).append(&quot;\&quot; cy=\&quot;&quot;).append(n(py))</span>
-<span class="fc" id="L510">                .append(&quot;\&quot; r=\&quot;4.5\&quot; fill=\&quot;&quot;).append(m.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L511">            double textW = LaTeXSvg.width(m.label, 13);</span>
-<span class="fc" id="L512">            List&lt;Integer&gt; anchors = new ArrayList&lt;&gt;(List.of(m.anchor, 0, 2, 1, 4, 3));</span>
-<span class="pc bpc" id="L513" title="1 of 2 branches missed.">            for (int a : anchors.stream().distinct().toList()) {</span>
-<span class="fc bfc" id="L514" title="All 6 branches covered.">                String anchor = a == 1 ? &quot;end&quot; : (a == 3 || a == 4) ? &quot;middle&quot; : &quot;start&quot;;</span>
-<span class="fc bfc" id="L515" title="All 6 branches covered.">                double dx = a == 1 ? -8 : (a == 3 || a == 4) ? 0 : 8;</span>
-<span class="fc bfc" id="L516" title="All 4 branches covered.">                double dy = (a == 0 || a == 4) ? -9 : 19;</span>
-<span class="fc" id="L517">                double tx = px + dx;</span>
-<span class="fc" id="L518">                double ty = py + dy;</span>
-<span class="fc bfc" id="L519" title="All 6 branches covered.">                double boxLeft = a == 1 ? tx - textW : (a == 3 || a == 4) ? tx - textW / 2 : tx;</span>
-<span class="fc" id="L520">                double[] box = {boxLeft, ty - 12, boxLeft + textW, ty + 3};</span>
-<span class="pc bpc" id="L521" title="4 of 8 branches missed.">                boolean inside = box[0] &gt;= 0 &amp;&amp; box[2] &lt;= width &amp;&amp; box[1] &gt;= 0 &amp;&amp; box[3] &lt;= height;</span>
-<span class="pc bpc" id="L522" title="3 of 12 branches missed.">                if (inside &amp;&amp; taken.stream().noneMatch(t -&gt; box[0] &lt; t[2] &amp;&amp; t[0] &lt; box[2] &amp;&amp; box[1] &lt; t[3] &amp;&amp; t[1] &lt; box[3])) {</span>
-<span class="fc" id="L523">                    taken.add(box);</span>
-<span class="fc" id="L524">                    svg.append(&quot;  &quot;).append(label(&quot;ml&quot;, m.label, tx, ty, 13, anchor));</span>
-<span class="fc" id="L525">                    break;</span>
+<span class="fc" id="L512">            svg.append(&quot;  &lt;circle class=\&quot;mark\&quot; cx=\&quot;&quot;).append(n(px)).append(&quot;\&quot; cy=\&quot;&quot;).append(n(py))</span>
+<span class="fc" id="L513">                .append(&quot;\&quot; r=\&quot;4.5\&quot; fill=\&quot;&quot;).append(m.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L514">            double textW = LaTeXSvg.width(m.label, 13);</span>
+            // 0 above right, 1 below left, 2 below right, 3 below, 4 above, 5 above left: the free place that
+            // covers the fewest points of the curves and crosses no axis; the preferred one when they are equal
+<span class="fc" id="L517">            List&lt;Integer&gt; anchors = new ArrayList&lt;&gt;(List.of(m.anchor, 0, 2, 1, 5, 4, 3));</span>
+<span class="fc" id="L518">            double[] best = null;</span>
+<span class="fc" id="L519">            int bestAnchor = -1;</span>
+<span class="fc" id="L520">            double bestScore = Double.MAX_VALUE;</span>
+<span class="fc bfc" id="L521" title="All 2 branches covered.">            for (int a : anchors.stream().distinct().toList()) {</span>
+<span class="fc bfc" id="L522" title="All 4 branches covered.">                boolean toLeft = a == 1 || a == 5;</span>
+<span class="fc bfc" id="L523" title="All 4 branches covered.">                boolean middle = a == 3 || a == 4;</span>
+<span class="fc bfc" id="L524" title="All 4 branches covered.">                double tx = px + (toLeft ? -8 : middle ? 0 : 8);</span>
+<span class="fc bfc" id="L525" title="All 6 branches covered.">                double ty = py + ((a == 0 || a == 4 || a == 5) ? -9 : 19);</span>
+<span class="fc bfc" id="L526" title="All 4 branches covered.">                double boxLeft = toLeft ? tx - textW : middle ? tx - textW / 2 : tx;</span>
+<span class="fc" id="L527">                double[] box = {boxLeft, ty - 12, boxLeft + textW, ty + 3, tx, ty};</span>
+<span class="pc bpc" id="L528" title="2 of 8 branches missed.">                boolean inside = box[0] &gt;= 0 &amp;&amp; box[2] &lt;= width &amp;&amp; box[1] &gt;= 0 &amp;&amp; box[3] &lt;= height;</span>
+<span class="fc bfc" id="L529" title="All 12 branches covered.">                if (!inside || taken.stream().anyMatch(t -&gt; box[0] &lt; t[2] &amp;&amp; t[0] &lt; box[2] &amp;&amp; box[1] &lt; t[3] &amp;&amp; t[1] &lt; box[3])) {</span>
+<span class="fc" id="L530">                    continue;</span>
                 }
-<span class="nc" id="L527">            }</span>
-<span class="fc" id="L528">        }</span>
+<span class="fc" id="L532">                double score = curvePoints.stream()</span>
+<span class="fc bfc" id="L533" title="All 8 branches covered.">                    .filter(p -&gt; p[0] &gt;= box[0] - 2 &amp;&amp; p[0] &lt;= box[2] + 2 &amp;&amp; p[1] &gt;= box[1] - 2 &amp;&amp; p[1] &lt;= box[3] + 2).count();</span>
+<span class="fc bfc" id="L534" title="All 4 branches covered.">                if (box[0] &lt; axisLines[0] &amp;&amp; axisLines[0] &lt; box[2]) {</span>
+<span class="fc" id="L535">                    score += 30;                                   // across the y axis</span>
+                }
+<span class="pc bpc" id="L537" title="1 of 4 branches missed.">                if (box[1] &lt; axisLines[1] &amp;&amp; axisLines[1] &lt; box[3]) {</span>
+<span class="nc" id="L538">                    score += 30;                                   // across the x axis</span>
+                }
+<span class="fc bfc" id="L540" title="All 2 branches covered.">                if (score &lt; bestScore) {</span>
+<span class="fc" id="L541">                    bestScore = score;</span>
+<span class="fc" id="L542">                    best = box;</span>
+<span class="fc" id="L543">                    bestAnchor = a;</span>
+                }
+<span class="fc" id="L545">            }</span>
+<span class="pc bpc" id="L546" title="1 of 2 branches missed.">            if (best != null) {</span>
+<span class="fc" id="L547">                taken.add(best);</span>
+<span class="pc bpc" id="L548" title="1 of 8 branches missed.">                String anchor = bestAnchor == 1 || bestAnchor == 5 ? &quot;end&quot; : bestAnchor == 3 || bestAnchor == 4 ? &quot;middle&quot; : &quot;start&quot;;</span>
+<span class="fc" id="L549">                svg.append(&quot;  &quot;).append(label(&quot;ml&quot;, m.label, best[4], best[5], 13, anchor));</span>
+            }
+<span class="fc" id="L551">        }</span>
 
-<span class="fc bfc" id="L530" title="All 2 branches covered.">        if (title != null) {</span>
-<span class="fc" id="L531">            svg.append(&quot;  &quot;).append(label(&quot;title&quot;, title, width / 2.0, 30, 17, &quot;middle&quot;));</span>
+<span class="fc bfc" id="L553" title="All 2 branches covered.">        if (title != null) {</span>
+<span class="fc" id="L554">            svg.append(&quot;  &quot;).append(label(&quot;title&quot;, title, width / 2.0, 30, 17, &quot;middle&quot;));</span>
         }
-<span class="fc" id="L533">        legend(svg, fr);</span>
-<span class="fc" id="L534">        svg.append(&quot;&lt;/svg&gt;\n&quot;);</span>
-<span class="fc" id="L535">        return svg.toString();</span>
+<span class="fc" id="L556">        legend(svg, fr);</span>
+<span class="fc" id="L557">        svg.append(&quot;&lt;/svg&gt;\n&quot;);</span>
+<span class="fc" id="L558">        return svg.toString();</span>
     }
 
     private void addAutoMarks(List&lt;Mark&gt; allMarks, double[] xr, double[] yr) {
-<span class="fc bfc" id="L539" title="All 2 branches covered.">        for (Series s : series) {</span>
-<span class="fc bfc" id="L540" title="All 2 branches covered.">            if (s.f == null) {</span>
-<span class="fc" id="L541">                continue;</span>
+<span class="fc bfc" id="L562" title="All 2 branches covered.">        for (Series s : series) {</span>
+<span class="fc bfc" id="L563" title="All 2 branches covered.">            if (s.f == null) {</span>
+<span class="fc" id="L564">                continue;</span>
             }
-<span class="fc" id="L543">            List&lt;Mark&gt; own = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L544">            addAutoMarks(own, s, xr, yr);</span>
-<span class="fc" id="L545">            own.sort(java.util.Comparator.comparingDouble(m -&gt; Math.hypot(m.x, m.y)));</span>
-<span class="fc" id="L546">            own.stream().limit(8).forEach(m -&gt; addMark(allMarks, m));</span>
-<span class="fc" id="L547">        }</span>
-<span class="fc" id="L548">    }</span>
+<span class="fc" id="L566">            List&lt;Mark&gt; own = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L567">            addAutoMarks(own, s, xr, yr);</span>
+<span class="fc" id="L568">            own.sort(java.util.Comparator.comparingDouble(m -&gt; Math.hypot(m.x, m.y)));</span>
+<span class="fc" id="L569">            own.stream().limit(8).forEach(m -&gt; addMark(allMarks, m));</span>
+<span class="fc" id="L570">        }</span>
+<span class="fc" id="L571">    }</span>
 
     private void addAutoMarks(List&lt;Mark&gt; allMarks, Series s, double[] xr, double[] yr) {
         {
-<span class="fc" id="L552">            double eps = 1e-5;</span>
-<span class="fc bfc" id="L553" title="All 2 branches covered.">            if (markIntercepts) {</span>
-<span class="fc bfc" id="L554" title="All 2 branches covered.">                for (double r : roots(s.f, xr[0], xr[1])) {</span>
-<span class="fc" id="L555">                    double slope = s.f.at(r + eps) - s.f.at(r - eps);</span>
-<span class="pc bpc" id="L556" title="1 of 2 branches missed.">                    boolean extremum = Math.abs(slope) &lt; 1e-9;</span>
-<span class="pc bpc" id="L557" title="1 of 4 branches missed.">                    addMark(allMarks, new Mark(r, 0, coordinates(r, 0), s.color, extremum ? 3 : slope &lt; 0 ? 1 : 2));</span>
-<span class="fc" id="L558">                }</span>
-<span class="pc bpc" id="L559" title="2 of 4 branches missed.">                if (xr[0] &lt; 0 &amp;&amp; xr[1] &gt; 0) {</span>
-<span class="fc" id="L560">                    double y0 = s.f.at(0);</span>
-<span class="pc bpc" id="L561" title="3 of 6 branches missed.">                    if (Double.isFinite(y0) &amp;&amp; y0 &gt;= yr[0] &amp;&amp; y0 &lt;= yr[1]) {</span>
-<span class="fc" id="L562">                        double slope = s.f.at(eps) - s.f.at(-eps);</span>
-<span class="pc bpc" id="L563" title="1 of 2 branches missed.">                        addMark(allMarks, new Mark(0, snap(y0), coordinates(0, snap(y0)), s.color, slope &lt; 0 ? 1 : 2));</span>
+<span class="fc" id="L575">            double eps = 1e-5;</span>
+<span class="fc bfc" id="L576" title="All 2 branches covered.">            if (markIntercepts) {</span>
+<span class="fc bfc" id="L577" title="All 2 branches covered.">                for (double r : roots(s.f, xr[0], xr[1])) {</span>
+<span class="fc" id="L578">                    double slope = s.f.at(r + eps) - s.f.at(r - eps);</span>
+<span class="pc bpc" id="L579" title="1 of 2 branches missed.">                    boolean extremum = Math.abs(slope) &lt; 1e-9;</span>
+<span class="pc bpc" id="L580" title="1 of 4 branches missed.">                    addMark(allMarks, new Mark(r, 0, coordinates(r, 0), s.color, extremum ? 3 : slope &lt; 0 ? 1 : 2));</span>
+<span class="fc" id="L581">                }</span>
+<span class="pc bpc" id="L582" title="2 of 4 branches missed.">                if (xr[0] &lt; 0 &amp;&amp; xr[1] &gt; 0) {</span>
+<span class="fc" id="L583">                    double y0 = s.f.at(0);</span>
+<span class="pc bpc" id="L584" title="3 of 6 branches missed.">                    if (Double.isFinite(y0) &amp;&amp; y0 &gt;= yr[0] &amp;&amp; y0 &lt;= yr[1]) {</span>
+<span class="fc" id="L585">                        double slope = s.f.at(eps) - s.f.at(-eps);</span>
+<span class="pc bpc" id="L586" title="1 of 2 branches missed.">                        addMark(allMarks, new Mark(0, snap(y0), coordinates(0, snap(y0)), s.color, slope &lt; 0 ? 1 : 2));</span>
                     }
                 }
             }
-<span class="fc bfc" id="L567" title="All 2 branches covered.">            if (markExtrema) {</span>
-<span class="fc bfc" id="L568" title="All 2 branches covered.">                for (double e : extrema(s.f, xr[0], xr[1])) {</span>
-<span class="fc" id="L569">                    double y = snap(s.f.at(e));</span>
-<span class="fc bfc" id="L570" title="All 2 branches covered.">                    boolean min = s.f.at(e - 1e-3) &gt; y;</span>
-<span class="fc bfc" id="L571" title="All 2 branches covered.">                    addMark(allMarks, new Mark(e, y, coordinates(e, y), s.color, min ? 3 : 4));</span>
-<span class="fc" id="L572">                }</span>
+<span class="fc bfc" id="L590" title="All 2 branches covered.">            if (markExtrema) {</span>
+<span class="fc bfc" id="L591" title="All 2 branches covered.">                for (double e : extrema(s.f, xr[0], xr[1])) {</span>
+<span class="fc" id="L592">                    double y = snap(s.f.at(e));</span>
+<span class="fc bfc" id="L593" title="All 2 branches covered.">                    boolean min = s.f.at(e - 1e-3) &gt; y;</span>
+<span class="fc bfc" id="L594" title="All 2 branches covered.">                    addMark(allMarks, new Mark(e, y, coordinates(e, y), s.color, min ? 3 : 4));</span>
+<span class="fc" id="L595">                }</span>
             }
         }
-<span class="fc" id="L575">    }</span>
+<span class="fc" id="L598">    }</span>
 
     private static void addMark(List&lt;Mark&gt; marks, Mark mark) {
-<span class="pc bpc" id="L578" title="4 of 6 branches missed.">        if (marks.stream().noneMatch(m -&gt; Math.abs(m.x - mark.x) &lt; 1e-6 &amp;&amp; Math.abs(m.y - mark.y) &lt; 1e-6)) {</span>
-<span class="fc" id="L579">            marks.add(mark);</span>
+<span class="pc bpc" id="L601" title="4 of 6 branches missed.">        if (marks.stream().noneMatch(m -&gt; Math.abs(m.x - mark.x) &lt; 1e-6 &amp;&amp; Math.abs(m.y - mark.y) &lt; 1e-6)) {</span>
+<span class="fc" id="L602">            marks.add(mark);</span>
         }
-<span class="fc" id="L581">    }</span>
+<span class="fc" id="L604">    }</span>
 
-    private void axes(StringBuilder svg, Frame fr, Set&lt;Long&gt; skipXTicks, Set&lt;Long&gt; skipYTicks) {
-<span class="fc" id="L584">        double xStep = niceStep(fr.xr[1] - fr.xr[0], fr.w / 64.0);</span>
-<span class="fc" id="L585">        double yStep = niceStep(fr.yr[1] - fr.yr[0], fr.h / 48.0);</span>
-<span class="fc" id="L586">        double common = Math.min(xStep, yStep);              // square grid cells look calmer, when they fit</span>
-<span class="pc bpc" id="L587" title="2 of 8 branches missed.">        if (xStep != yStep &amp;&amp; Math.max(xStep, yStep) / common &lt;= 2.5</span>
+    /** @return where the axes are: {x of the y axis, y of the x axis}; the boxes of the tick labels go to {@code taken} */
+    private double[] axes(StringBuilder svg, Frame fr, Set&lt;Long&gt; skipXTicks, Set&lt;Long&gt; skipYTicks, boolean markAtOrigin,
+                          List&lt;double[]&gt; taken) {
+<span class="fc" id="L609">        double xStep = niceStep(fr.xr[1] - fr.xr[0], fr.w / 64.0);</span>
+<span class="fc" id="L610">        double yStep = niceStep(fr.yr[1] - fr.yr[0], fr.h / 48.0);</span>
+<span class="fc" id="L611">        double common = Math.min(xStep, yStep);              // square grid cells look calmer, when they fit</span>
+<span class="pc bpc" id="L612" title="2 of 8 branches missed.">        if (xStep != yStep &amp;&amp; Math.max(xStep, yStep) / common &lt;= 2.5</span>
             &amp;&amp; fr.w / ((fr.xr[1] - fr.xr[0]) / common) &gt;= 44 &amp;&amp; fr.h / ((fr.yr[1] - fr.yr[0]) / common) &gt;= 26) {
-<span class="fc" id="L589">            xStep = common;</span>
-<span class="fc" id="L590">            yStep = common;</span>
+<span class="fc" id="L614">            xStep = common;</span>
+<span class="fc" id="L615">            yStep = common;</span>
         }
-<span class="pc bpc" id="L592" title="2 of 4 branches missed.">        boolean originX = fr.xr[0] &lt; 0 &amp;&amp; fr.xr[1] &gt; 0;</span>
-<span class="pc bpc" id="L593" title="2 of 4 branches missed.">        boolean originY = fr.yr[0] &lt; 0 &amp;&amp; fr.yr[1] &gt; 0;</span>
-<span class="pc bpc" id="L594" title="1 of 2 branches missed.">        double axisY = originY ? fr.py(0) : fr.y0 + fr.h;      // where the x axis is drawn</span>
-<span class="pc bpc" id="L595" title="1 of 2 branches missed.">        double axisX = originX ? fr.px(0) : fr.x0;             // where the y axis is drawn</span>
+<span class="pc bpc" id="L617" title="2 of 4 branches missed.">        boolean originX = fr.xr[0] &lt; 0 &amp;&amp; fr.xr[1] &gt; 0;</span>
+<span class="pc bpc" id="L618" title="2 of 4 branches missed.">        boolean originY = fr.yr[0] &lt; 0 &amp;&amp; fr.yr[1] &gt; 0;</span>
+<span class="pc bpc" id="L619" title="1 of 2 branches missed.">        double axisY = originY ? fr.py(0) : fr.y0 + fr.h;      // where the x axis is drawn</span>
+<span class="pc bpc" id="L620" title="1 of 2 branches missed.">        double axisX = originX ? fr.px(0) : fr.x0;             // where the y axis is drawn</span>
 
-<span class="fc" id="L597">        StringBuilder gridLines = new StringBuilder();</span>
-<span class="fc" id="L598">        StringBuilder ticks = new StringBuilder();</span>
-<span class="fc" id="L599">        StringBuilder labels = new StringBuilder();</span>
-<span class="fc bfc" id="L600" title="All 2 branches covered.">        for (double v = Math.ceil(fr.xr[0] / xStep) * xStep; v &lt;= fr.xr[1] + 1e-9; v += xStep) {</span>
-<span class="fc" id="L601">            double t = snap(v);</span>
-<span class="fc" id="L602">            double px = fr.px(t);</span>
-<span class="fc" id="L603">            gridLines.append(&quot; M&quot;).append(n(px)).append(',').append(fr.y0).append(&quot; V&quot;).append(fr.y0 + fr.h);</span>
-<span class="pc bpc" id="L604" title="2 of 6 branches missed.">            if (t == 0 &amp;&amp; originX &amp;&amp; originY) {</span>
-<span class="fc" id="L605">                continue;</span>
+<span class="fc" id="L622">        StringBuilder gridLines = new StringBuilder();</span>
+<span class="fc" id="L623">        StringBuilder ticks = new StringBuilder();</span>
+<span class="fc" id="L624">        StringBuilder labels = new StringBuilder();</span>
+<span class="fc bfc" id="L625" title="All 2 branches covered.">        for (double v = Math.ceil(fr.xr[0] / xStep) * xStep; v &lt;= fr.xr[1] + 1e-9; v += xStep) {</span>
+<span class="fc" id="L626">            double t = snap(v);</span>
+<span class="fc" id="L627">            double px = fr.px(t);</span>
+<span class="fc" id="L628">            gridLines.append(&quot; M&quot;).append(n(px)).append(',').append(fr.y0).append(&quot; V&quot;).append(fr.y0 + fr.h);</span>
+<span class="pc bpc" id="L629" title="2 of 6 branches missed.">            if (t == 0 &amp;&amp; originX &amp;&amp; originY) {</span>
+<span class="fc" id="L630">                continue;</span>
             }
-<span class="fc" id="L607">            ticks.append(&quot; M&quot;).append(n(px)).append(',').append(n(axisY - 3)).append(&quot; v6&quot;);</span>
-<span class="fc bfc" id="L608" title="All 2 branches covered.">            if (!skipXTicks.contains(Math.round(t * 1e6))) {</span>
-<span class="fc" id="L609">                labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(number(t), px, axisY + 18, 12, &quot;middle&quot;)).append('\n');</span>
-            }
-        }
-<span class="fc bfc" id="L612" title="All 2 branches covered.">        for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v &lt;= fr.yr[1] + 1e-9; v += yStep) {</span>
-<span class="fc" id="L613">            double t = snap(v);</span>
-<span class="fc" id="L614">            double py = fr.py(t);</span>
-<span class="fc" id="L615">            gridLines.append(&quot; M&quot;).append(fr.x0).append(',').append(n(py)).append(&quot; H&quot;).append(fr.x0 + fr.w);</span>
-<span class="pc bpc" id="L616" title="2 of 6 branches missed.">            if (t == 0 &amp;&amp; originX &amp;&amp; originY) {</span>
-<span class="fc" id="L617">                continue;</span>
-            }
-<span class="fc" id="L619">            ticks.append(&quot; M&quot;).append(n(axisX - 3)).append(',').append(n(py)).append(&quot; h6&quot;);</span>
-<span class="fc bfc" id="L620" title="All 2 branches covered.">            if (!skipYTicks.contains(Math.round(t * 1e6))) {</span>
-<span class="fc" id="L621">                labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(number(t), axisX - 7, py + 4, 12, &quot;end&quot;)).append('\n');</span>
+<span class="fc" id="L632">            ticks.append(&quot; M&quot;).append(n(px)).append(',').append(n(axisY - 3)).append(&quot; v6&quot;);</span>
+<span class="fc bfc" id="L633" title="All 2 branches covered.">            if (!skipXTicks.contains(Math.round(t * 1e6))) {</span>
+<span class="fc" id="L634">                labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(number(t), px, axisY + 18, 12, &quot;middle&quot;)).append('\n');</span>
+<span class="fc" id="L635">                double w = LaTeXSvg.width(number(t), 12);</span>
+<span class="fc" id="L636">                taken.add(new double[]{px - w / 2, axisY + 8, px + w / 2, axisY + 21});</span>
             }
         }
-<span class="pc bpc" id="L624" title="2 of 4 branches missed.">        if (originX &amp;&amp; originY) {</span>
-<span class="fc" id="L625">            labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(&quot;0&quot;, axisX - 7, axisY + 18, 12, &quot;end&quot;)).append('\n');</span>
+<span class="fc bfc" id="L639" title="All 2 branches covered.">        for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v &lt;= fr.yr[1] + 1e-9; v += yStep) {</span>
+<span class="fc" id="L640">            double t = snap(v);</span>
+<span class="fc" id="L641">            double py = fr.py(t);</span>
+<span class="fc" id="L642">            gridLines.append(&quot; M&quot;).append(fr.x0).append(',').append(n(py)).append(&quot; H&quot;).append(fr.x0 + fr.w);</span>
+<span class="pc bpc" id="L643" title="2 of 6 branches missed.">            if (t == 0 &amp;&amp; originX &amp;&amp; originY) {</span>
+<span class="fc" id="L644">                continue;</span>
+            }
+<span class="fc" id="L646">            ticks.append(&quot; M&quot;).append(n(axisX - 3)).append(',').append(n(py)).append(&quot; h6&quot;);</span>
+<span class="fc bfc" id="L647" title="All 2 branches covered.">            if (!skipYTicks.contains(Math.round(t * 1e6))) {</span>
+<span class="fc" id="L648">                labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(number(t), axisX - 7, py + 4, 12, &quot;end&quot;)).append('\n');</span>
+<span class="fc" id="L649">                double w = LaTeXSvg.width(number(t), 12);</span>
+<span class="fc" id="L650">                taken.add(new double[]{axisX - 7 - w, py - 6, axisX - 7, py + 7});</span>
+            }
         }
-<span class="pc bpc" id="L627" title="1 of 2 branches missed.">        if (grid) {</span>
-<span class="fc" id="L628">            svg.append(&quot;  &lt;path class=\&quot;grid\&quot; d=\&quot;&quot;).append(gridLines.toString().strip()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="pc bpc" id="L653" title="2 of 6 branches missed.">        if (originX &amp;&amp; originY &amp;&amp; !markAtOrigin) {             // a mark at (0, 0) says it already</span>
+<span class="fc" id="L654">            labels.append(&quot;    &quot;).append(LaTeXSvg.toPaths(&quot;0&quot;, axisX - 7, axisY + 18, 12, &quot;end&quot;)).append('\n');</span>
+<span class="fc" id="L655">            taken.add(new double[]{axisX - 15, axisY + 8, axisX - 7, axisY + 21});</span>
         }
-<span class="fc" id="L630">        double xEnd = fr.x0 + fr.w + 10;</span>
-<span class="fc" id="L631">        double yEnd = fr.y0 - 10;</span>
-<span class="fc" id="L632">        svg.append(&quot;  &lt;path class=\&quot;axis\&quot; d=\&quot;M&quot;).append(fr.x0).append(',').append(n(axisY)).append(&quot; H&quot;).append(n(xEnd))</span>
-<span class="fc" id="L633">            .append(&quot; M&quot;).append(n(axisX)).append(',').append(fr.y0 + fr.h).append(&quot; V&quot;).append(n(yEnd)).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L634">        svg.append(&quot;  &lt;path class=\&quot;arrow\&quot; d=\&quot;M&quot;).append(n(xEnd + 2)).append(',').append(n(axisY)).append(&quot; l-9,-4 v8 z M&quot;)</span>
-<span class="fc" id="L635">            .append(n(axisX)).append(',').append(n(yEnd - 2)).append(&quot; l-4,9 h8 z\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L636">        svg.append(&quot;  &lt;path class=\&quot;tick\&quot; d=\&quot;&quot;).append(ticks.toString().strip()).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc" id="L637">        svg.append(&quot;  &lt;g class=\&quot;tl\&quot;&gt;\n&quot;).append(labels).append(&quot;  &lt;/g&gt;\n&quot;);</span>
-<span class="fc" id="L638">        svg.append(&quot;  &quot;).append(label(&quot;al&quot;, xLabel, xEnd + 2, axisY - 9, 15, &quot;end&quot;));</span>
-<span class="fc" id="L639">        svg.append(&quot;  &quot;).append(label(&quot;al&quot;, yLabel, axisX + 9, yEnd + 8, 15, &quot;start&quot;));</span>
-<span class="fc" id="L640">    }</span>
+<span class="pc bpc" id="L657" title="1 of 2 branches missed.">        if (grid) {</span>
+<span class="fc" id="L658">            svg.append(&quot;  &lt;path class=\&quot;grid\&quot; d=\&quot;&quot;).append(gridLines.toString().strip()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L660">        double xEnd = fr.x0 + fr.w + 10;</span>
+<span class="fc" id="L661">        double yEnd = fr.y0 - 10;</span>
+<span class="fc" id="L662">        svg.append(&quot;  &lt;path class=\&quot;axis\&quot; d=\&quot;M&quot;).append(fr.x0).append(',').append(n(axisY)).append(&quot; H&quot;).append(n(xEnd))</span>
+<span class="fc" id="L663">            .append(&quot; M&quot;).append(n(axisX)).append(',').append(fr.y0 + fr.h).append(&quot; V&quot;).append(n(yEnd)).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L664">        svg.append(&quot;  &lt;path class=\&quot;arrow\&quot; d=\&quot;M&quot;).append(n(xEnd + 2)).append(',').append(n(axisY)).append(&quot; l-9,-4 v8 z M&quot;)</span>
+<span class="fc" id="L665">            .append(n(axisX)).append(',').append(n(yEnd - 2)).append(&quot; l-4,9 h8 z\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L666">        svg.append(&quot;  &lt;path class=\&quot;tick\&quot; d=\&quot;&quot;).append(ticks.toString().strip()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L667">        svg.append(&quot;  &lt;g class=\&quot;tl\&quot;&gt;\n&quot;).append(labels).append(&quot;  &lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L668">        svg.append(&quot;  &quot;).append(label(&quot;al&quot;, xLabel, xEnd + 2, axisY - 9, 15, &quot;end&quot;));</span>
+<span class="fc" id="L669">        svg.append(&quot;  &quot;).append(label(&quot;al&quot;, yLabel, axisX + 9, yEnd + 8, 15, &quot;start&quot;));</span>
+<span class="fc" id="L670">        return new double[]{axisX, axisY};</span>
+    }
 
     private void legend(StringBuilder svg, Frame fr) {
-<span class="pc bpc" id="L643" title="2 of 4 branches missed.">        List&lt;Series&gt; shown = series.stream().filter(s -&gt; s.label != null &amp;&amp; !s.label.isBlank()).toList();</span>
-<span class="pc bpc" id="L644" title="1 of 2 branches missed.">        if (shown.isEmpty()) {</span>
-<span class="nc" id="L645">            return;</span>
+<span class="pc bpc" id="L674" title="2 of 4 branches missed.">        List&lt;Series&gt; shown = series.stream().filter(s -&gt; s.label != null &amp;&amp; !s.label.isBlank()).toList();</span>
+<span class="pc bpc" id="L675" title="1 of 2 branches missed.">        if (shown.isEmpty()) {</span>
+<span class="nc" id="L676">            return;</span>
         }
-<span class="pc bpc" id="L647" title="1 of 2 branches missed.">        int lineH = shown.stream().anyMatch(s -&gt; s.label.contains(&quot;\\frac&quot;)) ? 30 : 22;   // a stacked fraction is taller</span>
-<span class="fc" id="L648">        double textW = shown.stream().mapToDouble(s -&gt; LaTeXSvg.width(s.label, 14)).max().orElse(40);</span>
-<span class="fc" id="L649">        double w = textW + 50;</span>
-<span class="fc" id="L650">        double h = shown.size() * lineH + 10;</span>
-<span class="fc" id="L651">        double[][] corners = {</span>
+<span class="pc bpc" id="L678" title="1 of 2 branches missed.">        int lineH = shown.stream().anyMatch(s -&gt; s.label.contains(&quot;\\frac&quot;)) ? 30 : 22;   // a stacked fraction is taller</span>
+<span class="fc" id="L679">        double textW = shown.stream().mapToDouble(s -&gt; LaTeXSvg.width(s.label, 14)).max().orElse(40);</span>
+<span class="fc" id="L680">        double w = textW + 50;</span>
+<span class="fc" id="L681">        double h = shown.size() * lineH + 10;</span>
+<span class="fc" id="L682">        double[][] corners = {</span>
             {fr.x0 + fr.w - w - 10, fr.y0 + 10}, {fr.x0 + 10, fr.y0 + 10},
             {fr.x0 + fr.w - w - 10, fr.y0 + fr.h - h - 10}, {fr.x0 + 10, fr.y0 + fr.h - h - 10}};
-<span class="fc" id="L654">        double[] best = corners[0];</span>
-<span class="fc" id="L655">        int bestCount = Integer.MAX_VALUE;</span>
-<span class="fc bfc" id="L656" title="All 2 branches covered.">        for (double[] c : corners) {                       // matplotlib's loc=&quot;best&quot;: the emptiest corner</span>
-<span class="fc" id="L657">            int count = 0;</span>
-<span class="fc bfc" id="L658" title="All 2 branches covered.">            for (Series s : series) {</span>
-<span class="fc bfc" id="L659" title="All 2 branches covered.">                for (double[] p : samples(s, fr, 300)) {</span>
-<span class="fc bfc" id="L660" title="All 8 branches covered.">                    if (p[0] &gt;= c[0] &amp;&amp; p[0] &lt;= c[0] + w &amp;&amp; p[1] &gt;= c[1] &amp;&amp; p[1] &lt;= c[1] + h) {</span>
-<span class="fc" id="L661">                        count++;</span>
+<span class="fc" id="L685">        double[] best = corners[0];</span>
+<span class="fc" id="L686">        int bestCount = Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L687" title="All 2 branches covered.">        for (double[] c : corners) {                       // matplotlib's loc=&quot;best&quot;: the emptiest corner</span>
+<span class="fc" id="L688">            int count = 0;</span>
+<span class="fc bfc" id="L689" title="All 2 branches covered.">            for (Series s : series) {</span>
+<span class="fc bfc" id="L690" title="All 2 branches covered.">                for (double[] p : samples(s, fr, 300)) {</span>
+<span class="fc bfc" id="L691" title="All 8 branches covered.">                    if (p[0] &gt;= c[0] &amp;&amp; p[0] &lt;= c[0] + w &amp;&amp; p[1] &gt;= c[1] &amp;&amp; p[1] &lt;= c[1] + h) {</span>
+<span class="fc" id="L692">                        count++;</span>
                     }
-<span class="fc" id="L663">                }</span>
-<span class="fc" id="L664">            }</span>
-<span class="fc bfc" id="L665" title="All 2 branches covered.">            if (count &lt; bestCount) {</span>
-<span class="fc" id="L666">                bestCount = count;</span>
-<span class="fc" id="L667">                best = c;</span>
+<span class="fc" id="L694">                }</span>
+<span class="fc" id="L695">            }</span>
+<span class="fc bfc" id="L696" title="All 2 branches covered.">            if (count &lt; bestCount) {</span>
+<span class="fc" id="L697">                bestCount = count;</span>
+<span class="fc" id="L698">                best = c;</span>
             }
         }
-<span class="fc" id="L670">        svg.append(&quot;  &lt;g class=\&quot;legend\&quot; transform=\&quot;translate(&quot;).append(n(best[0])).append(',').append(n(best[1])).append(&quot;)\&quot;&gt;\n&quot;);</span>
-<span class="fc" id="L671">        svg.append(&quot;    &lt;rect class=\&quot;lbox\&quot; width=\&quot;&quot;).append(n(w)).append(&quot;\&quot; height=\&quot;&quot;).append(n(h)).append(&quot;\&quot; rx=\&quot;4\&quot;/&gt;\n&quot;);</span>
-<span class="fc bfc" id="L672" title="All 2 branches covered.">        for (int i = 0; i &lt; shown.size(); i++) {</span>
-<span class="fc" id="L673">            Series s = shown.get(i);</span>
-<span class="fc" id="L674">            double y = 5 + lineH * i + lineH / 2.0;</span>
-<span class="fc bfc" id="L675" title="All 2 branches covered.">            if (s.line) {</span>
-<span class="fc bfc" id="L676" title="All 2 branches covered.">                svg.append(&quot;    &lt;path class=\&quot;curve&quot;).append(s.dashed ? &quot; dashed&quot; : &quot;&quot;).append(&quot;\&quot; stroke=\&quot;&quot;).append(s.color)</span>
-<span class="fc" id="L677">                    .append(&quot;\&quot; d=\&quot;M10,&quot;).append(n(y)).append(&quot; h26\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L701">        svg.append(&quot;  &lt;g class=\&quot;legend\&quot; transform=\&quot;translate(&quot;).append(n(best[0])).append(',').append(n(best[1])).append(&quot;)\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L702">        svg.append(&quot;    &lt;rect class=\&quot;lbox\&quot; width=\&quot;&quot;).append(n(w)).append(&quot;\&quot; height=\&quot;&quot;).append(n(h)).append(&quot;\&quot; rx=\&quot;4\&quot;/&gt;\n&quot;);</span>
+<span class="fc bfc" id="L703" title="All 2 branches covered.">        for (int i = 0; i &lt; shown.size(); i++) {</span>
+<span class="fc" id="L704">            Series s = shown.get(i);</span>
+<span class="fc" id="L705">            double y = 5 + lineH * i + lineH / 2.0;</span>
+<span class="fc bfc" id="L706" title="All 2 branches covered.">            if (s.line) {</span>
+<span class="fc bfc" id="L707" title="All 2 branches covered.">                svg.append(&quot;    &lt;path class=\&quot;curve&quot;).append(s.dashed ? &quot; dashed&quot; : &quot;&quot;).append(&quot;\&quot; stroke=\&quot;&quot;).append(s.color)</span>
+<span class="fc" id="L708">                    .append(&quot;\&quot; d=\&quot;M10,&quot;).append(n(y)).append(&quot; h26\&quot;/&gt;\n&quot;);</span>
             }
-<span class="fc bfc" id="L679" title="All 2 branches covered.">            if (s.f == null) {</span>
-<span class="fc" id="L680">                svg.append(&quot;    &lt;circle cx=\&quot;23\&quot; cy=\&quot;&quot;).append(n(y)).append(&quot;\&quot; r=\&quot;3.5\&quot; fill=\&quot;&quot;).append(s.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc bfc" id="L710" title="All 2 branches covered.">            if (s.f == null) {</span>
+<span class="fc" id="L711">                svg.append(&quot;    &lt;circle cx=\&quot;23\&quot; cy=\&quot;&quot;).append(n(y)).append(&quot;\&quot; r=\&quot;3.5\&quot; fill=\&quot;&quot;).append(s.color).append(&quot;\&quot;/&gt;\n&quot;);</span>
             }
-<span class="fc" id="L682">            svg.append(&quot;    &quot;).append(label(&quot;lt&quot;, s.label, 44, y + 5, 14, &quot;start&quot;));</span>
+<span class="fc" id="L713">            svg.append(&quot;    &quot;).append(label(&quot;lt&quot;, s.label, 44, y + 5, 14, &quot;start&quot;));</span>
         }
-<span class="fc" id="L684">        svg.append(&quot;  &lt;/g&gt;\n&quot;);</span>
-<span class="fc" id="L685">    }</span>
+<span class="fc" id="L715">        svg.append(&quot;  &lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L716">    }</span>
 
     /** a label: LaTeX laid out as paths, in a group that gives it its color */
     private static String label(String cls, String latex, double x, double y, double size, String anchor) {
-<span class="fc" id="L689">        return &quot;&lt;g class=\&quot;&quot; + cls + &quot;\&quot; aria-label=\&quot;&quot; + LaTeXSvg.escape(LaTeXSvg.toPlain(latex)) + &quot;\&quot;&gt;&quot;</span>
-<span class="fc" id="L690">            + LaTeXSvg.toPaths(latex, x, y, size, anchor) + &quot;&lt;/g&gt;\n&quot;;</span>
+<span class="fc" id="L720">        return &quot;&lt;g class=\&quot;&quot; + cls + &quot;\&quot; aria-label=\&quot;&quot; + LaTeXSvg.escape(LaTeXSvg.toPlain(latex)) + &quot;\&quot;&gt;&quot;</span>
+<span class="fc" id="L721">            + LaTeXSvg.toPaths(latex, x, y, size, anchor) + &quot;&lt;/g&gt;\n&quot;;</span>
     }
 
     private String css() {
-<span class="fc" id="L694">        String light = &quot;.bg{fill:#fff}.grid{fill:none;stroke:#b0b0b0;stroke-opacity:.4;stroke-width:.8}&quot;</span>
+<span class="fc" id="L725">        String light = &quot;.bg{fill:#fff}.grid{fill:none;stroke:#b0b0b0;stroke-opacity:.4;stroke-width:.8}&quot;</span>
             + &quot;.axis{fill:none;stroke:#262626;stroke-width:1.2}.arrow{fill:#262626}.tick{stroke:#262626;stroke-width:1}&quot;
             + &quot;.tl,.al,.title,.lt,.ml{fill:#262626}&quot;
             + &quot;.lbox{fill:#fff;fill-opacity:.85;stroke:#ccc}.curve{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}&quot;
             + &quot;.dashed{stroke-dasharray:6 4;stroke-width:1.5}.mark{stroke:#fff;stroke-width:1.5}.dot{stroke:none}&quot;
             + &quot;.tl,.ml{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}&quot;;
-<span class="fc" id="L700">        String dark = &quot;.bg{fill:#0d1117}.grid{stroke:#8b949e;stroke-opacity:.25}.axis,.tick{stroke:#c9d1d9}.arrow{fill:#c9d1d9}&quot;</span>
+<span class="fc" id="L731">        String dark = &quot;.bg{fill:#0d1117}.grid{stroke:#8b949e;stroke-opacity:.25}.axis,.tick{stroke:#c9d1d9}.arrow{fill:#c9d1d9}&quot;</span>
             + &quot;.tl,.al,.title,.lt,.ml{fill:#c9d1d9}.lbox{fill:#161b22;stroke:#30363d}.mark{stroke:#0d1117}&quot;
             + &quot;.tl,.ml{stroke:#0d1117}&quot;;
-<span class="pc bpc" id="L703" title="1 of 3 branches missed.">        return switch (theme) {</span>
-<span class="fc" id="L704">            case &quot;light&quot; -&gt; light;</span>
-<span class="nc" id="L705">            case &quot;dark&quot; -&gt; light + dark;</span>
-<span class="fc" id="L706">            default -&gt; light + &quot;@media (prefers-color-scheme: dark){&quot; + dark + &quot;}&quot;;</span>
+<span class="pc bpc" id="L734" title="1 of 3 branches missed.">        return switch (theme) {</span>
+<span class="fc" id="L735">            case &quot;light&quot; -&gt; light;</span>
+<span class="nc" id="L736">            case &quot;dark&quot; -&gt; light + dark;</span>
+<span class="fc" id="L737">            default -&gt; light + &quot;@media (prefers-color-scheme: dark){&quot; + dark + &quot;}&quot;;</span>
         };
     }
 
     // -------------------------------------------------------------------------------- helpers ---
 
-<span class="fc" id="L712">    private record Frame(double x0, double y0, double w, double h, double[] xr, double[] yr) {</span>
+<span class="fc" id="L743">    private record Frame(double x0, double y0, double w, double h, double[] xr, double[] yr) {</span>
         double px(double x) {
-<span class="fc" id="L714">            return x0 + (x - xr[0]) / (xr[1] - xr[0]) * w;</span>
+<span class="fc" id="L745">            return x0 + (x - xr[0]) / (xr[1] - xr[0]) * w;</span>
         }
 
         double py(double y) {
-<span class="fc" id="L718">            return y0 + h - (y - yr[0]) / (yr[1] - yr[0]) * h;</span>
+<span class="fc" id="L749">            return y0 + h - (y - yr[0]) / (yr[1] - yr[0]) * h;</span>
         }
     }
 
     private static List&lt;double[]&gt; samples(Series s, Frame fr, int n) {
-<span class="fc" id="L723">        List&lt;double[]&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L724" title="All 2 branches covered.">        if (s.f != null) {</span>
-<span class="fc bfc" id="L725" title="All 2 branches covered.">            for (int i = 0; i &lt;= n; i++) {</span>
-<span class="fc" id="L726">                double x = fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n;</span>
-<span class="fc" id="L727">                double y = s.f.at(x);</span>
-<span class="pc bpc" id="L728" title="1 of 2 branches missed.">                if (Double.isFinite(y)) {</span>
-<span class="fc" id="L729">                    result.add(new double[]{fr.px(x), fr.py(y)});</span>
+<span class="fc" id="L754">        List&lt;double[]&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L755" title="All 2 branches covered.">        if (s.f != null) {</span>
+<span class="fc bfc" id="L756" title="All 2 branches covered.">            for (int i = 0; i &lt;= n; i++) {</span>
+<span class="fc" id="L757">                double x = fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n;</span>
+<span class="fc" id="L758">                double y = s.f.at(x);</span>
+<span class="pc bpc" id="L759" title="1 of 2 branches missed.">                if (Double.isFinite(y)) {</span>
+<span class="fc" id="L760">                    result.add(new double[]{fr.px(x), fr.py(y)});</span>
                 }
             }
         } else {
-<span class="fc" id="L733">            s.points.forEach(p -&gt; result.add(new double[]{fr.px(p[0]), fr.py(p[1])}));</span>
+<span class="fc" id="L764">            s.points.forEach(p -&gt; result.add(new double[]{fr.px(p[0]), fr.py(p[1])}));</span>
         }
-<span class="fc" id="L735">        return result;</span>
+<span class="fc" id="L766">        return result;</span>
     }
 
     private static String curvePath(MathExpr f, Frame fr) {
-<span class="fc" id="L739">        StringBuilder d = new StringBuilder();</span>
-<span class="fc" id="L740">        int n = 800;</span>
-<span class="fc" id="L741">        boolean pen = false;</span>
-<span class="fc" id="L742">        double span = fr.yr[1] - fr.yr[0];</span>
-<span class="fc" id="L743">        double limit = span * 20;</span>
-<span class="fc" id="L744">        double prev = Double.NaN;</span>
-<span class="fc bfc" id="L745" title="All 2 branches covered.">        for (int i = 0; i &lt;= n; i++) {</span>
-<span class="fc" id="L746">            double x = fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n;</span>
-<span class="fc" id="L747">            double y = f.at(x);</span>
-<span class="pc bpc" id="L748" title="2 of 4 branches missed.">            if (!Double.isFinite(y) || Math.abs(y) &gt; limit) {</span>
-<span class="nc" id="L749">                pen = false;</span>
-<span class="nc" id="L750">                continue;</span>
+<span class="fc" id="L770">        StringBuilder d = new StringBuilder();</span>
+<span class="fc" id="L771">        int n = 800;</span>
+<span class="fc" id="L772">        boolean pen = false;</span>
+<span class="fc" id="L773">        double span = fr.yr[1] - fr.yr[0];</span>
+<span class="fc" id="L774">        double limit = span * 20;</span>
+<span class="fc" id="L775">        double prev = Double.NaN;</span>
+<span class="fc bfc" id="L776" title="All 2 branches covered.">        for (int i = 0; i &lt;= n; i++) {</span>
+<span class="fc" id="L777">            double x = fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n;</span>
+<span class="fc" id="L778">            double y = f.at(x);</span>
+<span class="pc bpc" id="L779" title="2 of 4 branches missed.">            if (!Double.isFinite(y) || Math.abs(y) &gt; limit) {</span>
+<span class="nc" id="L780">                pen = false;</span>
+<span class="nc" id="L781">                continue;</span>
             }
             // a jump across most of the plot between two samples is a pole (tan x, 1/x): no line across it
-<span class="pc bpc" id="L753" title="3 of 6 branches missed.">            if (pen &amp;&amp; Math.abs(y - prev) &gt; span * 0.9 &amp;&amp; Math.signum(y - fr.yr[0] - span / 2) != Math.signum(prev - fr.yr[0] - span / 2)) {</span>
-<span class="nc" id="L754">                pen = false;</span>
+<span class="pc bpc" id="L784" title="3 of 6 branches missed.">            if (pen &amp;&amp; Math.abs(y - prev) &gt; span * 0.9 &amp;&amp; Math.signum(y - fr.yr[0] - span / 2) != Math.signum(prev - fr.yr[0] - span / 2)) {</span>
+<span class="nc" id="L785">                pen = false;</span>
             }
-<span class="pc bpc" id="L756" title="1 of 4 branches missed.">            d.append(pen ? &quot; L&quot; : (d.length() == 0 ? &quot;M&quot; : &quot; M&quot;)).append(n(fr.px(x))).append(',').append(n(fr.py(y)));</span>
-<span class="fc" id="L757">            pen = true;</span>
-<span class="fc" id="L758">            prev = y;</span>
+<span class="pc bpc" id="L787" title="1 of 4 branches missed.">            d.append(pen ? &quot; L&quot; : (d.length() == 0 ? &quot;M&quot; : &quot; M&quot;)).append(n(fr.px(x))).append(',').append(n(fr.py(y)));</span>
+<span class="fc" id="L788">            pen = true;</span>
+<span class="fc" id="L789">            prev = y;</span>
         }
-<span class="fc" id="L760">        return d.toString();</span>
+<span class="fc" id="L791">        return d.toString();</span>
     }
 
     private double[] xRange() {
-<span class="fc bfc" id="L764" title="All 2 branches covered.">        if (xMin != null) {</span>
-<span class="fc" id="L765">            return new double[]{xMin, xMax};</span>
+<span class="fc bfc" id="L795" title="All 2 branches covered.">        if (xMin != null) {</span>
+<span class="fc" id="L796">            return new double[]{xMin, xMax};</span>
         }
-<span class="fc" id="L767">        double lo = Double.POSITIVE_INFINITY;</span>
-<span class="fc" id="L768">        double hi = Double.NEGATIVE_INFINITY;</span>
-<span class="fc" id="L769">        boolean data = false;</span>
-<span class="fc bfc" id="L770" title="All 2 branches covered.">        for (Series s : series) {</span>
-<span class="pc bpc" id="L771" title="1 of 2 branches missed.">            if (s.points != null) {</span>
-<span class="nc bnc" id="L772" title="All 2 branches missed.">                for (double[] p : s.points) {</span>
-<span class="nc" id="L773">                    lo = Math.min(lo, p[0]);</span>
-<span class="nc" id="L774">                    hi = Math.max(hi, p[0]);</span>
-<span class="nc" id="L775">                    data = true;</span>
-<span class="nc" id="L776">                }</span>
+<span class="fc" id="L798">        double lo = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L799">        double hi = Double.NEGATIVE_INFINITY;</span>
+<span class="fc" id="L800">        boolean data = false;</span>
+<span class="fc bfc" id="L801" title="All 2 branches covered.">        for (Series s : series) {</span>
+<span class="pc bpc" id="L802" title="1 of 2 branches missed.">            if (s.points != null) {</span>
+<span class="nc bnc" id="L803" title="All 2 branches missed.">                for (double[] p : s.points) {</span>
+<span class="nc" id="L804">                    lo = Math.min(lo, p[0]);</span>
+<span class="nc" id="L805">                    hi = Math.max(hi, p[0]);</span>
+<span class="nc" id="L806">                    data = true;</span>
+<span class="nc" id="L807">                }</span>
             }
-<span class="fc" id="L778">        }</span>
-<span class="pc bpc" id="L779" title="1 of 2 branches missed.">        for (Mark m : marks) {</span>
-<span class="nc" id="L780">            lo = Math.min(lo, m.x);</span>
-<span class="nc" id="L781">            hi = Math.max(hi, m.x);</span>
-<span class="nc" id="L782">            data = true;</span>
-<span class="nc" id="L783">        }</span>
-<span class="pc bpc" id="L784" title="1 of 2 branches missed.">        if (!data) {</span>
+<span class="fc" id="L809">        }</span>
+<span class="pc bpc" id="L810" title="1 of 2 branches missed.">        for (Mark m : marks) {</span>
+<span class="nc" id="L811">            lo = Math.min(lo, m.x);</span>
+<span class="nc" id="L812">            hi = Math.max(hi, m.x);</span>
+<span class="nc" id="L813">            data = true;</span>
+<span class="nc" id="L814">        }</span>
+<span class="pc bpc" id="L815" title="1 of 2 branches missed.">        if (!data) {</span>
             // only functions: the range that shows their special points (near the origin)
-<span class="fc bfc" id="L786" title="All 2 branches covered.">            for (Series s : series) {</span>
-<span class="fc" id="L787">                List&lt;Double&gt; special = new ArrayList&lt;&gt;(roots(s.f, -10, 10));</span>
-<span class="fc" id="L788">                special.addAll(extrema(s.f, -10, 10));</span>
-<span class="pc bpc" id="L789" title="1 of 2 branches missed.">                if (special.size() &gt; 8) {</span>
-<span class="nc" id="L790">                    continue;                               // periodic or wiggly: the default range is better</span>
+<span class="fc bfc" id="L817" title="All 2 branches covered.">            for (Series s : series) {</span>
+<span class="fc" id="L818">                List&lt;Double&gt; special = new ArrayList&lt;&gt;(roots(s.f, -10, 10));</span>
+<span class="fc" id="L819">                special.addAll(extrema(s.f, -10, 10));</span>
+<span class="pc bpc" id="L820" title="1 of 2 branches missed.">                if (special.size() &gt; 8) {</span>
+<span class="nc" id="L821">                    continue;                               // periodic or wiggly: the default range is better</span>
                 }
-<span class="fc bfc" id="L792" title="All 2 branches covered.">                for (double v : special) {</span>
-<span class="fc" id="L793">                    lo = Math.min(lo, v);</span>
-<span class="fc" id="L794">                    hi = Math.max(hi, v);</span>
-<span class="fc" id="L795">                }</span>
-<span class="fc" id="L796">            }</span>
+<span class="fc bfc" id="L823" title="All 2 branches covered.">                for (double v : special) {</span>
+<span class="fc" id="L824">                    lo = Math.min(lo, v);</span>
+<span class="fc" id="L825">                    hi = Math.max(hi, v);</span>
+<span class="fc" id="L826">                }</span>
+<span class="fc" id="L827">            }</span>
         }
-<span class="pc bpc" id="L798" title="1 of 2 branches missed.">        if (!Double.isFinite(lo)) {</span>
-<span class="nc" id="L799">            return new double[]{-5, 5};</span>
+<span class="pc bpc" id="L829" title="1 of 2 branches missed.">        if (!Double.isFinite(lo)) {</span>
+<span class="nc" id="L830">            return new double[]{-5, 5};</span>
         }
-<span class="fc" id="L801">        lo = Math.min(lo, 0);</span>
-<span class="fc" id="L802">        hi = Math.max(hi, 0);</span>
-<span class="pc bpc" id="L803" title="1 of 2 branches missed.">        double pad = Math.max(1, (hi - lo) * (data ? 0.08 : 0.25));</span>
-<span class="fc" id="L804">        return new double[]{Math.floor(lo - pad), Math.ceil(hi + pad)};</span>
+<span class="fc" id="L832">        lo = Math.min(lo, 0);</span>
+<span class="fc" id="L833">        hi = Math.max(hi, 0);</span>
+<span class="pc bpc" id="L834" title="1 of 2 branches missed.">        double pad = Math.max(1, (hi - lo) * (data ? 0.08 : 0.25));</span>
+<span class="fc" id="L835">        return new double[]{Math.floor(lo - pad), Math.ceil(hi + pad)};</span>
     }
 
     private double[] yRange(double[] xr) {
-<span class="fc bfc" id="L808" title="All 2 branches covered.">        if (yMin != null) {</span>
-<span class="fc" id="L809">            return new double[]{yMin, yMax};</span>
+<span class="fc bfc" id="L839" title="All 2 branches covered.">        if (yMin != null) {</span>
+<span class="fc" id="L840">            return new double[]{yMin, yMax};</span>
         }
-<span class="fc" id="L811">        double lo = 0;</span>
-<span class="fc" id="L812">        double hi = 0;</span>
-<span class="fc bfc" id="L813" title="All 2 branches covered.">        for (Series s : series) {</span>
-<span class="pc bpc" id="L814" title="1 of 2 branches missed.">            if (s.points != null) {</span>
-<span class="nc bnc" id="L815" title="All 2 branches missed.">                for (double[] p : s.points) {</span>
-<span class="nc" id="L816">                    lo = Math.min(lo, p[1]);</span>
-<span class="nc" id="L817">                    hi = Math.max(hi, p[1]);</span>
-<span class="nc" id="L818">                }</span>
+<span class="fc" id="L842">        double lo = 0;</span>
+<span class="fc" id="L843">        double hi = 0;</span>
+<span class="fc bfc" id="L844" title="All 2 branches covered.">        for (Series s : series) {</span>
+<span class="pc bpc" id="L845" title="1 of 2 branches missed.">            if (s.points != null) {</span>
+<span class="nc bnc" id="L846" title="All 2 branches missed.">                for (double[] p : s.points) {</span>
+<span class="nc" id="L847">                    lo = Math.min(lo, p[1]);</span>
+<span class="nc" id="L848">                    hi = Math.max(hi, p[1]);</span>
+<span class="nc" id="L849">                }</span>
             } else {
                 // the interesting part: the values at the special points, and the curve near them
-<span class="fc" id="L821">                List&lt;Double&gt; xs = new ArrayList&lt;&gt;(roots(s.f, xr[0], xr[1]));</span>
-<span class="fc" id="L822">                xs.addAll(extrema(s.f, xr[0], xr[1]));</span>
-<span class="fc" id="L823">                xs.add(0.0);</span>
-<span class="fc" id="L824">                double specialLo = 0;</span>
-<span class="fc" id="L825">                double specialHi = 0;</span>
-<span class="fc bfc" id="L826" title="All 2 branches covered.">                for (double x : xs) {</span>
-<span class="fc" id="L827">                    double y = s.f.at(x);</span>
-<span class="pc bpc" id="L828" title="1 of 2 branches missed.">                    if (Double.isFinite(y)) {</span>
-<span class="fc" id="L829">                        specialLo = Math.min(specialLo, y);</span>
-<span class="fc" id="L830">                        specialHi = Math.max(specialHi, y);</span>
+<span class="fc" id="L852">                List&lt;Double&gt; xs = new ArrayList&lt;&gt;(roots(s.f, xr[0], xr[1]));</span>
+<span class="fc" id="L853">                xs.addAll(extrema(s.f, xr[0], xr[1]));</span>
+<span class="fc" id="L854">                xs.add(0.0);</span>
+<span class="fc" id="L855">                double specialLo = 0;</span>
+<span class="fc" id="L856">                double specialHi = 0;</span>
+<span class="fc bfc" id="L857" title="All 2 branches covered.">                for (double x : xs) {</span>
+<span class="fc" id="L858">                    double y = s.f.at(x);</span>
+<span class="pc bpc" id="L859" title="1 of 2 branches missed.">                    if (Double.isFinite(y)) {</span>
+<span class="fc" id="L860">                        specialLo = Math.min(specialLo, y);</span>
+<span class="fc" id="L861">                        specialHi = Math.max(specialHi, y);</span>
                     }
-<span class="fc" id="L832">                }</span>
-<span class="fc" id="L833">                lo = Math.min(lo, specialLo);</span>
-<span class="fc" id="L834">                hi = Math.max(hi, specialHi);</span>
+<span class="fc" id="L863">                }</span>
+<span class="fc" id="L864">                lo = Math.min(lo, specialLo);</span>
+<span class="fc" id="L865">                hi = Math.max(hi, specialHi);</span>
                 // the arms of the curve at the ends of the axis, unless they run far away
-<span class="fc" id="L836">                double reach = 2 * (specialHi - specialLo + 1);</span>
-<span class="fc bfc" id="L837" title="All 2 branches covered.">                for (double x : new double[]{xr[0], xr[1]}) {</span>
-<span class="fc" id="L838">                    double y = s.f.at(x);</span>
-<span class="pc bpc" id="L839" title="3 of 6 branches missed.">                    if (Double.isFinite(y) &amp;&amp; y &lt;= specialHi + reach &amp;&amp; y &gt;= specialLo - reach) {</span>
-<span class="fc" id="L840">                        lo = Math.min(lo, y);</span>
-<span class="fc" id="L841">                        hi = Math.max(hi, y);</span>
+<span class="fc" id="L867">                double reach = 2 * (specialHi - specialLo + 1);</span>
+<span class="fc bfc" id="L868" title="All 2 branches covered.">                for (double x : new double[]{xr[0], xr[1]}) {</span>
+<span class="fc" id="L869">                    double y = s.f.at(x);</span>
+<span class="pc bpc" id="L870" title="3 of 6 branches missed.">                    if (Double.isFinite(y) &amp;&amp; y &lt;= specialHi + reach &amp;&amp; y &gt;= specialLo - reach) {</span>
+<span class="fc" id="L871">                        lo = Math.min(lo, y);</span>
+<span class="fc" id="L872">                        hi = Math.max(hi, y);</span>
                     }
                 }
             }
-<span class="fc" id="L845">        }</span>
-<span class="pc bpc" id="L846" title="1 of 2 branches missed.">        for (Mark m : marks) {</span>
-<span class="nc" id="L847">            lo = Math.min(lo, m.y);</span>
-<span class="nc" id="L848">            hi = Math.max(hi, m.y);</span>
-<span class="nc" id="L849">        }</span>
-<span class="fc" id="L850">        double pad = Math.max(1, (hi - lo) * 0.08);</span>
-<span class="fc" id="L851">        return new double[]{Math.floor(lo - pad), Math.ceil(hi + pad)};</span>
+<span class="fc" id="L876">        }</span>
+<span class="pc bpc" id="L877" title="1 of 2 branches missed.">        for (Mark m : marks) {</span>
+<span class="nc" id="L878">            lo = Math.min(lo, m.y);</span>
+<span class="nc" id="L879">            hi = Math.max(hi, m.y);</span>
+<span class="nc" id="L880">        }</span>
+<span class="fc" id="L881">        double pad = Math.max(1, (hi - lo) * 0.08);</span>
+<span class="fc" id="L882">        return new double[]{Math.floor(lo - pad), Math.ceil(hi + pad)};</span>
     }
 
     private static double niceStep(double range, double maxTicks) {
-<span class="fc" id="L855">        double raw = range / Math.max(2, maxTicks);</span>
-<span class="fc" id="L856">        double mag = Math.pow(10, Math.floor(Math.log10(raw)));</span>
-<span class="pc bpc" id="L857" title="1 of 2 branches missed.">        for (double m : new double[]{1, 2, 5, 10}) {</span>
-<span class="fc bfc" id="L858" title="All 2 branches covered.">            if (raw &lt;= m * mag) {</span>
-<span class="fc" id="L859">                return m * mag;</span>
+<span class="fc" id="L886">        double raw = range / Math.max(2, maxTicks);</span>
+<span class="fc" id="L887">        double mag = Math.pow(10, Math.floor(Math.log10(raw)));</span>
+<span class="pc bpc" id="L888" title="1 of 2 branches missed.">        for (double m : new double[]{1, 2, 5, 10}) {</span>
+<span class="fc bfc" id="L889" title="All 2 branches covered.">            if (raw &lt;= m * mag) {</span>
+<span class="fc" id="L890">                return m * mag;</span>
             }
         }
-<span class="nc" id="L862">        return 10 * mag;</span>
+<span class="nc" id="L893">        return 10 * mag;</span>
     }
 
     private static List&lt;double[]&gt; toPoints(Collection&lt;?&gt; points) {
-<span class="fc" id="L866">        List&lt;double[]&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L867">        int i = 0;</span>
-<span class="fc bfc" id="L868" title="All 2 branches covered.">        for (Object p : points) {</span>
-<span class="pc bpc" id="L869" title="2 of 6 branches missed.">            if (p instanceof Map&lt;?, ?&gt; m &amp;&amp; m.get(&quot;x&quot;) instanceof Number x &amp;&amp; m.get(&quot;y&quot;) instanceof Number y) {</span>
-<span class="fc" id="L870">                result.add(new double[]{x.doubleValue(), y.doubleValue()});</span>
-<span class="pc bpc" id="L871" title="3 of 8 branches missed.">            } else if (p instanceof List&lt;?&gt; l &amp;&amp; l.size() &gt;= 2 &amp;&amp; l.get(0) instanceof Number x &amp;&amp; l.get(1) instanceof Number y) {</span>
-<span class="fc" id="L872">                result.add(new double[]{x.doubleValue(), y.doubleValue()});</span>
-<span class="pc bpc" id="L873" title="3 of 4 branches missed.">            } else if (p instanceof double[] a &amp;&amp; a.length &gt;= 2) {</span>
-<span class="nc" id="L874">                result.add(new double[]{a[0], a[1]});</span>
+<span class="fc" id="L897">        List&lt;double[]&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L898">        int i = 0;</span>
+<span class="fc bfc" id="L899" title="All 2 branches covered.">        for (Object p : points) {</span>
+<span class="pc bpc" id="L900" title="2 of 6 branches missed.">            if (p instanceof Map&lt;?, ?&gt; m &amp;&amp; m.get(&quot;x&quot;) instanceof Number x &amp;&amp; m.get(&quot;y&quot;) instanceof Number y) {</span>
+<span class="fc" id="L901">                result.add(new double[]{x.doubleValue(), y.doubleValue()});</span>
+<span class="pc bpc" id="L902" title="3 of 8 branches missed.">            } else if (p instanceof List&lt;?&gt; l &amp;&amp; l.size() &gt;= 2 &amp;&amp; l.get(0) instanceof Number x &amp;&amp; l.get(1) instanceof Number y) {</span>
+<span class="fc" id="L903">                result.add(new double[]{x.doubleValue(), y.doubleValue()});</span>
+<span class="pc bpc" id="L904" title="3 of 4 branches missed.">            } else if (p instanceof double[] a &amp;&amp; a.length &gt;= 2) {</span>
+<span class="nc" id="L905">                result.add(new double[]{a[0], a[1]});</span>
             } else {
-<span class="fc" id="L876">                throw new IllegalArgumentException(&quot;point #&quot; + i + &quot; is &quot; + p</span>
+<span class="fc" id="L907">                throw new IllegalArgumentException(&quot;point #&quot; + i + &quot; is &quot; + p</span>
                     + &quot;: expected [x, y] or {\&quot;x\&quot;: .., \&quot;y\&quot;: ..}&quot;);
             }
-<span class="fc" id="L879">            i++;</span>
-<span class="fc" id="L880">        }</span>
-<span class="fc" id="L881">        return result;</span>
+<span class="fc" id="L910">            i++;</span>
+<span class="fc" id="L911">        }</span>
+<span class="fc" id="L912">        return result;</span>
     }
 
     private String nextColor() {
-<span class="fc" id="L885">        return COLORS.get(series.size() % COLORS.size());</span>
+<span class="fc" id="L916">        return COLORS.get(series.size() % COLORS.size());</span>
     }
 
     /** {@code (−1, 0)} as LaTeX: integers stay integers */
     static String coordinates(double x, double y) {
-<span class="fc" id="L890">        return &quot;(&quot; + number(x) + &quot;, &quot; + number(y) + &quot;)&quot;;</span>
+<span class="fc" id="L921">        return &quot;(&quot; + number(x) + &quot;, &quot; + number(y) + &quot;)&quot;;</span>
     }
 
     static String number(double v) {
-<span class="fc bfc" id="L894" title="All 2 branches covered.">        if (Math.abs(v - Math.rint(v)) &lt; 1e-9) {</span>
-<span class="fc" id="L895">            return String.valueOf((long) Math.rint(v));</span>
+<span class="fc bfc" id="L925" title="All 2 branches covered.">        if (Math.abs(v - Math.rint(v)) &lt; 1e-9) {</span>
+<span class="fc" id="L926">            return String.valueOf((long) Math.rint(v));</span>
         }
-<span class="fc" id="L897">        String s = String.format(Locale.ROOT, &quot;%.3f&quot;, v).replaceAll(&quot;0+$&quot;, &quot;&quot;).replaceAll(&quot;\\.$&quot;, &quot;&quot;);</span>
-<span class="pc bpc" id="L898" title="1 of 2 branches missed.">        return s.equals(&quot;-0&quot;) ? &quot;0&quot; : s;</span>
+<span class="fc" id="L928">        String s = String.format(Locale.ROOT, &quot;%.3f&quot;, v).replaceAll(&quot;0+$&quot;, &quot;&quot;).replaceAll(&quot;\\.$&quot;, &quot;&quot;);</span>
+<span class="pc bpc" id="L929" title="1 of 2 branches missed.">        return s.equals(&quot;-0&quot;) ? &quot;0&quot; : s;</span>
     }
 
     private static String n(double v) {
-<span class="fc" id="L902">        return String.format(Locale.ROOT, &quot;%.2f&quot;, v).replaceAll(&quot;\\.?0+$&quot;, &quot;&quot;);</span>
+<span class="fc" id="L933">        return String.format(Locale.ROOT, &quot;%.2f&quot;, v).replaceAll(&quot;\\.?0+$&quot;, &quot;&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
