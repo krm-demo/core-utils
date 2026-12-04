@@ -84,6 +84,16 @@ public class ThymeleafToolCtx extends AbstractContext {
         }
 
         /**
+         * @param name a file name, like {@code euler.svg}
+         * @return its path next to the input file, for a fragment: {@code ~{${tth.sibling('euler.svg')} :: euler}}
+         */
+        public String sibling(String name) {
+            File file = getInputFile();
+            File dir = file == null ? getInputDir() : file.getAbsoluteFile().getParentFile();
+            return dir == null ? name : new File(dir, name).getPath();
+        }
+
+        /**
          * @return the language of the input file after its name, {@code euler.ru.svg} - "ru", or {@code null}
          * ({@code euler.svg}): one template, a file per language ({@code th:replace} of the template's fragment)
          */
