@@ -17,6 +17,13 @@ java {
     withJavadocJar()
 }
 
+// Apache-2.0: every jar (classes, sources, javadoc) carries the LICENSE and NOTICE of the repository
+tasks.withType<Jar>().configureEach {
+    from(listOf(rootDir.resolve("LICENSE"), rootDir.resolve("NOTICE"))) {
+        into("META-INF")
+    }
+}
+
 tasks.jar {
     manifest {
         attributes(
@@ -49,8 +56,8 @@ publishing {
                 }
                 licenses {
                     license {
-                        name = "MIT License"
-                        url = "https://opensource.org/license/mit"
+                        name = "Apache License, Version 2.0"
+                        url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
                         distribution = "repo"
                     }
                 }

@@ -59,7 +59,7 @@ class HelpersApiTest {
         assertThat(badges.version("core-utils", "21.30.1").message()).isEqualTo("21.30.1");
         assertThat(badges.mavenCentral("core-utils", "21.30.1").markdown()).contains("io.github.krm-demo/core-utils/21.30.1");
         Badge license = badges.license();
-        assertThat(license.message()).isEqualTo("MIT");
+        assertThat(license.message()).isEqualTo("Apache-2.0");
     }
 
     @Test
