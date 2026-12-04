@@ -33,39 +33,30 @@ import java.util.Locale;
 
     @Override
     protected String render(String text, Element element) {
-<span class="fc" id="L36">        return draw(text, INLINE_SIZE, &quot;cu-latex&quot;);</span>
-    }
-
-    /**
-     * @param latex   the formula
-     * @param size    the font size, px
-     * @param classes CSS classes of the wrapping {@code &lt;span&gt;}
-     * @return the SVG, its baseline on the baseline of the text around it
-     */
-    static String draw(String latex, double size, String classes) {
-<span class="fc" id="L46">        LaTeX formula = LaTeX.of(latex.strip()).size(size);</span>
-        // LaTeX.svg() pads by 0.3 of the size: the baseline is that much above the bottom, plus the depth
-<span class="fc" id="L48">        double below = formula.descent() + size * 0.3;</span>
-<span class="fc" id="L49">        return String.format(Locale.ROOT, &quot;&lt;span class=\&quot;%s\&quot; style=\&quot;vertical-align:-%.1fpx\&quot;&gt;%s&lt;/span&gt;&quot;,</span>
-<span class="fc" id="L50">            classes, below, formula.html());</span>
+<span class="fc" id="L36">        LaTeX formula = LaTeX.of(text.strip()).size(INLINE_SIZE);</span>
+        // LaTeX.svg() pads by 0.3 of the size on every side: the baseline is the pad plus the depth above the bottom,
+        // and a negative margin takes the side pads back, so the formula sits in the text like a word
+<span class="fc" id="L39">        double pad = INLINE_SIZE * 0.3;</span>
+<span class="fc" id="L40">        return String.format(Locale.ROOT, &quot;&lt;span class=\&quot;cu-latex\&quot; style=\&quot;vertical-align:-%.1fpx;margin:0 -%.1fpx\&quot;&gt;%s&lt;/span&gt;&quot;,</span>
+<span class="fc" id="L41">            formula.descent() + pad, pad, formula.html());</span>
     }
 
     /**
      * {@code {@cu.latex.block formula}} - a LaTeX formula on a line of its own, centered.
      */
-<span class="fc" id="L56">    public static class Block extends CuTaglet {</span>
+<span class="fc" id="L47">    public static class Block extends CuTaglet {</span>
 
         /** the name of the tag */
         public static final String NAME = &quot;cu.latex.block&quot;;
 
         @Override
         public String getName() {
-<span class="fc" id="L63">            return NAME;</span>
+<span class="fc" id="L54">            return NAME;</span>
         }
 
         @Override
         protected String render(String text, Element element) {
-<span class="fc" id="L68">            return draw(text, BLOCK_SIZE, &quot;cu-latex cu-latex-block&quot;);</span>
+<span class="fc" id="L59">            return &quot;&lt;span class=\&quot;cu-latex cu-latex-block\&quot;&gt;&quot; + LaTeX.of(text.strip()).size(BLOCK_SIZE).html() + &quot;&lt;/span&gt;&quot;;</span>
         }
     }
 }
