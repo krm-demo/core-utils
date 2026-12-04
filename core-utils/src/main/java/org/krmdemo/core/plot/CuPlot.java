@@ -475,7 +475,9 @@ public final class CuPlot {
                 skipYTicks.add(Math.round(m.y * 1e6));
             }
         }
-        axes(svg, fr, skipXTicks, skipYTicks);
+        boolean markAtOrigin = allMarks.stream().anyMatch(m -> Math.abs(m.x) < 1e-9 && Math.abs(m.y) < 1e-9);
+        List<double[]> taken = new ArrayList<>();          // boxes of labels already placed: ticks first
+        double[] axisLines = axes(svg, fr, skipXTicks, skipYTicks, markAtOrigin, taken);
 
         svg.append("  <g clip-path=\"url(#area)\">\n");
         for (Series s : series) {
@@ -499,7 +501,8 @@ public final class CuPlot {
         }
         svg.append("  </g>\n");
 
-        List<double[]> taken = new ArrayList<>();          // boxes of labels already placed
+        List<double[]> curvePoints = new ArrayList<>();    // a label covers as little of the curves as it can
+        series.forEach(s -> curvePoints.addAll(samples(s, fr, 600)));
         for (Mark m : allMarks) {
             double px = fr.px(m.x);
             double py = fr.py(m.y);
@@ -509,21 +512,41 @@ public final class CuPlot {
             svg.append("  <circle class=\"mark\" cx=\"").append(n(px)).append("\" cy=\"").append(n(py))
                 .append("\" r=\"4.5\" fill=\"").append(m.color).append("\"/>\n");
             double textW = LaTeXSvg.width(m.label, 13);
-            List<Integer> anchors = new ArrayList<>(List.of(m.anchor, 0, 2, 1, 4, 3));
+            // 0 above right, 1 below left, 2 below right, 3 below, 4 above, 5 above left: the free place that
+            // covers the fewest points of the curves and crosses no axis; the preferred one when they are equal
+            List<Integer> anchors = new ArrayList<>(List.of(m.anchor, 0, 2, 1, 5, 4, 3));
+            double[] best = null;
+            int bestAnchor = -1;
+            double bestScore = Double.MAX_VALUE;
             for (int a : anchors.stream().distinct().toList()) {
-                String anchor = a == 1 ? "end" : (a == 3 || a == 4) ? "middle" : "start";
-                double dx = a == 1 ? -8 : (a == 3 || a == 4) ? 0 : 8;
-                double dy = (a == 0 || a == 4) ? -9 : 19;
-                double tx = px + dx;
-                double ty = py + dy;
-                double boxLeft = a == 1 ? tx - textW : (a == 3 || a == 4) ? tx - textW / 2 : tx;
-                double[] box = {boxLeft, ty - 12, boxLeft + textW, ty + 3};
+                boolean toLeft = a == 1 || a == 5;
+                boolean middle = a == 3 || a == 4;
+                double tx = px + (toLeft ? -8 : middle ? 0 : 8);
+                double ty = py + ((a == 0 || a == 4 || a == 5) ? -9 : 19);
+                double boxLeft = toLeft ? tx - textW : middle ? tx - textW / 2 : tx;
+                double[] box = {boxLeft, ty - 12, boxLeft + textW, ty + 3, tx, ty};
                 boolean inside = box[0] >= 0 && box[2] <= width && box[1] >= 0 && box[3] <= height;
-                if (inside && taken.stream().noneMatch(t -> box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) {
-                    taken.add(box);
-                    svg.append("  ").append(label("ml", m.label, tx, ty, 13, anchor));
-                    break;
+                if (!inside || taken.stream().anyMatch(t -> box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) {
+                    continue;
                 }
+                double score = curvePoints.stream()
+                    .filter(p -> p[0] >= box[0] - 2 && p[0] <= box[2] + 2 && p[1] >= box[1] - 2 && p[1] <= box[3] + 2).count();
+                if (box[0] < axisLines[0] && axisLines[0] < box[2]) {
+                    score += 30;                                   // across the y axis
+                }
+                if (box[1] < axisLines[1] && axisLines[1] < box[3]) {
+                    score += 30;                                   // across the x axis
+                }
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = box;
+                    bestAnchor = a;
+                }
+            }
+            if (best != null) {
+                taken.add(best);
+                String anchor = bestAnchor == 1 || bestAnchor == 5 ? "end" : bestAnchor == 3 || bestAnchor == 4 ? "middle" : "start";
+                svg.append("  ").append(label("ml", m.label, best[4], best[5], 13, anchor));
             }
         }
 
@@ -580,7 +603,9 @@ public final class CuPlot {
         }
     }
 
-    private void axes(StringBuilder svg, Frame fr, Set<Long> skipXTicks, Set<Long> skipYTicks) {
+    /** @return where the axes are: {x of the y axis, y of the x axis}; the boxes of the tick labels go to {@code taken} */
+    private double[] axes(StringBuilder svg, Frame fr, Set<Long> skipXTicks, Set<Long> skipYTicks, boolean markAtOrigin,
+                          List<double[]> taken) {
         double xStep = niceStep(fr.xr[1] - fr.xr[0], fr.w / 64.0);
         double yStep = niceStep(fr.yr[1] - fr.yr[0], fr.h / 48.0);
         double common = Math.min(xStep, yStep);              // square grid cells look calmer, when they fit
@@ -607,6 +632,8 @@ public final class CuPlot {
             ticks.append(" M").append(n(px)).append(',').append(n(axisY - 3)).append(" v6");
             if (!skipXTicks.contains(Math.round(t * 1e6))) {
                 labels.append("    ").append(LaTeXSvg.toPaths(number(t), px, axisY + 18, 12, "middle")).append('\n');
+                double w = LaTeXSvg.width(number(t), 12);
+                taken.add(new double[]{px - w / 2, axisY + 8, px + w / 2, axisY + 21});
             }
         }
         for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v <= fr.yr[1] + 1e-9; v += yStep) {
@@ -619,10 +646,13 @@ public final class CuPlot {
             ticks.append(" M").append(n(axisX - 3)).append(',').append(n(py)).append(" h6");
             if (!skipYTicks.contains(Math.round(t * 1e6))) {
                 labels.append("    ").append(LaTeXSvg.toPaths(number(t), axisX - 7, py + 4, 12, "end")).append('\n');
+                double w = LaTeXSvg.width(number(t), 12);
+                taken.add(new double[]{axisX - 7 - w, py - 6, axisX - 7, py + 7});
             }
         }
-        if (originX && originY) {
+        if (originX && originY && !markAtOrigin) {             // a mark at (0, 0) says it already
             labels.append("    ").append(LaTeXSvg.toPaths("0", axisX - 7, axisY + 18, 12, "end")).append('\n');
+            taken.add(new double[]{axisX - 15, axisY + 8, axisX - 7, axisY + 21});
         }
         if (grid) {
             svg.append("  <path class=\"grid\" d=\"").append(gridLines.toString().strip()).append("\"/>\n");
@@ -637,6 +667,7 @@ public final class CuPlot {
         svg.append("  <g class=\"tl\">\n").append(labels).append("  </g>\n");
         svg.append("  ").append(label("al", xLabel, xEnd + 2, axisY - 9, 15, "end"));
         svg.append("  ").append(label("al", yLabel, axisX + 9, yEnd + 8, 15, "start"));
+        return new double[]{axisX, axisY};
     }
 
     private void legend(StringBuilder svg, Frame fr) {
