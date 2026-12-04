@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Makes core-utils/src/main/resources/org/krmdemo/core/plot/glyphs/latin-modern.glyphs: the outlines of the glyphs that
-LaTexSvg draws, from the Latin Modern fonts (GUST Font License, LICENSE-LatinModern.txt next to the result) and the AMS
+LaTeXSvg draws, from the Latin Modern fonts (GUST Font License, LICENSE-LatinModern.txt next to the result) and the AMS
 Computer Modern Cyrillic fonts (SIL Open Font License, LICENSE-AMS-Cyrillic.txt).
 
 SVG output never refers to a font: every letter is a path, so a formula looks the same in every browser and viewer.
@@ -149,7 +149,7 @@ def main():
         lines.append(glyph_line(math, rec.VariantGlyph, 'rad %d' % i))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:
-        f.write('# Latin Modern glyph outlines for LaTexSvg, made by core-utils/src/fonts/make_glyphs.py\n')
+        f.write('# Latin Modern glyph outlines for LaTeXSvg, made by core-utils/src/fonts/make_glyphs.py\n')
         f.write('\n'.join(lines) + '\n')
     print(len(lines), 'lines,', os.path.getsize(OUT), 'bytes ->', os.path.normpath(OUT))
 

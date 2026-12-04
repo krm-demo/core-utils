@@ -7,7 +7,7 @@ import javax.lang.model.element.Element;
  * The formula is rendered in the browser by KaTeX (see {@code cu-javadoc.js}); without JavaScript
  * the reader still sees the LaTeX source.
  */
-public class LaTexTaglet extends CuTaglet {
+public class LaTeXTaglet extends CuTaglet {
 
     /** the name of the tag */
     public static final String NAME = "cu.latex";

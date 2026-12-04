@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
  *         gets the id {@code s3} / {@code s1-4}, the same in every language;</li>
  *     <li><b>math</b>: {@code $...$} and {@code $$...$$} are left untouched by Markdown (no emphasis, no backslash
  *         escapes inside) and come out as {@code <span class="math inline">} / {@code <div class="math display">}
- *         with the TeX source (HTML-escaped), ready for KaTeX or MathJax;</li>
+ *         with the LaTeX source (HTML-escaped), ready for KaTeX or MathJax;</li>
  *     <li><b>links to Markdown files</b> ({@code other.md#s2}) become links to pages ({@code other.html#s2}).</li>
  * </ul>
  * In a template: {@code [(${md.html(text)})]} or {@code [(${md.file('docs/article.md')})]}.
@@ -131,7 +131,7 @@ public class MarkdownHelper {
     }
 
     /**
-     * Puts the formulas back, as elements with the escaped TeX source. A display formula alone in a paragraph
+     * Puts the formulas back, as elements with the escaped LaTeX source. A display formula alone in a paragraph
      * replaces that paragraph.
      */
     static String restoreMath(String html, List<String> formulas) {
@@ -145,8 +145,8 @@ public class MarkdownHelper {
 
     private static String math(String formula) {
         boolean display = formula.startsWith("$$");
-        String tex = display ? formula.substring(2, formula.length() - 2) : formula.substring(1, formula.length() - 1);
-        String escaped = StringEscapeUtils.escapeHtml4(tex.strip());
+        String latex = display ? formula.substring(2, formula.length() - 2) : formula.substring(1, formula.length() - 1);
+        String escaped = StringEscapeUtils.escapeHtml4(latex.strip());
         return display
             ? "<div class=\"math display\">" + escaped + "</div>"
             : "<span class=\"math inline\">" + escaped + "</span>";

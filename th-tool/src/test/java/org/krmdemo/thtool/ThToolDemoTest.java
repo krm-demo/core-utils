@@ -18,8 +18,8 @@ import org.krmdemo.core.dump.CuDump;
 import org.krmdemo.core.dump.StringBuilderOut;
 import org.krmdemo.core.dump.DumpTheme;
 import org.krmdemo.core.plot.CuPlot;
-import org.krmdemo.core.plot.LaTex;
-import org.krmdemo.core.plot.LaTexSvg;
+import org.krmdemo.core.plot.LaTeX;
+import org.krmdemo.core.plot.LaTeXSvg;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -39,7 +39,7 @@ import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
 
 /**
  * The demo tests: what th-tool and core-utils draw, each picture next to the source that made it (a template, a
- * JSON description, a Java snippet, TeX), attached to the test report with {@link TestReporter#publishFile}.
+ * JSON description, a Java snippet, LaTeX), attached to the test report with {@link TestReporter#publishFile}.
  * The report is a page to scroll: GitHub Pages {@code /main/th-tool/demo/}. Change a color, a font or a label,
  * push, scroll: every case shows the change. Run them alone with {@code ./gradlew :th-tool:demoTest demoHtml}.
  */
@@ -262,16 +262,16 @@ class ThToolDemoTest {
 
     @Nested
     @Order(3)
-    @DisplayName("3 · TeX without fonts or JavaScript (LaTexSvg): every letter a path, laid out like TeX")
+    @DisplayName("3 · LaTeX without fonts or JavaScript (LaTeXSvg): every letter a path, laid out like LaTeX")
     class Formulas {
 
         @ParameterizedTest(name = "{0}")
         @MethodSource("org.krmdemo.thtool.ThToolDemoTest#formulaNames")
         void formula(String name, TestReporter reporter) throws Exception {
-            String tex = formulas().get(name);
-            publishText(reporter, "1-tex.txt", tex + "\n\nGitHub Markdown / KaTeX:  $" + LaTexSvg.mathJax(tex) + "$\n"
-                + "plain text (alt texts):   " + LaTexSvg.toPlain(tex) + "\n");
-            publishSvg(reporter, "2-svg.svg", LaTex.of(tex).svg());
+            String latex = formulas().get(name);
+            publishText(reporter, "1-latex.txt", latex + "\n\nGitHub Markdown / KaTeX:  $" + LaTeXSvg.mathJax(latex) + "$\n"
+                + "plain text (alt texts):   " + LaTeXSvg.toPlain(latex) + "\n");
+            publishSvg(reporter, "2-svg.svg", LaTeX.of(latex).svg());
         }
     }
 
@@ -330,8 +330,8 @@ class ThToolDemoTest {
             new Typo("utility", "An exception inside a utility", "<b>[(${cu.requiredNonBlank('   ')})]</b>"),
             new Typo("function-expr", "A mistake inside a plotted function", "[(${cu.plot().function('x^2 - 2y').svg()})]"),
             new Typo("syntax", "An unclosed bracket", "<b>[(${cu.splitWordsList('ab'})]</b>"),
-            new Typo("tex-backslash", "TeX with a single backslash in an expression string",
-                "<p>[(${cu.tex('e^{i\\pi} + 1 = 0').svg()})]</p>"),
+            new Typo("latex-backslash", "LaTeX with a single backslash in an expression string",
+                "<p>[(${cu.latex('e^{i\\pi} + 1 = 0').svg()})]</p>"),
             new Typo("forbidden", "A static call that Thymeleaf forbids", "<b>[(${@java.util.Arrays@asList('ab')})]</b>"));
     }
 
@@ -385,7 +385,7 @@ class ThToolDemoTest {
 
     @Nested
     @Order(6)
-    @DisplayName("6 · One formula, every output: SVG, HTML, Markdown, plain text, the command line (cu.tex)")
+    @DisplayName("6 · One formula, every output: SVG, HTML, Markdown, plain text, the command line (cu.latex)")
     class EveryOutput {
 
         final StringBuilderOut out = StringBuilderOut.create();
@@ -394,35 +394,35 @@ class ThToolDemoTest {
         @ParameterizedTest(name = "{0}")
         @MethodSource("org.krmdemo.thtool.ThToolDemoTest#formulaNames")
         void formula(String name, TestReporter reporter) throws Exception {
-            LaTex tex = LaTex.of(formulas().get(name));
-            publishText(reporter, "1-tex--written-once.txt", tex.source() + "\n");
-            publishSvg(reporter, "2-svg--cu.tex(f).svg().svg", tex.svg());
-            publishText(reporter, "3-html--cu.tex(f).html().txt", tex.html() + "\n");
-            publishText(reporter, "4-markdown--cu.tex(f).md().txt", tex.md() + "\n\n" + tex.mdBlock() + "\n");
-            publishText(reporter, "5-plain--cu.tex(f).txt", tex + "\n");
+            LaTeX latex = LaTeX.of(formulas().get(name));
+            publishText(reporter, "1-latex--written-once.txt", latex.source() + "\n");
+            publishSvg(reporter, "2-svg--cu.latex(f).svg().svg", latex.svg());
+            publishText(reporter, "3-html--cu.latex(f).html().txt", latex.html() + "\n");
+            publishText(reporter, "4-markdown--cu.latex(f).md().txt", latex.md() + "\n\n" + latex.mdBlock() + "\n");
+            publishText(reporter, "5-plain--cu.latex(f).txt", latex + "\n");
 
             // the same colors everywhere
-            for (String color : tex.colors()) {
-                assertThat(tex.svg()).contains("fill=\"" + color + "\"");
-                assertThat(tex.html()).contains("fill=\"" + color + "\"");
-                assertThat(tex.md()).contains(color);
+            for (String color : latex.colors()) {
+                assertThat(latex.svg()).contains("fill=\"" + color + "\"");
+                assertThat(latex.html()).contains("fill=\"" + color + "\"");
+                assertThat(latex.md()).contains(color);
             }
             // HTML is the same SVG; both are paths only: no text, no font to get lost
-            assertThat(tex.html()).isEqualTo(tex.svg().strip());
-            assertThat(tex.svg()).doesNotContain("<text").doesNotContain("font").contains("aria-label=\"" + LaTexSvg.escape(tex.plain()) + "\"");
+            assertThat(latex.html()).isEqualTo(latex.svg().strip());
+            assertThat(latex.svg()).doesNotContain("<text").doesNotContain("font").contains("aria-label=\"" + LaTeXSvg.escape(latex.plain()) + "\"");
 
-            // and the command line prints the plain text (backslashes of TeX are doubled in an expression)
+            // and the command line prints the plain text (backslashes of LaTeX are doubled in an expression)
             System.setOut(out);
             try {
                 out.clear();
-                int exitCode = ThymeleafTool.executeMain("eval", "cu.tex('" + tex.source().replace("\\", "\\\\") + "')");
+                int exitCode = ThymeleafTool.executeMain("eval", "cu.latex('" + latex.source().replace("\\", "\\\\") + "')");
                 assertThat(exitCode).isZero();
             } finally {
                 System.setOut(stdOut);
             }
-            publishText(reporter, "6-command-line.txt", "$ th-tool eval \"cu.tex('" + tex.source().replace("\\", "\\\\")
+            publishText(reporter, "6-command-line.txt", "$ th-tool eval \"cu.latex('" + latex.source().replace("\\", "\\\\")
                 + "')\"\n" + out);
-            assertThat(out.toString().strip()).isEqualTo(tex.plain());
+            assertThat(out.toString().strip()).isEqualTo(latex.plain());
         }
     }
 }

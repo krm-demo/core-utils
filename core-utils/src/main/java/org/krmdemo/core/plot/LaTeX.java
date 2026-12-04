@@ -8,81 +8,81 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * One formula, written once in TeX, for every output, so TeX stays transparent: the template or the code says
+ * One formula, written once in LaTeX, for every output, so LaTeX stays transparent: the template or the code says
  * what the formula is, and each output asks for its own form, with the same colors, symbols and text everywhere.
  * <pre>
- *   [(${ cu.tex(f.tex).svg() })]                 an SVG picture: the letters are paths, no font is needed
- *   [(${ cu.tex(f.tex).html() })]                the same SVG inline in an HTML page
- *   &lt;g th:utext="${ cu.tex(f.tex).size(28).paths(430, 132, 'middle') }"/&gt;   inside your own SVG
- *   [(${ cu.tex(f.tex).md() })]                  $...$ for GitHub Markdown (its MathJax); colors C0..C9 as #hex
- *   [(${ cu.tex(f.tex).mdBlock() })]             $$...$$ on a line of its own
- *   [(${ cu.tex(f.tex).katex() })]               the TeX for KaTeX or MathJax in your own page
- *   [(${ cu.tex(f.tex) })]                       plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
+ *   [(${ cu.latex(f.latex).svg() })]                 an SVG picture: the letters are paths, no font is needed
+ *   [(${ cu.latex(f.latex).html() })]                the same SVG inline in an HTML page
+ *   &lt;g th:utext="${ cu.latex(f.latex).size(28).paths(430, 132, 'middle') }"/&gt;   inside your own SVG
+ *   [(${ cu.latex(f.latex).md() })]                  $...$ for GitHub Markdown (its MathJax); colors C0..C9 as #hex
+ *   [(${ cu.latex(f.latex).mdBlock() })]             $$...$$ on a line of its own
+ *   [(${ cu.latex(f.latex).katex() })]               the LaTeX for KaTeX or MathJax in your own page
+ *   [(${ cu.latex(f.latex) })]                       plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
  * </pre>
- * SVG and HTML come from one layout ({@link TexLayout}: TeX's rules, Latin Modern glyphs as paths) and are identical
- * in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same TeX, in the same
- * Computer Modern style. {@link #text(String)} is the same for plain text in any language (no TeX in it).
+ * SVG and HTML come from one layout ({@link LaTeXLayout}: LaTeX's rules, Latin Modern glyphs as paths) and are identical
+ * in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same LaTeX, in the same
+ * Computer Modern style. {@link #text(String)} is the same for plain text in any language (no LaTeX in it).
  */
-public final class LaTex {
+public final class LaTeX {
 
     private static final Pattern COLOR = Pattern.compile("\\\\(?:color|textcolor)\\{\\s*([^}]*)}");
 
     private final String source;
     private final double fontSize;
-    /** {@code null} - TeX math; {@link SvgGlyphs#RM}, {@link SvgGlyphs#BF} - plain text */
+    /** {@code null} - LaTeX math; {@link SvgGlyphs#RM}, {@link SvgGlyphs#BF} - plain text */
     private final String textFont;
 
-    private LaTex(String source, double fontSize, String textFont) {
+    private LaTeX(String source, double fontSize, String textFont) {
         this.source = source == null ? "" : source;
         this.fontSize = fontSize;
         this.textFont = textFont;
     }
 
     /**
-     * @param tex a formula in TeX (the subset of {@link LaTexSvg}; colors with {@code \color{C3}{i}})
+     * @param latex a formula in LaTeX (the subset of {@link LaTeXSvg}; colors with {@code \color{C3}{i}})
      * @return the formula
      */
-    public static LaTex of(String tex) {
-        return new LaTex(tex, 28, null);
+    public static LaTeX of(String latex) {
+        return new LaTeX(latex, 28, null);
     }
 
     /**
      * @param text plain text in any language (English, Russian, Spanish ...): every character as written
      * @return the text, drawn with the same (Computer Modern) letters as the formulas
      */
-    public static LaTex text(String text) {
-        return new LaTex(text, 16, SvgGlyphs.RM);
+    public static LaTeX text(String text) {
+        return new LaTeX(text, 16, SvgGlyphs.RM);
     }
 
     /**
      * @param size the font size of {@link #svg()}, {@link #html()} and {@link #paths}, in pixels
      * @return the same formula at that size
      */
-    public LaTex size(double size) {
-        return new LaTex(source, size, textFont);
+    public LaTeX size(double size) {
+        return new LaTeX(source, size, textFont);
     }
 
     /**
      * @param maxWidth the most it may take, px
      * @return the same at a smaller size when it is wider (a long word of another language in a fixed card)
      */
-    public LaTex fit(double maxWidth) {
+    public LaTeX fit(double maxWidth) {
         double w = width();
         return w <= maxWidth || w == 0 ? this : size(fontSize * maxWidth / w);
     }
 
     /** @return the same text in bold (for {@link #text(String)}; a formula uses {@code \mathbf{...}}) */
-    public LaTex bold() {
-        return new LaTex(source, fontSize, textFont == null ? null : SvgGlyphs.BF);
+    public LaTeX bold() {
+        return new LaTeX(source, fontSize, textFont == null ? null : SvgGlyphs.BF);
     }
 
-    /** @return the TeX (or the text) as written */
+    /** @return the LaTeX (or the text) as written */
     public String source() {
         return source;
     }
 
-    private TexLayout.Box box() {
-        return TexLayout.layout(source, textFont);
+    private LaTeXLayout.Box box() {
+        return LaTeXLayout.layout(source, textFont);
     }
 
     /**
@@ -92,7 +92,7 @@ public final class LaTex {
      * @return {@code <path>} elements for an SVG of your own; the default color is the fill of the parent
      */
     public String paths(double x, double y, String anchor) {
-        return TexLayout.svg(box(), x, y, fontSize, anchor);
+        return LaTeXLayout.svg(box(), x, y, fontSize, anchor);
     }
 
     /**
@@ -121,12 +121,12 @@ public final class LaTex {
 
     /** @return plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
     public String plain() {
-        return textFont != null ? source : LaTexSvg.toPlain(source);
+        return textFont != null ? source : LaTeXSvg.toPlain(source);
     }
 
-    /** @return the TeX for MathJax and KaTeX: the same formula, colors C0..C9 as #hex */
+    /** @return the LaTeX for MathJax and KaTeX: the same formula, colors C0..C9 as #hex */
     public String katex() {
-        return textFont != null ? "\\text{" + source.replaceAll("([{}$%#&_\\\\])", "\\\\$1") + "}" : LaTexSvg.mathJax(source);
+        return textFont != null ? "\\text{" + source.replaceAll("([{}$%#&_\\\\])", "\\\\$1") + "}" : LaTeXSvg.mathJax(source);
     }
 
     /** @return {@code $...$}: inline math of GitHub Markdown (the text itself for {@link #text(String)}) */
@@ -147,7 +147,7 @@ public final class LaTex {
         if (textFont == null) {
             Matcher m = COLOR.matcher(source);
             while (m.find()) {
-                colors.add(LaTexSvg.cssColor(m.group(1)));
+                colors.add(LaTeXSvg.cssColor(m.group(1)));
             }
         }
         return colors;
@@ -157,7 +157,7 @@ public final class LaTex {
      * @return a standalone SVG of the formula: paths only, light or dark after the viewer
      */
     public String svg() {
-        TexLayout.Box box = box();
+        LaTeXLayout.Box box = box();
         double pad = fontSize * 0.3;
         int width = (int) Math.ceil(box.w * fontSize + 2 * pad);
         int height = (int) Math.ceil((box.h + box.d) * fontSize + 2 * pad);
@@ -166,8 +166,8 @@ public final class LaTex {
             <style>.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
             <g class="ink">%s</g>
             </svg>
-            """, width, height, width, height, LaTexSvg.escape(plain()),
-            TexLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start"));
+            """, width, height, width, height, LaTeXSvg.escape(plain()),
+            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start"));
     }
 
     /**
@@ -177,17 +177,17 @@ public final class LaTex {
         return svg().strip();
     }
 
-    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.tex('x^2')"}) */
+    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.latex('x^2')"}) */
     @Override
     public String toString() {
         return plain();
     }
 
     /**
-     * @param tex formulas
+     * @param latex formulas
      * @return them, for one template loop
      */
-    public static List<LaTex> all(List<String> tex) {
-        return tex.stream().map(LaTex::of).toList();
+    public static List<LaTeX> all(List<String> latex) {
+        return latex.stream().map(LaTeX::of).toList();
     }
 }

@@ -1,1 +1,1 @@
-[(${cu.tex(gallery.euler.tex).size(48).svg()})]
+[(${cu.latex(gallery.euler.latex).size(48).svg()})]

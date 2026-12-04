@@ -1,4 +1,4 @@
-# Latin Modern glyph outlines for LaTexSvg, made by core-utils/src/fonts/make_glyphs.py
+# Latin Modern glyph outlines for LaTeXSvg, made by core-utils/src/fonts/make_glyphs.py
 const ScriptPercentScaleDown 70
 const ScriptScriptPercentScaleDown 50
 const AxisHeight 250

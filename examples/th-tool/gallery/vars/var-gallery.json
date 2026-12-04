@@ -94,33 +94,33 @@
     }
   },
   "euler": {
-    "tex": "\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}",
+    "latex": "\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}",
     "formula": "e^{i\\theta} = \\cos\\theta + i\\sin\\theta",
     "theta": "\\theta = \\pi",
     "atPi": "e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1",
     "constants": [
       {
-        "tex": "e",
+        "latex": "e",
         "color": "C0",
         "value": "2.71828..."
       },
       {
-        "tex": "i",
+        "latex": "i",
         "color": "C3",
         "value": "i^2 = -1"
       },
       {
-        "tex": "\\pi",
+        "latex": "\\pi",
         "color": "C2",
         "value": "3.14159..."
       },
       {
-        "tex": "1",
+        "latex": "1",
         "color": "C1",
         "value": "1 \\cdot a = a"
       },
       {
-        "tex": "0",
+        "latex": "0",
         "color": "C4",
         "value": "0 + a = a"
       }

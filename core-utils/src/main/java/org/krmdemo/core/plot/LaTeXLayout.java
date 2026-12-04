@@ -8,16 +8,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Lays out a formula the way TeX does, and draws it as SVG paths: math italic letters, upright digits, words and
- * operators; TeX's spacing around {@code +} and {@code =}; scripts at 70% and 50%; stacked fractions with a rule;
+ * Lays out a formula the way LaTeX does, and draws it as SVG paths: math italic letters, upright digits, words and
+ * operators; LaTeX's spacing around {@code +} and {@code =}; scripts at 70% and 50%; stacked fractions with a rule;
  * a radical sign with a bar. The measures come from the MATH table of Latin Modern Math, the glyphs from
  * {@link SvgGlyphs}: no font is needed to show the result.
  * <p>
  * All lengths are in em of the base size; y grows down, 0 is the baseline.
  */
-final class TexLayout {
+final class LaTeXLayout {
 
-    /** TeX's atom classes: they decide the spacing */
+    /** LaTeX's atom classes: they decide the spacing */
     enum Kind { ORD, OP, BIN, REL, OPEN, CLOSE, PUNCT }
 
     /** a glyph (or, when the fonts have none, a character for a {@code <text>}) or a rule */
@@ -53,7 +53,7 @@ final class TexLayout {
         double d;                     // below the baseline
         Kind kind = Kind.ORD;
         boolean italicEnd;
-        /** a word of text: a space in the source next to it is a word space (math ignores spaces, like TeX) */
+        /** a word of text: a space in the source next to it is a word space (math ignores spaces, like LaTeX) */
         boolean word;
 
         void add(Box other, double dx, double dy) {
@@ -115,7 +115,7 @@ final class TexLayout {
     private final String src;
     private int pos;
 
-    private TexLayout(String src) {
+    private LaTeXLayout(String src) {
         this.src = src;
     }
 
@@ -140,13 +140,13 @@ final class TexLayout {
     }
 
     /**
-     * @param tex  a formula, like {@code e^{i\pi} + 1 = 0}
-     * @param font {@code null} for math; {@link SvgGlyphs#RM} or {@link SvgGlyphs#BF} for literal text (no TeX)
+     * @param latex  a formula, like {@code e^{i\pi} + 1 = 0}
+     * @param font {@code null} for math; {@link SvgGlyphs#RM} or {@link SvgGlyphs#BF} for literal text (no LaTeX)
      * @return the laid out formula, in em
      */
-    static Box layout(String tex, String font) {
-        String s = tex == null ? "" : tex;
-        TexLayout layout = new TexLayout(s.replace("$", font == null ? "" : "$"));
+    static Box layout(String latex, String font) {
+        String s = latex == null ? "" : latex;
+        LaTeXLayout layout = new LaTeXLayout(s.replace("$", font == null ? "" : "$"));
         if (font != null) {
             return layout.literal(new Style(0, font, true, null));
         }
@@ -352,7 +352,7 @@ final class TexLayout {
             case "sqrt" -> atoms.add(radical(argument(st), st));
             case "color", "textcolor" -> {
                 String color = rawArgument();
-                atoms.add(argument(st.color(LaTexSvg.cssColor(color))));
+                atoms.add(argument(st.color(LaTeXSvg.cssColor(color))));
             }
             case "text", "textrm", "mbox" -> {
                 Box b = argument(st.font(SvgGlyphs.RM, true));
@@ -415,7 +415,7 @@ final class TexLayout {
         double s = st.scale();
         SvgGlyphs.Glyph g = SvgGlyphs.get(font, cp);
         if (g == null && !font.equals(SvgGlyphs.RM)) {
-            g = SvgGlyphs.get(SvgGlyphs.RM, cp);              // no italic Cyrillic: upright, like in TeX
+            g = SvgGlyphs.get(SvgGlyphs.RM, cp);              // no italic Cyrillic: upright, like in LaTeX
         }
         Item item = new Item();
         item.scale = s;
@@ -444,7 +444,7 @@ final class TexLayout {
         return b;
     }
 
-    /** TeX's spacing between atom classes (text style; scripts get only the thin spaces) */
+    /** LaTeX's spacing between atom classes (text style; scripts get only the thin spaces) */
     private static double space(Kind a, Kind b, Style st) {
         boolean script = st.level > 0;
         double s = st.scale();
@@ -657,13 +657,13 @@ final class TexLayout {
                 fallbacks.append("<text x=\"").append(n(ox)).append("\" y=\"").append(n(oy)).append("\" font-size=\"")
                     .append(n(i.scale * size)).append("\" font-family=\"serif\"")
                     .append(i.color == null ? "" : " fill=\"" + i.color + "\"").append('>')
-                    .append(LaTexSvg.escape(i.fallback)).append("</text>");
+                    .append(LaTeXSvg.escape(i.fallback)).append("</text>");
             }
         }
         StringBuilder out = new StringBuilder();
         paths.forEach((color, d) -> {
             if (!d.isEmpty()) {
-                out.append("<path").append(color.isEmpty() ? "" : " fill=\"" + LaTexSvg.escape(color) + "\"")
+                out.append("<path").append(color.isEmpty() ? "" : " fill=\"" + LaTeXSvg.escape(color) + "\"")
                     .append(" d=\"").append(d).append("\"/>");
             }
         });
@@ -704,7 +704,7 @@ final class TexLayout {
             } else {
                 fallbacks.append("<text x=\"").append(n(cell)).append("\" y=\"").append(n(y)).append("\" font-size=\"")
                     .append(n(size)).append("\" font-family=\"monospace\"").append(attrs == null || attrs.isBlank() ? "" : " " + attrs.strip()).append('>')
-                    .append(LaTexSvg.escape(new String(Character.toChars(cps[i])))).append("</text>");
+                    .append(LaTeXSvg.escape(new String(Character.toChars(cps[i])))).append("</text>");
             }
         }
         String at = attrs == null || attrs.isBlank() ? "" : " " + attrs.strip();

@@ -16,7 +16,7 @@
     figcaption { color: var(--soft); font-size: 14px; text-align: center; }
     .formula { font-size: 30px; text-align: center; margin: 20px 0; }
     table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
-    td.sym { text-align: center; } code { font-size: 14px; } .tex svg { vertical-align: middle; }
+    td.sym { text-align: center; } code { font-size: 14px; } .latex svg { vertical-align: middle; }
     .formula svg, td svg { vertical-align: middle; } .formula { line-height: 0; }
     img.card { width: 100%; max-width: 860px; display: block; margin: 16px auto; }
   </style>
@@ -36,19 +36,19 @@
 
   <th:block th:with="L=${gallery.euler.lang.en}">
   <h2 th:text="${L.title}">Euler's identity</h2>
-  <div class="formula" th:utext="${cu.tex(gallery.euler.tex).size(48).html()}">e^(i pi) + 1 = 0</div>
+  <div class="formula" th:utext="${cu.latex(gallery.euler.latex).size(48).html()}">e^(i pi) + 1 = 0</div>
   <table>
     <tr><th></th><th>constant</th><th>value</th><th>what it is</th></tr>
     <tr th:each="c, s : ${gallery.euler.constants}">
-      <td class="sym" th:utext="${cu.tex(cu.colored(c.color, c.tex)).size(26).html()}">e</td>
+      <td class="sym" th:utext="${cu.latex(cu.colored(c.color, c.latex)).size(26).html()}">e</td>
       <td th:text="${L.names[s.index]}">name</td>
-      <td th:utext="${cu.tex(c.value).size(16).html()}">value</td>
+      <td th:utext="${cu.latex(c.value).size(16).html()}">value</td>
       <td th:text="${cu.toPlain(L.lines[s.index], ' ')}">lines</td>
     </tr>
   </table>
-  <p>Why it holds: Euler's formula <span class="tex" th:utext="${cu.tex(gallery.euler.formula).size(16).html()}">formula</span>
-     at <span class="tex" th:utext="${cu.tex(gallery.euler.theta).size(16).html()}">theta = pi</span> gives
-     <span class="tex" th:utext="${cu.tex(gallery.euler.atPi).size(16).html()}">at pi</span>.
+  <p>Why it holds: Euler's formula <span class="latex" th:utext="${cu.latex(gallery.euler.formula).size(16).html()}">formula</span>
+     at <span class="latex" th:utext="${cu.latex(gallery.euler.theta).size(16).html()}">theta = pi</span> gives
+     <span class="latex" th:utext="${cu.latex(gallery.euler.atPi).size(16).html()}">at pi</span>.
      Computed by th-tool in double precision: <code th:text="${'cos(π) = ' + cu.Math.cos(cu.Math.PI)}">cos</code>,
      <code th:text="${'sin(π) = ' + cu.Math.sin(cu.Math.PI)}">sin</code>.</p>
   <img class="card" src="euler.svg" th:alt="${L.title}" alt="Euler's identity">
