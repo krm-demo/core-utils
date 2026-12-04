@@ -118,6 +118,7 @@ jobs:
           - Release catalog: https://krm-demo.github.io/core-utils/#v$VERSION
           - Documentation: https://krm-demo.github.io/core-utils/$VERSION/core-utils/
           - \`core-utils-$VERSION-bundle.zip\`: the signed Maven Central bundle that a public release uploads as it is
+          - License: [Apache License 2.0](https://github.com/krm-demo/core-utils/blob/$VERSION/LICENSE) since 21.30.4; releases up to 21.30.3 were published under MIT
           EOF
           gh release create "$VERSION" --prerelease --title "$VERSION (internal)" \
             --notes-file build/release-notes.md --generate-notes \
