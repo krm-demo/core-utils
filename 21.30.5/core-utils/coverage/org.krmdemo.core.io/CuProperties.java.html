@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.io</a> &gt; <span class="el_source">CuProperties.java</span></div><h1>CuProperties.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.io;
+
+import org.krmdemo.cu.CU;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.text.StringEscapeUtils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Objects;
+import java.util.Properties;
+import java.util.stream.Stream;
+
+import static org.krmdemo.core.collect.CuStreams.nameValue;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
+
+/**
+ * Utility-class that simplifies the access to the content of any properties-files at file-system or in classpath.
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+@CU
+public class CuProperties {
+
+    /**
+     * @param propsFile the properties-file to load from file-system
+     * @return the loaded properties as {@link NavigableMap sorted-map}
+     */
+    public static NavigableMap&lt;String, String&gt; propsMapFromFile(File propsFile) {
+<span class="fc" id="L33">        return sortedMap(propEntriesFromFile(propsFile));</span>
+    }
+
+    /**
+     * @param propsResourcePath the path to properties-file in classpath, from its root
+     *                          (with or without the leading {@code '/'}, like the other resource utilities)
+     * @return the loaded properties as {@link NavigableMap sorted-map}
+     */
+    public static NavigableMap&lt;String, String&gt; propsMapResource(String propsResourcePath) {
+<span class="fc" id="L42">        return sortedMap(propEntriesResource(propsResourcePath));</span>
+    }
+
+    /**
+     * @param propsURL {@link URL} to properties-file
+     * @return the loaded properties as {@link NavigableMap sorted-map}
+     */
+    public static NavigableMap&lt;String, String&gt; propsMapFromURL(URL propsURL) {
+<span class="fc" id="L50">        return sortedMap(propEntriesFromURL(propsURL));</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    public static Stream&lt;Map.Entry&lt;String, String&gt;&gt; propEntriesFromFile(File propsFile) {
+<span class="fc" id="L56">        try (InputStream propsInputStream = new FileInputStream(propsFile)) {</span>
+<span class="fc" id="L57">            Properties props = new Properties();</span>
+<span class="fc" id="L58">            props.load(propsInputStream);</span>
+<span class="fc" id="L59">            return props.entrySet().stream().map(CuProperties::propEntry);</span>
+<span class="fc" id="L60">        } catch (IOException ex) {</span>
+<span class="fc" id="L61">            return Stream.empty();</span>
+        }
+    }
+
+    public static Stream&lt;Map.Entry&lt;String, String&gt;&gt; propEntriesResource(String propsResourcePath) {
+        try {
+            // IOUtils resolves a path without '/' relative to its own package: always start from the root
+<span class="fc" id="L68">            return propEntriesFromURL(IOUtils.resourceToURL(</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                propsResourcePath.startsWith(&quot;/&quot;) ? propsResourcePath : &quot;/&quot; + propsResourcePath));</span>
+<span class="fc" id="L70">        } catch (IOException ex) {</span>
+<span class="fc" id="L71">            return Stream.empty();</span>
+        }
+    }
+
+    public static Stream&lt;Map.Entry&lt;String, String&gt;&gt; propEntriesFromURL(URL propsURL) {
+<span class="fc" id="L76">        try (InputStream propsInputStream = propsURL.openStream()) {</span>
+<span class="fc" id="L77">            Properties props = new Properties();</span>
+<span class="fc" id="L78">            props.load(propsInputStream);</span>
+<span class="fc" id="L79">            return props.entrySet().stream().map(CuProperties::propEntry);</span>
+<span class="fc" id="L80">        } catch (IOException ex) {</span>
+<span class="fc" id="L81">            return Stream.empty();</span>
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * The same as {@link #propEntry(Map.Entry)}, but the values of properties
+     * are escaped with {@link StringEscapeUtils#escapeJava(String)}, which is very useful
+     * and convenient when the content of the result map is going to be represented as JSON or YAML,
+     * but some values like {@link System#lineSeparator()} requires to be escaped.
+     *
+     * @param entry the entry of type {@link Map.Entry Map.Entry&amp;lt;Object,Object&amp;gt;}
+     * @return an instance of type {@link Map.Entry Map.Entry&amp;lt;String,String&amp;gt;}
+     */
+    public static Map.Entry&lt;String, String&gt; propEntryEsc(Map.Entry&lt;?,?&gt; entry) {
+<span class="fc" id="L97">        return propEntryEsc(entry.getKey(), entry.getValue());</span>
+    }
+
+    /**
+     * The same as {@link #propEntry(Object, Object)}, but the values of properties
+     * are escaped with {@link StringEscapeUtils#escapeJava(String)}, which is very useful
+     * and convenient when the content of the result map is going to be represented as JSON or YAML,
+     * but some values like {@link System#lineSeparator()} requires to be escaped.
+     *
+     * @param propName name of property as {@link Object} (the legacy of no generics in {@link Properties}-class)
+     * @param propValue value of property as {@link Object} (the legacy of no generics in {@link Properties}-class)
+     * @return an instance of type {@link Map.Entry Map.Entry&amp;lt;String,String&amp;gt;}
+     */
+    public static Map.Entry&lt;String, String&gt; propEntryEsc(Object propName, Object propValue) {
+<span class="fc" id="L111">        return nameValue(</span>
+<span class="fc" id="L112">            Objects.toString(propName),</span>
+<span class="fc" id="L113">            StringEscapeUtils.escapeJava(Objects.toString(propValue))</span>
+        );
+    }
+
+    /**
+     * Transforms the entry of type {@link Map.Entry Map.Entry&amp;lt;Object,Object&amp;gt;}
+     * into the entry of type {@link Map.Entry Map.Entry&amp;lt;String,String&amp;gt;}
+     * with use of standard transformation via {@link Objects#toString(Object)}
+     *
+     * @param entry the entry of type {@link Map.Entry Map.Entry&amp;lt;Object,Object&amp;gt;}
+     * @return the entry of type {@link Map.Entry Map.Entry&amp;lt;String,String&amp;gt;}
+     */
+    public static Map.Entry&lt;String, String&gt; propEntry(Map.Entry&lt;?,?&gt; entry) {
+<span class="fc" id="L126">        return propEntry(entry.getKey(), entry.getValue());</span>
+    }
+
+    /**
+     * A factory-method produce an instance of type {@link Map.Entry Map.Entry&amp;lt;String,String&amp;gt;}
+     *
+     * @param propName name of property as {@link Object} (the legacy of no generics in {@link Properties}-class)
+     * @param propValue value of property as {@link Object} (the legacy of no generics in {@link Properties}-class)
+     * @return an instance of type {@link Map.Entry Map.Entry&amp;lt;String,String&amp;gt;}
+     */
+    public static Map.Entry&lt;String, String&gt; propEntry(Object propName, Object propValue) {
+<span class="fc" id="L137">        return nameValue(</span>
+<span class="fc" id="L138">            Objects.toString(propName),</span>
+<span class="fc" id="L139">            Objects.toString(propValue)</span>
+        );
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+<span class="fc" id="L145">    private CuProperties() {</span>
+        // prohibit the creation of utility-class instance
+<span class="fc" id="L147">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
