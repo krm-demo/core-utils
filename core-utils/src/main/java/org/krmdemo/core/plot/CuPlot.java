@@ -25,7 +25,7 @@ import java.util.function.DoubleUnaryOperator;
  *     <li>functions as text ({@link MathExpr}), data points from JSON ({@code [[x, y], ...]} or
  *         {@code [{"x": .., "y": ..}, ...]}), single marks with labels;</li>
  *     <li>intercepts with the axes and extrema are found and labelled, like {@code (−1, 0)};</li>
- *     <li>labels and titles take TeX math ({@link LaTexSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};</li>
+ *     <li>labels and titles take LaTeX math ({@link LaTeXSvg}): {@code y = x^2 - 2x - 3}, {@code \alpha_1};</li>
  *     <li>ranges, ticks and the legend corner are chosen automatically, and can be set;</li>
  *     <li>axes through the origin when it is visible (like a math textbook), a box otherwise;</li>
  *     <li>{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,
@@ -85,22 +85,22 @@ public final class CuPlot {
     }
 
     /**
-     * @param tex the title, TeX math allowed: {@code y = x^2 - 2x - 3}
+     * @param latex the title, LaTeX math allowed: {@code y = x^2 - 2x - 3}
      * @return this plot
      */
-    public CuPlot title(String tex) {
-        this.title = tex;
+    public CuPlot title(String latex) {
+        this.title = latex;
         return this;
     }
 
     /**
-     * @param xTex the label of the horizontal axis (default {@code x})
-     * @param yTex the label of the vertical axis (default {@code y})
+     * @param xLatex the label of the horizontal axis (default {@code x})
+     * @param yLatex the label of the vertical axis (default {@code y})
      * @return this plot
      */
-    public CuPlot labels(String xTex, String yTex) {
-        this.xLabel = xTex;
-        this.yLabel = yTex;
+    public CuPlot labels(String xLatex, String yLatex) {
+        this.xLabel = xLatex;
+        this.yLabel = yLatex;
         return this;
     }
 
@@ -158,31 +158,31 @@ public final class CuPlot {
 
     /**
      * @param expr    a function of {@code x}
-     * @param texLabel its label in the legend (TeX math allowed); empty for none
+     * @param latexLabel its label in the legend (LaTeX math allowed); empty for none
      * @return this plot
      */
-    public CuPlot function(String expr, String texLabel) {
-        series.add(new Series(texLabel, MathExpr.parse(expr), null, true, nextColor(), false));
+    public CuPlot function(String expr, String latexLabel) {
+        series.add(new Series(latexLabel, MathExpr.parse(expr), null, true, nextColor(), false));
         return this;
     }
 
     /**
      * @param points   data points: {@code [[x, y], ...]} or {@code [{"x": .., "y": ..}, ...]} (as JSON gives them)
-     * @param texLabel the label in the legend
+     * @param latexLabel the label in the legend
      * @return this plot
      */
-    public CuPlot points(Collection<?> points, String texLabel) {
-        series.add(new Series(texLabel, null, toPoints(points), false, nextColor(), false));
+    public CuPlot points(Collection<?> points, String latexLabel) {
+        series.add(new Series(latexLabel, null, toPoints(points), false, nextColor(), false));
         return this;
     }
 
     /**
      * @param points   data points, connected by a line
-     * @param texLabel the label in the legend
+     * @param latexLabel the label in the legend
      * @return this plot
      */
-    public CuPlot line(Collection<?> points, String texLabel) {
-        series.add(new Series(texLabel, null, toPoints(points), true, nextColor(), false));
+    public CuPlot line(Collection<?> points, String latexLabel) {
+        series.add(new Series(latexLabel, null, toPoints(points), true, nextColor(), false));
         return this;
     }
 
@@ -192,7 +192,7 @@ public final class CuPlot {
      */
     public CuPlot color(String color) {
         Series last = last();
-        series.set(series.size() - 1, last.with(LaTexSvg.cssColor(color), last.dashed));
+        series.set(series.size() - 1, last.with(LaTeXSvg.cssColor(color), last.dashed));
         return this;
     }
 
@@ -306,11 +306,11 @@ public final class CuPlot {
     /**
      * @param x        the x of the mark
      * @param y        the y of the mark
-     * @param texLabel its label; {@code null} for the coordinates, like {@code (1, −4)}
+     * @param latexLabel its label; {@code null} for the coordinates, like {@code (1, −4)}
      * @return this plot
      */
-    public CuPlot mark(double x, double y, String texLabel) {
-        marks.add(new Mark(x, y, texLabel == null ? coordinates(x, y) : texLabel, COLORS.get(0), 0));
+    public CuPlot mark(double x, double y, String latexLabel) {
+        marks.add(new Mark(x, y, latexLabel == null ? coordinates(x, y) : latexLabel, COLORS.get(0), 0));
         return this;
     }
 
@@ -458,7 +458,7 @@ public final class CuPlot {
             .append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)
             .append("\">\n");
         if (title != null) {
-            svg.append("  <title>").append(LaTexSvg.escape(LaTexSvg.toPlain(title))).append("</title>\n");
+            svg.append("  <title>").append(LaTeXSvg.escape(LaTeXSvg.toPlain(title))).append("</title>\n");
         }
         svg.append("  <style>").append(css()).append("</style>\n");
         svg.append("  <defs><clipPath id=\"area\"><rect x=\"").append(left).append("\" y=\"").append(top)
@@ -508,7 +508,7 @@ public final class CuPlot {
             }
             svg.append("  <circle class=\"mark\" cx=\"").append(n(px)).append("\" cy=\"").append(n(py))
                 .append("\" r=\"4.5\" fill=\"").append(m.color).append("\"/>\n");
-            double textW = LaTexSvg.width(m.label, 13);
+            double textW = LaTeXSvg.width(m.label, 13);
             List<Integer> anchors = new ArrayList<>(List.of(m.anchor, 0, 2, 1, 4, 3));
             for (int a : anchors.stream().distinct().toList()) {
                 String anchor = a == 1 ? "end" : (a == 3 || a == 4) ? "middle" : "start";
@@ -606,7 +606,7 @@ public final class CuPlot {
             }
             ticks.append(" M").append(n(px)).append(',').append(n(axisY - 3)).append(" v6");
             if (!skipXTicks.contains(Math.round(t * 1e6))) {
-                labels.append("    ").append(LaTexSvg.toPaths(number(t), px, axisY + 18, 12, "middle")).append('\n');
+                labels.append("    ").append(LaTeXSvg.toPaths(number(t), px, axisY + 18, 12, "middle")).append('\n');
             }
         }
         for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v <= fr.yr[1] + 1e-9; v += yStep) {
@@ -618,11 +618,11 @@ public final class CuPlot {
             }
             ticks.append(" M").append(n(axisX - 3)).append(',').append(n(py)).append(" h6");
             if (!skipYTicks.contains(Math.round(t * 1e6))) {
-                labels.append("    ").append(LaTexSvg.toPaths(number(t), axisX - 7, py + 4, 12, "end")).append('\n');
+                labels.append("    ").append(LaTeXSvg.toPaths(number(t), axisX - 7, py + 4, 12, "end")).append('\n');
             }
         }
         if (originX && originY) {
-            labels.append("    ").append(LaTexSvg.toPaths("0", axisX - 7, axisY + 18, 12, "end")).append('\n');
+            labels.append("    ").append(LaTeXSvg.toPaths("0", axisX - 7, axisY + 18, 12, "end")).append('\n');
         }
         if (grid) {
             svg.append("  <path class=\"grid\" d=\"").append(gridLines.toString().strip()).append("\"/>\n");
@@ -645,7 +645,7 @@ public final class CuPlot {
             return;
         }
         int lineH = shown.stream().anyMatch(s -> s.label.contains("\\frac")) ? 30 : 22;   // a stacked fraction is taller
-        double textW = shown.stream().mapToDouble(s -> LaTexSvg.width(s.label, 14)).max().orElse(40);
+        double textW = shown.stream().mapToDouble(s -> LaTeXSvg.width(s.label, 14)).max().orElse(40);
         double w = textW + 50;
         double h = shown.size() * lineH + 10;
         double[][] corners = {
@@ -684,10 +684,10 @@ public final class CuPlot {
         svg.append("  </g>\n");
     }
 
-    /** a label: TeX laid out as paths, in a group that gives it its color */
-    private static String label(String cls, String tex, double x, double y, double size, String anchor) {
-        return "<g class=\"" + cls + "\" aria-label=\"" + LaTexSvg.escape(LaTexSvg.toPlain(tex)) + "\">"
-            + LaTexSvg.toPaths(tex, x, y, size, anchor) + "</g>\n";
+    /** a label: LaTeX laid out as paths, in a group that gives it its color */
+    private static String label(String cls, String latex, double x, double y, double size, String anchor) {
+        return "<g class=\"" + cls + "\" aria-label=\"" + LaTeXSvg.escape(LaTeXSvg.toPlain(latex)) + "\">"
+            + LaTeXSvg.toPaths(latex, x, y, size, anchor) + "</g>\n";
     }
 
     private String css() {
@@ -885,7 +885,7 @@ public final class CuPlot {
         return COLORS.get(series.size() % COLORS.size());
     }
 
-    /** {@code (−1, 0)} as TeX: integers stay integers */
+    /** {@code (−1, 0)} as LaTeX: integers stay integers */
     static String coordinates(double x, double y) {
         return "(" + number(x) + ", " + number(y) + ")";
     }

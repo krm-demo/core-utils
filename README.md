@@ -14,13 +14,13 @@
 [![Structure](https://img.shields.io/badge/docs-structure_%C2%B7_build_%C2%B7_releases-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/structure.md)
 
 **Java utilities that draw, dump and document**, and **th-tool**, a template tool built on them: plots like
-matplotlib in pure Java, TeX written once for SVG, HTML and Markdown, any object as colored JSON or YAML, and
+matplotlib in pure Java, LaTeX written once for SVG, HTML and Markdown, any object as colored JSON or YAML, and
 templates that call any utility through one variable, `cu`, with no Java code. Java 21 or newer.
 
 <a href="examples/th-tool/gallery/rendered/parabola.svg"><img src="examples/th-tool/gallery/rendered/parabola.svg" width="49%" alt="The most beautiful parabola: y = x² − 2x − 3"></a>
 <a href="examples/th-tool/gallery/rendered/euler.svg"><img src="examples/th-tool/gallery/rendered/euler.svg" width="49%" alt="Euler's identity, every constant in its color"></a>
 
-No fonts in any picture: every letter is a path (Latin Modern, the Computer Modern of TeX), laid out with TeX's own
+No fonts in any picture: every letter is a path (Latin Modern, the Computer Modern of LaTeX), laid out with LaTeX's own
 rules, so a formula looks like LaTeX in every browser, on GitHub and in any SVG viewer or editor. Words in any
 language, from one template: the same card [in Russian](examples/th-tool/gallery/rendered/euler.ru.svg)
 (Тождество Эйлера).
@@ -33,7 +33,7 @@ Docs and usage of every release: the **[release catalog](https://krm-demo.github
 
 ```kotlin
 dependencies {
-    implementation("io.github.krm-demo:core-utils:<version>")      // plots, TeX, dumps, utilities
+    implementation("io.github.krm-demo:core-utils:<version>")      // plots, LaTeX, dumps, utilities
 }
 ```
 
@@ -41,7 +41,7 @@ It brings Jackson and Apache Commons on the versions it is tested with. th-tool 
 [JBang](https://www.jbang.dev/) (or a JDK):
 
 ```bash
-jbang th-tool@krm-demo/core-utils eval "cu.tex('x^2 - 1')"          # x² − 1
+jbang th-tool@krm-demo/core-utils eval "cu.latex('x^2 - 1')"          # x² − 1
 jbang th-tool@krm-demo/core-utils process page.html.th --output page.html
 jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg              # a plot from a script, th-tool's Java API
 ```
@@ -62,21 +62,21 @@ String svg = CuPlot.plot()
 
 In a template the same is one line: `[(${cu.plot().function(f).markIntercepts().svg()})]`, or
 `[(${cu.plotOf(data.plot).svg()})]` from a JSON description. Several functions, data points, dashed lines,
-TeX labels, poles (`tan x`, `1/x`) without lines across them: see the
+LaTeX labels, poles (`tan x`, `1/x`) without lines across them: see the
 [demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/).
 
-### TeX written once, the same in every output
+### LaTeX written once, the same in every output
 
 ```java
-LaTex euler = LaTex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
-euler.svg();      // a picture: every letter a path, laid out like TeX, no fonts
+LaTeX euler = LaTeX.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+euler.svg();      // a picture: every letter a path, laid out like LaTeX, no fonts
 euler.html();     // the same picture, inline in a page
 euler.size(28).paths(430, 132, "middle");   // the <path>s, for an SVG of your own
 euler.md();       // $…$ for GitHub Markdown: the same symbols and colors
 euler.plain();    // e^(iπ) + 1 = 0
 ```
 
-In templates: `cu.tex(f).svg()`, `.html()`, `.md()`, or `cu.tex(f)` for plain text ([how each output is drawn](docs/th-tool.md#tex-in-templates)).
+In templates: `cu.latex(f).svg()`, `.html()`, `.md()`, or `cu.latex(f)` for plain text ([how each output is drawn](docs/th-tool.md#latex-in-templates)).
 
 ### Any object as colored JSON or YAML
 
@@ -113,7 +113,7 @@ error: site/index.html:12:9: cu has no 'splitWordList' - did you mean cu.splitWo
   (--debug or TH_TOOL_DEBUG=1 for details)
 ```
 
-Misspelled functions, variables, properties and methods, nulls in the middle of a path, wrong arguments, TeX with a
+Misspelled functions, variables, properties and methods, nulls in the middle of a path, wrong arguments, LaTeX with a
 single backslash, unbalanced brackets: each is reported at its line and column, compact by default.
 
 ### Badges and JavaDoc that documents itself
@@ -130,7 +130,7 @@ counts of the same build), `{@cu.latex …}`, `{@cu.dot …}` and `{@cu.img …}
 
 - [docs/structure.md](docs/structure.md): the modules and their test and coverage badges, packages, build,
   dependencies, versions and releases
-- [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, TeX in templates
+- [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, LaTeX in templates
 - [examples/th-tool/gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file;
   [examples/jbang](examples/jbang): scripts
 

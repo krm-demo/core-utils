@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The outlines of the letters that {@link LaTexSvg} draws: Latin Modern (the OpenType Computer Modern of TeX, GUST
+ * The outlines of the letters that {@link LaTeXSvg} draws: Latin Modern (the OpenType Computer Modern of LaTeX, GUST
  * Font License) and the matching AMS Computer Modern Cyrillic (SIL Open Font License). An SVG made with them has no
  * text and refers to no font: every letter is a {@code <path>}, so it looks the same in every browser, on GitHub, in
  * Inkscape and in a PDF.

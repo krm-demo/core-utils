@@ -86,7 +86,7 @@ The Markdown is CommonMark with GitHub tables, strikethrough, fenced code (`<cod
   `[jq](https://jqlang.org/){: .cmd}` → `<a href="https://jqlang.org/" class="cmd">jq</a>`;
 - ids of numbered sections the same in every language: `## 3. Title` → `id="s3"`, `### 1.4 Title` → `id="s1-4"`;
 - math left for KaTeX or MathJax: `$…$` → `<span class="math inline">`, `$$…$$` → `<div class="math display">`, with the
-  TeX source unchanged (no emphasis, no backslash escapes inside a formula; code spans stay code);
+  LaTeX source unchanged (no emphasis, no backslash escapes inside a formula; code spans stay code);
 - links to Markdown files become links to pages: `[§2](fft.en.md#s2)` → `href="fft.en.html#s2"`;
 - `<details markdown="1">` with a blank line after `<summary>`: the inside is Markdown too.
 
@@ -95,27 +95,27 @@ of the site's own, passed with `--cu`: krm-demo.org runs `th-tool --cu home=Home
 `scripts/Home.java` gives the home page ready lists as `cu.home.items()`. A template that shows `[(` or `[[` as text
 needs `th:inline="none"` on its root element.
 
-## TeX in templates
+## LaTeX in templates
 
-Write a formula once in TeX, and ask each output for its form, with the same colors and symbols everywhere
-(`LaTex` in core-utils, `cu.tex(...)` in templates):
+Write a formula once in LaTeX, and ask each output for its form, with the same colors and symbols everywhere
+(`LaTeX` in core-utils, `cu.latex(...)` in templates):
 
 | In a template | Gives | Drawn by |
 |---|---|---|
-| `cu.tex(f).svg()` | a standalone SVG: every letter a path, no fonts | core-utils: the same picture in every browser, on GitHub and in viewers |
-| `cu.tex(f).html()` | the same SVG inline in a page | core-utils |
-| `<g th:utext="${cu.tex(f).size(28).paths(x, y, 'middle')}"/>` | the `<path>`s for an SVG template of your own (the fill of the `<g>` is the default color) | core-utils |
-| `cu.text(s).bold().size(14).fit(140).paths(...)` | plain text in any language (no TeX in it), the same letters | core-utils |
-| `cu.tex(f).md()`, `.mdBlock()` | `$…$` and `$$…$$` for GitHub Markdown, colors `C0`…`C9` as `#hex` | GitHub's MathJax: the same symbols, colors and Computer Modern letters |
-| `cu.tex(f)` | plain Unicode text: `e^(iπ) + 1 = 0`, `x²`, `α₁` | alt texts, the terminal, `th-tool eval "cu.tex('x^2')"` |
+| `cu.latex(f).svg()` | a standalone SVG: every letter a path, no fonts | core-utils: the same picture in every browser, on GitHub and in viewers |
+| `cu.latex(f).html()` | the same SVG inline in a page | core-utils |
+| `<g th:utext="${cu.latex(f).size(28).paths(x, y, 'middle')}"/>` | the `<path>`s for an SVG template of your own (the fill of the `<g>` is the default color) | core-utils |
+| `cu.text(s).bold().size(14).fit(140).paths(...)` | plain text in any language (no LaTeX in it), the same letters | core-utils |
+| `cu.latex(f).md()`, `.mdBlock()` | `$…$` and `$$…$$` for GitHub Markdown, colors `C0`…`C9` as `#hex` | GitHub's MathJax: the same symbols, colors and Computer Modern letters |
+| `cu.latex(f)` | plain Unicode text: `e^(iπ) + 1 = 0`, `x²`, `α₁` | alt texts, the terminal, `th-tool eval "cu.latex('x^2')"` |
 
 For a formula that must look exactly the same in Markdown too, put the SVG in: `![formula](formula.svg)`.
 
 **No fonts, anywhere.** A font that the SVG names or embeds is up to the viewer: GitHub's image proxy, sanitizers,
 Inkscape and PDF converters drop `@font-face`, and the formula falls back to whatever the machine has. So core-utils
-draws every letter itself, as a `<path>`: Latin Modern (the OpenType Computer Modern of TeX, GUST Font License),
+draws every letter itself, as a `<path>`: Latin Modern (the OpenType Computer Modern of LaTeX, GUST Font License),
 AMS Computer Modern Cyrillic for Russian (SIL Open Font License) and LM Mono for the JSON and YAML dumps. The layout
-is TeX's: math italic variables, upright digits, words and `\sin`, TeX's spaces around `+` and `=` (spaces in the
+is LaTeX's: math italic variables, upright digits, words and `\sin`, LaTeX's spaces around `+` and `=` (spaces in the
 source do not matter in math), scripts at 70% and 50% with the shifts of Latin Modern Math, stacked fractions with
 a rule, a radical sign with a bar. Words of English, Spanish, German, French and Russian stay upright; anything else
 goes in `\text{...}`. The glyph table is made by `core-utils/src/fonts/make_glyphs.py`.
@@ -123,8 +123,8 @@ goes in `\text{...}`. The glyph table is made by `core-utils/src/fonts/make_glyp
 One template, a file per language: `euler.ru.svg` is one line, `th:replace` of the card in `euler.svg`, and
 `tth.inputLang` gives `ru` from the file name (the demo tests render the card in English, Russian, Spanish,
 German and French).
-In an expression, a TeX backslash is written twice (`cu.tex('e^{i\\pi}')`), or the TeX is kept in a JSON file
-(`cu.tex(data.formula)`); th-tool's error report says so when a single one slips in.
+In an expression, a LaTeX backslash is written twice (`cu.latex('e^{i\\pi}')`), or the LaTeX is kept in a JSON file
+(`cu.latex(data.formula)`); th-tool's error report says so when a single one slips in.
 
 Plots (`cu.plot()`, `cu.plotOf(spec)`) and the dumps of JSON and YAML (`cu.json(x).svg()`) are drawn the same way:
 paths only, with an `aria-label` (plots) or a `<desc>` (dumps) that keeps the text for search and screen readers.

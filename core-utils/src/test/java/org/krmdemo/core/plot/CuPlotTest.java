@@ -40,46 +40,46 @@ class CuPlotTest {
 
     @Test
     void texPlainText() {
-        assertThat(LaTexSvg.toPlain("4ac + ab of x")).isEqualTo("4ac + ab of x");
-        assertThat(LaTexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0/2");
-        assertThat(LaTexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).isEqualTo("1/(1 + e^(\u2212x))");
-        assertThat(LaTexSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
-        assertThat(LaTexSvg.toPlain("Log-normal")).isEqualTo("Log-normal");
-        assertThat(LaTexSvg.toPlain("\\unknown x")).isEqualTo("\\unknown x");
-        assertThat(LaTexSvg.mathJax("\\color{C0}{e} + \\textcolor{red}{1}")).isEqualTo("\\color{#1f77b4}{e} + \\textcolor{red}{1}");
-        assertThat(LaTexSvg.colored("C2", "\\pi")).isEqualTo("\\color{#2ca02c}{\\pi}");
-        assertThatThrownBy(() -> LaTexSvg.cssColor("red;}")).hasMessageContaining("is not a color");
+        assertThat(LaTeXSvg.toPlain("4ac + ab of x")).isEqualTo("4ac + ab of x");
+        assertThat(LaTeXSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0/2");
+        assertThat(LaTeXSvg.toPlain("\\frac{1}{1 + e^{-x}}")).isEqualTo("1/(1 + e^(\u2212x))");
+        assertThat(LaTeXSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
+        assertThat(LaTeXSvg.toPlain("Log-normal")).isEqualTo("Log-normal");
+        assertThat(LaTeXSvg.toPlain("\\unknown x")).isEqualTo("\\unknown x");
+        assertThat(LaTeXSvg.mathJax("\\color{C0}{e} + \\textcolor{red}{1}")).isEqualTo("\\color{#1f77b4}{e} + \\textcolor{red}{1}");
+        assertThat(LaTeXSvg.colored("C2", "\\pi")).isEqualTo("\\color{#2ca02c}{\\pi}");
+        assertThatThrownBy(() -> LaTeXSvg.cssColor("red;}")).hasMessageContaining("is not a color");
     }
 
     @Test
-    void texIsLaidOutLikeTeX() {
+    void latexIsLaidOutLikeLatex() {
         // a variable is math italic, a digit upright: the same letter in another face has another outline
-        assertThat(LaTexSvg.toPaths("x", 0, 0, 10, "start")).isNotEqualTo(LaTexSvg.toPaths("\\text{x}", 0, 0, 10, "start"));
-        // spaces in the source do not matter for math (TeX's spacing decides), they do between words
-        assertThat(LaTexSvg.width("y=x^2-1", 10)).isEqualTo(LaTexSvg.width("y = x^2 - 1", 10));
-        assertThat(LaTexSvg.width("the base", 10)).isGreaterThan(LaTexSvg.width("thebase", 10));
-        // TeX's thick space around a relation, medium around a binary operator, none for a sign
-        assertThat(LaTexSvg.width("a=b", 10)).isGreaterThan(LaTexSvg.width("a+b", 10));
-        assertThat(LaTexSvg.width("-1", 10)).isLessThan(LaTexSvg.width("0-1", 10) - LaTexSvg.width("0", 10));
+        assertThat(LaTeXSvg.toPaths("x", 0, 0, 10, "start")).isNotEqualTo(LaTeXSvg.toPaths("\\text{x}", 0, 0, 10, "start"));
+        // spaces in the source do not matter for math (LaTeX's spacing decides), they do between words
+        assertThat(LaTeXSvg.width("y=x^2-1", 10)).isEqualTo(LaTeXSvg.width("y = x^2 - 1", 10));
+        assertThat(LaTeXSvg.width("the base", 10)).isGreaterThan(LaTeXSvg.width("thebase", 10));
+        // LaTeX's thick space around a relation, medium around a binary operator, none for a sign
+        assertThat(LaTeXSvg.width("a=b", 10)).isGreaterThan(LaTeXSvg.width("a+b", 10));
+        assertThat(LaTeXSvg.width("-1", 10)).isLessThan(LaTeXSvg.width("0-1", 10) - LaTeXSvg.width("0", 10));
         // scripts are smaller; a stacked fraction is as wide as its wider part, not as both
-        assertThat(LaTexSvg.width("x^{22}", 10)).isLessThan(LaTexSvg.width("x22", 10));
-        assertThat(LaTexSvg.width("\\frac{1}{1+x}", 10)).isLessThan(LaTexSvg.width("1/(1+x)", 10));
-        assertThat(LaTex.of("\\frac{1}{2}").ascent()).isGreaterThan(LaTex.of("1").ascent());
+        assertThat(LaTeXSvg.width("x^{22}", 10)).isLessThan(LaTeXSvg.width("x22", 10));
+        assertThat(LaTeXSvg.width("\\frac{1}{1+x}", 10)).isLessThan(LaTeXSvg.width("1/(1+x)", 10));
+        assertThat(LaTeX.of("\\frac{1}{2}").ascent()).isGreaterThan(LaTeX.of("1").ascent());
         // two-letter words of other languages stay upright, like the English ones
-        assertThat(LaTexSvg.toPaths("de", 0, 0, 10, "start")).isEqualTo(LaTexSvg.toPaths("\\text{de}", 0, 0, 10, "start"));
-        assertThat(LaTexSvg.toPaths("ac", 0, 0, 10, "start")).isNotEqualTo(LaTexSvg.toPaths("\\text{ac}", 0, 0, 10, "start"));
+        assertThat(LaTeXSvg.toPaths("de", 0, 0, 10, "start")).isEqualTo(LaTeXSvg.toPaths("\\text{de}", 0, 0, 10, "start"));
+        assertThat(LaTeXSvg.toPaths("ac", 0, 0, 10, "start")).isNotEqualTo(LaTeXSvg.toPaths("\\text{ac}", 0, 0, 10, "start"));
         // every letter is a path: no text, no font
-        String paths = LaTexSvg.toPaths("Формула Эйлера: e^{i\\pi} = -1, fórmula, Größe, l’élément", 0, 20, 16, "middle");
+        String paths = LaTeXSvg.toPaths("Формула Эйлера: e^{i\\pi} = -1, fórmula, Größe, l’élément", 0, 20, 16, "middle");
         assertThat(paths).startsWith("<path d=\"M").doesNotContain("<text").doesNotContain("font");
-        assertThat(LaTexSvg.toPaths("\\color{C3}{i}", 0, 0, 10, "start")).startsWith("<path fill=\"#d62728\"");
-        assertThat(LaTexSvg.toPaths("a < b & c", 0, 0, 10, "start")).startsWith("<path d=\"M").endsWith("\"/>")
+        assertThat(LaTeXSvg.toPaths("\\color{C3}{i}", 0, 0, 10, "start")).startsWith("<path fill=\"#d62728\"");
+        assertThat(LaTeXSvg.toPaths("a < b & c", 0, 0, 10, "start")).startsWith("<path d=\"M").endsWith("\"/>")
             .doesNotContain("&");
-        assertThat(LaTex.text("Eulersche Zahl").bold().size(14).fit(50).width()).isCloseTo(50, within(0.01));
+        assertThat(LaTeX.text("Eulersche Zahl").bold().size(14).fit(50).width()).isCloseTo(50, within(0.01));
     }
 
     @Test
     void oneFormulaEveryOutput() throws Exception {
-        LaTex euler = LaTex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
+        LaTeX euler = LaTeX.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
         assertThat(euler.toString()).isEqualTo("e^(i\u03C0) + 1 = 0");
         assertThat(euler.mdBlock()).isEqualTo("$$\\color{#1f77b4}{e}^{\\color{#d62728}{i}\\color{#2ca02c}{\\pi}} + "
             + "\\color{#ff7f0e}{1} = \\color{#9467bd}{0}$$");
@@ -91,10 +91,10 @@ class CuPlotTest {
         parse(euler.svg());
         assertThat(euler.svg()).doesNotContain("<text").doesNotContain("font").contains("aria-label=\"e^(iπ) + 1 = 0\"");
         assertThat(euler.html()).isEqualTo(euler.svg().strip());
-        assertThat(LaTexSvg.tex("x^2").size(40).svg()).contains("height=\"");
-        assertThat(LaTex.text("Тождество Эйлера").plain()).isEqualTo("Тождество Эйлера");
-        assertThat(LaTex.text("a_b {c}").katex()).isEqualTo("\\text{a\\_b \\{c\\}}");
-        assertThat(LaTex.all(List.of("a", "b"))).extracting(LaTex::source).containsExactly("a", "b");
+        assertThat(LaTeXSvg.latex("x^2").size(40).svg()).contains("height=\"");
+        assertThat(LaTeX.text("Тождество Эйлера").plain()).isEqualTo("Тождество Эйлера");
+        assertThat(LaTeX.text("a_b {c}").katex()).isEqualTo("\\text{a\\_b \\{c\\}}");
+        assertThat(LaTeX.all(List.of("a", "b"))).extracting(LaTeX::source).containsExactly("a", "b");
     }
 
     @Test

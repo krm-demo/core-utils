@@ -29,7 +29,7 @@ class TagletsJavadocTest {
 
     private static final List<String> TAGLETS = List.of(
         SrcTaglet.class.getName(), TestedTaglet.class.getName(), ImgTaglet.class.getName(),
-        LaTexTaglet.class.getName(), LaTexTaglet.Block.class.getName(), DotTaglet.class.getName());
+        LaTeXTaglet.class.getName(), LaTeXTaglet.Block.class.getName(), DotTaglet.class.getName());
 
     private static final List<String> PROPS = List.of(
         CuTaglet.PROP_REPO_URL, CuTaglet.PROP_REPO_REF, CuTaglet.PROP_REPO_ROOT,

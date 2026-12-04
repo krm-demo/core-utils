@@ -70,7 +70,7 @@ val integrationTest = tasks.register<Test>("integrationTest") {
 }
 tasks.check { dependsOn(integrationTest) }
 
-// The demo tests (@Tag("demo")): templates, data, Java snippets and TeX next to the pictures they make, attached to
+// The demo tests (@Tag("demo")): templates, data, Java snippets and LaTeX next to the pictures they make, attached to
 // the test report (TestReporter.publishFile). Their report is written next to its XML and the attached files, so the
 // whole directory is the page: build/test-results/open-xml/demoTest -> GitHub Pages /main/th-tool/demo/.
 val demoDir = layout.buildDirectory.dir("test-results/open-xml/demoTest")

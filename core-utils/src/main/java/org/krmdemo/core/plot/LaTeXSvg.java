@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * TeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
- * {@code <path>} (Latin Modern, the Computer Modern of TeX), so it looks like LaTeX and the same everywhere.
+ * LaTeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
+ * {@code <path>} (Latin Modern, the Computer Modern of LaTeX), so it looks like LaTeX and the same everywhere.
  * <ul>
  *     <li>runs of one or two letters are math italic (variables: {@code x}, {@code 4ac}); words, digits and
- *         operators are upright; {@code -} becomes a real minus sign; TeX's spacing around {@code +}, {@code =};</li>
+ *         operators are upright; {@code -} becomes a real minus sign; LaTeX's spacing around {@code +}, {@code =};</li>
  *     <li>{@code x^2}, {@code x^{n+1}}, {@code a_1}, {@code a_{ij}}: superscripts and subscripts;</li>
  *     <li>{@code \alpha ... \omega}, {@code \Delta}, {@code \pi}: Greek letters;</li>
  *     <li>{@code \cdot \times \pm \mp \le \ge \ne \approx \infty \to \in \sum \int \partial \circ}: symbols;</li>
@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * Anything else is shown as written, so a label never disappears.
  */
 @CU
-public final class LaTexSvg {
+public final class LaTeXSvg {
 
     private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|C[0-9]");
 
@@ -57,45 +57,45 @@ public final class LaTexSvg {
         "sin", "cos", "tan", "cot", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",
         "exp", "ln", "log", "lg", "min", "max", "lim", "det", "gcd");
 
-    private LaTexSvg() {
+    private LaTeXSvg() {
     }
 
     /**
-     * @param tex    a label with TeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
+     * @param latex    a label with LaTeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
      * @param x      where the label starts (its middle, its end: after {@code anchor})
      * @param y      its baseline
      * @param size   the font size, px
      * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}
      * @return SVG {@code <path>} elements (no text, no font): the fill of the default color comes from the parent
      */
-    public static String toPaths(String tex, double x, double y, double size, String anchor) {
-        return TexLayout.svg(TexLayout.layout(tex, null), x, y, size, anchor);
+    public static String toPaths(String latex, double x, double y, double size, String anchor) {
+        return LaTeXLayout.svg(LaTeXLayout.layout(latex, null), x, y, size, anchor);
     }
 
     /**
-     * @param tex  a label with TeX math
+     * @param latex  a label with LaTeX math
      * @param size the font size, px
      * @return its width, px
      */
-    public static double width(String tex, double size) {
-        return TexLayout.layout(tex, null).w * size;
+    public static double width(String latex, double size) {
+        return LaTeXLayout.layout(latex, null).w * size;
     }
 
     /**
-     * @param text plain text, in any language: no TeX in it
+     * @param text plain text, in any language: no LaTeX in it
      * @return it, for every output: {@code cu.text('Euler’s number').size(14).bold().paths(75, 84, 'middle')}
      */
-    public static LaTex text(String text) {
-        return LaTex.text(text);
+    public static LaTeX text(String text) {
+        return LaTeX.text(text);
     }
 
     /**
-     * @param tex a label with TeX math
+     * @param latex a label with LaTeX math
      * @return the same label as plain Unicode text (for a {@code <title>} or a width estimate)
      */
-    public static String toPlain(String tex) {
+    public static String toPlain(String latex) {
         StringBuilder out = new StringBuilder();
-        Renderer renderer = new Renderer(tex == null ? "" : tex.replace("$", ""), out);
+        Renderer renderer = new Renderer(latex == null ? "" : latex.replace("$", ""), out);
         renderer.plain = true;
         renderer.group(false, 0);
         return out.toString().replaceAll("<[^>]+>", "").replace("\u200B", "")
@@ -103,7 +103,7 @@ public final class LaTexSvg {
     }
 
     /**
-     * @param texts     labels with TeX math, like the lines of a caption
+     * @param texts     labels with LaTeX math, like the lines of a caption
      * @param separator what goes between them
      * @return the labels as plain Unicode text, joined
      */
@@ -133,29 +133,29 @@ public final class LaTexSvg {
     }
 
     /**
-     * @param tex TeX math as this class takes it
-     * @return the same TeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
+     * @param latex LaTeX math as this class takes it
+     * @return the same LaTeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
      */
-    public static String mathJax(String tex) {
-        return java.util.regex.Pattern.compile("\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}").matcher(tex == null ? "" : tex)
+    public static String mathJax(String latex) {
+        return java.util.regex.Pattern.compile("\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}").matcher(latex == null ? "" : latex)
             .replaceAll(m -> java.util.regex.Matcher.quoteReplacement("\\" + m.group(1) + "{" + cssColor(m.group(2)) + "}"));
     }
 
     /**
-     * @param tex a formula in TeX
-     * @return the formula for every output: {@code cu.tex(f).svg()}, {@code .md()}, {@code .html()}, plain text
+     * @param latex a formula in LaTeX
+     * @return the formula for every output: {@code cu.latex(f).svg()}, {@code .md()}, {@code .html()}, plain text
      */
-    public static LaTex tex(String tex) {
-        return LaTex.of(tex);
+    public static LaTeX latex(String latex) {
+        return LaTeX.of(latex);
     }
 
     /**
      * @param color a CSS color, {@code #hex} or {@code C0 ... C9}
-     * @param tex   TeX math
-     * @return {@code \color{#hex}{tex}}, for templates (expression strings cannot hold a backslash command)
+     * @param latex   LaTeX math
+     * @return {@code \color{#hex}{latex}}, for templates (expression strings cannot hold a backslash command)
      */
-    public static String colored(String color, String tex) {
-        return "\\color{" + cssColor(color) + "}{" + tex + "}";
+    public static String colored(String color, String latex) {
+        return "\\color{" + cssColor(color) + "}{" + latex + "}";
     }
 
     /**

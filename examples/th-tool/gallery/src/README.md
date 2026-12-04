@@ -11,7 +11,7 @@ th-tool --vars-dir examples/th-tool/gallery/vars \
 ```
 
 Every picture below has its template and data under "How it is made". More cases, each picture next to the
-template, the JSON, the Java code or the TeX that made it, are in the
+template, the JSON, the Java code or the LaTeX that made it, are in the
 [demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/); and
 [`examples/jbang/PlotSvg.java`](../../../jbang/PlotSvg.java) does the same from a script, with th-tool's Java API:
 `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.
@@ -24,7 +24,7 @@ A plot template is one line, for example [`src/parabola.svg`](../src/parabola.sv
 
 `cu.plotOf(...)` is [`CuPlot`](../../../../core-utils/src/main/java/org/krmdemo/core/plot/CuPlot.java) from core-utils:
 functions written as you would write them (`x^2 - 2x - 3`, `e^(-abs(x)/4) sin(x)/x`), intercepts and extrema found
-and labelled, TeX labels, matplotlib's colors and look, and light or dark following your GitHub theme.
+and labelled, LaTeX labels, matplotlib's colors and look, and light or dark following your GitHub theme.
 
 ## Plots
 <th:block th:each="p : ${gallery.plots}">
@@ -54,9 +54,9 @@ The description of the first plot, as th-tool's dump shows it (multi-color YAML,
 <th:block th:with="L=${gallery.euler.lang.en}">
 ## [(${L.title})]
 
-[(${cu.tex(gallery.euler.tex).mdBlock()})]
+[(${cu.latex(gallery.euler.latex).mdBlock()})]
 
-The same TeX drawn by core-utils (`cu.tex(...).svg()`), as in the [HTML page](index.html) and the card below:
+The same LaTeX drawn by core-utils (`cu.latex(...).svg()`), as in the [HTML page](index.html) and the card below:
 
 ![Euler's identity as SVG](euler-formula.svg)
 
@@ -64,21 +64,21 @@ Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-<th:block th:each="c, s : ${gallery.euler.constants}">| [(${cu.tex(cu.colored(c.color, c.tex)).md()})] | [(${L.names[s.index]})] | [(${cu.tex(c.value).md()})] | [(${cu.toPlain(L.lines[s.index], ' ')})] |
+<th:block th:each="c, s : ${gallery.euler.constants}">| [(${cu.latex(cu.colored(c.color, c.latex)).md()})] | [(${L.names[s.index]})] | [(${cu.latex(c.value).md()})] | [(${cu.toPlain(L.lines[s.index], ' ')})] |
 </th:block>
-Why it holds: Euler's formula [(${cu.tex(gallery.euler.formula).md()})] at $\theta = \pi$ gives
-[(${cu.tex(gallery.euler.atPi).md()})], so $e^{i\pi} + 1 = 0$.
+Why it holds: Euler's formula [(${cu.latex(gallery.euler.formula).md()})] at $\theta = \pi$ gives
+[(${cu.latex(gallery.euler.atPi).md()})], so $e^{i\pi} + 1 = 0$.
 
 Computed by th-tool while generating this page, in double precision:
 `cos(π) = [(${cu.Math.cos(cu.Math.PI)})]` and `sin(π) = [(${cu.Math.sin(cu.Math.PI)})]`,
 which is not exactly 0: the nearest double to π is not π.
 
-One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils,
+One formula, written once in LaTeX, for every output: `cu.latex(f).svg()` and `.html()` draw it with core-utils,
 `.md()` and `.mdBlock()` give `$…$` for GitHub's MathJax (the same symbols, colors and Computer Modern letters), and
-`cu.tex(f)` alone is plain text: `[(${cu.tex(gallery.euler.tex)})]`.
+`cu.latex(f)` alone is plain text: `[(${cu.latex(gallery.euler.latex)})]`.
 
-No fonts: in every SVG here each letter is a path (Latin Modern, the Computer Modern of TeX, and the matching AMS
-Cyrillic), laid out with TeX's rules: italic variables, upright words and digits, TeX's spaces around `+` and `=`,
+No fonts: in every SVG here each letter is a path (Latin Modern, the Computer Modern of LaTeX, and the matching AMS
+Cyrillic), laid out with LaTeX's rules: italic variables, upright words and digits, LaTeX's spaces around `+` and `=`,
 70% scripts, stacked fractions. Nothing is left for a browser, GitHub or an SVG editor to resolve, so nothing can
 get lost.
 
