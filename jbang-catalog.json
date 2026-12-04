@@ -1,7 +1,7 @@
 {
   "aliases": {
     "th-tool": {
-      "script-ref": "io.github.krm-demo:th-tool:${jbang.app.version:RELEASE}",
+      "script-ref": "io.github.krm-demo:th-tool:RELEASE",
       "description": "Renders Thymeleaf templates (Markdown, HTML, any text) with JSON variables and helpers"
     },
     "dump": {
