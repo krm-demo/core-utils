@@ -161,7 +161,8 @@ The description of the first plot, as th-tool's dump shows it (multi-color YAML,
 
 ![plots.parabola of var-gallery.json](parabola.yaml.svg)
 
-## Euler's identity
+
+## Euler’s identity
 
 $$\color{#1f77b4}{e}^{\color{#d62728}{i}\color{#2ca02c}{\pi}} + \color{#ff7f0e}{1} = \color{#9467bd}{0}$$
 
@@ -173,7 +174,7 @@ Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-| $\color{#1f77b4}{e}$ | Euler's number | $2.71828...$ | the base of natural logarithms: the limit of (1 + 1/n)ⁿ |
+| $\color{#1f77b4}{e}$ | Euler’s number | $2.71828...$ | the base of natural logarithms: the limit of (1 + 1/n)ⁿ |
 | $\color{#d62728}{i}$ | imaginary unit | $i^2 = -1$ | the square root of −1, the step from the real line into the plane |
 | $\color{#2ca02c}{\pi}$ | pi | $3.14159...$ | circumference over diameter of any circle |
 | $\color{#ff7f0e}{1}$ | one | $1 \cdot a = a$ | the identity of multiplication |
@@ -186,10 +187,21 @@ Computed by th-tool while generating this page, in double precision:
 `cos(π) = -1.0` and `sin(π) = 1.2246467991473532E-16`,
 which is not exactly 0: the nearest double to π is not π.
 
-One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils
-(embedded fonts: the same picture in every browser and viewer), `.md()` and `.mdBlock()` give `$…$` for GitHub's
-MathJax (same symbols and colors, MathJax's own layout), and `cu.tex(f)` alone is plain text: `e^(iπ) + 1 = 0`.
+One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils,
+`.md()` and `.mdBlock()` give `$…$` for GitHub's MathJax (the same symbols, colors and Computer Modern letters), and
+`cu.tex(f)` alone is plain text: `e^(iπ) + 1 = 0`.
+
+No fonts: in every SVG here each letter is a path (Latin Modern, the Computer Modern of TeX, and the matching AMS
+Cyrillic), laid out with TeX's rules: italic variables, upright words and digits, TeX's spaces around `+` and `=`,
+70% scripts, stacked fractions. Nothing is left for a browser, GitHub or an SVG editor to resolve, so nothing can
+get lost.
 
 The same formula as a standalone SVG card, with the same colors:
 
-![formula card: Euler's identity](euler.svg)
+![formula card: Euler’s identity](euler.svg)
+
+The same card in Russian, from the same template: the language comes from the file name,
+[`src/euler.ru.svg`](../src/euler.ru.svg) is one line, `th:replace` of the card in [`src/euler.svg`](../src/euler.svg):
+
+![карточка: Тождество Эйлера](euler.ru.svg)
+
