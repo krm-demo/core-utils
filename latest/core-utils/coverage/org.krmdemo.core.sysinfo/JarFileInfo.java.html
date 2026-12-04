@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import org.krmdemo.core.io.MoreProperties;
+import org.krmdemo.core.io.CuProperties;
 
 import java.io.IOException;
 import java.util.Map;
@@ -16,8 +16,8 @@ import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import java.util.stream.Stream;
 
-import static org.krmdemo.core.collect.MoreCollectors.toSortedMap;
-import static org.krmdemo.core.collect.MoreStreams.sortedMap;
+import static org.krmdemo.core.collect.CuCollectors.toSortedMap;
+import static org.krmdemo.core.collect.CuStreams.sortedMap;
 
 @JsonPropertyOrder(alphabetic = true)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -31,8 +31,8 @@ public record JarFileInfo(
     Optional&lt;Manifest&gt; manifest() {
         try {
 <span class="fc" id="L33">            return Optional.ofNullable(jarFile.getManifest());</span>
-<span class="nc" id="L34">        } catch (IOException e) {</span>
-<span class="nc" id="L35">            return Optional.empty();</span>
+<span class="fc" id="L34">        } catch (IOException e) {</span>
+<span class="fc" id="L35">            return Optional.empty();</span>
         }
     }
 
@@ -52,11 +52,11 @@ public record JarFileInfo(
     }
 
     private static NavigableMap&lt;String, String&gt; attrsEntryMap(Map.Entry&lt;?,Attributes&gt; attrsEntry) {
-<span class="nc" id="L55">        return sortedMap(manifestAttrs(attrsEntry.getValue()));</span>
+<span class="fc" id="L55">        return sortedMap(manifestAttrs(attrsEntry.getValue()));</span>
     }
 
     private static Stream&lt;Map.Entry&lt;String, String&gt;&gt; manifestAttrs(Attributes attrs) {
-<span class="fc" id="L59">        return attrs.entrySet().stream().map(MoreProperties::propEntry);</span>
+<span class="fc" id="L59">        return attrs.entrySet().stream().map(CuProperties::propEntry);</span>
     }
 
     private static Stream&lt;Map.Entry&lt;String, Attributes&gt;&gt; manifestSections(Map&lt;String, Attributes&gt; sections) {

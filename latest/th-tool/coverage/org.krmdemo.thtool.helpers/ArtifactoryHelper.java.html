@@ -92,7 +92,7 @@ public class ArtifactoryHelper {
      */
     public static ArtifactoryHelper fromCtxLazy(ThymeleafToolCtx ttCtx) {
 <span class="fc" id="L94">        ArtifactoryHelper helper = fromCtx(ttCtx);</span>
-<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (helper == null) {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (helper == null) {</span>
 <span class="fc" id="L96">            ArtifactoryHelper.register(ttCtx);</span>
 <span class="fc" id="L97">            GithubBadgeHelper.register(ttCtx);</span>
 <span class="fc" id="L98">            GithubHelper.register(ttCtx);</span>
@@ -429,8 +429,8 @@ public class ArtifactoryHelper {
      * @return Gradle-style coordinates for the current version of maven-project
      */
     public String getMavenCoordinates() {
-<span class="nc" id="L432">        MavenHelper mh = MavenHelper.fromCtx(ttCtx);</span>
-<span class="nc" id="L433">        return mavenCoordinates(mh.getCurrentProjectVersion());</span>
+<span class="fc" id="L432">        MavenHelper mh = MavenHelper.fromCtx(ttCtx);</span>
+<span class="fc" id="L433">        return mavenCoordinates(mh.getCurrentProjectVersion());</span>
     }
 
     /**
@@ -451,7 +451,7 @@ public class ArtifactoryHelper {
 
     @Override
     public String toString() {
-<span class="nc" id="L454">        return DumpUtils.dumpAsJsonTxt(this);</span>
+<span class="fc" id="L454">        return DumpUtils.dumpAsJsonTxt(this);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

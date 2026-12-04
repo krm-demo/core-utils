@@ -25,7 +25,7 @@ public interface BadgeVersionProvider {
      */
     @JsonProperty(&quot;#comments&quot;)
     default String comments() {
-<span class="nc" id="L28">        return &quot;badge-version-provider&quot;;</span>
+<span class="fc" id="L28">        return &quot;badge-version-provider&quot;;</span>
     }
 
     /**
@@ -57,7 +57,7 @@ public interface BadgeVersionProvider {
      * @return the content of HTML-badge to be rendered
      */
     default String badgeHtml(CommitGroupMajor majorGroup) {
-<span class="nc" id="L60">        return badgeHtml(&quot;&quot; + majorGroup.versionTag());</span>
+<span class="fc" id="L60">        return badgeHtml(&quot;&quot; + majorGroup.versionTag());</span>
     }
 
     /**
@@ -79,7 +79,7 @@ public interface BadgeVersionProvider {
      * @return the content of HTML-badge to be rendered
      */
     default String badgeMD(CommitGroupMinor minorGroup) {
-<span class="nc" id="L82">        return badgeMD(&quot;&quot; + minorGroup.versionTag());</span>
+<span class="fc" id="L82">        return badgeMD(&quot;&quot; + minorGroup.versionTag());</span>
     }
 
     /**
@@ -89,7 +89,7 @@ public interface BadgeVersionProvider {
      * @return the content of HTML-badge to be rendered
      */
     default String badgeMD(CommitGroupMajor majorGroup) {
-<span class="nc" id="L92">        return badgeMD(&quot;&quot; + majorGroup.versionTag());</span>
+<span class="fc" id="L92">        return badgeMD(&quot;&quot; + majorGroup.versionTag());</span>
     }
 
     /**
@@ -173,25 +173,25 @@ public interface BadgeVersionProvider {
 
         @Override
         public String badgeHtml(String versionStr) {
-<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            String title = titleImageFunc == null ? &quot;&quot; : titleImageFunc.apply(versionStr);</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            String title = titleImageFunc == null ? &quot;&quot; : titleImageFunc.apply(versionStr);</span>
 <span class="fc" id="L177">            return String.format(&quot;&quot;&quot;</span>
                 &lt;a href=&quot;%s&quot;%s&gt;
                   &lt;img alt=&quot;%s&quot; src=&quot;%s&quot; /&gt;
                 &lt;/a&gt;&quot;&quot;&quot;,
 <span class="fc" id="L181">                targetUrlFunc.apply(versionStr),</span>
-<span class="pc bpc" id="L182" title="1 of 2 branches missed.">                isBlank(title) ? &quot;&quot; : &quot; title=\&quot;&quot; + title + '&quot;',</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                isBlank(title) ? &quot;&quot; : &quot; title=\&quot;&quot; + title + '&quot;',</span>
 <span class="fc" id="L183">                altImageFunc.apply(versionStr),</span>
 <span class="fc" id="L184">                badgeImageFunc.apply(versionStr));</span>
         }
 
         @Override
         public String badgeMD(String versionStr) {
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            String title = titleImageFunc == null ? &quot;&quot; : titleImageFunc.apply(versionStr);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            String title = titleImageFunc == null ? &quot;&quot; : titleImageFunc.apply(versionStr);</span>
 <span class="fc" id="L190">            return String.format(&quot;[![%s](%s)](%s%s)&quot;,</span>
 <span class="fc" id="L191">                altImageFunc.apply(versionStr),</span>
 <span class="fc" id="L192">                badgeImageFunc.apply(versionStr),</span>
 <span class="fc" id="L193">                targetUrlFunc.apply(versionStr),</span>
-<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                isBlank(title) ? &quot;&quot; : &quot; \&quot;&quot; + title + '&quot;'</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                isBlank(title) ? &quot;&quot; : &quot; \&quot;&quot; + title + '&quot;'</span>
             );
         }
 

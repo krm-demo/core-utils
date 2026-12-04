@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
      * @return {@code true} if this instance corresponds to PUBLIC-release version of a project (and otherwise - {@code false})
      */
     public boolean isPublicRelease() {
-<span class="pc bpc" id="L30" title="1 of 4 branches missed.">        return isValid() &amp;&amp; StringUtils.isBlank(incremental);</span>
+<span class="fc bfc" id="L30" title="All 4 branches covered.">        return isValid() &amp;&amp; StringUtils.isBlank(incremental);</span>
     }
 
     /**
@@ -42,14 +42,14 @@ import java.util.regex.Pattern;
      */
     public boolean isValid() {
         try {
-<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if (Integer.parseInt(major) &lt; 0) {</span>
-<span class="nc" id="L46">                return false;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (Integer.parseInt(major) &lt; 0) {</span>
+<span class="fc" id="L46">                return false;</span>
             }
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            if (Integer.parseInt(minor) &lt; 0) {</span>
-<span class="nc" id="L49">                return false;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            if (Integer.parseInt(minor) &lt; 0) {</span>
+<span class="fc" id="L49">                return false;</span>
             }
-<span class="pc bpc" id="L51" title="1 of 4 branches missed.">            if (StringUtils.isNotBlank(incremental) &amp;&amp; Integer.parseInt(incremental) &lt; 0) {</span>
-<span class="nc" id="L52">                return false;</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">            if (StringUtils.isNotBlank(incremental) &amp;&amp; Integer.parseInt(incremental) &lt; 0) {</span>
+<span class="fc" id="L52">                return false;</span>
             }
 <span class="fc" id="L54">        } catch (NumberFormatException nfEx) {</span>
             // ignore the details - just return 'false'
@@ -95,8 +95,8 @@ import java.util.regex.Pattern;
 <span class="fc" id="L95">        String major = matcher.group(&quot;major&quot;);</span>
 <span class="fc" id="L96">        String minor = matcher.group(&quot;minor&quot;);</span>
 <span class="fc" id="L97">        String incremental = matcher.group(&quot;incremental&quot;);</span>
-<span class="pc bpc" id="L98" title="2 of 4 branches missed.">        if (StringUtils.isBlank(major) || StringUtils.isBlank(minor)) {</span>
-<span class="nc" id="L99">            return null;</span>
+<span class="fc bfc" id="L98" title="All 4 branches covered.">        if (StringUtils.isBlank(major) || StringUtils.isBlank(minor)) {</span>
+<span class="fc" id="L99">            return null;</span>
         } else {
 <span class="fc" id="L101">            return new VersionTag(major, minor, incremental);</span>
         }

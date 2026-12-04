@@ -35,8 +35,8 @@ public class CommitGroupMajor {
 <span class="fc" id="L35">    }</span>
 
     void acceptCommit(CommitInfo commitInfo) {
-<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (isFinalized()) {</span>
-<span class="nc" id="L39">            throw new IllegalStateException(&quot;major commit-group is already finalized !!!&quot;);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (isFinalized()) {</span>
+<span class="fc" id="L39">            throw new IllegalStateException(&quot;major commit-group is already finalized !!!&quot;);</span>
         }
 <span class="fc" id="L41">        currentMinor().acceptCommit(commitInfo);</span>
 <span class="fc bfc" id="L42" title="All 4 branches covered.">        if (currentMinor.isFinalized() &amp;&amp; !currentMinor.versionTag().isPublicRelease()) {</span>
@@ -47,7 +47,7 @@ public class CommitGroupMajor {
 
     @JsonIgnore
     public boolean isEmpty() {
-<span class="pc bpc" id="L50" title="1 of 4 branches missed.">        return currentMinor().isEmpty() &amp;&amp; minorGroupsMap.isEmpty();</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">        return currentMinor().isEmpty() &amp;&amp; minorGroupsMap.isEmpty();</span>
     }
 
     @JsonIgnore
@@ -76,8 +76,8 @@ public class CommitGroupMajor {
      * @return a new group that continues with the unreleased commits
      */
     CommitGroupMajor closeLine() {
-<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (minorGroupsMap.isEmpty()) {</span>
-<span class="nc" id="L80">            throw new IllegalStateException(&quot;there is no internal release to close the line with&quot;);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (minorGroupsMap.isEmpty()) {</span>
+<span class="fc" id="L80">            throw new IllegalStateException(&quot;there is no internal release to close the line with&quot;);</span>
         }
 <span class="fc" id="L82">        CommitGroupMajor next = new CommitGroupMajor(minorGroupSupplier);</span>
 <span class="fc" id="L83">        next.currentMinor = this.currentMinor;</span>
@@ -92,36 +92,36 @@ public class CommitGroupMajor {
 
     @JsonIgnore
     public CommitGroupMinor finalMinor() {
-<span class="nc bnc" id="L95" title="All 2 branches missed.">        return minorGroupsMap.isEmpty() ? null : minorGroupsMap.firstEntry().getValue();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        return minorGroupsMap.isEmpty() ? null : minorGroupsMap.firstEntry().getValue();</span>
     }
 
     @JsonIgnore
     public String finalDateTimeStr() {
-<span class="nc bnc" id="L100" title="All 2 branches missed.">        return minorGroupsMap.isEmpty() ? null : finalMinor().finalDateTimeStr();</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        return minorGroupsMap.isEmpty() ? null : finalMinor().finalDateTimeStr();</span>
     }
 
     @JsonGetter(&quot;major-group-info&quot;)
     public String getGroupInfo() {
 <span class="fc bfc" id="L105" title="All 2 branches covered.">        if (isEmpty()) {</span>
 <span class="fc" id="L106">            return &quot;empty current major group&quot;;</span>
-<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        } else if (isFinalized()) {</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        } else if (isFinalized()) {</span>
 <span class="fc" id="L108">            return String.format(&quot;%s (finalized major group with %d finalized minor groups)&quot;,</span>
 <span class="fc" id="L109">                versionTag(),</span>
 <span class="fc" id="L110">                minorGroupsMap.size()</span>
             );
-<span class="nc bnc" id="L112" title="All 4 branches missed.">        } else if (currentMinor().isEmpty() &amp;&amp; !minorGroupsMap.isEmpty()) {</span>
-<span class="nc" id="L113">            return String.format(&quot;%s (current major group with all %d minor groups finalized)&quot;,</span>
-<span class="nc" id="L114">                versionTag(),</span>
-<span class="nc" id="L115">                minorGroupsMap.size()</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        } else if (currentMinor().isEmpty()) {   // not empty: so there are finalized minor groups</span>
+<span class="fc" id="L113">            return String.format(&quot;%s (current major group with all %d minor groups finalized)&quot;,</span>
+<span class="fc" id="L114">                versionTag(),</span>
+<span class="fc" id="L115">                minorGroupsMap.size()</span>
             );
-<span class="nc bnc" id="L117" title="All 4 branches missed.">        } else if (!currentMinor().isEmpty() &amp;&amp; minorGroupsMap.isEmpty()) {</span>
-<span class="nc" id="L118">            return String.format(&quot;%s (open current major group without any finalized minor groups)&quot;,</span>
-<span class="nc" id="L119">                versionTag()</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        } else if (minorGroupsMap.isEmpty()) {</span>
+<span class="fc" id="L118">            return String.format(&quot;%s (open current major group without any finalized minor groups)&quot;,</span>
+<span class="fc" id="L119">                versionTag()</span>
             );
         } else {
-<span class="nc" id="L122">            return String.format(&quot;%s (open current major group with %d minor groups finalized)&quot;,</span>
-<span class="nc" id="L123">                versionTag(),</span>
-<span class="nc" id="L124">                minorGroupsMap.size()</span>
+<span class="fc" id="L122">            return String.format(&quot;%s (open current major group with %d minor groups finalized)&quot;,</span>
+<span class="fc" id="L123">                versionTag(),</span>
+<span class="fc" id="L124">                minorGroupsMap.size()</span>
             );
         }
     }

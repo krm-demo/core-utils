@@ -1,42 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CoreUtilsHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">CoreUtilsHelper.java</span></div><h1>CoreUtilsHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
 
 import org.krmdemo.core.time.CoreDateTimeUtils;
-import org.krmdemo.core.time.DateTimeTriplet;
+import org.krmdemo.core.time.DateTimeParts;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.dump.Dump;
-import org.krmdemo.core.dump.Theme;
+import org.krmdemo.core.dump.CuDump;
+import org.krmdemo.core.dump.DumpTheme;
 import org.krmdemo.thtool.ThymeleafTool;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
+import org.krmdemo.cu.CuIndex;
+import org.krmdemo.thtool.cu.CuNamespace;
+import org.krmdemo.thtool.cu.CuOgnl;
+import org.krmdemo.thtool.cu.CuRegistry;
+import org.krmdemo.thtool.cu.CuRuntime;
+import org.krmdemo.thtool.cu.CuScope;
+
+import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 
 /**
- * This class represents a &lt;b&gt;{@code th-tool}&lt;/b&gt;-helper that is a delegate to utility-classes of &lt;b&gt;core-utils&lt;/b&gt;-library.
- * The properties of this helper are available from &lt;b&gt;{@code th-tool}&lt;/b&gt;-templates by name {@code cu}.
- * &lt;hr/&gt;
- * TODO: think about automatic registration and delegation either via &lt;a href=&quot;https://asm.ow2.io/&quot;&gt;ASM&lt;/a&gt;-library&lt;br/&gt;
- * TODO: or via automatic interface generation using annotation-processor like &lt;a href=&quot;https://projectlombok.org/&quot;&gt;Lombok&lt;/a&gt; does.
- * &lt;hr/&gt;
- * TODO: think of using the custom Thymeleaf-Dialect instead of registering the variable in Thymeleaf-Context
- *
- * @see &lt;a href=&quot;https://github.com/adityasolge93/G3CodeGenerator&quot;&gt;
- *     (GitHub) G3CodeGenerator
- * &lt;/a&gt;
- * @see &lt;a href=&quot;https://www.baeldung.com/java-annotation-processing-builder&quot;&gt;
- *     (Baeldung) Java Annotation Processing and &lt;i&gt;Creating a Builder&lt;/i&gt;
- * &lt;/a&gt;
- * @see &lt;a href=&quot;https://github.com/thymeleaf/thymeleaf-extras-java8time/tree/3.0-master&quot;&gt;
- *     (GitHub) Thymeleaf - Module for Java 8 Time API &lt;br/&gt;&lt;small&gt;an example of the custom Thymeleaf-Dialect&lt;/small&gt;
- * &lt;/a&gt;
+ * The template variable {@code cu}: &lt;b&gt;one name for every registered utility method&lt;/b&gt;, plus the environment,
+ * the system properties and the runtime. The rest of the variable names belong to the user.
+ * &lt;pre&gt;{@code
+ *   [(${ cu.splitWordsList('a b c') })]             any public static method of a registered utility class
+ *   [(${ cu.Strings.splitWordsList('a b') })]   the same through its namespace (when two utilities clash)
+ *   [(${ cu.capitalize('hello') })]                 any registered class, JDK and Apache Commons included
+ *   [(${ cu.StringUtils.capitalize('hello') })]     the same, choosing the class explicitly
+ *   [(${ cu.env.HOME })]  [(${ cu.env('BUILD_ID', 'local') })]    environment variables
+ *   [(${ cu.sys['java.version'] })]                 system properties
+ *   [(${ cu.rt.javaVersion })]  [(${ cu.rt.ci })]   runtime of the process (see CuRuntime)
+ *   [(${ cu.now })]                                 the current instant
+ *   [(${ cu.help })]                                every function with its signature
+ * }&lt;/pre&gt;
+ * Utility classes are registered with {@link org.krmdemo.cu.CU @CU} (an annotation processor writes
+ * them into {@value CuIndex#RESOURCE}), with a hand-written line in that index, or with {@code --cu &lt;class&gt;}
+ * on the command line. See {@link CuRegistry} for the rules, and {@link CuOgnl} for how the calls reach them.
  */
-<span class="fc" id="L34">public class CoreUtilsHelper {</span>
+public class CoreUtilsHelper implements CuScope {
+
+    static {
+<span class="fc" id="L49">        CuOgnl.install(CoreUtilsHelper.class);</span>
+    }
 
     /**
      * The name of &lt;b&gt;{@code th-tool}&lt;/b&gt;-variable for helper-object {@link CoreUtilsHelper}
      */
     public static final String VAR_NAME__HELPER = &quot;cu&quot;;
+
+<span class="fc" id="L57">    private static final List&lt;String&gt; OWN_NAMES = List.of(</span>
+        &quot;env&quot;, &quot;env(name, default)&quot;, &quot;sys&quot;, &quot;sys(name, default)&quot;, &quot;rt&quot;, &quot;now&quot;, &quot;help&quot;, &quot;which(name)&quot;,
+        &quot;json(obj)&quot;, &quot;yaml(obj)&quot;, &quot;light&quot;, &quot;dark&quot;, &quot;dateTimeParts(isoInstant)&quot;);
+
+    private final CuRegistry registry;
+
+    /**
+     * A helper with every utility class of the {@link Thread#getContextClassLoader() context class loader}.
+     */
+    public CoreUtilsHelper() {
+<span class="fc" id="L67">        this(CuRegistry.discover(classLoader()));</span>
+<span class="fc" id="L68">    }</span>
+
+    /**
+     * @param registry the utility classes to expose
+     */
+<span class="fc" id="L73">    public CoreUtilsHelper(CuRegistry registry) {</span>
+<span class="fc" id="L74">        this.registry = registry;</span>
+<span class="fc" id="L75">    }</span>
+
+    private static ClassLoader classLoader() {
+<span class="fc" id="L78">        ClassLoader loader = Thread.currentThread().getContextClassLoader();</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        return loader != null ? loader : CoreUtilsHelper.class.getClassLoader();</span>
+    }
 
     /**
      * A factory-method that returns an instance of {@link CoreUtilsHelper}
@@ -46,12 +87,12 @@ import java.util.function.Consumer;
      * @return an instance of {@link CoreUtilsHelper} for access from other helpers
      */
     public static CoreUtilsHelper fromCtx(ThymeleafToolCtx ttCtx) {
-<span class="nc" id="L49">        CoreUtilsHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
-<span class="nc bnc" id="L50" title="All 2 branches missed.">        if (helper == null) {</span>
-<span class="nc" id="L51">            register(ttCtx);</span>
-<span class="nc" id="L52">            helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
+<span class="fc" id="L90">        CoreUtilsHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (helper == null) {</span>
+<span class="fc" id="L92">            register(ttCtx);</span>
+<span class="fc" id="L93">            helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
         }
-<span class="nc" id="L54">        return helper;</span>
+<span class="fc" id="L95">        return helper;</span>
     }
 
     /**
@@ -62,8 +103,109 @@ import java.util.function.Consumer;
      * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to register this helper in
      */
     public static void register(ThymeleafToolCtx ttCtx) {
-<span class="fc" id="L65">        ttCtx.setVariable(VAR_NAME__HELPER, new CoreUtilsHelper());</span>
-<span class="fc" id="L66">    }</span>
+<span class="fc" id="L106">        ttCtx.setVariable(VAR_NAME__HELPER, new CoreUtilsHelper());</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * @return the utility classes behind this {@code cu} (to add more with {@link CuRegistry#add(String, ClassLoader)})
+     */
+    public CuRegistry registry() {
+<span class="fc" id="L113">        return registry;</span>
+    }
+
+    // ------------------------------------------------------------------------------- CuScope ----
+
+    @Override
+    public List&lt;Method&gt; cuMethods(String name) {
+<span class="fc" id="L120">        return registry.methods(name);</span>
+    }
+
+    @Override
+    public Object cuProperty(String name) {
+<span class="fc" id="L125">        CuNamespace namespace = registry.namespace(name);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (namespace != null) {</span>
+<span class="fc" id="L127">            return namespace;</span>
+        }
+<span class="fc" id="L129">        return CuRegistry.callNoArgs(registry::methods, name);</span>
+    }
+
+    @Override
+    public Set&lt;String&gt; cuNames() {
+<span class="fc" id="L134">        Set&lt;String&gt; names = new TreeSet&lt;&gt;(registry.names());</span>
+<span class="fc" id="L135">        OWN_NAMES.forEach(n -&gt; names.add(n.replaceAll(&quot;\\(.*&quot;, &quot;&quot;)));</span>
+<span class="fc" id="L136">        return names;</span>
+    }
+
+    @Override
+    public String cuPath() {
+<span class="fc" id="L141">        return VAR_NAME__HELPER;</span>
+    }
+
+    // ------------------------------------------------------------------ environment, runtime ----
+
+    /**
+     * @return the environment variables: {@code ${cu.env.HOME}}, {@code ${cu.env['GITHUB_SHA']}}
+     */
+    public Map&lt;String, String&gt; getEnv() {
+<span class="fc" id="L150">        return new TreeMap&lt;&gt;(System.getenv());</span>
+    }
+
+    /**
+     * @param name         the name of an environment variable
+     * @param defaultValue the value when the variable is not set or blank
+     * @return {@code ${cu.env('BUILD_ID', 'local')}}
+     */
+    public String env(String name, String defaultValue) {
+<span class="fc" id="L159">        String value = System.getenv(name);</span>
+<span class="pc bpc" id="L160" title="3 of 4 branches missed.">        return value == null || value.isBlank() ? defaultValue : value;</span>
+    }
+
+    /**
+     * @return the system properties: {@code ${cu.sys['java.version']}}
+     */
+    public Map&lt;String, String&gt; getSys() {
+<span class="fc" id="L167">        Map&lt;String, String&gt; props = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L168">        System.getProperties().forEach((k, v) -&gt; props.put(String.valueOf(k), String.valueOf(v)));</span>
+<span class="fc" id="L169">        return props;</span>
+    }
+
+    /**
+     * @param name         the name of a system property
+     * @param defaultValue the value when the property is not set
+     * @return {@code ${cu.sys('site.target', 'gh-pages')}}
+     */
+    public String sys(String name, String defaultValue) {
+<span class="fc" id="L178">        return System.getProperty(name, defaultValue);</span>
+    }
+
+    /**
+     * @return the runtime of th-tool: {@code ${cu.rt.javaVersion}}, {@code ${cu.rt.ci}}
+     */
+    public CuRuntime getRt() {
+<span class="fc" id="L185">        return CuRuntime.current();</span>
+    }
+
+    /**
+     * @return the current instant: {@code ${cu.now}}
+     */
+    public Instant getNow() {
+<span class="fc" id="L192">        return Instant.now();</span>
+    }
+
+    /**
+     * @param name a function or namespace name
+     * @return where {@code cu.name(...)} resolves: {@code th-tool eval &quot;cu.which('capitalize')&quot;}
+     */
+    public String which(String name) {
+<span class="fc" id="L200">        return registry.which(name);</span>
+    }
+
+    /**
+     * @return every function of {@code cu} with its signature: {@code th-tool eval cu.help}
+     */
+    public String getHelp() {
+<span class="fc" id="L207">        return registry.help(OWN_NAMES);</span>
+    }
 
     // --------------------------------------------------------------------------------------------
 
@@ -74,7 +216,7 @@ import java.util.function.Consumer;
      * @return JSON-representation of an object in text-format as {@link String}
      */
     public String dumpAsJsonTxt(Object objToDump) {
-<span class="fc" id="L77">        return DumpUtils.dumpAsJsonTxt(objToDump);</span>
+<span class="fc" id="L219">        return DumpUtils.dumpAsJsonTxt(objToDump);</span>
     }
 
     /**
@@ -84,7 +226,7 @@ import java.util.function.Consumer;
      * @return YAML-representation of an object in text-format as {@link String}
      */
     public String dumpAsYamlTxt(Object objToDump) {
-<span class="fc" id="L87">        return DumpUtils.dumpAsYamlTxt(objToDump);</span>
+<span class="fc" id="L229">        return DumpUtils.dumpAsYamlTxt(objToDump);</span>
     }
 
     /**
@@ -92,48 +234,48 @@ import java.util.function.Consumer;
      * or {@code [(${cu.json(data).theme(cu.dark).terminal('$ cat data.json').svg()})]}.
      *
      * @param value object to dump
-     * @return {@link Dump#json(Object)}
+     * @return {@link CuDump#json(Object)}
      */
-    public Dump json(Object value) {
-<span class="fc" id="L98">        return Dump.json(value);</span>
+    public CuDump json(Object value) {
+<span class="fc" id="L240">        return CuDump.json(value);</span>
     }
 
     /**
      * A YAML-dump to render in a template, like {@code [(${cu.yaml(data).html()})]}.
      *
      * @param value object to dump
-     * @return {@link Dump#yaml(Object)}
+     * @return {@link CuDump#yaml(Object)}
      */
-    public Dump yaml(Object value) {
-<span class="fc" id="L108">        return Dump.yaml(value);</span>
+    public CuDump yaml(Object value) {
+<span class="fc" id="L250">        return CuDump.yaml(value);</span>
     }
 
     /**
-     * @return {@link Theme#LIGHT}
+     * @return {@link DumpTheme#LIGHT}
      */
-    public Theme getLight() {
-<span class="nc" id="L115">        return Theme.LIGHT;</span>
+    public DumpTheme getLight() {
+<span class="fc" id="L257">        return DumpTheme.LIGHT;</span>
     }
 
     /**
-     * @return {@link Theme#DARK}
+     * @return {@link DumpTheme#DARK}
      */
-    public Theme getDark() {
-<span class="fc" id="L122">        return Theme.DARK;</span>
+    public DumpTheme getDark() {
+<span class="fc" id="L264">        return DumpTheme.DARK;</span>
     }
 
     /**
      * Transform the string-representation of {@link Instant}
      * in {@link DateTimeFormatter#ISO_INSTANT ISO_INSTANT}-format
-     * into {@link DateTimeTriplet}
+     * into {@link DateTimeParts}
      *
      * @param instantStr string-representation of {@link Instant} in format like {@code 2007-12-03T10:15:30.00Z}.
-     * @return the instance of {@link DateTimeTriplet}
+     * @return the instance of {@link DateTimeParts}
      *
      * @see Instant#parse(CharSequence)
      */
-    public DateTimeTriplet dtt(String instantStr) {
-<span class="fc" id="L136">        return CoreDateTimeUtils.parseIsoInstant(instantStr);</span>
+    public DateTimeParts dateTimeParts(String instantStr) {
+<span class="fc" id="L278">        return CoreDateTimeUtils.parseIsoInstant(instantStr);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

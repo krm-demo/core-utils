@@ -39,7 +39,7 @@ import java.nio.file.Path;
      * @return a badge
      */
     public Badge badge(String label, String message, String color) {
-<span class="nc" id="L42">        return new Badge(label, message, color);</span>
+<span class="fc" id="L42">        return new Badge(label, message, color);</span>
     }
 
     /**
@@ -47,7 +47,7 @@ import java.nio.file.Path;
      * @return its line coverage as a badge
      */
     public Badge coverage(String jacocoXml) {
-<span class="nc" id="L50">        return Badges.coverage(Coverage.fromJacocoXml(Path.of(jacocoXml)));</span>
+<span class="fc" id="L50">        return Badges.coverage(Coverage.fromJacocoXml(Path.of(jacocoXml)));</span>
     }
 
     /**
@@ -55,7 +55,7 @@ import java.nio.file.Path;
      * @return their totals as a badge
      */
     public Badge tests(String junitXmlDir) {
-<span class="nc" id="L58">        return Badges.tests(TestSummary.fromJunitXml(Path.of(junitXmlDir)));</span>
+<span class="fc" id="L58">        return Badges.tests(TestSummary.fromJunitXml(Path.of(junitXmlDir)));</span>
     }
 
     /**
@@ -64,7 +64,7 @@ import java.nio.file.Path;
      * @return a version badge
      */
     public Badge version(String label, String version) {
-<span class="nc" id="L67">        return Badges.version(label, version);</span>
+<span class="fc" id="L67">        return Badges.version(label, version);</span>
     }
 
     /**
@@ -73,14 +73,14 @@ import java.nio.file.Path;
      * @return a badge that leads to Maven Central
      */
     public Badge mavenCentral(String artifactId, String version) {
-<span class="nc" id="L76">        return Badges.mavenCentral(GROUP_ID, artifactId, version);</span>
+<span class="fc" id="L76">        return Badges.mavenCentral(GROUP_ID, artifactId, version);</span>
     }
 
     /**
      * @return the license badge of this project
      */
     public Badge license() {
-<span class="nc" id="L83">        return Badges.license(&quot;MIT&quot;);</span>
+<span class="fc" id="L83">        return Badges.license(&quot;Apache-2.0&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

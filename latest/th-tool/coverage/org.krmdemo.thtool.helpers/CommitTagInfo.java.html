@@ -59,13 +59,13 @@ public class CommitTagInfo {
 <span class="fc" id="L59">        String tagRefObjName = tagRef.getObjectId().getName();</span>
 <span class="fc" id="L60">        this.tagID = tagRefObjName;</span>
 <span class="fc" id="L61">        Ref peelRef = peelRef(repo, tagRef);</span>
-<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (peelRef == null || peelRef.getPeeledObjectId() == null) {</span>
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (peelRef == null || peelRef.getPeeledObjectId() == null) {</span>
 <span class="fc" id="L63">            this.commitID = tagRefObjName;</span>
 <span class="fc" id="L64">            return;</span>
         }
 <span class="fc" id="L66">        this.commitID = peelRef.getPeeledObjectId().getName();</span>
 <span class="fc" id="L67">        RevTag revTag = revTag(repo, tagRef, peelRef, this.tagName, this.tagID, this.commitID);</span>
-<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (revTag != null) {</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (revTag != null) {</span>
 <span class="fc" id="L69">            this.messageFull = revTag.getFullMessage();</span>
 <span class="fc" id="L70">            this.messageShort = revTag.getShortMessage();</span>
 <span class="fc" id="L71">            this.messageLines = this.messageFull.lines().toList();</span>
@@ -76,7 +76,7 @@ public class CommitTagInfo {
 
     @JsonGetter
     public Object getMessage() {
-<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        if (messageLines == null || messageLines.size() &gt; 1) {</span>
+<span class="fc bfc" id="L79" title="All 4 branches covered.">        if (messageLines == null || messageLines.size() &gt; 1) {</span>
 <span class="fc" id="L80">            return messageLines;</span>
         } else {
 <span class="fc" id="L82">            return messageShort;</span>
@@ -86,8 +86,8 @@ public class CommitTagInfo {
     private static RevTag revTag(Repository repo, Ref tagRef, Ref peelRef, String tagName, String tagID, String commitID) {
 <span class="fc" id="L87">        try (RevWalk revWalk = new RevWalk(repo)) {</span>
 <span class="fc" id="L88">            return revWalk.parseTag(peelRef.getObjectId());</span>
-<span class="nc" id="L89">        } catch (IOException ioEx) {</span>
-<span class="nc" id="L90">            String errMsg = String.format(&quot;&quot;&quot;</span>
+<span class="fc" id="L89">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L90">            String errMsg = String.format(&quot;&quot;&quot;</span>
                 &quot;IOException while loading 'peelRef':
                 - tagName = '%s';
                 - tagRef -&gt; %s;
@@ -98,30 +98,30 @@ public class CommitTagInfo {
                 - commitID = '%s';
                 &quot;&quot;&quot;, tagName,
                 tagRef, peelRef,
-<span class="nc" id="L101">                tagRef.getObjectId(), peelRef.getObjectId(),</span>
+<span class="fc" id="L101">                tagRef.getObjectId(), peelRef.getObjectId(),</span>
                 tagID, commitID
             );
-<span class="nc" id="L104">            log.error(errMsg, ioEx);</span>
-<span class="nc" id="L105">            return null;</span>
+<span class="fc" id="L104">            log.error(errMsg, ioEx);</span>
+<span class="fc" id="L105">            return null;</span>
         }
     }
 
     private static Ref peelRef(Repository repo, Ref tagRef) {
         try {
 <span class="fc" id="L111">            return repo.getRefDatabase().peel(tagRef);</span>
-<span class="nc" id="L112">        } catch (IOException ioEx) {</span>
-<span class="nc" id="L113">            String errMsg = &quot;IOException while loading 'peelRef' for tag - &quot; + tagRef.getName();</span>
-<span class="nc" id="L114">            log.error(errMsg, ioEx);</span>
-<span class="nc" id="L115">            return null;</span>
+<span class="fc" id="L112">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L113">            String errMsg = &quot;IOException while loading 'peelRef' for tag - &quot; + tagRef.getName();</span>
+<span class="fc" id="L114">            log.error(errMsg, ioEx);</span>
+<span class="fc" id="L115">            return null;</span>
         }
     }
 
     @Override
     public final boolean equals(Object thatObj) {
-<span class="nc bnc" id="L121" title="All 2 branches missed.">        if (thatObj instanceof CommitTagInfo that) {</span>
-<span class="nc" id="L122">            return Objects.equals(this.tagName, that.tagName);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (thatObj instanceof CommitTagInfo that) {</span>
+<span class="fc" id="L122">            return Objects.equals(this.tagName, that.tagName);</span>
         } else {
-<span class="nc" id="L124">            return false;</span>
+<span class="fc" id="L124">            return false;</span>
         }
     }
 

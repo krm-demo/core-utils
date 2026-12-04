@@ -21,8 +21,8 @@ import java.util.SequencedMap;
 <span class="fc" id="L21">    private final SequencedMap&lt;String, CommitInfo&gt; commitsMap = new LinkedHashMap&lt;&gt;();</span>
 
     void acceptCommit(CommitInfo commitInfo) {
-<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if (isFinalized()) {</span>
-<span class="nc" id="L25">            throw new IllegalStateException(&quot;minor commit-group is already finalized !!!&quot;);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (isFinalized()) {</span>
+<span class="fc" id="L25">            throw new IllegalStateException(&quot;minor commit-group is already finalized !!!&quot;);</span>
         }
 <span class="fc" id="L27">        commitsMap.putFirst(commitInfo.commitID, commitInfo);</span>
 <span class="fc" id="L28">    }</span>
@@ -44,12 +44,12 @@ import java.util.SequencedMap;
 
     @JsonIgnore
     public CommitInfo finalCommit() {
-<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        return isEmpty() ? null : commitsMap.firstEntry().getValue();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        return isEmpty() ? null : commitsMap.firstEntry().getValue();</span>
     }
 
     @JsonIgnore
     public String finalDateTimeStr() {
-<span class="nc bnc" id="L52" title="All 2 branches missed.">        return isEmpty() ? null : finalCommit().localCommitTimeStr();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        return isEmpty() ? null : finalCommit().localCommitTimeStr();</span>
     }
 
     @JsonIgnore

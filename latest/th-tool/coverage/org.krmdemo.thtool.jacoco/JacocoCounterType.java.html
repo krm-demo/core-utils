@@ -7,7 +7,7 @@
  *     Coverage Counters
  * &lt;/a&gt;
  */
-<span class="nc" id="L10">public enum JacocoCounterType {</span>
+<span class="fc" id="L10">public enum JacocoCounterType {</span>
 
     /**
      * The smallest unit JaCoCo counts are single Java byte code instructions.
@@ -15,7 +15,7 @@
      * This metric is completely independent of source formatting and always available,
      * even in absence of debug information in the class files.
      */
-<span class="nc" id="L18">    INSTRUCTION,</span>
+<span class="fc" id="L18">    INSTRUCTION,</span>
 
     /**
      * JaCoCo also calculates branch coverage for all if and switch statements.
@@ -35,7 +35,7 @@
      *     &lt;dd&gt;All branches in the line have been executed (green diamond)&lt;/dd&gt;
      * &lt;/dl&gt;
      */
-<span class="nc" id="L38">    BRANCH,</span>
+<span class="fc" id="L38">    BRANCH,</span>
 
     /**
      * For all class files that have been compiled with debug information,
@@ -57,7 +57,7 @@
      * The same holds true for the lines of multiple classes within a single source file.
      * &lt;b&gt;JaCoCo&lt;/b&gt; calculates line coverage for classes and source file based on the actual source lines covered.
      */
-<span class="nc" id="L60">    LINE,</span>
+<span class="fc" id="L60">    LINE,</span>
 
     /**
      * &lt;b&gt;JaCoCo&lt;/b&gt; also calculates cyclomatic complexity for each non-abstract method and summarizes complexity for classes, packages and groups.
@@ -76,7 +76,7 @@
      * Missed complexity again is an indication for the number of test cases missing to fully cover a module.
      * Note that as &lt;b&gt;JaCoCo&lt;/b&gt; does not consider exception handling as branches {@code try}/{@code catch} blocks will also not increase complexity.
      */
-<span class="nc" id="L79">    COMPLEXITY,</span>
+<span class="fc" id="L79">    COMPLEXITY,</span>
 
     /**
      * Each non-abstract method contains at least one instruction.
@@ -85,25 +85,25 @@
      * Some of these methods may not have a direct correspondence in Java source code,
      * like implicit and thus generated default constructors or initializers for constants.
      */
-<span class="nc" id="L88">    METHOD,</span>
+<span class="fc" id="L88">    METHOD,</span>
 
     /**
      * A class is considered as executed when at least one of its methods has been executed.
      * Note that JaCoCo considers constructors as well as static initializers as methods.
      * As Java interface types may contain static initializers such interfaces are also considered as executable classes.
      */
-<span class="nc" id="L95">    CLASS;</span>
+<span class="fc" id="L95">    CLASS;</span>
 
     /**
      * @param typeObj object of type {@link String} or {@link Integer}
      * @return the instance of this enumeration
      */
     public static JacocoCounterType valueOf(Object typeObj) {
-<span class="nc bnc" id="L102" title="All 4 branches missed.">        return switch(typeObj) {</span>
-<span class="nc" id="L103">            case String typeStr -&gt; JacocoCounterType.valueOf(typeStr);</span>
-<span class="nc" id="L104">            case Integer typeOrdinal -&gt; JacocoCounterType.values()[typeOrdinal];</span>
-<span class="nc" id="L105">            case null -&gt; throw new IllegalArgumentException(&quot;typeObj is null&quot;);</span>
-<span class="nc" id="L106">            default -&gt; throw new IllegalArgumentException(&quot;unsupported type - &quot; + typeObj.getClass());</span>
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        return switch(typeObj) {</span>
+<span class="fc" id="L103">            case String typeStr -&gt; JacocoCounterType.valueOf(typeStr);</span>
+<span class="fc" id="L104">            case Integer typeOrdinal -&gt; JacocoCounterType.values()[typeOrdinal];</span>
+<span class="fc" id="L105">            case null -&gt; throw new IllegalArgumentException(&quot;typeObj is null&quot;);</span>
+<span class="fc" id="L106">            default -&gt; throw new IllegalArgumentException(&quot;unsupported type - &quot; + typeObj.getClass());</span>
         };
     }
 }

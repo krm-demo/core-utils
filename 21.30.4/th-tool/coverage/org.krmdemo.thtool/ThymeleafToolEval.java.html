@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolEval.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolEval.java</span></div><h1>ThymeleafToolEval.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import org.apache.commons.io.function.Uncheck;
+import org.apache.commons.io.function.IOSupplier;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
+import picocli.CommandLine;
+import picocli.CommandLine.Help.Ansi;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.Callable;
+
+import static org.krmdemo.core.io.CuFiles.saveFileContent;
+
+/**
+ * Sub-command {@code evaluate} of &lt;b&gt;{@code th-tool}&lt;/b&gt; that evaluates the passed expression.
+ */
+@CommandLine.Command(name = &quot;eval&quot;,
+    mixinStandardHelpOptions = true, usageHelpWidth = 140,
+    description = &quot;&quot;&quot;
+        Evaluates the Thymeleaf-Expression and print the result in standard output or into file,
+        like such expression would be inlined into Thymeleaf-Template like '@|cyan [[$${...)}]]|@'
+        or its unescaped version '@|cyan [($${...)})]|@' (for symbols like @|green &amp;|@, @|green &gt;|@, @|green &lt;|@, ...)
+        or as an attribute-value like '@|cyan &lt;xxx th:text=&quot;$${...}&quot;&gt;&lt;/xxx&gt;|@'
+        &quot;&quot;&quot;
+)
+<span class="fc" id="L33">@Slf4j</span>
+<span class="fc" id="L34">public class ThymeleafToolEval implements Callable&lt;Integer&gt; {</span>
+
+    @ParentCommand
+    ThymeleafTool tt;
+
+    @Option(
+        names = {&quot;--output&quot;},
+        paramLabel = &quot;&lt;path&gt;&quot;,
+        description = &quot;the path to output file\n(default: printing to the standard output)&quot;)
+    File outputFile;
+
+    @Parameters(arity=&quot;1..*&quot;, paramLabel=&quot;expression&quot;, description = &quot;&quot;&quot;
+        the tail of command line is treated as the expression to evaluate.
+        If the expression contains quotes, brackets and other characters, which are sensitive for shell-script,
+        the whole expression (or its parts) is required to be escaped like following:
+        - @|italic th-tool eval|@ @|cyan $'\\' &quot;Hello, &quot; + &quot;World.&quot; \\''|@ - the result is @|green Hello, World.|@;
+        - @|italic th-tool eval|@ @|cyan $'\\' &quot;Hello, &quot; + &quot;World \\\\u0021\\\\u0021\\\\u0021&quot; \\''|@ - the result is @|green Hello, World !!!|@;
+        - @|italic th-tool eval|@ @|cyan $'\\' &quot;\\\\\\\\inside back-slashes\\\\\\\\&quot; \\''|@ - the result is @|green \\inside back-slashes\\|@;
+        - @|italic th-tool eval|@ @|cyan $'\\' 1+2 * 3+4 * 5 \\''|@ - the result is @|green 27|@;
+        - @|italic th-tool eval|@ @|cyan $'\\' mh.props[&quot;maven-project.artifact&quot;] \\''|@ - the result is @|green core-utils|@;
+        but in most casess and when using the same expression in templates such escaping is not necessary:
+        - @|italic th-tool eval|@ @|cyan 20 - 30|@ - the result is @|green -10|@;
+        - @|italic th-tool eval|@ @|cyan 20 + 30|@ - the result is @|green 50|@;
+        - @|italic th-tool eval|@ @|cyan mh.resourcePath |@ - the result is:
+          @|green /META-INF/maven/io.github.krm-demo/core-utils/maven-project.properties|@;
+        &quot;&quot;&quot;
+    )
+    List&lt;String&gt; expressionsArgs;;
+
+    @Option(names = {&quot;--help&quot;}, usageHelp = true,
+        description = &quot;Display this help message for @|bold eval|@ command.&quot;)
+    boolean usageHelpRequested;  // &lt;-- required to display help option
+
+    /**
+     * Entry-point of Pico-Cli Command {@code eval}
+     *
+     * @return zero if everything is processed successfully and non-zero otherwise
+     * @throws Exception in case of any un-handled error
+     */
+    @Override
+    public Integer call() throws Exception {
+<span class="fc" id="L75">        logInfo(&quot;... evaluating the passed 'th-tool'-expression: ...&quot;);</span>
+<span class="fc" id="L76">        tt.initVars();</span>
+
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (outputFile == null) {</span>
+<span class="fc" id="L79">            logDebug(&quot;- no output location is specified (the result will be printed)&quot;);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        } else if (!outputFile.isFile()) {</span>
+<span class="fc" id="L81">            logDebug(&quot;- output location is NOT a file '%s';&quot;, () -&gt; outputFile.getCanonicalPath());</span>
+        }
+
+<span class="fc" id="L84">        String expression = String.join(&quot; &quot;, expressionsArgs);</span>
+<span class="fc" id="L85">        logInfo(&quot;- expression is &lt;&lt;%s&gt;&gt;&quot;, expression);</span>
+
+<span class="fc" id="L87">        String templateContent = String.format(&quot;[[${%s}]]&quot;, expression);</span>
+<span class="fc" id="L88">        logDebug(&quot;- templateContent is &lt;&lt;%s&gt;&gt;&quot;, () -&gt; templateContent);</span>
+
+        // TODO: try using `[(...)]` instead of `[[...]]` instead of following statement (or provide an option)
+<span class="fc" id="L91">        String outputContent = StringEscapeUtils.unescapeHtml4(</span>
+<span class="fc" id="L92">            tt.processTemplateContent(templateContent));</span>
+
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (outputFile != null) {</span>
+<span class="fc" id="L95">            saveFileContent(outputFile, outputContent);</span>
+<span class="fc" id="L96">            logInfo(&quot;(successfully saved into '%s')&quot;, outputFile.toPath());</span>
+        } else {
+<span class="fc" id="L98">            logInfo(&quot;(successfully processed and printed&quot;);</span>
+<span class="fc" id="L99">            logDebug(&quot;--- %s ---&quot;, () -&gt; &quot;-&quot;.repeat(100));</span>
+<span class="fc" id="L100">            log.debug(outputContent);</span>
+<span class="fc" id="L101">            logDebug(&quot;... %s ...&quot;, () -&gt; &quot;-&quot;.repeat(100));</span>
+            // The only hit to standard output !!!
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (StringUtils.isEmpty(outputContent)) {</span>
+<span class="fc" id="L104">                outputContent = Ansi.AUTO.string(&quot;&quot;&quot;</span>
+                    @|red &lt;&lt; the result is empty&gt;&gt; |@
+                    @|black,faint,bold most probably because the single variable's name is wrong|@
+                    &quot;&quot;&quot;);
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            } else if (StringUtils.isBlank(outputContent)) {</span>
+<span class="fc" id="L109">                outputContent = Ansi.AUTO.string(&quot;&quot;&quot;</span>
+                    @|red &lt;&lt; the result is blank&gt;&gt; |@
+                    @|black,faint,bold that usually looks suspicious|@
+                    &quot;&quot;&quot;);
+//            } else if (hasNoNewLineAtTheEnd(outputContent)) {
+//                //Color.WHITE
+//                outputContent +=  Ansi.AUTO.string(&quot;&quot;&quot;
+//                    @|bg(white),faint,bold |&lt;-- no new-line --&gt;||@
+//                    &quot;&quot;&quot;);
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            } else if (outputContent.equals(&quot;{}&quot;)) {</span>
+<span class="fc" id="L119">                outputContent += Ansi.AUTO.string(</span>
+                    &quot; @|black,faint,bold &lt;&lt; the result is empty JSON-Object&gt;&gt;|@\n&quot;);
+            }
+
+            // TODO: handle the case when the output is not finished with new-line symbol
+<span class="fc" id="L124">            System.out.print(outputContent);</span>
+        }
+<span class="fc" id="L126">        return 0;</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static void logInfo(String formatString, Object... formatArgs) {
+<span class="fc" id="L132">        log.atInfo().log(() -&gt; String.format(formatString, formatArgs));</span>
+<span class="fc" id="L133">    }</span>
+
+    private static void logDebug(String formatString, IOSupplier&lt;?&gt;... formatArgs) {
+<span class="fc" id="L136">        log.atDebug().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
+<span class="fc" id="L137">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

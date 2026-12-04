@@ -2,9 +2,9 @@
 
 import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.core.time.CoreDateTimeUtils;
-import org.krmdemo.core.time.DateTimeTriplet;
+import org.krmdemo.core.time.DateTimeParts;
 import org.krmdemo.core.dump.DumpUtils;
-import org.krmdemo.core.io.MoreProperties;
+import org.krmdemo.core.io.CuProperties;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.NavigableMap;
 
 /**
- * Implementation of {@link BuildInfo} with build-information that is loaded from properties-file,
+ * Implementation of {@link CuBuildInfo} with build-information that is loaded from properties-file,
  * that is expected to be at classpath as a resource with path: &lt;pre&gt;{@code
  * /META-INF/maven/'project-group'/'project-artifact'/maven-project.properties
  * }&lt;/pre&gt;
@@ -22,7 +22,7 @@ import java.util.NavigableMap;
  * &lt;/ul&gt;
  * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
  */
-public class MavenBuildInfo implements BuildInfo {
+public class MavenBuildInfo implements CuBuildInfo {
 
     /**
      * Property-name that holds the value of maven-project group  ({@code &lt;groupId&gt;}-tag in {@code pom.xml})
@@ -58,7 +58,7 @@ public class MavenBuildInfo implements BuildInfo {
     private final NavigableMap&lt;String, String&gt; mvnPropsMap;
     private final String resourcePath;
 
-    private final DateTimeTriplet buildDateTime;
+    private final DateTimeParts buildDateTime;
 <span class="fc" id="L62">    private final List&lt;String&gt; loadingErrors = new ArrayList&lt;&gt;();</span>
 
     /**
@@ -69,11 +69,11 @@ public class MavenBuildInfo implements BuildInfo {
      * @param mavenProjectArtifact maven-project artifact ({@code &lt;artifactId&gt;}-tag in {@code pom.xml} of maven-project)
      */
 <span class="fc" id="L71">    public MavenBuildInfo(String mavenProjectGroup, String mavenProjectArtifact) {</span>
-<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (StringUtils.isBlank(mavenProjectGroup)) {</span>
-<span class="nc" id="L73">            throw new IllegalArgumentException(&quot;'mavenProjectGroup' must not be blank&quot;);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (StringUtils.isBlank(mavenProjectGroup)) {</span>
+<span class="fc" id="L73">            throw new IllegalArgumentException(&quot;'mavenProjectGroup' must not be blank&quot;);</span>
         }
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        if (StringUtils.isBlank(mavenProjectArtifact)) {</span>
-<span class="nc" id="L76">            throw new IllegalArgumentException(&quot;'mavenProjectArtifact' must not be blank&quot;);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (StringUtils.isBlank(mavenProjectArtifact)) {</span>
+<span class="fc" id="L76">            throw new IllegalArgumentException(&quot;'mavenProjectArtifact' must not be blank&quot;);</span>
         }
 <span class="fc" id="L78">        this.projectGroup = mavenProjectGroup.trim();</span>
 <span class="fc" id="L79">        this.projectArtifact = mavenProjectArtifact.trim();</span>
@@ -81,51 +81,51 @@ public class MavenBuildInfo implements BuildInfo {
             &quot;/META-INF/maven/%s/%s/maven-project.properties&quot;,
             mavenProjectGroup, mavenProjectArtifact
         );
-<span class="fc" id="L84">        this.mvnPropsMap = MoreProperties.propsMapResource(resourcePath);</span>
+<span class="fc" id="L84">        this.mvnPropsMap = CuProperties.propsMapResource(resourcePath);</span>
 <span class="fc" id="L85">        this.buildDateTime = parseBuildDateTime();</span>
 <span class="fc" id="L86">        checkForErrors();</span>
 
 <span class="fc" id="L88">    }</span>
 
-    private DateTimeTriplet parseBuildDateTime() {
-<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (!mvnPropsMap.containsKey(PROP_NAME__PROJECT_BUILD_DATE_TIME)) {</span>
-<span class="nc" id="L92">            errorMsg(String.format(&quot;no property '%s' to get the build date-time value&quot;,</span>
+    private DateTimeParts parseBuildDateTime() {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (!mvnPropsMap.containsKey(PROP_NAME__PROJECT_BUILD_DATE_TIME)) {</span>
+<span class="fc" id="L92">            errorMsg(String.format(&quot;no property '%s' to get the build date-time value&quot;,</span>
                 PROP_NAME__PROJECT_BUILD_DATE_TIME));
-<span class="nc" id="L94">            return null;</span>
+<span class="fc" id="L94">            return null;</span>
         }
         try {
 <span class="fc" id="L97">            return CoreDateTimeUtils.parseIsoInstant(mvnPropsMap.get(PROP_NAME__PROJECT_BUILD_DATE_TIME));</span>
-<span class="nc" id="L98">        } catch (Exception ex) {</span>
-<span class="nc" id="L99">            errorMsg(String.format(&quot;could not parse the property '%s' to get the build date-time value - %s&quot;,</span>
-<span class="nc" id="L100">                PROP_NAME__PROJECT_BUILD_DATE_TIME, ex.getMessage()));</span>
-<span class="nc" id="L101">            return null;</span>
+<span class="fc" id="L98">        } catch (Exception ex) {</span>
+<span class="fc" id="L99">            errorMsg(String.format(&quot;could not parse the property '%s' to get the build date-time value - %s&quot;,</span>
+<span class="fc" id="L100">                PROP_NAME__PROJECT_BUILD_DATE_TIME, ex.getMessage()));</span>
+<span class="fc" id="L101">            return null;</span>
         }
     }
 
     private void checkForErrors() {
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (this.mvnPropsMap.isEmpty()) {</span>
-<span class="nc" id="L107">            errorMsg(String.format(</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (this.mvnPropsMap.isEmpty()) {</span>
+<span class="fc" id="L107">            errorMsg(String.format(</span>
                 &quot;loaded props-map is empty - most probably the resource '%s' is not available&quot;,
                 this.resourcePath
             ));
-<span class="nc" id="L111">            return;</span>
+<span class="fc" id="L111">            return;</span>
         }
 <span class="fc" id="L113">        String projectGroupValue = this.mvnPropsMap.get(PROP_NAME__PROJECT_GROUP);</span>
-<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (!this.projectGroup.equals(projectGroupValue)) {</span>
-<span class="nc" id="L115">            errorMsg(String.format(</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!this.projectGroup.equals(projectGroupValue)) {</span>
+<span class="fc" id="L115">            errorMsg(String.format(</span>
                 &quot;value of maven-project group '%s' in resource '%s' does not equal to expected value '%s'&quot;,
                 projectGroupValue, this.resourcePath, this.projectGroup
             ));
         }
 <span class="fc" id="L120">        String projectArtifactValue = this.mvnPropsMap.get(PROP_NAME__PROJECT_ARTIFACT);</span>
-<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        if (!this.projectArtifact.equals(projectArtifactValue)) {</span>
-<span class="nc" id="L122">            errorMsg(String.format(</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (!this.projectArtifact.equals(projectArtifactValue)) {</span>
+<span class="fc" id="L122">            errorMsg(String.format(</span>
                 &quot;value of maven-project artifact '%s' in resource '%s' does not equal to expected value '%s'&quot;,
                 projectArtifactValue, this.resourcePath, this.projectArtifact
             ));
         }
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if (StringUtils.isBlank(this.getProjectVersion())) {</span>
-<span class="nc" id="L128">            errorMsg(String.format(</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (StringUtils.isBlank(this.getProjectVersion())) {</span>
+<span class="fc" id="L128">            errorMsg(String.format(</span>
                 &quot;value of maven-project version (property '%s') is blank - most probably the resource '%s' is corrupted&quot;,
                 PROP_NAME__PROJECT_VERSION, this.resourcePath
             ));
@@ -133,8 +133,8 @@ public class MavenBuildInfo implements BuildInfo {
 <span class="fc" id="L133">    }</span>
 
     private void errorMsg(String errorMsg) {
-<span class="nc" id="L136">        this.loadingErrors.add(errorMsg);</span>
-<span class="nc" id="L137">    }</span>
+<span class="fc" id="L136">        this.loadingErrors.add(errorMsg);</span>
+<span class="fc" id="L137">    }</span>
 
     @Override
     public String getProjectGroup() {
@@ -148,7 +148,7 @@ public class MavenBuildInfo implements BuildInfo {
 
     @Override
     public NavigableMap&lt;String, String&gt; getProjectProps() {
-<span class="nc" id="L151">        return Collections.unmodifiableNavigableMap(mvnPropsMap);</span>
+<span class="fc" id="L151">        return Collections.unmodifiableNavigableMap(mvnPropsMap);</span>
     }
 
     @Override
@@ -162,7 +162,7 @@ public class MavenBuildInfo implements BuildInfo {
     }
 
     @Override
-    public DateTimeTriplet getBuildDateTime() {
+    public DateTimeParts getBuildDateTime() {
 <span class="fc" id="L166">        return this.buildDateTime;</span>
     }
 

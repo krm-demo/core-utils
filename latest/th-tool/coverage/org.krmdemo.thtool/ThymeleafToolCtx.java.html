@@ -15,14 +15,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
-import static org.krmdemo.core.json.Json.jsonArrFromFile;
-import static org.krmdemo.core.json.Json.jsonArrFromResource;
-import static org.krmdemo.core.json.Json.jsonObjFromFile;
-import static org.krmdemo.core.json.Json.jsonObjFromResource;
-import static org.krmdemo.core.json.Json.jsonTreeFromFile;
-import static org.krmdemo.core.json.Json.jsonTreeFromResource;
-import static org.krmdemo.core.io.MoreProperties.propsMapFromFile;
-import static org.krmdemo.core.io.MoreProperties.propsMapResource;
+import static org.krmdemo.core.json.CuJson.jsonArrFromFile;
+import static org.krmdemo.core.json.CuJson.jsonArrFromResource;
+import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
+import static org.krmdemo.core.json.CuJson.jsonObjFromResource;
+import static org.krmdemo.core.json.CuJson.jsonTreeFromFile;
+import static org.krmdemo.core.json.CuJson.jsonTreeFromResource;
+import static org.krmdemo.core.io.CuProperties.propsMapFromFile;
+import static org.krmdemo.core.io.CuProperties.propsMapResource;
 
 /**
  * This class represents the context of {@link ThymeleafTool}, which holds the variables
@@ -68,42 +68,63 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
 <span class="fc" id="L68">        }</span>
 
         public File getInputDir() {
-<span class="nc" id="L71">            return this.inputDir.get();</span>
+<span class="fc" id="L71">            return this.inputDir.get();</span>
         }
 
         public void setInputDir(File dir) {
-<span class="nc" id="L75">            this.inputDir.set(dir);</span>
-<span class="nc" id="L76">        }</span>
+<span class="fc" id="L75">            this.inputDir.set(dir);</span>
+<span class="fc" id="L76">        }</span>
 
         public File getInputFile() {
-<span class="nc" id="L79">            return this.inputFile.get();</span>
+<span class="fc" id="L79">            return this.inputFile.get();</span>
         }
 
         public void setInputFile(File file) {
 <span class="fc" id="L83">            this.inputFile.set(file);</span>
 <span class="fc" id="L84">        }</span>
 
+        /**
+         * @param name a file name, like {@code euler.svg}
+         * @return its path next to the input file, for a fragment: {@code ~{${tth.sibling('euler.svg')} :: euler}}
+         */
+        public String sibling(String name) {
+<span class="fc" id="L91">            File file = getInputFile();</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            File dir = file == null ? getInputDir() : file.getAbsoluteFile().getParentFile();</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            return dir == null ? name : new File(dir, name).getPath();</span>
+        }
+
+        /**
+         * @return the language of the input file after its name, {@code euler.ru.svg} - &quot;ru&quot;, or {@code null}
+         * ({@code euler.svg}): one template, a file per language ({@code th:replace} of the template's fragment)
+         */
+        public String getInputLang() {
+<span class="fc" id="L101">            File file = getInputFile();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            java.util.regex.Matcher m = file == null ? null</span>
+<span class="fc" id="L103">                : java.util.regex.Pattern.compile(&quot;.+\\.([a-z]{2})\\.[^.]+&quot;).matcher(file.getName());</span>
+<span class="fc bfc" id="L104" title="All 4 branches covered.">            return m != null &amp;&amp; m.matches() ? m.group(1) : null;</span>
+        }
+
         public boolean isInputFileAvailable() {
-<span class="nc bnc" id="L87" title="All 2 branches missed.">            return getInputFile() != null;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            return getInputFile() != null;</span>
         }
 
         public String getThreadName() {
-<span class="nc" id="L91">            return Thread.currentThread().getName();</span>
+<span class="fc" id="L112">            return Thread.currentThread().getName();</span>
         }
 
         @Override
         public String toString() {
-<span class="nc" id="L96">            return dumpAsJsonTxt(this);</span>
+<span class="fc" id="L117">            return dumpAsJsonTxt(this);</span>
         }
     }
 
-<span class="fc" id="L100">    private final Helper thToolHelper = new Helper();</span>
+<span class="fc" id="L121">    private final Helper thToolHelper = new Helper();</span>
 
     /**
      * @return the instance of thread-safe internal helper (the same as {@code [[${ tth }]]} in th-template)
      */
     public Helper getThToolHelper() {
-<span class="fc" id="L106">        return thToolHelper;</span>
+<span class="fc" id="L127">        return thToolHelper;</span>
     }
 
     // --------------------------------------------------------------------------------------------
@@ -118,7 +139,7 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
      */
     @SuppressWarnings(&quot;unchecked&quot;)
     public Map&lt;String, Object&gt; propsVar(String varName) {
-<span class="fc" id="L121">        return (Map&lt;String, Object&gt;)typedVar(varName, Map.class, Collections.emptyMap());</span>
+<span class="fc" id="L142">        return (Map&lt;String, Object&gt;)typedVar(varName, Map.class, Collections.emptyMap());</span>
     }
 
     /**
@@ -132,8 +153,8 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
      * @param &lt;T&gt; the type to cast the variable to
      */
     public &lt;T&gt; T typedVar(String varName, Class&lt;T&gt; varClass, T defaultValue) {
-<span class="fc" id="L135">        T typedVarObj = typedVar(varName, varClass);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">        return typedVarObj == null ? defaultValue : typedVarObj;</span>
+<span class="fc" id="L156">        T typedVarObj = typedVar(varName, varClass);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        return typedVarObj == null ? defaultValue : typedVarObj;</span>
     }
 
     /**
@@ -146,15 +167,15 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
      */
     @SuppressWarnings(&quot;unchecked&quot;)
     public &lt;T&gt; T typedVar(String varName, Class&lt;T&gt; varClass) {
-<span class="fc" id="L149">        Object varObj = getVariable(varName);</span>
-<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (varObj == null) {</span>
-<span class="fc" id="L151">            return null;</span>
-<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        } else if (varClass.isAssignableFrom(varObj.getClass())){</span>
-<span class="fc" id="L153">            return (T)varObj;</span>
+<span class="fc" id="L170">        Object varObj = getVariable(varName);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (varObj == null) {</span>
+<span class="fc" id="L172">            return null;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        } else if (varClass.isAssignableFrom(varObj.getClass())){</span>
+<span class="fc" id="L174">            return (T)varObj;</span>
         } else {
-<span class="nc" id="L155">            throw new IllegalStateException(String.format(</span>
+<span class="fc" id="L176">            throw new IllegalStateException(String.format(</span>
                 &quot;Context variable '%s' of type '%s' is not an instance of class %s'&quot;,
-<span class="nc" id="L157">                varName, varObj.getClass(), varClass</span>
+<span class="fc" id="L178">                varName, varObj.getClass(), varClass</span>
             ));
         }
     }
@@ -167,36 +188,33 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
      * &lt;hr/&gt;
      * The extension of file must be either {@code .json} or {@code .properties}
      * and the content of the file will be processed according to that extension.
-     * In case of any other extension - the {@link IllegalStateException} will be raised.
+     * Any other extension does not match the expected format, and {@link IllegalArgumentException} is raised.
      *
      * @param varFilePair assignment-expression of form {@code varName=path/to/file}
      * @see ThymeleafTool#varFilePairs
      */
     public void processVarFilePair(String varFilePair) {
-<span class="nc" id="L176">        logInfo(&quot;- processing the var-file pair '%s' &quot;, varFilePair);</span>
-<span class="nc" id="L177">        Matcher matcher = PATTERN__VAR_FILE_PAIR.matcher(varFilePair);</span>
-<span class="nc bnc" id="L178" title="All 2 branches missed.">        if (!matcher.matches()) {</span>
-<span class="nc" id="L179">            throw new IllegalArgumentException(String.format(</span>
+<span class="fc" id="L197">        logInfo(&quot;- processing the var-file pair '%s' &quot;, varFilePair);</span>
+<span class="fc" id="L198">        Matcher matcher = PATTERN__VAR_FILE_PAIR.matcher(varFilePair);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (!matcher.matches()) {</span>
+<span class="fc" id="L200">            throw new IllegalArgumentException(String.format(</span>
                 &quot;var-file pair '%s' does not match the pattern /%s/i&quot;,
-<span class="nc" id="L181">                varFilePair, PATTERN__VAR_FILE_PAIR.pattern()));</span>
+<span class="fc" id="L202">                varFilePair, PATTERN__VAR_FILE_PAIR.pattern()));</span>
         }
-<span class="nc" id="L183">        String varName = matcher.group(&quot;varName&quot;);</span>
-<span class="nc" id="L184">        String varFilePath = matcher.group(&quot;filePath&quot;);</span>
-<span class="nc" id="L185">        File varFile = new File(varFilePath);</span>
-<span class="nc bnc" id="L186" title="All 2 branches missed.">        if (!varFile.isFile()) {</span>
-<span class="nc" id="L187">            throw new IllegalArgumentException(String.format(</span>
+<span class="fc" id="L204">        String varName = matcher.group(&quot;varName&quot;);</span>
+<span class="fc" id="L205">        String varFilePath = matcher.group(&quot;filePath&quot;);</span>
+<span class="fc" id="L206">        File varFile = new File(varFilePath);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (!varFile.isFile()) {</span>
+<span class="fc" id="L208">            throw new IllegalArgumentException(String.format(</span>
                 &quot;var-file '%s' does not exist, or not a regular file&quot;, varFile));
         }
-<span class="nc" id="L190">        String varFileExt = matcher.group(&quot;fileExt&quot;);</span>
-<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (EXT_JSON.equalsIgnoreCase(varFileExt)) {</span>
-<span class="nc" id="L192">            putVarFileJson(varName, varFile);</span>
-<span class="nc bnc" id="L193" title="All 2 branches missed.">        } else if (EXT_PROPS.equalsIgnoreCase(varFileExt)) {</span>
-<span class="nc" id="L194">            putVarFileProperties(varName, varFile);</span>
-        } else {
-<span class="nc" id="L196">            throw new IllegalArgumentException(String.format(</span>
-                &quot;unrecognized extension '%s' of var-file '%s'&quot;, varFileExt, varFile));
+<span class="fc" id="L211">        String varFileExt = matcher.group(&quot;fileExt&quot;);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (EXT_JSON.equalsIgnoreCase(varFileExt)) {</span>
+<span class="fc" id="L213">            putVarFileJson(varName, varFile);</span>
+        } else {  // the pattern allows only '.json' and '.properties'
+<span class="fc" id="L215">            putVarFileProperties(varName, varFile);</span>
         }
-<span class="nc" id="L199">    }</span>
+<span class="fc" id="L217">    }</span>
 
     /**
      * Creating the variable in &lt;b&gt;{@code th-tool}&lt;/b&gt;-context, whose name corresponds to the left side
@@ -206,31 +224,28 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
      * &lt;hr/&gt;
      * The extension of file must be either {@code .json} or {@code .properties}
      * and the content of the file will be processed according to that extension.
-     * In case of any other extension - the {@link IllegalStateException} will be raised.
+     * Any other extension does not match the expected format, and {@link IllegalArgumentException} is raised.
      *
      * @param varResPair assignment-expression of form {@code varName=path/to/file}
      * @see ThymeleafTool#varResPairs
      */
     public void processVarResourcePair(String varResPair) {
-<span class="nc" id="L215">        logInfo(&quot;- processing the var-resource pair '%s' &quot;, varResPair);</span>
-<span class="nc" id="L216">        Matcher matcher = PATTERN__VAR_RES_PAIR.matcher(varResPair);</span>
-<span class="nc bnc" id="L217" title="All 2 branches missed.">        if (!matcher.matches()) {</span>
-<span class="nc" id="L218">            throw new IllegalArgumentException(String.format(</span>
+<span class="fc" id="L233">        logInfo(&quot;- processing the var-resource pair '%s' &quot;, varResPair);</span>
+<span class="fc" id="L234">        Matcher matcher = PATTERN__VAR_RES_PAIR.matcher(varResPair);</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (!matcher.matches()) {</span>
+<span class="fc" id="L236">            throw new IllegalArgumentException(String.format(</span>
                 &quot;var-resource pair '%s' does not match the pattern /%s/i&quot;,
-<span class="nc" id="L220">                varResPair, PATTERN__VAR_RES_PAIR.pattern()));</span>
+<span class="fc" id="L238">                varResPair, PATTERN__VAR_RES_PAIR.pattern()));</span>
         }
-<span class="nc" id="L222">        String varName = matcher.group(&quot;varName&quot;);</span>
-<span class="nc" id="L223">        String varResPath = matcher.group(&quot;resourcePath&quot;);</span>
-<span class="nc" id="L224">        String varFileExt = matcher.group(&quot;fileExt&quot;);</span>
-<span class="nc bnc" id="L225" title="All 2 branches missed.">        if (EXT_JSON.equalsIgnoreCase(varFileExt)) {</span>
-<span class="nc" id="L226">            putVarResourceJson(varName, varResPath);</span>
-<span class="nc bnc" id="L227" title="All 2 branches missed.">        } else if (EXT_PROPS.equalsIgnoreCase(varFileExt)) {</span>
-<span class="nc" id="L228">            putVarResourceProperties(varName, varResPath);</span>
-        } else {
-<span class="nc" id="L230">            throw new IllegalArgumentException(String.format(</span>
-                &quot;unrecognized extension '%s' of var-resource '%s'&quot;, varFileExt, varResPath));
+<span class="fc" id="L240">        String varName = matcher.group(&quot;varName&quot;);</span>
+<span class="fc" id="L241">        String varResPath = matcher.group(&quot;resourcePath&quot;);</span>
+<span class="fc" id="L242">        String varFileExt = matcher.group(&quot;fileExt&quot;);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (EXT_JSON.equalsIgnoreCase(varFileExt)) {</span>
+<span class="fc" id="L244">            putVarResourceJson(varName, varResPath);</span>
+        } else {  // the pattern allows only '.json' and '.properties'
+<span class="fc" id="L246">            putVarResourceProperties(varName, varResPath);</span>
         }
-<span class="nc" id="L233">    }</span>
+<span class="fc" id="L248">    }</span>
 
     /**
      * Process each file in the directory {@code varsDir} in a way that the name of each file
@@ -246,125 +261,122 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
      * @see ThymeleafTool#varsDir
      */
     public void processDirectory(File varsDir) {
-<span class="fc" id="L249">        File[] filesArr = Objects.requireNonNull(varsDir).listFiles();</span>
-<span class="pc bpc" id="L250" title="1 of 2 branches missed.">        if (filesArr == null) {</span>
-<span class="nc" id="L251">            throw new IllegalArgumentException(&quot;not a directory - &quot; + varsDir);</span>
+<span class="fc" id="L264">        File[] filesArr = Objects.requireNonNull(varsDir).listFiles();</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        if (filesArr == null) {</span>
+<span class="fc" id="L266">            throw new IllegalArgumentException(&quot;not a directory - &quot; + varsDir);</span>
         }
-<span class="fc" id="L253">        int countJson = 0;</span>
-<span class="fc" id="L254">        int countProperties = 0;</span>
-<span class="fc bfc" id="L255" title="All 2 branches covered.">        for (File varFile : filesArr) {</span>
-<span class="fc" id="L256">            Matcher matcher = PATTERN__VAR_FILE_NAME.matcher(varFile.getName());</span>
-<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (!matcher.matches()) {</span>
-<span class="fc" id="L258">                logInfo(&quot;- the var-file '%s' is skipped&quot;, varFile);</span>
-<span class="fc" id="L259">                continue;</span>
+<span class="fc" id="L268">        int countJson = 0;</span>
+<span class="fc" id="L269">        int countProperties = 0;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">        for (File varFile : filesArr) {</span>
+<span class="fc" id="L271">            Matcher matcher = PATTERN__VAR_FILE_NAME.matcher(varFile.getName());</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (!matcher.matches()) {</span>
+<span class="fc" id="L273">                logInfo(&quot;- the var-file '%s' is skipped&quot;, varFile);</span>
+<span class="fc" id="L274">                continue;</span>
             }
-<span class="fc" id="L261">            String varName = matcher.group(&quot;varName&quot;);</span>
-<span class="fc" id="L262">            String varFileExt = matcher.group(&quot;fileExt&quot;);</span>
-<span class="fc bfc" id="L263" title="All 2 branches covered.">            if (EXT_JSON.equalsIgnoreCase(varFileExt)) {</span>
-<span class="fc" id="L264">                logInfo(&quot;- the var-file '%s' is processing as JSON&quot;, varFile);</span>
-<span class="pc bpc" id="L265" title="1 of 2 branches missed.">                countJson += putVarFileJson(varName, varFile) ? 1 : 0;</span>
-<span class="pc bpc" id="L266" title="1 of 2 branches missed.">            } else if (EXT_PROPS.equalsIgnoreCase(varFileExt)) {</span>
-<span class="fc" id="L267">                logInfo(&quot;- the var-file '%s' is processing as properties-file&quot;, varFile);</span>
-<span class="pc bpc" id="L268" title="1 of 2 branches missed.">                countProperties += putVarFileProperties(varName, varFile) ? 1 : 0;</span>
-            } else {
-<span class="nc" id="L270">                logInfo(&quot;- the var-file '%s' is skipped because unrecognized extension&quot;,</span>
-                    varFile, varFileExt);
+<span class="fc" id="L276">            String varName = matcher.group(&quot;varName&quot;);</span>
+<span class="fc" id="L277">            String varFileExt = matcher.group(&quot;fileExt&quot;);</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">            if (EXT_JSON.equalsIgnoreCase(varFileExt)) {</span>
+<span class="fc" id="L279">                logInfo(&quot;- the var-file '%s' is processing as JSON&quot;, varFile);</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">                countJson += putVarFileJson(varName, varFile) ? 1 : 0;</span>
+            } else {  // the pattern allows only '.json' and '.properties'
+<span class="fc" id="L282">                logInfo(&quot;- the var-file '%s' is processing as properties-file&quot;, varFile);</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">                countProperties += putVarFileProperties(varName, varFile) ? 1 : 0;</span>
             }
         }
-<span class="pc bpc" id="L274" title="1 of 2 branches missed.">        if (countJson &gt; 0) {</span>
-<span class="fc" id="L275">            logInfo(&quot;... %d '%s'-files were loaded as 'th-tool' variables from directory '%s' ...&quot;,</span>
-<span class="fc" id="L276">                countJson, EXT_JSON, varsDir</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        if (countJson &gt; 0) {</span>
+<span class="fc" id="L287">            logInfo(&quot;... %d '%s'-files were loaded as 'th-tool' variables from directory '%s' ...&quot;,</span>
+<span class="fc" id="L288">                countJson, EXT_JSON, varsDir</span>
             );
         }
-<span class="pc bpc" id="L279" title="1 of 2 branches missed.">        if (countProperties &gt; 0) {</span>
-<span class="fc" id="L280">            logInfo(&quot;... %d '%s'-files were loaded as 'th-tool' variables from directory '%s' ...&quot;,</span>
-<span class="fc" id="L281">                countProperties, EXT_PROPS, varsDir</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">        if (countProperties &gt; 0) {</span>
+<span class="fc" id="L292">            logInfo(&quot;... %d '%s'-files were loaded as 'th-tool' variables from directory '%s' ...&quot;,</span>
+<span class="fc" id="L293">                countProperties, EXT_PROPS, varsDir</span>
             );
         }
-<span class="pc bpc" id="L284" title="1 of 2 branches missed.">        if (countJson + countProperties == 0) {</span>
-<span class="nc" id="L285">            logInfo(&quot;... no 'th-tool' variables were loaded from directory '%s' ...&quot;, varsDir);</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">        if (countJson + countProperties == 0) {</span>
+<span class="fc" id="L297">            logInfo(&quot;... no 'th-tool' variables were loaded from directory '%s' ...&quot;, varsDir);</span>
         }
-<span class="fc" id="L287">    }</span>
+<span class="fc" id="L299">    }</span>
 
     // --------------------------------------------------------------------------------------------
 
     private boolean putVarFileJson(String varName, File jsonFile) {
-<span class="fc" id="L292">        JsonNode jsonNode = jsonTreeFromFile(jsonFile);</span>
-<span class="pc bpc" id="L293" title="1 of 3 branches missed.">        switch (jsonNode.getNodeType()) {</span>
+<span class="fc" id="L304">        JsonNode jsonNode = jsonTreeFromFile(jsonFile);</span>
+<span class="fc bfc" id="L305" title="All 3 branches covered.">        switch (jsonNode.getNodeType()) {</span>
             case JsonNodeType.OBJECT:
-<span class="fc" id="L295">                setVariable(varName, jsonObjFromFile(jsonFile));</span>
-<span class="fc" id="L296">                logDebug(&quot;(JSON-file is loaded into variable '%s' as Map&lt;String,?&gt;) --&gt; %s&quot;,</span>
-<span class="fc" id="L297">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
-<span class="fc" id="L298">                return true;</span>
+<span class="fc" id="L307">                setVariable(varName, jsonObjFromFile(jsonFile));</span>
+<span class="fc" id="L308">                logDebug(&quot;(JSON-file is loaded into variable '%s' as Map&lt;String,?&gt;) --&gt; %s&quot;,</span>
+<span class="fc" id="L309">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
+<span class="fc" id="L310">                return true;</span>
             case JsonNodeType.ARRAY:
-<span class="fc" id="L300">                setVariable(varName, jsonArrFromFile(jsonFile));</span>
-<span class="fc" id="L301">                logDebug(&quot;(JSON-file is loaded into variable '%s' as List&lt;?&gt;) --&gt; %s&quot;,</span>
-<span class="fc" id="L302">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
-<span class="fc" id="L303">                return true;</span>
+<span class="fc" id="L312">                setVariable(varName, jsonArrFromFile(jsonFile));</span>
+<span class="fc" id="L313">                logDebug(&quot;(JSON-file is loaded into variable '%s' as List&lt;?&gt;) --&gt; %s&quot;,</span>
+<span class="fc" id="L314">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
+<span class="fc" id="L315">                return true;</span>
             default:
-<span class="nc" id="L305">                logDebug(&quot;(not recognized neither as JSON-Object nor as JSON-Array)&quot;);</span>
-<span class="nc" id="L306">                return false;</span>
+<span class="fc" id="L317">                logDebug(&quot;(not recognized neither as JSON-Object nor as JSON-Array)&quot;);</span>
+<span class="fc" id="L318">                return false;</span>
         }
     }
 
     private boolean putVarFileProperties(String varName, File propsFile) {
-<span class="fc" id="L311">        Map&lt;String, String&gt; propsMap = propsMapFromFile(propsFile);</span>
-<span class="pc bpc" id="L312" title="1 of 2 branches missed.">        if (propsMap.isEmpty()) {</span>
-<span class="nc" id="L313">            logDebug(&quot;(no properties were loaded)&quot;);</span>
-<span class="nc" id="L314">            return false;</span>
+<span class="fc" id="L323">        Map&lt;String, String&gt; propsMap = propsMapFromFile(propsFile);</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        if (propsMap.isEmpty()) {</span>
+<span class="fc" id="L325">            logDebug(&quot;(no properties were loaded)&quot;);</span>
+<span class="fc" id="L326">            return false;</span>
         } else {
-<span class="fc" id="L316">            setVariable(varName, propsMap);</span>
-<span class="fc" id="L317">            logDebug(&quot;(loaded as properties-file into variable '%s') --&gt; %s&quot;,</span>
-<span class="fc" id="L318">                () -&gt; varName, () -&gt; dumpAsJsonTxt(propsMap));</span>
-<span class="fc" id="L319">            return true;</span>
+<span class="fc" id="L328">            setVariable(varName, propsMap);</span>
+<span class="fc" id="L329">            logDebug(&quot;(loaded as properties-file into variable '%s') --&gt; %s&quot;,</span>
+<span class="fc" id="L330">                () -&gt; varName, () -&gt; dumpAsJsonTxt(propsMap));</span>
+<span class="fc" id="L331">            return true;</span>
         }
     }
 
     private void putVarResourceJson(String varName, String jsonResPath) {
-<span class="nc" id="L324">        JsonNode jsonNode = jsonTreeFromResource(jsonResPath);</span>
-<span class="nc bnc" id="L325" title="All 3 branches missed.">        switch (jsonNode.getNodeType()) {</span>
+<span class="fc" id="L336">        JsonNode jsonNode = jsonTreeFromResource(jsonResPath);</span>
+<span class="fc bfc" id="L337" title="All 3 branches covered.">        switch (jsonNode.getNodeType()) {</span>
             case JsonNodeType.OBJECT:
-<span class="nc" id="L327">                setVariable(varName, jsonObjFromResource(jsonResPath));</span>
-<span class="nc" id="L328">                logDebug(&quot;(loaded from JSON-resource into variable '%s' as Map&lt;String,?&gt;) --&gt; %s&quot;,</span>
-<span class="nc" id="L329">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
-<span class="nc" id="L330">                break;</span>
+<span class="fc" id="L339">                setVariable(varName, jsonObjFromResource(jsonResPath));</span>
+<span class="fc" id="L340">                logDebug(&quot;(loaded from JSON-resource into variable '%s' as Map&lt;String,?&gt;) --&gt; %s&quot;,</span>
+<span class="fc" id="L341">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
+<span class="fc" id="L342">                break;</span>
             case JsonNodeType.ARRAY:
-<span class="nc" id="L332">                setVariable(varName, jsonArrFromResource(jsonResPath));</span>
-<span class="nc" id="L333">                logDebug(&quot;(loaded as JSON-resource into variable '%s' as List&lt;?&gt;) --&gt; %s&quot;,</span>
-<span class="nc" id="L334">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
-<span class="nc" id="L335">                break;</span>
+<span class="fc" id="L344">                setVariable(varName, jsonArrFromResource(jsonResPath));</span>
+<span class="fc" id="L345">                logDebug(&quot;(loaded as JSON-resource into variable '%s' as List&lt;?&gt;) --&gt; %s&quot;,</span>
+<span class="fc" id="L346">                    () -&gt; varName, () -&gt; dumpAsJsonTxt(jsonNode));</span>
+<span class="fc" id="L347">                break;</span>
             default:
-<span class="nc" id="L337">                logDebug(&quot;(not recognized neither as JSON-Object nor as JSON-Array)&quot;);</span>
+<span class="fc" id="L349">                logDebug(&quot;(not recognized neither as JSON-Object nor as JSON-Array)&quot;);</span>
         }
-<span class="nc" id="L339">    }</span>
+<span class="fc" id="L351">    }</span>
 
     private void putVarResourceProperties(String varName, String propsResPath) {
-<span class="nc" id="L342">        Map&lt;String, String&gt; propsMap = propsMapResource(propsResPath);</span>
-<span class="nc bnc" id="L343" title="All 2 branches missed.">        if (propsMap.isEmpty()) {</span>
-<span class="nc" id="L344">            logDebug(&quot;(no properties were loaded)&quot;);</span>
+<span class="fc" id="L354">        Map&lt;String, String&gt; propsMap = propsMapResource(propsResPath);</span>
+<span class="fc bfc" id="L355" title="All 2 branches covered.">        if (propsMap.isEmpty()) {</span>
+<span class="fc" id="L356">            logDebug(&quot;(no properties were loaded)&quot;);</span>
         } else {
-<span class="nc" id="L346">            setVariable(varName, propsMap);</span>
-<span class="nc" id="L347">            logDebug(&quot;(loaded as properties-resource into variable '%s') --&gt; %s&quot;,</span>
-<span class="nc" id="L348">                () -&gt; varName, () -&gt; dumpAsJsonTxt(propsMap));</span>
+<span class="fc" id="L358">            setVariable(varName, propsMap);</span>
+<span class="fc" id="L359">            logDebug(&quot;(loaded as properties-resource into variable '%s') --&gt; %s&quot;,</span>
+<span class="fc" id="L360">                () -&gt; varName, () -&gt; dumpAsJsonTxt(propsMap));</span>
         }
-<span class="nc" id="L350">    }</span>
+<span class="fc" id="L362">    }</span>
 
     // --------------------------------------------------------------------------------------------
 
     private final static String EXT_JSON = &quot;.json&quot;;
     private final static String EXT_PROPS = &quot;.properties&quot;;
 
-<span class="fc" id="L357">    private final static Pattern PATTERN__VAR_FILE_NAME = Pattern.compile(</span>
+<span class="fc" id="L369">    private final static Pattern PATTERN__VAR_FILE_NAME = Pattern.compile(</span>
         &quot;^var-(?&lt;varName&gt;[^./\\\\&lt;&gt;!$=]+)(?&lt;fileExt&gt;\\.(?:json|properties))$&quot;,
         Pattern.CASE_INSENSITIVE
     );
 
-<span class="fc" id="L362">    private final static Pattern PATTERN__VAR_FILE_PAIR = Pattern.compile(</span>
+<span class="fc" id="L374">    private final static Pattern PATTERN__VAR_FILE_PAIR = Pattern.compile(</span>
         &quot;^(?&lt;varName&gt;[^./\\\\&lt;&gt;!$=]+)=(?&lt;filePath&gt;[^&lt;&gt;!$=]+(?&lt;fileExt&gt;\\.(?:json|properties)))$&quot;,
         Pattern.CASE_INSENSITIVE
     );
 
-<span class="fc" id="L367">    private final static Pattern PATTERN__VAR_RES_PAIR = Pattern.compile(</span>
+<span class="fc" id="L379">    private final static Pattern PATTERN__VAR_RES_PAIR = Pattern.compile(</span>
         &quot;^(?&lt;varName&gt;[^./\\\\&lt;&gt;!$=]+)=(?&lt;resourcePath&gt;[^&lt;&gt;!$=]+(?&lt;fileExt&gt;\\.(?:json|properties)))$&quot;,
         Pattern.CASE_INSENSITIVE
     );
@@ -372,16 +384,11 @@ import static org.krmdemo.core.io.MoreProperties.propsMapResource;
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, Object... formatArgs) {
-<span class="pc bpc" id="L375" title="1 of 2 branches missed.">        if (log.isInfoEnabled()) {</span>
-<span class="fc" id="L376">            log.info(String.format(formatString, formatArgs));</span>
-        }
-<span class="fc" id="L378">    }</span>
+<span class="fc" id="L387">        log.atInfo().log(() -&gt; String.format(formatString, formatArgs));</span>
+<span class="fc" id="L388">    }</span>
 
     private static void logDebug(String formatString, Supplier&lt;?&gt;... formatArgs) {
-<span class="pc bpc" id="L381" title="1 of 2 branches missed.">        if (log.isDebugEnabled()) {</span>
-<span class="fc" id="L382">            Object[] args = Arrays.stream(formatArgs).map(Supplier::get).toArray();</span>
-<span class="fc" id="L383">            log.debug(String.format(formatString, args));</span>
-        }
-<span class="fc" id="L385">    }</span>
+<span class="fc" id="L391">        log.atDebug().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Supplier::get).toArray()));</span>
+<span class="fc" id="L392">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

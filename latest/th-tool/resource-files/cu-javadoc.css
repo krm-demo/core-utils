@@ -11,7 +11,7 @@
 .cu-img svg, .cu-img img, figure.cu-dot svg { max-width: 100%; height: auto; }
 .cu-img figcaption { font-size: 0.85em; color: #57606a; margin-top: 0.25em; }
 
-.cu-tex-block { display: block; text-align: center; margin: 0.75em 0; }
+.cu-latex-block { display: block; text-align: center; margin: 0.75em 0; }
 pre.cu-dot { color: #57606a; }
 
 .cu-error { color: #cf222e; font-family: var(--code-font-family, monospace); }
@@ -26,7 +26,7 @@ pre.cu-dot { color: #57606a; }
 .cu-top a:hover { color: #ffffff; text-decoration: underline; }
 .cu-top a:first-child { font-weight: 600; color: #ffffff; }
 
-/* colors of org.krmdemo.core.dump.Dump when embedded with CSS variables */
+/* colors of org.krmdemo.core.dump.CuDump when embedded with CSS variables */
 :root {
   --cu-dump-bg: #f6f8fa;
 }
