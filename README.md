@@ -95,6 +95,8 @@ Commons under their usual names), the environment, the system properties and the
 
 Your own utilities: `@CU` on the class (and `core-utils-index` as annotation processor), or `--cu com.acme.TextUtils`.
 `th-tool eval cu.help` lists everything; the [th-tool reference](docs/th-tool.md) has the rules.
+For whole sites: `md.file(...)` (Markdown to HTML), `files.jsonAll('docs/*.json')` and
+`git.pathHistory(...)` (created, updated and released dates) — [pages from Markdown, data files and git](docs/th-tool.md#pages-from-markdown-data-files-and-git).
 
 ### A typo is easy to find
 

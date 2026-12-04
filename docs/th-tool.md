@@ -68,6 +68,33 @@ Since Thymeleaf 3.1, a template cannot call static methods of these classes dire
 (`@java.util.Arrays@asList(...)` is "forbidden"), so `cu` is the easy way to reach them. The list is curated:
 nothing that starts processes, exits the JVM or uses reflection.
 
+## Pages from Markdown, data files and git
+
+Three more variables build a site from Markdown articles and JSON profiles, with no Python and no other generator
+([krm-demo.org](https://github.com/krm-demo/krm-demo-org-site) is built this way):
+
+| In a template | Gives |
+|---|---|
+| `md.file('docs/fft.en.md')`, `md.html(text)` | HTML from Markdown (see below) |
+| `files.jsonAll('docs/*.json')` | every matching JSON object, in path order, each with its path under `_file` |
+| `files.list('docs/**/*.svg')`, `files.text(path)`, `files.json(path)`, `files.exists(path)` | globs and plain reading; paths are relative to the working directory |
+| `git.pathHistory('docs/fft{.json,.md,.*.md}')` | `first` and `last`: commit times of the oldest and newest change of the matching files; `tag`, `tagged`: the earliest `v*` tag that contains the first change, and when it was made; `isKnown()` |
+
+The Markdown is CommonMark with GitHub tables, strikethrough, fenced code (`<code class="language-bash">`) and:
+
+- attributes after an element, `{.tech}` or the Python-Markdown / kramdown form `{: .tech}`:
+  `[jq](https://jqlang.org/){: .cmd}` → `<a href="https://jqlang.org/" class="cmd">jq</a>`;
+- ids of numbered sections the same in every language: `## 3. Title` → `id="s3"`, `### 1.4 Title` → `id="s1-4"`;
+- math left for KaTeX or MathJax: `$…$` → `<span class="math inline">`, `$$…$$` → `<div class="math display">`, with the
+  TeX source unchanged (no emphasis, no backslash escapes inside a formula; code spans stay code);
+- links to Markdown files become links to pages: `[§2](fft.en.md#s2)` → `href="fft.en.html#s2"`;
+- `<details markdown="1">` with a blank line after `<summary>`: the inside is Markdown too.
+
+Logic that a template should not carry (sorting, choosing, formatting dates in two languages) fits in a small class
+of the site's own, passed with `--cu`: krm-demo.org runs `th-tool --cu home=Home process site/index.html …`, and its
+`scripts/Home.java` gives the home page ready lists as `cu.home.items()`. A template that shows `[(` or `[[` as text
+needs `th:inline="none"` on its root element.
+
 ## TeX in templates
 
 Write a formula once in TeX, and ask each output for its form, with the same colors and symbols everywhere
