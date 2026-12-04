@@ -14,69 +14,117 @@
 <div class="source-container">
 <pre><span class="source-line-no">001</span><span id="line-1">package org.krmdemo.core.sysinfo;</span>
 <span class="source-line-no">002</span><span id="line-2"></span>
-<span class="source-line-no">003</span><span id="line-3">import com.fasterxml.jackson.annotation.JsonGetter;</span>
-<span class="source-line-no">004</span><span id="line-4">import com.fasterxml.jackson.annotation.JsonIgnore;</span>
-<span class="source-line-no">005</span><span id="line-5">import com.fasterxml.jackson.annotation.JsonInclude;</span>
-<span class="source-line-no">006</span><span id="line-6">import com.fasterxml.jackson.annotation.JsonPropertyOrder;</span>
-<span class="source-line-no">007</span><span id="line-7">import org.krmdemo.core.io.CuProperties;</span>
-<span class="source-line-no">008</span><span id="line-8"></span>
-<span class="source-line-no">009</span><span id="line-9">import java.io.IOException;</span>
-<span class="source-line-no">010</span><span id="line-10">import java.util.Map;</span>
-<span class="source-line-no">011</span><span id="line-11">import java.util.NavigableMap;</span>
-<span class="source-line-no">012</span><span id="line-12">import java.util.Objects;</span>
-<span class="source-line-no">013</span><span id="line-13">import java.util.Optional;</span>
-<span class="source-line-no">014</span><span id="line-14">import java.util.jar.Attributes;</span>
-<span class="source-line-no">015</span><span id="line-15">import java.util.jar.JarFile;</span>
-<span class="source-line-no">016</span><span id="line-16">import java.util.jar.Manifest;</span>
-<span class="source-line-no">017</span><span id="line-17">import java.util.stream.Stream;</span>
-<span class="source-line-no">018</span><span id="line-18"></span>
-<span class="source-line-no">019</span><span id="line-19">import static org.krmdemo.core.collect.CuCollectors.toSortedMap;</span>
-<span class="source-line-no">020</span><span id="line-20">import static org.krmdemo.core.collect.CuStreams.sortedMap;</span>
-<span class="source-line-no">021</span><span id="line-21"></span>
-<span class="source-line-no">022</span><span id="line-22">@JsonPropertyOrder(alphabetic = true)</span>
-<span class="source-line-no">023</span><span id="line-23">@JsonInclude(JsonInclude.Include.NON_EMPTY)</span>
-<span class="source-line-no">024</span><span id="line-24">public record JarFileInfo(</span>
-<span class="source-line-no">025</span><span id="line-25">    @JsonIgnore JarFile jarFile</span>
-<span class="source-line-no">026</span><span id="line-26">) {</span>
-<span class="source-line-no">027</span><span id="line-27">    public JarFileInfo {</span>
-<span class="source-line-no">028</span><span id="line-28">        Objects.requireNonNull(jarFile);</span>
-<span class="source-line-no">029</span><span id="line-29">    }</span>
-<span class="source-line-no">030</span><span id="line-30"></span>
-<span class="source-line-no">031</span><span id="line-31">    Optional&lt;Manifest&gt; manifest() {</span>
-<span class="source-line-no">032</span><span id="line-32">        try {</span>
-<span class="source-line-no">033</span><span id="line-33">            return Optional.ofNullable(jarFile.getManifest());</span>
-<span class="source-line-no">034</span><span id="line-34">        } catch (IOException e) {</span>
-<span class="source-line-no">035</span><span id="line-35">            return Optional.empty();</span>
-<span class="source-line-no">036</span><span id="line-36">        }</span>
-<span class="source-line-no">037</span><span id="line-37">    }</span>
-<span class="source-line-no">038</span><span id="line-38"></span>
-<span class="source-line-no">039</span><span id="line-39">    @JsonGetter</span>
-<span class="source-line-no">040</span><span id="line-40">    NavigableMap&lt;String, String&gt; getManifestMain() {</span>
-<span class="source-line-no">041</span><span id="line-41">        return sortedMap(manifest().stream()</span>
-<span class="source-line-no">042</span><span id="line-42">            .map(Manifest::getMainAttributes)</span>
-<span class="source-line-no">043</span><span id="line-43">            .flatMap(JarFileInfo::manifestAttrs));</span>
-<span class="source-line-no">044</span><span id="line-44">    }</span>
-<span class="source-line-no">045</span><span id="line-45"></span>
-<span class="source-line-no">046</span><span id="line-46">    @JsonGetter</span>
-<span class="source-line-no">047</span><span id="line-47">    NavigableMap&lt;String, NavigableMap&lt;String, String&gt;&gt; getManifestSections() {</span>
-<span class="source-line-no">048</span><span id="line-48">        return manifest().stream()</span>
-<span class="source-line-no">049</span><span id="line-49">            .map(Manifest::getEntries)</span>
-<span class="source-line-no">050</span><span id="line-50">            .flatMap(JarFileInfo::manifestSections)</span>
-<span class="source-line-no">051</span><span id="line-51">            .collect(toSortedMap(JarFileInfo::attrsEntryMap));</span>
-<span class="source-line-no">052</span><span id="line-52">    }</span>
-<span class="source-line-no">053</span><span id="line-53"></span>
-<span class="source-line-no">054</span><span id="line-54">    private static NavigableMap&lt;String, String&gt; attrsEntryMap(Map.Entry&lt;?,Attributes&gt; attrsEntry) {</span>
-<span class="source-line-no">055</span><span id="line-55">        return sortedMap(manifestAttrs(attrsEntry.getValue()));</span>
-<span class="source-line-no">056</span><span id="line-56">    }</span>
-<span class="source-line-no">057</span><span id="line-57"></span>
-<span class="source-line-no">058</span><span id="line-58">    private static Stream&lt;Map.Entry&lt;String, String&gt;&gt; manifestAttrs(Attributes attrs) {</span>
-<span class="source-line-no">059</span><span id="line-59">        return attrs.entrySet().stream().map(CuProperties::propEntry);</span>
-<span class="source-line-no">060</span><span id="line-60">    }</span>
+<span class="source-line-no">003</span><span id="line-3">import com.fasterxml.jackson.annotation.JsonInclude;</span>
+<span class="source-line-no">004</span><span id="line-4">import com.fasterxml.jackson.annotation.JsonPropertyOrder;</span>
+<span class="source-line-no">005</span><span id="line-5">import org.krmdemo.core.io.CuProperties;</span>
+<span class="source-line-no">006</span><span id="line-6"></span>
+<span class="source-line-no">007</span><span id="line-7">import java.io.IOException;</span>
+<span class="source-line-no">008</span><span id="line-8">import java.io.InputStream;</span>
+<span class="source-line-no">009</span><span id="line-9">import java.io.UncheckedIOException;</span>
+<span class="source-line-no">010</span><span id="line-10">import java.nio.file.Files;</span>
+<span class="source-line-no">011</span><span id="line-11">import java.nio.file.Path;</span>
+<span class="source-line-no">012</span><span id="line-12">import java.time.Instant;</span>
+<span class="source-line-no">013</span><span id="line-13">import java.util.Collections;</span>
+<span class="source-line-no">014</span><span id="line-14">import java.util.Map;</span>
+<span class="source-line-no">015</span><span id="line-15">import java.util.NavigableMap;</span>
+<span class="source-line-no">016</span><span id="line-16">import java.util.Properties;</span>
+<span class="source-line-no">017</span><span id="line-17">import java.util.TreeMap;</span>
+<span class="source-line-no">018</span><span id="line-18">import java.util.jar.Attributes;</span>
+<span class="source-line-no">019</span><span id="line-19">import java.util.jar.JarEntry;</span>
+<span class="source-line-no">020</span><span id="line-20">import java.util.jar.JarFile;</span>
+<span class="source-line-no">021</span><span id="line-21">import java.util.jar.Manifest;</span>
+<span class="source-line-no">022</span><span id="line-22">import java.util.regex.Matcher;</span>
+<span class="source-line-no">023</span><span id="line-23">import java.util.regex.Pattern;</span>
+<span class="source-line-no">024</span><span id="line-24"></span>
+<span class="source-line-no">025</span><span id="line-25">import static org.krmdemo.core.collect.CuStreams.sortedMap;</span>
+<span class="source-line-no">026</span><span id="line-26"></span>
+<span class="source-line-no">027</span><span id="line-27">/**</span>
+<span class="source-line-no">028</span><span id="line-28"> * What a jar file tells about itself, read at once by {@link #read(Path)} (the jar is closed afterwards):</span>
+<span class="source-line-no">029</span><span id="line-29"> * its manifest and the Maven projects packed in it.</span>
+<span class="source-line-no">030</span><span id="line-30"> * &lt;p&gt;</span>
+<span class="source-line-no">031</span><span id="line-31"> * A Maven project is described in a jar by {@code META-INF/maven/&lt;group&gt;/&lt;artifact&gt;/pom.properties}</span>
+<span class="source-line-no">032</span><span id="line-32"> * (written by Maven) and by {@code maven-project.properties} next to it (written by the builds of</span>
+<span class="source-line-no">033</span><span id="line-33"> * {@code core-utils}, see {@link org.krmdemo.core.buildinfo.MavenBuildInfo}); both are merged under</span>
+<span class="source-line-no">034</span><span id="line-34"> * the key {@code &lt;group&gt;:&lt;artifact&gt;}. Like every map of {@code core-utils}, blank values are left out.</span>
+<span class="source-line-no">035</span><span id="line-35"> * &lt;p&gt;</span>
+<span class="source-line-no">036</span><span id="line-36"> * {@code th-tool example build-info} renders it as a web page.</span>
+<span class="source-line-no">037</span><span id="line-37"> *</span>
+<span class="source-line-no">038</span><span id="line-38"> * @param path             the jar file</span>
+<span class="source-line-no">039</span><span id="line-39"> * @param sizeBytes        its size in bytes</span>
+<span class="source-line-no">040</span><span id="line-40"> * @param lastModified     when it was last modified</span>
+<span class="source-line-no">041</span><span id="line-41"> * @param entriesCount     the number of entries (files and directories) in it</span>
+<span class="source-line-no">042</span><span id="line-42"> * @param manifestMain     the main attributes of its manifest (empty without a manifest)</span>
+<span class="source-line-no">043</span><span id="line-43"> * @param manifestSections the per-entry sections of its manifest, by the name of the entry</span>
+<span class="source-line-no">044</span><span id="line-44"> * @param mavenProjects    the Maven projects in it, by {@code &lt;group&gt;:&lt;artifact&gt;}</span>
+<span class="source-line-no">045</span><span id="line-45"> * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;</span>
+<span class="source-line-no">046</span><span id="line-46"> */</span>
+<span class="source-line-no">047</span><span id="line-47">@JsonPropertyOrder(alphabetic = true)</span>
+<span class="source-line-no">048</span><span id="line-48">@JsonInclude(JsonInclude.Include.NON_EMPTY)</span>
+<span class="source-line-no">049</span><span id="line-49">public record JarFileInfo(</span>
+<span class="source-line-no">050</span><span id="line-50">    Path path,</span>
+<span class="source-line-no">051</span><span id="line-51">    long sizeBytes,</span>
+<span class="source-line-no">052</span><span id="line-52">    Instant lastModified,</span>
+<span class="source-line-no">053</span><span id="line-53">    int entriesCount,</span>
+<span class="source-line-no">054</span><span id="line-54">    NavigableMap&lt;String, String&gt; manifestMain,</span>
+<span class="source-line-no">055</span><span id="line-55">    NavigableMap&lt;String, NavigableMap&lt;String, String&gt;&gt; manifestSections,</span>
+<span class="source-line-no">056</span><span id="line-56">    NavigableMap&lt;String, NavigableMap&lt;String, String&gt;&gt; mavenProjects</span>
+<span class="source-line-no">057</span><span id="line-57">) {</span>
+<span class="source-line-no">058</span><span id="line-58"></span>
+<span class="source-line-no">059</span><span id="line-59">    private static final Pattern MAVEN_PROPS = Pattern.compile(</span>
+<span class="source-line-no">060</span><span id="line-60">        "^META-INF/maven/(?&lt;group&gt;[^/]+)/(?&lt;artifact&gt;[^/]+)/(?:pom|maven-project)\\.properties$");</span>
 <span class="source-line-no">061</span><span id="line-61"></span>
-<span class="source-line-no">062</span><span id="line-62">    private static Stream&lt;Map.Entry&lt;String, Attributes&gt;&gt; manifestSections(Map&lt;String, Attributes&gt; sections) {</span>
-<span class="source-line-no">063</span><span id="line-63">        return sections.entrySet().stream();</span>
-<span class="source-line-no">064</span><span id="line-64">    }</span>
-<span class="source-line-no">065</span><span id="line-65">}</span>
+<span class="source-line-no">062</span><span id="line-62">    /**</span>
+<span class="source-line-no">063</span><span id="line-63">     * @param jarPath the path of a jar file</span>
+<span class="source-line-no">064</span><span id="line-64">     * @return what the jar tells about itself</span>
+<span class="source-line-no">065</span><span id="line-65">     * @throws UncheckedIOException if the file cannot be read as a jar</span>
+<span class="source-line-no">066</span><span id="line-66">     */</span>
+<span class="source-line-no">067</span><span id="line-67">    public static JarFileInfo read(Path jarPath) {</span>
+<span class="source-line-no">068</span><span id="line-68">        try (JarFile jarFile = new JarFile(jarPath.toFile())) {</span>
+<span class="source-line-no">069</span><span id="line-69">            return read(jarFile, jarPath);</span>
+<span class="source-line-no">070</span><span id="line-70">        } catch (IOException ioEx) {</span>
+<span class="source-line-no">071</span><span id="line-71">            throw new UncheckedIOException("could not read the jar file '" + jarPath + "'", ioEx);</span>
+<span class="source-line-no">072</span><span id="line-72">        }</span>
+<span class="source-line-no">073</span><span id="line-73">    }</span>
+<span class="source-line-no">074</span><span id="line-74"></span>
+<span class="source-line-no">075</span><span id="line-75">    static JarFileInfo read(JarFile jarFile, Path jarPath) throws IOException {</span>
+<span class="source-line-no">076</span><span id="line-76">        Manifest manifest = jarFile.getManifest();</span>
+<span class="source-line-no">077</span><span id="line-77">        NavigableMap&lt;String, NavigableMap&lt;String, String&gt;&gt; mavenProjects = new TreeMap&lt;&gt;();</span>
+<span class="source-line-no">078</span><span id="line-78">        for (JarEntry entry : Collections.list(jarFile.entries())) {</span>
+<span class="source-line-no">079</span><span id="line-79">            Matcher matcher = MAVEN_PROPS.matcher(entry.getName());</span>
+<span class="source-line-no">080</span><span id="line-80">            if (matcher.matches()) {</span>
+<span class="source-line-no">081</span><span id="line-81">                mavenProjects.computeIfAbsent(matcher.group("group") + ":" + matcher.group("artifact"), k -&gt; new TreeMap&lt;&gt;())</span>
+<span class="source-line-no">082</span><span id="line-82">                    .putAll(props(jarFile, entry));</span>
+<span class="source-line-no">083</span><span id="line-83">            }</span>
+<span class="source-line-no">084</span><span id="line-84">        }</span>
+<span class="source-line-no">085</span><span id="line-85">        return new JarFileInfo(</span>
+<span class="source-line-no">086</span><span id="line-86">            jarPath.toAbsolutePath().normalize(),</span>
+<span class="source-line-no">087</span><span id="line-87">            Files.size(jarPath),</span>
+<span class="source-line-no">088</span><span id="line-88">            Files.getLastModifiedTime(jarPath).toInstant(),</span>
+<span class="source-line-no">089</span><span id="line-89">            jarFile.size(),</span>
+<span class="source-line-no">090</span><span id="line-90">            manifest == null ? new TreeMap&lt;&gt;() : attrs(manifest.getMainAttributes()),</span>
+<span class="source-line-no">091</span><span id="line-91">            manifest == null ? new TreeMap&lt;&gt;() : sections(manifest.getEntries()),</span>
+<span class="source-line-no">092</span><span id="line-92">            mavenProjects</span>
+<span class="source-line-no">093</span><span id="line-93">        );</span>
+<span class="source-line-no">094</span><span id="line-94">    }</span>
+<span class="source-line-no">095</span><span id="line-95"></span>
+<span class="source-line-no">096</span><span id="line-96">    private static NavigableMap&lt;String, String&gt; props(JarFile jarFile, JarEntry entry) throws IOException {</span>
+<span class="source-line-no">097</span><span id="line-97">        try (InputStream in = jarFile.getInputStream(entry)) {</span>
+<span class="source-line-no">098</span><span id="line-98">            Properties props = new Properties();</span>
+<span class="source-line-no">099</span><span id="line-99">            props.load(in);</span>
+<span class="source-line-no">100</span><span id="line-100">            return sortedMap(props.entrySet().stream().map(CuProperties::propEntry));</span>
+<span class="source-line-no">101</span><span id="line-101">        }</span>
+<span class="source-line-no">102</span><span id="line-102">    }</span>
+<span class="source-line-no">103</span><span id="line-103"></span>
+<span class="source-line-no">104</span><span id="line-104">    private static NavigableMap&lt;String, String&gt; attrs(Attributes attributes) {</span>
+<span class="source-line-no">105</span><span id="line-105">        return sortedMap(attributes.entrySet().stream().map(CuProperties::propEntry));</span>
+<span class="source-line-no">106</span><span id="line-106">    }</span>
+<span class="source-line-no">107</span><span id="line-107"></span>
+<span class="source-line-no">108</span><span id="line-108">    private static NavigableMap&lt;String, NavigableMap&lt;String, String&gt;&gt; sections(Map&lt;String, Attributes&gt; entries) {</span>
+<span class="source-line-no">109</span><span id="line-109">        NavigableMap&lt;String, NavigableMap&lt;String, String&gt;&gt; sections = new TreeMap&lt;&gt;();</span>
+<span class="source-line-no">110</span><span id="line-110">        entries.forEach((name, attributes) -&gt; sections.put(name, attrs(attributes)));</span>
+<span class="source-line-no">111</span><span id="line-111">        return sections;</span>
+<span class="source-line-no">112</span><span id="line-112">    }</span>
+<span class="source-line-no">113</span><span id="line-113">}</span>
 
 
 

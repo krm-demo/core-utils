@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/39bf631e61c69fc4b76128ca57d6005362b28f7b">sources at 39bf631e61c6</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/528ca4e51fa97581ae713ccaa9abaee1a14266a0">sources at 528ca4e51fa9</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -94,26 +94,47 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="JacocoCounter.html" title="class in org.krmdemo.thtool.jacoco">JacocoCounter</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CoverageTree.html" title="class in org.krmdemo.thtool.jacoco">CoverageTree</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The coverage of a JaCoCo XML report as one tree: the report, its groups (in a report of several modules),
+the packages nested by their names, the classes and their methods, each with all its counters.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="CoverageTree.Counter.html" title="class in org.krmdemo.thtool.jacoco">CoverageTree.Counter</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="block">One counter of JaCoCo: how many items (instructions, branches, lines...) are missed and covered.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="CoverageTree.Kind.html" title="enum class in org.krmdemo.thtool.jacoco">CoverageTree.Kind</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">the kinds of nodes, from the root down</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CoverageTree.Node.html" title="class in org.krmdemo.thtool.jacoco">CoverageTree.Node</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">One node of the tree: the report, a group, a package, a class or a method</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="CoverageTree.SortKey.html" title="enum class in org.krmdemo.thtool.jacoco">CoverageTree.SortKey</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="block">How the children of a node can be sorted.</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JacocoCounter.html" title="class in org.krmdemo.thtool.jacoco">JacocoCounter</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html" title="class or interface in java.util" class="external-link"><code>EnumMap&lt;JacocoCounterType,JacocoCounter.Item&gt;</code></a> wrapper
 over un-typed serialized sequence of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link"><code>String</code></a>-values
 to represent <b>JaCoCo</b>-counter per each <a href="JacocoCounterType.html" title="enum class in org.krmdemo.thtool.jacoco"><code>tyoe</code></a>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="JacocoCounter.Item.html" title="class in org.krmdemo.thtool.jacoco">JacocoCounter.Item</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">&nbsp;</div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="JacocoCounterType.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoCounterType</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="JacocoCounter.Item.html" title="class in org.krmdemo.thtool.jacoco">JacocoCounter.Item</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">&nbsp;</div>
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JacocoCounterType.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoCounterType</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">Type of JaCoCo-counters</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JacocoHelper.html" title="class in org.krmdemo.thtool.jacoco">JacocoHelper</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="JacocoHelper.html" title="class in org.krmdemo.thtool.jacoco">JacocoHelper</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">This class represents a <b><code>th-tool</code></b>-helper to work with the test-coverage report,
 which is provided by <a href="https://www.eclemma.org/jacoco/">JaCoCo Java Code Coverage Library</a>
 The properties of this helper are available from <b><code>th-tool</code></b>-templates by name <code>jacoco</code>.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="JacocoPercentageRange.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoPercentageRange</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="JacocoPercentageRange.html" title="enum class in org.krmdemo.thtool.jacoco">JacocoPercentageRange</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">This enumeration represents the names and the hexadecimal color-values for the coverage-percentage range.</div>
 </div>
 </div>

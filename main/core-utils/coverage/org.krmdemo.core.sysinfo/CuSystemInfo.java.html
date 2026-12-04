@@ -1,73 +1,112 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuSystemInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.sysinfo</a> &gt; <span class="el_source">CuSystemInfo.java</span></div><h1>CuSystemInfo.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.sysinfo;
 
 import java.net.InetAddress;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.TimeZone;
 import java.util.concurrent.Callable;
 
 /**
  * A snapshot of the most useful facts about the running JVM and its host, taken with {@link #current()}.
- * Dumped with {@link org.krmdemo.core.dump.CuDump} it gives a short environment report for logs and bug reports.
+ * Dumped with {@link org.krmdemo.core.dump.CuDump} it gives a short environment report for logs and bug reports;
+ * {@code th-tool example runtime-info} renders it as a web page.
+ * &lt;p&gt;
+ * It holds no environment variables, JVM arguments or class path: those may carry secrets.
  *
- * @param hostName      the host name (or {@code &quot;unknown&quot;})
- * @param userName      the user that runs the JVM ({@code user.name})
- * @param osName        operating system ({@code os.name} and {@code os.arch})
- * @param javaVersion   the full runtime version ({@link Runtime#version()})
- * @param javaVendor    the vendor of the runtime ({@code java.vendor})
- * @param javaHome      the home directory of the runtime ({@code java.home})
- * @param currentDir    the working directory ({@code user.dir})
- * @param tempDir       the temporary directory ({@code java.io.tmpdir})
- * @param processors    number of available processors
- * @param maxMemoryMb   the maximum heap size in megabytes
+ * @param hostName       the host name (or {@code &quot;unknown&quot;})
+ * @param userName       the user that runs the JVM ({@code user.name})
+ * @param osName         operating system ({@code os.name} and {@code os.arch})
+ * @param osVersion      the version of the operating system ({@code os.version})
+ * @param javaVersion    the full runtime version ({@link Runtime#version()})
+ * @param javaVendor     the vendor of the runtime ({@code java.vendor})
+ * @param vmName         the name of the virtual machine ({@code java.vm.name})
+ * @param javaHome       the home directory of the runtime ({@code java.home})
+ * @param currentDir     the working directory ({@code user.dir})
+ * @param tempDir        the temporary directory ({@code java.io.tmpdir})
+ * @param pid            the id of this process
+ * @param startTime      when this JVM started
+ * @param uptime         how long this JVM runs, when the snapshot was taken
+ * @param processors     number of available processors
+ * @param maxMemoryMb    the maximum heap size in megabytes
+ * @param totalMemoryMb  the heap size taken from the system now, in megabytes
+ * @param freeMemoryMb   the free part of that heap, in megabytes
+ * @param defaultCharset the default charset ({@link Charset#defaultCharset()})
+ * @param timeZone       the default time zone
+ * @param locale         the default locale
  * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
  */
-<span class="fc" id="L23">public record CuSystemInfo(</span>
+<span class="fc" id="L41">public record CuSystemInfo(</span>
     String hostName,
     String userName,
     String osName,
+    String osVersion,
     String javaVersion,
     String javaVendor,
+    String vmName,
     Path javaHome,
     Path currentDir,
     Path tempDir,
+    long pid,
+    Instant startTime,
+    Duration uptime,
     int processors,
-    long maxMemoryMb
+    long maxMemoryMb,
+    long totalMemoryMb,
+    long freeMemoryMb,
+    String defaultCharset,
+    String timeZone,
+    String locale
 ) {
 
+    private static final long MB = 1024 * 1024;
+
     /**
-     * @return the facts about the current JVM and host
+     * @return the facts about this JVM and host at this moment
      */
     public static CuSystemInfo current() {
-<span class="fc" id="L40">        return new CuSystemInfo(</span>
-<span class="fc" id="L41">            resolveHostName(),</span>
-<span class="fc" id="L42">            System.getProperty(&quot;user.name&quot;),</span>
-<span class="fc" id="L43">            System.getProperty(&quot;os.name&quot;) + &quot; (&quot; + System.getProperty(&quot;os.arch&quot;) + &quot;)&quot;,</span>
-<span class="fc" id="L44">            Runtime.version().toString(),</span>
-<span class="fc" id="L45">            System.getProperty(&quot;java.vendor&quot;),</span>
-<span class="fc" id="L46">            Path.of(System.getProperty(&quot;java.home&quot;)),</span>
-<span class="fc" id="L47">            Path.of(System.getProperty(&quot;user.dir&quot;)),</span>
-<span class="fc" id="L48">            Path.of(System.getProperty(&quot;java.io.tmpdir&quot;)),</span>
-<span class="fc" id="L49">            Runtime.getRuntime().availableProcessors(),</span>
-<span class="fc" id="L50">            Runtime.getRuntime().maxMemory() / (1024 * 1024)</span>
+<span class="fc" id="L70">        Runtime runtime = Runtime.getRuntime();</span>
+<span class="fc" id="L71">        ProcessHandle self = ProcessHandle.current();</span>
+<span class="fc" id="L72">        Instant now = Instant.now();</span>
+<span class="fc" id="L73">        Instant startTime = self.info().startInstant().orElse(now);</span>
+<span class="fc" id="L74">        return new CuSystemInfo(</span>
+<span class="fc" id="L75">            resolveHostName(),</span>
+<span class="fc" id="L76">            System.getProperty(&quot;user.name&quot;),</span>
+<span class="fc" id="L77">            System.getProperty(&quot;os.name&quot;) + &quot; (&quot; + System.getProperty(&quot;os.arch&quot;) + &quot;)&quot;,</span>
+<span class="fc" id="L78">            System.getProperty(&quot;os.version&quot;),</span>
+<span class="fc" id="L79">            Runtime.version().toString(),</span>
+<span class="fc" id="L80">            System.getProperty(&quot;java.vendor&quot;),</span>
+<span class="fc" id="L81">            System.getProperty(&quot;java.vm.name&quot;),</span>
+<span class="fc" id="L82">            Path.of(System.getProperty(&quot;java.home&quot;)),</span>
+<span class="fc" id="L83">            Path.of(System.getProperty(&quot;user.dir&quot;)),</span>
+<span class="fc" id="L84">            Path.of(System.getProperty(&quot;java.io.tmpdir&quot;)),</span>
+<span class="fc" id="L85">            self.pid(),</span>
+            startTime,
+<span class="fc" id="L87">            Duration.between(startTime, now),</span>
+<span class="fc" id="L88">            runtime.availableProcessors(),</span>
+<span class="fc" id="L89">            runtime.maxMemory() / MB,</span>
+<span class="fc" id="L90">            runtime.totalMemory() / MB,</span>
+<span class="fc" id="L91">            runtime.freeMemory() / MB,</span>
+<span class="fc" id="L92">            Charset.defaultCharset().name(),</span>
+<span class="fc" id="L93">            TimeZone.getDefault().getID(),</span>
+<span class="fc" id="L94">            Locale.getDefault().toLanguageTag()</span>
         );
     }
 
     private static String resolveHostName() {
-<span class="fc" id="L55">        return resolveHostName(System.getenv(&quot;HOSTNAME&quot;), () -&gt; InetAddress.getLocalHost().getHostName());</span>
+<span class="fc" id="L99">        return resolveHostName(System.getenv(&quot;HOSTNAME&quot;), () -&gt; InetAddress.getLocalHost().getHostName());</span>
     }
 
-    /**
-     * @param fromEnv the value of the {@code HOSTNAME} environment variable (or {@code null})
-     * @param lookup the name of the local host from the network settings
-     * @return {@code fromEnv} if it is not blank, otherwise the result of {@code lookup}, or {@code &quot;unknown&quot;} if it fails
-     */
     static String resolveHostName(String fromEnv, Callable&lt;String&gt; lookup) {
-<span class="fc bfc" id="L64" title="All 4 branches covered.">        if (fromEnv != null &amp;&amp; !fromEnv.isBlank()) {</span>
-<span class="fc" id="L65">            return fromEnv;</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">        if (fromEnv != null &amp;&amp; !fromEnv.isBlank()) {</span>
+<span class="fc" id="L104">            return fromEnv;</span>
         }
         try {
-<span class="fc" id="L68">            return lookup.call();</span>
-<span class="fc" id="L69">        } catch (Exception ex) {</span>
-<span class="fc" id="L70">            return &quot;unknown&quot;;</span>
+<span class="fc" id="L107">            return lookup.call();</span>
+<span class="fc" id="L108">        } catch (Exception ex) {</span>
+<span class="fc" id="L109">            return &quot;unknown&quot;;</span>
         }
     }
 }

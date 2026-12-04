@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/39bf631e61c69fc4b76128ca57d6005362b28f7b">sources at 39bf631e61c6</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/528ca4e51fa97581ae713ccaa9abaee1a14266a0">sources at 528ca4e51fa9</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -59,7 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,int,long)" tabindex="0">CuSystemInfo(String, String, String, String, String, Path, Path, Path, int, long)</a></li>
+<li><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,long,java.time.Instant,java.time.Duration,int,long,long,long,java.lang.String,java.lang.String,java.lang.String)" tabindex="0">CuSystemInfo(String, String, String, String, String, String, String, Path, Path, Path, long, Instant, Duration, int, long, long, long, String, String, String)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -71,13 +71,23 @@ loadScripts(document, 'script');</script>
 <li><a href="#hostName()" tabindex="0">hostName()</a></li>
 <li><a href="#userName()" tabindex="0">userName()</a></li>
 <li><a href="#osName()" tabindex="0">osName()</a></li>
+<li><a href="#osVersion()" tabindex="0">osVersion()</a></li>
 <li><a href="#javaVersion()" tabindex="0">javaVersion()</a></li>
 <li><a href="#javaVendor()" tabindex="0">javaVendor()</a></li>
+<li><a href="#vmName()" tabindex="0">vmName()</a></li>
 <li><a href="#javaHome()" tabindex="0">javaHome()</a></li>
 <li><a href="#currentDir()" tabindex="0">currentDir()</a></li>
 <li><a href="#tempDir()" tabindex="0">tempDir()</a></li>
+<li><a href="#pid()" tabindex="0">pid()</a></li>
+<li><a href="#startTime()" tabindex="0">startTime()</a></li>
+<li><a href="#uptime()" tabindex="0">uptime()</a></li>
 <li><a href="#processors()" tabindex="0">processors()</a></li>
 <li><a href="#maxMemoryMb()" tabindex="0">maxMemoryMb()</a></li>
+<li><a href="#totalMemoryMb()" tabindex="0">totalMemoryMb()</a></li>
+<li><a href="#freeMemoryMb()" tabindex="0">freeMemoryMb()</a></li>
+<li><a href="#defaultCharset()" tabindex="0">defaultCharset()</a></li>
+<li><a href="#timeZone()" tabindex="0">timeZone()</a></li>
+<li><a href="#locale()" tabindex="0">locale()</a></li>
 </ol>
 </li>
 </ol>
@@ -98,21 +108,34 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-hostName">hostName</span></code> - the host name (or <code>"unknown"</code>)</dd>
 <dd><code><span id="param-userName">userName</span></code> - the user that runs the JVM (<code>user.name</code>)</dd>
 <dd><code><span id="param-osName">osName</span></code> - operating system (<code>os.name</code> and <code>os.arch</code>)</dd>
+<dd><code><span id="param-osVersion">osVersion</span></code> - the version of the operating system (<code>os.version</code>)</dd>
 <dd><code><span id="param-javaVersion">javaVersion</span></code> - the full runtime version (<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html#version()" title="class or interface in java.lang" class="external-link"><code>Runtime.version()</code></a>)</dd>
 <dd><code><span id="param-javaVendor">javaVendor</span></code> - the vendor of the runtime (<code>java.vendor</code>)</dd>
+<dd><code><span id="param-vmName">vmName</span></code> - the name of the virtual machine (<code>java.vm.name</code>)</dd>
 <dd><code><span id="param-javaHome">javaHome</span></code> - the home directory of the runtime (<code>java.home</code>)</dd>
 <dd><code><span id="param-currentDir">currentDir</span></code> - the working directory (<code>user.dir</code>)</dd>
 <dd><code><span id="param-tempDir">tempDir</span></code> - the temporary directory (<code>java.io.tmpdir</code>)</dd>
+<dd><code><span id="param-pid">pid</span></code> - the id of this process</dd>
+<dd><code><span id="param-startTime">startTime</span></code> - when this JVM started</dd>
+<dd><code><span id="param-uptime">uptime</span></code> - how long this JVM runs, when the snapshot was taken</dd>
 <dd><code><span id="param-processors">processors</span></code> - number of available processors</dd>
-<dd><code><span id="param-maxMemoryMb">maxMemoryMb</span></code> - the maximum heap size in megabytes
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/39bf631e61c69fc4b76128ca57d6005362b28f7b/core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java#L23" title="core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java on GitHub (39bf631e61c69fc4b76128ca57d6005362b28f7b)">CuSystemInfo.java:23</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testHostName(), ✅ testCurrent()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.sysinfo.CuSystemInfoTest.html">CuSystemInfoTest</a>: 2 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/39bf631e61c69fc4b76128ca57d6005362b28f7b/core-utils/src/test/java/org/krmdemo/core/sysinfo/CuSystemInfoTest.java">source</a></span></p></dd>
+<dd><code><span id="param-maxMemoryMb">maxMemoryMb</span></code> - the maximum heap size in megabytes</dd>
+<dd><code><span id="param-totalMemoryMb">totalMemoryMb</span></code> - the heap size taken from the system now, in megabytes</dd>
+<dd><code><span id="param-freeMemoryMb">freeMemoryMb</span></code> - the free part of that heap, in megabytes</dd>
+<dd><code><span id="param-defaultCharset">defaultCharset</span></code> - the default charset (<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/charset/Charset.html#defaultCharset()" title="class or interface in java.nio.charset" class="external-link"><code>Charset.defaultCharset()</code></a>)</dd>
+<dd><code><span id="param-timeZone">timeZone</span></code> - the default time zone</dd>
+<dd><code><span id="param-locale">locale</span></code> - the default locale
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/528ca4e51fa97581ae713ccaa9abaee1a14266a0/core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java#L41" title="core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java on GitHub (528ca4e51fa97581ae713ccaa9abaee1a14266a0)">CuSystemInfo.java:41</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testHostName(), ✅ testCurrent()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.sysinfo.CuSystemInfoTest.html">CuSystemInfoTest</a>: 2 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/528ca4e51fa97581ae713ccaa9abaee1a14266a0/core-utils/src/test/java/org/krmdemo/core/sysinfo/CuSystemInfoTest.java">source</a></span></p></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">CuSystemInfo</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVendor, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;javaHome, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;currentDir, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;tempDir, int&nbsp;processors, long&nbsp;maxMemoryMb)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">CuSystemInfo</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVendor, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;vmName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;javaHome, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;currentDir, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;tempDir, long&nbsp;pid, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;startTime, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;uptime, int&nbsp;processors, long&nbsp;maxMemoryMb, long&nbsp;totalMemoryMb, long&nbsp;freeMemoryMb, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultCharset, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timeZone, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;locale)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">A snapshot of the most useful facts about the running JVM and its host, taken with <a href="#current()"><code>current()</code></a>.
-Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> it gives a short environment report for logs and bug reports.</div>
+Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> it gives a short environment report for logs and bug reports;
+<code>th-tool example runtime-info</code> renders it as a web page.
+<p>
+It holds no environment variables, JVM arguments or class path: those may carry secrets.</div>
 </div>
 </section>
 <section class="summary">
@@ -125,16 +148,26 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,int,long)" class="member-name-link">CuSystemInfo</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,long,java.time.Instant,java.time.Duration,int,long,long,long,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">CuSystemInfo</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osVersion,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVersion,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVendor,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;vmName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;javaHome,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;currentDir,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;tempDir,
+ long&nbsp;pid,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;startTime,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;uptime,
  int&nbsp;processors,
- long&nbsp;maxMemoryMb)</code></div>
+ long&nbsp;maxMemoryMb,
+ long&nbsp;totalMemoryMb,
+ long&nbsp;freeMemoryMb,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultCharset,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timeZone,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;locale)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates an instance of a <code>CuSystemInfo</code> record class.</div>
 </div>
@@ -160,10 +193,20 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-currentDir"><code>currentDir</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#defaultCharset()" class="member-name-link">defaultCharset</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-defaultCharset"><code>defaultCharset</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#freeMemoryMb()" class="member-name-link">freeMemoryMb</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-freeMemoryMb"><code>freeMemoryMb</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
@@ -190,35 +233,75 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-javaVersion"><code>javaVersion</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maxMemoryMb()" class="member-name-link">maxMemoryMb</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#locale()" class="member-name-link">locale</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-locale"><code>locale</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maxMemoryMb()" class="member-name-link">maxMemoryMb</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-maxMemoryMb"><code>maxMemoryMb</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#osName()" class="member-name-link">osName</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#osName()" class="member-name-link">osName</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-osName"><code>osName</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#processors()" class="member-name-link">processors</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#osVersion()" class="member-name-link">osVersion</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-osVersion"><code>osVersion</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pid()" class="member-name-link">pid</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-pid"><code>pid</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#processors()" class="member-name-link">processors</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-processors"><code>processors</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startTime()" class="member-name-link">startTime</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-startTime"><code>startTime</code></a> record component.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tempDir()" class="member-name-link">tempDir</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-tempDir"><code>tempDir</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#timeZone()" class="member-name-link">timeZone</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-timeZone"><code>timeZone</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#userName()" class="member-name-link">userName</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#totalMemoryMb()" class="member-name-link">totalMemoryMb</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#uptime()" class="member-name-link">uptime</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-uptime"><code>uptime</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#userName()" class="member-name-link">userName</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-userName"><code>userName</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#vmName()" class="member-name-link">vmName</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-vmName"><code>vmName</code></a> record component.</div>
 </div>
 </div>
 </div>
@@ -238,32 +321,52 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,int,long)">
+<section class="detail" id="&lt;init&gt;(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,long,java.time.Instant,java.time.Duration,int,long,long,long,java.lang.String,java.lang.String,java.lang.String)">
 <h3>CuSystemInfo</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">CuSystemInfo</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">CuSystemInfo</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osVersion,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVersion,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVendor,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;vmName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;javaHome,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;currentDir,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;tempDir,
+ long&nbsp;pid,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;startTime,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;uptime,
  int&nbsp;processors,
- long&nbsp;maxMemoryMb)</span></div>
+ long&nbsp;maxMemoryMb,
+ long&nbsp;totalMemoryMb,
+ long&nbsp;freeMemoryMb,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultCharset,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timeZone,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;locale)</span></div>
 <div class="block">Creates an instance of a <code>CuSystemInfo</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>hostName</code> - the value for the <a href="#param-hostName"><code>hostName</code></a> record component</dd>
 <dd><code>userName</code> - the value for the <a href="#param-userName"><code>userName</code></a> record component</dd>
 <dd><code>osName</code> - the value for the <a href="#param-osName"><code>osName</code></a> record component</dd>
+<dd><code>osVersion</code> - the value for the <a href="#param-osVersion"><code>osVersion</code></a> record component</dd>
 <dd><code>javaVersion</code> - the value for the <a href="#param-javaVersion"><code>javaVersion</code></a> record component</dd>
 <dd><code>javaVendor</code> - the value for the <a href="#param-javaVendor"><code>javaVendor</code></a> record component</dd>
+<dd><code>vmName</code> - the value for the <a href="#param-vmName"><code>vmName</code></a> record component</dd>
 <dd><code>javaHome</code> - the value for the <a href="#param-javaHome"><code>javaHome</code></a> record component</dd>
 <dd><code>currentDir</code> - the value for the <a href="#param-currentDir"><code>currentDir</code></a> record component</dd>
 <dd><code>tempDir</code> - the value for the <a href="#param-tempDir"><code>tempDir</code></a> record component</dd>
+<dd><code>pid</code> - the value for the <a href="#param-pid"><code>pid</code></a> record component</dd>
+<dd><code>startTime</code> - the value for the <a href="#param-startTime"><code>startTime</code></a> record component</dd>
+<dd><code>uptime</code> - the value for the <a href="#param-uptime"><code>uptime</code></a> record component</dd>
 <dd><code>processors</code> - the value for the <a href="#param-processors"><code>processors</code></a> record component</dd>
 <dd><code>maxMemoryMb</code> - the value for the <a href="#param-maxMemoryMb"><code>maxMemoryMb</code></a> record component</dd>
+<dd><code>totalMemoryMb</code> - the value for the <a href="#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component</dd>
+<dd><code>freeMemoryMb</code> - the value for the <a href="#param-freeMemoryMb"><code>freeMemoryMb</code></a> record component</dd>
+<dd><code>defaultCharset</code> - the value for the <a href="#param-defaultCharset"><code>defaultCharset</code></a> record component</dd>
+<dd><code>timeZone</code> - the value for the <a href="#param-timeZone"><code>timeZone</code></a> record component</dd>
+<dd><code>locale</code> - the value for the <a href="#param-locale"><code>locale</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -280,10 +383,10 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="current()">
 <h3>current</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-39">current</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-69">current</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>the facts about the current JVM and host</dd>
+<dd>the facts about this JVM and host at this moment</dd>
 </dl>
 </div>
 </section>
@@ -292,7 +395,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">toString</a></span>()</div>
 <div class="block">Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -307,7 +410,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="hashCode()">
 <h3>hashCode</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">hashCode</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">hashCode</a></span>()</div>
 <div class="block">Returns a hash code value for this object. The value is derived from the hash code of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -322,7 +425,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
 <div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>; primitive components are compared with the <code>compare</code> method from their corresponding wrapper classes.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -339,7 +442,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="hostName()">
 <h3>hostName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">hostName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">hostName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-hostName"><code>hostName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -352,7 +455,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="userName()">
 <h3>userName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">userName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">userName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-userName"><code>userName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -365,7 +468,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="osName()">
 <h3>osName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">osName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">osName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-osName"><code>osName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -375,10 +478,23 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 </section>
 </li>
 <li>
+<section class="detail" id="osVersion()">
+<h3>osVersion</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">osVersion</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-osVersion"><code>osVersion</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-osVersion"><code>osVersion</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="javaVersion()">
 <h3>javaVersion</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">javaVersion</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">javaVersion</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-javaVersion"><code>javaVersion</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -391,7 +507,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="javaVendor()">
 <h3>javaVendor</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">javaVendor</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">javaVendor</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-javaVendor"><code>javaVendor</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -401,10 +517,23 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 </section>
 </li>
 <li>
+<section class="detail" id="vmName()">
+<h3>vmName</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">vmName</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-vmName"><code>vmName</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-vmName"><code>vmName</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="javaHome()">
 <h3>javaHome</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">javaHome</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">javaHome</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-javaHome"><code>javaHome</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -417,7 +546,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="currentDir()">
 <h3>currentDir</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">currentDir</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">currentDir</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-currentDir"><code>currentDir</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -430,7 +559,7 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="tempDir()">
 <h3>tempDir</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">tempDir</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">tempDir</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-tempDir"><code>tempDir</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -440,10 +569,49 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 </section>
 </li>
 <li>
+<section class="detail" id="pid()">
+<h3>pid</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">pid</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-pid"><code>pid</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-pid"><code>pid</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="startTime()">
+<h3>startTime</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">startTime</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-startTime"><code>startTime</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-startTime"><code>startTime</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="uptime()">
+<h3>uptime</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">uptime</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-uptime"><code>uptime</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-uptime"><code>uptime</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="processors()">
 <h3>processors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">processors</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">processors</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-processors"><code>processors</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -456,11 +624,76 @@ Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"
 <section class="detail" id="maxMemoryMb()">
 <h3>maxMemoryMb</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-23">maxMemoryMb</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">maxMemoryMb</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-maxMemoryMb"><code>maxMemoryMb</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-maxMemoryMb"><code>maxMemoryMb</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="totalMemoryMb()">
+<h3>totalMemoryMb</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">totalMemoryMb</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="freeMemoryMb()">
+<h3>freeMemoryMb</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">freeMemoryMb</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-freeMemoryMb"><code>freeMemoryMb</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-freeMemoryMb"><code>freeMemoryMb</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="defaultCharset()">
+<h3>defaultCharset</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">defaultCharset</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-defaultCharset"><code>defaultCharset</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-defaultCharset"><code>defaultCharset</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="timeZone()">
+<h3>timeZone</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">timeZone</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-timeZone"><code>timeZone</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-timeZone"><code>timeZone</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="locale()">
+<h3>locale</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">locale</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-locale"><code>locale</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-locale"><code>locale</code></a> record component</dd>
 </dl>
 </div>
 </section>

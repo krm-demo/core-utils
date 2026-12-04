@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/39bf631e61c69fc4b76128ca57d6005362b28f7b">sources at 39bf631e61c6</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/528ca4e51fa97581ae713ccaa9abaee1a14266a0">sources at 528ca4e51fa9</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -270,7 +270,7 @@ and stream or var-args-arrays of <a href="https://docs.oracle.com/en/java/javase
 <dd>
 <div class="block">A snapshot of the most useful facts about the running JVM and its host, taken with <a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#current()"><code>CuSystemInfo.current()</code></a>.</div>
 </dd>
-<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,int,long)" class="member-name-link">CuSystemInfo(String, String, String, String, String, Path, Path, Path, int, long)</a> - Constructor for record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,long,java.time.Instant,java.time.Duration,int,long,long,long,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">CuSystemInfo(String, String, String, String, String, String, String, Path, Path, Path, long, Instant, Duration, int, long, long, long, String, String, String)</a> - Constructor for record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>CuSystemInfo</code> record class.</div>
 </dd>
@@ -318,6 +318,10 @@ Each part can be shown in its own column, so a list of events sorted by time sta
 <dd>
 <div class="block">The default format of the day of the week is English USA three letters
 (like <code>Mon</code>, <code>Tue</code>, <code>Wed</code>, <code>Thu</code>, <code>Fri</code>, <code>Sat</code>, <code>Sun</code>)</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#defaultCharset()" class="member-name-link">defaultCharset()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-defaultCharset"><code>defaultCharset</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#descent()" class="member-name-link">descent()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
 <dd>&nbsp;</dd>
@@ -404,6 +408,10 @@ that allows to use it in HTML-attributes
 that allows to use it in HTML-attributes
 (for HTTP-URL parameter - additional URL-encoding should be applied).</div>
 </dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#entriesCount()" class="member-name-link">entriesCount()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-entriesCount"><code>entriesCount</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/collect/CuStreams.html#entryIsValid(java.util.Map.Entry)" class="member-name-link">entryIsValid(Map.Entry)</a> - Static method in class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/CuStreams.html" title="class in org.krmdemo.core.collect">CuStreams</a></dt>
 <dd>
 <div class="block">The filter of all map-building methods of this class: an entry is skipped when it is <code>null</code>,
@@ -458,6 +466,10 @@ or its key or value is <code>null</code> (JDK's collectors reject those) or blan
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#foreground()" class="member-name-link">foreground()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.html#param-foreground"><code>foreground</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#freeMemoryMb()" class="member-name-link">freeMemoryMb()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-freeMemoryMb"><code>freeMemoryMb</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#function(java.lang.String)" class="member-name-link">function(String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
@@ -705,13 +717,12 @@ comparing all parts of <b>the previous</b> item and this one.</div>
 <div class="block">Custom Jackson-Module that provides serialization and deserialization for <a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a>,
 which is useful to register in <code>ObjectMapper</code></div>
 </dd>
-<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#jarFile()" class="member-name-link">jarFile()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
-<dd>
-<div class="block">Returns the value of the <code>jarFile</code> record component.</div>
-</dd>
 <dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html" class="type-name-link" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a> - Record Class in <a href="org/krmdemo/core/sysinfo/package-summary.html">org.krmdemo.core.sysinfo</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#%3Cinit%3E(java.util.jar.JarFile)" class="member-name-link">JarFileInfo(JarFile)</a> - Constructor for record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">What a jar file tells about itself, read at once by <a href="org/krmdemo/core/sysinfo/JarFileInfo.html#read(java.nio.file.Path)"><code>JarFileInfo.read(Path)</code></a> (the jar is closed afterwards):
+its manifest and the Maven projects packed in it.</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#%3Cinit%3E(java.nio.file.Path,long,java.time.Instant,int,java.util.NavigableMap,java.util.NavigableMap,java.util.NavigableMap)" class="member-name-link">JarFileInfo(Path, long, Instant, int, NavigableMap, NavigableMap, NavigableMap)</a> - Constructor for record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>JarFileInfo</code> record class.</div>
 </dd>
@@ -821,6 +832,10 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 <dl class="index">
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#labels(java.lang.String,java.lang.String)" class="member-name-link">labels(String, String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#lastModified()" class="member-name-link">lastModified()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-lastModified"><code>lastModified</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/LaTeXSvg.html#latex(java.lang.String)" class="member-name-link">latex(String)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html" class="type-name-link" title="class in org.krmdemo.core.plot">LaTeX</a> - Class in <a href="org/krmdemo/core/plot/package-summary.html">org.krmdemo.core.plot</a></dt>
@@ -910,12 +925,24 @@ and throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
 <div class="block">Loading the content of <code>file</code> as list of lines,
 where each line is an element of returning <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link"><code>String</code></a>.</div>
 </dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#locale()" class="member-name-link">locale()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-locale"><code>locale</code></a> record component.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:M">M</h2>
 <dl class="index">
 <dt><a href="org/krmdemo/core/CoreUtilsMain.html#main(java.lang.String...)" class="member-name-link">main(String...)</a> - Static method in class org.krmdemo.core.<a href="org/krmdemo/core/CoreUtilsMain.html" title="class in org.krmdemo.core">CoreUtilsMain</a></dt>
 <dd>
 <div class="block">JVM entry-point</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#manifestMain()" class="member-name-link">manifestMain()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-manifestMain"><code>manifestMain</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#manifestSections()" class="member-name-link">manifestSections()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-manifestSections"><code>manifestSections</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/sysinfo/SysDump.html#mapAsJson(java.util.Map,int)" class="member-name-link">mapAsJson(Map, int)</a> - Static method in class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/SysDump.html" title="class in org.krmdemo.core.sysinfo">SysDump</a></dt>
 <dd>&nbsp;</dd>
@@ -954,6 +981,10 @@ that is expected to be at classpath as a resource with path:</div>
 <dd>
 <div class="block">Loading the build-information from properties-file, whose resource-path
 depends on passed <code>mavenProjectGroup</code> and <code>mavenProjectArtifact</code></div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#mavenProjects()" class="member-name-link">mavenProjects()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-mavenProjects"><code>mavenProjects</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#maxMemoryMb()" class="member-name-link">maxMemoryMb()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
 <dd>
@@ -1054,6 +1085,10 @@ without necessity to handle multiple checked exceptions</div>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-osName"><code>osName</code></a> record component.</div>
 </dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#osVersion()" class="member-name-link">osVersion()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-osVersion"><code>osVersion</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#OVERWRITE" class="member-name-link">OVERWRITE</a> - Enum constant in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
 <dd>
 <div class="block">The default merging-function, that emulates the behaviour of consecutive invocation
@@ -1088,6 +1123,10 @@ into <a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmd
 <div class="block">Parse the result of <a href="org/krmdemo/core/time/DateTimeParts.html#dump()"><code>DateTimeParts.dump()</code></a> or <a href="org/krmdemo/core/time/DateTimeParts.html#dumpNoWeek()"><code>DateTimeParts.dumpNoWeek()</code></a>
 back to original instance of <a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a>.</div>
 </dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#path()" class="member-name-link">path()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-path"><code>path</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/io/CuFiles.html#pathParts(java.nio.file.Path)" class="member-name-link">pathParts(Path)</a> - Static method in class org.krmdemo.core.io.<a href="org/krmdemo/core/io/CuFiles.html" title="class in org.krmdemo.core.io">CuFiles</a></dt>
 <dd>
 <div class="block">Getting the sequence of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link"><code>Path</code></a>-components as <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html" title="class or interface in java.util.stream" class="external-link"><code>Stream&lt;String&gt;</code></a>.</div>
@@ -1106,6 +1145,10 @@ back to original instance of <a href="org/krmdemo/core/time/DateTimeParts.html" 
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#paths(double,double,java.lang.String)" class="member-name-link">paths(double, double, String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#pid()" class="member-name-link">pid()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-pid"><code>pid</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#plain()" class="member-name-link">plain()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#PLAIN" class="member-name-link">PLAIN</a> - Static variable in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
@@ -1234,6 +1277,8 @@ which are <b>sorted</b> in <b>descending</b> order, but <b>not distinct</b>.</di
 <dd>
 <div class="block">Getting a random uppercased string</div>
 </dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#read(java.nio.file.Path)" class="member-name-link">read(Path)</a> - Static method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/io/CuFiles.html#removePathSilent(java.nio.file.Path)" class="member-name-link">removePathSilent(Path)</a> - Static method in class org.krmdemo.core.io.<a href="org/krmdemo/core/io/CuFiles.html" title="class in org.krmdemo.core.io">CuFiles</a></dt>
 <dd>
 <div class="block">The same as <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#deleteIfExists(java.nio.file.Path)" title="class or interface in java.nio.file" class="external-link"><code>Files.deleteIfExists(Path)</code></a>, but ignore any kind of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link"><code>IOException</code></a>.</div>
@@ -1324,6 +1369,10 @@ and the returned value is <a href="https://docs.oracle.com/en/java/javase/21/doc
 </dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#size(double)" class="member-name-link">size(double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#sizeBytes()" class="member-name-link">sizeBytes()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/JarFileInfo.html#param-sizeBytes"><code>sizeBytes</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/collect/CuStreams.html#sortedMap(java.util.Map.Entry...)" class="member-name-link">sortedMap(Map.Entry...)</a> - Static method in class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/CuStreams.html" title="class in org.krmdemo.core.collect">CuStreams</a></dt>
 <dd>
 <div class="block">Transform the var-args-arrays of entries into the sorted map,
@@ -1371,6 +1420,10 @@ with the passed <code>mergeFunction</code>.</div>
 <dt><a href="org/krmdemo/core/text/CuStrings.html#splitWordsList(java.lang.String)" class="member-name-link">splitWordsList(String)</a> - Static method in class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuStrings.html" title="class in org.krmdemo.core.text">CuStrings</a></dt>
 <dd>
 <div class="block">Split the passed sentence on alphanumeric words</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#startTime()" class="member-name-link">startTime()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-startTime"><code>startTime</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/text/CuStrings.html#streamChars(java.lang.CharSequence)" class="member-name-link">streamChars(CharSequence)</a> - Static method in class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuStrings.html" title="class in org.krmdemo.core.text">CuStrings</a></dt>
 <dd>&nbsp;</dd>
@@ -1442,6 +1495,10 @@ and on the current time (because of <a href="https://en.wikipedia.org/wiki/Dayli
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#THROW" class="member-name-link">THROW</a> - Enum constant in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
 <dd>
 <div class="block">This merging-function guarantees that the source stream does not contain entries with the same keys.</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#timeZone()" class="member-name-link">timeZone()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-timeZone"><code>timeZone</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#title(java.lang.String)" class="member-name-link">title(String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
@@ -1558,11 +1615,19 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 </dd>
 <dt><a href="org/krmdemo/core/time/DateTimeParts.html#toString()" class="member-name-link">toString()</a> - Method in class org.krmdemo.core.time.<a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time">DateTimeParts</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#totalMemoryMb()" class="member-name-link">totalMemoryMb()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.html#toTree(java.lang.Object)" class="member-name-link">toTree(Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:U">U</h2>
 <dl class="index">
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#uptime()" class="member-name-link">uptime()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-uptime"><code>uptime</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#userName()" class="member-name-link">userName()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-userName"><code>userName</code></a> record component.</div>
@@ -1605,6 +1670,10 @@ the order they are declared.</div>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
+</dd>
+<dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#vmName()" class="member-name-link">vmName()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-vmName"><code>vmName</code></a> record component.</div>
 </dd>
 </dl>
 <h2 class="title" id="I:W">W</h2>
