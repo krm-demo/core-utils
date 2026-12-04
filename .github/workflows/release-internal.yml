@@ -59,11 +59,18 @@ jobs:
       - name: Build, test, sign and publish
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          ORG_GRADLE_PROJECT_signing.gnupg.keyName: ${{ vars.GPG_KEY_ID }}
-          ORG_GRADLE_PROJECT_signing.gnupg.passphrase: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           ORG_GRADLE_PROJECT_GitHubPackagesUsername: ${{ github.actor }}
           ORG_GRADLE_PROJECT_GitHubPackagesPassword: ${{ github.token }}
         run: |
+          set -euo pipefail
+          # Sign in memory (cu.library-conventions: GPG_SIGNING_KEY_ARMORED + GPG_PASSPHRASE) with the armored secret
+          # key of the key imported above. The gnupg mode never saw its key name through ORG_GRADLE_PROJECT_*, so
+          # nothing was signed up to 21.30.4.
+          GPG_SIGNING_KEY_ARMORED="$(gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --armor --export-secret-keys "$GPG_KEY_ID")"
+          export GPG_SIGNING_KEY_ARMORED
           ./gradlew build docs \
             publishAllPublicationsToStagingRepository \
             publishAllPublicationsToGitHubPackagesRepository
@@ -74,6 +81,13 @@ jobs:
         run: |
           set -euo pipefail
           cd build/staging-deploy
+          # every published file needs its signature: Maven Central rejects a bundle without them
+          UNSIGNED=$(find . -type f \( -name '*.jar' -o -name '*.pom' -o -name '*.module' \) \
+                       -exec sh -c '[ -f "$1.asc" ] || echo "$1"' _ {} \;)
+          if [ -n "$UNSIGNED" ]; then
+            echo "::error::files without a .asc signature:"; echo "$UNSIGNED"; exit 1
+          fi
+          echo "- signed: $(find . -name '*.asc' | wc -l) signatures" >> "$GITHUB_STEP_SUMMARY"
           # the bundle is the Maven layout of the signed files; repository metadata is not part of it
           zip -q -r "../core-utils-$VERSION-bundle.zip" . -x '*maven-metadata*'
           unzip -l "../core-utils-$VERSION-bundle.zip" | tail -1

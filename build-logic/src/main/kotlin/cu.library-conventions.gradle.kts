@@ -106,7 +106,8 @@ publishing {
 
 // Signing (only when a key is given, so local builds and pull requests need no key):
 // - GPG_SIGNING_KEY_ARMORED (+ GPG_PASSPHRASE): an ASCII-armored secret key, kept in memory;
-// - -Psigning.gnupg.keyName=<id> (+ -Psigning.gnupg.passphrase): a key already imported into the local gpg.
+// - -Psigning.gnupg.keyName=<id> (+ -Psigning.gnupg.passphrase) on the command line: a key in the local gpg.
+//   (ORG_GRADLE_PROJECT_* variables don't reach providers.gradleProperty here; release-internal uses the armored key.)
 val armoredKey = providers.environmentVariable("GPG_SIGNING_KEY_ARMORED")
 val gpgKeyName = providers.gradleProperty("signing.gnupg.keyName")
 val signingPassword = providers.environmentVariable("GPG_PASSPHRASE")
