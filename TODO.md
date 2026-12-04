@@ -28,14 +28,19 @@ on), so merged branches delete themselves.
 
 ## 2. A public release to Maven Central
 
-The newest version on Maven Central is still `21.0.2` (Aug 2025). `21.30.1`–`21.30.3` are internal releases
-(GitHub Packages only). So `core-utils-badges`, `core-utils-index`, `core-utils-javadoc` and the Gradle-built
-`th-tool` are not on Maven Central yet, and:
+The newest version on Maven Central is `21.28.001` (Nov 2025), `core-utils` only. `core-utils-badges`,
+`core-utils-index`, `core-utils-javadoc` and `th-tool` have never been published there; `21.30.1`–`21.30.4` are
+internal releases (GitHub Packages and a GitHub pre-release with the bundle).
 
-- `jbang th-tool@krm-demo/core-utils` and the `th-tool` action resolve `RELEASE` from Maven Central, so they get
-  the newest public release, not what is on `main` or in the internal releases. Check what they run today.
-- krm-demo/ai-plans-instr compiles `core-utils-badges` from source at a pinned commit (`CORE_UTILS_REF` in its
-  `build.yml`) until it can depend on it from Maven Central.
+What stood in the way, and where it stands:
 
-To decide: when to make the next internal release (`release-internal`) and promote it with `release-public`. The
-secrets and the `maven-central` environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
+- **Signatures.** Up to `21.30.4` the bundles had no `.asc` files: the gnupg signing never saw its key name
+  through `ORG_GRADLE_PROJECT_*`. `release-internal` now signs in memory with the armored key and fails when any
+  jar, pom or module file is unsigned.
+- **Maven Central secrets.** `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (a user token of
+  central.sonatype.com) must be set, or the bundle is not validated and `release-public` cannot upload it.
+
+Then: an internal release (validated by Central), and `release-public` (approved in the environment `maven-central`).
+Until then `jbang th-tool@krm-demo/core-utils` and the `th-tool` action, which resolve `RELEASE` from Maven Central,
+do not find th-tool; krm-demo/ai-plans-instr builds what it needs from source or reads GitHub Packages.
+The secrets and the environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
