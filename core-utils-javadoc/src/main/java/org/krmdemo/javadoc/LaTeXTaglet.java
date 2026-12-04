@@ -33,21 +33,12 @@ public class LaTeXTaglet extends CuTaglet {
 
     @Override
     protected String render(String text, Element element) {
-        return draw(text, INLINE_SIZE, "cu-latex");
-    }
-
-    /**
-     * @param latex   the formula
-     * @param size    the font size, px
-     * @param classes CSS classes of the wrapping {@code <span>}
-     * @return the SVG, its baseline on the baseline of the text around it
-     */
-    static String draw(String latex, double size, String classes) {
-        LaTeX formula = LaTeX.of(latex.strip()).size(size);
-        // LaTeX.svg() pads by 0.3 of the size: the baseline is that much above the bottom, plus the depth
-        double below = formula.descent() + size * 0.3;
-        return String.format(Locale.ROOT, "<span class=\"%s\" style=\"vertical-align:-%.1fpx\">%s</span>",
-            classes, below, formula.html());
+        LaTeX formula = LaTeX.of(text.strip()).size(INLINE_SIZE);
+        // LaTeX.svg() pads by 0.3 of the size on every side: the baseline is the pad plus the depth above the bottom,
+        // and a negative margin takes the side pads back, so the formula sits in the text like a word
+        double pad = INLINE_SIZE * 0.3;
+        return String.format(Locale.ROOT, "<span class=\"cu-latex\" style=\"vertical-align:-%.1fpx;margin:0 -%.1fpx\">%s</span>",
+            formula.descent() + pad, pad, formula.html());
     }
 
     /**
@@ -65,7 +56,7 @@ public class LaTeXTaglet extends CuTaglet {
 
         @Override
         protected String render(String text, Element element) {
-            return draw(text, BLOCK_SIZE, "cu-latex cu-latex-block");
+            return "<span class=\"cu-latex cu-latex-block\">" + LaTeX.of(text.strip()).size(BLOCK_SIZE).html() + "</span>";
         }
     }
 }

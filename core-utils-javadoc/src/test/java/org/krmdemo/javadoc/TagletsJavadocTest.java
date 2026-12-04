@@ -70,7 +70,7 @@ class TagletsJavadocTest {
         // {@cu.latex}, {@cu.latex.block}, {@cu.dot}
         // {@cu.latex}: drawn as SVG paths at build time (no KaTeX, no fonts), plain text for screen readers
         assertThat(html).contains("<span class=\"cu-latex\" style=\"vertical-align:-").contains("aria-label=\"x").contains("&lt; y\"");
-        assertThat(html).contains("<span class=\"cu-latex cu-latex-block\" style=\"vertical-align:-").contains("<path");
+        assertThat(html).contains("<span class=\"cu-latex cu-latex-block\"><svg").contains("<path");
         assertThat(html).doesNotContain("katex");
         assertThat(html).contains("<pre class=\"cu-dot\">digraph { a -&gt; b }</pre>");
         assertThat(html).contains("{@cu.dot: the graph is missing}");
