@@ -1,43 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeXTaglet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-javadoc</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.javadoc</a> &gt; <span class="el_source">LaTeXTaglet.java</span></div><h1>LaTeXTaglet.java</h1><pre class="source lang-java linenums">package org.krmdemo.javadoc;
 
+import org.krmdemo.core.plot.LaTeX;
+
 import javax.lang.model.element.Element;
+import java.util.Locale;
 
 /**
  * {@code {@cu.latex formula}} - a LaTeX formula inside the text, like {@code {@cu.latex O(n \log n)}}.
- * The formula is rendered in the browser by KaTeX (see {@code cu-javadoc.js}); without JavaScript
- * the reader still sees the LaTeX source.
+ * &lt;p&gt;
+ * The formula is drawn while JavaDoc runs, by {@link LaTeX} of core-utils: an inline SVG whose letters are paths
+ * (Latin Modern), so the page needs no JavaScript, no fonts and no CDN, works offline and looks the same as the
+ * formulas in th-tool pictures and pages. Screen readers get the formula as plain text ({@code x²}, {@code α₁}).
+ * &lt;p&gt;
+ * core-utils draws a subset of LaTeX math (see {@code LaTeXSvg}); unknown commands are shown as written.
+ * Pages that need all of LaTeX can still use KaTeX or MathJax with {@link LaTeX#katex()}.
  */
-<span class="fc" id="L10">public class LaTeXTaglet extends CuTaglet {</span>
+<span class="fc" id="L18">public class LaTeXTaglet extends CuTaglet {</span>
 
     /** the name of the tag */
     public static final String NAME = &quot;cu.latex&quot;;
 
+    /** the font size of an inline formula, px: a little larger than the JavaDoc text */
+    static final double INLINE_SIZE = 17;
+
+    /** the font size of a block formula, px */
+    static final double BLOCK_SIZE = 21;
+
     @Override
     public String getName() {
-<span class="fc" id="L17">        return NAME;</span>
+<span class="fc" id="L31">        return NAME;</span>
     }
 
     @Override
     protected String render(String text, Element element) {
-<span class="fc" id="L22">        return &quot;&lt;span class=\&quot;cu-latex\&quot;&gt;&quot; + escape(text) + &quot;&lt;/span&gt;&quot;;</span>
+<span class="fc" id="L36">        return draw(text, INLINE_SIZE, &quot;cu-latex&quot;);</span>
+    }
+
+    /**
+     * @param latex   the formula
+     * @param size    the font size, px
+     * @param classes CSS classes of the wrapping {@code &lt;span&gt;}
+     * @return the SVG, its baseline on the baseline of the text around it
+     */
+    static String draw(String latex, double size, String classes) {
+<span class="fc" id="L46">        LaTeX formula = LaTeX.of(latex.strip()).size(size);</span>
+        // LaTeX.svg() pads by 0.3 of the size: the baseline is that much above the bottom, plus the depth
+<span class="fc" id="L48">        double below = formula.descent() + size * 0.3;</span>
+<span class="fc" id="L49">        return String.format(Locale.ROOT, &quot;&lt;span class=\&quot;%s\&quot; style=\&quot;vertical-align:-%.1fpx\&quot;&gt;%s&lt;/span&gt;&quot;,</span>
+<span class="fc" id="L50">            classes, below, formula.html());</span>
     }
 
     /**
      * {@code {@cu.latex.block formula}} - a LaTeX formula on a line of its own, centered.
      */
-<span class="fc" id="L28">    public static class Block extends CuTaglet {</span>
+<span class="fc" id="L56">    public static class Block extends CuTaglet {</span>
 
         /** the name of the tag */
         public static final String NAME = &quot;cu.latex.block&quot;;
 
         @Override
         public String getName() {
-<span class="fc" id="L35">            return NAME;</span>
+<span class="fc" id="L63">            return NAME;</span>
         }
 
         @Override
         protected String render(String text, Element element) {
-<span class="fc" id="L40">            return &quot;&lt;span class=\&quot;cu-latex cu-latex-block\&quot;&gt;&quot; + escape(text) + &quot;&lt;/span&gt;&quot;;</span>
+<span class="fc" id="L68">            return draw(text, BLOCK_SIZE, &quot;cu-latex cu-latex-block&quot;);</span>
         }
     }
 }
