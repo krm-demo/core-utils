@@ -5,14 +5,15 @@ Remove an item when it is done.
 
 ## 1. Delete the merged branches
 
-All 18 branches besides `main` and `gh-pages` are merged, or superseded by a merged branch; nothing on them is
-lost. Checked on 4 Dec: each one's last commit is the head of its merged PR, or the branch has nothing that `main`
+All 19 branches besides `main` and `gh-pages` are merged, or superseded by a merged branch; nothing on them is
+lost (`docs/todo` is the branch of the PR that added this file). Checked on 4 Dec: each one's last commit is the head of its merged PR, or the branch has nothing that `main`
 lacks. `catalog-pages` (PR #4, closed) was superseded by `release-catalog-badges` (#5, merged).
 
 ```bash
 git push origin --delete apache-license catalog-pages cu-names date-time-parts demo-tests deps-upgrade docs-links \
   latex-taglet linked-map-with-nulls reengineer/gradle release-catalog-badges release-fixes svg-paths \
-  th-tool-cu-facade th-tool-docs-site-helpers th-tool-markdown-files th-tool-optional-vars-dir th-tool-path-history
+  th-tool-cu-facade th-tool-docs-site-helpers th-tool-markdown-files th-tool-optional-vars-dir th-tool-path-history \
+  docs/todo
 ```
 
 Then turn on **Settings → General → Automatically delete head branches** (it is off here; ai-plans-instr has it
