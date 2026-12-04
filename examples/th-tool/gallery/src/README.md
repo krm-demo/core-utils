@@ -51,7 +51,8 @@ The description of the first plot, as th-tool's dump shows it (multi-color YAML,
 
 ![plots.parabola of var-gallery.json](parabola.yaml.svg)
 
-## [(${gallery.euler.name})]
+<th:block th:with="L=${gallery.euler.lang.en}">
+## [(${L.title})]
 
 [(${cu.tex(gallery.euler.tex).mdBlock()})]
 
@@ -63,7 +64,7 @@ Five fundamental constants in one equation, each used exactly once:
 
 | | constant | value | what it is |
 |:-:|---|---|---|
-<th:block th:each="c : ${gallery.euler.constants}">| [(${cu.tex(cu.colored(c.color, c.tex)).md()})] | [(${c.name})] | [(${cu.tex(c.value).md()})] | [(${cu.toPlain(c.lines, ' ')})] |
+<th:block th:each="c, s : ${gallery.euler.constants}">| [(${cu.tex(cu.colored(c.color, c.tex)).md()})] | [(${L.names[s.index]})] | [(${cu.tex(c.value).md()})] | [(${cu.toPlain(L.lines[s.index], ' ')})] |
 </th:block>
 Why it holds: Euler's formula [(${cu.tex(gallery.euler.formula).md()})] at $\theta = \pi$ gives
 [(${cu.tex(gallery.euler.atPi).md()})], so $e^{i\pi} + 1 = 0$.
@@ -72,10 +73,21 @@ Computed by th-tool while generating this page, in double precision:
 `cos(π) = [(${cu.Math.cos(cu.Math.PI)})]` and `sin(π) = [(${cu.Math.sin(cu.Math.PI)})]`,
 which is not exactly 0: the nearest double to π is not π.
 
-One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils
-(embedded fonts: the same picture in every browser and viewer), `.md()` and `.mdBlock()` give `$…$` for GitHub's
-MathJax (same symbols and colors, MathJax's own layout), and `cu.tex(f)` alone is plain text: `[(${cu.tex(gallery.euler.tex)})]`.
+One formula, written once in TeX, for every output: `cu.tex(f).svg()` and `.html()` draw it with core-utils,
+`.md()` and `.mdBlock()` give `$…$` for GitHub's MathJax (the same symbols, colors and Computer Modern letters), and
+`cu.tex(f)` alone is plain text: `[(${cu.tex(gallery.euler.tex)})]`.
+
+No fonts: in every SVG here each letter is a path (Latin Modern, the Computer Modern of TeX, and the matching AMS
+Cyrillic), laid out with TeX's rules: italic variables, upright words and digits, TeX's spaces around `+` and `=`,
+70% scripts, stacked fractions. Nothing is left for a browser, GitHub or an SVG editor to resolve, so nothing can
+get lost.
 
 The same formula as a standalone SVG card, with the same colors:
 
-![formula card: [(${gallery.euler.name})]](euler.svg)
+![formula card: [(${L.title})]](euler.svg)
+
+The same card in Russian, from the same template: the language comes from the file name,
+[`src/euler.ru.svg`](../src/euler.ru.svg) is one line, `th:replace` of the card in [`src/euler.svg`](../src/euler.svg):
+
+![карточка: [(${gallery.euler.lang.ru.title})]](euler.ru.svg)
+</th:block>

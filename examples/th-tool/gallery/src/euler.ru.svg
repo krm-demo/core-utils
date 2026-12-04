@@ -1,0 +1,1 @@
+<svg th:replace="~{${tth.sibling('euler.svg')} :: euler}">the card of euler.svg in Russian: the language comes from the file name</svg>

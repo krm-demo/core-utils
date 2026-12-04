@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.krmdemo.core.plot.SvgText;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 
 import java.io.IOException;
@@ -68,8 +69,6 @@ public final class CuDump {
         .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
         .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
         .build();
-
-    private static final String MONOSPACE = org.krmdemo.core.plot.SvgFonts.MONO;
 
     private final Syntax syntax;
     private final JsonNode root;
@@ -231,7 +230,7 @@ public final class CuDump {
         if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {
             sb.append(" style=\"background:").append(theme.cssBackground())
                 .append(";color:").append(theme.cssForeground())
-                .append(";font-family:").append(MONOSPACE.replace("'", "&#39;"))
+                .append(";font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace")
                 .append(";font-size:").append(fontSize).append("px;padding:0.75em 1em;border-radius:6px\"");
         }
         sb.append('>');
@@ -279,14 +278,15 @@ public final class CuDump {
     // --------------------------------------------- SVG ---------------------------------------------
 
     /**
-     * @return the dump as a standalone SVG picture (monospace text; a terminal window if {@link #terminal} was set)
+     * @return the dump as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are
+     * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer
      */
     public String svg() {
         List<List<DumpToken>> lines = lines();
         int maxLen = lines.stream()
             .mapToInt(line -> line.stream().mapToInt(t -> t.text().codePointCount(0, t.text().length())).sum())
             .max().orElse(0);
-        double charWidth = fontSize * 0.6;
+        double charWidth = fontSize * SvgText.MONO_ADVANCE;
         double lineHeight = fontSize * 1.3;
         double pad = fontSize;
         double barHeight = terminalTitle == null ? 0 : fontSize * 2;
@@ -296,11 +296,10 @@ public final class CuDump {
         StringBuilder sb = new StringBuilder();
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width)
             .append("\" height=\"").append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)
-            .append("\" role=\"img\" aria-label=\"").append(Markup.escape(
+            .append("\" font-size=\"").append(fontSize).append("\" role=\"img\" aria-label=\"").append(Markup.escape(
                 terminalTitle == null || terminalTitle.isEmpty() ? syntax + " dump" : terminalTitle))
             .append("\">\n");
-        // the font is in the SVG: a dump looks the same in every browser, on GitHub and in SVG viewers
-        sb.append("<style>").append(org.krmdemo.core.plot.SvgFonts.monoFontFaces()).append("</style>\n");
+        sb.append("<desc>").append(Markup.escape(text())).append("</desc>\n");
         sb.append("<rect width=\"").append(width).append("\" height=\"").append(height)
             .append("\" rx=\"").append(terminalTitle == null ? 6 : 10)
             .append("\" style=\"fill:").append(theme.cssBackground()).append("\"/>\n");
@@ -313,34 +312,31 @@ public final class CuDump {
                 sb.append(String.format(Locale.ROOT, "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"%s\"/>",
                     pad + i * r * 3.2, cy, r, dots[i]));
             }
-            sb.append(String.format(Locale.ROOT,
-                "<text x=\"%.1f\" y=\"%.1f\" font-family=\"%s\" font-size=\"%d\" text-anchor=\"middle\" " +
-                "style=\"fill:%s\" opacity=\"0.7\">%s</text>",
-                width / 2.0, cy + fontSize * 0.35, MONOSPACE, Math.round(fontSize * 0.85),
-                theme.cssForeground(), Markup.escape(terminalTitle)));
+            double titleSize = fontSize * 0.85;
+            double titleW = terminalTitle.codePointCount(0, terminalTitle.length()) * titleSize * SvgText.MONO_ADVANCE;
+            sb.append(SvgText.mono(terminalTitle, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,
+                "style=\"fill:" + theme.cssForeground() + "\" opacity=\"0.7\""));
             sb.append("</g>\n");
         }
-        sb.append(String.format(Locale.ROOT,
-            "<text font-family=\"%s\" font-size=\"%d\" xml:space=\"preserve\" style=\"fill:%s\">\n",
-            MONOSPACE, fontSize, theme.cssForeground()));
+        sb.append("<g style=\"fill:").append(theme.cssForeground()).append("\">\n");
         for (int i = 0; i < lines.size(); i++) {
-            sb.append(String.format(Locale.ROOT, "<tspan x=\"%.1f\" y=\"%.1f\">",
-                pad, barHeight + pad + fontSize * 0.8 + i * lineHeight));
+            double y = barHeight + pad + fontSize * 0.8 + i * lineHeight;
+            int column = 0;
             for (DumpToken token : lines.get(i)) {
-                String text = Markup.escape(token.text());
+                String attrs;
                 if (!theme.colored(token.kind())) {
-                    sb.append(text);
+                    attrs = "";
                 } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
-                    sb.append("<tspan class=\"").append(DumpTheme.cssClass(token.kind())).append("\">")
-                        .append(text).append("</tspan>");
+                    attrs = "class=\"" + DumpTheme.cssClass(token.kind()) + "\"";
                 } else {
-                    sb.append("<tspan style=\"fill:").append(theme.cssColor(token.kind())).append("\">")
-                        .append(text).append("</tspan>");
+                    attrs = "style=\"fill:" + theme.cssColor(token.kind()) + "\"";
                 }
+                sb.append(SvgText.mono(token.text(), pad + column * charWidth, y, fontSize, attrs));
+                column += token.text().codePointCount(0, token.text().length());
             }
-            sb.append("</tspan>\n");
+            sb.append('\n');
         }
-        return sb.append("</text>\n</svg>\n").toString();
+        return sb.append("</g>\n</svg>\n").toString();
     }
 
     /**

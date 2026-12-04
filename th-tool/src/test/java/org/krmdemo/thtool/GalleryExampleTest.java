@@ -32,13 +32,15 @@ class GalleryExampleTest {
             "process-dir", "--input-dir", GALLERY.resolve("src").toString(), "--output-dir", RENDERED.toString());
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
-        List<String> names = List.of("README.md", "index.html", "euler.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
+        List<String> names = List.of("README.md", "index.html", "euler.svg", "euler.ru.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
             "dampedSinc.svg", "logNormal.svg", "sigmoids.svg");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
             if (name.endsWith(".svg")) {
                 // standalone SVG must be well-formed XML, or GitHub and browsers show nothing
                 DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(RENDERED.resolve(name).toFile());
+                // and every letter is a path: there is no font that a viewer could miss
+                assertThat(Files.readString(RENDERED.resolve(name))).as(name).doesNotContain("<text").doesNotContain("@font-face");
             }
         }
 
@@ -51,10 +53,13 @@ class GalleryExampleTest {
             .contains("[(${cu.plotOf(gallery.plots.parabola).svg()})]")   // shown, not evaluated
             .contains("cos(π) = -1.0").doesNotContain("[(${gallery");
         assertThat(Files.readString(RENDERED.resolve("euler.svg")))
-            .contains("viewBox=\"0 0 860 420\"").contains("fill=\"#d62728\"").contains("imaginary unit")
+            .contains("viewBox=\"0 0 860 420\"").contains("fill=\"#d62728\"").contains("<title>Euler’s identity: ")
             .contains("translate(31,212)").contains("translate(679,212)");   // five cards side by side
+        assertThat(Files.readString(RENDERED.resolve("euler.ru.svg")))     // the same template, the language from the name
+            .contains("<title>Тождество Эйлера: ").contains("translate(679,212)");
+        assertThat(readme).contains("![карточка: Тождество Эйлера](euler.ru.svg)");
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
-            .contains("@font-face{font-family:'cu-sans'");
+            .doesNotContain("@font-face");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
 
         Path committed = GALLERY.resolve("rendered");

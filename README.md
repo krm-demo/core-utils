@@ -20,6 +20,11 @@ templates that call any utility through one variable, `cu`, with no Java code. J
 <a href="examples/th-tool/gallery/rendered/parabola.svg"><img src="examples/th-tool/gallery/rendered/parabola.svg" width="49%" alt="The most beautiful parabola: y = x² − 2x − 3"></a>
 <a href="examples/th-tool/gallery/rendered/euler.svg"><img src="examples/th-tool/gallery/rendered/euler.svg" width="49%" alt="Euler's identity, every constant in its color"></a>
 
+No fonts in any picture: every letter is a path (Latin Modern, the Computer Modern of TeX), laid out with TeX's own
+rules, so a formula looks like LaTeX in every browser, on GitHub and in any SVG viewer or editor. Words in any
+language, from one template: the same card [in Russian](examples/th-tool/gallery/rendered/euler.ru.svg)
+(Тождество Эйлера).
+
 Every picture on this page and in the [gallery](examples/th-tool/gallery/rendered) is made by the code shown next to it; the
 [demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) show dozens more, each next to its source.
 Docs and usage of every release: the **[release catalog](https://krm-demo.github.io/core-utils/)**.
@@ -52,7 +57,7 @@ String svg = CuPlot.plot()
     .title("The most beautiful parabola: y = x^2 - 2x - 3")
     .function("x^2 - 2x - 3")                 // written the way people write it
     .markIntercepts().markExtrema()           // (−1, 0), (3, 0), (0, −3), (1, −4): found and labelled
-    .svg();                                   // fonts embedded, light or dark after the viewer
+    .svg();                                   // no fonts (letters are paths), light or dark after the viewer
 ```
 
 In a template the same is one line: `[(${cu.plot().function(f).markIntercepts().svg()})]`, or
@@ -64,8 +69,9 @@ TeX labels, poles (`tan x`, `1/x`) without lines across them: see the
 
 ```java
 LaTex euler = LaTex.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
-euler.svg();      // a picture (core-utils draws it; fonts embedded)
+euler.svg();      // a picture: every letter a path, laid out like TeX, no fonts
 euler.html();     // the same picture, inline in a page
+euler.size(28).paths(430, 132, "middle");   // the <path>s, for an SVG of your own
 euler.md();       // $…$ for GitHub Markdown: the same symbols and colors
 euler.plain();    // e^(iπ) + 1 = 0
 ```

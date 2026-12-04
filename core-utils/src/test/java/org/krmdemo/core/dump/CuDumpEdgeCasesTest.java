@@ -62,7 +62,7 @@ public class CuDumpEdgeCasesTest {
         assertThat(dump.terminal(null).svg()).contains("aria-label=\"JSON dump\"");
         assertThat(dump.terminal("$ cat key.json").svg()).contains("aria-label=\"$ cat key.json\"");
         assertThat(dump.theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).svg())
-            .contains("<tspan class=\"" + DumpTheme.cssClass(DumpToken.Kind.KEY) + "\">");
+            .contains("<path class=\"" + DumpTheme.cssClass(DumpToken.Kind.KEY) + "\" d=\"M");
     }
 
     @Test
