@@ -78,6 +78,14 @@ euler.plain();    // e^(iπ) + 1 = 0
 
 In templates: `cu.latex(f).svg()`, `.html()`, `.md()`, or `cu.latex(f)` for plain text ([how each output is drawn](docs/th-tool.md#latex-in-templates)).
 
+**Why not [KaTeX](https://katex.org)?** We used KaTeX for formulas in JavaDoc and don't anymore. KaTeX renders all
+of LaTeX math, but only in a browser page that loads its JavaScript, CSS and fonts. core-utils draws a subset of
+LaTeX math (the formulas of labels, docs and articles: scripts, fractions, roots, Greek, operators, colors) once,
+at build time, as SVG paths. So the same formula works where KaTeX can't: an `.svg` file, a GitHub README, JavaDoc
+read offline, a terminal (plain text), and it looks the same everywhere. For a formula beyond the subset (matrices,
+`aligned`, accents), give your page KaTeX or MathJax: `cu.latex(f).katex()` returns the LaTeX for them
+([details](docs/th-tool.md#latex-and-katex)).
+
 ### Any object as colored JSON or YAML
 
 ```java
@@ -124,7 +132,8 @@ Badges.mavenCentral("io.github.krm-demo", "core-utils", "21.30.2").markdown();
 ```
 
 `core-utils-javadoc` adds `{@cu.src}` (a link to the source at the release tag), `{@cu.tested}` (✅ with the test
-counts of the same build), `{@cu.latex …}`, `{@cu.dot …}` and `{@cu.img …}` to JavaDoc.
+counts of the same build), `{@cu.latex …}` (a formula drawn as SVG by core-utils, no KaTeX), `{@cu.dot …}` and
+`{@cu.img …}` to JavaDoc.
 
 ## More
 

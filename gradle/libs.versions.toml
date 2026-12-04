@@ -5,7 +5,7 @@
 # Who uses what (also in README.md, "Dependencies"):
 #   core-utils          jackson, commons-lang3, commons-text, commons-io
 #   core-utils-badges   - (JDK only)
-#   core-utils-javadoc  - (JDK only: the taglets run inside the javadoc tool)
+#   core-utils-javadoc  core-utils (to draw {@cu.latex} formulas as SVG)
 #   th-tool             core-utils, core-utils-badges, picocli, thymeleaf, jgit, jackson (+xml),
 #                       open-test-reporting, commons-lang3, commons-text, slf4j + logback; lombok at compile time
 #   tests of all        junit, assertj, mockito

@@ -85,7 +85,7 @@ The Markdown is CommonMark with GitHub tables, strikethrough, fenced code (`<cod
 - attributes after an element, `{.tech}` or the Python-Markdown / kramdown form `{: .tech}`:
   `[jq](https://jqlang.org/){: .cmd}` → `<a href="https://jqlang.org/" class="cmd">jq</a>`;
 - ids of numbered sections the same in every language: `## 3. Title` → `id="s3"`, `### 1.4 Title` → `id="s1-4"`;
-- math left for KaTeX or MathJax: `$…$` → `<span class="math inline">`, `$$…$$` → `<div class="math display">`, with the
+- math left for KaTeX or MathJax (or draw it with `cu.latex(...)`, see [LaTeX and KaTeX](#latex-and-katex)): `$…$` → `<span class="math inline">`, `$$…$$` → `<div class="math display">`, with the
   LaTeX source unchanged (no emphasis, no backslash escapes inside a formula; code spans stay code);
 - links to Markdown files become links to pages: `[§2](fft.en.md#s2)` → `href="fft.en.html#s2"`;
 - `<details markdown="1">` with a blank line after `<summary>`: the inside is Markdown too.
@@ -110,6 +110,23 @@ Write a formula once in LaTeX, and ask each output for its form, with the same c
 | `cu.latex(f)` | plain Unicode text: `e^(iπ) + 1 = 0`, `x²`, `α₁` | alt texts, the terminal, `th-tool eval "cu.latex('x^2')"` |
 
 For a formula that must look exactly the same in Markdown too, put the SVG in: `![formula](formula.svg)`.
+
+### LaTeX and KaTeX
+
+[KaTeX](https://katex.org) and core-utils both turn LaTeX math into something to look at, at different times and
+for different places:
+
+| | core-utils `LaTeX` (`cu.latex`, `{@cu.latex}`) | KaTeX |
+|---|---|---|
+| When | at build time (th-tool, JavaDoc, your Java code) | in the reader's browser |
+| Result | SVG paths, plain Unicode text, `$…$` for GitHub | HTML + CSS with KaTeX's fonts |
+| Needs | nothing: no JavaScript, fonts or CDN | its JavaScript, CSS and fonts |
+| Works in | `.svg` files, GitHub READMEs, HTML, offline JavaDoc, the terminal | HTML pages with JavaScript |
+| LaTeX | a subset: scripts, `\frac`, `\sqrt`, Greek, operators and relations, `\text`, `\mathrm`, `\mathbf`, colors | almost all of LaTeX math: matrices, `aligned`, accents, `\binom`, … |
+
+Our decision: core-utils and th-tool draw their own formulas, and KaTeX is not used here anymore (JavaDoc used it
+until December 2026). KaTeX stays an option for pages of yours that need all of LaTeX: `cu.latex(f).katex()` gives
+the formula for KaTeX or MathJax, and the Markdown of `md.html(...)` leaves `$…$` and `$$…$$` for them.
 
 **No fonts, anywhere.** A font that the SVG names or embeds is up to the viewer: GitHub's image proxy, sanitizers,
 Inkscape and PDF converters drop `@font-face`, and the formula falls back to whatever the machine has. So core-utils

@@ -57,7 +57,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 | `core-utils` | Jackson (`databind`, `jsr310`) | turning objects into trees for `CuDump`, reading JSON (`CuJson`), `java.time` values |
 | | Apache Commons (`lang3`, `text`, `io`) | core helpers |
 | `core-utils-badges` | - | JDK only |
-| `core-utils-javadoc` | - | JDK only: the taglets run inside the `javadoc` tool |
+| `core-utils-javadoc` | `core-utils` | `{@cu.latex}` draws formulas as SVG with `LaTeX`; the other taglets use only the JDK |
 | `core-utils-index` | - | JDK only: the annotation processor runs inside `javac` |
 | `th-tool` | `core-utils`, `core-utils-badges`, `core-utils-index` | the helpers available in templates (`cu`, `badges`) |
 | | [picocli](https://picocli.info) | the command line: `eval`, `process`, `process-dir`, help |
