@@ -39,25 +39,42 @@ class CuPlotTest {
     }
 
     @Test
-    void texSvgLabels() {
-        assertThat(LaTexSvg.toTspans("y = x^2 - 1")).isEqualTo(
-            "<tspan font-style=\"italic\">y</tspan> = <tspan font-style=\"italic\">x</tspan>"
-                + "<tspan dy=\"-0.45em\" font-size=\"75%\">2</tspan> <tspan dy=\"0.338em\">\u2212</tspan> 1");
-        // nested scripts come back to the baseline exactly: 0.75 * 0.45 + 0.75 * (0.75 * 0.45)
-        assertThat(LaTexSvg.toTspans("x^{a^b} c")).endsWith("<tspan dy=\"0.591em\"><tspan font-style=\"italic\">c</tspan></tspan>");
-        assertThat(LaTexSvg.toTspans("x^2")).doesNotContain("\u200B");          // no invisible characters
+    void texPlainText() {
         assertThat(LaTexSvg.toPlain("4ac + ab of x")).isEqualTo("4ac + ab of x");
-        assertThat(LaTexSvg.toTspans("4ac")).isEqualTo("4<tspan font-style=\"italic\">ac</tspan>");
         assertThat(LaTexSvg.toPlain("\\alpha_1 \\le \\frac{\\pi}{2}")).startsWith("\u03B1\u2081").endsWith(" \u2264 \u03C0/2");
         assertThat(LaTexSvg.toPlain("\\frac{1}{1 + e^{-x}}")).isEqualTo("1/(1 + e^(\u2212x))");
         assertThat(LaTexSvg.toPlain("\\sqrt{1 + x^2}")).startsWith("√(1 + ");
         assertThat(LaTexSvg.toPlain("Log-normal")).isEqualTo("Log-normal");
         assertThat(LaTexSvg.toPlain("\\unknown x")).isEqualTo("\\unknown x");
-        assertThat(LaTexSvg.toTspans("a < b & c")).contains("&lt;").contains("&amp;");
-        assertThat(LaTexSvg.toTspans("\\color{C3}{i}")).isEqualTo("<tspan fill=\"#d62728\"><tspan font-style=\"italic\">i</tspan></tspan>");
         assertThat(LaTexSvg.mathJax("\\color{C0}{e} + \\textcolor{red}{1}")).isEqualTo("\\color{#1f77b4}{e} + \\textcolor{red}{1}");
         assertThat(LaTexSvg.colored("C2", "\\pi")).isEqualTo("\\color{#2ca02c}{\\pi}");
         assertThatThrownBy(() -> LaTexSvg.cssColor("red;}")).hasMessageContaining("is not a color");
+    }
+
+    @Test
+    void texIsLaidOutLikeTeX() {
+        // a variable is math italic, a digit upright: the same letter in another face has another outline
+        assertThat(LaTexSvg.toPaths("x", 0, 0, 10, "start")).isNotEqualTo(LaTexSvg.toPaths("\\text{x}", 0, 0, 10, "start"));
+        // spaces in the source do not matter for math (TeX's spacing decides), they do between words
+        assertThat(LaTexSvg.width("y=x^2-1", 10)).isEqualTo(LaTexSvg.width("y = x^2 - 1", 10));
+        assertThat(LaTexSvg.width("the base", 10)).isGreaterThan(LaTexSvg.width("thebase", 10));
+        // TeX's thick space around a relation, medium around a binary operator, none for a sign
+        assertThat(LaTexSvg.width("a=b", 10)).isGreaterThan(LaTexSvg.width("a+b", 10));
+        assertThat(LaTexSvg.width("-1", 10)).isLessThan(LaTexSvg.width("0-1", 10) - LaTexSvg.width("0", 10));
+        // scripts are smaller; a stacked fraction is as wide as its wider part, not as both
+        assertThat(LaTexSvg.width("x^{22}", 10)).isLessThan(LaTexSvg.width("x22", 10));
+        assertThat(LaTexSvg.width("\\frac{1}{1+x}", 10)).isLessThan(LaTexSvg.width("1/(1+x)", 10));
+        assertThat(LaTex.of("\\frac{1}{2}").ascent()).isGreaterThan(LaTex.of("1").ascent());
+        // two-letter words of other languages stay upright, like the English ones
+        assertThat(LaTexSvg.toPaths("de", 0, 0, 10, "start")).isEqualTo(LaTexSvg.toPaths("\\text{de}", 0, 0, 10, "start"));
+        assertThat(LaTexSvg.toPaths("ac", 0, 0, 10, "start")).isNotEqualTo(LaTexSvg.toPaths("\\text{ac}", 0, 0, 10, "start"));
+        // every letter is a path: no text, no font
+        String paths = LaTexSvg.toPaths("Формула Эйлера: e^{i\\pi} = -1, fórmula, Größe, l’élément", 0, 20, 16, "middle");
+        assertThat(paths).startsWith("<path d=\"M").doesNotContain("<text").doesNotContain("font");
+        assertThat(LaTexSvg.toPaths("\\color{C3}{i}", 0, 0, 10, "start")).startsWith("<path fill=\"#d62728\"");
+        assertThat(LaTexSvg.toPaths("a < b & c", 0, 0, 10, "start")).startsWith("<path d=\"M").endsWith("\"/>")
+            .doesNotContain("&");
+        assertThat(LaTex.text("Eulersche Zahl").bold().size(14).fit(50).width()).isCloseTo(50, within(0.01));
     }
 
     @Test
@@ -72,20 +89,21 @@ class CuPlotTest {
             assertThat(euler.md()).contains(color);
         }
         parse(euler.svg());
-        assertThat(euler.svg()).contains("@font-face{font-family:'cu-sans'");
-        assertThat(euler.html()).doesNotContain("@font-face").contains(euler.tspans());
-        assertThat(LaTexSvg.tex("x^2").size(40).svg()).contains("font-size=\"40\"");
+        assertThat(euler.svg()).doesNotContain("<text").doesNotContain("font").contains("aria-label=\"e^(iπ) + 1 = 0\"");
+        assertThat(euler.html()).isEqualTo(euler.svg().strip());
+        assertThat(LaTexSvg.tex("x^2").size(40).svg()).contains("height=\"");
+        assertThat(LaTex.text("Тождество Эйлера").plain()).isEqualTo("Тождество Эйлера");
+        assertThat(LaTex.text("a_b {c}").katex()).isEqualTo("\\text{a\\_b \\{c\\}}");
         assertThat(LaTex.all(List.of("a", "b"))).extracting(LaTex::source).containsExactly("a", "b");
     }
 
     @Test
-    void fontsAreEmbedded() {
-        assertThat(SvgFonts.fontFaces()).contains("font-style:italic").doesNotContain("font-weight:bold");
-        assertThat(SvgFonts.boldFontFace()).contains("font-weight:bold");
-        assertThat(SvgFonts.monoFontFaces()).contains("'cu-mono'");
-        assertThat(CuPlot.plot().function("x").svg()).contains("@font-face{font-family:'cu-sans'");
-        assertThat(CuPlot.plot().function("x").embedFonts(false).svg()).doesNotContain("@font-face");
-        assertThat(org.krmdemo.core.dump.CuDump.json(1).svg()).contains("@font-face{font-family:'cu-mono'");
+    void noFontAnywhere() {
+        assertThat(CuPlot.plot().title("y = x^2").function("x^2").markExtrema().svg())
+            .doesNotContain("<text").doesNotContain("font").doesNotContain("@font-face");
+        assertThat(org.krmdemo.core.dump.CuDump.json(Map.of("ключ", "valeur")).svg())
+            .doesNotContain("<text").doesNotContain("@font-face").contains("<desc>");
+        assertThat(SvgText.mono("ab", 0, 10, 10, "")).startsWith("<path d=\"M").doesNotContain("<text");
     }
 
     @Test
@@ -103,8 +121,8 @@ class CuPlotTest {
         String svg = CuPlot.plot().title("y = x^2 - 2x - 3").function("x^2 - 2x - 3").markIntercepts().markExtrema().svg();
         Document doc = parse(svg);
         assertThat(doc.getDocumentElement().getTagName()).isEqualTo("svg");
-        String plain = svg.replaceAll("<[^>]+>", "");
-        assertThat(plain).contains("(−1, 0)").contains("(3, 0)").contains("(0, −3)").contains("(1, −4)");
+        assertThat(svg).contains("aria-label=\"(−1, 0)\"").contains("aria-label=\"(3, 0)\"")
+            .contains("aria-label=\"(0, −3)\"").contains("aria-label=\"(1, −4)\"");
         assertThat(svg).contains("prefers-color-scheme: dark").contains("#1f77b4");
         assertThat(CuPlot.plot().function("x").theme("light").svg()).doesNotContain("prefers-color-scheme");
     }
@@ -118,7 +136,7 @@ class CuPlotTest {
             "marks", List.of(Map.of("x", 4, "y", 16, "label", "here")));
         String svg = CuPlot.plotOf(spec).svg();
         parse(svg);
-        assertThat(svg).contains("stroke=\"#d62728\"").contains("dashed").contains("measured").contains(">here<");
+        assertThat(svg).contains("stroke=\"#d62728\"").contains("dashed").contains("aria-label=\"measured\"").contains("aria-label=\"here\"");
         assertThatThrownBy(() -> CuPlot.plotOf(Map.of("points", List.of(Map.of("data", List.of("oops"))))))
             .hasMessageContaining("point #0 is oops");
         assertThatThrownBy(() -> CuPlot.plot().theme("neon")).hasMessageContaining("use 'auto', 'light' or 'dark'");

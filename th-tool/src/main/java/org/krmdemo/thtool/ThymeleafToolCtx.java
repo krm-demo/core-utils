@@ -83,6 +83,17 @@ public class ThymeleafToolCtx extends AbstractContext {
             this.inputFile.set(file);
         }
 
+        /**
+         * @return the language of the input file after its name, {@code euler.ru.svg} - "ru", or {@code null}
+         * ({@code euler.svg}): one template, a file per language ({@code th:replace} of the template's fragment)
+         */
+        public String getInputLang() {
+            File file = getInputFile();
+            java.util.regex.Matcher m = file == null ? null
+                : java.util.regex.Pattern.compile(".+\\.([a-z]{2})\\.[^.]+").matcher(file.getName());
+            return m != null && m.matches() ? m.group(1) : null;
+        }
+
         public boolean isInputFileAvailable() {
             return getInputFile() != null;
         }

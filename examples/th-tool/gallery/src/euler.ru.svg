@@ -1,0 +1,1 @@
+<svg th:replace="~{${tth.inputFile.parent + '/euler.svg'} :: euler}">the same card as euler.svg, in Russian (.ru. in the file name)</svg>

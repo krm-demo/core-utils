@@ -6,23 +6,22 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * A small subset of LaTeX math for labels in SVG, with no fonts or JavaScript: the result is plain
- * {@code <tspan>} elements, so it shows the same in a browser, on GitHub and in any SVG viewer.
+ * TeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
+ * {@code <path>} (Latin Modern, the Computer Modern of TeX), so it looks like LaTeX and the same everywhere.
  * <ul>
- *     <li>runs of one or two letters are italic (variables: {@code x}, {@code 4ac}); words, digits and operators
- *         are upright;
- *         {@code -} becomes a real minus sign;</li>
+ *     <li>runs of one or two letters are math italic (variables: {@code x}, {@code 4ac}); words, digits and
+ *         operators are upright; {@code -} becomes a real minus sign; TeX's spacing around {@code +}, {@code =};</li>
  *     <li>{@code x^2}, {@code x^{n+1}}, {@code a_1}, {@code a_{ij}}: superscripts and subscripts;</li>
  *     <li>{@code \alpha ... \omega}, {@code \Delta}, {@code \pi}: Greek letters;</li>
  *     <li>{@code \cdot \times \pm \mp \le \ge \ne \approx \infty \to \in \sum \int \partial \circ}: symbols;</li>
- *     <li>{@code \frac{a}{b}} as {@code a/b}, {@code \sqrt{x}} as {@code √x}, {@code \text{...}} and
- *         {@code \mathrm{...}} upright, {@code $...$} delimiters are ignored, so {@code y = $x^2$} works too.</li>
+ *     <li>{@code \frac{a}{b}} stacked with a rule, {@code \sqrt{x}} with a radical sign and a bar,
+ *         {@code \text{...}}, {@code \mathrm{...}}, {@code \mathbf{...}}; {@code $...$} delimiters are ignored, so
+ *         {@code y = $x^2$} works too; words in any language (Latin, Cyrillic) are upright text.</li>
  * </ul>
  * Colors: {@code \color{red}{i}} or {@code \textcolor{#d62728}{i}}, with CSS names, {@code #hex}, or matplotlib's
  * {@code C0 ... C9}; GitHub renders the same {@code \color} in Markdown math, so one formula colors all outputs.
  * <p>
- * Anything else is shown as written, so a label never disappears. Full LaTeX needs KaTeX or MathJax; this is the
- * part that plot labels need.
+ * Anything else is shown as written, so a label never disappears.
  */
 @CU
 public final class LaTexSvg {
@@ -62,13 +61,32 @@ public final class LaTexSvg {
     }
 
     /**
-     * @param tex a label with TeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
-     * @return the content of an SVG {@code <text>} element (escaped text and {@code <tspan>}s)
+     * @param tex    a label with TeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
+     * @param x      where the label starts (its middle, its end: after {@code anchor})
+     * @param y      its baseline
+     * @param size   the font size, px
+     * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}
+     * @return SVG {@code <path>} elements (no text, no font): the fill of the default color comes from the parent
      */
-    public static String toTspans(String tex) {
-        StringBuilder out = new StringBuilder();
-        new Renderer(tex == null ? "" : tex.replace("$", ""), out).group(false, 0);
-        return out.toString();
+    public static String toPaths(String tex, double x, double y, double size, String anchor) {
+        return TexLayout.svg(TexLayout.layout(tex, null), x, y, size, anchor);
+    }
+
+    /**
+     * @param tex  a label with TeX math
+     * @param size the font size, px
+     * @return its width, px
+     */
+    public static double width(String tex, double size) {
+        return TexLayout.layout(tex, null).w * size;
+    }
+
+    /**
+     * @param text plain text, in any language: no TeX in it
+     * @return it, for every output: {@code cu.text('Euler’s number').size(14).bold().paths(75, 84, 'middle')}
+     */
+    public static LaTex text(String text) {
+        return LaTex.text(text);
     }
 
     /**

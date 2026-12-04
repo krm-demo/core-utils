@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.krmdemo.core.dump.CuDump;
 import org.krmdemo.core.dump.StringBuilderOut;
@@ -78,7 +79,14 @@ class ThToolDemoTest {
         }
 
         static String render(String template) {
-            ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> ctx.setVariable("gallery", gallery()));
+            return render(template, null);
+        }
+
+        static String render(String template, String lang) {
+            ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> {
+                ctx.setVariable("gallery", gallery());
+                ctx.setVariable("lang", lang);
+            });
             return tt.processTemplateContent(template);
         }
 
@@ -95,16 +103,24 @@ class ThToolDemoTest {
             assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/" + name + ".svg")));
         }
 
-        @Test
-        @DisplayName("Euler's identity: an SVG template with th:each over the five constants")
-        void euler(TestReporter reporter) throws Exception {
+        @ParameterizedTest(name = "Euler''s identity in {0}: one SVG template, the words of euler.lang.{1} (every letter a path)")
+        @CsvSource({"English, en", "Russian, ru", "Spanish, es", "German, de", "French, fr"})
+        void euler(String language, String lang, TestReporter reporter) throws Exception {
             String template = Files.readString(GALLERY.resolve("src/euler.svg"));
-            String svg = render(template);
+            String svg = render(template, lang);
+            Map<?, ?> words = (Map<?, ?>) ((Map<?, ?>) ((Map<?, ?>) gallery().get("euler")).get("lang")).get(lang);
             publishText(reporter, "1-template--src-euler.svg.txt", template);
-            publishSvg(reporter, "2-data--euler.yaml.svg",
-                CuDump.yaml(gallery().get("euler")).terminal("euler in vars/var-gallery.json").svg());
-            publishSvg(reporter, "3-picture--euler.svg", svg);
-            assertThat(svg).contains("imaginary unit");
+            publishSvg(reporter, "2-data--euler.lang." + lang + ".yaml.svg",
+                CuDump.yaml(words).terminal("euler.lang." + lang + " in vars/var-gallery.json").svg());
+            publishSvg(reporter, "3-picture--euler." + lang + ".svg", svg);
+            assertThat(svg).contains("<title>" + words.get("title") + ": e^(iπ) + 1 = 0</title>")
+                .contains("aria-label=\"" + words.get("title") + "\"").doesNotContain("<text").doesNotContain("font");
+            if (lang.equals("en")) {
+                assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/euler.svg")));
+            }
+            if (lang.equals("ru")) {
+                assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/euler.ru.svg")));
+            }
         }
     }
 
@@ -246,7 +262,7 @@ class ThToolDemoTest {
 
     @Nested
     @Order(3)
-    @DisplayName("3 · TeX labels without fonts or JavaScript (LaTexSvg): the source, the SVG, the plain text")
+    @DisplayName("3 · TeX without fonts or JavaScript (LaTexSvg): every letter a path, laid out like TeX")
     class Formulas {
 
         @ParameterizedTest(name = "{0}")
@@ -367,23 +383,6 @@ class ThToolDemoTest {
 
     // --------------------------------------------------------------------------------------------
 
-    /** the letters, digits and symbols of a formula, without layout: x² and x<tspan>2</tspan> both give x2 */
-    static String symbols(String text) {
-        String base = text.replaceAll("<[^>]+>", "");
-        String sup = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207C\u207D\u207E\u207F\u2071";
-        String sub = "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208C\u208D\u208E";
-        String plain = "0123456789+\u2212=()ni";
-        StringBuilder sb = new StringBuilder();
-        for (char c : base.toCharArray()) {
-            int i = sup.indexOf(c) >= 0 ? sup.indexOf(c) : sub.indexOf(c);
-            char d = i >= 0 ? plain.charAt(i) : c;
-            if (!Character.isWhitespace(d) && "^_()\u2009".indexOf(d) < 0) {
-                sb.append(d);
-            }
-        }
-        return sb.toString();
-    }
-
     @Nested
     @Order(6)
     @DisplayName("6 · One formula, every output: SVG, HTML, Markdown, plain text, the command line (cu.tex)")
@@ -408,9 +407,9 @@ class ThToolDemoTest {
                 assertThat(tex.html()).contains("fill=\"" + color + "\"");
                 assertThat(tex.md()).contains(color);
             }
-            // the same symbols in the SVG and in the plain text; HTML is the same SVG
-            assertThat(symbols(tex.plain())).isEqualTo(symbols(tex.tspans()));
-            assertThat(tex.html()).contains(tex.tspans());
+            // HTML is the same SVG; both are paths only: no text, no font to get lost
+            assertThat(tex.html()).isEqualTo(tex.svg().strip());
+            assertThat(tex.svg()).doesNotContain("<text").doesNotContain("font").contains("aria-label=\"" + LaTexSvg.escape(tex.plain()) + "\"");
 
             // and the command line prints the plain text (backslashes of TeX are doubled in an expression)
             System.setOut(out);

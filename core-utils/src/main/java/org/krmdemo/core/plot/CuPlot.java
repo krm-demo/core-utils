@@ -39,7 +39,6 @@ public final class CuPlot {
     static final List<String> COLORS = List.of("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
         "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf");
 
-    private static final String FONT = SvgFonts.SANS;
 
     private final int width;
     private final int height;
@@ -49,7 +48,6 @@ public final class CuPlot {
     private Double xMin, xMax, yMin, yMax;
     private boolean grid = true;
     private String theme = "auto";
-    private boolean embedFonts = true;
     private boolean markIntercepts;
     private boolean markExtrema;
     private final List<Series> series = new ArrayList<>();
@@ -134,16 +132,6 @@ public final class CuPlot {
      */
     public CuPlot grid(boolean on) {
         this.grid = on;
-        return this;
-    }
-
-    /**
-     * @param embed {@code true} (the default): the fonts are in the SVG ({@link SvgFonts}), so it looks the same
-     *              everywhere; {@code false}: about 40 KB smaller, drawn with the fonts of the viewer's machine
-     * @return this plot
-     */
-    public CuPlot embedFonts(boolean embed) {
-        this.embedFonts = embed;
         return this;
     }
 
@@ -257,9 +245,6 @@ public final class CuPlot {
         }
         if (spec.get("theme") != null) {
             plot.theme(String.valueOf(spec.get("theme")));
-        }
-        if (spec.get("embedFonts") instanceof Boolean b) {
-            plot.embedFonts(b);
         }
         if (spec.get("functions") instanceof List<?> functions) {
             for (Object o : functions) {
@@ -471,7 +456,7 @@ public final class CuPlot {
         StringBuilder svg = new StringBuilder();
         svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width).append("\" height=\"")
             .append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)
-            .append("\" font-family=\"").append(FONT.replace("\"", "'")).append("\">\n");
+            .append("\">\n");
         if (title != null) {
             svg.append("  <title>").append(LaTexSvg.escape(LaTexSvg.toPlain(title))).append("</title>\n");
         }
@@ -523,7 +508,7 @@ public final class CuPlot {
             }
             svg.append("  <circle class=\"mark\" cx=\"").append(n(px)).append("\" cy=\"").append(n(py))
                 .append("\" r=\"4.5\" fill=\"").append(m.color).append("\"/>\n");
-            double textW = LaTexSvg.toPlain(m.label).length() * 7.4;
+            double textW = LaTexSvg.width(m.label, 13);
             List<Integer> anchors = new ArrayList<>(List.of(m.anchor, 0, 2, 1, 4, 3));
             for (int a : anchors.stream().distinct().toList()) {
                 String anchor = a == 1 ? "end" : (a == 3 || a == 4) ? "middle" : "start";
@@ -536,17 +521,14 @@ public final class CuPlot {
                 boolean inside = box[0] >= 0 && box[2] <= width && box[1] >= 0 && box[3] <= height;
                 if (inside && taken.stream().noneMatch(t -> box[0] < t[2] && t[0] < box[2] && box[1] < t[3] && t[1] < box[3])) {
                     taken.add(box);
-                    svg.append("  <text class=\"ml\" x=\"").append(n(tx)).append("\" y=\"").append(n(ty))
-                        .append("\" text-anchor=\"").append(anchor).append("\">").append(LaTexSvg.toTspans(m.label))
-                        .append("</text>\n");
+                    svg.append("  ").append(label("ml", m.label, tx, ty, 13, anchor));
                     break;
                 }
             }
         }
 
         if (title != null) {
-            svg.append("  <text class=\"title\" x=\"").append(width / 2).append("\" y=\"30\" text-anchor=\"middle\">")
-                .append(LaTexSvg.toTspans(title)).append("</text>\n");
+            svg.append("  ").append(label("title", title, width / 2.0, 30, 17, "middle"));
         }
         legend(svg, fr);
         svg.append("</svg>\n");
@@ -624,8 +606,7 @@ public final class CuPlot {
             }
             ticks.append(" M").append(n(px)).append(',').append(n(axisY - 3)).append(" v6");
             if (!skipXTicks.contains(Math.round(t * 1e6))) {
-                labels.append("    <text x=\"").append(n(px)).append("\" y=\"").append(n(axisY + 18))
-                    .append("\" text-anchor=\"middle\">").append(LaTexSvg.toTspans(number(t))).append("</text>\n");
+                labels.append("    ").append(LaTexSvg.toPaths(number(t), px, axisY + 18, 12, "middle")).append('\n');
             }
         }
         for (double v = Math.ceil(fr.yr[0] / yStep) * yStep; v <= fr.yr[1] + 1e-9; v += yStep) {
@@ -637,13 +618,11 @@ public final class CuPlot {
             }
             ticks.append(" M").append(n(axisX - 3)).append(',').append(n(py)).append(" h6");
             if (!skipYTicks.contains(Math.round(t * 1e6))) {
-                labels.append("    <text x=\"").append(n(axisX - 7)).append("\" y=\"").append(n(py + 4))
-                    .append("\" text-anchor=\"end\">").append(LaTexSvg.toTspans(number(t))).append("</text>\n");
+                labels.append("    ").append(LaTexSvg.toPaths(number(t), axisX - 7, py + 4, 12, "end")).append('\n');
             }
         }
         if (originX && originY) {
-            labels.append("    <text x=\"").append(n(axisX - 7)).append("\" y=\"").append(n(axisY + 18))
-                .append("\" text-anchor=\"end\">0</text>\n");
+            labels.append("    ").append(LaTexSvg.toPaths("0", axisX - 7, axisY + 18, 12, "end")).append('\n');
         }
         if (grid) {
             svg.append("  <path class=\"grid\" d=\"").append(gridLines.toString().strip()).append("\"/>\n");
@@ -656,10 +635,8 @@ public final class CuPlot {
             .append(n(axisX)).append(',').append(n(yEnd - 2)).append(" l-4,9 h8 z\"/>\n");
         svg.append("  <path class=\"tick\" d=\"").append(ticks.toString().strip()).append("\"/>\n");
         svg.append("  <g class=\"tl\">\n").append(labels).append("  </g>\n");
-        svg.append("  <text class=\"al\" x=\"").append(n(xEnd + 2)).append("\" y=\"").append(n(axisY - 9))
-            .append("\" text-anchor=\"end\">").append(LaTexSvg.toTspans(xLabel)).append("</text>\n");
-        svg.append("  <text class=\"al\" x=\"").append(n(axisX + 9)).append("\" y=\"").append(n(yEnd + 8))
-            .append("\">").append(LaTexSvg.toTspans(yLabel)).append("</text>\n");
+        svg.append("  ").append(label("al", xLabel, xEnd + 2, axisY - 9, 15, "end"));
+        svg.append("  ").append(label("al", yLabel, axisX + 9, yEnd + 8, 15, "start"));
     }
 
     private void legend(StringBuilder svg, Frame fr) {
@@ -667,8 +644,8 @@ public final class CuPlot {
         if (shown.isEmpty()) {
             return;
         }
-        int lineH = 22;
-        double textW = shown.stream().mapToDouble(s -> LaTexSvg.toPlain(s.label).length() * 8.0).max().orElse(40);
+        int lineH = shown.stream().anyMatch(s -> s.label.contains("\\frac")) ? 30 : 22;   // a stacked fraction is taller
+        double textW = shown.stream().mapToDouble(s -> LaTexSvg.width(s.label, 14)).max().orElse(40);
         double w = textW + 50;
         double h = shown.size() * lineH + 10;
         double[][] corners = {
@@ -702,25 +679,28 @@ public final class CuPlot {
             if (s.f == null) {
                 svg.append("    <circle cx=\"23\" cy=\"").append(n(y)).append("\" r=\"3.5\" fill=\"").append(s.color).append("\"/>\n");
             }
-            svg.append("    <text class=\"lt\" x=\"44\" y=\"").append(n(y + 5)).append("\">").append(LaTexSvg.toTspans(s.label))
-                .append("</text>\n");
+            svg.append("    ").append(label("lt", s.label, 44, y + 5, 14, "start"));
         }
         svg.append("  </g>\n");
+    }
+
+    /** a label: TeX laid out as paths, in a group that gives it its color */
+    private static String label(String cls, String tex, double x, double y, double size, String anchor) {
+        return "<g class=\"" + cls + "\" aria-label=\"" + LaTexSvg.escape(LaTexSvg.toPlain(tex)) + "\">"
+            + LaTexSvg.toPaths(tex, x, y, size, anchor) + "</g>\n";
     }
 
     private String css() {
         String light = ".bg{fill:#fff}.grid{fill:none;stroke:#b0b0b0;stroke-opacity:.4;stroke-width:.8}"
             + ".axis{fill:none;stroke:#262626;stroke-width:1.2}.arrow{fill:#262626}.tick{stroke:#262626;stroke-width:1}"
-            + ".tl text,.al,.title,.lt,.ml{fill:#262626}.tl text{font-size:12px}.al{font-size:15px;font-style:italic}"
-            + ".title{font-size:17px}.lt{font-size:14px}.ml{font-size:13px}"
+            + ".tl,.al,.title,.lt,.ml{fill:#262626}"
             + ".lbox{fill:#fff;fill-opacity:.85;stroke:#ccc}.curve{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}"
             + ".dashed{stroke-dasharray:6 4;stroke-width:1.5}.mark{stroke:#fff;stroke-width:1.5}.dot{stroke:none}"
-            + ".tl text,.ml{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}";
+            + ".tl,.ml{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}";
         String dark = ".bg{fill:#0d1117}.grid{stroke:#8b949e;stroke-opacity:.25}.axis,.tick{stroke:#c9d1d9}.arrow{fill:#c9d1d9}"
-            + ".tl text,.al,.title,.lt,.ml{fill:#c9d1d9}.lbox{fill:#161b22;stroke:#30363d}.mark{stroke:#0d1117}"
-            + ".tl text,.ml{stroke:#0d1117}";
-        String fonts = embedFonts ? SvgFonts.fontFaces() : "";
-        return fonts + switch (theme) {
+            + ".tl,.al,.title,.lt,.ml{fill:#c9d1d9}.lbox{fill:#161b22;stroke:#30363d}.mark{stroke:#0d1117}"
+            + ".tl,.ml{stroke:#0d1117}";
+        return switch (theme) {
             case "light" -> light;
             case "dark" -> light + dark;
             default -> light + "@media (prefers-color-scheme: dark){" + dark + "}";

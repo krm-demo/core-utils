@@ -94,64 +94,228 @@
     }
   },
   "euler": {
-    "name": "Euler's identity",
     "tex": "\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}",
     "formula": "e^{i\\theta} = \\cos\\theta + i\\sin\\theta",
+    "theta": "\\theta = \\pi",
     "atPi": "e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1",
     "constants": [
       {
         "tex": "e",
         "color": "C0",
-        "name": "Euler's number",
-        "value": "2.71828...",
-        "lines": [
-          "the base of natural",
-          "logarithms: the limit",
-          "of (1 + 1/n)^n"
-        ]
+        "value": "2.71828..."
       },
       {
         "tex": "i",
         "color": "C3",
-        "name": "imaginary unit",
-        "value": "i^2 = -1",
-        "lines": [
-          "the square root of -1,",
-          "the step from the real",
-          "line into the plane"
-        ]
+        "value": "i^2 = -1"
       },
       {
         "tex": "\\pi",
         "color": "C2",
-        "name": "pi",
-        "value": "3.14159...",
-        "lines": [
-          "circumference over",
-          "diameter of any",
-          "circle"
-        ]
+        "value": "3.14159..."
       },
       {
         "tex": "1",
         "color": "C1",
-        "name": "one",
-        "value": "1 \\cdot a = a",
-        "lines": [
-          "the identity of",
-          "multiplication"
-        ]
+        "value": "1 \\cdot a = a"
       },
       {
         "tex": "0",
         "color": "C4",
-        "name": "zero",
-        "value": "0 + a = a",
+        "value": "0 + a = a"
+      }
+    ],
+    "lang": {
+      "en": {
+        "title": "Euler’s identity",
+        "formula": "\\text{Euler’s formula}",
+        "at": "\\text{at}",
+        "gives": "\\text{gives}",
+        "names": [
+          "Euler’s number",
+          "imaginary unit",
+          "pi",
+          "one",
+          "zero"
+        ],
         "lines": [
-          "the identity of",
-          "addition"
+          [
+            "the base of natural",
+            "logarithms: the limit",
+            "of (1 + 1/n)^n"
+          ],
+          [
+            "the square root of -1,",
+            "the step from the real",
+            "line into the plane"
+          ],
+          [
+            "circumference over",
+            "diameter of any",
+            "circle"
+          ],
+          [
+            "the identity of",
+            "multiplication"
+          ],
+          [
+            "the identity of",
+            "addition"
+          ]
+        ]
+      },
+      "ru": {
+        "title": "Тождество Эйлера",
+        "formula": "\\text{Формула Эйлера}",
+        "at": "\\text{при}",
+        "gives": "\\text{даёт}",
+        "names": [
+          "число Эйлера",
+          "мнимая единица",
+          "число пи",
+          "единица",
+          "ноль"
+        ],
+        "lines": [
+          [
+            "основание натуральных",
+            "логарифмов: предел",
+            "(1 + 1/n)^n"
+          ],
+          [
+            "квадратный корень из -1,",
+            "шаг с вещественной",
+            "прямой на плоскость"
+          ],
+          [
+            "отношение длины",
+            "окружности к её",
+            "диаметру"
+          ],
+          [
+            "нейтральный элемент",
+            "умножения"
+          ],
+          [
+            "нейтральный элемент",
+            "сложения"
+          ]
+        ]
+      },
+      "es": {
+        "title": "Identidad de Euler",
+        "formula": "\\text{La fórmula de Euler}",
+        "at": "\\text{en}",
+        "gives": "\\text{da}",
+        "names": [
+          "número de Euler",
+          "unidad imaginaria",
+          "pi",
+          "uno",
+          "cero"
+        ],
+        "lines": [
+          [
+            "la base de los",
+            "logaritmos naturales:",
+            "el límite de (1 + 1/n)^n"
+          ],
+          [
+            "la raíz cuadrada de -1,",
+            "el paso de la recta",
+            "real al plano"
+          ],
+          [
+            "la circunferencia",
+            "entre el diámetro",
+            "de cualquier círculo"
+          ],
+          [
+            "el elemento neutro",
+            "de la multiplicación"
+          ],
+          [
+            "el elemento neutro",
+            "de la suma"
+          ]
+        ]
+      },
+      "de": {
+        "title": "Eulersche Identität",
+        "formula": "\\text{Die Eulersche Formel}",
+        "at": "\\text{für}",
+        "gives": "\\text{ergibt}",
+        "names": [
+          "Eulersche Zahl",
+          "imaginäre Einheit",
+          "Kreiszahl Pi",
+          "Eins",
+          "Null"
+        ],
+        "lines": [
+          [
+            "Basis des natürlichen",
+            "Logarithmus: Grenzwert",
+            "von (1 + 1/n)^n"
+          ],
+          [
+            "Quadratwurzel aus -1,",
+            "der Schritt von der",
+            "Zahlengeraden zur Ebene"
+          ],
+          [
+            "Umfang durch",
+            "Durchmesser eines",
+            "jeden Kreises"
+          ],
+          [
+            "neutrales Element",
+            "der Multiplikation"
+          ],
+          [
+            "neutrales Element",
+            "der Addition"
+          ]
+        ]
+      },
+      "fr": {
+        "title": "Identité d’Euler",
+        "formula": "\\text{La formule d’Euler}",
+        "at": "\\text{en}",
+        "gives": "\\text{donne}",
+        "names": [
+          "nombre d’Euler",
+          "unité imaginaire",
+          "pi",
+          "un",
+          "zéro"
+        ],
+        "lines": [
+          [
+            "la base du logarithme",
+            "naturel : la limite",
+            "de (1 + 1/n)^n"
+          ],
+          [
+            "la racine carrée de -1,",
+            "le pas de la droite",
+            "réelle vers le plan"
+          ],
+          [
+            "le périmètre divisé",
+            "par le diamètre",
+            "de tout cercle"
+          ],
+          [
+            "l’élément neutre",
+            "de la multiplication"
+          ],
+          [
+            "l’élément neutre",
+            "de l’addition"
+          ]
         ]
       }
-    ]
+    }
   }
 }

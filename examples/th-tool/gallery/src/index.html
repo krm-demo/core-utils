@@ -5,7 +5,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${gallery.title}">th-tool gallery</title>
-  <style th:utext="${cu.fontFaces()}">/* the fonts of the formulas and plots, once for the page */</style>
   <style>
     :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --line: #d1d9e0; }
     @media (prefers-color-scheme: dark) { :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --line: #3d444d; } }
@@ -30,27 +29,31 @@
   <h2>Plots</h2>
   <div class="grid">
     <figure th:each="p : ${gallery.plots}">
-      <th:block th:utext="${cu.plotOf(p.value).embedFonts(false).svg()}">svg</th:block>
+      <th:block th:utext="${cu.plotOf(p.value).svg()}">svg</th:block>
       <figcaption th:text="${cu.toPlain(p.value.title)}">title</figcaption>
     </figure>
   </div>
 
-  <h2 th:text="${gallery.euler.name}">Euler's identity</h2>
+  <th:block th:with="L=${gallery.euler.lang.en}">
+  <h2 th:text="${L.title}">Euler's identity</h2>
   <div class="formula" th:utext="${cu.tex(gallery.euler.tex).size(48).html()}">e^(i pi) + 1 = 0</div>
   <table>
     <tr><th></th><th>constant</th><th>value</th><th>what it is</th></tr>
-    <tr th:each="c : ${gallery.euler.constants}">
+    <tr th:each="c, s : ${gallery.euler.constants}">
       <td class="sym" th:utext="${cu.tex(cu.colored(c.color, c.tex)).size(26).html()}">e</td>
-      <td th:text="${c.name}">name</td>
+      <td th:text="${L.names[s.index]}">name</td>
       <td th:utext="${cu.tex(c.value).size(16).html()}">value</td>
-      <td th:text="${cu.toPlain(c.lines, ' ')}">lines</td>
+      <td th:text="${cu.toPlain(L.lines[s.index], ' ')}">lines</td>
     </tr>
   </table>
   <p>Why it holds: Euler's formula <span class="tex" th:utext="${cu.tex(gallery.euler.formula).size(16).html()}">formula</span>
-     at <span class="tex" th:utext="${cu.tex('\\theta = \\pi').size(16).html()}">theta = pi</span> gives
+     at <span class="tex" th:utext="${cu.tex(gallery.euler.theta).size(16).html()}">theta = pi</span> gives
      <span class="tex" th:utext="${cu.tex(gallery.euler.atPi).size(16).html()}">at pi</span>.
      Computed by th-tool in double precision: <code th:text="${'cos(π) = ' + cu.Math.cos(cu.Math.PI)}">cos</code>,
      <code th:text="${'sin(π) = ' + cu.Math.sin(cu.Math.PI)}">sin</code>.</p>
-  <img class="card" src="euler.svg" th:alt="${gallery.euler.name}" alt="Euler's identity">
+  <img class="card" src="euler.svg" th:alt="${L.title}" alt="Euler's identity">
+  <p>The same card in Russian: <a href="euler.ru.svg">euler.ru.svg</a> (the template is the same; the language comes
+     from the file name).</p>
+  </th:block>
 </body>
 </html>
