@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/528ca4e51fa97581ae713ccaa9abaee1a14266a0">sources at 528ca4e51fa9</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/8b129579f9402544cebf970fcf263aaa9d757ba5">sources at 8b129579f940</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#debugFromEnv()" tabindex="0">debugFromEnv()</a></li>
 <li><a href="#report(java.lang.Throwable,java.util.Collection,boolean)" tabindex="0">report(Throwable, Collection, boolean)</a></li>
+<li><a href="#exception(java.lang.Throwable,java.util.Collection,boolean,java.lang.String)" tabindex="0">exception(Throwable, Collection, boolean, String)</a></li>
 </ol>
 </li>
 </ol>
@@ -128,11 +129,17 @@ so the caret always points at the right character.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#debugFromEnv()" class="member-name-link">debugFromEnv</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#report(java.lang.Throwable,java.util.Collection,boolean)" class="member-name-link">report</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;failure,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="ThToolException.html" title="class in org.krmdemo.thtool">ThToolException</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#exception(java.lang.Throwable,java.util.Collection,boolean,java.lang.String)" class="member-name-link">exception</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;failure,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variables,
+ boolean&nbsp;debug,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#report(java.lang.Throwable,java.util.Collection,boolean)" class="member-name-link">report</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;failure,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variables,
  boolean&nbsp;debug)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -201,6 +208,26 @@ so the caret always points at the right character.</div>
 <dd><code>debug</code> - <code>true</code> to add the chain of causes and the stack trace</dd>
 <dt>Returns:</dt>
 <dd>the report, ending with a new line</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="exception(java.lang.Throwable,java.util.Collection,boolean,java.lang.String)">
+<h3>exception</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="ThToolException.html" title="class in org.krmdemo.thtool">ThToolException</a></span>&nbsp;<span class="element-name">exception</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;failure,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variables,
+ boolean&nbsp;debug,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expression)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>failure</code> - what was thrown while processing a template or evaluating an expression</dd>
+<dd><code>variables</code> - the names of the template variables (to tell a misspelled variable from a null one)</dd>
+<dd><code>debug</code> - <code>true</code> to add the chain of causes and the stack trace to the report</dd>
+<dd><code>expression</code> - the expression that was evaluated (shown with a caret when there is no template), or <code>null</code></dd>
+<dt>Returns:</dt>
+<dd>the same error for the Java API as the command line prints: <a href="ThToolException.html#report()"><code>ThToolException.report()</code></a></dd>
 </dl>
 </div>
 </section>

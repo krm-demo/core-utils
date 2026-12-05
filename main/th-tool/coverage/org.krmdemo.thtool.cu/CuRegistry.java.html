@@ -303,7 +303,7 @@ import java.util.stream.Collectors;
 <span class="fc" id="L303">            int d = distance.apply(lower, candidate);</span>
 <span class="fc bfc" id="L304" title="All 2 branches covered.">            if (d &lt;= Math.max(2, wanted.length() / 3)) {</span>
 <span class="fc" id="L305">                close.put(name, d);</span>
-<span class="pc bpc" id="L306" title="2 of 6 branches missed.">            } else if (lower.length() &gt;= 4 &amp;&amp; (candidate.contains(lower) || lower.contains(candidate))) {</span>
+<span class="pc bpc" id="L306" title="1 of 6 branches missed.">            } else if (lower.length() &gt;= 4 &amp;&amp; (candidate.contains(lower) || lower.contains(candidate))) {</span>
 <span class="fc" id="L307">                containing.put(name, d);</span>
             }
 <span class="fc" id="L309">        }</span>

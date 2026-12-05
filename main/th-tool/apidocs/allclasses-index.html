@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/528ca4e51fa97581ae713ccaa9abaee1a14266a0">sources at 528ca4e51fa9</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/8b129579f9402544cebf970fcf263aaa9d757ba5">sources at 8b129579f940</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -270,11 +270,36 @@ which are organized as <b><code>git</code></b>-tags to concrete specific commits
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Turns any failure of a template into a short report a template author can act on at once, like a compiler:</div>
 </div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThToolExamples.html" title="class in org.krmdemo.thtool">ThToolExamples</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The examples of th-tool, written once: the help of every command shows them, the README and
+<code>docs/jbang-installation.md</code> repeat them with their output, and the integration test runs each of them
+in a real shell (bash), in an empty directory, and checks what it prints.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/thtool/ThToolExamples.Example.html" title="class in org.krmdemo.thtool">ThToolExamples.Example</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="block">One example.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab5"><a href="org/krmdemo/thtool/ThToolException.html" title="class in org.krmdemo.thtool">ThToolException</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab5">
+<div class="block">The one exception of th-tool: what the command line prints as an error is what the Java API throws.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThToolHelp.html" title="class in org.krmdemo.thtool">ThToolHelp</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The help and the errors of the command line: the same look for every command.</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafTool.html" title="class in org.krmdemo.thtool">ThymeleafTool</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">This class represents <b><code>th-tool</code></b> that could be used to process <code>*.md.th</code>, <code>*.html.th</code>
-and other <a href="https://www.thymeleaf.org/">Thymeleaf</a>-templates
-in the current project during the build and preparing the documentation for releases.</div>
+and other <a href="https://www.thymeleaf.org/">Thymeleaf</a>-templates, and to evaluate expressions.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafTool.Capture.html" title="class in org.krmdemo.thtool">ThymeleafTool.Capture</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Keeps the value of an expression in <a href="org/krmdemo/thtool/ThymeleafTool.html#evaluate(java.lang.String)"><code>ThymeleafTool.evaluate(String)</code></a>: a template can only give text.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/thtool/ThymeleafTool.ColorWhen.html" title="enum class in org.krmdemo.thtool">ThymeleafTool.ColorWhen</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">when to use colors</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolCtx.html" title="class in org.krmdemo.thtool">ThymeleafToolCtx</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -283,29 +308,34 @@ that are available later in <a href="https://www.thymeleaf.org/">Thymeleaf</a>-t
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolEval.html" title="class in org.krmdemo.thtool">ThymeleafToolEval</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Sub-command <code>evaluate</code> of <b><code>th-tool</code></b> that evaluates the passed expression.</div>
+<div class="block">Sub-command <code>eval</code> of <b><code>th-tool</code></b>: evaluates an expression and prints its value
+as text, JSON or YAML (colored on a terminal), or writes it as an HTML page or an SVG picture.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolExample.html" title="class in org.krmdemo.thtool">ThymeleafToolExample</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/thtool/ThymeleafToolEval.Format.html" title="enum class in org.krmdemo.thtool">ThymeleafToolEval.Format</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">what the value is printed as</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolExample.html" title="class in org.krmdemo.thtool">ThymeleafToolExample</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Sub-command <code>example</code> of <b><code>th-tool</code></b>: renders one of the built-in example pages.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProc.html" title="class in org.krmdemo.thtool">ThymeleafToolProc</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProc.html" title="class in org.krmdemo.thtool">ThymeleafToolProc</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Sub-command <code>process</code> of <b><code>th-tool</code></b> that transforms the input-templates
+by <code>Thymeleaf-Engine</code> with <code>th-tool variables</code></div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProcDir.html" title="class in org.krmdemo.thtool">ThymeleafToolProcDir</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Sub-command <code>process</code> of <b><code>th-tool</code></b> that transforms the input-templates
 by <code>Thymeleaf-Engine</code> with <code>th-tool variables</code></div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/ThymeleafToolProcDir.html" title="class in org.krmdemo.thtool">ThymeleafToolProcDir</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">Sub-command <code>process</code> of <b><code>th-tool</code></b> that transforms the input-templates
-by <code>Thymeleaf-Engine</code> with <code>th-tool variables</code></div>
-</div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/thtool/helpers/VersionTag.html" title="class in org.krmdemo.thtool.helpers">VersionTag</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/thtool/helpers/VersionTag.html" title="class in org.krmdemo.thtool.helpers">VersionTag</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">This Java-record is used to parse the <b><code>git</code></b>-tag that represents the version of maven-project,
 which must look like <code>&lt;major&gt;.&lt;minor&gt;.&lt;incremental&gt;</code> (without qualifier !!!).</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/helpers/ZeroSpaceHelper.html" title="class in org.krmdemo.thtool.helpers">ZeroSpaceHelper</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/thtool/helpers/ZeroSpaceHelper.html" title="class in org.krmdemo.thtool.helpers">ZeroSpaceHelper</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">This class represents a <b><code>th-tool</code></b>-helper to obfuscate the strings with zero-spaces.</div>
 </div>
 </div>

@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/528ca4e51fa97581ae713ccaa9abaee1a14266a0">sources at 528ca4e51fa9</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/8b129579f9402544cebf970fcf263aaa9d757ba5">sources at 8b129579f940</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -375,7 +375,7 @@ of form <code>varName=path/to/file</code>.
 <hr/>
 The extension of file must be either <code>.json</code> or <code>.properties</code>
 and the content of the file will be processed according to that extension.
-Any other extension does not match the expected format, and <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link"><code>IllegalArgumentException</code></a> is raised.</div>
+Anything else is a <a href="ThToolException.html" title="class in org.krmdemo.thtool"><code>ThToolException</code></a>, with the same message as the command line prints.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>varFilePair</code> - assignment-expression of form <code>varName=path/to/file</code></dd>
@@ -401,7 +401,7 @@ of form <code>varName=path/to/file</code>.
 <hr/>
 The extension of file must be either <code>.json</code> or <code>.properties</code>
 and the content of the file will be processed according to that extension.
-Any other extension does not match the expected format, and <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link"><code>IllegalArgumentException</code></a> is raised.</div>
+Anything else is a <a href="ThToolException.html" title="class in org.krmdemo.thtool"><code>ThToolException</code></a>, with the same message as the command line prints.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>varResPair</code> - assignment-expression of form <code>varName=path/to/file</code></dd>
