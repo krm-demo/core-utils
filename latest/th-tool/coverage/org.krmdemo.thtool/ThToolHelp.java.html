@@ -201,8 +201,8 @@ public final class ThToolHelp {
 <span class="fc bfc" id="L201" title="All 2 branches covered.">            for (int i = 0; i &lt; Math.min(lines.size(), 4); i++) {</span>
 <span class="fc bfc" id="L202" title="All 4 branches covered.">                sb.append(&quot;  &quot;).append(style(ansi, i == 3 &amp;&amp; lines.size() &gt; 4 ? &quot;...&quot; : lines.get(i), GREEN)).append('\n');</span>
             }
-<span class="fc bfc" id="L204" title="All 2 branches covered.">            if (ex.file() != null) {</span>
-<span class="fc" id="L205">                sb.append(&quot;  &quot;).append(style(ansi, &quot;(writes &quot; + ex.file() + &quot;)&quot;, FAINT)).append('\n');</span>
+<span class="fc bfc" id="L204" title="All 4 branches covered.">            if (ex.file() != null &amp;&amp; ex.output().isEmpty()) {</span>
+<span class="fc" id="L205">                sb.append(&quot;  &quot;).append(style(ansi, &quot;wrote &quot; + ex.file(), FAINT)).append('\n');</span>
             }
 <span class="fc" id="L207">        }</span>
 <span class="fc" id="L208">        return sb.toString();</span>

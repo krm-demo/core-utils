@@ -85,23 +85,24 @@ import java.util.concurrent.Callable;
             } else {
 <span class="fc bfc" id="L86" title="All 2 branches covered.">                Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();</span>
 <span class="fc" id="L87">                ThymeleafTool.writeFile(target, content);</span>
-<span class="fc" id="L88">                log.info(&quot;- '{}' is rendered into '{}'&quot;, template, target);</span>
+<span class="fc" id="L88">                System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + target));</span>
+<span class="fc" id="L89">                log.info(&quot;- '{}' is rendered into '{}'&quot;, template, target);</span>
             }
-<span class="fc" id="L90">        }</span>
-<span class="fc" id="L91">        System.out.flush();</span>
-<span class="fc" id="L92">        return 0;</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        System.out.flush();</span>
+<span class="fc" id="L93">        return 0;</span>
     }
 
     /**
      * @return a resolver of templates by their paths, so that templates can use fragments of other files
      */
     static FileTemplateResolver fileResolver() {
-<span class="fc" id="L99">        FileTemplateResolver fileResolver = new FileTemplateResolver();</span>
-<span class="fc" id="L100">        fileResolver.setOrder(1);</span>
-<span class="fc" id="L101">        fileResolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
-<span class="fc" id="L102">        fileResolver.setCacheable(false); // &lt;-- there's no need to cache things like that for CLI-application</span>
-<span class="fc" id="L103">        fileResolver.setCheckExistence(true);  // &lt;-- very important for the chain of resolvers</span>
-<span class="fc" id="L104">        return fileResolver;</span>
+<span class="fc" id="L100">        FileTemplateResolver fileResolver = new FileTemplateResolver();</span>
+<span class="fc" id="L101">        fileResolver.setOrder(1);</span>
+<span class="fc" id="L102">        fileResolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L103">        fileResolver.setCacheable(false); // &lt;-- there's no need to cache things like that for CLI-application</span>
+<span class="fc" id="L104">        fileResolver.setCheckExistence(true);  // &lt;-- very important for the chain of resolvers</span>
+<span class="fc" id="L105">        return fileResolver;</span>
     }
 
     /**
@@ -111,12 +112,12 @@ import java.util.concurrent.Callable;
      * @throws ThToolException when the template is wrong (the line and a caret under the mistake)
      */
     static String process(ThymeleafTool tt, File templateFile) {
-<span class="fc" id="L114">        log.info(&quot;- processing the template '{}'&quot;, templateFile);</span>
-<span class="fc" id="L115">        tt.varsCtx.getThToolHelper().setInputFile(templateFile);</span>
+<span class="fc" id="L115">        log.info(&quot;- processing the template '{}'&quot;, templateFile);</span>
+<span class="fc" id="L116">        tt.varsCtx.getThToolHelper().setInputFile(templateFile);</span>
         try {
-<span class="fc" id="L117">            return tt.templateEngine.process(templateFile.getPath(), tt.varsCtx);</span>
-<span class="fc" id="L118">        } catch (RuntimeException ex) {</span>
-<span class="fc" id="L119">            throw tt.failure(ex, null);</span>
+<span class="fc" id="L118">            return tt.templateEngine.process(templateFile.getPath(), tt.varsCtx);</span>
+<span class="fc" id="L119">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L120">            throw tt.failure(ex, null);</span>
         }
     }
 
@@ -125,8 +126,8 @@ import java.util.concurrent.Callable;
      * @return its name without the extension {@code .th}: {@code page.html.th} becomes {@code page.html}
      */
     static String outputName(File template) {
-<span class="fc" id="L128">        String name = template.getName();</span>
-<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        return name.endsWith(&quot;.th&quot;) &amp;&amp; name.length() &gt; 3 ? name.substring(0, name.length() - 3) : name;</span>
+<span class="fc" id="L129">        String name = template.getName();</span>
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        return name.endsWith(&quot;.th&quot;) &amp;&amp; name.length() &gt; 3 ? name.substring(0, name.length() - 3) : name;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
