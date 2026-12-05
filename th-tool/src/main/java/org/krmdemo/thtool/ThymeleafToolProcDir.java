@@ -260,9 +260,9 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
                         "the PATTERN '%s' starts with '%s', but only 'glob:' and 'regex:' are known",
                         patternUnknown, syntaxUnknown), "for a plain file name, leave out the prefix: '*.html'");
                 }
-                case String patternFirstSlash when patternFirstSlash.startsWith(File.separator) ->
-                    "glob:" + inputLocation + patternFirstSlash;
-                default -> String.format("glob:%s/**%s", inputLocation, patternStr.trim());
+                case String patternFirstSlash when patternFirstSlash.startsWith("/") || patternFirstSlash.startsWith(File.separator) ->
+                    "glob:" + globOf(inputLocation) + patternFirstSlash.replace('\\', '/');
+                default -> String.format("glob:%s/**%s", globOf(inputLocation), patternStr.trim().replace('\\', '/'));
             };
         }
 
@@ -305,5 +305,15 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
 
     private static void logException(Throwable throwable, String formatString, Object... formatArgs) {
         log.atWarn().setCause(throwable).log(() -> String.format(formatString, formatArgs));
+    }
+
+    /**
+     * @param dir a directory
+     * @return the directory as the start of a glob: with {@code /} (a glob reads {@code \} as an escape, and
+     *         on Windows its {@code /} matches the {@code \} of the paths), and its characters that mean
+     *         something in a glob escaped
+     */
+    static String globOf(Object dir) {
+        return dir.toString().replace('\\', '/').replaceAll("([*?\\[\\]{}])", "\\\\$1");
     }
 }

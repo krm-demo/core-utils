@@ -73,7 +73,7 @@ final class Shells {
      * @return {@code cmd.exe} on Windows, nothing elsewhere
      */
     static List<Shell> cmd() {
-        return WINDOWS ? List.of(new Shell("cmd", List.of("cmd.exe", "/d", "/s", "/c"))) : List.of();
+        return WINDOWS ? List.of(new Shell("cmd", List.of("cmd.exe", "/d", "/c"))) : List.of();
     }
 
     private static String bash() {
@@ -130,7 +130,14 @@ final class Shells {
     static Result run(Shell shell, String command, Path dir) throws IOException, InterruptedException {
         Path bin = bin(dir);
         List<String> args = new ArrayList<>(shell.prefix());
-        args.add(command);
+        if (shell.isCmd()) {
+            // as typed at the prompt: from a .cmd file, untouched by the quoting of Java's arguments on Windows
+            Path script = dir.resolve(".command.cmd");
+            Files.writeString(script, "@echo off\r\n" + command + "\r\n");
+            args.add(script.toString());
+        } else {
+            args.add(command);
+        }
         Path out = dir.resolve(".out");
         Path err = dir.resolve(".err");
         ProcessBuilder pb = new ProcessBuilder(args).directory(dir.toFile())

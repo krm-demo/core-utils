@@ -225,6 +225,21 @@ class ThymeleafToolCliTest {
     // ---------------------------------------- process-dir -----------------------------------------
 
     @Test
+    void globOfADirectory() {
+        // a glob reads \\ as an escape: the directories of Windows are given with /, and the glob characters escaped
+        assertThat(ThymeleafToolProcDir.globOf("C:\\Users\\ann\\site")).isEqualTo("C:/Users/ann/site");
+        assertThat(ThymeleafToolProcDir.globOf("/tmp/a[1]/b{2}/c*?")).isEqualTo("/tmp/a\\[1\\]/b\\{2\\}/c\\*\\?");
+    }
+
+    @Test
+    void theDefaultVarsDirIsOptionalOnEverySystem() {
+        // the default as Picocli makes it (site\\th-vars on Windows) is read only when it is there
+        File byDefault = new File(ThymeleafToolCtx.DEFAULT_VARS_DIR);
+        assertThat(ThymeleafTool.shouldReadVarsDir(byDefault)).isEqualTo(byDefault.isDirectory());
+        assertThat(ThymeleafTool.shouldReadVarsDir(new File("no-such-dir"))).as("given explicitly: an error later").isTrue();
+    }
+
+    @Test
     void processDirWithPatterns() throws IOException {
         Path in = inputSite();
         Path outDir = tmp.resolve("site-out");

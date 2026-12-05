@@ -128,7 +128,9 @@ public class CuFilesTest {
             contentLines.stream(),
             Stream.of("")  // <-- the last lines-separator is lost when loading as lines
         ).collect(multiLine()).getBytes();
-        assertThat(contentBytes).isEqualTo(contentLinesBytes);
+        // the lines are joined with the line separator of the system: \r\n on Windows
+        assertThat(new String(contentBytes, java.nio.charset.StandardCharsets.UTF_8))
+            .isEqualToNormalizingNewlines(new String(contentLinesBytes, java.nio.charset.StandardCharsets.UTF_8));
     }
 
     @Test
