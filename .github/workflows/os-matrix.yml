@@ -10,6 +10,8 @@ run-name: os-matrix ${{ github.ref_name }}
 #                        the job is meant for (CU_EXPECTED_OS, CU_EXPECTED_DISTRO). The dump of each system is on the
 #                        summary page of the run; the test reports are in the artifacts os-<label>.
 #   CoreUtilsJBangIT     the JBang scripts of examples/jbang (SmokeTest, DumpJson) with this core-utils
+# After a push to main, the job "pages" puts the reports of all systems on one page, rendered by th-tool from
+# site/th-templates/os-matrix.html.th: https://krm-demo.github.io/core-utils/os-matrix/
 
 on:
   push:
@@ -106,17 +108,9 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          REPORT=th-tool/build/reports/th-tool-environment/environment.md
-          if [ -f "$REPORT" ]; then cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
-          else echo "## th-tool on $CU_OS_LABEL: no environment report (the tests did not get that far)" >> "$GITHUB_STEP_SUMMARY"; fi
-          for f in th-tool/build/test-results/cliExamplesTest/*.xml core-utils/build/test-results/test/*.xml th-tool/build/test-results/test/*.xml; do
-            [ -f "$f" ] || continue
-            sed -n 's/.*<testsuite name="\([^"]*\)" tests="\([0-9]*\)" skipped="\([0-9]*\)" failures="\([0-9]*\)" errors="\([0-9]*\)".*/\1 \2 \3 \4 \5/p' "$f"
-          done | awk 'BEGIN { print "| tests | run | skipped | failed |"; print "|---|--:|--:|--:|" }
-                      { n=split($1, p, "."); if (p[n] ~ /IT$/) { print "| " p[n] " | " $2 " | " $3 " | " $4+$5 " |" }
-                        else if ($1 ~ /krmdemo\.thtool/) { tt+=$2; ts+=$3; tf+=$4+$5 } else { t+=$2; s+=$3; f+=$4+$5 } }
-                      END { if (t) print "| core-utils (unit) | " t " | " s " | " f " |"
-                            if (tt) print "| th-tool (unit) | " tt " | " ts " | " tf " |" }' >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p th-tool/build/reports/th-tool-environment
+          .github/os-matrix-summary.sh "$CU_OS_LABEL" > th-tool/build/reports/th-tool-environment/summary.md
+          cat th-tool/build/reports/th-tool-environment/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test reports
         if: always()
@@ -131,3 +125,74 @@ jobs:
             th-tool/build/reports/tests/test/
           if-no-files-found: ignore
           retention-days: 14
+
+  pages:
+    name: os-matrix page
+    needs: test
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write       # push to gh-pages
+      actions: read         # the result of every job of this run
+    concurrency:
+      group: gh-pages       # the same as pages.yml and main-pages.yml: one writer of gh-pages at a time
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: src
+
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: os-*
+          path: reports
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Render the page with th-tool
+        working-directory: src
+        run: |
+          set -euo pipefail
+          out=$GITHUB_WORKSPACE/os-matrix
+          mkdir -p "$out"
+          gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs > "$out/jobs.json"
+          for s in "ubuntu|Ubuntu" "redhat|Red Hat (UBI 9)" "macos|macOS" "windows|Windows"; do
+            label=${s%%|*}; title=${s#*|}
+            md=$GITHUB_WORKSPACE/reports/os-$label/th-tool/build/reports/th-tool-environment/summary.md
+            [ -f "$md" ] || md=""
+            conclusion=$(jq -r --arg l "$label" '[.jobs[] | select(.name == $l) | .conclusion][0] // "missing"' "$out/jobs.json")
+            jq -n --arg label "$label" --arg title "$title" --arg conclusion "$conclusion" --arg md "$md" \
+              '{label: $label, title: $title, conclusion: $conclusion, md: (if $md == "" then null else $md end)}'
+          done | jq -s . > "$out/systems.json"
+          cat "$out/systems.json"
+          ./gradlew --quiet :th-tool:run --args="--var-file os=$out/systems.json process site/th-templates/os-matrix.html.th --output $out/index.html"
+          grep -q 'Ubuntu, Red Hat, macOS and Windows' "$out/index.html"
+
+      - name: Commit and push
+        working-directory: gh-pages
+        run: |
+          set -euo pipefail
+          rm -rf os-matrix
+          mkdir -p os-matrix
+          cp "$GITHUB_WORKSPACE/os-matrix/index.html" os-matrix/
+          touch .nojekyll
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A os-matrix .nojekyll
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "os-matrix of ${GITHUB_SHA:0:8}"
+          git push
+          echo "https://krm-demo.github.io/core-utils/os-matrix/" >> "$GITHUB_STEP_SUMMARY"
