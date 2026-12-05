@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafTool.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafTool.java</span></div><h1>ThymeleafTool.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import org.apache.commons.io.function.Uncheck;
+import org.apache.commons.io.function.IOSupplier;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.krmdemo.thtool.jacoco.JacocoHelper;
+import org.krmdemo.thtool.opentest4j.OpenTest4jHelper;
+import org.krmdemo.thtool.helpers.ArtifactoryHelper;
+import org.krmdemo.thtool.helpers.BadgesHelper;
+import org.krmdemo.thtool.helpers.CatalogHelper;
+import org.krmdemo.thtool.cu.CuRegistry;
+import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+import org.krmdemo.thtool.helpers.FilesHelper;
+import org.krmdemo.thtool.helpers.GitHelper;
+import org.krmdemo.thtool.helpers.GithubBadgeHelper;
+import org.krmdemo.thtool.helpers.GithubHelper;
+import org.krmdemo.thtool.helpers.GithubInputsHelper;
+import org.krmdemo.thtool.helpers.MarkdownHelper;
+import org.krmdemo.thtool.helpers.MavenHelper;
+import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.TemplateSpec;
+import org.thymeleaf.templatemode.TemplateMode;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Help.Ansi;
+import picocli.CommandLine.HelpCommand;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ScopeType;
+import picocli.CommandLine.Spec;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntConsumer;
+import java.util.function.Consumer;
+import org.krmdemo.core.io.CuProperties;
+
+import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
+import static org.krmdemo.core.collect.CuStreams.sortedSet;
+import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
+
+/**
+ * This class represents &lt;b&gt;{@code th-tool}&lt;/b&gt; that could be used to process {@code *.md.th}, {@code *.html.th}
+ * and other &lt;a href=&quot;https://www.thymeleaf.org/&quot;&gt;Thymeleaf&lt;/a&gt;-templates, and to evaluate expressions.
+ * &lt;hr/&gt;
+ * The command line is described in {@code th-tool/CLAUDE.md}: complete help in colors ({@link ThToolHelp}),
+ * working examples ({@link ThToolExamples}) and clear errors. The Java API throws the same errors as the command
+ * line prints: {@link ThToolException}.
+ * &lt;pre&gt;
+ * ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -&amp;gt; ctx.setVariable(&quot;name&quot;, &quot;Ann&quot;));
+ * tt.evaluate(&quot;'Hello, ' + name&quot;);                            // &quot;Hello, Ann&quot;
+ * tt.processTemplateContent(&quot;&amp;lt;p&amp;gt;[(${name})]&amp;lt;/p&amp;gt;&quot;);          // &quot;&amp;lt;p&amp;gt;Ann&amp;lt;/p&amp;gt;&quot;
+ * &lt;/pre&gt;
+ *
+ * @see &lt;a href=&quot;https://picocli.info/&quot;&gt;&lt;b&gt;picocli&lt;/b&gt; - a mighty tiny command line interface&lt;/a&gt;
+ * @see &lt;a href=&quot;https://belief-driven-design.com/thymeleaf-part-1-basics-3a1d9/&quot;&gt;
+ *     Templating with &lt;b&gt;Thymeleaf&lt;/b&gt;: The Basics (Part 1)
+ * &lt;/a&gt;
+ */
+@Command(name = &quot;th-tool&quot;,
+    versionProvider = ThymeleafTool.Version.class,
+    subcommands = {
+        ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolExample.class,
+        HelpCommand.class
+    },
+    mixinStandardHelpOptions = true,
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    usageHelpAutoWidth = true,
+    synopsisHeading = &quot;%n&quot;,
+    customSynopsis = {
+        &quot;Usage: @|bold th-tool|@ [@|yellow OPTIONS|@] @|bold COMMAND|@ [@|yellow ARGS|@]...&quot;,
+        &quot;   or: @|bold jbang th-tool@krm-demo/core-utils|@ [@|yellow OPTIONS|@] @|bold COMMAND|@ [@|yellow ARGS|@]...&quot;,
+    },
+    descriptionHeading = &quot;%n&quot;,
+    description = {
+        &quot;Renders Thymeleaf templates (Markdown, HTML, SVG, any text) and evaluates expressions,&quot;,
+        &quot;with variables from JSON and .properties files and helpers for text, files, git and LaTeX.&quot;
+    },
+    commandListHeading = &quot;%n@|bold Commands:|@%n&quot;,
+    optionListHeading = &quot;%n@|bold Options|@ (before or after the command):%n&quot;,
+    exitCodeListHeading = &quot;%n@|bold Exit codes:|@%n&quot;,
+    exitCodeList = {
+        &quot;0:success&quot;,
+        &quot;1:an error while running: a template, a file, data&quot;,
+        &quot;2:a wrong command line: an unknown command or option, a wrong value&quot;
+    }
+)
+<span class="fc" id="L97">@Slf4j</span>
+public class ThymeleafTool implements Runnable {
+
+    @Option(
+        names = {&quot;--var-file&quot;},
+        paramLabel = &quot;NAME=FILE&quot;,
+        scope = ScopeType.INHERIT,
+        description = {
+            &quot;a variable from a JSON (object or array) or .properties file:&quot;,
+            &quot;@|yellow person=data/person.json|@, @|yellow conf=app.properties|@ (can be repeated)&quot;
+        })
+    String[] varFilePairs;
+
+    @Option(
+        names = {&quot;--var-res&quot;},
+        paramLabel = &quot;NAME=RES&quot;,
+        scope = ScopeType.INHERIT,
+        description = {
+            &quot;a variable from a resource on the class path, like&quot;,
+            &quot;@|yellow build=META-INF/build.properties|@ (can be repeated)&quot;
+        })
+    String[] varResPairs;
+
+    @Option(
+        names = {&quot;--vars-dir&quot;},
+        paramLabel = &quot;DIR&quot;,
+        scope = ScopeType.INHERIT,
+        defaultValue = DEFAULT_VARS_DIR,
+        description = {
+            &quot;a directory of variables: @|yellow var-person.json|@ is the variable&quot;,
+            &quot;@|blue person|@, @|yellow var-conf.properties|@ is @|blue conf|@ (default: @|yellow ${DEFAULT-VALUE}|@,&quot;,
+            &quot;read only when it exists)&quot;
+        })
+    File varsDir;
+
+    @Option(
+        names = {&quot;--cu&quot;},
+        paramLabel = &quot;[NAME=]CLASS&quot;,
+        scope = ScopeType.INHERIT,
+        description = {
+            &quot;a class whose public static methods join @|blue cu|@: @|yellow com.acme.TextUtils|@&quot;,
+            &quot;gives @|blue cu.slug(...)|@ and @|blue cu.TextUtils.slug(...)|@, @|yellow text=com.acme.TextUtils|@&quot;,
+            &quot;gives only @|blue cu.text.slug(...)|@ (classes with @|bold @CU|@ need no option)&quot;
+        })
+    String[] cuClasses;
+
+    @Option(
+        names = {&quot;--color&quot;},
+        paramLabel = &quot;WHEN&quot;,
+        scope = ScopeType.INHERIT,
+        defaultValue = &quot;auto&quot;,
+        description = {
+            &quot;colors: @|yellow auto|@ (on a terminal, unless @|bold NO_COLOR|@ is set),&quot;,
+            &quot;@|yellow always|@ or @|yellow never|@&quot;
+        })
+    ColorWhen color;
+
+    @Option(
+        names = {&quot;--debug&quot;},
+        scope = ScopeType.INHERIT,
+        description = {
+            &quot;errors with the chain of causes and the stack trace&quot;,
+            &quot;(the same: @|bold TH_TOOL_DEBUG=1|@)&quot;
+        })
+    boolean debug;
+
+    @Spec
+    CommandSpec spec; // &lt;-- injected by picocli
+
+    /** when to use colors */
+<span class="fc" id="L167">    public enum ColorWhen { auto, always, never }</span>
+
+    /**
+     * An instance of {@link TemplateEngine Thymeleaf's Template Engine}
+     */
+<span class="fc" id="L172">    final TemplateEngine templateEngine = new TemplateEngine();</span>
+
+    /**
+     * An instance of {@link TemplateEngine Thymeleaf's Context} that holds the variables for templates
+     */
+<span class="fc" id="L177">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
+
+    /** the colors of the output: off for the Java API, chosen by {@code --color} on the command line */
+<span class="fc" id="L180">    Ansi ansi = Ansi.OFF;</span>
+
+    @SafeVarargs
+    @SuppressWarnings(&quot;varargs&quot;)
+<span class="fc" id="L184">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
+<span class="fc" id="L185">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
+<span class="fc" id="L186">    }</span>
+
+    /**
+     * The default {@value ThymeleafToolCtx#DEFAULT_VARS_DIR} is read only when it exists, so th-tool runs in any
+     * directory; a {@code --vars-dir} given explicitly must exist.
+     *
+     * @param dir the value of {@code --vars-dir}
+     * @return {@code true} if the directory should be read (a missing explicit one is then reported)
+     */
+    static boolean shouldReadVarsDir(File dir) {
+        // compared as File: the default is site\th-vars on Windows
+<span class="pc bpc" id="L197" title="1 of 6 branches missed.">        return dir != null &amp;&amp; (dir.isDirectory() || !new File(DEFAULT_VARS_DIR).equals(dir));</span>
+    }
+
+    /**
+     * Initialize &lt;b&gt;{@code th-tool}&lt;/b&gt; variables to be used in subcommands.
+     *
+     * @throws ThToolException when a variable cannot be read (with the same message as the command line prints)
+     */
+    public void initVars() {
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (shouldReadVarsDir(varsDir)) {</span>
+<span class="fc" id="L207">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
+<span class="fc" id="L208">            varsCtx.processDirectory(varsDir);</span>
+        }
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        if (varFilePairs != null) {</span>
+<span class="fc" id="L211">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (String varPair : varFilePairs) {</span>
+<span class="fc" id="L213">                varsCtx.processVarFilePair(varPair);</span>
+            }
+        }
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        if (varResPairs != null) {</span>
+<span class="fc" id="L217">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (String varPair : varResPairs) {</span>
+<span class="fc" id="L219">                varsCtx.processVarResourcePair(varPair);</span>
+            }
+        }
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        if (cuClasses != null) {</span>
+<span class="fc" id="L223">            logInfo(&quot;- cuClasses --&gt; %s&quot;, () -&gt; Arrays.toString(cuClasses));</span>
+<span class="fc" id="L224">            CuRegistry cuRegistry = CoreUtilsHelper.fromCtx(varsCtx).registry();</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">            for (String cuClass : cuClasses) {</span>
+                try {
+<span class="fc" id="L227">                    cuRegistry.add(cuClass, Thread.currentThread().getContextClassLoader());</span>
+<span class="fc" id="L228">                } catch (RuntimeException ex) {</span>
+<span class="fc" id="L229">                    throw new ThToolException(&quot;--cu &quot; + cuClass + &quot;: &quot; + ex.getMessage(),</span>
+                        &quot;the class must be on the class path, like: jbang --deps com.acme:text:1.0 th-tool@krm-demo/core-utils&quot;
+                            + &quot; --cu com.acme.TextUtils ...&quot;,
+                        ThToolException.EXIT_USAGE, ex, null);
+<span class="fc" id="L233">                }</span>
+            }
+        }
+        // Here the predefined helper-objects are registered in Thymeleaf-Context
+<span class="fc" id="L237">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
+<span class="fc" id="L238">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
+<span class="fc" id="L239">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
+<span class="fc" id="L240">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
+<span class="fc" id="L241">    }</span>
+
+    /**
+     * @param templateContent the content of 'th-tool' template to process
+     *                        by {@link ThymeleafTool#templateEngine Thymeleaf-Engine}
+     *                        with {@link ThymeleafTool#varsCtx th-tool variables}
+     * @return the rendered template, or {@code null} for a blank one
+     * @throws ThToolException when the template is wrong (the report of the command line, with the line and a caret)
+     */
+    public String processTemplateContent(String templateContent) {
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        if (StringUtils.isBlank(templateContent)) {</span>
+<span class="fc" id="L252">            return null;</span>
+        }
+<span class="fc" id="L254">        varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
+        try {
+<span class="fc" id="L256">            return templateEngine.process(templateContent, varsCtx);</span>
+<span class="fc" id="L257">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L258">            throw failure(ex, null);</span>
+        }
+    }
+
+    /**
+     * Evaluates an expression, the inside of {@code ${...}} in a template, with the variables of this th-tool.
+     *
+     * @param expression a Thymeleaf (OGNL) expression, like {@code cu.env.HOME} or {@code 1 + 2}
+     * @return its value as it is: a string, a number, a list, a map, any object (or {@code null})
+     * @throws ThToolException when the expression is wrong (the report of the command line, with a caret)
+     */
+    public Object evaluate(String expression) {
+<span class="fc bfc" id="L270" title="All 2 branches covered.">        if (StringUtils.isBlank(expression)) {</span>
+<span class="fc" id="L271">            throw ThToolException.usage(&quot;the expression is empty&quot;, &quot;for example: th-tool eval '1 + 2'&quot;);</span>
+        }
+<span class="fc" id="L273">        varsCtx.getThToolHelper().setInputFile(null);</span>
+<span class="fc" id="L274">        Capture capture = new Capture();</span>
+<span class="fc" id="L275">        varsCtx.setVariable(Capture.NAME, capture);</span>
+        try {
+            // a template of one expression, whose value is kept as it is (not turned into text)
+<span class="fc" id="L278">            String template = &quot;[(${&quot; + Capture.NAME + &quot;.set(&quot; + expression + &quot;)})]&quot;;</span>
+<span class="fc" id="L279">            templateEngine.process(new TemplateSpec(template, TemplateMode.TEXT), varsCtx);</span>
+<span class="fc" id="L280">            return capture.value;</span>
+<span class="fc" id="L281">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L282">            throw failure(ex, expression);</span>
+        } finally {
+<span class="fc" id="L284">            varsCtx.removeVariable(Capture.NAME);</span>
+        }
+    }
+
+    /**
+     * Keeps the value of an expression in {@link #evaluate}: a template can only give text.
+     */
+<span class="fc" id="L291">    public static final class Capture {</span>
+
+        /** the name of the variable while an expression is evaluated */
+        static final String NAME = &quot;__thToolCapture&quot;;
+
+        private Object value;
+
+        /**
+         * @param value the value of the expression
+         * @return nothing to render
+         */
+        public String set(Object value) {
+<span class="fc" id="L303">            this.value = value;</span>
+<span class="fc" id="L304">            return &quot;&quot;;</span>
+        }
+    }
+
+    /**
+     * {@code th-tool} with options but no command, like {@code th-tool --color never}: the help, as without arguments
+     */
+    @Override
+    public void run() {
+<span class="fc" id="L313">        spec.commandLine().usage(spec.commandLine().getOut());</span>
+<span class="fc" id="L314">    }</span>
+
+    /**
+     * @return whether errors are reported with all details ({@code --debug} or {@code TH_TOOL_DEBUG=1})
+     */
+    public boolean isDebug() {
+<span class="pc bpc" id="L320" title="1 of 4 branches missed.">        return debug || ThToolErrors.debugFromEnv();</span>
+    }
+
+    /**
+     * @param failure what was thrown while processing a template
+     * @return a short report (or a detailed one with {@code --debug}): where the error is and how to fix it
+     */
+    public String errorReport(Throwable failure) {
+<span class="nc" id="L328">        return failure(failure, null).report();</span>
+    }
+
+    /**
+     * @param failure    what was thrown
+     * @param expression the expression that was evaluated, or {@code null}
+     * @return the error as the command line reports it
+     */
+    ThToolException failure(Throwable failure, String expression) {
+<span class="fc" id="L337">        log.error(&quot;th-tool failed&quot;, failure);</span>
+<span class="fc" id="L338">        return ThToolErrors.exception(failure, varsCtx.getVariableNames(), isDebug(), expression);</span>
+    }
+
+    /**
+     * @return the names of the variables (to suggest the right one for a typo)
+     */
+    List&lt;String&gt; variableNames() {
+<span class="fc" id="L345">        return List.copyOf(varsCtx.getVariableNames());</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * JVM entry-point of &lt;b&gt;{@code th-tool}&lt;/b&gt;
+     *
+     * @param args command-line arguments that will be processed by PicoCli-framework
+     *
+     * @see &lt;a href=&quot;https://foojay.io/today/creating-a-command-line-tool-with-jbang-and-picocli-to-generate-release-notes/&quot;&gt;
+     *     Creating a Command Line Tool with JBang and PicoCLI to Generate Release Notes
+     * &lt;/a&gt;
+     */
+    public static void main(String... args) {
+<span class="fc" id="L360">        ThToolTerminal.setUp();  // UTF-8 in pipes and files, on every system</span>
+<span class="fc" id="L361">        exit.accept(executeMain(args));</span>
+<span class="fc" id="L362">    }</span>
+
+    /** how {@link #main} ends the JVM with the exit code; a test replaces it to check the code */
+<span class="fc" id="L365">    static IntConsumer exit = System::exit;</span>
+
+    /**
+     * Used in functional-tests - the same as {@link #main(String...)},
+     * but without invocation of {@link System#exit(int)} to be able to verify things.
+     *
+     * @param args command-line arguments that will be processed by PicoCli-framework
+     * @return system exit-code ({@code 0} means that everything is OK)
+     */
+    public static int executeMain(String... args) {
+<span class="fc" id="L375">        ThymeleafTool tt = newWithHelpers();</span>
+<span class="fc" id="L376">        CommandLine cmd = commandLine(tt, ThToolHelp.ansi(args));</span>
+<span class="fc bfc" id="L377" title="All 2 branches covered.">        if (args.length == 0) {</span>
+<span class="fc" id="L378">            cmd.usage(cmd.getOut());  // no arguments: the help, like --help</span>
+<span class="fc" id="L379">            return 0;</span>
+        }
+<span class="fc" id="L381">        return cmd.execute(args);</span>
+    }
+
+    /**
+     * @return a th-tool with every helper of the command line
+     */
+    static ThymeleafTool newWithHelpers() {
+        // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
+<span class="fc" id="L389">        return new ThymeleafTool(</span>
+            ArtifactoryHelper::register,
+            BadgesHelper::register,
+            CatalogHelper::register,
+            CoreUtilsHelper::register,
+            FilesHelper::register,
+            GitHelper::register,
+            GithubHelper::register,
+            GithubInputsHelper::register,
+            GithubBadgeHelper::register,
+            OpenTest4jHelper::register,
+            JacocoHelper::register,
+            MarkdownHelper::register
+        );
+    }
+
+    /**
+     * @param tt   the th-tool to run
+     * @param ansi the colors of the help, the errors and the output
+     * @return the command line of th-tool, with its help sections and its handlers of errors
+     */
+    static CommandLine commandLine(ThymeleafTool tt, Ansi ansi) {
+<span class="fc" id="L411">        tt.ansi = ansi;</span>
+<span class="fc" id="L412">        CommandLine cmd = new CommandLine(tt);</span>
+<span class="fc" id="L413">        ThToolHelp.configure(cmd, ansi);</span>
+<span class="fc" id="L414">        cmd.setParameterExceptionHandler(ThToolHelp::onWrongCommandLine);</span>
+<span class="fc" id="L415">        cmd.setExecutionExceptionHandler((ex, sub, parseResult) -&gt; ThToolHelp.onError(tt, sub, ex));</span>
+<span class="fc" id="L416">        return cmd;</span>
+    }
+
+    /**
+     * The version of {@code th-tool} for {@code --version}: from the build information in its jar
+     * (see {@link org.krmdemo.core.buildinfo.MavenBuildInfo})
+     */
+<span class="fc" id="L423">    static class Version implements CommandLine.IVersionProvider {</span>
+
+        /** where the build of {@code th-tool} writes its build information */
+        static final String BUILD_INFO = &quot;/META-INF/maven/io.github.krm-demo/th-tool/maven-project.properties&quot;;
+
+        @Override
+        public String[] getVersion() {
+<span class="fc" id="L430">            Map&lt;String, String&gt; props = CuProperties.propsMapResource(BUILD_INFO);</span>
+<span class="fc" id="L431">            return new String[] {</span>
+<span class="fc" id="L432">                &quot;th-tool &quot; + version(),</span>
+<span class="fc" id="L433">                &quot;built at &quot; + props.getOrDefault(&quot;maven-project.build-date-time&quot;, &quot;(unknown time)&quot;),</span>
+<span class="fc" id="L434">                &quot;Java &quot; + Runtime.version() + &quot; (&quot; + System.getProperty(&quot;java.vendor&quot;) + &quot;)&quot;</span>
+            };
+        }
+
+        /**
+         * @return the version of th-tool, like {@code 21.31.0}
+         */
+        static String version() {
+<span class="fc" id="L442">            return CuProperties.propsMapResource(BUILD_INFO).getOrDefault(&quot;maven-project.version&quot;, &quot;(unknown version)&quot;);</span>
+        }
+    }
+
+    /**
+     * @param file    the file to write (its directories are created)
+     * @param content what to write
+     * @throws ThToolException when it cannot be written
+     */
+    static void writeFile(Path file, String content) {
+        try {
+<span class="fc" id="L453">            Path parent = file.toAbsolutePath().getParent();</span>
+<span class="pc bpc" id="L454" title="1 of 2 branches missed.">            if (parent != null) {</span>
+<span class="fc" id="L455">                Files.createDirectories(parent);</span>
+            }
+<span class="fc" id="L457">            Files.writeString(file, content);</span>
+<span class="nc" id="L458">        } catch (IOException ex) {</span>
+<span class="nc" id="L459">            throw new ThToolException(&quot;cannot write '&quot; + file + &quot;': &quot; + ex.getMessage(),</span>
+                &quot;check that the directory is writable&quot;, ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
+<span class="fc" id="L461">        }</span>
+<span class="fc" id="L462">    }</span>
+
+    // --------------------------------------------------------------------------------------------
+
+    private static void logInfo(String formatString, IOSupplier&lt;?&gt;... formatArgs) {
+<span class="fc" id="L467">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
+<span class="fc" id="L468">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
