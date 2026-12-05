@@ -28,6 +28,7 @@
       <a href="main/th-test-site/processed/">Test site</a>
       <a href="main/gallery/">Gallery</a>
       <a href="main/th-tool/demo/">Demo tests</a>
+      <a href="os-matrix/">Four systems</a>
       <a th:href="${p.mavenCentralUrl()}">Maven Central</a>
     </nav>
   </div>

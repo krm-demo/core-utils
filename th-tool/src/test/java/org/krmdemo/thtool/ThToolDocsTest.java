@@ -44,16 +44,18 @@ class ThToolDocsTest {
     }
 
     @Test
-    void theRootReadmeShowsOnlyTestedExamples() throws IOException {
+    void theReadmesShowOnlyTestedExamples() throws IOException {
         Set<String> tested = ThToolExamples.ALL.stream().map(ThToolExamples.Example::command).collect(Collectors.toCollection(HashSet::new));
         tested.add("th-tool --help");
-        List<String> lines = Files.readAllLines(Path.of("README.md")).stream()
-            .filter(line -> line.contains("jbang th-tool@krm-demo/core-utils "))
-            .map(line -> line.replace("jbang th-tool@krm-demo/core-utils ", "th-tool ").replaceFirst("\\s{2,}# .*$", ""))
-            .toList();
-        assertThat(lines).as("the th-tool lines of README.md").isNotEmpty();
-        assertThat(tested).as("README.md: every th-tool line is an example that ThToolExamplesIT runs")
-            .containsAll(lines);
+        for (String readme : List.of("README.md", "examples/README.md")) {
+            List<String> lines = Files.readAllLines(Path.of(readme)).stream()
+                .filter(line -> line.contains("jbang th-tool@krm-demo/core-utils "))
+                .map(line -> line.replace("jbang th-tool@krm-demo/core-utils ", "th-tool ").replaceFirst("\\s{2,}# .*$", ""))
+                .toList();
+            assertThat(lines).as("the th-tool lines of %s", readme).isNotEmpty();
+            assertThat(tested).as("%s: every th-tool line is an example that ThToolExamplesIT runs", readme)
+                .containsAll(lines);
+        }
     }
 
     @Test

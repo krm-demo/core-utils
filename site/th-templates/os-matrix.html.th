@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--/*
+  https://krm-demo.github.io/core-utils/os-matrix/ : core-utils and th-tool on Ubuntu, Red Hat, macOS and Windows.
+  The workflow os-matrix renders it with th-tool after every push to main:
+    th-tool --var-file os=systems.json process site/th-templates/os-matrix.html.th --output index.html
+  systems.json: [{"label": "ubuntu", "title": "Ubuntu", "conclusion": "success", "md": "<path of its report>"}, ...]
+  Each report is Markdown (.github/os-matrix-summary.sh), turned into HTML by md.file(...).
+*/-->
+<html lang="en" xmlns:th="https://www.thymeleaf.org/"
+      th:with="sha=${cu.env('GITHUB_SHA', 'local')},
+               repo=${cu.env('GITHUB_SERVER_URL', 'https://github.com') + '/' + cu.env('GITHUB_REPOSITORY', 'krm-demo/core-utils')},
+               runId=${cu.env('GITHUB_RUN_ID', '')}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="th-tool">
+  <title>core-utils · tested on Ubuntu, Red Hat, macOS and Windows</title>
+  <meta name="description" content="What th-tool sees on each system, and the tests of core-utils and th-tool there">
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --bg2: #f6f8fa;
+            --ok: #1a7f37; --bad: #cf222e; --link: #0969da; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --bg2: #151b23; --ok: #3fb950; --bad: #f85149; --link: #4493f8; }
+      body { background: #0d1117; }
+    }
+    body { margin: 0; color: var(--fg); font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    a { color: var(--link); }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--line); padding: 20px 0 12px; }
+    header h1 { margin: 0 0 4px; font-size: 24px; }
+    header p { margin: 4px 0; color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    nav a { text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; color: var(--fg); }
+    .ok { color: var(--ok); } .bad { color: var(--bad); }
+    section { border-bottom: 1px solid var(--line); padding: 8px 0 16px; }
+    section h2 { display: flex; gap: 10px; align-items: baseline; }
+    table { border-collapse: collapse; margin: 8px 0; }
+    th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+    td:not(:first-child) { word-break: break-word; }
+    code, pre { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    pre { background: var(--bg2); padding: 12px; border-radius: 6px; overflow: auto; }
+    details { margin: 6px 0; } summary { cursor: pointer; }
+    footer { color: var(--muted); padding: 16px 0 32px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>core-utils and th-tool on Ubuntu, Red Hat, macOS and Windows</h1>
+    <p>On every system the jars come the way users get them, from a Maven repository through
+      <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
+      (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
+    <p>Commit <a th:href="${repo + '/commit/' + sha}"><code th:text="${#strings.substring(sha + '        ', 0, 8)}">abcdef12</code></a>
+      <th:block th:if="${!runId.isEmpty()}">· <a th:href="${repo + '/actions/runs/' + runId}">the run of the workflow os-matrix</a></th:block>
+      · [[${#temporals.format(cu.now, 'yyyy-MM-dd HH:mm z')}]]</p>
+    <nav>
+      <a th:each="s : ${os}" th:href="${'#' + s.label}">
+        <span th:class="${s.conclusion == 'success' ? 'ok' : 'bad'}" th:text="${s.conclusion == 'success' ? '✔' : '✘'}">✔</span>
+        [[${s.title}]]</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section th:each="s : ${os}" th:id="${s.label}">
+    <p th:class="${s.conclusion == 'success' ? 'ok' : 'bad'}"
+       th:text="${s.title + ': ' + (s.conclusion == 'success' ? 'every test passed' : 'the job ended with ' + s.conclusion)}">Ubuntu: every test passed</p>
+    <div th:if="${s.md != null}" th:utext="${md.file(s.md)}">the report</div>
+    <p th:if="${s.md == null}">No report: the job ended before it.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    This page is one of the examples: th-tool rendered it from
+    <a th:href="${repo + '/blob/main/site/th-templates/os-matrix.html.th'}">a template</a>, with the Markdown of each system
+    turned into HTML by <code>md.file(...)</code>. The workflow:
+    <a th:href="${repo + '/blob/main/.github/workflows/os-matrix.yml'}">os-matrix.yml</a>;
+    more examples: <a th:href="${repo + '/tree/main/examples#readme'}">examples</a>.
+  </div>
+</footer>
+
+</body>
+</html>

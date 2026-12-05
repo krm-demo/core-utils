@@ -34,7 +34,9 @@ th-tool eval '1 + 2 * 3'                            # 7
 
 th-tool is tested on Ubuntu, Red Hat (UBI 9), macOS and Windows: the workflow
 [os-matrix](https://github.com/krm-demo/core-utils/actions/workflows/os-matrix.yml) runs every example below through
-JBang on each of them, and the summary page of a run shows what th-tool sees there (system, Java, encoding, `PATH`).
+JBang on each of them, and [the page of the four systems](https://krm-demo.github.io/core-utils/os-matrix/) shows
+what th-tool sees there (system, Java, encoding, `PATH`) after every push to `main`. More uses of th-tool and
+core-utils, each with its code: [examples/README.md](../examples/README.md).
 
 New to JBang? [docs/jbang-installation.md](../docs/jbang-installation.md) shows every step, from installing a JDK
 with SDKMAN to the first template, with what each command prints.
