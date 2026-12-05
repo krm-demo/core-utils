@@ -63,9 +63,7 @@ public class ThymeleafTemplateTest {
         assertThat(envVarsHTML)
             .isNotBlank()
             .startsWith("<table>")
-            .contains("<td>HOME</td>")
-            .contains("<td>PATH</td>")
-            .contains("<td>USER</td>")
+            .contains("<td>" + System.getenv().keySet().stream().filter("PATH"::equalsIgnoreCase).findFirst().orElseThrow() + "</td>")
             .endsWith("</table>\n");
     }
 

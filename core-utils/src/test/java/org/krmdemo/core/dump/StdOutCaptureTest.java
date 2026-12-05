@@ -47,7 +47,7 @@ public class StdOutCaptureTest {
     void testStdOut() {
         System.out.println("Hello !!!");
         System.err.println("Good Bye !!!");
-        assertThat(sbOut.toString()).isEqualTo("Hello !!!\n");
-        assertThat(sbErr.toString()).isEqualTo("Good Bye !!!\n");
+        assertThat(sbOut.toString()).isEqualToNormalizingNewlines("Hello !!!\n");
+        assertThat(sbErr.toString()).isEqualToNormalizingNewlines("Good Bye !!!\n");
     }
 }

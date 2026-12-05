@@ -180,10 +180,11 @@ public class CuStrings {
      * TODO: introduce a method to detect extra white-spaces before new-line like {@code git-diff} is doing
      *
      * @param str the string to check
-     * @return {@code true} if the passed line is not empty, and it does not end with {@link System#lineSeparator() new-line}-symbol(s)
+     * @return {@code true} if the passed line is not empty, and it does not end with a new line ({@code \n} or
+     *         {@code \r\n}, on every system)
      */
     public static boolean hasNoNewLineAtTheEnd(String str) {
-        return StringUtils.isNotEmpty(str) && !str.endsWith(System.lineSeparator());
+        return StringUtils.isNotEmpty(str) && !str.endsWith("\n");  // "\n" or "\r\n", whatever the system
     }
 
     // --------------------------------------------------------------------------------------------

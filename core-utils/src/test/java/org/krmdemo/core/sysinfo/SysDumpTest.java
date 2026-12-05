@@ -68,29 +68,23 @@ public class SysDumpTest {
     @Test
     void testDumpEnv() {
         log.debug("dumpEnvVarsAsJson() --> " + dumpEnvVarsAsJson());
-        assertThat(dumpEnvVars())
-            .isNotEmpty()
-            .containsKeys(
-                "PATH",
-                "PWD",
-                "USER"
-            );
-        assertThat(dumpEnvVars().get("PATH")).isInstanceOf(String.class);
-        assertThat(dumpEnvVarsAsJson())
-            .matches("(?s)^\\{.*\"PATH\".*}$")
-            .matches("(?s)^\\{.*\"PWD\".*}$")
-            .matches("(?s)^\\{.*\"USER\".*}$");
+        // every variable of this process, whatever it has: no USER in a container, Path instead of PATH on Windows
+        assertThat(dumpEnvVars()).isNotEmpty().containsAllEntriesOf(System.getenv());
+        assertThat(dumpEnvVars().get(pathName())).isInstanceOf(String.class);
+        assertThat(dumpEnvVarsAsJson()).matches("(?s)^\\{.*\"" + pathName() + "\".*}$");
     }
 
     @Test
     void testDumpEnvEx() {
         log.debug("dumpEnvVarsExAsJson() --> " + dumpEnvVarsExAsJson());
         assertThat(dumpEnvVarsEx()).hasSize(dumpEnvVars().size());
-        assertThat(dumpEnvVarsEx().get("PATH")).isInstanceOf(List.class);
-        assertThat(dumpEnvVarsExAsJson())
-            .matches("(?s)^\\{.*\"PATH\": \\[.*].*}$")
-            .matches("(?s)^\\{.*\"PWD\".*}$")
-            .matches("(?s)^\\{.*\"USER\".*}$");
+        assertThat(dumpEnvVarsEx().get(pathName())).isInstanceOf(List.class);
+        assertThat(dumpEnvVarsExAsJson()).matches("(?s)^\\{.*\"" + pathName() + "\": \\[.*].*}$");
+    }
+
+    /** {@code PATH}, or {@code Path} on Windows */
+    private static String pathName() {
+        return System.getenv().keySet().stream().filter("PATH"::equalsIgnoreCase).findFirst().orElseThrow();
     }
 
     @Test

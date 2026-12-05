@@ -70,7 +70,7 @@ public class LinkedDateTimePartsMapTest {
         System.out.println(buildScheduleLinkedReversed(eventsMapForTwoDays));
         System.out.println();
 
-        assertThat(buildSchedule(eventsMapForTwoDays)).isEqualTo("""
+        assertThat(buildSchedule(eventsMapForTwoDays)).isEqualToNormalizingNewlines("""
             |  1) 2025-10-15 (Wed) 07:40 | alarm-clock is ringing
             |  2) 2025-10-15 (Wed) 07:40 | wake up today!
             |  3) 2025-10-15 (Wed) 08:00 | breakfast
@@ -78,7 +78,7 @@ public class LinkedDateTimePartsMapTest {
             |  5) 2025-10-15 (Wed) 18:45 | happy hours
             |  6) 2025-10-16 (Thu) 00:00 | midnight
             |  7) 2025-10-16 (Thu) 08:53 | wake up tomorrow !!!""");
-        assertThat(buildScheduleLinked(eventsMapForTwoDays)).isEqualTo("""
+        assertThat(buildScheduleLinked(eventsMapForTwoDays)).isEqualToNormalizingNewlines("""
             |  1) 2025-10-15 (Wed) 07:40 | alarm-clock is ringing
             |  2)                  --:-- | wake up today!
             |  3)                  08:00 | breakfast
@@ -86,7 +86,7 @@ public class LinkedDateTimePartsMapTest {
             |  5)                  18:45 | happy hours
             |  6)         16 (Thu) 00:00 | midnight
             |  7)                  08:53 | wake up tomorrow !!!""");
-        assertThat(buildScheduleLinkedReversed(eventsMapForTwoDays)).isEqualTo("""
+        assertThat(buildScheduleLinkedReversed(eventsMapForTwoDays)).isEqualToNormalizingNewlines("""
             |  7) 2025-10-16 (Thu) 08:53 | wake up tomorrow !!!
             |  6)                  00:00 | midnight
             |  5)         15 (Wed) 18:45 | happy hours
@@ -122,7 +122,7 @@ public class LinkedDateTimePartsMapTest {
         System.out.println(buildScheduleLinkedReversed(eventsMapForVacation));
         System.out.println();
 
-        assertThat(buildSchedule(eventsMapForVacation)).isEqualTo("""
+        assertThat(buildSchedule(eventsMapForVacation)).isEqualToNormalizingNewlines("""
             |  1) 2024-10-15 (Tue) 17:40 | book a hotel
             |  2) 2024-10-15 (Tue) 19:30 | book a flight
             |  3) 2024-12-20 (Fri) 18:00 | vacation begin
@@ -133,7 +133,7 @@ public class LinkedDateTimePartsMapTest {
             |  8) 2025-01-01 (Wed) 06:25 | finish celebrating New Year
             |  9) 2025-01-07 (Tue) 11:45 | take off home
             | 10) 2025-01-08 (Wed) 09:00 | vacation end""");
-        assertThat(buildScheduleLinked(eventsMapForVacation)).isEqualTo("""
+        assertThat(buildScheduleLinked(eventsMapForVacation)).isEqualToNormalizingNewlines("""
             |  1) 2024-10-15 (Tue) 17:40 | book a hotel
             |  2)                  19:30 | book a flight
             |  3) 2024-12-20 (Fri) 18:00 | vacation begin
@@ -144,7 +144,7 @@ public class LinkedDateTimePartsMapTest {
             |  8)                  06:25 | finish celebrating New Year
             |  9)         07 (Tue) 11:45 | take off home
             | 10)         08 (Wed) 09:00 | vacation end""");
-        assertThat(buildScheduleLinkedReversed(eventsMapForVacation)).isEqualTo("""
+        assertThat(buildScheduleLinkedReversed(eventsMapForVacation)).isEqualToNormalizingNewlines("""
             | 10) 2025-01-08 (Wed) 09:00 | vacation end
             |  9)         07 (Tue) 11:45 | take off home
             |  8)         01 (Wed) 06:25 | finish celebrating New Year
