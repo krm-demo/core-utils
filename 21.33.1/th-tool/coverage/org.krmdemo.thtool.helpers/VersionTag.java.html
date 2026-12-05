@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VersionTag.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">VersionTag.java</span></div><h1>VersionTag.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * This Java-record is used to parse the &lt;b&gt;{@code git}&lt;/b&gt;-tag that represents the version of maven-project,
+ * which must look like {@code &lt;major&gt;.&lt;minor&gt;.&lt;incremental&gt;} (without qualifier !!!).
+ * &lt;hr/&gt;
+ * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; &lt;i&gt;SNAPSHOT&lt;/i&gt;-versions must not have tags - so, such versions of maven-project
+ * (like {@code 21.9.2-SNAPSHOT}) are considered invalid as version-tags.
+ *
+ * @param major major part
+ * @param minor minor part
+ * @param incremental incremental part
+ */
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
+<span class="fc" id="L21">public record VersionTag(</span>
+    String major,
+    String minor,
+    String incremental
+) {
+    /**
+     * @return {@code true} if this instance corresponds to PUBLIC-release version of a project (and otherwise - {@code false})
+     */
+    public boolean isPublicRelease() {
+<span class="fc bfc" id="L30" title="All 4 branches covered.">        return isValid() &amp;&amp; StringUtils.isBlank(incremental);</span>
+    }
+
+    /**
+     * @return the release line of this version: {@code &quot;21.30&quot;} for {@code 21.30.4} (and for the legacy public tag {@code 21.30})
+     */
+    public String line() {
+<span class="fc" id="L37">        return major + &quot;.&quot; + minor;</span>
+    }
+
+    /**
+     * @return {@code true} if this instance corresponds to valid version-tag (and otherwise - {@code false})
+     */
+    public boolean isValid() {
+        try {
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (Integer.parseInt(major) &lt; 0) {</span>
+<span class="fc" id="L46">                return false;</span>
+            }
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            if (Integer.parseInt(minor) &lt; 0) {</span>
+<span class="fc" id="L49">                return false;</span>
+            }
+<span class="fc bfc" id="L51" title="All 4 branches covered.">            if (StringUtils.isNotBlank(incremental) &amp;&amp; Integer.parseInt(incremental) &lt; 0) {</span>
+<span class="fc" id="L52">                return false;</span>
+            }
+<span class="fc" id="L54">        } catch (NumberFormatException nfEx) {</span>
+            // ignore the details - just return 'false'
+<span class="fc" id="L56">            return false;</span>
+<span class="fc" id="L57">        }</span>
+<span class="fc" id="L58">        return true;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L63">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L64">        sb.append(major);</span>
+<span class="fc" id="L65">        sb.append('.');</span>
+<span class="fc" id="L66">        sb.append(minor);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (StringUtils.isNotBlank(incremental)) {</span>
+<span class="fc" id="L68">            sb.append('.');</span>
+<span class="fc" id="L69">            sb.append(incremental);</span>
+        }
+<span class="fc" id="L71">        return sb.toString();</span>
+    }
+
+<span class="fc" id="L74">    private final static Pattern PATTERN__TAG_NAME = Pattern.compile(</span>
+        &quot;^(?:refs/tags/)?(?&lt;major&gt;[^.]+)\\.(?&lt;minor&gt;[^.]+)\\.?(?&lt;incremental&gt;[^-]*)$&quot;,
+        Pattern.CASE_INSENSITIVE
+    );
+
+    /**
+     * Parsing the {@link String}-representation of &lt;b&gt;{@code git}&lt;/b&gt;-tag
+     * and returning either the instance of {@link VersionTag}
+     * or {@code null} if the passed tagName does not correspond to {@link #isValid() valid} version-tag.
+     *
+     * @param tagName {@link String}-representation of &lt;b&gt;{@code git}&lt;/b&gt;-tag
+     * @return the instance of class {@link VersionTag} that correspond to parsed {@code tagName}
+     */
+    public static VersionTag parse(String tagName) {
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (StringUtils.isBlank(tagName)) {</span>
+<span class="fc" id="L89">            return null;</span>
+        }
+<span class="fc" id="L91">        Matcher matcher = PATTERN__TAG_NAME.matcher(tagName);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (!matcher.matches()) {</span>
+<span class="fc" id="L93">            return null;</span>
+        }
+<span class="fc" id="L95">        String major = matcher.group(&quot;major&quot;);</span>
+<span class="fc" id="L96">        String minor = matcher.group(&quot;minor&quot;);</span>
+<span class="fc" id="L97">        String incremental = matcher.group(&quot;incremental&quot;);</span>
+<span class="fc bfc" id="L98" title="All 4 branches covered.">        if (StringUtils.isBlank(major) || StringUtils.isBlank(minor)) {</span>
+<span class="fc" id="L99">            return null;</span>
+        } else {
+<span class="fc" id="L101">            return new VersionTag(major, minor, incremental);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

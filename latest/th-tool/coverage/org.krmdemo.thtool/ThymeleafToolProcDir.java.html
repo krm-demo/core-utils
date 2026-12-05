@@ -260,9 +260,9 @@ import static org.krmdemo.core.io.CuFiles.saveFileContent;
                         &quot;the PATTERN '%s' starts with '%s', but only 'glob:' and 'regex:' are known&quot;,
                         patternUnknown, syntaxUnknown), &quot;for a plain file name, leave out the prefix: '*.html'&quot;);
                 }
-<span class="fc bfc" id="L263" title="All 2 branches covered.">                case String patternFirstSlash when patternFirstSlash.startsWith(File.separator) -&gt;</span>
-<span class="fc" id="L264">                    &quot;glob:&quot; + inputLocation + patternFirstSlash;</span>
-<span class="fc" id="L265">                default -&gt; String.format(&quot;glob:%s/**%s&quot;, inputLocation, patternStr.trim());</span>
+<span class="pc bpc" id="L263" title="1 of 4 branches missed.">                case String patternFirstSlash when patternFirstSlash.startsWith(&quot;/&quot;) || patternFirstSlash.startsWith(File.separator) -&gt;</span>
+<span class="fc" id="L264">                    &quot;glob:&quot; + globOf(inputLocation) + patternFirstSlash.replace('\\', '/');</span>
+<span class="fc" id="L265">                default -&gt; String.format(&quot;glob:%s/**%s&quot;, globOf(inputLocation), patternStr.trim().replace('\\', '/'));</span>
             };
         }
 
@@ -306,5 +306,15 @@ import static org.krmdemo.core.io.CuFiles.saveFileContent;
     private static void logException(Throwable throwable, String formatString, Object... formatArgs) {
 <span class="fc" id="L307">        log.atWarn().setCause(throwable).log(() -&gt; String.format(formatString, formatArgs));</span>
 <span class="fc" id="L308">    }</span>
+
+    /**
+     * @param dir a directory
+     * @return the directory as the start of a glob: with {@code /} (a glob reads {@code \} as an escape, and
+     *         on Windows its {@code /} matches the {@code \} of the paths), and its characters that mean
+     *         something in a glob escaped
+     */
+    static String globOf(Object dir) {
+<span class="fc" id="L317">        return dir.toString().replace('\\', '/').replaceAll(&quot;([*?\\[\\]{}])&quot;, &quot;\\\\$1&quot;);</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
