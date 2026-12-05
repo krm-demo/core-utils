@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *     <li>against the operating system the CI job is meant for ({@code CU_EXPECTED_OS}: {@code linux},
  *     {@code macos} or {@code windows}; {@code CU_EXPECTED_DISTRO}: {@code ID} or {@code ID_LIKE} of
  *     {@code /etc/os-release}, like {@code ubuntu} or {@code rhel}): a job that runs somewhere else fails;</li>
- *     <li>the working directory, {@code PATH} (the launcher is its first item; the variable is {@code Path} on
+ *     <li>the working directory, {@code PATH} (the directory of the launcher is in it; the variable is {@code Path} on
  *     Windows, and {@code cu.env.PATH} must find it), and text that is not ASCII ({@code x² − 1}, in UTF-8).</li>
  * </ul>
  * The dump goes to {@code build/reports/th-tool-environment/environment.md} (system property
@@ -132,10 +132,14 @@ class ThToolEnvironmentIT {
                 .as("ID and ID_LIKE of /etc/os-release: %s", osRelease).containsIgnoringCase(expectedDistro);
         }
 
-        // PATH: the launcher of .bin is its first item (cu.env.PATH finds the variable Path of Windows too)
+        // PATH: the directory of the launcher is in it (cu.env.PATH finds the variable Path of Windows too)
         JsonNode path = env.path("PATH");
         assertThat(path.isArray() && path.size() > 1).as("PATH of%n%s", report).isTrue();
-        assertThat(Path.of(path.get(0).asText()).getFileName()).as("the first item of PATH").hasToString(".bin");
+        // (not always the first item: the bash of Git for Windows puts its own directories in front)
+        List<String> items = new ArrayList<>();
+        path.forEach(item -> items.add(item.asText()));
+        assertThat(items).as("PATH of%n%s", report)
+            .anySatisfy(item -> assertThat(Path.of(item).getFileName()).hasToString(".bin"));
 
         // text that is not ASCII arrives as it is (UTF-8)
         assertThat(env.path("latex").asText()).as("cu.latex of%n%s", report).isEqualTo("x² − 1");
