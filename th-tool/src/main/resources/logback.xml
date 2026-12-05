@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  th-tool writes its results to the standard output, so logging never goes to the console:
-  everything is written into files under build/logs of the current directory.
+  th-tool writes its results to the standard output and its errors to the standard error, so logging never goes
+  to the console: it is written into files in the directory of the environment variable TH_TOOL_LOG_DIR, or else in
+  th-tool-logs of the temporary directory (never into the current directory, where th-tool is run by its users).
 -->
 <configuration>
-  <property name="LOG_DIR" value="${user.dir}/build/logs"/>
+  <property name="LOG_DIR" value="${TH_TOOL_LOG_DIR:-${java.io.tmpdir}/th-tool-logs}"/>
 
   <appender name="TH_TOOL_LOG" class="ch.qos.logback.core.FileAppender">
     <file>${LOG_DIR}/th-tool.log</file>

@@ -1,0 +1,136 @@
+package org.krmdemo.thtool;
+
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * The examples of th-tool, written once: the help of every command shows them, the README and
+ * {@code docs/jbang-installation.md} repeat them with their output, and the integration test runs each of them
+ * in a real shell (bash), in an empty directory, and checks what it prints.
+ * <p>
+ * So every example must work as written: in bash and zsh, in an empty directory, on its own (it creates the files
+ * it needs), with no files of this repository.
+ * Expressions are in single quotes for the shell, and strings inside them in double quotes.
+ */
+public final class ThToolExamples {
+
+    private ThToolExamples() {
+    }
+
+    /**
+     * One example.
+     *
+     * @param command  the command line as typed in bash or zsh
+     * @param comment  what it does, one short line
+     * @param output   what it prints (a sample, where it depends on the machine)
+     * @param check    a regular expression for the whole standard output of the test, or {@code null} for
+     *                 {@code output} exactly
+     * @param file     the file it writes, or {@code null}
+     * @param commands where it is shown: {@code th-tool} (the main help) and the names of the commands
+     */
+    public record Example(String command, String comment, String output, String check, String file,
+                          List<String> commands) {
+
+        /**
+         * @param commandName {@code th-tool} or the name of a command
+         * @return whether the help of that command shows this example
+         */
+        public boolean isFor(String commandName) {
+            return commands.contains(commandName);
+        }
+
+        /**
+         * @param actual the standard output of the example, without the last line break
+         * @return whether it is what the example promises
+         */
+        public boolean matches(String actual) {
+            return check == null ? output.equals(actual) : Pattern.compile(check, Pattern.DOTALL).matcher(actual).matches();
+        }
+    }
+
+    private static Example ex(String command, String comment, String output, String check, String file,
+                              String... commands) {
+        return new Example(command, comment, output, check, file, List.of(commands));
+    }
+
+    /** the name of the main command, as a key of {@link Example#commands()} */
+    public static final String MAIN = "th-tool";
+
+    /** every example, in the order of the help */
+    public static final List<Example> ALL = List.of(
+        ex("th-tool eval '1 + 2 * 3'",
+            "a simple expression",
+            "7", null, null, MAIN, "eval"),
+        ex("th-tool eval '\"Hello, \" + cu.env(\"USER\", \"world\") + \".\"'",
+            "text with an environment variable (\"world\" when USER is not set)",
+            "Hello, ann.", "Hello, .+\\.", null, MAIN, "eval"),
+        ex("th-tool eval cu.env.HOME",
+            "an environment variable",
+            "/home/ann", ".+", null, "eval"),
+        ex("th-tool eval 'cu.env.PATH.split(cu.sys[\"path.separator\"])'",
+            "the items of PATH, one per line",
+            "/home/ann/.sdkman/candidates/jbang/current/bin\n/usr/local/bin\n/usr/bin\n/bin",
+            ".+\n.+", null, MAIN, "eval"),
+        ex("th-tool eval 'cu.sys[\"java.version\"] + \" on \" + cu.sys[\"os.name\"]'",
+            "system properties of the JVM",
+            "25.0.1 on Linux", "\\d+.* on .+", null, "eval"),
+        ex("th-tool eval 'cu.latex(\"e^{i\\\\pi} + 1 = 0\")'",
+            "a LaTeX formula as plain text (a LaTeX backslash is written twice)",
+            "e^(iπ) + 1 = 0", null, null, MAIN, "eval"),
+        ex("th-tool eval --format json '#{\"name\": \"Ann\", \"langs\": {\"Java\", \"Kotlin\"}}'",
+            "a map and a list as JSON (colored on a terminal)",
+            "{\n  \"name\": \"Ann\",\n  \"langs\": [\n    \"Java\",\n    \"Kotlin\"\n  ]\n}", null, null, MAIN, "eval"),
+        ex("th-tool eval --format yaml cu.rt",
+            "the runtime (Java, OS, host, CI) as YAML",
+            "hostName: my-laptop\nuserName: ann\nosName: Linux (amd64)\njavaVersion: 25.0.1+8-LTS\n...",
+            "hostName: .+\njavaVersion: .+", null, "eval"),
+        ex("th-tool --color never eval --format yaml '#{\"name\": \"Ann\", \"age\": 7}'",
+            "the same without colors (also when NO_COLOR is set, or the output is not a terminal)",
+            "name: Ann\nage: 7", null, null, "eval"),
+        ex("th-tool eval --format yaml-svg --output person.svg '#{\"name\": \"Ann\", \"age\": 7}'",
+            "a YAML picture: SVG, the same in every browser and on GitHub",
+            "", null, "person.svg", MAIN, "eval"),
+        ex("th-tool eval --format json-html --output person.html '#{\"name\": \"Ann\", \"age\": 7}'",
+            "colored JSON as an HTML page",
+            "", null, "person.html", "eval"),
+        ex("th-tool eval 'cu.which(\"capitalize\")'",
+            "where a name of cu comes from",
+            "cu.capitalize(...) picks by the arguments one of (earlier wins a tie):\n"
+                + "  StringUtils.capitalize(String) : String\n  WordUtils.capitalize(String, char[]) : String\n...",
+            "cu.capitalize\\(...\\) picks .*StringUtils.capitalize\\(String\\).*", null, "eval"),
+        ex("th-tool eval cu.help",
+            "everything that cu has, with signatures",
+            "cu: 635 function names from 41 utility classes\n"
+                + "  cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;\n...",
+            "cu: \\d+ function names from \\d+ utility classes\n.*", null, MAIN, "eval"),
+        ex("echo 'Hello, [(${cu.env(\"USER\", \"world\")})]!' > hello.txt && th-tool process hello.txt",
+            "render a template to the standard output",
+            "Hello, ann!", "Hello, .+!", null, MAIN, "process"),
+        ex("echo '{\"name\": \"Ann\"}' > person.json && th-tool --var-file person=person.json eval person.name",
+            "a JSON file as the variable person",
+            "Ann", null, null, MAIN, "eval"),
+        ex("echo '{\"name\": \"Ann\"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th"
+                + " && th-tool process --var-file person=person.json --output public/ card.html.th",
+            "a template with a JSON variable, into a directory (without .th)",
+            "", null, "public/card.html", "process"),
+        ex("mkdir -p site && echo '<h1>[(${cu.env(\"USER\", \"world\")})]</h1>' > site/index.html"
+                + " && th-tool process-dir --input-dir site --output-dir public",
+            "render a directory of templates into another one",
+            "rendered 1 and copied 0 files: site -> public", null, "public/index.html", "process-dir"),
+        ex("th-tool example runtime-info --output runtime-info.html",
+            "a built-in page: this JVM and its host",
+            "", null, "runtime-info.html", MAIN, "example"),
+        ex("th-tool --version",
+            "the version of th-tool and of Java",
+            "th-tool 21.31.0\nbuilt at 2026-12-04T10:00:00Z\nJava 25.0.1+8-LTS (Eclipse Adoptium)",
+            "th-tool .+\nbuilt at .+\nJava .+", null)
+    );
+
+    /**
+     * @param commandName {@code th-tool} or the name of a command
+     * @return the examples that the help of that command shows
+     */
+    public static List<Example> of(String commandName) {
+        return ALL.stream().filter(e -> e.isFor(commandName)).toList();
+    }
+}

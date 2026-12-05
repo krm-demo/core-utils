@@ -73,17 +73,44 @@ public final class ThToolErrors {
      * @return the report, ending with a new line
      */
     public static String report(Throwable failure, Collection<String> variables, boolean debug) {
+        return exception(failure, variables, debug, null).report();
+    }
+
+    /**
+     * @param failure    what was thrown while processing a template or evaluating an expression
+     * @param variables  the names of the template variables (to tell a misspelled variable from a null one)
+     * @param debug      {@code true} to add the chain of causes and the stack trace to the report
+     * @param expression the expression that was evaluated (shown with a caret when there is no template), or {@code null}
+     * @return the same error for the Java API as the command line prints: {@link ThToolException#report()}
+     */
+    public static ThToolException exception(Throwable failure, Collection<String> variables, boolean debug,
+                                            String expression) {
+        if (failure instanceof ThToolException tte) {
+            return tte;
+        }
         List<Throwable> chain = chain(failure);
         Diagnosis d = diagnose(chain, variables);
-        StringBuilder sb = new StringBuilder("error: ");
-        if (d.file != null) {
-            sb.append(d.file);
-            if (d.line != null) {
-                sb.append(':').append(d.line).append(':').append(d.col);
+        if (expression != null) {
+            // th-tool eval: the expression is shown, not the template that wraps it
+            d.file = null;
+            d.inline = expression;
+            d.line = null;
+            d.col = null;
+            if (d.message.startsWith("syntax error in ")) {
+                d.message = "syntax error in '" + expression + "'";
+                d.hint = balanceHint(expression);
             }
-            sb.append(": ");
         }
-        sb.append(d.message).append('\n');
+        StringBuilder message = new StringBuilder();
+        if (d.file != null) {
+            message.append(d.file);
+            if (d.line != null) {
+                message.append(':').append(d.line).append(':').append(d.col);
+            }
+            message.append(": ");
+        }
+        message.append(d.message);
+        StringBuilder sb = new StringBuilder("error: ").append(message).append('\n');
         appendSource(sb, d);
         if (d.hint != null) {
             sb.append("  hint: ").append(d.hint).append('\n');
@@ -98,7 +125,7 @@ public final class ThToolErrors {
         } else {
             sb.append("  (--debug or ").append(ENV_DEBUG).append("=1 for details)\n");
         }
-        return sb.toString();
+        return new ThToolException(message.toString(), d.hint, ThToolException.EXIT_ERROR, failure, sb.toString());
     }
 
     // --------------------------------------------------------------------------------------------
@@ -328,7 +355,7 @@ public final class ThToolErrors {
         if (curly != 0) {
             problems.add(curly > 0 ? curly + " '{' not closed" : -curly + " '}' too many");
         }
-        return problems.isEmpty() ? "check operators and quotes; strings use single quotes: 'text'"
+        return problems.isEmpty() ? "check operators and quotes; strings are in \"...\" or '...'"
             : String.join(", ", problems);
     }
 

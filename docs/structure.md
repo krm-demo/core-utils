@@ -65,7 +65,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 | | [JGit](https://www.eclipse.org/jgit/) | git history and tags for the release catalog, without the `git` command |
 | | Jackson (`dataformat-xml`), [Open Test Reporting](https://github.com/ota4j-team/open-test-reporting) | reading JaCoCo and JUnit reports for badges and test-report pages |
 | | Apache Commons (`lang3`, `text`) | core helpers |
-| | SLF4J + Logback | logging into `build/logs` (the console is for results only) |
+| | SLF4J + Logback | logging into `$TH_TOOL_LOG_DIR` or `th-tool-logs` in the temporary directory (the console is for results and errors only) |
 | | Lombok | compile time only |
 | tests | JUnit 6, AssertJ, Mockito | |
 

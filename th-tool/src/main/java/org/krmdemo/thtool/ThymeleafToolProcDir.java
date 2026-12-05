@@ -10,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.krmdemo.core.dump.DumpUtils;
 import org.krmdemo.core.io.CuFiles;
-import org.thymeleaf.templateresolver.FileTemplateResolver;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -43,14 +42,19 @@ import static org.krmdemo.core.io.CuFiles.saveFileContent;
  * by {@link ThymeleafTool#templateEngine Thymeleaf-Engine} with {@link ThymeleafTool#varsCtx th-tool variables}
  */
 @Command(name = "process-dir",
-    mixinStandardHelpOptions = true, usageHelpWidth = 140,
-    description = """
-        Process the content of the input directory (option '@|yellow --input-dir|@') as @|italic th-tool|@-templates
-        and save the rendering results into the output directory (option '@|yellow --output-dir|@')
-        by their initial relative names in input directory. By default all files will be copied,
-        and only those of them will be changed, which have corresponding Thymeleaf-tags and constructions.
-        The result is exactly the same as each file would be processed individually with the command @|bold process|@.
-        """
+    header = "Render a directory of templates into another directory",
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = "%nUsage: ",
+    descriptionHeading = "%n",
+    description = {
+        "Renders a directory of templates into another directory, keeping the relative paths:",
+        "every file is a template, or only those that match the PATTERNs (the rest are copied as they are).",
+        "The result is the same as @|bold th-tool process|@ of each file. Every broken template is reported,",
+        "not only the first. Without --output-dir, it only lists what it would do."
+    },
+    parameterListHeading = "%n@|bold Parameters:|@%n",
+    optionListHeading = "%n@|bold Options:|@%n"
 )
 @Slf4j
 public class ThymeleafToolProcDir implements Callable<Integer> {
@@ -59,98 +63,81 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
     ThymeleafTool tt;
 
     @Option(
-        names = {"--input-dir"},
-        paramLabel = "<input-path>",
+        names = {"-i", "--input-dir"},
+        paramLabel = "DIR",
         required = true,
-        description = "the path of the source directory to copy and process files @|bold from|@")
+        description = "the directory of templates")
     File inputLocation;
 
     @Option(
-        names = {"--output-dir"},
-        paramLabel = "<output-path>",
-        description = "the path of the target directory to copy the processed files @|bold into|@")
+        names = {"-o", "--output-dir"},
+        paramLabel = "DIR",
+        description = "the directory to write into (created when missing)")
     File outputLocation;
 
     @Option(
         names = {"--clean-output"},
-        paramLabel = "<path>",
-        defaultValue = "false",
-        description = """
-            if specified, the output directory (if it's provided with option @|yellow --output-dir|@) will be cleaned
-            if @|italic at least one file|@ is going to be copied despite of whether that file processed or just copied as is;
-            by default the output directory is not cleaned (this is a boolean option - no need to provide @|yellow true|@ or @|yellow false|@)""")
+        description = {"delete everything in --output-dir first", "(only when there is something to write)"})
     boolean cleanOutput;
 
     @Parameters(
-        paramLabel = "patterns",
-        description = """
-            file-matcher patterns to narrow the files to process (by default all files are going to be processed);
-            if the file is not processed (its name is not satisfied any of the passed @|yellow patterns|@)
-            it will be just copied as is (without transformation as Thymeleaf-template)
-            The syntax of pattern corresponds to JDK-method @|cyan java.nio.file.FileSystem#getPathMatcher|@,
-            but the value of each pattern is prepended like @|blue "glob:|@<@|white,bold input-path|@>@|blue /**|@<@|white,bold pattern|@>@|blue "|@,
-            if the pattern is not started with prefix @|blue "glob:"|@ or @|blue "regex:"|@""",
+        paramLabel = "PATTERN",
+        description = {
+            "the files to render, like @|yellow *.html|@ or @|yellow /docs/*.md|@ (globs relative to",
+            "--input-dir), or @|yellow glob:...|@ and @|yellow regex:...|@ of FileSystem#getPathMatcher;",
+            "@|yellow !PATTERN|@: the matching files are copied as they are",
+            "(default: every file is rendered)"
+        },
         arity = "0..*"
     )
     String[] matcherPatterns;
 
-    @Option(names = {"--help"}, usageHelp = true,
-        description = "Display this help message for @|bold process-dir|@ command.")
-    boolean usageHelpRequested;  // <-- required to display help option
+    @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
+    boolean usageHelpRequested;
 
     /**
      * Entry-point of Pico-Cli Command {@code process-dir}
      *
      * @return zero if everything is processed successfully and non-zero otherwise
-     * @throws Exception in case of any un-handled error
      */
     @Override
-    public Integer call() throws Exception {
-        System.out.println("... executing 'th-tool' to process the directory: ...");
-        tt.initVars();
-
-        // we have to add the file-resolver to be possible to work with Thymeleaf-Fragments
-        FileTemplateResolver fileResolver = new FileTemplateResolver();
-        fileResolver.setOrder(1);
-        fileResolver.setCharacterEncoding("UTF-8");
-        fileResolver.setCacheable(false); // <-- there's no need to cache things like that for CLI-application
-        fileResolver.setCheckExistence(true);  // <-- very important for the chain of resolvers
-        tt.templateEngine.addTemplateResolver(fileResolver);
-
-        System.out.println("- inputLocation --> " + inputLocation);
+    public Integer call() {
         if (!Objects.requireNonNull(inputLocation).isDirectory()) {
-            throw new IllegalArgumentException(String.format(
-                "input location '%s' is not a directory", inputLocation));
+            throw ThToolException.usage(String.format("--input-dir %s: %s", inputLocation,
+                    inputLocation.exists() ? "not a directory" : "no such directory"),
+                "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
         }
+        tt.initVars();
+        tt.templateEngine.addTemplateResolver(ThymeleafToolProc.fileResolver());
         tt.varsCtx.getThToolHelper().setInputDir(inputLocation);
 
-        if (outputLocation == null) {
-            System.out.println("- no processing and copying because output directory is not specified;");
-        } else {
-            System.out.println("- outputLocation --> " + outputLocation);
-        }
-
         Result result = new Result();
-        System.out.println("- processing result before --> " + DumpUtils.dumpAsJsonTxt(result));
-        if (result.countTotal() > 0 && outputLocation != null && cleanOutput) {
+        log.info("- processing result before --> {}", DumpUtils.dumpAsJsonTxt(result));
+        if (outputLocation == null) {
+            System.out.printf("dry run (no --output-dir): %d files would be rendered and %d copied as they are%n",
+                result.countToProcess(), result.countToCopy());
+            result.processPairs.forEach(pair -> System.out.printf("  %-6s %s%n", pair.isProcessing() ? "render" : "copy",
+                inputLocation.toPath().relativize(pair.getInput().toPath())));
+            return 0;
+        }
+        if (result.countTotal() > 0 && cleanOutput) {
             int removedCount = CuFiles.removeSilent(outputLocation);
-            if (removedCount > 0) {
-                System.out.printf("- output directory has been cleaned (%d items were removed);%n", removedCount);
-            }
+            log.info("- output directory has been cleaned ({} items were removed)", removedCount);
         }
 
         result.processPairs.forEach(Result.Pair::handle);
-        System.out.println("- processing result after ---> " + DumpUtils.dumpAsJsonTxt(result));
+        log.info("- processing result after ---> {}", DumpUtils.dumpAsJsonTxt(result));
 
         // every broken template is reported (not only the first), like a compiler does
         List<String> errors = result.processPairs.stream()
             .map(Result.Pair::getError).filter(Objects::nonNull).toList();
         if (!errors.isEmpty()) {
-            errors.forEach(System.err::print);
-            System.err.printf("%d of %d templates failed%n", errors.size(),
-                result.processPairs.stream().filter(Result.Pair::isProcessing).count());
-            return 1;
+            errors.forEach(error -> System.err.print(ThToolHelp.colored(tt.ansi, error)));
+            System.err.printf("%d of %d templates failed%n", errors.size(), result.countToProcess());
+            return ThToolException.EXIT_ERROR;
         }
+        System.out.printf("rendered %d and copied %d files: %s -> %s%n",
+            result.countToProcess(), result.countToCopy(), inputLocation, outputLocation);
         return 0;
     }
 
@@ -223,11 +210,10 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
                 } else if (isProcessing()) {
                     tt.varsCtx.getThToolHelper().setInputFile(input);
                     try {
-                        String outputContent = tt.templateEngine.process(input.getPath(), tt.varsCtx);
-                        saveFileContent(output, outputContent);
+                        saveFileContent(output, ThymeleafToolProc.process(tt, input));
                         handleStatus = HandleStatus.PROCESSED;
-                    } catch (RuntimeException ex) {
-                        error = tt.errorReport(ex);
+                    } catch (ThToolException ex) {
+                        error = ex.report();
                         handleStatus = HandleStatus.FAILED;
                     }
                 } else {
@@ -246,10 +232,8 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
         final List<Pair> processPairs;
 
         private Result() {
-            if (matcherPatterns == null) {
-                System.out.println("- no matching-patters specified - all files will be processed;");
-            } else {
-                System.out.println("- matcherPatterns --> " + Arrays.toString(matcherPatterns));
+            if (matcherPatterns != null) {
+                log.info("- matcherPatterns --> {}", Arrays.toString(matcherPatterns));
                 for (String patternStr : matcherPatterns) {
                     if (patternStr.startsWith("!")) {
                         matchPatternsToSkip.add(pathMatcherPattern(patternStr.substring(1)));
@@ -265,16 +249,16 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
 
         private String pathMatcherPattern(String patternStr) {
             if (StringUtils.isBlank(patternStr)) {
-                throw new IllegalArgumentException("path-matcher pattern must not be blank");
+                throw ThToolException.usage("a PATTERN is blank", "for example: th-tool process-dir -i site -o public '*.html'");
             }
             return switch (patternStr.trim()) {
                 case String patternGlob when patternGlob.startsWith("glob:") -> patternGlob;
                 case String patternRegex when patternRegex.startsWith("regex:") -> patternRegex;
                 case String patternUnknown when patternUnknown.contains(":") -> {
                     String syntaxUnknown = patternUnknown.substring(0, patternUnknown.indexOf(':') + 1);
-                    throw new IllegalArgumentException(String.format(
-                        "invalid syntax-prefix '%s' for path-matcher (only 'glob:' and 'regex:' are allowed)",
-                        syntaxUnknown));
+                    throw ThToolException.usage(String.format(
+                        "the PATTERN '%s' starts with '%s', but only 'glob:' and 'regex:' are known",
+                        patternUnknown, syntaxUnknown), "for a plain file name, leave out the prefix: '*.html'");
                 }
                 case String patternFirstSlash when patternFirstSlash.startsWith(File.separator) ->
                     "glob:" + inputLocation + patternFirstSlash;

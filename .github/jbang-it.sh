@@ -34,7 +34,7 @@ echo "$RESULT"
 echo "== th-tool: one variable 'cu' for core-utils, the JDK and Apache Commons"
 RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.splitWordsList('ab cd')")
 echo "$RESULT"
-[ "$RESULT" = "[ab, cd]" ] || { echo "unexpected cu (core-utils) output"; exit 1; }
+[ "$RESULT" = $'ab\ncd' ] || { echo "unexpected cu (core-utils) output (a list: one item per line)"; exit 1; }
 RESULT=$(jbang "io.github.krm-demo:th-tool:$VERSION" eval "cu.StringUtils.capitalize('hello') + cu.Math.max(3, 7)")
 echo "$RESULT"
 [ "$RESULT" = "Hello7" ] || { echo "unexpected cu (JDK/Commons) output"; exit 1; }

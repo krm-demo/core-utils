@@ -7,16 +7,17 @@ import org.krmdemo.core.sysinfo.CuSystemInfo;
 import org.krmdemo.thtool.jacoco.CoverageTree;
 import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.krmdemo.thtool.cu.CuRegistry;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ParentCommand;
 import picocli.CommandLine.Parameters;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
 
 /**
  * Sub-command {@code example} of <b>{@code th-tool}</b>: renders one of the built-in example pages.
@@ -34,14 +35,17 @@ import java.util.concurrent.Callable;
  * of {@code --vars-dir}, {@code --var-file} and {@code --var-res}.
  */
 @Command(name = "example",
-    mixinStandardHelpOptions = true, usageHelpWidth = 140,
-    description = """
-        Render one of the built-in example pages (a single HTML file without JavaScript):
-          @|blue runtime-info|@    - this JVM and its host;
-          @|blue build-info|@      - the manifest and the Maven projects of a jar (default: the jar of th-tool);
-          @|blue jacoco-coverage|@ - a JaCoCo XML report with nested packages, sortable without JavaScript
-                            (default: build/reports/jacoco/test/jacocoTestReport.xml or target/site/jacoco/jacoco.xml).
-        """
+    header = "Render a built-in example page: runtime-info, build-info, jacoco-coverage",
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = "%nUsage: ",
+    descriptionHeading = "%n",
+    description = {
+        "Renders one of the built-in example pages: a single HTML file without JavaScript.",
+        "The templates are in the jar of th-tool, and every variable and helper of th-tool is there too."
+    },
+    parameterListHeading = "%n@|bold Parameters:|@%n",
+    optionListHeading = "%n@|bold Options:|@%n"
 )
 @Slf4j
 public class ThymeleafToolExample implements Callable<Integer> {
@@ -60,25 +64,32 @@ public class ThymeleafToolExample implements Callable<Integer> {
     @ParentCommand
     ThymeleafTool tt;
 
-    @Parameters(paramLabel = "name", completionCandidates = Names.class,
-        description = "the example: ${COMPLETION-CANDIDATES}")
+    @Parameters(paramLabel = "NAME", completionCandidates = Names.class,
+        description = {
+            "@|yellow runtime-info|@: this JVM and its host;",
+            "@|yellow build-info|@: the manifest and the Maven projects of a jar",
+            "  (default: the jar of th-tool);",
+            "@|yellow jacoco-coverage|@: a JaCoCo XML report with nested packages,",
+            "  sortable without JavaScript (default: the report of a Gradle or",
+            "  a Maven build in the current directory: build/reports/jacoco/test/",
+            "  jacocoTestReport.xml or target/site/jacoco/jacoco.xml)"
+        })
     String name;
 
-    @Option(names = {"--input"}, paramLabel = "<path>",
-        description = "what to render: a jar for @|blue build-info|@, a JaCoCo XML report for @|blue jacoco-coverage|@")
+    @Option(names = {"-i", "--input"}, paramLabel = "FILE",
+        description = {"what to render: a jar for @|yellow build-info|@,", "a JaCoCo XML report for @|yellow jacoco-coverage|@"})
     Path input;
 
-    @Option(names = {"--output"}, paramLabel = "<path>",
-        description = "the HTML file to write (directories are created)%n(default: printing to the standard output)")
+    @Option(names = {"-o", "--output"}, paramLabel = "FILE",
+        description = {"the HTML file to write (directories are created)", "(default: the standard output)"})
     Path output;
 
-    @Option(names = {"--title"}, paramLabel = "<text>",
-        description = "the title of the page (default: the name of the report, the jar or the host)")
+    @Option(names = {"--title"}, paramLabel = "TEXT",
+        description = {"the title of the page", "(default: the name of the report, the jar or the host)"})
     String title;
 
-    @Option(names = {"--help"}, usageHelp = true,
-        description = "Display this help message for @|bold example|@ command.")
-    boolean usageHelpRequested;  // <-- required to display help option
+    @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
+    boolean usageHelpRequested;
 
     /** the names of the examples, for the help and the shell completion */
     static class Names implements Iterable<String> {
@@ -89,10 +100,16 @@ public class ThymeleafToolExample implements Callable<Integer> {
     }
 
     @Override
-    public Integer call() throws Exception {
+    public Integer call() {
         if (!NAMES.contains(name)) {
-            log.error("unknown example '{}': choose one of {}", name, NAMES);
-            return 2;
+            List<String> similar = CuRegistry.suggest(name, NAMES);
+            throw ThToolException.usage("unknown example '" + name + "'"
+                + (similar.isEmpty() ? "" : " - did you mean '" + String.join("' or '", similar) + "'?"),
+                "the examples: " + String.join(", ", NAMES));
+        }
+        if (input != null && !Files.isRegularFile(input)) {
+            throw ThToolException.usage("--input " + input + ": no such file",
+                "a relative path starts at the current directory '" + Path.of("").toAbsolutePath() + "'");
         }
         tt.initVars();
         String pageTitle;
@@ -105,8 +122,8 @@ public class ThymeleafToolExample implements Callable<Integer> {
             case "build-info" -> {
                 JarFileInfo jar = input != null ? JarFileInfo.read(input) : new CuClassInfo(ThymeleafTool.class).getJarFileInfo();
                 if (jar == null) {
-                    log.error("th-tool does not run from a jar: give the jar to show with --input");
-                    return 2;
+                    throw ThToolException.usage("th-tool does not run from a jar here",
+                        "give the jar to show: th-tool example build-info --input some.jar");
                 }
                 tt.varsCtx.setVariable("jar", jar);
                 pageTitle = "Build of " + jar.path().getFileName();
@@ -114,8 +131,9 @@ public class ThymeleafToolExample implements Callable<Integer> {
             default -> {
                 Path xml = input != null ? input : defaultJacocoXml(Path.of(""));
                 if (xml == null) {
-                    log.error("no JaCoCo XML report at {}: give one with --input", DEFAULT_JACOCO_XML);
-                    return 2;
+                    throw ThToolException.usage("no JaCoCo XML report in " + DEFAULT_JACOCO_XML.stream()
+                            .map(String::valueOf).collect(Collectors.joining(" or ")),
+                        "give one: th-tool example jacoco-coverage --input path/to/jacoco.xml");
                 }
                 CoverageTree.Node report = CoverageTree.fromXml(xml);
                 tt.varsCtx.setVariable("report", report);
@@ -123,11 +141,17 @@ public class ThymeleafToolExample implements Callable<Integer> {
             }
         }
         tt.varsCtx.setVariable("title", title != null ? title : pageTitle);
-        String html = render(tt, name);
+        String html;
+        try {
+            html = render(tt, name);
+        } catch (RuntimeException ex) {
+            throw tt.failure(ex, null);
+        }
         if (output == null) {
             System.out.print(html);
+            System.out.flush();
         } else {
-            write(output, html);
+            ThymeleafTool.writeFile(output, html);
             log.info("... the example '{}' is written into '{}'", name, output.toAbsolutePath().normalize());
         }
         return 0;
@@ -155,11 +179,5 @@ public class ThymeleafToolExample implements Callable<Integer> {
      */
     static Path defaultJacocoXml(Path projectDir) {
         return DEFAULT_JACOCO_XML.stream().map(projectDir::resolve).filter(Files::isRegularFile).findFirst().orElse(null);
-    }
-
-    private static void write(Path output, String html) throws IOException {
-        Path parent = output.toAbsolutePath().getParent();
-        Files.createDirectories(parent);
-        Files.writeString(output, html);
     }
 }

@@ -1,7 +1,5 @@
 package org.krmdemo.thtool;
 
-import org.apache.commons.io.function.Uncheck;
-import org.apache.commons.io.function.IOSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.thymeleaf.templateresolver.FileTemplateResolver;
 import picocli.CommandLine.Command;
@@ -10,22 +8,28 @@ import picocli.CommandLine.Parameters;
 import picocli.CommandLine.ParentCommand;
 
 import java.io.File;
-import java.util.Arrays;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.Callable;
-
-import static org.krmdemo.core.io.CuFiles.saveFileContent;
-import static org.krmdemo.core.sysinfo.SysDump.fileAttrsAsJson;
 
 /**
  * Sub-command {@code process} of <b>{@code th-tool}</b> that transforms the input-templates
  * by {@link ThymeleafTool#templateEngine Thymeleaf-Engine} with {@link ThymeleafTool#varsCtx th-tool variables}
  */
 @Command(name = "process",
-    mixinStandardHelpOptions = true, usageHelpWidth = 140,
-    description = """
-        Process the @|italic th-tool|@-templates and print the rendering result in standard output or into the file
-        More detailed information for this template engine is available at @|cyan https://www.thymeleaf.org/|@
-        """
+    header = "Render template files to the standard output, a file or a directory",
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = "%nUsage: ",
+    descriptionHeading = "%n",
+    description = {
+        "Renders Thymeleaf templates: to the standard output, into a file, or into a directory.",
+        "A template is any text file with Thymeleaf in it: [($${...})] for a value as it is, [[$${...}]] for",
+        "a value escaped for HTML, and th:* attributes in HTML and XML (https://www.thymeleaf.org/).",
+        "Fragments of other templates are found by their paths, relative to the current directory."
+    },
+    parameterListHeading = "%n@|bold Parameters:|@%n",
+    optionListHeading = "%n@|bold Options:|@%n"
 )
 @Slf4j
 public class ThymeleafToolProc implements Callable<Integer> {
@@ -33,103 +37,95 @@ public class ThymeleafToolProc implements Callable<Integer> {
     @ParentCommand
     ThymeleafTool tt;
 
-    @Option(
-        names = {"--output"},
-        paramLabel = "<path>",
-        description = "the path to output file or directory\n(default: printing to the standard output)")
-    File outputLocation;
+    @Parameters(paramLabel = "TEMPLATE", arity = "1..*",
+        description = "the template files to render")
+    List<File> inputTemplates;
 
-    @Parameters(
-        paramLabel = "template-path",
-        description = "the path to 'th-tool' template that going\nto be processed with 'th-tool' variables",
-        arity = "1..*"
-    )
-    File[] inputTemplates;
+    @Option(names = {"-o", "--output"}, paramLabel = "PATH",
+        description = {
+            "a file for one template; a directory for several, for an existing",
+            "directory or for a PATH that ends with @|yellow /|@: there @|yellow page.html.th|@",
+            "becomes @|yellow page.html|@ (default: the standard output)"
+        })
+    String output;
 
-    @Option(names = {"--help"}, usageHelp = true,
-        description = "Display this help message for @|bold process|@ command.")
-    boolean usageHelpRequested;  // <-- required to display help option
+    @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
+    boolean usageHelpRequested;
 
     /**
      * Entry-point of Pico-Cli Command {@code process}
      *
      * @return zero if everything is processed successfully and non-zero otherwise
-     * @throws Exception in case of any un-handled error
      */
     @Override
-    public Integer call() throws Exception {
-        logInfo("... executing 'th-tool' to process input-template: ...");
+    public Integer call() {
+        for (File template : inputTemplates) {
+            if (!template.isFile()) {
+                throw new ThToolException(template.isDirectory()
+                        ? "'" + template + "' is a directory, not a template (for a directory: th-tool process-dir)"
+                        : "no template '" + template + "'",
+                    "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
+            }
+        }
+        File outputLocation = output == null ? null : new File(output);
+        boolean intoDir = outputLocation != null
+            && (outputLocation.isDirectory() || output.endsWith("/") || output.endsWith(File.separator)
+                || inputTemplates.size() > 1);
+        if (intoDir && outputLocation.isFile()) {
+            throw ThToolException.usage("--output " + outputLocation + " is a file, but "
+                + (inputTemplates.size() > 1 ? "there are " + inputTemplates.size() + " templates" : "it ends with /"),
+                "give a directory for several templates");
+        }
         tt.initVars();
+        tt.templateEngine.addTemplateResolver(fileResolver());
+        for (File template : inputTemplates) {
+            String content = process(tt, template);
+            if (outputLocation == null) {
+                System.out.print(content);  // the only output to the standard output
+            } else {
+                Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();
+                ThymeleafTool.writeFile(target, content);
+                log.info("- '{}' is rendered into '{}'", template, target);
+            }
+        }
+        System.out.flush();
+        return 0;
+    }
 
-        // we have to add the file-resolver to be possible to work with Thymeleaf-Fragments
+    /**
+     * @return a resolver of templates by their paths, so that templates can use fragments of other files
+     */
+    static FileTemplateResolver fileResolver() {
         FileTemplateResolver fileResolver = new FileTemplateResolver();
         fileResolver.setOrder(1);
         fileResolver.setCharacterEncoding("UTF-8");
         fileResolver.setCacheable(false); // <-- there's no need to cache things like that for CLI-application
         fileResolver.setCheckExistence(true);  // <-- very important for the chain of resolvers
-        tt.templateEngine.addTemplateResolver(fileResolver);
-
-        if (outputLocation == null) {
-            logDebug("- no output location is specified (the result will be printed)");
-        } else if (outputLocation.isFile()) {
-            logDebug("- output location is a file '%s';", () -> outputLocation.getCanonicalPath());
-            logDebug("- attributes of output-file are --> ", () -> fileAttrsAsJson(outputLocation));
-        } else {
-            logDebug("- output location is a directory '%s';", () -> outputLocation.getCanonicalPath());
-            logDebug("- attributes of output-location are --> ", () -> fileAttrsAsJson(outputLocation));
-        }
-
-        logInfo("- inputTemplates --> %s", Arrays.toString(inputTemplates));
-        int successCount = 0;
-        for (File templateFile : inputTemplates) {
-            successCount += processTemplate(templateFile) ? 1 : 0;
-        }
-        logInfo("... %d input-templates (out of %d) were processed successfully ...",
-            successCount, inputTemplates.length);
-
-        return (successCount == inputTemplates.length) ? 0 : -1;
+        return fileResolver;
     }
 
     /**
-     * @param templateFile 'th-tool' template-file to process
-     *                     by {@link ThymeleafTool#templateEngine Thymeleaf-Engine}
-     *                     with {@link ThymeleafTool#varsCtx th-tool variables}
-     * @return {@code true} if the template was processed successfully (and {@code false} otherwise)
+     * @param tt           th-tool with its variables
+     * @param templateFile a template
+     * @return the rendered template
+     * @throws ThToolException when the template is wrong (the line and a caret under the mistake)
      */
-    public boolean processTemplate(File templateFile) {
-        logInfo("- processing the template '%s' ", templateFile);
-        if (!templateFile.isFile()) {
-            logInfo("(the file does not exists or the path does not represent the file)");
-            return false;
-        }
+    static String process(ThymeleafTool tt, File templateFile) {
+        log.info("- processing the template '{}'", templateFile);
         tt.varsCtx.getThToolHelper().setInputFile(templateFile);
-        String outputContent = tt.templateEngine.process(templateFile.getPath(), tt.varsCtx);
-
-        if (outputLocation != null && (!outputLocation.exists() || outputLocation.isFile())) {
-            saveFileContent(outputLocation, outputContent);
-            logInfo("(successfully saved into '%s')", outputLocation.toPath());
-        } else {
-            logInfo("(successfully processed and printed");
-            logDebug("--- %s ---", () -> "~".repeat(100));
-            log.debug(outputContent);
-            logDebug("... %s ...", () -> "~".repeat(100));
-            if (outputLocation != null) {
-                logInfo("... output into location like '%s' is not supported yet :-( ...", outputLocation);
-            } else {
-                // The only hit to standard output !!!
-                System.out.print(outputContent);
-            }
+        try {
+            return tt.templateEngine.process(templateFile.getPath(), tt.varsCtx);
+        } catch (RuntimeException ex) {
+            throw tt.failure(ex, null);
         }
-        return true;
     }
 
-    // --------------------------------------------------------------------------------------------
-
-    private static void logInfo(String formatString, Object... formatArgs) {
-        log.atInfo().log(() -> String.format(formatString, formatArgs));
-    }
-
-    private static void logDebug(String formatString, IOSupplier<?>... formatArgs) {
-        log.atDebug().log(() -> String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));
+    /**
+     * @param template a template
+     * @return its name without the extension {@code .th}: {@code page.html.th} becomes {@code page.html}
+     */
+    static String outputName(File template) {
+        String name = template.getName();
+        return name.endsWith(".th") && name.length() > 3 ? name.substring(0, name.length() - 3) : name;
     }
 }
