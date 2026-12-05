@@ -9,9 +9,10 @@ A Thymeleaf fragment, [`smart-sliding-grid.html`](smart-sliding-grid.html), that
   the height of the grid and at most `ssgWindow` (20 by default). The window is symmetric around the focus and slides
   away from the ends of the list. With no focus, `ssgCollapse='tail'` keeps the first rows (a table) and `'head'`
   the last ones (a log, newest at the bottom);
-- **every other row as a thin bar**, colored by its status (`_tone`: `ok`, `warn`, `err`, `info`) and with a
-  tooltip (`_hint`): a minimap of what is hidden;
-- **a line above and a line below that count the hidden rows** (`↑ 12 more`, `↓ 30 more`); a click on either shows
+- **the other rows are not drawn one by one**: above and below the window a *spring* takes the free space and draws
+  a few lines, one line for 1, 2, 5, 10, 20, 50 or 100 hidden rows (at most 8 lines). The two springs share the
+  space in proportion to the rows they hide, so their density differs;
+- **a line above and a line below that count the hidden rows** (`↑ 22 more · 5 per line`); a click on either shows
   every row, a second one shows fewer;
 - **at least `ssgMinRows` full rows** (7 by default): with less room the grid shows "Too small to show 7 rows · 60
   rows to display" instead, and a tap on it shows every row;
@@ -20,31 +21,34 @@ A Thymeleaf fragment, [`smart-sliding-grid.html`](smart-sliding-grid.html), that
 
 ## Why no JavaScript is needed
 
-The server knows the number of rows `n` and the focus `c`; the heights of a row, a bar and a summary line are fixed
-in `em`. For `f` full rows the window starts at `s = clamp(c − ⌊(f − 1)/2⌋, 1, n − f + 1)`, and the grid needs
+The server knows the number of rows `n` and the focus `c`; the heights of a row, a summary line and a spring (at
+least) are fixed in `em`. For `f` full rows the window starts at `s = clamp(c − ⌊(f − 1)/2⌋, 1, n − f + 1)`, and the
+grid needs
 
 ```text
-need(f) = f · rowH + (n − f) · barMin + sumH · [s > 1] + sumH · [s + f − 1 < n]        (em)
+need(f) = f · rowH + (sumH + springH) · [s > 1] + (sumH + springH) · [s + f − 1 < n]        (em)
 ```
 
-The template writes one container query per `f = ssgMinRows … min(n, ssgWindow)`, with the range in which `f` rows
-are shown, and one more below the minimum:
+So everything about `f` full rows is known in advance: which rows, how many are hidden above and below, how many
+lines each spring draws and what the summary lines say. The template writes one container query per
+`f = ssgMinRows … min(n, ssgWindow)`, in growing order:
 
 ```css
-@container ssg (34.875em <= height) {                  /* 15 full rows: 23 .. 37 */
-  #countries > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(-n + 22) { /* a bar above */ }
-  #countries > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n + 39)  { /* a bar below */ }
+@container ssg (height >= 31.750em) {   /* 15 full rows: 23 .. 37 */
+  #countries > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n + 25):nth-child(-n + 39) { display: flex; }
+  #countries > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-up { display: block; flex-grow: 22; --ssg-lines: 5; }
+  #countries > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-above::before { content: "\2191  22 more · 5 per line"; }
+  ...
 }
-@container ssg (height < 20.375em) { /* "too small": rows hidden, the message shown */ }
 ```
 
-The body of the grid is a size container (`container: ssg / size`), so the browser picks the rule by the height it
-has, at every resize, zoom and turn of a phone; `em` in a container query is the font size of the container, so the
-thresholds scale with the font. Bars share the space that is left (`flex: 1 1 0`, from `ssgBarMin` to `ssgBarMax`).
-The numbers in `↑ 12 more` and `↓ 30 more` are CSS counters: only the rules that make a bar increment them, and each
-line stands in the markup after the rows it counts (the upper one right before the focus row, moved to the top with
-`order: -1`). The "show every row" switch is a hidden checkbox and its `<label>`. Browsers: container queries and
-`dvh` (Chrome and Edge 108+, Safari 16+, Firefox 110+).
+Every rule whose window fits applies, and the last one wins (the cascade), so the grid shows the largest window that
+fits; before the rules, every row is hidden and the grid says it is too small. A spring draws its lines with one
+`repeating-linear-gradient` whose period is `calc(100% / var(--ssg-lines))`, so the lines spread over whatever height
+the spring gets. The body of the grid is a size container (`container: ssg / size`): the browser picks the rules at
+every resize, zoom and turn of a phone, and `em` in a container query is the font size of the container. The "show
+every row" switch is a hidden checkbox and its `<label>`. Browsers: container queries and `dvh` (Chrome and Edge
+108+, Safari 16+, Firefox 110+).
 
 For a few rows that always fit, the grid is just a stack of rows.
 
