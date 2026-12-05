@@ -193,7 +193,8 @@ public class ThymeleafTool implements Runnable {
      * @return {@code true} if the directory should be read (a missing explicit one is then reported)
      */
     static boolean shouldReadVarsDir(File dir) {
-        return dir != null && (dir.isDirectory() || !DEFAULT_VARS_DIR.equals(dir.getPath()));
+        // compared as File: the default is site\th-vars on Windows
+        return dir != null && (dir.isDirectory() || !new File(DEFAULT_VARS_DIR).equals(dir));
     }
 
     /**
@@ -356,6 +357,7 @@ public class ThymeleafTool implements Runnable {
      * </a>
      */
     public static void main(String... args) {
+        ThToolTerminal.setUp();  // UTF-8 in pipes and files, on every system
         exit.accept(executeMain(args));
     }
 

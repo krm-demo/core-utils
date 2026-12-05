@@ -21,14 +21,14 @@ public class StringBuilderOutTest {
         StringWriter sw = new StringWriter();
         sw.append("1. the first line.").append(System.lineSeparator());
         sw.append("2. the second line.").append(System.lineSeparator());
-        assertThat(sw.toString()).isEqualTo("""
+        assertThat(sw.toString()).isEqualToNormalizingNewlines("""
             1. the first line.
             2. the second line.
             """);
         sw.flush();
         sw.close();
         sw.append("la-la-la");
-        assertThat(sw.toString()).isEqualTo("""
+        assertThat(sw.toString()).isEqualToNormalizingNewlines("""
             1. the first line.
             2. the second line.
             la-la-la""");
@@ -39,14 +39,14 @@ public class StringBuilderOutTest {
         @SuppressWarnings("resource") StringBuilderWriter sbw = new StringBuilderWriter();
         sbw.append("1. the first line.").append(System.lineSeparator());
         sbw.append("2. the second line.").append(System.lineSeparator());
-        assertThat(sbw.toString()).isEqualTo("""
+        assertThat(sbw.toString()).isEqualToNormalizingNewlines("""
             1. the first line.
             2. the second line.
             """);
         sbw.getBuilder().setLength(0);
         sbw.append("3. the third line.").append(System.lineSeparator());
         sbw.append("4. the fourth line.").append(System.lineSeparator());
-        assertThat(sbw.toString()).isEqualTo("""
+        assertThat(sbw.toString()).isEqualToNormalizingNewlines("""
             3. the third line.
             4. the fourth line.
             """);
@@ -59,14 +59,14 @@ public class StringBuilderOutTest {
         int count = 0;
         pw.printf("%d. the first line.%n", ++count);
         pw.printf("%d. the second line.%n", ++count);
-        assertThat(sbw.toString()).isEqualTo("""
+        assertThat(sbw.toString()).isEqualToNormalizingNewlines("""
             1. the first line.
             2. the second line.
             """);
 
         sbw.getBuilder().setLength(0);
         pw.println("la-la-la");
-        assertThat(sbw.toString()).isEqualTo("""
+        assertThat(sbw.toString()).isEqualToNormalizingNewlines("""
             la-la-la
             """);
 
@@ -89,7 +89,7 @@ public class StringBuilderOutTest {
         int count = 0;
         sbOut.printf("%d. the first line.%n", ++count);
         sbOut.printf("%d. the second line.%n", ++count);
-        assertThat(sbOut.toString()).isEqualTo("""
+        assertThat(sbOut.toString()).isEqualToNormalizingNewlines("""
             1. the first line.
             2. the second line.
             """);
@@ -107,7 +107,7 @@ public class StringBuilderOutTest {
         sbOut.printf("%d. the second line.%n", ++count);
         assertThat(sbOut.linesCount()).isEqualTo(3);
         assertThat(sbOut.isEmpty()).isFalse();
-        assertThat(sbOut.toString()).isEqualTo("""
+        assertThat(sbOut.toString()).isEqualToNormalizingNewlines("""
             la-la-la
             3. the first line.
             4. the second line.

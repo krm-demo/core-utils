@@ -66,7 +66,7 @@ public final class ThToolHelp {
             case "never" -> Ansi.OFF;
             default -> {
                 String noColor = System.getenv("NO_COLOR");
-                yield noColor != null && !noColor.isEmpty() ? Ansi.OFF : Ansi.AUTO.enabled() ? Ansi.ON : Ansi.OFF;
+                yield noColor != null && !noColor.isEmpty() ? Ansi.OFF : ThToolTerminal.colorsShow() ? Ansi.ON : Ansi.OFF;
             }
         };
     }
@@ -229,7 +229,7 @@ public final class ThToolHelp {
         }
         StringWriter sw = new StringWriter();
         cmd.usage(new PrintWriter(sw), Ansi.OFF);
-        return sw.toString();
+        return sw.toString().replace("\r\n", "\n");  // for the docs: the same on every system
     }
 
     // ------------------------------------------- errors -------------------------------------------

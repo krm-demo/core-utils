@@ -21,6 +21,10 @@ JBang remembers which version `th-tool@krm-demo/core-utils` was. After a new rel
 (`jbang --fresh th-tool@krm-demo/core-utils --version`), and `jbang app install --force th-tool@krm-demo/core-utils`
 for the installed command.
 
+th-tool is tested on Ubuntu, Red Hat (UBI 9), macOS and Windows: the workflow
+[os-matrix](https://github.com/krm-demo/core-utils/actions/workflows/os-matrix.yml) runs every example below through
+JBang on each of them, and the summary page of a run shows what th-tool sees there (system, Java, encoding, `PATH`).
+
 New to JBang? [docs/jbang-installation.md](../docs/jbang-installation.md) shows every step, from installing a JDK
 with SDKMAN to the first template, with what each command prints.
 

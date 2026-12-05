@@ -12,6 +12,9 @@ output, clear messages.
 - Every example in the help is a **working** example: it runs as written in bash/zsh, in any directory, with no
   files of this repository. Examples are defined once, in `ThToolExamples`, and the integration test
   `ThToolExamplesIT` runs each of them through a real shell and checks its output.
+- The examples run on Linux, macOS and Windows: the workflow `os-matrix` runs them through JBang on Ubuntu, Red Hat
+  (UBI 9), macOS and Windows (Git Bash, and `cmd.exe` for `ThToolEnvironmentIT`). Checks of output must hold on all of
+  them: `\r\n` line ends and `\` in paths on Windows (see `Shells`).
 - The examples show useful things: environment variables, the items of `PATH`, simple expressions, and output
   as ANSI colors, plain text, JSON, YAML, HTML and SVG.
 - The help is repeated word for word in [README.md](README.md) (what GitHub shows at
@@ -25,6 +28,9 @@ output, clear messages.
   spelling (`did you mean ...?`), the synopsis of the command and how to get its help. Never a stack trace, never
   the whole help text in place of an error, never a silent non-zero exit.
 - Errors go to the standard error, results to the standard output, so results can be piped and captured.
+- Pipes and files get UTF-8 and no colors on every system; a terminal gets colors and its own encoding
+  (`ThToolTerminal`; UTF-8 when the terminal claims ASCII only, as without `LANG`). Line ends are those of the
+  system (`\r\n` on Windows): tests compare text whatever its line ends.
 - Exit codes: `0` success, `1` an error while running (a template, a file, data), `2` a wrong command line.
 - Template errors are reported like a compiler does (file:line:col, the line, a caret, a hint): see `ThToolErrors`.
 

@@ -1,0 +1,13 @@
+# The same line ends on every system: the tests compare generated files (docs, gallery) with what is committed,
+# and a checkout on Windows would otherwise turn them into CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+*.gif binary
+*.jar binary
+*.zip binary
+*.gz binary

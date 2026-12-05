@@ -33,7 +33,7 @@ class ThToolErrorsTest {
         args.addAll(List.of("--var-file", "page=" + page, "process", template.toString()));
         int exitCode = ThymeleafTool.executeMain(args.toArray(String[]::new));
         assertThat(exitCode).as("exit code; stderr: %s", sbErr).isEqualTo(1);
-        return sbErr.toString();
+        return sbErr.toString().replace("\r\n", "\n");
     }
 
     /** the caret line must point exactly at {@code token} in the source line printed above it */
@@ -150,8 +150,8 @@ class ThToolErrorsTest {
     void evalShowsTheExpression() {
         int exitCode = ThymeleafTool.executeMain("eval", "cu.splitWordList('ab')");
         assertThat(exitCode).isEqualTo(1);
-        assertThat(sbErr.toString()).contains("did you mean cu.splitWordsList(...)?");
-        assertCaretUnder(sbErr.toString(), "splitWordList");
+        assertThat(sbErr.toString().replace("\r\n", "\n")).contains("did you mean cu.splitWordsList(...)?");
+        assertCaretUnder(sbErr.toString().replace("\r\n", "\n"), "splitWordList");
     }
 
     @Test
@@ -163,7 +163,7 @@ class ThToolErrorsTest {
         int exitCode = ThymeleafTool.executeMain("process-dir",
             "--input-dir", in.toString(), "--output-dir", tmp.resolve("out").toString());
         assertThat(exitCode).isEqualTo(1);
-        assertThat(sbErr.toString())
+        assertThat(sbErr.toString().replace("\r\n", "\n"))
             .contains("bad1.html:2:").contains("cu has no 'nope1'")
             .contains("bad2.html:1:").contains("cu has no 'nope2'")
             .contains("2 of 3 templates failed");

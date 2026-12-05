@@ -79,7 +79,7 @@ public class CuFilesTest {
 
     @Test
     void testPathParts() {
-        assertThat(pathPartsStr(PATH_TO_SAVE)).isEqualTo("./build/test-dir-1/test-dir-2/test-file.txt");
+        assertThat(pathPartsStr(PATH_TO_SAVE)).isEqualTo(nativePaths("./build/test-dir-1/test-dir-2/test-file.txt"));
         assertThat(pathPartsList(PATH_TO_SAVE)).hasSize(5);
     }
 
@@ -93,7 +93,7 @@ public class CuFilesTest {
             ).hasSize(632_646);
         assertThatIllegalArgumentException().isThrownBy(
             () -> imageFileData64(Paths.get("./build.gradle.kts").toFile())
-        ).withMessage("could not detect the mime-type of file './build.gradle.kts' by extension '.kts'");
+        ).withMessage(nativePaths("could not detect the mime-type of file './build.gradle.kts' by extension '.kts'"));
     }
 
     @Test
@@ -102,7 +102,7 @@ public class CuFilesTest {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText((File)null))
             .withMessage("could not load the file << NULL >> as text, because it does not exist or it's not a normal file");
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build"))
-            .withMessage("could not load the file './build' as text, because it does not exist or it's not a normal file");
+            .withMessage(nativePaths("could not load the file './build' as text, because it does not exist or it's not a normal file"));
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build/classes/java/main/org/krmdemo/core/CoreUtilsMain.class"))
             .withMessageEndingWith("because of IOException");
 
@@ -114,13 +114,13 @@ public class CuFilesTest {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(null))
             .withMessage("could not load the file << NULL >> as bytes, because it does not exist or it's not a normal file");
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(Paths.get("./build").toFile()))
-            .withMessage("could not load the file './build' as bytes, because it does not exist or it's not a normal file");
+            .withMessage(nativePaths("could not load the file './build' as bytes, because it does not exist or it's not a normal file"));
 
         File licenseFile = Paths.get("../LICENSE").toFile();
         try (MockedStatic<Files> mockFiles = mockStatic(Files.class)) {
             mockFiles.when(() -> Files.readAllBytes(any())).thenThrow(new IOException("test IOException"));
             assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(licenseFile))
-                .withMessage("could not load the file '../LICENSE' as bytes, because of IOException");
+                .withMessage(nativePaths("could not load the file '../LICENSE' as bytes, because of IOException"));
         }
         byte[] contentBytes = loadFileAsBytes(licenseFile);
         List<String> contentLines = loadFileLines(licenseFile.toPath());
@@ -128,7 +128,9 @@ public class CuFilesTest {
             contentLines.stream(),
             Stream.of("")  // <-- the last lines-separator is lost when loading as lines
         ).collect(multiLine()).getBytes();
-        assertThat(contentBytes).isEqualTo(contentLinesBytes);
+        // the lines are joined with the line separator of the system: \r\n on Windows
+        assertThat(new String(contentBytes, java.nio.charset.StandardCharsets.UTF_8))
+            .isEqualToNormalizingNewlines(new String(contentLinesBytes, java.nio.charset.StandardCharsets.UTF_8));
     }
 
     @Test
@@ -137,7 +139,7 @@ public class CuFilesTest {
         assertThatIllegalStateException().isThrownBy(() -> loadFileLines(null))
             .withMessage("the path to file to load lines MUST NOT be null");
         assertThatIllegalStateException().isThrownBy(() -> loadFileLines(Paths.get("src/test/resources/jpeg-samples/NYC-Liberty.jpg")))
-            .withMessage("could not load the file 'src/test/resources/jpeg-samples/NYC-Liberty.jpg' as list of lines");
+            .withMessage(nativePaths("could not load the file 'src/test/resources/jpeg-samples/NYC-Liberty.jpg' as list of lines"));
 
     }
 
@@ -262,5 +264,10 @@ public class CuFilesTest {
         );
         assertThat(uoEx.getMessage()).isEqualTo(
             "Cannot instantiate utility-class org.krmdemo.core.io.CuFiles");
+    }
+
+    /** the message as this system writes its paths: {@code .\\build} on Windows */
+    private static String nativePaths(String message) {
+        return message.replace('/', java.io.File.separatorChar);
     }
 }
