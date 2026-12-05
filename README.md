@@ -51,6 +51,7 @@ jbang th-tool@krm-demo/core-utils eval 'cu.latex("x^2 - 1")'
 
 More one-liners (environment variables, `PATH` as YAML, a template into a file):
 [examples/README.md](examples/README.md#th-tool-in-one-line).
+To have `th-tool` as a command, see [Install th-tool](#install-th-tool) at the end.
 
 ## What it can do
 
@@ -100,3 +101,15 @@ git clone https://github.com/krm-demo/core-utils.git && cd core-utils
 ```
 
 More (one kind of test, reports, the end-to-end tests through JBang): [docs/build.md](docs/build.md).
+
+## Install th-tool
+
+```bash
+curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` says "command not found"; then open a new terminal
+jbang app install th-tool@krm-demo/core-utils          # the command th-tool, the newest release from Maven Central
+th-tool --version                                      # the check: "th-tool 21.35.1", the build time and the Java
+```
+
+Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
+[th-tool/README.md, Install](th-tool/README.md#install). Every step, with what each command prints:
+[docs/jbang-installation.md](docs/jbang-installation.md).

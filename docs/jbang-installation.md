@@ -8,6 +8,9 @@ project, no build, no `pom.xml`. It is new for most people, even for those who k
 everything that th-tool needs, one step at a time, and shows what each command prints, so that you can tell at once
 whether a step worked. Version numbers change: yours may be newer than the ones shown here.
 
+In a hurry? [th-tool/README.md, Install](../th-tool/README.md#install) has the same in three commands, each
+with its check.
+
 The commands are for a terminal on macOS or Linux (bash or zsh). On Windows, use WSL or Git Bash, or install JBang
 without SDKMAN (see [Step 4](#step-4-jbang)).
 
