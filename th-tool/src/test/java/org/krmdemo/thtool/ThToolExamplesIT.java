@@ -74,7 +74,11 @@ class ThToolExamplesIT {
 
         String report = String.format("%s -c %s%n--- stdout ---%n%s--- stderr ---%n%s", shell, ex.command(), out, err);
         assertThat(process.exitValue()).as("exit code of%n%s", report).isZero();
-        assertThat(err.lines().filter(line -> !line.startsWith("[jbang]")).toList()).as("stderr of%n%s", report).isEmpty();
+        assertThat(err.lines().filter(line -> !line.startsWith("[jbang]") && !line.startsWith("wrote ")).toList())
+            .as("stderr of%n%s", report).isEmpty();
+        if (ex.file() != null && ex.output().isEmpty()) {
+            assertThat(err).as("what it says it wrote:%n%s", report).contains("wrote " + ex.file() + "\n");
+        }
         assertThat(out).as("no color codes when the output is not a terminal:%n%s", report).doesNotContain("\u001B[");
         String actual = out.endsWith("\n") ? out.substring(0, out.length() - 1) : out;
         assertThat(ex.matches(actual)).as("the output of%n%s%nshould be like:%n%s", report, ex.output()).isTrue();

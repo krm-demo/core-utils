@@ -72,7 +72,7 @@ public class ThymeleafToolTest {
         }
         // stdErr.println(sbOut);
         assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
-        assertThat(sbErr).isEmpty();
+        assertThat(sbErr.toString()).isEqualTo("wrote site/th-release-catalog/index.html\n");
         assertThat(sbOut).isEmpty();
 
         assertThat(loadFileAsText("site/th-release-catalog/index.html"))

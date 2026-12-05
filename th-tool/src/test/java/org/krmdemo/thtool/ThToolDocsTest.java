@@ -5,7 +5,11 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +41,19 @@ class ThToolDocsTest {
             assertThat(readme).contains("$ " + ex.command() + "\n");
             assertThat(guide).contains("$ " + ex.command() + "\n");
         }
+    }
+
+    @Test
+    void theRootReadmeShowsOnlyTestedExamples() throws IOException {
+        Set<String> tested = ThToolExamples.ALL.stream().map(ThToolExamples.Example::command).collect(Collectors.toCollection(HashSet::new));
+        tested.add("th-tool --help");
+        List<String> lines = Files.readAllLines(Path.of("README.md")).stream()
+            .filter(line -> line.contains("jbang th-tool@krm-demo/core-utils "))
+            .map(line -> line.replace("jbang th-tool@krm-demo/core-utils ", "th-tool ").replaceFirst("\\s{2,}# .*$", ""))
+            .toList();
+        assertThat(lines).as("the th-tool lines of README.md").isNotEmpty();
+        assertThat(tested).as("README.md: every th-tool line is an example that ThToolExamplesIT runs")
+            .containsAll(lines);
     }
 
     @Test

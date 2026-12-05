@@ -70,8 +70,8 @@ public final class ThToolDocs {
             if (!ex.output().isEmpty()) {
                 sb.append(ex.output()).append('\n');
             }
-            if (ex.file() != null) {
-                sb.append("(writes ").append(ex.file()).append(")\n");
+            if (ex.file() != null && ex.output().isEmpty()) {
+                sb.append("wrote ").append(ex.file()).append('\n');
             }
             sb.append("```\n");
         }

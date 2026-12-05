@@ -152,6 +152,7 @@ public class ThymeleafToolExample implements Callable<Integer> {
             System.out.flush();
         } else {
             ThymeleafTool.writeFile(output, html);
+            System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
             log.info("... the example '{}' is written into '{}'", name, output.toAbsolutePath().normalize());
         }
         return 0;

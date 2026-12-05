@@ -172,7 +172,7 @@ $ th-tool eval '1 + 2 * 3'
 |---|---|---|
 | `th-tool: command not found` | the terminal was open before `app install` | open a new terminal |
 | `[jbang] [ERROR] Could not resolve dependencies` | no access to Maven Central | check the network or the proxy (`JAVA_TOOL_OPTIONS=-Dhttps.proxyHost=...`) |
-| an old version of th-tool | JBang keeps what it downloaded | `jbang --fresh th-tool@krm-demo/core-utils --version` |
+| an old version of th-tool (`--version` is older than the [latest release](https://github.com/krm-demo/core-utils/releases/latest)), or an old behavior, like no message at all | JBang remembers the version it found the first time | `jbang --fresh th-tool@krm-demo/core-utils --version`, and `jbang app install --force th-tool@krm-demo/core-utils` |
 | `error: unknown command ...` and a hint | th-tool runs: the command line has a typo | the message says what to write; `th-tool --help` |
 
 `th-tool` with no arguments prints its whole help, and every example below is in it. Remove the command with
@@ -215,11 +215,49 @@ $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
 /bin
 ```
 
+The items of PATH as a YAML sequence:
+
+```console
+$ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
+- /home/ann/.sdkman/candidates/jbang/current/bin
+- /usr/local/bin
+- /usr/bin
+- /bin
+```
+
+The items of PATH as a JSON array:
+
+```console
+$ th-tool eval --format json 'cu.env.PATH.split(cu.sys["path.separator"])'
+[
+  "/home/ann/.sdkman/candidates/jbang/current/bin",
+  "/usr/local/bin",
+  "/usr/bin",
+  "/bin"
+]
+```
+
+A few environment variables as YAML:
+
+```console
+$ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
+home: /home/ann
+user: ann
+shell: /bin/bash
+```
+
 System properties of the JVM:
 
 ```console
 $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
 25.0.1 on Linux
+```
+
+A LaTeX formula as plain text:
+
+```console
+$ th-tool eval 'cu.latex("x^2 - 1")'
+x² − 1
 ```
 
 A LaTeX formula as plain text (a LaTeX backslash is written twice):
@@ -265,14 +303,14 @@ A YAML picture: SVG, the same in every browser and on GitHub:
 
 ```console
 $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
-(writes person.svg)
+wrote person.svg
 ```
 
 Colored JSON as an HTML page:
 
 ```console
 $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
-(writes person.html)
+wrote person.html
 ```
 
 Where a name of cu comes from:
@@ -301,6 +339,13 @@ $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process h
 Hello, ann!
 ```
 
+Render a template into a file:
+
+```console
+$ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
+wrote page.html
+```
+
 A JSON file as the variable person:
 
 ```console
@@ -312,7 +357,7 @@ A template with a JSON variable, into a directory (without .th):
 
 ```console
 $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
-(writes public/card.html)
+wrote public/card.html
 ```
 
 Render a directory of templates into another one:
@@ -320,14 +365,13 @@ Render a directory of templates into another one:
 ```console
 $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
 rendered 1 and copied 0 files: site -> public
-(writes public/index.html)
 ```
 
 A built-in page: this JVM and its host:
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
-(writes runtime-info.html)
+wrote runtime-info.html
 ```
 
 The version of th-tool and of Java:

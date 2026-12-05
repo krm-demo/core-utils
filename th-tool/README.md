@@ -17,6 +17,10 @@ jbang app install th-tool@krm-demo/core-utils       # once: install the command 
 th-tool eval '1 + 2 * 3'                            # 7
 ```
 
+JBang remembers which version `th-tool@krm-demo/core-utils` was. After a new release, run it once with `--fresh`
+(`jbang --fresh th-tool@krm-demo/core-utils --version`), and `jbang app install --force th-tool@krm-demo/core-utils`
+for the installed command.
+
 New to JBang? [docs/jbang-installation.md](../docs/jbang-installation.md) shows every step, from installing a JDK
 with SDKMAN to the first template, with what each command prints.
 
@@ -66,11 +70,49 @@ $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
 /bin
 ```
 
+The items of PATH as a YAML sequence:
+
+```console
+$ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
+- /home/ann/.sdkman/candidates/jbang/current/bin
+- /usr/local/bin
+- /usr/bin
+- /bin
+```
+
+The items of PATH as a JSON array:
+
+```console
+$ th-tool eval --format json 'cu.env.PATH.split(cu.sys["path.separator"])'
+[
+  "/home/ann/.sdkman/candidates/jbang/current/bin",
+  "/usr/local/bin",
+  "/usr/bin",
+  "/bin"
+]
+```
+
+A few environment variables as YAML:
+
+```console
+$ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
+home: /home/ann
+user: ann
+shell: /bin/bash
+```
+
 System properties of the JVM:
 
 ```console
 $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
 25.0.1 on Linux
+```
+
+A LaTeX formula as plain text:
+
+```console
+$ th-tool eval 'cu.latex("x^2 - 1")'
+x² − 1
 ```
 
 A LaTeX formula as plain text (a LaTeX backslash is written twice):
@@ -116,14 +158,14 @@ A YAML picture: SVG, the same in every browser and on GitHub:
 
 ```console
 $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
-(writes person.svg)
+wrote person.svg
 ```
 
 Colored JSON as an HTML page:
 
 ```console
 $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
-(writes person.html)
+wrote person.html
 ```
 
 Where a name of cu comes from:
@@ -152,6 +194,13 @@ $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process h
 Hello, ann!
 ```
 
+Render a template into a file:
+
+```console
+$ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
+wrote page.html
+```
+
 A JSON file as the variable person:
 
 ```console
@@ -163,7 +212,7 @@ A template with a JSON variable, into a directory (without .th):
 
 ```console
 $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
-(writes public/card.html)
+wrote public/card.html
 ```
 
 Render a directory of templates into another one:
@@ -171,14 +220,13 @@ Render a directory of templates into another one:
 ```console
 $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
 rendered 1 and copied 0 files: site -> public
-(writes public/index.html)
 ```
 
 A built-in page: this JVM and its host:
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
-(writes runtime-info.html)
+wrote runtime-info.html
 ```
 
 The version of th-tool and of Java:
@@ -263,6 +311,19 @@ Examples:
   /usr/bin
   /bin
 
+  # the items of PATH as a YAML sequence
+  $ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
+  - /home/ann/.sdkman/candidates/jbang/current/bin
+  - /usr/local/bin
+  - /usr/bin
+  - /bin
+
+  # a few environment variables as YAML
+  $ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
+  home: /home/ann
+  user: ann
+  shell: /bin/bash
+
   # a LaTeX formula as plain text (a LaTeX backslash is written twice)
   $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
   e^(iπ) + 1 = 0
@@ -276,7 +337,7 @@ Examples:
 
   # a YAML picture: SVG, the same in every browser and on GitHub
   $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
-  (writes person.svg)
+  wrote person.svg
 
   # everything that cu has, with signatures
   $ th-tool eval cu.help
@@ -288,13 +349,17 @@ Examples:
   $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
   Hello, ann!
 
+  # render a template into a file
+  $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
+  wrote page.html
+
   # a JSON file as the variable person
   $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
   Ann
 
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
-  (writes runtime-info.html)
+  wrote runtime-info.html
 
 Exit codes:
   0   success
@@ -369,9 +434,33 @@ Examples:
   /usr/bin
   /bin
 
+  # the items of PATH as a YAML sequence
+  $ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
+  - /home/ann/.sdkman/candidates/jbang/current/bin
+  - /usr/local/bin
+  - /usr/bin
+  - /bin
+
+  # the items of PATH as a JSON array
+  $ th-tool eval --format json 'cu.env.PATH.split(cu.sys["path.separator"])'
+  [
+    "/home/ann/.sdkman/candidates/jbang/current/bin",
+    "/usr/local/bin",
+  ...
+
+  # a few environment variables as YAML
+  $ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
+  home: /home/ann
+  user: ann
+  shell: /bin/bash
+
   # system properties of the JVM
   $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
   25.0.1 on Linux
+
+  # a LaTeX formula as plain text
+  $ th-tool eval 'cu.latex("x^2 - 1")'
+  x² − 1
 
   # a LaTeX formula as plain text (a LaTeX backslash is written twice)
   $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
@@ -398,11 +487,11 @@ Examples:
 
   # a YAML picture: SVG, the same in every browser and on GitHub
   $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
-  (writes person.svg)
+  wrote person.svg
 
   # colored JSON as an HTML page
   $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
-  (writes person.html)
+  wrote person.html
 
   # where a name of cu comes from
   $ th-tool eval 'cu.which("capitalize")'
@@ -470,9 +559,13 @@ Examples:
   $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
   Hello, ann!
 
+  # render a template into a file
+  $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
+  wrote page.html
+
   # a template with a JSON variable, into a directory (without .th)
   $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
-  (writes public/card.html)
+  wrote public/card.html
 
 More: th-tool --help (the variables of templates and all examples)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
@@ -526,7 +619,6 @@ Examples:
   # render a directory of templates into another one
   $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
   rendered 1 and copied 0 files: site -> public
-  (writes public/index.html)
 
 More: th-tool --help (the variables of templates and all examples)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
@@ -582,7 +674,7 @@ Options of th-tool (before or after the command):
 Examples:
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
-  (writes runtime-info.html)
+  wrote runtime-info.html
 
 More: th-tool --help (the variables of templates and all examples)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
