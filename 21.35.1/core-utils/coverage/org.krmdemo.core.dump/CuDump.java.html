@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuDump.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">CuDump.java</span></div><h1>CuDump.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.krmdemo.core.plot.SvgText;
+import org.krmdemo.core.time.CoreDateTimeUtils;
+
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Dumps any object as JSON or YAML: plain text, text with ANSI colors, HTML or SVG.
+ * &lt;p&gt;
+ * {@cu.dot digraph { rankdir=LR; node [shape=box, fontname=&quot;sans-serif&quot;, fontsize=11];
+ *   object -&gt; &quot;Jackson tree&quot; -&gt; Layout; Layout -&gt; &quot;JSON lines&quot; ; Layout -&gt; &quot;YAML lines&quot;;
+ *   &quot;JSON lines&quot; -&gt; text; &quot;JSON lines&quot; -&gt; ansi; &quot;JSON lines&quot; -&gt; html; &quot;JSON lines&quot; -&gt; svg;
+ *   &quot;YAML lines&quot; -&gt; text; &quot;YAML lines&quot; -&gt; ansi; &quot;YAML lines&quot; -&gt; html; &quot;YAML lines&quot; -&gt; svg }}
+ * &lt;p&gt;
+ * The object is first turned into a tree by Jackson ({@link #MAPPER}), so whatever Jackson can serialize
+ * can be dumped, including records, maps, collections and {@code java.time} values. The output is always
+ * a valid document of its syntax: strings are escaped (JSON) or quoted where needed (YAML), numbers, booleans
+ * and {@code null} keep their types, and HTML/SVG output escapes every character that markup would misread.
+ *
+ * {@snippet :
+ * record Point(int x, int y, String label) {}
+ *
+ * CuDump.json(new Point(1, 2, &quot;A&quot;)).text();
+ * // {
+ * //   &quot;x&quot;: 1,
+ * //   &quot;y&quot;: 2,
+ * //   &quot;label&quot;: &quot;A&quot;
+ * // }
+ *
+ * CuDump.yaml(Map.of(&quot;tags&quot;, List.of(&quot;a&quot;, &quot;b&quot;))).html();             // &lt;pre class=&quot;cu-dump ...&quot;&gt; with colored spans
+ * CuDump.json(data).theme(DumpTheme.DARK).terminal(&quot;$ cat data.json&quot;).svg(); // a picture of a terminal window
+ * }
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+public final class CuDump {
+
+    /**
+     * The syntax of a dump.
+     */
+<span class="fc" id="L55">    public enum Syntax {</span>
+        /** JSON */
+<span class="fc" id="L57">        JSON,</span>
+        /** YAML */
+<span class="fc" id="L59">        YAML</span>
+    }
+
+    /**
+     * The Jackson mapper that turns objects into trees: {@code java.time} values and
+     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed.
+     */
+<span class="fc" id="L66">    public static final ObjectMapper MAPPER = JsonMapper.builder()</span>
+<span class="fc" id="L67">        .addModule(new JavaTimeModule())</span>
+<span class="fc" id="L68">        .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())</span>
+<span class="fc" id="L69">        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)</span>
+<span class="fc" id="L70">        .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)</span>
+<span class="fc" id="L71">        .build();</span>
+
+    private final Syntax syntax;
+    private final JsonNode root;
+    private final DumpTheme theme;
+    private final String terminalTitle;
+    private final int fontSize;
+
+<span class="fc" id="L79">    private CuDump(Syntax syntax, JsonNode root, DumpTheme theme, String terminalTitle, int fontSize) {</span>
+<span class="fc" id="L80">        this.syntax = syntax;</span>
+<span class="fc" id="L81">        this.root = root;</span>
+<span class="fc" id="L82">        this.theme = theme;</span>
+<span class="fc" id="L83">        this.terminalTitle = terminalTitle;</span>
+<span class="fc" id="L84">        this.fontSize = fontSize;</span>
+<span class="fc" id="L85">    }</span>
+
+    /**
+     * @param value any object (or a {@link JsonNode})
+     * @return a JSON dump of that object with the {@link DumpTheme#LIGHT} theme
+     */
+    public static CuDump json(Object value) {
+<span class="fc" id="L92">        return new CuDump(Syntax.JSON, toTree(value), DumpTheme.LIGHT, null, 14);</span>
+    }
+
+    /**
+     * @param value any object (or a {@link JsonNode})
+     * @return a YAML dump of that object with the {@link DumpTheme#LIGHT} theme
+     */
+    public static CuDump yaml(Object value) {
+<span class="fc" id="L100">        return new CuDump(Syntax.YAML, toTree(value), DumpTheme.LIGHT, null, 14);</span>
+    }
+
+    /**
+     * @param syntax JSON or YAML
+     * @param value  any object (or a {@link JsonNode})
+     * @return a dump of that object in the given syntax
+     */
+    public static CuDump of(Syntax syntax, Object value) {
+<span class="fc" id="L109">        return new CuDump(Objects.requireNonNull(syntax, &quot;syntax&quot;), toTree(value), DumpTheme.LIGHT, null, 14);</span>
+    }
+
+    /**
+     * @param value any object
+     * @return the Jackson tree of that object
+     */
+    public static JsonNode toTree(Object value) {
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        return value instanceof JsonNode node ? node : MAPPER.valueToTree(value);</span>
+    }
+
+    /**
+     * @param theme colors to use
+     * @return the same dump with other colors
+     */
+    public CuDump theme(DumpTheme theme) {
+<span class="fc" id="L125">        return new CuDump(syntax, root, Objects.requireNonNull(theme, &quot;theme&quot;), terminalTitle, fontSize);</span>
+    }
+
+    /**
+     * @param title the title of the window (like the command that printed the dump), or {@code null}
+     * @return the same dump, whose SVG is drawn inside a terminal window
+     */
+    public CuDump terminal(String title) {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        return new CuDump(syntax, root, theme, title == null ? &quot;&quot; : title, fontSize);</span>
+    }
+
+    /**
+     * @param fontSizePx font size of HTML and SVG output in pixels
+     * @return the same dump with another font size
+     */
+    public CuDump fontSize(int fontSizePx) {
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        if (fontSizePx &lt;= 0) {</span>
+<span class="fc" id="L142">            throw new IllegalArgumentException(&quot;font size must be positive: &quot; + fontSizePx);</span>
+        }
+<span class="fc" id="L144">        return new CuDump(syntax, root, theme, terminalTitle, fontSizePx);</span>
+    }
+
+    /**
+     * @return the syntax of this dump
+     */
+    public Syntax syntax() {
+<span class="fc" id="L151">        return syntax;</span>
+    }
+
+    /**
+     * @return the lines of the dump as tokens (for custom renderers)
+     */
+    public List&lt;List&lt;DumpToken&gt;&gt; lines() {
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        return syntax == Syntax.JSON ? Layout.JSON.lines(root) : Layout.YAML.lines(root);</span>
+    }
+
+    // -------------------------------------------- text ---------------------------------------------
+
+    /**
+     * @return the dump as plain text, lines separated by {@code '\n'}, without a line break at the end
+     */
+    public String text() {
+<span class="fc" id="L167">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (List&lt;DumpToken&gt; line : lines()) {</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            if (!sb.isEmpty()) {</span>
+<span class="fc" id="L170">                sb.append('\n');</span>
+            }
+<span class="fc" id="L172">            line.forEach(token -&gt; sb.append(token.text()));</span>
+<span class="fc" id="L173">        }</span>
+<span class="fc" id="L174">        return sb.toString();</span>
+    }
+
+    /**
+     * @return the dump as text with ANSI color sequences (for a terminal), without a line break at the end
+     */
+    public String ansi() {
+<span class="fc" id="L181">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (List&lt;DumpToken&gt; line : lines()) {</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (!sb.isEmpty()) {</span>
+<span class="fc" id="L184">                sb.append('\n');</span>
+            }
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            for (DumpToken token : line) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">                String code = token.kind() == DumpToken.Kind.SPACE ? null : theme.ansi().get(token.kind());</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                if (code == null) {</span>
+<span class="fc" id="L189">                    sb.append(token.text());</span>
+                } else {
+<span class="fc" id="L191">                    sb.append(&quot;\u001B[&quot;).append(code).append('m').append(token.text()).append(&quot;\u001B[0m&quot;);</span>
+                }
+<span class="fc" id="L193">            }</span>
+<span class="fc" id="L194">        }</span>
+<span class="fc" id="L195">        return sb.toString();</span>
+    }
+
+    /**
+     * Prints the dump: with ANSI colors when the stream is the console of an interactive terminal,
+     * as plain text otherwise.
+     *
+     * @param out where to print
+     */
+    public void print(PrintStream out) {
+<span class="fc" id="L205">        print(out, colored(out, Objects.nonNull(System.console()), System.getenv(&quot;NO_COLOR&quot;)));</span>
+<span class="fc" id="L206">    }</span>
+
+    void print(PrintStream out, boolean colored) {
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        out.println(colored ? ansi() : text());</span>
+<span class="fc" id="L210">        out.flush();</span>
+<span class="fc" id="L211">    }</span>
+
+    /**
+     * Colors only for {@link System#out} of a console, and not when the
+     * &lt;a href=&quot;https://no-color.org&quot;&gt;{@code NO_COLOR}&lt;/a&gt; environment variable is set.
+     */
+    static boolean colored(PrintStream out, boolean console, String noColorEnv) {
+<span class="fc bfc" id="L218" title="All 6 branches covered.">        return out == System.out &amp;&amp; console &amp;&amp; noColorEnv == null;</span>
+    }
+
+    // -------------------------------------------- HTML ---------------------------------------------
+
+    /**
+     * @return the dump as an HTML fragment: a {@code &lt;pre class=&quot;cu-dump cu-dump-json&quot;&gt;} element
+     */
+    public String html() {
+<span class="fc" id="L227">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L228">        String syntaxClass = &quot;cu-dump-&quot; + syntax.name().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L229">        sb.append(&quot;&lt;pre class=\&quot;cu-dump &quot;).append(syntaxClass).append(&quot; cu-dump-theme-&quot;).append(theme.name()).append('&quot;');</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L231">            sb.append(&quot; style=\&quot;background:&quot;).append(theme.cssBackground())</span>
+<span class="fc" id="L232">                .append(&quot;;color:&quot;).append(theme.cssForeground())</span>
+<span class="fc" id="L233">                .append(&quot;;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,&amp;quot;Liberation Mono&amp;quot;,monospace&quot;)</span>
+<span class="fc" id="L234">                .append(&quot;;font-size:&quot;).append(fontSize).append(&quot;px;padding:0.75em 1em;border-radius:6px\&quot;&quot;);</span>
+        }
+<span class="fc" id="L236">        sb.append('&gt;');</span>
+<span class="fc" id="L237">        List&lt;List&lt;DumpToken&gt;&gt; lines = lines();</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            for (DumpToken token : lines.get(i)) {</span>
+<span class="fc" id="L240">                String text = Markup.escape(token.text());</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                if (!theme.colored(token.kind())) {</span>
+<span class="fc" id="L242">                    sb.append(text);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L244">                    sb.append(&quot;&lt;span class=\&quot;&quot;).append(DumpTheme.cssClass(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L245">                        .append(text).append(&quot;&lt;/span&gt;&quot;);</span>
+                } else {
+<span class="fc" id="L247">                    sb.append(&quot;&lt;span style=\&quot;color:&quot;).append(theme.cssColor(token.kind())).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L248">                        .append(text).append(&quot;&lt;/span&gt;&quot;);</span>
+                }
+<span class="fc" id="L250">            }</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            if (i &lt; lines.size() - 1) {</span>
+<span class="fc" id="L252">                sb.append('\n');</span>
+            }
+        }
+<span class="fc" id="L255">        return sb.append(&quot;&lt;/pre&gt;&quot;).toString();</span>
+    }
+
+    /**
+     * @param title the title of the page
+     * @return a complete HTML page that shows the dump
+     */
+    public String htmlPage(String title) {
+<span class="fc" id="L263">        return &quot;&quot;&quot;</span>
+            &lt;!DOCTYPE html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+            &lt;head&gt;
+              &lt;meta charset=&quot;utf-8&quot;&gt;
+              &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+              &lt;title&gt;%s&lt;/title&gt;
+            &lt;/head&gt;
+            &lt;body&gt;
+            %s
+            &lt;/body&gt;
+            &lt;/html&gt;
+<span class="fc" id="L275">            &quot;&quot;&quot;.formatted(Markup.escape(title), html());</span>
+    }
+
+    // --------------------------------------------- SVG ---------------------------------------------
+
+    /**
+     * @return the dump as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are
+     * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer
+     */
+    public String svg() {
+<span class="fc" id="L285">        List&lt;List&lt;DumpToken&gt;&gt; lines = lines();</span>
+<span class="fc" id="L286">        int maxLen = lines.stream()</span>
+<span class="fc" id="L287">            .mapToInt(line -&gt; line.stream().mapToInt(t -&gt; t.text().codePointCount(0, t.text().length())).sum())</span>
+<span class="fc" id="L288">            .max().orElse(0);</span>
+<span class="fc" id="L289">        double charWidth = fontSize * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L290">        double lineHeight = fontSize * 1.3;</span>
+<span class="fc" id="L291">        double pad = fontSize;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        double barHeight = terminalTitle == null ? 0 : fontSize * 2;</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        long width = Math.round(Math.max(maxLen * charWidth, terminalTitle == null ? 0 : 160) + 2 * pad);</span>
+<span class="fc" id="L294">        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - fontSize));</span>
+
+<span class="fc" id="L296">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L297">        sb.append(&quot;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; width=\&quot;&quot;).append(width)</span>
+<span class="fc" id="L298">            .append(&quot;\&quot; height=\&quot;&quot;).append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
+<span class="fc" id="L299">            .append(&quot;\&quot; font-size=\&quot;&quot;).append(fontSize).append(&quot;\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(Markup.escape(</span>
+<span class="fc bfc" id="L300" title="All 4 branches covered.">                terminalTitle == null || terminalTitle.isEmpty() ? syntax + &quot; dump&quot; : terminalTitle))</span>
+<span class="fc" id="L301">            .append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L302">        sb.append(&quot;&lt;desc&gt;&quot;).append(Markup.escape(text())).append(&quot;&lt;/desc&gt;\n&quot;);</span>
+<span class="fc" id="L303">        sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            .append(&quot;\&quot; rx=\&quot;&quot;).append(terminalTitle == null ? 6 : 10)</span>
+<span class="fc" id="L305">            .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">        if (terminalTitle != null) {</span>
+<span class="fc" id="L307">            double r = fontSize * 0.42;</span>
+<span class="fc" id="L308">            double cy = barHeight / 2;</span>
+<span class="fc" id="L309">            sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L310">            String[] dots = {&quot;#ff5f56&quot;, &quot;#ffbd2e&quot;, &quot;#27c93f&quot;};</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">            for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L312">                sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; fill=\&quot;%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L313">                    pad + i * r * 3.2, cy, r, dots[i]));</span>
+            }
+<span class="fc" id="L315">            double titleSize = fontSize * 0.85;</span>
+<span class="fc" id="L316">            double titleW = terminalTitle.codePointCount(0, terminalTitle.length()) * titleSize * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L317">            sb.append(SvgText.mono(terminalTitle, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,</span>
+<span class="fc" id="L318">                &quot;style=\&quot;fill:&quot; + theme.cssForeground() + &quot;\&quot; opacity=\&quot;0.7\&quot;&quot;));</span>
+<span class="fc" id="L319">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L321">        sb.append(&quot;&lt;g style=\&quot;fill:&quot;).append(theme.cssForeground()).append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L322" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L323">            double y = barHeight + pad + fontSize * 0.8 + i * lineHeight;</span>
+<span class="fc" id="L324">            int column = 0;</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">            for (DumpToken token : lines.get(i)) {</span>
+                String attrs;
+<span class="fc bfc" id="L327" title="All 2 branches covered.">                if (!theme.colored(token.kind())) {</span>
+<span class="fc" id="L328">                    attrs = &quot;&quot;;</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">                } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L330">                    attrs = &quot;class=\&quot;&quot; + DumpTheme.cssClass(token.kind()) + &quot;\&quot;&quot;;</span>
+                } else {
+<span class="fc" id="L332">                    attrs = &quot;style=\&quot;fill:&quot; + theme.cssColor(token.kind()) + &quot;\&quot;&quot;;</span>
+                }
+<span class="fc" id="L334">                sb.append(SvgText.mono(token.text(), pad + column * charWidth, y, fontSize, attrs));</span>
+<span class="fc" id="L335">                column += token.text().codePointCount(0, token.text().length());</span>
+<span class="fc" id="L336">            }</span>
+<span class="fc" id="L337">            sb.append('\n');</span>
+        }
+<span class="fc" id="L339">        return sb.append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;).toString();</span>
+    }
+
+    /**
+     * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src=&quot;...&quot;&gt;}
+     */
+    public String svgDataUri() {
+<span class="fc" id="L346">        return &quot;data:image/svg+xml;base64,&quot; +</span>
+<span class="fc" id="L347">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
+    }
+
+    // -------------------------------------------- files --------------------------------------------
+
+    /**
+     * Saves the dump in the format that the file extension asks for:
+     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)},
+     * {@code .ansi} - {@link #ansi()}, anything else - {@link #text()}.
+     * Missing parent directories are created.
+     *
+     * @param file the file to write
+     * @return the same file
+     */
+    public Path save(Path file) {
+<span class="fc" id="L362">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+        String content;
+<span class="fc bfc" id="L364" title="All 2 branches covered.">        if (name.endsWith(&quot;.svg&quot;)) {</span>
+<span class="fc" id="L365">            content = svg();</span>
+<span class="fc bfc" id="L366" title="All 4 branches covered.">        } else if (name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;)) {</span>
+<span class="fc" id="L367">            content = htmlPage(file.getFileName().toString());</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">        } else if (name.endsWith(&quot;.ansi&quot;)) {</span>
+<span class="fc" id="L369">            content = ansi() + &quot;\n&quot;;</span>
+        } else {
+<span class="fc" id="L371">            content = text() + &quot;\n&quot;;</span>
+        }
+        try {
+            // a file name was read above, so the absolute path always has a parent (at least the root)
+<span class="fc" id="L375">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
+<span class="fc" id="L376">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L377">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L378">            throw new UncheckedIOException(&quot;could not save the dump into '&quot; + file + &quot;'&quot;, ioEx);</span>
+        }
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L384">        return text();</span>
+    }
+
+    /**
+     * Escaping for HTML and XML text and attribute values.
+     */
+    static final class Markup {
+        private Markup() {
+        }
+
+        static String escape(String str) {
+<span class="fc" id="L395">            StringBuilder sb = null;</span>
+<span class="fc bfc" id="L396" title="All 2 branches covered.">            for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="fc bfc" id="L397" title="All 6 branches covered.">                String rep = switch (str.charAt(i)) {</span>
+<span class="fc" id="L398">                    case '&amp;' -&gt; &quot;&amp;amp;&quot;;</span>
+<span class="fc" id="L399">                    case '&lt;' -&gt; &quot;&amp;lt;&quot;;</span>
+<span class="fc" id="L400">                    case '&gt;' -&gt; &quot;&amp;gt;&quot;;</span>
+<span class="fc" id="L401">                    case '&quot;' -&gt; &quot;&amp;quot;&quot;;</span>
+<span class="fc" id="L402">                    case '\'' -&gt; &quot;&amp;#39;&quot;;</span>
+<span class="fc" id="L403">                    default -&gt; null;</span>
+<span class="fc" id="L404">                };</span>
+<span class="fc bfc" id="L405" title="All 4 branches covered.">                if (rep != null &amp;&amp; sb == null) {</span>
+<span class="fc" id="L406">                    sb = new StringBuilder(str.length() + 16).append(str, 0, i);</span>
+                }
+<span class="fc bfc" id="L408" title="All 2 branches covered.">                if (sb != null) {</span>
+<span class="fc bfc" id="L409" title="All 2 branches covered.">                    if (rep != null) {</span>
+<span class="fc" id="L410">                        sb.append(rep);</span>
+                    } else {
+<span class="fc" id="L412">                        sb.append(str.charAt(i));</span>
+                    }
+                }
+            }
+<span class="fc bfc" id="L416" title="All 2 branches covered.">            return sb == null ? str : sb.toString();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MavenHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">MavenHelper.java</span></div><h1>MavenHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
+import org.krmdemo.core.buildinfo.CuBuildInfo;
+import org.krmdemo.core.buildinfo.CoreUtilsBuildInfo;
+import org.krmdemo.core.buildinfo.MavenBuildInfo;
+import org.krmdemo.core.dump.DumpUtils;
+import org.krmdemo.thtool.ThymeleafTool;
+import org.krmdemo.thtool.ThymeleafToolCtx;
+
+import java.util.NavigableMap;
+import java.util.Objects;
+import java.util.function.Consumer;
+
+/**
+ * This class represents a &lt;b&gt;{@code th-tool}&lt;/b&gt;-helper to work with maven-properties,
+ * which is available from &lt;b&gt;{@code th-tool}&lt;/b&gt;-templates by name {@code mh}.
+ * &lt;hr/&gt;
+ * It encapsulates the logic of incrementing the version of maven-project
+ * during internal and public releases, which is usually performed by
+ * &lt;a href=&quot;https://maven.apache.org/maven-release/maven-release-plugin/&quot;&gt;Maven Release Plugin&lt;/a&gt;
+ * with its goals:&lt;ul&gt;
+ *     &lt;li&gt;&lt;a href=&quot;https://maven.apache.org/maven-release/maven-release-plugin/prepare-mojo.html&quot;&gt;
+ *         release:prepare
+ *     &lt;/a&gt;&lt;/li&gt;
+ *     &lt;li&gt;&lt;a href=&quot;https://maven.apache.org/maven-release/maven-release-plugin/prepare-mojo.html&quot;&gt;
+ *         release:prepare-with-pom
+ *     &lt;/a&gt;&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+@JsonPropertyOrder(alphabetic = true)
+public class MavenHelper {
+
+    /**
+     * The name of &lt;b&gt;{@code th-tool}&lt;/b&gt;-variable for helper-object {@link MavenHelper}
+     */
+    public static final String VAR_NAME__HELPER = &quot;mh&quot;;
+
+    /**
+     * A factory-method that returns an instance of {@link MavenHelper}
+     * that was previously registered with {@link #register(ThymeleafToolCtx)}.
+     *
+     * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to wrap
+     * @return an instance of {@link MavenHelper} for access from other helpers
+     */
+    public static MavenHelper fromCtx(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L51">        MavenHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, MavenHelper.class);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (helper == null) {</span>
+<span class="fc" id="L53">            register(ttCtx);</span>
+<span class="fc" id="L54">            helper = ttCtx.typedVar(VAR_NAME__HELPER, MavenHelper.class);</span>
+        }
+<span class="fc" id="L56">        return helper;</span>
+    }
+
+    /**
+     * Context-registering method of functional type {@link Consumer Consumer&amp;lt;ThymeleafToolCtx&amp;gt;}.
+     * Should be used when initializing the instance of {@link ThymeleafTool},
+     * which allows to decouple the dependencies between &lt;b&gt;{@code th-tool}&lt;/b&gt; and helper-objects.
+     *
+     * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to register this helper in
+     */
+    public static void register(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L67">        ttCtx.setVariable(VAR_NAME__HELPER, new MavenHelper());</span>
+<span class="fc" id="L68">    }</span>
+
+    @Getter
+    @JsonIgnore
+    private final CuBuildInfo buildInfo;
+
+    /**
+     * Constructor over the build-information of the current maven-project
+     */
+    public MavenHelper() {
+<span class="fc" id="L78">        this(CoreUtilsBuildInfo.getInstance());</span>
+<span class="fc" id="L79">    }</span>
+
+    /**
+     * @param buildInfo build-information as {@link CuBuildInfo}
+     */
+<span class="fc" id="L84">    public MavenHelper(CuBuildInfo buildInfo) {</span>
+<span class="fc" id="L85">        this.buildInfo = Objects.requireNonNull(buildInfo);</span>
+<span class="fc" id="L86">    }</span>
+
+    /**
+     * Constructor over the test-resource that simulates the real build-information.
+     * It implies that test-classpath contains the properties-file at location:&lt;pre&gt;{@code
+     *  /META-INF/maven/'test-project-group'/'test-project-artifact'/maven-project.properties
+     *  }&lt;/pre&gt;
+     *  ... where &lt;ul&gt;
+     *      &lt;li&gt;{@code 'test-project-group'} - the value of parameter {@code testProjectGroup}&lt;/li&gt;
+     *      &lt;li&gt;{@code 'test-project-artifact'} - the value of parameter {@code testProjectArtifact}&lt;/li&gt;
+     *  &lt;/ul&gt;
+     *
+     * @param testProjectGroup test maven-project group
+     * @param testProjectArtifact test maven-project artifact
+     */
+    public MavenHelper(String testProjectGroup, String testProjectArtifact) {
+<span class="fc" id="L102">        this(new MavenBuildInfo(testProjectGroup, testProjectArtifact));</span>
+<span class="fc" id="L103">    }</span>
+
+    // --------------------------------------------------------------------------------------------
+
+    private final static String PROP_NAME__MAJOR_VERSION = &quot;parsedVersion.majorVersion&quot;;
+    private final static String PROP_NAME__MINOR_VERSION = &quot;parsedVersion.minorVersion&quot;;
+    private final static String PROP_NAME__INCREMENTAL_VERSION = &quot;parsedVersion.incrementalVersion&quot;;
+    private final static String PROP_NAME__VERSION_QUALIFIER = &quot;parsedVersion.qualifier&quot;;
+
+    public String getResourcePath() {
+<span class="fc" id="L113">        return buildInfo.getResourcePath();</span>
+    }
+
+    /**
+     * @return colon({@code ':'})-separated {@link #getProjectArtifact()} and {@link #getCalculatedProjectVersion()}
+     */
+    public String getProjectName() {
+<span class="fc" id="L120">        return buildInfo.getProjectArtifact() + &quot;:&quot; + buildInfo.getProjectVersion();</span>
+    }
+
+    /**
+     * @return the same as {@link #getProjectName()}, but colon({@code &quot;:&quot;})-symbol is substituted with dash({@code '-'}
+     */
+    public String getProjectCatalogName() {
+<span class="fc" id="L127">        return getProjectName().replace(':', '-');</span>
+    }
+
+    /**
+     * @return the name of the project group ({@code &quot;io.github.krm-demo&quot;})
+     */
+    public String getProjectGroup() {
+<span class="fc" id="L134">        return buildInfo.getProjectGroup();</span>
+    }
+
+    /**
+     * @return the name of the project artifact ({@code &quot;core-utils&quot;})
+     */
+    public String getProjectArtifact() {
+<span class="fc" id="L141">        return buildInfo.getProjectArtifact();</span>
+    }
+
+    /**
+     * @return the full current version of project in {@code pom.xml} (like {@code 21.4.8-SNAPSHOT})
+     */
+    public String getCurrentProjectVersion() {
+<span class="fc" id="L148">        return buildInfo.getProjectVersion();</span>
+    }
+
+    /**
+     * @return other properties of build-information as {@link NavigableMap NavigableMap&amp;lt;String,String&amp;gt;}
+     */
+    public NavigableMap&lt;String, String&gt; getProps() {
+<span class="fc" id="L155">        return buildInfo.getProjectProps();</span>
+    }
+
+    /**
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4.8}
+     *
+     * @return the same as {@link #getCurrentProjectVersion()}, but without qualifier
+     */
+    public String getInternalReleaseVersion() {
+<span class="fc" id="L164">        return String.format(INTERNAL_RELEASE_VERSION_FORMAT,</span>
+<span class="fc" id="L165">            getMajorVersionAsInt(),</span>
+<span class="fc" id="L166">            getMinorVersionAsInt(),</span>
+<span class="fc" id="L167">            getIncrementalAsInt()</span>
+        );
+    }
+
+    /**
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4}
+     *
+     * @return the same as {@link #getCurrentProjectVersion()}, but without qualifier and incremental version
+     */
+    public String getPublicReleaseVersion() {
+<span class="fc" id="L177">        return String.format(PUBLIC_RELEASE_VERSION_FORMAT,</span>
+<span class="fc" id="L178">            getMajorVersionAsInt(),</span>
+<span class="fc" id="L179">            getMinorVersionAsInt()</span>
+        );
+    }
+
+    /**
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.5.1-SNAPSHOT}
+     *
+     * @return calculated from {@link #getCurrentProjectVersion()},
+     * by increasing the minor version and reset the incremental version to {@code 1}
+     */
+    public String getPublicNextVersion() {
+<span class="fc" id="L190">        return String.format(SNAPSHOT_VERSION_FORMAT,</span>
+<span class="fc" id="L191">            getMajorVersionAsInt(),</span>
+<span class="fc" id="L192">            getMinorVersionAsInt() + 1,</span>
+<span class="fc" id="L193">            1,</span>
+<span class="fc" id="L194">            getVersionQualifier()</span>
+        );
+    }
+
+    /**
+     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4.9-SNAPSHOT}
+     *
+     * @return calculated from {@link #getCurrentProjectVersion()}, by increasing the incremental version
+     */
+    public String getInternalNextVersion() {
+<span class="fc" id="L204">        return String.format(SNAPSHOT_VERSION_FORMAT,</span>
+<span class="fc" id="L205">            getMajorVersionAsInt(),</span>
+<span class="fc" id="L206">            getMinorVersionAsInt(),</span>
+<span class="fc" id="L207">            getIncrementalAsInt() + 1,</span>
+<span class="fc" id="L208">            getVersionQualifier()</span>
+        );
+    }
+
+    /**
+     * This property is helpful, when for some reason the value of version in {@code pom.xml} is corrupted.
+     *
+     * @return in normal scenario exactly the same as {@link #getCurrentProjectVersion}
+     */
+    public String getCalculatedProjectVersion() {
+<span class="fc" id="L218">        return String.format(SNAPSHOT_VERSION_FORMAT,</span>
+<span class="fc" id="L219">            getMajorVersionAsInt(),</span>
+<span class="fc" id="L220">            getMinorVersionAsInt(),</span>
+<span class="fc" id="L221">            getIncrementalAsInt(),</span>
+<span class="fc" id="L222">            getVersionQualifier()</span>
+        );
+    }
+
+    /**
+     * @return in this project this method must always return the value {@code &quot;21&quot;},
+     * which corresponds to the minimal version of JDK this library is built with
+     */
+    public String getMajorVersion() {
+<span class="fc" id="L231">        return buildInfo.getProjectProps().getOrDefault(PROP_NAME__MAJOR_VERSION, &quot;21&quot;);</span>
+    }
+
+    /**
+     * @return the value of {@link #getMajorVersion()} as {@link Integer}
+     */
+    public Integer getMajorVersionAsInt() {
+<span class="fc" id="L238">        return Integer.valueOf(getMajorVersion());</span>
+    }
+
+    /**
+     * @return the minor version corresponds to ordinal number of &lt;b&gt;public release&lt;/b&gt;
+     */
+    public String getMinorVersion() {
+<span class="fc" id="L245">        return buildInfo.getProjectProps().getOrDefault(PROP_NAME__MINOR_VERSION, &quot;0&quot;);</span>
+    }
+
+    /**
+     * @return the value of {@link #getMinorVersion()} as {@link Integer}
+     */
+    public Integer getMinorVersionAsInt() {
+<span class="fc" id="L252">        return Integer.valueOf(getMinorVersion());</span>
+    }
+
+    /**
+     * @return the minor version corresponds to the ordinal number of &lt;b&gt;internal release&lt;/b&gt;
+     * since the last &lt;b&gt;public release&lt;/b&gt; (should be {@code 0} right after the public release is performed)
+     */
+    public String getIncrementalVersion() {
+<span class="fc" id="L260">        return buildInfo.getProjectProps().getOrDefault(PROP_NAME__INCREMENTAL_VERSION, &quot;0&quot;);</span>
+    }
+
+    /**
+     * @return the value of {@link #getIncrementalVersion()} as {@link Integer}
+     */
+    public int getIncrementalAsInt() {
+        try {
+<span class="fc" id="L268">            return Integer.parseInt(getIncrementalVersion());</span>
+<span class="fc" id="L269">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L270">            return 0;</span>
+        }
+    }
+
+    /**
+     * @return in this project this method must always return the value {@code &quot;SNAPSHOT&quot;}
+     */
+    public String getVersionQualifier() {
+<span class="fc" id="L278">        String qualifier = buildInfo.getProjectProps().get(PROP_NAME__VERSION_QUALIFIER);</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        return StringUtils.isBlank(qualifier) ? &quot;SNAPSHOT&quot; : qualifier;</span>
+    }
+
+    @JsonProperty(&quot;versionHasQualifierPart&quot;)
+    public boolean versionHasQualifierPart() {
+<span class="fc" id="L284">        return StringUtils.isNotBlank(buildInfo.getProjectProps().get(PROP_NAME__VERSION_QUALIFIER));</span>
+    }
+
+    @JsonProperty(&quot;versionHasIncrementalPart&quot;)
+    public boolean versionHasIncrementalPart() {
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        return getIncrementalAsInt() &gt; 0;</span>
+    }
+
+    public String getUsageFragmentPath() {
+<span class="fc" id="L293">        return String.format(&quot;site/th-templates/Usage-%s.md.th&quot;, getUsageFragmentSuffix());</span>
+    }
+
+    public String getUsageFragmentSuffix() {
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (versionHasQualifierPart()) {</span>
+<span class="fc" id="L298">            return &quot;SNAPSHOT&quot;;</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        } else if (versionHasIncrementalPart()) {</span>
+<span class="fc" id="L300">            return &quot;INTERNAL&quot;;</span>
+        } else {
+<span class="fc" id="L302">            return &quot;PUBLIC&quot;;</span>
+        }
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L308">        return DumpUtils.dumpAsJsonTxt(this);</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * The format-string of maven-project version that is in development right now:
+     * &lt;br/&gt;{@literal &lt;major-version&gt;.&lt;minor-version&gt;.&lt;incremental-version&gt;-&lt;qualifier&gt;}
+     */
+    final static String SNAPSHOT_VERSION_FORMAT = &quot;%d.%d.%d-%s&quot;;
+
+    /**
+     * The same as {@link #SNAPSHOT_VERSION_FORMAT}, but without qualifier-suffix.
+     */
+    final static String INTERNAL_RELEASE_VERSION_FORMAT = &quot;%d.%d.%d&quot;;
+
+    /**
+     * The same as {@link #INTERNAL_RELEASE_VERSION_FORMAT}, but without incremental version.
+     */
+    final static String PUBLIC_RELEASE_VERSION_FORMAT = &quot;%d.%d&quot;;
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
