@@ -17,9 +17,20 @@ jbang app install th-tool@krm-demo/core-utils       # once: install the command 
 th-tool eval '1 + 2 * 3'                            # 7
 ```
 
-JBang remembers which version `th-tool@krm-demo/core-utils` was. After a new release, run it once with `--fresh`
-(`jbang --fresh th-tool@krm-demo/core-utils --version`), and `jbang app install --force th-tool@krm-demo/core-utils`
-for the installed command.
+## Where th-tool comes from
+
+- **Maven Central only.** The alias says `io.github.krm-demo:th-tool:RELEASE`, with no other repository, so JBang
+  asks Maven Central for the newest release and downloads it into `~/.m2/repository`. There is no fallback:
+  [GitHub Pages](https://krm-demo.github.io/core-utils/) has only documentation and reports, and GitHub Packages
+  (pre-releases for the CI) needs a GitHub token even to read.
+- **The `[jbang]` lines show `RELEASE`, not the version.** `th-tool --version` tells which version runs.
+- **JBang remembers the version it found the first time** and does not ask Maven Central again. After a
+  [new release](https://github.com/krm-demo/core-utils/releases/latest), ask again once:
+  `jbang --fresh th-tool@krm-demo/core-utils --version` (and `jbang app install --force th-tool@krm-demo/core-utils`
+  for the installed command).
+- **An exact version**, for scripts and CI that must not change by themselves:
+  `jbang io.github.krm-demo:th-tool:21.32.1 --version`. The versions are on
+  [Maven Central](https://central.sonatype.com/artifact/io.github.krm-demo/th-tool/versions).
 
 th-tool is tested on Ubuntu, Red Hat (UBI 9), macOS and Windows: the workflow
 [os-matrix](https://github.com/krm-demo/core-utils/actions/workflows/os-matrix.yml) runs every example below through
