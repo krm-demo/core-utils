@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThToolExamples.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThToolExamples.java</span></div><h1>ThToolExamples.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * The examples of th-tool, written once: the help of every command shows them, the README and
+ * {@code docs/jbang-installation.md} repeat them with their output, and the integration test runs each of them
+ * in a real shell (bash), in an empty directory, and checks what it prints.
+ * &lt;p&gt;
+ * So every example must work as written: in bash and zsh, in an empty directory, on its own (it creates the files
+ * it needs), with no files of this repository.
+ * Expressions are in single quotes for the shell, and strings inside them in double quotes.
+ */
+public final class ThToolExamples {
+
+    private ThToolExamples() {
+    }
+
+    /**
+     * One example.
+     *
+     * @param command  the command line as typed in bash or zsh
+     * @param comment  what it does, one short line
+     * @param output   what it prints (a sample, where it depends on the machine)
+     * @param check    a regular expression for the whole standard output of the test, or {@code null} for
+     *                 {@code output} exactly
+     * @param file     the file it writes, or {@code null}
+     * @param commands where it is shown: {@code th-tool} (the main help) and the names of the commands
+     */
+<span class="fc" id="L31">    public record Example(String command, String comment, String output, String check, String file,</span>
+                          List&lt;String&gt; commands) {
+
+        /**
+         * @param commandName {@code th-tool} or the name of a command
+         * @return whether the help of that command shows this example
+         */
+        public boolean isFor(String commandName) {
+<span class="fc" id="L39">            return commands.contains(commandName);</span>
+        }
+
+        /**
+         * @param actual the standard output of the example, without the last line break
+         * @return whether it is what the example promises
+         */
+        public boolean matches(String actual) {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            return check == null ? output.equals(actual) : Pattern.compile(check, Pattern.DOTALL).matcher(actual).matches();</span>
+        }
+    }
+
+    private static Example ex(String command, String comment, String output, String check, String file,
+                              String... commands) {
+<span class="fc" id="L53">        return new Example(command, comment, output, check, file, List.of(commands));</span>
+    }
+
+    /** the name of the main command, as a key of {@link Example#commands()} */
+    public static final String MAIN = &quot;th-tool&quot;;
+
+    /** every example, in the order of the help */
+<span class="fc" id="L60">    public static final List&lt;Example&gt; ALL = List.of(</span>
+<span class="fc" id="L61">        ex(&quot;th-tool eval '1 + 2 * 3'&quot;,</span>
+            &quot;a simple expression&quot;,
+            &quot;7&quot;, null, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L64">        ex(&quot;th-tool eval '\&quot;Hello, \&quot; + cu.env(\&quot;USER\&quot;, \&quot;world\&quot;) + \&quot;.\&quot;'&quot;,</span>
+            &quot;text with an environment variable (\&quot;world\&quot; when USER is not set)&quot;,
+            &quot;Hello, ann.&quot;, &quot;Hello, .+\\.&quot;, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L67">        ex(&quot;th-tool eval cu.env.HOME&quot;,</span>
+            &quot;an environment variable&quot;,
+            &quot;/home/ann&quot;, &quot;.+&quot;, null, &quot;eval&quot;),
+<span class="fc" id="L70">        ex(&quot;th-tool eval 'cu.env.PATH.split(cu.sys[\&quot;path.separator\&quot;])'&quot;,</span>
+            &quot;the items of PATH, one per line&quot;,
+            &quot;/home/ann/.sdkman/candidates/jbang/current/bin\n/usr/local/bin\n/usr/bin\n/bin&quot;,
+            &quot;.+\n.+&quot;, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L74">        ex(&quot;th-tool eval 'cu.sys[\&quot;java.version\&quot;] + \&quot; on \&quot; + cu.sys[\&quot;os.name\&quot;]'&quot;,</span>
+            &quot;system properties of the JVM&quot;,
+            &quot;25.0.1 on Linux&quot;, &quot;\\d+.* on .+&quot;, null, &quot;eval&quot;),
+<span class="fc" id="L77">        ex(&quot;th-tool eval 'cu.latex(\&quot;e^{i\\\\pi} + 1 = 0\&quot;)'&quot;,</span>
+            &quot;a LaTeX formula as plain text (a LaTeX backslash is written twice)&quot;,
+            &quot;e^(iπ) + 1 = 0&quot;, null, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L80">        ex(&quot;th-tool eval --format json '#{\&quot;name\&quot;: \&quot;Ann\&quot;, \&quot;langs\&quot;: {\&quot;Java\&quot;, \&quot;Kotlin\&quot;}}'&quot;,</span>
+            &quot;a map and a list as JSON (colored on a terminal)&quot;,
+            &quot;{\n  \&quot;name\&quot;: \&quot;Ann\&quot;,\n  \&quot;langs\&quot;: [\n    \&quot;Java\&quot;,\n    \&quot;Kotlin\&quot;\n  ]\n}&quot;, null, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L83">        ex(&quot;th-tool eval --format yaml cu.rt&quot;,</span>
+            &quot;the runtime (Java, OS, host, CI) as YAML&quot;,
+            &quot;hostName: my-laptop\nuserName: ann\nosName: Linux (amd64)\njavaVersion: 25.0.1+8-LTS\n...&quot;,
+            &quot;hostName: .+\njavaVersion: .+&quot;, null, &quot;eval&quot;),
+<span class="fc" id="L87">        ex(&quot;th-tool --color never eval --format yaml '#{\&quot;name\&quot;: \&quot;Ann\&quot;, \&quot;age\&quot;: 7}'&quot;,</span>
+            &quot;the same without colors (also when NO_COLOR is set, or the output is not a terminal)&quot;,
+            &quot;name: Ann\nage: 7&quot;, null, null, &quot;eval&quot;),
+<span class="fc" id="L90">        ex(&quot;th-tool eval --format yaml-svg --output person.svg '#{\&quot;name\&quot;: \&quot;Ann\&quot;, \&quot;age\&quot;: 7}'&quot;,</span>
+            &quot;a YAML picture: SVG, the same in every browser and on GitHub&quot;,
+            &quot;&quot;, null, &quot;person.svg&quot;, MAIN, &quot;eval&quot;),
+<span class="fc" id="L93">        ex(&quot;th-tool eval --format json-html --output person.html '#{\&quot;name\&quot;: \&quot;Ann\&quot;, \&quot;age\&quot;: 7}'&quot;,</span>
+            &quot;colored JSON as an HTML page&quot;,
+            &quot;&quot;, null, &quot;person.html&quot;, &quot;eval&quot;),
+<span class="fc" id="L96">        ex(&quot;th-tool eval 'cu.which(\&quot;capitalize\&quot;)'&quot;,</span>
+            &quot;where a name of cu comes from&quot;,
+            &quot;cu.capitalize(...) picks by the arguments one of (earlier wins a tie):\n&quot;
+                + &quot;  StringUtils.capitalize(String) : String\n  WordUtils.capitalize(String, char[]) : String\n...&quot;,
+            &quot;cu.capitalize\\(...\\) picks .*StringUtils.capitalize\\(String\\).*&quot;, null, &quot;eval&quot;),
+<span class="fc" id="L101">        ex(&quot;th-tool eval cu.help&quot;,</span>
+            &quot;everything that cu has, with signatures&quot;,
+            &quot;cu: 635 function names from 41 utility classes\n&quot;
+                + &quot;  cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;\n...&quot;,
+            &quot;cu: \\d+ function names from \\d+ utility classes\n.*&quot;, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L106">        ex(&quot;echo 'Hello, [(${cu.env(\&quot;USER\&quot;, \&quot;world\&quot;)})]!' &gt; hello.txt &amp;&amp; th-tool process hello.txt&quot;,</span>
+            &quot;render a template to the standard output&quot;,
+            &quot;Hello, ann!&quot;, &quot;Hello, .+!&quot;, null, MAIN, &quot;process&quot;),
+<span class="fc" id="L109">        ex(&quot;echo '{\&quot;name\&quot;: \&quot;Ann\&quot;}' &gt; person.json &amp;&amp; th-tool --var-file person=person.json eval person.name&quot;,</span>
+            &quot;a JSON file as the variable person&quot;,
+            &quot;Ann&quot;, null, null, MAIN, &quot;eval&quot;),
+<span class="fc" id="L112">        ex(&quot;echo '{\&quot;name\&quot;: \&quot;Ann\&quot;}' &gt; person.json &amp;&amp; echo '&lt;p&gt;[(${person.name})]&lt;/p&gt;' &gt; card.html.th&quot;</span>
+                + &quot; &amp;&amp; th-tool process --var-file person=person.json --output public/ card.html.th&quot;,
+            &quot;a template with a JSON variable, into a directory (without .th)&quot;,
+            &quot;&quot;, null, &quot;public/card.html&quot;, &quot;process&quot;),
+<span class="fc" id="L116">        ex(&quot;mkdir -p site &amp;&amp; echo '&lt;h1&gt;[(${cu.env(\&quot;USER\&quot;, \&quot;world\&quot;)})]&lt;/h1&gt;' &gt; site/index.html&quot;</span>
+                + &quot; &amp;&amp; th-tool process-dir --input-dir site --output-dir public&quot;,
+            &quot;render a directory of templates into another one&quot;,
+            &quot;rendered 1 and copied 0 files: site -&gt; public&quot;, null, &quot;public/index.html&quot;, &quot;process-dir&quot;),
+<span class="fc" id="L120">        ex(&quot;th-tool example runtime-info --output runtime-info.html&quot;,</span>
+            &quot;a built-in page: this JVM and its host&quot;,
+            &quot;&quot;, null, &quot;runtime-info.html&quot;, MAIN, &quot;example&quot;),
+<span class="fc" id="L123">        ex(&quot;th-tool --version&quot;,</span>
+            &quot;the version of th-tool and of Java&quot;,
+            &quot;th-tool 21.31.0\nbuilt at 2026-12-04T10:00:00Z\nJava 25.0.1+8-LTS (Eclipse Adoptium)&quot;,
+            &quot;th-tool .+\nbuilt at .+\nJava .+&quot;, null)
+    );
+
+    /**
+     * @param commandName {@code th-tool} or the name of a command
+     * @return the examples that the help of that command shows
+     */
+    public static List&lt;Example&gt; of(String commandName) {
+<span class="fc" id="L134">        return ALL.stream().filter(e -&gt; e.isFor(commandName)).toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

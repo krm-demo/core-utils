@@ -5,11 +5,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.net.URL;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.jar.JarFile;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 
@@ -18,47 +16,50 @@ import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 public record CuClassInfo(
     @JsonIgnore Class&lt;?&gt; clazz
 ) {
-<span class="fc" id="L21">    public CuClassInfo {</span>
-<span class="fc" id="L22">        Objects.requireNonNull(clazz);</span>
-<span class="fc" id="L23">    }</span>
+<span class="fc" id="L19">    public CuClassInfo {</span>
+<span class="fc" id="L20">        Objects.requireNonNull(clazz);</span>
+<span class="fc" id="L21">    }</span>
     Module module() {
-<span class="fc" id="L25">        return clazz.getModule();</span>
+<span class="fc" id="L23">        return clazz.getModule();</span>
     }
     Optional&lt;ClassLoader&gt; classLoader() {
-<span class="fc" id="L28">        return Optional.ofNullable(clazz.getClassLoader());</span>
+<span class="fc" id="L26">        return Optional.ofNullable(clazz.getClassLoader());</span>
     }
 
 
     public String getClassName() {
-<span class="fc" id="L33">        return clazz.getName();</span>
+<span class="fc" id="L31">        return clazz.getName();</span>
     }
     public String getSimpleName() {
-<span class="fc" id="L36">        return clazz.getSimpleName();</span>
+<span class="fc" id="L34">        return clazz.getSimpleName();</span>
     }
     public URL getClassLocation() {
-<span class="fc" id="L39">        return clazz.getResource(getSimpleName() + &quot;.class&quot;);</span>
+<span class="fc" id="L37">        return clazz.getResource(getSimpleName() + &quot;.class&quot;);</span>
     }
     public String getClassLoaderName() {
-<span class="fc" id="L42">        return classLoader().map(ClassLoader::getName).orElse(&quot;&lt;&lt; bootstrap &gt;&gt;&quot;);</span>
+<span class="fc" id="L40">        return classLoader().map(ClassLoader::getName).orElse(&quot;&lt;&lt; bootstrap &gt;&gt;&quot;);</span>
     }
     public String getModuleName() {
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        return module().isNamed() ? module().getName() : &quot;&lt;&lt; ALL-UNNAMED &gt;&gt;&quot;;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        return module().isNamed() ? module().getName() : &quot;&lt;&lt; ALL-UNNAMED &gt;&gt;&quot;;</span>
     }
 
 
+    /**
+     * @return the jar file this class was loaded from, or {@code null} if it was not loaded from a jar
+     *     (a directory of classes, the runtime image of the JDK)
+     */
     public JarFileInfo getJarFileInfo() {
         try {
-<span class="fc" id="L51">            URL classLocation = clazz.getProtectionDomain().getCodeSource().getLocation();</span>
-<span class="fc" id="L52">            Path jarPath = Paths.get(classLocation.toURI());</span>
-<span class="fc" id="L53">            return new JarFileInfo(new JarFile(jarPath.toFile()));</span>
-<span class="fc" id="L54">        } catch (Exception ex) {</span>
-<span class="fc" id="L55">            return null;</span>
+<span class="fc" id="L53">            URL classLocation = clazz.getProtectionDomain().getCodeSource().getLocation();</span>
+<span class="fc" id="L54">            return JarFileInfo.read(Paths.get(classLocation.toURI()));</span>
+<span class="fc" id="L55">        } catch (Exception notFromJar) {</span>
+<span class="fc" id="L56">            return null;</span>
         }
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L61">        return dumpAsJsonTxt(this);</span>
+<span class="fc" id="L62">        return dumpAsJsonTxt(this);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolEval.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolEval.java</span></div><h1>ThymeleafToolEval.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import lombok.extern.slf4j.Slf4j;
+import org.krmdemo.core.dump.CuDump;
+import org.krmdemo.thtool.cu.CuRegistry;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Help.Ansi;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
+
+import java.lang.reflect.Array;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
+
+/**
+ * Sub-command {@code eval} of &lt;b&gt;{@code th-tool}&lt;/b&gt;: evaluates an expression and prints its value
+ * as text, JSON or YAML (colored on a terminal), or writes it as an HTML page or an SVG picture.
+ */
+@Command(name = &quot;eval&quot;,
+    header = &quot;Evaluate an expression and print it as text, JSON, YAML, HTML or SVG&quot;,
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = &quot;%nUsage: &quot;,
+    descriptionHeading = &quot;%n&quot;,
+    description = {
+        &quot;Evaluates an expression, the inside of $${...} in a template, and prints its value:&quot;,
+        &quot;text, numbers and other values as they are, the items of arrays and lists one per line,&quot;,
+        &quot;or the whole value as JSON or YAML (--format).&quot;,
+        &quot;In a shell, put the expression in single quotes and strings inside it in double quotes.&quot;,
+        &quot;An expression that starts with '-' goes after '--': @|bold th-tool eval -- -1 + 2|@&quot;
+    },
+    parameterListHeading = &quot;%n@|bold Parameters:|@%n&quot;,
+    optionListHeading = &quot;%n@|bold Options:|@%n&quot;
+)
+<span class="fc" id="L42">@Slf4j</span>
+<span class="fc" id="L43">public class ThymeleafToolEval implements Callable&lt;Integer&gt; {</span>
+
+    @ParentCommand
+    ThymeleafTool tt;
+
+    @Parameters(arity = &quot;1..*&quot;, paramLabel = &quot;EXPRESSION&quot;,
+        description = {&quot;the expression; several arguments are joined with spaces:&quot;, &quot;@|bold th-tool eval 1 + 2|@&quot;})
+    List&lt;String&gt; expressionArgs;
+
+    @Option(names = {&quot;-f&quot;, &quot;--format&quot;}, paramLabel = &quot;FORMAT&quot;, defaultValue = &quot;text&quot;,
+        converter = Format.Converter.class, completionCandidates = Format.Names.class,
+        description = {
+            &quot;@|yellow text|@ (default), @|yellow json|@, @|yellow yaml|@ (colored on a terminal),&quot;,
+            &quot;@|yellow json-html|@, @|yellow yaml-html|@ (an HTML page),&quot;,
+            &quot;@|yellow json-svg|@, @|yellow yaml-svg|@ (an SVG picture)&quot;
+        })
+    Format format;
+
+    @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;FILE&quot;,
+        description = {&quot;write the value into this file (directories are created)&quot;, &quot;instead of the standard output&quot;})
+    Path output;
+
+    @Option(names = {&quot;-h&quot;, &quot;--help&quot;}, usageHelp = true, description = &quot;Show this help message and exit.&quot;)
+    boolean usageHelpRequested;
+
+    /** what the value is printed as */
+<span class="fc" id="L69">    public enum Format {</span>
+<span class="fc" id="L70">        TEXT(&quot;text&quot;), JSON(&quot;json&quot;), YAML(&quot;yaml&quot;),</span>
+<span class="fc" id="L71">        JSON_HTML(&quot;json-html&quot;), YAML_HTML(&quot;yaml-html&quot;), JSON_SVG(&quot;json-svg&quot;), YAML_SVG(&quot;yaml-svg&quot;);</span>
+
+        /** the name on the command line */
+        public final String id;
+
+<span class="fc" id="L76">        Format(String id) {</span>
+<span class="fc" id="L77">            this.id = id;</span>
+<span class="fc" id="L78">        }</span>
+
+        @Override
+        public String toString() {
+<span class="fc" id="L82">            return id;</span>
+        }
+
+        /** the names, for the help and the completion */
+<span class="fc" id="L86">        static class Names implements Iterable&lt;String&gt; {</span>
+            @Override
+            public Iterator&lt;String&gt; iterator() {
+<span class="nc" id="L89">                return Arrays.stream(values()).map(f -&gt; f.id).iterator();</span>
+            }
+        }
+
+        /** reads a format by its name */
+<span class="fc" id="L94">        static class Converter implements CommandLine.ITypeConverter&lt;Format&gt; {</span>
+            @Override
+            public Format convert(String value) {
+<span class="fc" id="L97">                return Arrays.stream(values()).filter(f -&gt; f.id.equalsIgnoreCase(value)).findFirst()</span>
+<span class="fc" id="L98">                    .orElseThrow(() -&gt; new CommandLine.TypeConversionException(&quot;'&quot; + value + &quot;' is not a format&quot;</span>
+<span class="fc" id="L99">                        + suggestion(value) + &quot;; the formats are: &quot;</span>
+<span class="fc" id="L100">                        + Arrays.stream(values()).map(f -&gt; f.id).collect(Collectors.joining(&quot;, &quot;))));</span>
+            }
+
+            private static String suggestion(String value) {
+<span class="fc" id="L104">                List&lt;String&gt; similar = CuRegistry.suggest(value, Arrays.stream(values()).map(f -&gt; f.id).toList());</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">                return similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?)&quot;;</span>
+            }
+        }
+    }
+
+    /**
+     * Entry-point of Pico-Cli Command {@code eval}
+     *
+     * @return zero if everything is processed successfully and non-zero otherwise
+     */
+    @Override
+    public Integer call() {
+<span class="fc" id="L117">        tt.initVars();</span>
+<span class="fc" id="L118">        String expression = String.join(&quot; &quot;, expressionArgs);</span>
+<span class="fc" id="L119">        log.info(&quot;- expression is &lt;&lt;{}&gt;&gt;&quot;, expression);</span>
+<span class="fc" id="L120">        Object value = tt.evaluate(expression);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L122">            unknownVariable(expression);</span>
+        }
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (output != null) {</span>
+<span class="fc" id="L125">            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression));</span>
+<span class="fc" id="L126">            return 0;</span>
+        }
+<span class="fc" id="L128">        String text = render(value, format, tt.ansi, expression);</span>
+<span class="fc" id="L129">        System.out.print(text);</span>
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        if (!text.isEmpty() &amp;&amp; !text.endsWith(&quot;\n&quot;)) {</span>
+<span class="fc" id="L131">            System.out.println();</span>
+        }
+<span class="fc" id="L133">        System.out.flush();</span>
+<span class="fc" id="L134">        String note = note(value);</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (note != null) {</span>
+<span class="fc" id="L136">            System.err.println(ThToolHelp.note(tt.ansi, note));</span>
+        }
+<span class="fc" id="L138">        return 0;</span>
+    }
+
+    /**
+     * A single name that is not a variable is a typo, not a null.
+     *
+     * @param expression the expression whose value is {@code null}
+     */
+    private void unknownVariable(String expression) {
+<span class="fc" id="L147">        String name = expression.strip();</span>
+<span class="fc bfc" id="L148" title="All 4 branches covered.">        if (name.matches(&quot;[A-Za-z_$][\\w$]*&quot;) &amp;&amp; !List.of(&quot;null&quot;, &quot;true&quot;, &quot;false&quot;).contains(name)</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                &amp;&amp; !tt.variableNames().contains(name)) {</span>
+<span class="fc" id="L150">            List&lt;String&gt; similar = CuRegistry.suggest(name, tt.variableNames());</span>
+<span class="fc" id="L151">            throw new ThToolException(&quot;unknown variable '&quot; + name + &quot;'&quot;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;),</span>
+<span class="fc" id="L153">                &quot;the variables: &quot; + String.join(&quot;, &quot;, tt.variableNames().stream().sorted().toList()));</span>
+        }
+<span class="fc" id="L155">    }</span>
+
+    /**
+     * @param value a value that was printed
+     * @return a note for the standard error when the value is easy to miss: {@code null}, empty or blank
+     */
+    static String note(Object value) {
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L163">            return &quot;(the value is null)&quot;;</span>
+        }
+<span class="fc bfc" id="L165" title="All 4 branches covered.">        String text = value instanceof CharSequence || value instanceof Character ? String.valueOf(value) : null;</span>
+<span class="fc bfc" id="L166" title="All 4 branches covered.">        if (text != null &amp;&amp; text.isEmpty()) {</span>
+<span class="fc" id="L167">            return &quot;(the value is an empty string)&quot;;</span>
+<span class="fc bfc" id="L168" title="All 4 branches covered.">        } else if (text != null &amp;&amp; text.isBlank()) {</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">            return &quot;(the value is blank: &quot; + text.length() + &quot; whitespace character&quot; + (text.length() &gt; 1 ? &quot;s)&quot; : &quot;)&quot;);</span>
+        }
+<span class="fc" id="L171">        return null;</span>
+    }
+
+    /**
+     * @param value      the value of an expression
+     * @param format     what to print it as
+     * @param ansi       colors for {@code json} and {@code yaml}
+     * @param expression the expression (the title of a page or a picture)
+     * @return the value as text, JSON, YAML, an HTML page or an SVG picture
+     */
+    public static String render(Object value, Format format, Ansi ansi, String expression) {
+<span class="pc bpc" id="L182" title="2 of 7 branches missed.">        return switch (format) {</span>
+<span class="fc" id="L183">            case TEXT -&gt; text(value);</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">            case JSON -&gt; ansi.enabled() ? CuDump.json(value).ansi() : CuDump.json(value).text();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            case YAML -&gt; ansi.enabled() ? CuDump.yaml(value).ansi() : CuDump.yaml(value).text();</span>
+<span class="fc" id="L186">            case JSON_HTML -&gt; CuDump.json(value).htmlPage(&quot;th-tool eval &quot; + expression);</span>
+<span class="nc" id="L187">            case YAML_HTML -&gt; CuDump.yaml(value).htmlPage(&quot;th-tool eval &quot; + expression);</span>
+<span class="nc" id="L188">            case JSON_SVG -&gt; CuDump.json(value).terminal(&quot;$ th-tool eval &quot; + expression).svg();</span>
+<span class="fc" id="L189">            case YAML_SVG -&gt; CuDump.yaml(value).terminal(&quot;$ th-tool eval &quot; + expression).svg();</span>
+        };
+    }
+
+    /**
+     * @param value the value of an expression
+     * @return text as it is, the items of an array, a list or a set one per line, anything else as its
+     * {@code toString()}, and nothing for {@code null}
+     */
+    public static String text(Object value) {
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L200">            return &quot;&quot;;</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        } else if (value.getClass().isArray()) {</span>
+<span class="fc" id="L202">            List&lt;Object&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            for (int i = 0; i &lt; Array.getLength(value); i++) {</span>
+<span class="fc" id="L204">                items.add(Array.get(value, i));</span>
+            }
+<span class="fc" id="L206">            return lines(items);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        } else if (value instanceof Iterable&lt;?&gt; iterable) {</span>
+<span class="fc" id="L208">            List&lt;Object&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L209">            iterable.forEach(items::add);</span>
+<span class="fc" id="L210">            return lines(items);</span>
+        }
+<span class="fc" id="L212">        return String.valueOf(value);</span>
+    }
+
+    private static String lines(List&lt;Object&gt; items) {
+<span class="fc" id="L216">        return items.stream().map(String::valueOf).collect(Collectors.joining(&quot;\n&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
