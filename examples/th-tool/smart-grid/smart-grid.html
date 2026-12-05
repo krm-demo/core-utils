@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  Smart grid: a Thymeleaf component with no JavaScript (examples/th-tool/smart-grid/README.md).
+
+  The grid shows up to sgWindow rows in full; every other row is a thin bar, and one line says how many rows are
+  hidden ("+37 hidden"). How many rows fit is decided by the browser alone, from the height of the grid: the template
+  knows the number of rows and the heights of a row, a bar and the summary line (all in em), so it writes one
+  container query for each possible number of full rows. A click on the summary line shows every row (a checkbox
+  and :checked, still no JavaScript).
+
+  Two fragments:
+    smartGridStyle   the shared CSS, once per page (in <head>)
+    smartGrid        one grid; the variables below are its parameters (pass them by name, all but three are optional)
+
+    <section th:replace="~{examples/th-tool/smart-grid/smart-grid.html :: smartGrid(
+               sgId='runs', sgColumns=${demo.columns}, sgRows=${demo.rows}, sgWindow=15)}"></section>
+
+  Parameters:
+    sgId        (required) the id of the grid: letters, digits, '-' and '_'
+    sgColumns   (required) a list of {key, title, width?, align?}: width is a CSS length (none: an equal share)
+    sgRows      (required) a list of maps, column key -> value; "_tone" (ok, warn, err, info) colors the row and
+                its bar, "_hint" is its tooltip
+    sgWindow    the most rows shown in full                                       (default 20)
+    sgMaxRows   the most rows rendered at all: the page must stay small           (default 200)
+    sgOverflow  more rows than sgMaxRows: 'cut-tail' (render the first ones), 'cut-head' (the last ones) or
+                'error' (the template fails)                                      (default 'cut-tail')
+    sgCollapse  which rows become bars: 'tail' (the last ones) or 'head' (the first ones, as for a log whose
+                newest rows are at the bottom)                                    (default 'tail')
+    sgHeight    the height of the grid, any CSS length                            (default '100dvh')
+    sgRowH, sgBarMin, sgBarMax, sgSumH   heights in em of a row, of a bar (from .. to) and of the summary line
+                                                                      (defaults 1.75, 0.125, 0.5, 1.5)
+    sgLabel, sgLess   the text after the number of hidden rows, and the text to show fewer rows again
+                                                                      (defaults 'hidden', 'show fewer')
+
+  Only simple expressions are used (properties, map keys, size(), subList(), ternaries, #numbers), so the same
+  fragment runs in th-tool and plain Thymeleaf (OGNL) and in Spring (SpEL).
+-->
+<html lang="en">
+<head>
+<style th:fragment="smartGridStyle">
+.sg {
+  --sg-row-h: 1.75em; --sg-bar-min: 0.125em; --sg-bar-max: 0.5em; --sg-sum-h: 1.5em;
+  --sg-line: color-mix(in srgb, currentColor 16%, transparent);
+  --sg-soft-bg: color-mix(in srgb, currentColor 6%, transparent);
+  --sg-bar: color-mix(in srgb, currentColor 35%, transparent);
+  --sg-gap: Canvas;
+  position: relative; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
+  border: 1px solid var(--sg-line); font-variant-numeric: tabular-nums;
+}
+.sg *, .sg *::before { box-sizing: border-box; }
+.sg-head, .sg-row { display: flex; flex: none; align-items: center; height: var(--sg-row-h); }
+.sg-head { background: var(--sg-soft-bg); font-weight: 600; border-bottom: 1px solid var(--sg-line); }
+.sg-head > *, .sg-row > * {
+  flex: 1 1 0; min-width: 0; padding-inline: 0.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.sg-body {
+  flex: 1 1 0; min-height: 0; container: sg / size;
+  display: flex; flex-direction: column; overflow-y: auto; counter-reset: sg-hidden;
+}
+.sg-row { border-bottom: 1px solid var(--sg-line); border-left: 0.25em solid var(--sg-tone, transparent); }
+.sg-row[data-tone="ok"]   { --sg-tone: #2da44e; }
+.sg-row[data-tone="warn"] { --sg-tone: #d4a72c; }
+.sg-row[data-tone="err"]  { --sg-tone: #cf222e; }
+.sg-row[data-tone="info"] { --sg-tone: #0969da; }
+.sg-more {
+  display: none; flex: none; height: var(--sg-sum-h); align-items: center; justify-content: center;
+  cursor: pointer; user-select: none; background: var(--sg-soft-bg); opacity: 0.8;
+}
+.sg-more::before { content: "+" counter(sg-hidden) " " attr(data-label); }
+.sg-head-mode > .sg-body > .sg-more { order: -1; }
+.sg-toggle { position: absolute; opacity: 0; pointer-events: none; }
+.sg-toggle:checked ~ .sg-body > .sg-more { display: flex; position: sticky; bottom: 0; }
+.sg-head-mode > .sg-toggle:checked ~ .sg-body > .sg-more { top: 0; bottom: auto; }
+.sg-toggle:checked ~ .sg-body > .sg-more::before { content: attr(data-less); }
+.sg-toggle:focus-visible ~ .sg-body > .sg-more { outline: 2px solid Highlight; outline-offset: -2px; }
+.sg-cut { flex: none; padding: 0.15em 0.5em; font-size: 0.8em; border-top: 1px solid var(--sg-line); background: var(--sg-soft-bg); }
+.sg-empty { padding: 0.5em; font-style: italic; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<section th:fragment="smartGrid"
+         th:with="total=${sgRows.size()},
+                  maxRows=${sgMaxRows} ?: 200,
+                  overflow=${sgOverflow} ?: 'cut-tail',
+                  headMode=${sgCollapse == 'head'},
+                  window=${sgWindow} ?: 20,
+                  height=${sgHeight} ?: '100dvh',
+                  rowH=${sgRowH} ?: 1.75, barMin=${sgBarMin} ?: 0.125, barMax=${sgBarMax} ?: 0.5, sumH=${sgSumH} ?: 1.5,
+                  rows=${total <= maxRows ? sgRows : (overflow == 'cut-head' ? sgRows.subList(total - maxRows, total) : sgRows.subList(0, maxRows))},
+                  n=${rows.size()},
+                  fullMax=${n < window ? n : window}"
+         th:id="${sgId}"
+         th:class="${headMode} ? 'sg sg-head-mode' : 'sg'"
+         th:style="|height:${height};--sg-row-h:${rowH}em;--sg-bar-min:${barMin}em;--sg-bar-max:${barMax}em;--sg-sum-h:${sumH}em|"
+         th:attr="data-rows=${n},data-total=${total},data-window=${window}">
+  <th:block th:assert="${overflow != 'error' or total <= maxRows}, ${sgId != null}, ${sgColumns != null}"/>
+  <style th:inline="css">
+/*[# th:each="col, it : ${sgColumns}" th:if="${col.width != null or col.align != null}"]*/
+#[(${sgId})] .sg-c[(${it.count})] { [(${col.width != null ? 'flex: 0 0 ' + col.width + ';' : ''})] [(${col.align != null ? 'text-align: ' + col.align + ';' : ''})] }
+/*[/]*/
+/*[# th:if="${n > window}"]*/
+#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child([(${headMode ? '-n + ' + (n - window) : 'n + ' + (window + 1)})]) {
+  counter-increment: sg-hidden; flex: 1 1 0; height: auto; min-height: var(--sg-bar-min); max-height: var(--sg-bar-max);
+  color: transparent; border: 0; background: var(--sg-tone, var(--sg-bar)); box-shadow: inset 0 -1px var(--sg-gap); }
+#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-more { display: flex; }
+/*[/]*/
+/*[# th:if="${fullMax > 0}"]*/
+/*[# th:each="k : ${#numbers.sequence(1, fullMax)}"]*/
+@container sg (height < [(${#numbers.formatDecimal(k * rowH + (n - k) * barMin + (k < n ? sumH : 0), 1, 3, 'POINT')})]em) {
+#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child([(${headMode ? '-n + ' + (n - k + 1) : 'n + ' + k})]) {
+  counter-increment: sg-hidden; flex: 1 1 0; height: auto; min-height: var(--sg-bar-min); max-height: var(--sg-bar-max);
+  color: transparent; border: 0; background: var(--sg-tone, var(--sg-bar)); box-shadow: inset 0 -1px var(--sg-gap); }
+#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-more { display: flex; } }
+/*[/]*/
+/*[/]*/
+  </style>
+  <input type="checkbox" class="sg-toggle" th:id="${sgId + '-all'}" aria-label="show every row">
+  <div class="sg-head" role="row">
+    <span th:each="col, it : ${sgColumns}" th:class="${'sg-c' + it.count}" th:text="${col.title}" role="columnheader">Title</span>
+  </div>
+  <div class="sg-body" role="rowgroup">
+    <div th:each="row : ${rows}" class="sg-row" role="row"
+         th:attr="data-tone=${row['_tone']},title=${row['_hint']}">
+      <span th:each="col, it : ${sgColumns}" th:class="${'sg-c' + it.count}" th:text="${row[col.key]}">value</span>
+    </div>
+    <div th:if="${n == 0}" class="sg-empty">no rows</div>
+    <label class="sg-more" th:for="${sgId + '-all'}"
+           th:attr="data-label=${sgLabel} ?: 'hidden',data-less=${sgLess} ?: 'show fewer'"></label>
+  </div>
+  <div th:if="${total > n}" class="sg-cut"
+       th:text="${(total - n) + ' more rows not rendered: the limit is ' + maxRows + (overflow == 'cut-head' ? ', the first ones are cut' : ', the last ones are cut')}">cut</div>
+</section>
+
+</body>
+</html>
