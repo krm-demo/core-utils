@@ -85,6 +85,7 @@ public class ThymeleafToolProc implements Callable<Integer> {
             } else {
                 Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();
                 ThymeleafTool.writeFile(target, content);
+                System.err.println(ThToolHelp.note(tt.ansi, "wrote " + target));
                 log.info("- '{}' is rendered into '{}'", template, target);
             }
         }

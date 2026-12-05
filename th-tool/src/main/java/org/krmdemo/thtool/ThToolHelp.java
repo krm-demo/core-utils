@@ -201,8 +201,8 @@ public final class ThToolHelp {
             for (int i = 0; i < Math.min(lines.size(), 4); i++) {
                 sb.append("  ").append(style(ansi, i == 3 && lines.size() > 4 ? "..." : lines.get(i), GREEN)).append('\n');
             }
-            if (ex.file() != null) {
-                sb.append("  ").append(style(ansi, "(writes " + ex.file() + ")", FAINT)).append('\n');
+            if (ex.file() != null && ex.output().isEmpty()) {
+                sb.append("  ").append(style(ansi, "wrote " + ex.file(), FAINT)).append('\n');
             }
         }
         return sb.toString();

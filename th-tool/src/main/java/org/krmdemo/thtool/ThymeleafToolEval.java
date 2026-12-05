@@ -123,6 +123,7 @@ public class ThymeleafToolEval implements Callable<Integer> {
         }
         if (output != null) {
             ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression));
+            System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
             return 0;
         }
         String text = render(value, format, tt.ansi, expression);

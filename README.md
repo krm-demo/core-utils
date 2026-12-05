@@ -41,10 +41,27 @@ It brings Jackson and Apache Commons on the versions it is tested with. th-tool 
 [JBang](https://www.jbang.dev/) (or a JDK); new to JBang? [step by step, with what each command prints](docs/jbang-installation.md):
 
 ```bash
-jbang th-tool@krm-demo/core-utils eval "cu.latex('x^2 - 1')"          # x² − 1
-jbang th-tool@krm-demo/core-utils process page.html.th --output page.html
-jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg              # a plot from a script, th-tool's Java API
+# the whole help of th-tool, with examples (after a new release: once with --fresh, JBang remembers the old one)
+jbang th-tool@krm-demo/core-utils --help
+
+# x² − 1
+jbang th-tool@krm-demo/core-utils eval 'cu.latex("x^2 - 1")'
+
+# the items of PATH as a YAML sequence (--format json: a JSON array)
+jbang th-tool@krm-demo/core-utils eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
+
+# a few environment variables as YAML
+jbang th-tool@krm-demo/core-utils eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
+
+# a template into a file: prints "wrote page.html"
+echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && jbang th-tool@krm-demo/core-utils process page.html.th --output page.html
+
+# a plot from a script, with th-tool's Java API
+jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg
 ```
+
+Every `th-tool` line here is one of the examples that a test runs in bash and zsh;
+[th-tool/README.md](th-tool/README.md#examples) has all of them with their output.
 
 In a GitHub workflow: `uses: krm-demo/core-utils/.github/actions/th-tool@main` with `args: process ...`.
 
