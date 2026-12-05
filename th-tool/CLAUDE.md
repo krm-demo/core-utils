@@ -28,6 +28,9 @@ output, clear messages.
   spelling (`did you mean ...?`), the synopsis of the command and how to get its help. Never a stack trace, never
   the whole help text in place of an error, never a silent non-zero exit.
 - Errors go to the standard error, results to the standard output, so results can be piped and captured.
+- Pipes and files get UTF-8 and no colors on every system; a terminal gets colors and its own encoding
+  (`ThToolTerminal`; UTF-8 when the terminal claims ASCII only, as without `LANG`). Line ends are those of the
+  system (`\r\n` on Windows): tests compare text whatever its line ends.
 - Exit codes: `0` success, `1` an error while running (a template, a file, data), `2` a wrong command line.
 - Template errors are reported like a compiler does (file:line:col, the line, a caret, a hint): see `ThToolErrors`.
 

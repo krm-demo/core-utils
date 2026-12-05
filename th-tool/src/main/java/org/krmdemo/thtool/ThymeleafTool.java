@@ -356,6 +356,7 @@ public class ThymeleafTool implements Runnable {
      * </a>
      */
     public static void main(String... args) {
+        ThToolTerminal.setUp();  // UTF-8 in pipes and files, on every system
         exit.accept(executeMain(args));
     }
 

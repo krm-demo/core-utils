@@ -165,11 +165,11 @@ class ThToolHelpTest {
     }
 
     private String out() {
-        return sbOut.toString();
+        return sbOut.toString().replace("\r\n", "\n");  // th-tool prints \r\n on Windows
     }
 
     private String err() {
-        return sbErr.toString();
+        return sbErr.toString().replace("\r\n", "\n");
     }
 
     final static StringBuilderOut sbOut = StringBuilderOut.create();

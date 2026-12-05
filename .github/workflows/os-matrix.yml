@@ -70,22 +70,18 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Install JBang (Linux, macOS)
-        if: runner.os != 'Windows'
+      # the same installer everywhere (on Windows in Git Bash): ~/.jbang/bin gets the launchers of every shell,
+      # jbang for bash and zsh, jbang.cmd for cmd.exe, jbang.ps1 for PowerShell
+      - name: Install JBang
         run: |
           set -euo pipefail
           for attempt in 1 2 3; do
             curl -fsSL https://sh.jbang.dev | bash -s - app setup && break
             echo "JBang download failed (attempt $attempt), retrying"; sleep 10
           done
-          echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"
-
-      - name: Install JBang (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          iex "& { $(iwr -useb https://ps.jbang.dev) } app setup"
-          "$env:USERPROFILE\.jbang\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          ls "$HOME/.jbang/bin"
+          if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$HOME/.jbang/bin" >> "$GITHUB_PATH"
+          else echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"; fi
 
       - name: Unit tests of core-utils and th-tool
         id: unit

@@ -120,7 +120,7 @@ public class CuFilesTest {
         try (MockedStatic<Files> mockFiles = mockStatic(Files.class)) {
             mockFiles.when(() -> Files.readAllBytes(any())).thenThrow(new IOException("test IOException"));
             assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(licenseFile))
-                .withMessage("could not load the file '../LICENSE' as bytes, because of IOException");
+                .withMessage(nativePaths("could not load the file '../LICENSE' as bytes, because of IOException"));
         }
         byte[] contentBytes = loadFileAsBytes(licenseFile);
         List<String> contentLines = loadFileLines(licenseFile.toPath());

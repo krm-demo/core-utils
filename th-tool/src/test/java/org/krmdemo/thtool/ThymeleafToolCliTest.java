@@ -376,11 +376,11 @@ class ThymeleafToolCliTest {
     }
 
     private String out() {
-        return sbOut.toString();
+        return sbOut.toString().replace("\r\n", "\n");  // th-tool prints \r\n on Windows
     }
 
     private String err() {
-        return sbErr.toString();
+        return sbErr.toString().replace("\r\n", "\n");
     }
 
     private static Path write(Path file, String content) throws IOException {
