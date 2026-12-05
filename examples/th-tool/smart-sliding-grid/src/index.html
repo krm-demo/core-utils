@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- rendered by th-tool from examples/th-tool/smart-sliding-grid/src/index.html, vars/var-ssgDemo.json and smart-sliding-grid.html -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${ssgDemo.title}">Smart sliding grid</title>
+  <style th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGridStyle}"></style>
+  <style>
+    :root { color-scheme: light dark; --soft: #59636e; --line: #d1d9e0; }
+    @media (prefers-color-scheme: dark) { :root { --soft: #9198a1; --line: #3d444d; } }
+    body { margin: 0 auto; max-width: 1180px; padding: 24px; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    h1 { font-size: 26px; margin-top: 0; } h2 { font-size: 19px; margin: 0 0 4px; }
+    p.note { color: var(--soft); margin: 0 0 10px; font-size: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 28px; }
+    /* JS-free resizing: drag the corner of a box, and the grid decides again how many rows fit */
+    .box { resize: vertical; overflow: hidden; height: 22em; min-height: 6em; max-height: 90vh; font-size: 14px; }
+    .box.tall { height: 30em; }
+    code { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1 th:text="${ssgDemo.title}">Smart sliding grid</h1>
+  <p>Each grid below is a Thymeleaf fragment, <code>smart-sliding-grid.html :: smartSlidingGrid</code>, rendered by th-tool. It
+     shows a window of rows in full; the rest become thin bars (colored by status, with a tooltip), and one line
+     counts them. <b>Drag the bottom-right corner of a grid</b>, or zoom the page: the browser alone decides how many
+     rows fit, from container queries the template wrote for exactly this number of rows. A click on the
+     "+N hidden" line shows every row. There is no JavaScript on this page.
+     The <a href="viewport.html">full-window grid</a> follows the height of the browser window.</p>
+
+  <div class="cards">
+    <section>
+      <h2>60 rows, a window of 20, the tail collapses</h2>
+      <p class="note"><code>ssgWindow=20</code>: at most 20 full rows even when there is room for more.</p>
+      <div class="box">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='tail60',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.some}, ssgWindow=20, ssgHeight='100%')}"></section>
+      </div>
+    </section>
+
+    <section>
+      <h2>60 rows, the head collapses (a log)</h2>
+      <p class="note"><code>ssgCollapse='head'</code>: the newest rows, at the bottom, stay in full.</p>
+      <div class="box">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='head60',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.some}, ssgWindow=20, ssgCollapse='head',
+                   ssgHeight='100%', ssgLabel='earlier', ssgLess='only the latest')}"></section>
+      </div>
+    </section>
+
+    <section>
+      <h2>8 rows: a plain list</h2>
+      <p class="note">When every row fits, nothing is different from a stack of rows; make the box small to see bars.</p>
+      <div class="box">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='few',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.few}, ssgHeight='100%')}"></section>
+      </div>
+    </section>
+
+    <section>
+      <h2>300 rows, cut to 120 (the tail)</h2>
+      <p class="note"><code>ssgMaxRows=120</code>, <code>ssgOverflow='cut-tail'</code>: only 120 rows are in the page
+        at all. <code>'error'</code> makes the template fail instead.</p>
+      <div class="box tall">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='cutTail',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.many}, ssgMaxRows=120, ssgWindow=25, ssgHeight='100%')}"></section>
+      </div>
+    </section>
+
+    <section>
+      <h2>300 rows, cut to 120 (the head), a log again</h2>
+      <p class="note"><code>ssgOverflow='cut-head'</code> and <code>ssgCollapse='head'</code>: the last 120 rows,
+        the newest of them in full.</p>
+      <div class="box tall">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='cutHead',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.many}, ssgMaxRows=120, ssgOverflow='cut-head',
+                   ssgCollapse='head', ssgWindow=25, ssgHeight='100%', ssgLabel='earlier')}"></section>
+      </div>
+    </section>
+
+    <section>
+      <h2>60 rows, larger rows, thicker bars</h2>
+      <p class="note"><code>ssgRowH=2.25</code>, <code>ssgBarMin=0.25</code>, <code>ssgBarMax=0.75</code> (em): the
+        thresholds follow.</p>
+      <div class="box" style="font-size: 16px">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='big',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.some}, ssgRowH=2.25, ssgBarMin=0.25, ssgBarMax=0.75,
+                   ssgHeight='100%')}"></section>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- rendered by th-tool from examples/th-tool/smart-sliding-grid/src/viewport.html, vars/var-ssgDemo.json and smart-sliding-grid.html -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart sliding grid: the height of the window</title>
+  <style th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGridStyle}"></style>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  </style>
+</head>
+<body>
+  <!-- the whole window: 300 rows rendered, up to 40 in full; resize the window -->
+  <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='viewport',
+             ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.many}, ssgWindow=40, ssgMaxRows=300)}"></section>
+</body>
+</html>

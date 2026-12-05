@@ -1,5 +1,5 @@
 {
- "title": "Smart grid: rows that fit, bars for the rest, no JavaScript",
+ "title": "Smart sliding grid: rows that fit, bars for the rest, no JavaScript",
  "columns": [
   {"key": "no", "title": "#", "width": "3.5em", "align": "right"},
   {"key": "plan", "title": "Plan"},
