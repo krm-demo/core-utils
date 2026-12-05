@@ -1,0 +1,124 @@
+name: os-matrix
+run-name: os-matrix ${{ github.ref_name }}
+
+# core-utils and th-tool on Ubuntu, Red Hat (a UBI 9 container), macOS and Windows: the unit tests of core-utils, then
+# the jars as users get them, from a Maven repository (here ~/.m2) through JBang, started from JUnit
+# (./gradlew :th-tool:cliExamplesTest):
+#   ThToolExamplesIT     every example of the help, in bash (on Windows the bash of Git for Windows) and zsh
+#   ThToolEnvironmentIT  th-tool dumps its environment (system, Java, separators, encoding, PATH) in every shell, cmd.exe
+#                        too on Windows, and every value is checked: against the JVM of the test and against the system
+#                        the job is meant for (CU_EXPECTED_OS, CU_EXPECTED_DISTRO). The dump of each system is on the
+#                        summary page of the run; the test reports are in the artifacts os-<label>.
+#   CoreUtilsJBangIT     the JBang scripts of examples/jbang (SmokeTest, DumpJson) with this core-utils
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: os-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: ubuntu,  runner: ubuntu-latest,  os: linux,   distro: ubuntu }
+          - { label: redhat,  runner: ubuntu-latest,  os: linux,   distro: rhel, container: "registry.access.redhat.com/ubi9/ubi:latest" }
+          - { label: macos,   runner: macos-latest,   os: macos }
+          - { label: windows, runner: windows-latest, os: windows }
+    defaults:
+      run:
+        shell: bash
+    env:
+      CU_OS_LABEL: ${{ matrix.label }}
+      CU_EXPECTED_OS: ${{ matrix.os }}
+      CU_EXPECTED_DISTRO: ${{ matrix.distro }}
+      JBANG_NO_VERSION_CHECK: 1
+    steps:
+      # UBI 9 has bash and curl; git, unzip, tar, findutils (xargs of gradlew) come from its repositories, and zsh if they have it
+      - name: Red Hat packages
+        if: matrix.distro == 'rhel'
+        run: |
+          dnf install -y --setopt=install_weak_deps=False git unzip tar gzip findutils which
+          dnf install -y --setopt=install_weak_deps=False zsh || echo "no zsh in the UBI repositories: bash only"
+          cat /etc/os-release
+
+      - name: zsh
+        if: matrix.distro == 'ubuntu'
+        run: sudo apt-get install -y -qq zsh > /dev/null
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install JBang (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            curl -fsSL https://sh.jbang.dev | bash -s - app setup && break
+            echo "JBang download failed (attempt $attempt), retrying"; sleep 10
+          done
+          echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"
+
+      - name: Install JBang (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          iex "& { $(iwr -useb https://ps.jbang.dev) } app setup"
+          "$env:USERPROFILE\.jbang\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Unit tests of core-utils, the jars into ~/.m2
+        run: ./gradlew :core-utils:test publishToMavenLocal --continue
+
+      - name: th-tool and core-utils through JBang, from JUnit
+        run: |
+          set -euo pipefail
+          jbang --version
+          VERSION=$(./gradlew -q properties --property version | tr -d '\r' | awk '/^version:/ {print $2}')
+          echo "testing $VERSION on $CU_OS_LABEL"
+          ./gradlew :th-tool:cliExamplesTest \
+            "-Pth-tool.cmd=jbang io.github.krm-demo:th-tool:$VERSION" "-Pcu.jbang.version=$VERSION"
+
+      - name: Summary
+        if: always()
+        run: |
+          REPORT=th-tool/build/reports/th-tool-environment/environment.md
+          if [ -f "$REPORT" ]; then cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          else echo "## th-tool on $CU_OS_LABEL: no environment report (the tests did not get that far)" >> "$GITHUB_STEP_SUMMARY"; fi
+          for f in th-tool/build/test-results/cliExamplesTest/*.xml core-utils/build/test-results/test/*.xml; do
+            [ -f "$f" ] || continue
+            sed -n 's/.*<testsuite name="\([^"]*\)" tests="\([0-9]*\)" skipped="\([0-9]*\)" failures="\([0-9]*\)" errors="\([0-9]*\)".*/\1 \2 \3 \4 \5/p' "$f"
+          done | awk 'BEGIN { print "| tests | run | skipped | failed |"; print "|---|--:|--:|--:|" }
+                      { n=split($1, p, "."); if ($1 ~ /krmdemo\.thtool/) { print "| " p[n] " | " $2 " | " $3 " | " $4+$5 " |" } else { t+=$2; s+=$3; f+=$4+$5 } }
+                      END { if (t) print "| core-utils (unit) | " t " | " s " | " f " |" }' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: os-${{ matrix.label }}
+          path: |
+            th-tool/build/reports/tests/cliExamplesTest/
+            th-tool/build/test-results/cliExamplesTest/
+            th-tool/build/reports/th-tool-environment/
+            core-utils/build/reports/tests/test/
+          if-no-files-found: ignore
+          retention-days: 14

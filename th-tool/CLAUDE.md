@@ -12,6 +12,9 @@ output, clear messages.
 - Every example in the help is a **working** example: it runs as written in bash/zsh, in any directory, with no
   files of this repository. Examples are defined once, in `ThToolExamples`, and the integration test
   `ThToolExamplesIT` runs each of them through a real shell and checks its output.
+- The examples run on Linux, macOS and Windows: the workflow `os-matrix` runs them through JBang on Ubuntu, Red Hat
+  (UBI 9), macOS and Windows (Git Bash, and `cmd.exe` for `ThToolEnvironmentIT`). Checks of output must hold on all of
+  them: `\r\n` line ends and `\` in paths on Windows (see `Shells`).
 - The examples show useful things: environment variables, the items of `PATH`, simple expressions, and output
   as ANSI colors, plain text, JSON, YAML, HTML and SVG.
 - The help is repeated word for word in [README.md](README.md) (what GitHub shows at

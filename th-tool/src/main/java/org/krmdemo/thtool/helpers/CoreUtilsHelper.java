@@ -15,6 +15,7 @@ import org.krmdemo.thtool.cu.CuRegistry;
 import org.krmdemo.thtool.cu.CuRuntime;
 import org.krmdemo.thtool.cu.CuScope;
 
+import java.io.File;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -147,7 +148,11 @@ public class CoreUtilsHelper implements CuScope {
      * @return the environment variables: {@code ${cu.env.HOME}}, {@code ${cu.env['GITHUB_SHA']}}
      */
     public Map<String, String> getEnv() {
-        return new TreeMap<>(System.getenv());
+        // on Windows the names do not depend on case (Path is PATH), as in System.getenv(name)
+        TreeMap<String, String> env = File.separatorChar == '\\'
+            ? new TreeMap<>(String.CASE_INSENSITIVE_ORDER) : new TreeMap<>();
+        env.putAll(System.getenv());
+        return env;
     }
 
     /**
