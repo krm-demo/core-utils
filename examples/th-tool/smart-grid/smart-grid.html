@@ -33,7 +33,9 @@
                                                                       (defaults 'hidden', 'show fewer')
 
   Only simple expressions are used (properties, map keys, size(), subList(), ternaries, #numbers), so the same
-  fragment runs in th-tool and plain Thymeleaf (OGNL) and in Spring (SpEL).
+  fragment runs in th-tool and plain Thymeleaf (OGNL) and in Spring (SpEL). One trap of OGNL: it reads
+  'a' + (n + 1) as 'a' + n + 1, so a number added after a text becomes text ("201" for 20 + 1); after a text the
+  fragment only subtracts, as in '-n + ' + (n - (k - 1)).
 -->
 <html lang="en">
 <head>
@@ -67,7 +69,7 @@
   cursor: pointer; user-select: none; background: var(--sg-soft-bg); opacity: 0.8;
 }
 .sg-more::before { content: "+" counter(sg-hidden) " " attr(data-label); }
-.sg-head-mode > .sg-body > .sg-more { order: -1; }
+.sg-head-mode > .sg-body > .sg-more { order: -1; margin-bottom: auto; }  /* full rows stay at the bottom */
 .sg-toggle { position: absolute; opacity: 0; pointer-events: none; }
 .sg-toggle:checked ~ .sg-body > .sg-more { display: flex; position: sticky; bottom: 0; }
 .sg-head-mode > .sg-toggle:checked ~ .sg-body > .sg-more { top: 0; bottom: auto; }
@@ -100,7 +102,7 @@
 #[(${sgId})] .sg-c[(${it.count})] { [(${col.width != null ? 'flex: 0 0 ' + col.width + ';' : ''})] [(${col.align != null ? 'text-align: ' + col.align + ';' : ''})] }
 /*[/]*/
 /*[# th:if="${n > window}"]*/
-#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child([(${headMode ? '-n + ' + (n - window) : 'n + ' + (window + 1)})]) {
+#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-row[(${headMode ? ':nth-child(-n + ' + (n - window) + ')' : ':nth-child(' + window + ') ~ .sg-row'})] {
   counter-increment: sg-hidden; flex: 1 1 0; height: auto; min-height: var(--sg-bar-min); max-height: var(--sg-bar-max);
   color: transparent; border: 0; background: var(--sg-tone, var(--sg-bar)); box-shadow: inset 0 -1px var(--sg-gap); }
 #[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-more { display: flex; }
@@ -108,7 +110,7 @@
 /*[# th:if="${fullMax > 0}"]*/
 /*[# th:each="k : ${#numbers.sequence(1, fullMax)}"]*/
 @container sg (height < [(${#numbers.formatDecimal(k * rowH + (n - k) * barMin + (k < n ? sumH : 0), 1, 3, 'POINT')})]em) {
-#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child([(${headMode ? '-n + ' + (n - k + 1) : 'n + ' + k})]) {
+#[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child([(${headMode ? '-n + ' + (n - (k - 1)) : 'n + ' + k})]) {
   counter-increment: sg-hidden; flex: 1 1 0; height: auto; min-height: var(--sg-bar-min); max-height: var(--sg-bar-max);
   color: transparent; border: 0; background: var(--sg-tone, var(--sg-bar)); box-shadow: inset 0 -1px var(--sg-gap); }
 #[(${sgId})] > .sg-toggle:not(:checked) ~ .sg-body > .sg-more { display: flex; } }

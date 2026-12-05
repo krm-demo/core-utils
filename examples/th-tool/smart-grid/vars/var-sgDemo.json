@@ -5,7 +5,7 @@
   {"key": "plan", "title": "Plan"},
   {"key": "status", "title": "Status", "width": "6.5em"},
   {"key": "amount", "title": "Amount", "width": "7.5em", "align": "right"},
-  {"key": "at", "title": "At", "width": "3.5em", "align": "right"}
+  {"key": "at", "title": "At", "width": "4em", "align": "right"}
  ],
  "few": [
   {"no": 1, "plan": "rebalance-504", "status": "DONE", "amount": "6,826.54", "at": "08:07", "_tone": "ok", "_hint": "execution #1: done"},

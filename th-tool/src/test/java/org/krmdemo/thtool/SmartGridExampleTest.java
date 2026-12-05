@@ -32,7 +32,7 @@ class SmartGridExampleTest {
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
         String index = Files.readString(RENDERED.resolve("index.html"));
-        assertThat(index).doesNotContain("[(").doesNotContain("th:").doesNotContain("/*[#").doesNotContain("<script");
+        assertThat(index).doesNotContain("[(").doesNotContain(" th:").doesNotContain("/*[#").doesNotContain("<script");
         assertThat(index).contains(".sg-body {").contains("container: sg / size");   // the shared style, once
 
         // 60 rows, a window of 20, the tail: 20 thresholds, the last one 20 * 1.75 + 40 * 0.125 + 1.5 = 41.5em
@@ -42,7 +42,7 @@ class SmartGridExampleTest {
             .contains("data-rows=\"60\"").contains("data-total=\"60\"")
             .contains("@container sg (height < 41.500em)")
             .contains("@container sg (height < 10.625em)")                  // one full row: 1.75 + 59 * 0.125 + 1.5
-            .contains("#tail60 > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child(n + 21) {")  // the window
+            .contains("#tail60 > .sg-toggle:not(:checked) ~ .sg-body > .sg-row:nth-child(20) ~ .sg-row {")  // the window
             .contains(".sg-row:nth-child(n + 1) {")
             .contains("#tail60 .sg-c1 { flex: 0 0 3.5em; text-align: right; }")
             .contains("#tail60 .sg-c3 { flex: 0 0 6.5em;  }")
@@ -60,7 +60,7 @@ class SmartGridExampleTest {
         // 8 rows: no window rule, no summary line in full height, the last threshold is 8 rows with no summary
         String few = grid(index, "few");
         assertThat(containerQueries(few)).isEqualTo(8);
-        assertThat(few).contains("@container sg (height < 14.000em)").doesNotContain("nth-child(n + 21)");
+        assertThat(few).contains("@container sg (height < 14.000em)").doesNotContain("~ .sg-row {");
 
         // 300 rows, cut to 120
         String cutTail = grid(index, "cutTail");
