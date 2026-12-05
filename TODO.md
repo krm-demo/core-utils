@@ -44,3 +44,16 @@ Then: an internal release (validated by Central), and `release-public` (approved
 Until then `jbang th-tool@krm-demo/core-utils` and the `th-tool` action, which resolve `RELEASE` from Maven Central,
 do not find th-tool; krm-demo/ai-plans-instr builds what it needs from source or reads GitHub Packages.
 The secrets and the environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
+
+## 3. Smart grid: from the example to the dashboard
+
+[`examples/th-tool/smart-grid`](examples/th-tool/smart-grid/README.md) (PR `smart-grid`): a Thymeleaf fragment with
+no JavaScript that shows the rows that fit and a bar for every other row. Open:
+
+- **Check it by hand** in Firefox and Safari (CI checks the rendered CSS, and the layout was checked in headless
+  Chrome only): the demo is on GitHub Pages, `/main/smart-grid/`.
+- **Integration into krm-demo/ai-plans-instr** (`plans-dashboard`, Spring + SpEL), by the session of that repo:
+  copy the fragment or ship it in a jar as `templates/cu/smart-grid.html`; the dashboard's SSE updates replace
+  whole rows, and the CSS needs the number of rows, so an event that adds or evicts a row must re-render the
+  grid's `<style>` (or the server sends the grid with a fixed `n`, padded with empty rows).
+- **A clearer error** for `sgOverflow='error'`: today it is Thymeleaf's message of a failed `th:assert`.

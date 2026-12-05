@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- rendered by th-tool from examples/th-tool/smart-grid/src/viewport.html, vars/var-sgDemo.json and smart-grid.html -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart grid: the height of the window</title>
+  <style th:replace="~{examples/th-tool/smart-grid/smart-grid.html :: smartGridStyle}"></style>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  </style>
+</head>
+<body>
+  <!-- the whole window: 300 rows rendered, up to 40 in full; resize the window -->
+  <section th:replace="~{examples/th-tool/smart-grid/smart-grid.html :: smartGrid(sgId='viewport',
+             sgColumns=${sgDemo.columns}, sgRows=${sgDemo.many}, sgWindow=40, sgMaxRows=300)}"></section>
+</body>
+</html>
