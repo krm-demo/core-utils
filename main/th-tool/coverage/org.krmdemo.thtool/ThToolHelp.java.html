@@ -66,7 +66,7 @@ public final class ThToolHelp {
 <span class="fc" id="L66">            case &quot;never&quot; -&gt; Ansi.OFF;</span>
             default -&gt; {
 <span class="fc" id="L68">                String noColor = System.getenv(&quot;NO_COLOR&quot;);</span>
-<span class="pc bpc" id="L69" title="4 of 6 branches missed.">                yield noColor != null &amp;&amp; !noColor.isEmpty() ? Ansi.OFF : Ansi.AUTO.enabled() ? Ansi.ON : Ansi.OFF;</span>
+<span class="pc bpc" id="L69" title="4 of 6 branches missed.">                yield noColor != null &amp;&amp; !noColor.isEmpty() ? Ansi.OFF : ThToolTerminal.colorsShow() ? Ansi.ON : Ansi.OFF;</span>
             }
         };
     }
@@ -229,7 +229,7 @@ public final class ThToolHelp {
         }
 <span class="fc" id="L230">        StringWriter sw = new StringWriter();</span>
 <span class="fc" id="L231">        cmd.usage(new PrintWriter(sw), Ansi.OFF);</span>
-<span class="fc" id="L232">        return sw.toString();</span>
+<span class="fc" id="L232">        return sw.toString().replace(&quot;\r\n&quot;, &quot;\n&quot;);  // for the docs: the same on every system</span>
     }
 
     // ------------------------------------------- errors -------------------------------------------

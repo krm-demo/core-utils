@@ -15,6 +15,7 @@ import org.krmdemo.thtool.cu.CuRegistry;
 import org.krmdemo.thtool.cu.CuRuntime;
 import org.krmdemo.thtool.cu.CuScope;
 
+import java.io.File;
 import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -46,7 +47,7 @@ import java.util.function.Consumer;
 public class CoreUtilsHelper implements CuScope {
 
     static {
-<span class="fc" id="L49">        CuOgnl.install(CoreUtilsHelper.class);</span>
+<span class="fc" id="L50">        CuOgnl.install(CoreUtilsHelper.class);</span>
     }
 
     /**
@@ -54,7 +55,7 @@ public class CoreUtilsHelper implements CuScope {
      */
     public static final String VAR_NAME__HELPER = &quot;cu&quot;;
 
-<span class="fc" id="L57">    private static final List&lt;String&gt; OWN_NAMES = List.of(</span>
+<span class="fc" id="L58">    private static final List&lt;String&gt; OWN_NAMES = List.of(</span>
         &quot;env&quot;, &quot;env(name, default)&quot;, &quot;sys&quot;, &quot;sys(name, default)&quot;, &quot;rt&quot;, &quot;now&quot;, &quot;help&quot;, &quot;which(name)&quot;,
         &quot;json(obj)&quot;, &quot;yaml(obj)&quot;, &quot;light&quot;, &quot;dark&quot;, &quot;dateTimeParts(isoInstant)&quot;);
 
@@ -64,19 +65,19 @@ public class CoreUtilsHelper implements CuScope {
      * A helper with every utility class of the {@link Thread#getContextClassLoader() context class loader}.
      */
     public CoreUtilsHelper() {
-<span class="fc" id="L67">        this(CuRegistry.discover(classLoader()));</span>
-<span class="fc" id="L68">    }</span>
+<span class="fc" id="L68">        this(CuRegistry.discover(classLoader()));</span>
+<span class="fc" id="L69">    }</span>
 
     /**
      * @param registry the utility classes to expose
      */
-<span class="fc" id="L73">    public CoreUtilsHelper(CuRegistry registry) {</span>
-<span class="fc" id="L74">        this.registry = registry;</span>
-<span class="fc" id="L75">    }</span>
+<span class="fc" id="L74">    public CoreUtilsHelper(CuRegistry registry) {</span>
+<span class="fc" id="L75">        this.registry = registry;</span>
+<span class="fc" id="L76">    }</span>
 
     private static ClassLoader classLoader() {
-<span class="fc" id="L78">        ClassLoader loader = Thread.currentThread().getContextClassLoader();</span>
-<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        return loader != null ? loader : CoreUtilsHelper.class.getClassLoader();</span>
+<span class="fc" id="L79">        ClassLoader loader = Thread.currentThread().getContextClassLoader();</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        return loader != null ? loader : CoreUtilsHelper.class.getClassLoader();</span>
     }
 
     /**
@@ -87,12 +88,12 @@ public class CoreUtilsHelper implements CuScope {
      * @return an instance of {@link CoreUtilsHelper} for access from other helpers
      */
     public static CoreUtilsHelper fromCtx(ThymeleafToolCtx ttCtx) {
-<span class="fc" id="L90">        CoreUtilsHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (helper == null) {</span>
-<span class="fc" id="L92">            register(ttCtx);</span>
-<span class="fc" id="L93">            helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
+<span class="fc" id="L91">        CoreUtilsHelper helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (helper == null) {</span>
+<span class="fc" id="L93">            register(ttCtx);</span>
+<span class="fc" id="L94">            helper = ttCtx.typedVar(VAR_NAME__HELPER, CoreUtilsHelper.class);</span>
         }
-<span class="fc" id="L95">        return helper;</span>
+<span class="fc" id="L96">        return helper;</span>
     }
 
     /**
@@ -103,42 +104,42 @@ public class CoreUtilsHelper implements CuScope {
      * @param ttCtx &lt;b&gt;{@code th-tool}&lt;/b&gt;-context to register this helper in
      */
     public static void register(ThymeleafToolCtx ttCtx) {
-<span class="fc" id="L106">        ttCtx.setVariable(VAR_NAME__HELPER, new CoreUtilsHelper());</span>
-<span class="fc" id="L107">    }</span>
+<span class="fc" id="L107">        ttCtx.setVariable(VAR_NAME__HELPER, new CoreUtilsHelper());</span>
+<span class="fc" id="L108">    }</span>
 
     /**
      * @return the utility classes behind this {@code cu} (to add more with {@link CuRegistry#add(String, ClassLoader)})
      */
     public CuRegistry registry() {
-<span class="fc" id="L113">        return registry;</span>
+<span class="fc" id="L114">        return registry;</span>
     }
 
     // ------------------------------------------------------------------------------- CuScope ----
 
     @Override
     public List&lt;Method&gt; cuMethods(String name) {
-<span class="fc" id="L120">        return registry.methods(name);</span>
+<span class="fc" id="L121">        return registry.methods(name);</span>
     }
 
     @Override
     public Object cuProperty(String name) {
-<span class="fc" id="L125">        CuNamespace namespace = registry.namespace(name);</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (namespace != null) {</span>
-<span class="fc" id="L127">            return namespace;</span>
+<span class="fc" id="L126">        CuNamespace namespace = registry.namespace(name);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (namespace != null) {</span>
+<span class="fc" id="L128">            return namespace;</span>
         }
-<span class="fc" id="L129">        return CuRegistry.callNoArgs(registry::methods, name);</span>
+<span class="fc" id="L130">        return CuRegistry.callNoArgs(registry::methods, name);</span>
     }
 
     @Override
     public Set&lt;String&gt; cuNames() {
-<span class="fc" id="L134">        Set&lt;String&gt; names = new TreeSet&lt;&gt;(registry.names());</span>
-<span class="fc" id="L135">        OWN_NAMES.forEach(n -&gt; names.add(n.replaceAll(&quot;\\(.*&quot;, &quot;&quot;)));</span>
-<span class="fc" id="L136">        return names;</span>
+<span class="fc" id="L135">        Set&lt;String&gt; names = new TreeSet&lt;&gt;(registry.names());</span>
+<span class="fc" id="L136">        OWN_NAMES.forEach(n -&gt; names.add(n.replaceAll(&quot;\\(.*&quot;, &quot;&quot;)));</span>
+<span class="fc" id="L137">        return names;</span>
     }
 
     @Override
     public String cuPath() {
-<span class="fc" id="L141">        return VAR_NAME__HELPER;</span>
+<span class="fc" id="L142">        return VAR_NAME__HELPER;</span>
     }
 
     // ------------------------------------------------------------------ environment, runtime ----
@@ -147,7 +148,11 @@ public class CoreUtilsHelper implements CuScope {
      * @return the environment variables: {@code ${cu.env.HOME}}, {@code ${cu.env['GITHUB_SHA']}}
      */
     public Map&lt;String, String&gt; getEnv() {
-<span class="fc" id="L150">        return new TreeMap&lt;&gt;(System.getenv());</span>
+        // on Windows the names do not depend on case (Path is PATH), as in System.getenv(name)
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        TreeMap&lt;String, String&gt; env = File.separatorChar == '\\'</span>
+<span class="pc" id="L153">            ? new TreeMap&lt;&gt;(String.CASE_INSENSITIVE_ORDER) : new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L154">        env.putAll(System.getenv());</span>
+<span class="fc" id="L155">        return env;</span>
     }
 
     /**
@@ -156,17 +161,17 @@ public class CoreUtilsHelper implements CuScope {
      * @return {@code ${cu.env('BUILD_ID', 'local')}}
      */
     public String env(String name, String defaultValue) {
-<span class="fc" id="L159">        String value = System.getenv(name);</span>
-<span class="pc bpc" id="L160" title="3 of 4 branches missed.">        return value == null || value.isBlank() ? defaultValue : value;</span>
+<span class="fc" id="L164">        String value = System.getenv(name);</span>
+<span class="pc bpc" id="L165" title="3 of 4 branches missed.">        return value == null || value.isBlank() ? defaultValue : value;</span>
     }
 
     /**
      * @return the system properties: {@code ${cu.sys['java.version']}}
      */
     public Map&lt;String, String&gt; getSys() {
-<span class="fc" id="L167">        Map&lt;String, String&gt; props = new TreeMap&lt;&gt;();</span>
-<span class="fc" id="L168">        System.getProperties().forEach((k, v) -&gt; props.put(String.valueOf(k), String.valueOf(v)));</span>
-<span class="fc" id="L169">        return props;</span>
+<span class="fc" id="L172">        Map&lt;String, String&gt; props = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L173">        System.getProperties().forEach((k, v) -&gt; props.put(String.valueOf(k), String.valueOf(v)));</span>
+<span class="fc" id="L174">        return props;</span>
     }
 
     /**
@@ -175,21 +180,21 @@ public class CoreUtilsHelper implements CuScope {
      * @return {@code ${cu.sys('site.target', 'gh-pages')}}
      */
     public String sys(String name, String defaultValue) {
-<span class="fc" id="L178">        return System.getProperty(name, defaultValue);</span>
+<span class="fc" id="L183">        return System.getProperty(name, defaultValue);</span>
     }
 
     /**
      * @return the runtime of th-tool: {@code ${cu.rt.javaVersion}}, {@code ${cu.rt.ci}}
      */
     public CuRuntime getRt() {
-<span class="fc" id="L185">        return CuRuntime.current();</span>
+<span class="fc" id="L190">        return CuRuntime.current();</span>
     }
 
     /**
      * @return the current instant: {@code ${cu.now}}
      */
     public Instant getNow() {
-<span class="fc" id="L192">        return Instant.now();</span>
+<span class="fc" id="L197">        return Instant.now();</span>
     }
 
     /**
@@ -197,14 +202,14 @@ public class CoreUtilsHelper implements CuScope {
      * @return where {@code cu.name(...)} resolves: {@code th-tool eval &quot;cu.which('capitalize')&quot;}
      */
     public String which(String name) {
-<span class="fc" id="L200">        return registry.which(name);</span>
+<span class="fc" id="L205">        return registry.which(name);</span>
     }
 
     /**
      * @return every function of {@code cu} with its signature: {@code th-tool eval cu.help}
      */
     public String getHelp() {
-<span class="fc" id="L207">        return registry.help(OWN_NAMES);</span>
+<span class="fc" id="L212">        return registry.help(OWN_NAMES);</span>
     }
 
     // --------------------------------------------------------------------------------------------
@@ -216,7 +221,7 @@ public class CoreUtilsHelper implements CuScope {
      * @return JSON-representation of an object in text-format as {@link String}
      */
     public String dumpAsJsonTxt(Object objToDump) {
-<span class="fc" id="L219">        return DumpUtils.dumpAsJsonTxt(objToDump);</span>
+<span class="fc" id="L224">        return DumpUtils.dumpAsJsonTxt(objToDump);</span>
     }
 
     /**
@@ -226,7 +231,7 @@ public class CoreUtilsHelper implements CuScope {
      * @return YAML-representation of an object in text-format as {@link String}
      */
     public String dumpAsYamlTxt(Object objToDump) {
-<span class="fc" id="L229">        return DumpUtils.dumpAsYamlTxt(objToDump);</span>
+<span class="fc" id="L234">        return DumpUtils.dumpAsYamlTxt(objToDump);</span>
     }
 
     /**
@@ -237,7 +242,7 @@ public class CoreUtilsHelper implements CuScope {
      * @return {@link CuDump#json(Object)}
      */
     public CuDump json(Object value) {
-<span class="fc" id="L240">        return CuDump.json(value);</span>
+<span class="fc" id="L245">        return CuDump.json(value);</span>
     }
 
     /**
@@ -247,21 +252,21 @@ public class CoreUtilsHelper implements CuScope {
      * @return {@link CuDump#yaml(Object)}
      */
     public CuDump yaml(Object value) {
-<span class="fc" id="L250">        return CuDump.yaml(value);</span>
+<span class="fc" id="L255">        return CuDump.yaml(value);</span>
     }
 
     /**
      * @return {@link DumpTheme#LIGHT}
      */
     public DumpTheme getLight() {
-<span class="fc" id="L257">        return DumpTheme.LIGHT;</span>
+<span class="fc" id="L262">        return DumpTheme.LIGHT;</span>
     }
 
     /**
      * @return {@link DumpTheme#DARK}
      */
     public DumpTheme getDark() {
-<span class="fc" id="L264">        return DumpTheme.DARK;</span>
+<span class="fc" id="L269">        return DumpTheme.DARK;</span>
     }
 
     /**
@@ -275,7 +280,7 @@ public class CoreUtilsHelper implements CuScope {
      * @see Instant#parse(CharSequence)
      */
     public DateTimeParts dateTimeParts(String instantStr) {
-<span class="fc" id="L278">        return CoreDateTimeUtils.parseIsoInstant(instantStr);</span>
+<span class="fc" id="L283">        return CoreDateTimeUtils.parseIsoInstant(instantStr);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
