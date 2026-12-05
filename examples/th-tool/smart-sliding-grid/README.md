@@ -76,3 +76,12 @@ The test [`SmartSlidingGridExampleTest`](../../../th-tool/src/test/java/org/krmd
 renders the same pages and checks the thresholds, the window, the cut and the error:
 `./gradlew :th-tool:test --tests '*SmartSlidingGrid*'`. The demo data is
 [`vars/var-ssgDemo.json`](vars/var-ssgDemo.json).
+
+## On a phone
+
+The grid needs container queries and `dvh`: iOS 16+ (Safari and every iOS browser), Chrome on Android 108+.
+`100dvh` follows the address bar as it shows and hides, so the full-window grid fits the visible screen; turning the
+phone over re-picks the rows. A tap on "+N hidden" works like a click. Two things are missing on touch screens: the
+tooltips of the bars (`title`), and the drag handle of the demo boxes, so the demo page also has size buttons
+(radio buttons and `:has()`, no JavaScript). Checked in Chrome's phone emulation (390 × 844 and 844 × 390, touch);
+a real iPhone (WebKit) is still to be tried.

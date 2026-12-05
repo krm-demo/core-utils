@@ -12,21 +12,42 @@
     body { margin: 0 auto; max-width: 1180px; padding: 24px; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
     h1 { font-size: 26px; margin-top: 0; } h2 { font-size: 19px; margin: 0 0 4px; }
     p.note { color: var(--soft); margin: 0 0 10px; font-size: 14px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 28px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(500px, 100%), 1fr)); gap: 28px; }
     /* JS-free resizing: drag the corner of a box, and the grid decides again how many rows fit */
     .box { resize: vertical; overflow: hidden; height: 22em; min-height: 6em; max-height: 90vh; font-size: 14px; }
     .box.tall { height: 30em; }
     code { font-size: 13px; }
+    @media (max-width: 600px) { body { padding: 12px; } }
+    /* the same without dragging (phones have no resize handle): radio buttons and :has(), still no JavaScript */
+    .sizes { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+             padding: 8px 0; margin-bottom: 12px; background: Canvas; font-size: 14px; }
+    .sizes label { border: 1px solid var(--line); border-radius: 14px; padding: 2px 12px; cursor: pointer; }
+    .sizes input { position: absolute; opacity: 0; }
+    .sizes input:checked + label { background: CanvasText; color: Canvas; }
+    .sizes input:focus-visible + label { outline: 2px solid Highlight; }
+    body:has(#size-s:checked) .box { height: 12em; }
+    body:has(#size-m:checked) .box { height: 16em; }
+    body:has(#size-l:checked) .box { height: 28em; }
+    body:has(#size-xl:checked) .box { height: 42em; }
   </style>
 </head>
 <body>
   <h1 th:text="${ssgDemo.title}">Smart sliding grid</h1>
   <p>Each grid below is a Thymeleaf fragment, <code>smart-sliding-grid.html :: smartSlidingGrid</code>, rendered by th-tool. It
      shows a window of rows in full; the rest become thin bars (colored by status, with a tooltip), and one line
-     counts them. <b>Drag the bottom-right corner of a grid</b>, or zoom the page: the browser alone decides how many
+     counts them. <b>Drag the bottom-right corner of a grid</b>, pick a height below (on a phone), or zoom the page: the browser alone decides how many
      rows fit, from container queries the template wrote for exactly this number of rows. A click on the
      "+N hidden" line shows every row. There is no JavaScript on this page.
      The <a href="viewport.html">full-window grid</a> follows the height of the browser window.</p>
+
+  <div class="sizes" role="radiogroup" aria-label="height of the grids">
+    <span>Height of every grid:</span>
+    <input type="radio" name="size" id="size-0" checked><label for="size-0">as dragged</label>
+    <input type="radio" name="size" id="size-s"><label for="size-s">12em</label>
+    <input type="radio" name="size" id="size-m"><label for="size-m">16em</label>
+    <input type="radio" name="size" id="size-l"><label for="size-l">28em</label>
+    <input type="radio" name="size" id="size-xl"><label for="size-xl">42em</label>
+  </div>
 
   <div class="cards">
     <section>
