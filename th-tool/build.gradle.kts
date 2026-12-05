@@ -68,9 +68,13 @@ val cliExamplesTest = tasks.register<Test>("cliExamplesTest") {
     dependsOn(tasks.named("installDist"))
     val bin = layout.buildDirectory.dir("install/th-tool/bin").get().asFile.path
     val cmd = providers.gradleProperty("th-tool.cmd").orElse("")
+    val cuVersion = providers.gradleProperty("cu.jbang.version").orElse("")
     inputs.property("th-tool.cmd", cmd)
     systemProperty("th-tool.bin", bin)
-    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dth-tool.cmd=" + cmd.get()) })
+    systemProperty("th-tool.env.report", layout.buildDirectory.dir("reports/th-tool-environment").get().asFile.path)
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf("-Dth-tool.cmd=" + cmd.get(), "-Dcu.jbang.version=" + cuVersion.get())
+    })
     outputs.upToDateWhen { false }  // it runs the launcher, whose inputs Gradle does not see
     shouldRunAfter(tasks.test)
 }
