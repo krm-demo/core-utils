@@ -1,6 +1,6 @@
 # core-utils: structure, build and releases
 
-[← README](../README.md) · [Release catalog](https://krm-demo.github.io/core-utils/) · [th-tool reference](th-tool.md)
+[← README](../README.md) · [Build](build.md) · [Release catalog](https://krm-demo.github.io/core-utils/) · [th-tool reference](th-tool.md)
 
 ## Modules
 
@@ -38,11 +38,10 @@ The numbers count every test task of a module: for `th-tool` its unit tests and 
 
 ```bash
 ./gradlew build          # compile, unit and integration tests, JavaDoc, coverage
-./gradlew docs           # <module>/build/docs-site: JavaDoc + test-report/ + coverage/
-./gradlew pages          # <module>/build/pages: tests/ + coverage/ + badges/*.json (+ apidocs/), as on GitHub Pages under main/
-./gradlew :th-tool:run --args="eval 1 + 2"
-./gradlew publishToMavenLocal && .github/jbang-it.sh 21.30-SNAPSHOT   # JBang end-to-end tests
 ```
+
+Everything else (one module, one kind of test, reports, th-tool from the sources, the end-to-end tests through
+JBang): [build.md](build.md).
 
 Versions of libraries, plugins, Gradle and GitHub actions are kept up to date by Dependabot: it proposes updates
 every day, and a pull request whose build is green is merged automatically
