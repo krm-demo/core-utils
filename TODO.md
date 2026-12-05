@@ -47,7 +47,7 @@ The secrets and the environment are listed in [docs/structure.md](docs/structure
 
 ## 3. Smart sliding grid: from the example to the dashboard
 
-[`examples/th-tool/smart-sliding-grid`](examples/th-tool/smart-sliding-grid/README.md) (PR `smart-sliding-grid`): a Thymeleaf fragment with
+[`examples/th-tool/smart-sliding-grid`](examples/th-tool/smart-sliding-grid/README.md) (PR #35, branch `smart-grid`): a Thymeleaf fragment with
 no JavaScript that shows the rows that fit and a bar for every other row. Open:
 
 - **Check it by hand** in Firefox and Safari (CI checks the rendered CSS, and the layout was checked in headless
