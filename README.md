@@ -74,8 +74,10 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 
 ## More
 
-- [docs/structure.md](docs/structure.md): the modules and their test and coverage badges, packages, build,
+- [docs/structure.md](docs/structure.md): the modules and their test and coverage badges, packages,
   dependencies, versions and releases
+- [docs/build.md](docs/build.md): how to build it: one module, one kind of test, reports, th-tool from the sources,
+  the end-to-end tests through JBang
 - [th-tool/README.md](th-tool/README.md): the help of every command, examples, errors and the Java API;
   [docs/jbang-installation.md](docs/jbang-installation.md): JBang and th-tool step by step
 - [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, LaTeX in templates
@@ -85,3 +87,16 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 ## License
 
 [Apache License 2.0](LICENSE) © 2025-2026 krm-demo. See [NOTICE](NOTICE) for bundled third-party files.
+
+## Build
+
+A JDK 25 is all you need: `./gradlew` downloads Gradle and the libraries.
+
+```bash
+git clone https://github.com/krm-demo/core-utils.git && cd core-utils
+./gradlew build                                   # every module: compile, tests, JavaDoc, coverage (about a minute)
+./gradlew :core-utils:test                        # the unit tests of one module
+./gradlew :th-tool:run --args="eval 1 + 2"        # th-tool from the sources
+```
+
+More (one kind of test, reports, the end-to-end tests through JBang): [docs/build.md](docs/build.md).
