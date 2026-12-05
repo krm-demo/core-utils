@@ -9,13 +9,59 @@ expressions from the command line. Variables come from JSON and `.properties` fi
 git and LaTeX. It is a small Java program: [JBang](https://www.jbang.dev/) runs it with one command, with nothing
 else to install.
 
-## Run it
+## Install
+
+Three steps. Each ends with a check, so you can tell at once whether it worked. Skip a step if its check already
+passes.
+
+**1. JBang.** Check with `jbang version`: it prints a version number. If it says `command not found`, install it:
 
 ```bash
-jbang th-tool@krm-demo/core-utils --help            # run it: JBang downloads th-tool (and a JDK, if needed)
-jbang app install th-tool@krm-demo/core-utils       # once: install the command th-tool
-th-tool eval '1 + 2 * 3'                            # 7
+curl -Ls https://sh.jbang.dev | bash -s - app setup                  # macOS, Linux, WSL, Git Bash
 ```
+```powershell
+iex "& { $(iwr -useb https://ps.jbang.dev) } app setup"              # Windows PowerShell
+```
+
+This installs JBang into `~/.jbang`, and `app setup` adds `~/.jbang/bin` to the `PATH` in your shell's startup files
+(`~/.zshrc`, `~/.bash_profile` and similar: a block starting with `# Add JBang to environment`). Then **open a new
+terminal**, so that it sees the new `PATH`. You don't need to install a JDK first: JBang downloads one when no
+Java 21 or newer is found.
+
+**2. th-tool as a command.**
+
+```bash
+jbang app install th-tool@krm-demo/core-utils
+```
+
+JBang downloads the newest release of th-tool from Maven Central and puts the command `th-tool` into `~/.jbang/bin`.
+
+**3. Check.**
+
+```console
+$ th-tool --version
+th-tool 21.35.1
+built at 2026-12-05T21:49:00Z
+Java 25.0.1+8-LTS (Amazon.com Inc.)
+
+$ th-tool eval '1 + 2 * 3'
+7
+```
+
+If you see `th-tool: command not found`, `~/.jbang/bin` is not on the `PATH` yet: open a new terminal, or run
+`jbang app setup` once.
+
+| You want to | Run |
+|---|---|
+| try it without installing anything but JBang | `jbang th-tool@krm-demo/core-utils --help` |
+| update to the newest release | `jbang --fresh th-tool@krm-demo/core-utils --version`, then `jbang app install --force th-tool@krm-demo/core-utils` ([why](#where-th-tool-comes-from)) |
+| an exact version (scripts, CI) | `jbang io.github.krm-demo:th-tool:21.35.1 --version` |
+| remove the command | `jbang app uninstall th-tool` |
+| use it in a GitHub workflow | the action, see [In a GitHub workflow](#in-a-github-workflow) |
+| see every step, with what each command prints | [docs/jbang-installation.md](../docs/jbang-installation.md) |
+
+For scripts and AI agents: do the steps in order and run each check. `jbang version` and `th-tool --version` exit
+with 0 only when the command works, so stop at the first check that fails.
 
 ## Where th-tool comes from
 
@@ -41,7 +87,7 @@ core-utils, each with its code: [examples/README.md](../examples/README.md).
 New to JBang? [docs/jbang-installation.md](../docs/jbang-installation.md) shows every step, from installing a JDK
 with SDKMAN to the first template, with what each command prints.
 
-In a GitHub workflow:
+### In a GitHub workflow
 
 ```yaml
 - uses: krm-demo/core-utils/.github/actions/th-tool@main
