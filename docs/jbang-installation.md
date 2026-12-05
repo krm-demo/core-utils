@@ -1,0 +1,353 @@
+# JBang and th-tool, step by step
+
+[← README](../README.md) · [th-tool](../th-tool/README.md) · [Templates and `cu` in detail](th-tool.md) ·
+[Gallery](../examples/th-tool/gallery/rendered)
+
+[JBang](https://www.jbang.dev/) runs a Java program, a script or a tool from Maven Central with one command: no
+project, no build, no `pom.xml`. It is new for most people, even for those who know Java. This page installs
+everything that th-tool needs, one step at a time, and shows what each command prints, so that you can tell at once
+whether a step worked. Version numbers change: yours may be newer than the ones shown here.
+
+The commands are for a terminal on macOS or Linux (bash or zsh). On Windows, use WSL or Git Bash, or install JBang
+without SDKMAN (see [Step 4](#step-4-jbang)).
+
+## Step 1: SDKMAN
+
+[SDKMAN](https://sdkman.io/) installs and switches versions of Java tools: JDKs, Maven, Gradle and JBang.
+
+```console
+$ curl -s "https://get.sdkman.io" | bash
+...
+All done!
+
+Please open a new terminal, or run the following in the existing one:
+
+    source "/home/ann/.sdkman/bin/sdkman-init.sh"
+
+Then issue the following command:
+
+    sdk help
+
+Enjoy!!!
+```
+
+Open a new terminal (or run the `source` line it shows) and check:
+
+```console
+$ sdk version
+
+SDKMAN!
+script: 5.19.0
+native: 0.7.4 (linux x86_64)
+```
+
+| If you see | It means | Do this |
+|---|---|---|
+| `sdk: command not found` | the terminal was open before the installation | open a new terminal, or run the `source` line above |
+| `Looks like a previous installation of SDKMAN exists` | SDKMAN is already there | nothing: go on with `sdk version` |
+| `curl: command not found` | no curl | install it: `sudo apt install curl` (Debian, Ubuntu) |
+
+## Step 2: a JDK
+
+th-tool needs Java 21 or newer. `sdk list java` shows the JDKs; the identifier is in the last column, like
+`25.0.1-tem` (Eclipse Temurin).
+
+```console
+$ sdk install java 25.0.1-tem
+
+Downloading: java 25.0.1-tem
+
+In progress...
+
+######################################################################## 100.0%
+
+Repackaging Java 25.0.1-tem...
+
+Done repackaging...
+
+Installing: java 25.0.1-tem
+Done installing!
+
+Setting java 25.0.1-tem as default.
+```
+
+```console
+$ java -version
+openjdk version "25.0.1" 2025-10-21 LTS
+OpenJDK Runtime Environment Temurin-25.0.1+8 (build 25.0.1+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.1+8 (build 25.0.1+8-LTS, mixed mode, sharing)
+```
+
+| If you see | It means | Do this |
+|---|---|---|
+| `Stop! java 25.0.1-tem is not available` | a newer version replaced it | `sdk list java` and pick one of 21 or newer |
+| `java -version` shows 17 or older | another JDK comes first in `PATH` | `sdk default java 25.0.1-tem`, open a new terminal |
+| `java: command not found` | the terminal was open before | open a new terminal |
+
+You can skip this step: when JBang finds no JDK, it downloads one itself (into `~/.jbang/cache/jdks`).
+
+## Step 3 (optional): Maven and Gradle
+
+th-tool does not need them. You need one of them to build Java projects, like this repository (it has
+`./gradlew`, which downloads its own Gradle).
+
+```console
+$ sdk install maven
+...
+Done installing!
+
+$ mvn -v
+Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+Maven home: /home/ann/.sdkman/candidates/maven/current
+Java version: 25.0.1, vendor: Eclipse Adoptium, runtime: /home/ann/.sdkman/candidates/java/25.0.1-tem
+...
+
+$ sdk install gradle
+...
+Done installing!
+
+$ gradle -v
+
+------------------------------------------------------------
+Gradle 8.14.2
+------------------------------------------------------------
+...
+```
+
+## Step 4: JBang
+
+```console
+$ sdk install jbang
+...
+Done installing!
+
+$ jbang version
+0.132.0
+```
+
+Without SDKMAN: `curl -Ls https://sh.jbang.dev | bash -s - app setup` (macOS, Linux), or in PowerShell on Windows
+`iex "& { $(iwr -useb https://ps.jbang.dev) } app setup"`; then open a new terminal.
+
+| If you see | It means | Do this |
+|---|---|---|
+| `jbang: command not found` | the terminal was open before | open a new terminal |
+| `UnsupportedClassVersionError ... class file version 65.0` later | th-tool runs with Java 17 or older | Step 2, or `jbang --java 21+ ...` |
+
+## Step 5: th-tool
+
+The first run downloads th-tool and its libraries from Maven Central into `~/.m2/repository` (a few seconds,
+only once). JBang reports this on the standard error, with `[jbang]` in front:
+
+```console
+$ jbang th-tool@krm-demo/core-utils --version
+[jbang] Resolving dependencies...
+[jbang]    io.github.krm-demo:th-tool:RELEASE
+[jbang] Dependencies resolved
+th-tool 21.31.0
+built at 2026-12-04T10:00:00Z
+Java 25.0.1+8-LTS (Eclipse Adoptium)
+```
+
+`th-tool@krm-demo/core-utils` is an alias in [jbang-catalog.json](../jbang-catalog.json) of the GitHub repository
+`krm-demo/core-utils`: JBang reads it from there. The same, without the catalog: `jbang io.github.krm-demo:th-tool:RELEASE`.
+
+Install it as a command, so that you can type `th-tool` instead of `jbang th-tool@krm-demo/core-utils`. The first
+time, JBang adds its directory `~/.jbang/bin` to `PATH` in `~/.bashrc` or `~/.zshrc` and asks for a new terminal:
+
+```console
+$ jbang app install th-tool@krm-demo/core-utils
+[jbang] Command installed: th-tool
+[jbang] JBang environment setup completed...
+Please start a new Shell for changes to take effect
+```
+
+In a new terminal:
+
+```console
+$ th-tool eval '1 + 2 * 3'
+7
+```
+
+| If you see | It means | Do this |
+|---|---|---|
+| `th-tool: command not found` | the terminal was open before `app install` | open a new terminal |
+| `[jbang] [ERROR] Could not resolve dependencies` | no access to Maven Central | check the network or the proxy (`JAVA_TOOL_OPTIONS=-Dhttps.proxyHost=...`) |
+| an old version of th-tool | JBang keeps what it downloaded | `jbang --fresh th-tool@krm-demo/core-utils --version` |
+| `error: unknown command ...` and a hint | th-tool runs: the command line has a typo | the message says what to write; `th-tool --help` |
+
+`th-tool` with no arguments prints its whole help, and every example below is in it. Remove the command with
+`jbang app uninstall th-tool`.
+
+## Step 6: examples
+
+Each example works as written in bash and zsh, in an empty directory (a test runs all of them). Where the output
+depends on the machine (a user name, a path), it is a sample.
+
+<!-- generated:examples -->
+A simple expression:
+
+```console
+$ th-tool eval '1 + 2 * 3'
+7
+```
+
+Text with an environment variable ("world" when USER is not set):
+
+```console
+$ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
+Hello, ann.
+```
+
+An environment variable:
+
+```console
+$ th-tool eval cu.env.HOME
+/home/ann
+```
+
+The items of PATH, one per line:
+
+```console
+$ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
+/home/ann/.sdkman/candidates/jbang/current/bin
+/usr/local/bin
+/usr/bin
+/bin
+```
+
+System properties of the JVM:
+
+```console
+$ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
+25.0.1 on Linux
+```
+
+A LaTeX formula as plain text (a LaTeX backslash is written twice):
+
+```console
+$ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
+e^(iπ) + 1 = 0
+```
+
+A map and a list as JSON (colored on a terminal):
+
+```console
+$ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
+{
+  "name": "Ann",
+  "langs": [
+    "Java",
+    "Kotlin"
+  ]
+}
+```
+
+The runtime (Java, OS, host, CI) as YAML:
+
+```console
+$ th-tool eval --format yaml cu.rt
+hostName: my-laptop
+userName: ann
+osName: Linux (amd64)
+javaVersion: 25.0.1+8-LTS
+...
+```
+
+The same without colors (also when NO_COLOR is set, or the output is not a terminal):
+
+```console
+$ th-tool --color never eval --format yaml '#{"name": "Ann", "age": 7}'
+name: Ann
+age: 7
+```
+
+A YAML picture: SVG, the same in every browser and on GitHub:
+
+```console
+$ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
+(writes person.svg)
+```
+
+Colored JSON as an HTML page:
+
+```console
+$ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
+(writes person.html)
+```
+
+Where a name of cu comes from:
+
+```console
+$ th-tool eval 'cu.which("capitalize")'
+cu.capitalize(...) picks by the arguments one of (earlier wins a tie):
+  StringUtils.capitalize(String) : String
+  WordUtils.capitalize(String, char[]) : String
+...
+```
+
+Everything that cu has, with signatures:
+
+```console
+$ th-tool eval cu.help
+cu: 635 function names from 41 utility classes
+  cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
+...
+```
+
+Render a template to the standard output:
+
+```console
+$ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
+Hello, ann!
+```
+
+A JSON file as the variable person:
+
+```console
+$ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
+Ann
+```
+
+A template with a JSON variable, into a directory (without .th):
+
+```console
+$ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
+(writes public/card.html)
+```
+
+Render a directory of templates into another one:
+
+```console
+$ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
+rendered 1 and copied 0 files: site -> public
+(writes public/index.html)
+```
+
+A built-in page: this JVM and its host:
+
+```console
+$ th-tool example runtime-info --output runtime-info.html
+(writes runtime-info.html)
+```
+
+The version of th-tool and of Java:
+
+```console
+$ th-tool --version
+th-tool 21.31.0
+built at 2026-12-04T10:00:00Z
+Java 25.0.1+8-LTS (Eclipse Adoptium)
+```
+<!-- /generated:examples -->
+
+## What next
+
+- [th-tool/README.md](../th-tool/README.md): the whole help of every command, errors, the Java API.
+- [docs/th-tool.md](th-tool.md): templates and the variable `cu` in detail, pages from Markdown, data files and git,
+  LaTeX in templates.
+- [The gallery](../examples/th-tool/gallery/rendered): plots and formulas that th-tool renders from one JSON file into
+  Markdown, HTML and SVG.
+- [The demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): templates and data next to the pictures
+  they make.
+- [examples/jbang](../examples/jbang): JBang scripts that use core-utils and th-tool from Java, like
+  `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.

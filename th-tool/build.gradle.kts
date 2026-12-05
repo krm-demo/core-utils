@@ -54,7 +54,35 @@ tasks.withType<JavaCompile>().configureEach {
 // so its tests run from the repository root.
 tasks.test {
     workingDir = rootDir
-    useJUnitPlatform { excludeTags("integration-test", "demo") }
+    useJUnitPlatform { excludeTags("integration-test", "demo", "cli-examples") }
+}
+
+// Every example of the help (ThToolExamples), run as written in bash and zsh against the installed launcher.
+// -Pth-tool.cmd="jbang io.github.krm-demo:th-tool:<version>" runs them against a released version instead.
+val cliExamplesTest = tasks.register<Test>("cliExamplesTest") {
+    description = "Runs every example of the help of th-tool in a real shell, each in an empty directory"
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("cli-examples") }
+    dependsOn(tasks.named("installDist"))
+    val bin = layout.buildDirectory.dir("install/th-tool/bin").get().asFile.path
+    val cmd = providers.gradleProperty("th-tool.cmd").orElse("")
+    inputs.property("th-tool.cmd", cmd)
+    systemProperty("th-tool.bin", bin)
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dth-tool.cmd=" + cmd.get()) })
+    outputs.upToDateWhen { false }  // it runs the launcher, whose inputs Gradle does not see
+    shouldRunAfter(tasks.test)
+}
+tasks.check { dependsOn(cliExamplesTest) }
+
+// The README of th-tool and docs/jbang-installation.md repeat the help and the examples word for word (ThToolDocsTest)
+tasks.register<JavaExec>("updateDocs") {
+    description = "Writes the help and the examples of th-tool into th-tool/README.md and docs/jbang-installation.md"
+    group = "documentation"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "org.krmdemo.thtool.ThToolDocs"
+    workingDir = rootDir
 }
 
 // Tests that work on the results of the core-utils build (its JavaDoc, test and coverage reports).

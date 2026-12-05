@@ -38,7 +38,7 @@ dependencies {
 ```
 
 It brings Jackson and Apache Commons on the versions it is tested with. th-tool needs nothing installed but
-[JBang](https://www.jbang.dev/) (or a JDK):
+[JBang](https://www.jbang.dev/) (or a JDK); new to JBang? [step by step, with what each command prints](docs/jbang-installation.md):
 
 ```bash
 jbang th-tool@krm-demo/core-utils eval "cu.latex('x^2 - 1')"          # x² − 1
@@ -139,6 +139,8 @@ counts of the same build), `{@cu.latex …}` (a formula drawn as SVG by core-uti
 
 - [docs/structure.md](docs/structure.md): the modules and their test and coverage badges, packages, build,
   dependencies, versions and releases
+- [th-tool/README.md](th-tool/README.md): the help of every command, examples, errors and the Java API;
+  [docs/jbang-installation.md](docs/jbang-installation.md): JBang and th-tool step by step
 - [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, LaTeX in templates
 - [examples/th-tool/gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file;
   [examples/jbang](examples/jbang): scripts

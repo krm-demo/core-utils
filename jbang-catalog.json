@@ -2,6 +2,7 @@
   "aliases": {
     "th-tool": {
       "script-ref": "io.github.krm-demo:th-tool:RELEASE",
+      "java": "21+",
       "description": "Renders Thymeleaf templates (Markdown, HTML, any text) with JSON variables and helpers"
     },
     "dump": {

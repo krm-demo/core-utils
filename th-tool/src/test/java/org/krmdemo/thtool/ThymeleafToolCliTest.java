@@ -21,6 +21,7 @@ import java.util.function.IntConsumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
@@ -51,26 +52,75 @@ class ThymeleafToolCliTest {
     @Test
     void evalWithVariablesOfTheDirectory() {
         assertThat(run("eval", "person.name + ' ' + list[1] + ' ' + settings.mode")).isZero();
-        assertThat(out()).isEqualTo("Ann y fast");
+        assertThat(out()).isEqualTo("Ann y fast\n");
     }
 
     @Test
-    void evalOfEmptyBlankAndEmptyObject() {
-        assertThat(run("eval", "noSuchVariable")).isZero();
-        assertThat(out()).contains("<< the result is empty>>");
+    void evalOfNullEmptyBlankAndUnknown() {
+        assertThat(run("eval", "person.nothing")).isZero();
+        assertThat(out()).isEmpty();
+        assertThat(err()).isEqualTo("(the value is null)\n");
+        assertThat(run("eval", "''")).isZero();
+        assertThat(err()).isEqualTo("(the value is an empty string)\n");
         assertThat(run("eval", "' '")).isZero();
-        assertThat(out()).contains("<< the result is blank>>");
+        assertThat(out()).isEqualTo(" \n");
+        assertThat(err()).isEqualTo("(the value is blank: 1 whitespace character)\n");
         assertThat(run("eval", "empty")).isZero();
-        assertThat(out()).startsWith("{}").contains("<< the result is empty JSON-Object>>");
-        assertThat(run("eval", "scalar")).as("a scalar JSON file is not a variable").isZero();
-        assertThat(out()).contains("<< the result is empty>>");
+        assertThat(out()).isEqualTo("{}\n");
+        assertThat(err()).isEmpty();
+        assertThat(run("eval", "persn")).as("a single unknown name is a typo").isEqualTo(1);
+        assertThat(err()).startsWith("error: unknown variable 'persn' - did you mean 'person'?\n")
+            .contains("hint: the variables: ");
+        assertThat(run("eval", "scalar")).as("a scalar JSON file is not a variable").isEqualTo(1);
+        assertThat(err()).startsWith("error: unknown variable 'scalar'");
+        assertThat(run("eval", "null")).isZero();
+        assertThat(err()).isEqualTo("(the value is null)\n");
+    }
+
+    @Test
+    void evalFormats() throws IOException {
+        assertThat(run("eval", "list")).isZero();
+        assertThat(out()).as("a list: one item per line").isEqualTo("x\ny\n");
+        assertThat(run("eval", "'a,b,c'.split(',')")).isZero();
+        assertThat(out()).as("an array: one item per line").isEqualTo("a\nb\nc\n");
+        assertThat(run("eval", "'<b>&</b>'")).isZero();
+        assertThat(out()).as("not HTML: as it is").isEqualTo("<b>&</b>\n");
+        assertThat(run("eval", "--format", "json", "person")).isZero();
+        assertThat(out()).isEqualTo("{\n  \"name\": \"Ann\",\n  \"age\": 7\n}\n");
+        assertThat(run("eval", "-f", "yaml", "person")).isZero();
+        assertThat(out()).isEqualTo("name: Ann\nage: 7\n");
+        assertThat(run("--color", "always", "eval", "-f", "yaml", "person")).isZero();
+        assertThat(out()).as("colors on request").contains("\u001B[");
+        Path svg = tmp.resolve("pics/person.svg");
+        assertThat(run("eval", "-f", "yaml-svg", "-o", svg.toString(), "person")).isZero();
+        assertThat(svg).content().startsWith("<svg").contains("th-tool eval person");
+        Path html = tmp.resolve("person.html");
+        assertThat(run("eval", "-f", "json-html", "-o", html.toString(), "person")).isZero();
+        assertThat(html).content().contains("<html").contains("cu-dump-json");
+        assertThat(out()).isEmpty();
+        assertThat(run("eval", "--format", "jsn", "person")).isEqualTo(2);
+        assertThat(err()).startsWith("error: invalid value for option '--format': 'jsn' is not a format (did you mean 'json'?)");
+    }
+
+    @Test
+    void evalJavaApi() {
+        ThymeleafTool tt = new ThymeleafTool(ctx -> ctx.setVariable("n", 7));
+        assertThat(tt.evaluate("n * 6")).isEqualTo(42);
+        assertThat(tt.evaluate("{1, 2}")).isEqualTo(List.of(1, 2));
+        assertThat(tt.variableNames()).as("nothing is left of the evaluation").containsExactlyInAnyOrder("n", "tth");
+        assertThatThrownBy(() -> tt.evaluate("n +"))
+            .isInstanceOf(ThToolException.class)
+            .hasMessage("syntax error in 'n +'")
+            .satisfies(ex -> assertThat(((ThToolException) ex).report()).startsWith("error: syntax error in 'n +'\n"));
+        assertThatThrownBy(() -> tt.evaluate(" ")).isInstanceOf(ThToolException.class)
+            .hasMessage("the expression is empty");
     }
 
     @Test
     void evalIntoFile() throws IOException {
         Path file = tmp.resolve("out/eval.txt");
         assertThat(run("eval", "--output", file.toString(), "1 + 2")).isZero();
-        assertThat(Files.readString(file)).isEqualTo("3");
+        assertThat(Files.readString(file)).as("a file: no line break added").isEqualTo("3");
         assertThat(run("eval", "--output", file.toString(), "2 + 2")).as("over an existing file").isZero();
         assertThat(Files.readString(file)).isEqualTo("4");
         assertThat(out()).isEmpty();
@@ -86,30 +136,43 @@ class ThymeleafToolCliTest {
             "--var-res", "e=th-vars-test/empty.properties",
             "eval", "f.k + ' ' + g.p + ' ' + o.name + ' ' + a[0] + ' ' + r.color + ' ' + (s == null) + ' ' + (e == null)"))
             .isZero();
-        assertThat(out()).isEqualTo("from-file from-props from-resource r1 blue true true");
+        assertThat(out()).isEqualTo("from-file from-props from-resource r1 blue true true\n");
     }
 
     @Test
     void wrongVariables() {
-        assertThat(run("--var-file", "no-equals-sign.json", "eval", "1")).isNotZero();
-        assertThat(err()).contains("var-file pair 'no-equals-sign.json' does not match the pattern");
-        assertThat(run("--var-file", "x=" + tmp.resolve("missing.json"), "eval", "1")).isNotZero();
-        assertThat(err()).contains("does not exist, or not a regular file");
-        assertThat(run("--var-res", "x=wrong.txt", "eval", "1")).isNotZero();
-        assertThat(err()).contains("var-resource pair 'x=wrong.txt' does not match the pattern");
-        assertThat(runIn(tmp.resolve("readme-file-not-dir"), "eval", "1")).isNotZero();
+        assertThat(run("--var-file", "no-equals-sign.json", "eval", "1")).isEqualTo(2);
+        assertThat(err()).startsWith("error: --var-file no-equals-sign.json: the name of the variable is missing\n"
+            + "  hint: write NAME=PATH, for example: --var-file person=data/person.json\n"
+            + "  help:  th-tool eval --help\n");
+        assertThat(run("eval", "--var-file", "x=" + tmp.resolve("missing.json"), "1")).as("after the command").isEqualTo(2);
+        assertThat(err()).contains("no file '" + tmp.resolve("missing.json") + "'");
+        assertThat(run("--var-file", "x=data.txt", "eval", "1")).isEqualTo(2);
+        assertThat(err()).contains("'data.txt' is neither a .json nor a .properties file");
+        assertThat(run("--var-file", "x.y=data.json", "eval", "1")).isEqualTo(2);
+        assertThat(err()).contains("'x.y' is not a name of a variable");
+        assertThat(run("--var-file", "x=" + varsDir.resolve("var-scalar.json"), "eval", "1")).isEqualTo(1);
+        assertThat(err()).contains("the JSON is neither an object nor an array");
+        assertThat(run("--var-res", "x=wrong.txt", "eval", "1")).isEqualTo(2);
+        assertThat(err()).contains("--var-res x=wrong.txt: 'wrong.txt' is neither a .json nor a .properties file");
+        assertThat(run("--var-res", "x=no/such.json", "eval", "1")).isEqualTo(2);
+        assertThat(err()).contains("no resource 'no/such.json' on the class path");
+        assertThat(runIn(tmp.resolve("readme-file-not-dir"), "eval", "1")).isEqualTo(2);
+        assertThat(err()).contains("no such directory");
+        assertThat(runIn(tmp.resolve("vars/readme.txt"), "eval", "1")).isEqualTo(2);
         assertThat(err()).contains("not a directory");
-        assertThat(runIn(tmp.resolve("vars/readme.txt"), "eval", "1")).isNotZero();
+        assertThat(run("--cu", "no.such.Clazz", "eval", "1")).isEqualTo(2);
+        assertThat(err()).startsWith("error: --cu no.such.Clazz: ");
     }
 
     @Test
     void blankPropertiesAreNotVariables() throws IOException {
         write(varsDir.resolve("var-opts.properties"), "name=x\nempty=\nspaces=\\u0020\n");
         assertThat(run("eval", "opts.name + ' ' + opts.containsKey('empty') + ' ' + opts.containsKey('spaces')")).isZero();
-        assertThat(out()).isEqualTo("x false false");
+        assertThat(out()).isEqualTo("x false false\n");
         write(varsDir.resolve("var-blank.properties"), "only=\n");
         assertThat(run("eval", "blank == null")).as("nothing left: no variable at all").isZero();
-        assertThat(out()).isEqualTo("true");
+        assertThat(out()).isEqualTo("true\n");
     }
 
     @Test
@@ -117,7 +180,7 @@ class ThymeleafToolCliTest {
         Path none = Files.createDirectories(tmp.resolve("none"));
         write(none.resolve("other.json"), "{}");
         assertThat(runIn(none, "eval", "1 + 1")).isZero();
-        assertThat(out()).isEqualTo("2");
+        assertThat(out()).isEqualTo("2\n");
     }
 
     // ------------------------------------------ process -------------------------------------------
@@ -135,15 +198,28 @@ class ThymeleafToolCliTest {
         assertThat(out()).isEmpty();
 
         Path dir = Files.createDirectories(tmp.resolve("out/dir"));
-        assertThat(run("process", "--output", dir.toString(), template.toString()))
-            .as("into a directory: not supported, only logged").isZero();
+        assertThat(run("process", "--output", dir.toString(), template.toString())).as("into a directory").isZero();
         assertThat(out()).isEmpty();
-        assertThat(dir).isEmptyDirectory();
+        assertThat(dir.resolve("t.txt")).hasContent("Hello, Ann!");
+
+        Path page = write(tmp.resolve("page.md.th"), "# [(${person.name})]");
+        Path newDir = tmp.resolve("out/new");
+        assertThat(run("process", "-o", newDir.toString(), template.toString(), page.toString()))
+            .as("several templates: into a new directory, without .th").isZero();
+        assertThat(newDir.resolve("t.txt")).hasContent("Hello, Ann!");
+        assertThat(newDir.resolve("page.md")).hasContent("# Ann");
+
+        assertThat(run("process", "-o", target.toString(), template.toString(), page.toString())).isEqualTo(2);
+        assertThat(err()).contains("is a file, but there are 2 templates");
     }
 
     @Test
     void processMissingTemplate() {
-        assertThat(run("process", tmp.resolve("missing.txt").toString())).isEqualTo(-1);
+        assertThat(run("process", tmp.resolve("missing.txt").toString())).isEqualTo(1);
+        assertThat(err()).startsWith("error: no template '" + tmp.resolve("missing.txt") + "'\n")
+            .contains("hint: a relative path starts at the current directory");
+        assertThat(run("process", tmp.toString())).isEqualTo(1);
+        assertThat(err()).contains("is a directory, not a template (for a directory: th-tool process-dir)");
     }
 
     // ---------------------------------------- process-dir -----------------------------------------
@@ -167,7 +243,7 @@ class ThymeleafToolCliTest {
         assertThat(outDir.resolve("image.bin")).as("matches no pattern: copied").content().isEqualTo("[(${x})]");
         assertThat(outDir.resolve("helper.html")).content()
             .contains("dir=true").contains("file=true").contains("thread=");
-        assertThat(out()).contains("\"count-total\": 9").contains("\"COPIED\": 3").contains("\"PROCESSED\": 6");
+        assertThat(out()).isEqualTo("rendered 6 and copied 3 files: " + in + " -> " + outDir + "\n");
     }
 
     @Test
@@ -178,14 +254,15 @@ class ThymeleafToolCliTest {
         assertThat(run("process-dir", "--input-dir", in.toString(), "--output-dir", outDir.toString())).isZero();
         assertThat(outDir.resolve("kept.txt")).exists();
         assertThat(outDir.resolve("image.bin")).as("every file is a template").content().isEqualTo("");
-        assertThat(out()).contains("\"PROCESSED\": 9");
+        assertThat(out()).isEqualTo("rendered 9 and copied 0 files: " + in + " -> " + outDir + "\n");
     }
 
     @Test
     void processDirDryRunAndCleaningNothing() throws IOException {
         Path in = inputSite();
         assertThat(run("process-dir", "--input-dir", in.toString())).isZero();
-        assertThat(out()).contains("no processing and copying").contains("\"NO_OUTPUT\": 9");
+        assertThat(out()).startsWith("dry run (no --output-dir): 9 files would be rendered and 0 copied as they are\n")
+            .contains("  render index.html\n").contains("  render sub" + File.separator + "page.md\n");
 
         Path empty = Files.createDirectories(tmp.resolve("empty-in"));
         Path outDir = tmp.resolve("empty-out");
@@ -203,12 +280,14 @@ class ThymeleafToolCliTest {
     @Test
     void processDirErrors() throws IOException {
         Path in = inputSite();
-        assertThat(run("process-dir", "--input-dir", in.resolve("index.html").toString())).isNotZero();
-        assertThat(err()).contains("is not a directory");
-        assertThat(run("process-dir", "--input-dir", in.toString(), " foo:bar")).isNotZero();
-        assertThat(err()).contains("invalid syntax-prefix 'foo:' for path-matcher");
-        assertThat(run("process-dir", "--input-dir", in.toString(), " ")).isNotZero();
-        assertThat(err()).contains("path-matcher pattern must not be blank");
+        assertThat(run("process-dir", "--input-dir", in.resolve("index.html").toString())).isEqualTo(2);
+        assertThat(err()).contains("--input-dir " + in.resolve("index.html") + ": not a directory");
+        assertThat(run("process-dir", "--input-dir", in.toString(), " foo:bar")).isEqualTo(2);
+        assertThat(err()).contains("the PATTERN 'foo:bar' starts with 'foo:', but only 'glob:' and 'regex:' are known");
+        assertThat(run("process-dir", "--input-dir", in.toString(), " ")).isEqualTo(2);
+        assertThat(err()).contains("error: a PATTERN is blank");
+        assertThat(run("process-dir")).isEqualTo(2);
+        assertThat(err()).startsWith("error: missing required option: '--input-dir=DIR'\n");
     }
 
     @Test
@@ -220,7 +299,7 @@ class ThymeleafToolCliTest {
             assumeFalse(Files.isReadable(locked), "running as root");
             assertThat(run("process-dir", "--input-dir", locked.toString(), "--output-dir", tmp.resolve("o").toString()))
                 .as("logged, nothing done").isZero();
-            assertThat(out()).contains("\"count-total\": 0");
+            assertThat(out()).startsWith("rendered 0 and copied 0 files");
         } finally {
             Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
         }

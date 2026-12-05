@@ -33,7 +33,7 @@ public class ThymeleafToolTest {
         // stdErr.println(sbOut);
         assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
         assertThat(sbErr).isEmpty();
-        assertThat(sbOut.toString()).isEqualTo("4");
+        assertThat(sbOut.toString()).isEqualTo("4\n");
     }
 
     @Test

@@ -188,31 +188,29 @@ public class ThymeleafToolCtx extends AbstractContext {
      * <hr/>
      * The extension of file must be either {@code .json} or {@code .properties}
      * and the content of the file will be processed according to that extension.
-     * Any other extension does not match the expected format, and {@link IllegalArgumentException} is raised.
+     * Anything else is a {@link ThToolException}, with the same message as the command line prints.
      *
      * @param varFilePair assignment-expression of form {@code varName=path/to/file}
      * @see ThymeleafTool#varFilePairs
      */
     public void processVarFilePair(String varFilePair) {
         logInfo("- processing the var-file pair '%s' ", varFilePair);
-        Matcher matcher = PATTERN__VAR_FILE_PAIR.matcher(varFilePair);
-        if (!matcher.matches()) {
-            throw new IllegalArgumentException(String.format(
-                "var-file pair '%s' does not match the pattern /%s/i",
-                varFilePair, PATTERN__VAR_FILE_PAIR.pattern()));
-        }
+        Matcher matcher = matchPair("--var-file", varFilePair, PATTERN__VAR_FILE_PAIR, "data/person.json");
         String varName = matcher.group("varName");
         String varFilePath = matcher.group("filePath");
         File varFile = new File(varFilePath);
         if (!varFile.isFile()) {
-            throw new IllegalArgumentException(String.format(
-                "var-file '%s' does not exist, or not a regular file", varFile));
+            throw ThToolException.usage(String.format("--var-file %s: %s", varFilePair,
+                    varFile.isDirectory() ? "'" + varFile + "' is a directory, not a file" : "no file '" + varFile + "'"),
+                "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
         }
         String varFileExt = matcher.group("fileExt");
-        if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
-            putVarFileJson(varName, varFile);
-        } else {  // the pattern allows only '.json' and '.properties'
-            putVarFileProperties(varName, varFile);
+        boolean loaded = EXT_JSON.equalsIgnoreCase(varFileExt)
+            ? putVarFileJson(varName, varFile)
+            : putVarFileProperties(varName, varFile);  // the pattern allows only '.json' and '.properties'
+        if (!loaded && EXT_JSON.equalsIgnoreCase(varFileExt)) {
+            throw new ThToolException(String.format("--var-file %s: the JSON is neither an object nor an array",
+                varFilePair), "a variable is a JSON object {...} or an array [...]");
         }
     }
 
@@ -224,27 +222,60 @@ public class ThymeleafToolCtx extends AbstractContext {
      * <hr/>
      * The extension of file must be either {@code .json} or {@code .properties}
      * and the content of the file will be processed according to that extension.
-     * Any other extension does not match the expected format, and {@link IllegalArgumentException} is raised.
+     * Anything else is a {@link ThToolException}, with the same message as the command line prints.
      *
      * @param varResPair assignment-expression of form {@code varName=path/to/file}
      * @see ThymeleafTool#varResPairs
      */
     public void processVarResourcePair(String varResPair) {
         logInfo("- processing the var-resource pair '%s' ", varResPair);
-        Matcher matcher = PATTERN__VAR_RES_PAIR.matcher(varResPair);
-        if (!matcher.matches()) {
-            throw new IllegalArgumentException(String.format(
-                "var-resource pair '%s' does not match the pattern /%s/i",
-                varResPair, PATTERN__VAR_RES_PAIR.pattern()));
-        }
+        Matcher matcher = matchPair("--var-res", varResPair, PATTERN__VAR_RES_PAIR, "META-INF/person.json");
         String varName = matcher.group("varName");
         String varResPath = matcher.group("resourcePath");
+        if (Thread.currentThread().getContextClassLoader().getResource(varResPath) == null
+                && ThymeleafToolCtx.class.getClassLoader().getResource(varResPath) == null) {
+            throw ThToolException.usage(String.format("--var-res %s: no resource '%s' on the class path",
+                varResPair, varResPath), "the path of a resource has no leading '/', like META-INF/person.json");
+        }
         String varFileExt = matcher.group("fileExt");
         if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
             putVarResourceJson(varName, varResPath);
         } else {  // the pattern allows only '.json' and '.properties'
             putVarResourceProperties(varName, varResPath);
         }
+    }
+
+    /**
+     * @param option  the option, for the message
+     * @param pair    its value: {@code name=path.json} or {@code name=path.properties}
+     * @param pattern the pattern of the value
+     * @param sample  a sample path, for the hint
+     * @return the matcher of a value that is right
+     * @throws ThToolException (exit code 2) that tells what exactly is wrong with the value
+     */
+    private static Matcher matchPair(String option, String pair, Pattern pattern, String sample) {
+        Matcher matcher = pattern.matcher(pair);
+        if (matcher.matches()) {
+            return matcher;
+        }
+        String hint = "for example: " + option + " person=" + sample;
+        int eq = pair.indexOf('=');
+        if (eq < 0) {
+            throw ThToolException.usage(String.format("%s %s: the name of the variable is missing", option, pair),
+                "write NAME=PATH, " + hint);
+        }
+        String name = pair.substring(0, eq);
+        String path = pair.substring(eq + 1);
+        if (name.isBlank() || !name.matches("[^./\\\\<>!$=]+")) {
+            throw ThToolException.usage(String.format("%s %s: '%s' is not a name of a variable", option, pair, name),
+                "a name has no dots, slashes, '<', '>', '!', '$' or '=', " + hint);
+        }
+        if (!path.toLowerCase().matches(".+\\.(json|properties)")) {
+            throw ThToolException.usage(String.format("%s %s: '%s' is neither a .json nor a .properties file",
+                option, pair, path), hint);
+        }
+        throw ThToolException.usage(String.format("%s %s: the path '%s' has a character that is not allowed",
+            option, pair, path), "a path has no '<', '>', '!', '$' or '=', " + hint);
     }
 
     /**
@@ -263,7 +294,9 @@ public class ThymeleafToolCtx extends AbstractContext {
     public void processDirectory(File varsDir) {
         File[] filesArr = Objects.requireNonNull(varsDir).listFiles();
         if (filesArr == null) {
-            throw new IllegalArgumentException("not a directory - " + varsDir);
+            throw ThToolException.usage(String.format("--vars-dir %s: %s", varsDir,
+                varsDir.exists() ? "not a directory" : "no such directory"),
+                "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
         }
         int countJson = 0;
         int countProperties = 0;

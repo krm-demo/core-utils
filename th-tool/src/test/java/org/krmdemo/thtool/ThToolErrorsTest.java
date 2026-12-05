@@ -42,7 +42,7 @@ class ThToolErrorsTest {
         for (int i = 0; i + 1 < lines.size(); i++) {
             String next = lines.get(i + 1);
             int caret = next.indexOf('^');
-            if (lines.get(i).matches("\\s+\\d+ \\| .*") && caret > 0) {
+            if (lines.get(i).matches("\\s+\\d* \\| .*") && caret > 0) {
                 assertThat(lines.get(i).substring(caret)).as("caret line in:%n%s", report).startsWith(token);
                 assertThat(next.substring(caret).strip()).isEqualTo("^".repeat(token.length()));
                 return;

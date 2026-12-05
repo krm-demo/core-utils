@@ -1,0 +1,191 @@
+package org.krmdemo.thtool;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.krmdemo.core.dump.StringBuilderOut;
+import picocli.CommandLine;
+import picocli.CommandLine.Help.Ansi;
+import picocli.CommandLine.Model.ArgSpec;
+import picocli.CommandLine.Model.CommandSpec;
+
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The help and the errors of the command line (th-tool/CLAUDE.md): complete help without arguments, with
+ * {@code --help} and with {@code help}; one clear message for every mistake; every command and option documented.
+ */
+class ThToolHelpTest {
+
+    @Test
+    void withoutArgumentsTheHelp() {
+        assertThat(run()).isZero();
+        assertThat(err()).isEmpty();
+        assertThat(out()).isEqualTo(ThToolHelp.plainHelp())
+            .startsWith("th-tool - Thymeleaf templates and expressions on the command line\n")
+            .contains("\nCommands:\n", "\nOptions (before or after the command):\n",
+                "\nVariables in expressions and templates:\n", "\nExamples:\n", "\nExit codes:\n",
+                "New to JBang? " + ThToolHelp.JBANG_URL);
+        for (String args : List.of("--help", "-h", "help", "--color never", "--debug")) {
+            assertThat(run(args.split(" "))).as(args).isZero();
+            assertThat(out()).as(args).isEqualTo(ThToolHelp.plainHelp());
+        }
+    }
+
+    @Test
+    void theHelpOfEveryCommand() {
+        for (String command : List.of("eval", "process", "process-dir", "example")) {
+            assertThat(run("help", command)).isZero();
+            assertThat(out()).as("help " + command).isEqualTo(ThToolHelp.plainHelp(command))
+                .contains("Usage: th-tool " + command + " [OPTIONS]", "\nOptions:\n",
+                    "\nOptions of th-tool (before or after the command):\n", "\nExamples:\n");
+            assertThat(run(command, "--help")).isZero();
+            assertThat(out()).isEqualTo(ThToolHelp.plainHelp(command));
+            assertThat(run(command, "-h")).isZero();
+            assertThat(out()).isEqualTo(ThToolHelp.plainHelp(command));
+        }
+    }
+
+    @Test
+    void colorsOnlyWhenAsked() {
+        assertThat(run("--color", "always", "--help")).isZero();
+        assertThat(out()).contains("\u001B[1mth-tool\u001B[0m", "\u001B[");
+        assertThat(run("--color=always", "evl")).isEqualTo(2);
+        assertThat(err()).startsWith("\u001B[1;31merror:\u001B[0m unknown command 'evl'");
+        assertThat(run("--help")).as("not a terminal").isZero();
+        assertThat(out()).doesNotContain("\u001B[");
+        assertThat(ThToolHelp.ansi("--color", "never")).isEqualTo(Ansi.OFF);
+        assertThat(ThToolHelp.ansi("--color=always")).isEqualTo(Ansi.ON);
+        assertThat(ThToolHelp.ansi("eval", "--", "--color=always")).as("after --: the expression").isNotEqualTo(Ansi.ON);
+        assertThat(run("--color", "sometimes", "--help")).isEqualTo(2);
+        assertThat(err()).startsWith("error: invalid value for option '--color': expected one of [auto, always, never]");
+    }
+
+    @Test
+    void theVersion() {
+        assertThat(run("--version")).isZero();
+        assertThat(out()).startsWith("th-tool ").contains("\nbuilt at ", "\nJava ");
+        assertThat(run("-V")).isZero();
+        assertThat(out()).startsWith("th-tool ");
+    }
+
+    @Test
+    void anUnknownCommand() {
+        assertThat(run("evl", "1 + 2")).isEqualTo(2);
+        assertThat(out()).isEmpty();
+        assertThat(err()).isEqualTo("""
+            error: unknown command 'evl'
+              did you mean: th-tool eval?
+              usage: th-tool [OPTIONS] COMMAND [ARGS]...
+                 or: jbang th-tool@krm-demo/core-utils [OPTIONS] COMMAND [ARGS]...
+              help:  th-tool --help
+            """);
+        assertThat(run("proces-dir")).isEqualTo(2);
+        assertThat(err()).contains("did you mean: th-tool process-dir?");
+        assertThat(run("help", "evl")).isEqualTo(2);
+        assertThat(err()).startsWith("error: unknown subcommand 'evl'.");
+    }
+
+    @Test
+    void anUnknownOption() {
+        assertThat(run("eval", "--outptu", "x.txt", "1")).isEqualTo(2);
+        assertThat(err()).isEqualTo("""
+            error: unknown option '--outptu' of th-tool eval
+              did you mean: --output?
+              usage: th-tool eval [OPTIONS] EXPRESSION...
+              help:  th-tool eval --help
+            """);
+        assertThat(run("--var-flie", "x=y.json", "eval", "1")).isEqualTo(2);
+        assertThat(err()).startsWith("error: unknown option '--var-flie' of th-tool\n  did you mean: --var-file?\n");
+        assertThat(run("eval", "-1 + 2")).as("an expression that starts with '-'").isEqualTo(2);
+        assertThat(err()).isEqualTo("""
+            error: missing required parameter: 'EXPRESSION'
+              hint: '-1 + 2' is taken for an option; put -- before it: th-tool eval -- '-1 + 2'
+              usage: th-tool eval [OPTIONS] EXPRESSION...
+              help:  th-tool eval --help
+            """);
+        assertThat(run("eval", "--", "-1 + 2")).as("after --").isZero();
+        assertThat(out()).isEqualTo("1\n");
+    }
+
+    @Test
+    void aMissingOrWrongValue() {
+        assertThat(run("eval")).isEqualTo(2);
+        assertThat(err()).isEqualTo("""
+            error: missing required parameter: 'EXPRESSION'
+              usage: th-tool eval [OPTIONS] EXPRESSION...
+              help:  th-tool eval --help
+            """);
+        assertThat(run("eval", "--output")).isEqualTo(2);
+        assertThat(err()).startsWith("error: missing required parameter for option '--output' (FILE)");
+        assertThat(run("example", "a", "b")).isEqualTo(2);
+        assertThat(err()).startsWith("error: unexpected argument 'b' of th-tool example\n");
+        assertThat(run("example", "runtme-info")).isEqualTo(2);
+        assertThat(err()).isEqualTo("""
+            error: unknown example 'runtme-info' - did you mean 'runtime-info'?
+              hint: the examples: runtime-info, build-info, jacoco-coverage
+              help:  th-tool example --help
+            """);
+    }
+
+    @Test
+    void everyCommandAndOptionIsDocumented() {
+        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), Ansi.OFF);
+        List<CommandSpec> specs = new ArrayList<>(List.of(cmd.getCommandSpec()));
+        cmd.getSubcommands().values().forEach(sub -> specs.add(sub.getCommandSpec()));
+        for (CommandSpec spec : specs) {
+            String name = spec.qualifiedName();
+            assertThat(spec.usageMessage().description()).as("the description of %s", name).isNotEmpty();
+            if (spec.parent() != null) {
+                assertThat(spec.usageMessage().header()).as("the header of %s (the list of commands)", name).isNotEmpty();
+            }
+            List<ArgSpec> args = new ArrayList<>(spec.options());
+            args.addAll(spec.positionalParameters());
+            for (ArgSpec arg : args) {
+                assertThat(String.join("", arg.description()).strip()).as("the description of %s in %s", arg, name)
+                    .isNotEmpty();
+            }
+            if (spec.parent() != null && !(spec.userObject() instanceof CommandLine.HelpCommand)) {
+                assertThat(ThToolExamples.of(spec.name())).as("the examples of %s", name).isNotEmpty();
+            }
+        }
+        assertThat(ThToolExamples.of(ThToolExamples.MAIN)).hasSizeGreaterThanOrEqualTo(5);
+    }
+
+    // ------------------------------------------------------------------------------------------------
+
+    private int run(String... args) {
+        sbOut.clear();
+        sbErr.clear();
+        return ThymeleafTool.executeMain(args);
+    }
+
+    private String out() {
+        return sbOut.toString();
+    }
+
+    private String err() {
+        return sbErr.toString();
+    }
+
+    final static StringBuilderOut sbOut = StringBuilderOut.create();
+    final static StringBuilderOut sbErr = StringBuilderOut.create();
+    final static PrintStream stdOut = System.out;
+    final static PrintStream stdErr = System.err;
+
+    @BeforeEach
+    void captureOutput() {
+        System.setOut(sbOut);
+        System.setErr(sbErr);
+    }
+
+    @AfterEach
+    void restoreOutput() {
+        System.setOut(stdOut);
+        System.setErr(stdErr);
+    }
+}

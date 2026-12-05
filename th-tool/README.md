@@ -1,0 +1,644 @@
+# th-tool
+
+[← core-utils](../README.md) · [Install JBang step by step](../docs/jbang-installation.md) ·
+[Templates and `cu` in detail](../docs/th-tool.md) · [Gallery](../examples/th-tool/gallery/rendered) ·
+[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
+
+th-tool renders [Thymeleaf](https://www.thymeleaf.org/) templates (Markdown, HTML, SVG, any text) and evaluates
+expressions from the command line. Variables come from JSON and `.properties` files, and helpers cover text, files,
+git and LaTeX. It is a small Java program: [JBang](https://www.jbang.dev/) runs it with one command, with nothing
+else to install.
+
+## Run it
+
+```bash
+jbang th-tool@krm-demo/core-utils --help            # run it: JBang downloads th-tool (and a JDK, if needed)
+jbang app install th-tool@krm-demo/core-utils       # once: install the command th-tool
+th-tool eval '1 + 2 * 3'                            # 7
+```
+
+New to JBang? [docs/jbang-installation.md](../docs/jbang-installation.md) shows every step, from installing a JDK
+with SDKMAN to the first template, with what each command prints.
+
+In a GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: process docs/README.md.th --output README.md
+```
+
+## Examples
+
+Each example works as written in bash and zsh, in an empty directory: the test `ThToolExamplesIT` runs every one of
+them and checks what it prints (`./gradlew :th-tool:cliExamplesTest`). Where the output depends on the machine (a
+user name, a path), it is a sample.
+
+<!-- generated:examples -->
+A simple expression:
+
+```console
+$ th-tool eval '1 + 2 * 3'
+7
+```
+
+Text with an environment variable ("world" when USER is not set):
+
+```console
+$ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
+Hello, ann.
+```
+
+An environment variable:
+
+```console
+$ th-tool eval cu.env.HOME
+/home/ann
+```
+
+The items of PATH, one per line:
+
+```console
+$ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
+/home/ann/.sdkman/candidates/jbang/current/bin
+/usr/local/bin
+/usr/bin
+/bin
+```
+
+System properties of the JVM:
+
+```console
+$ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
+25.0.1 on Linux
+```
+
+A LaTeX formula as plain text (a LaTeX backslash is written twice):
+
+```console
+$ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
+e^(iπ) + 1 = 0
+```
+
+A map and a list as JSON (colored on a terminal):
+
+```console
+$ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
+{
+  "name": "Ann",
+  "langs": [
+    "Java",
+    "Kotlin"
+  ]
+}
+```
+
+The runtime (Java, OS, host, CI) as YAML:
+
+```console
+$ th-tool eval --format yaml cu.rt
+hostName: my-laptop
+userName: ann
+osName: Linux (amd64)
+javaVersion: 25.0.1+8-LTS
+...
+```
+
+The same without colors (also when NO_COLOR is set, or the output is not a terminal):
+
+```console
+$ th-tool --color never eval --format yaml '#{"name": "Ann", "age": 7}'
+name: Ann
+age: 7
+```
+
+A YAML picture: SVG, the same in every browser and on GitHub:
+
+```console
+$ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
+(writes person.svg)
+```
+
+Colored JSON as an HTML page:
+
+```console
+$ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
+(writes person.html)
+```
+
+Where a name of cu comes from:
+
+```console
+$ th-tool eval 'cu.which("capitalize")'
+cu.capitalize(...) picks by the arguments one of (earlier wins a tie):
+  StringUtils.capitalize(String) : String
+  WordUtils.capitalize(String, char[]) : String
+...
+```
+
+Everything that cu has, with signatures:
+
+```console
+$ th-tool eval cu.help
+cu: 635 function names from 41 utility classes
+  cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
+...
+```
+
+Render a template to the standard output:
+
+```console
+$ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
+Hello, ann!
+```
+
+A JSON file as the variable person:
+
+```console
+$ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
+Ann
+```
+
+A template with a JSON variable, into a directory (without .th):
+
+```console
+$ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
+(writes public/card.html)
+```
+
+Render a directory of templates into another one:
+
+```console
+$ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
+rendered 1 and copied 0 files: site -> public
+(writes public/index.html)
+```
+
+A built-in page: this JVM and its host:
+
+```console
+$ th-tool example runtime-info --output runtime-info.html
+(writes runtime-info.html)
+```
+
+The version of th-tool and of Java:
+
+```console
+$ th-tool --version
+th-tool 21.31.0
+built at 2026-12-04T10:00:00Z
+Java 25.0.1+8-LTS (Eclipse Adoptium)
+```
+<!-- /generated:examples -->
+
+## Help
+
+`th-tool`, `th-tool --help` and `th-tool help` print the same help, in colors on a terminal; `th-tool COMMAND --help`
+(or `th-tool help COMMAND`) prints the help of a command. Here it is word for word: these sections are generated from
+the help itself (`./gradlew :th-tool:updateDocs`, and `ThToolDocsTest` fails when they differ).
+
+<!-- generated:help -->
+<details open><summary><code>th-tool --help</code></summary>
+
+```text
+$ th-tool --help
+th-tool - Thymeleaf templates and expressions on the command line
+
+Usage: th-tool [OPTIONS] COMMAND [ARGS]...
+   or: jbang th-tool@krm-demo/core-utils [OPTIONS] COMMAND [ARGS]...
+
+Renders Thymeleaf templates (Markdown, HTML, SVG, any text) and evaluates expressions,
+with variables from JSON and .properties files and helpers for text, files, git and LaTeX.
+
+Commands:
+  eval         Evaluate an expression and print it as text, JSON, YAML, HTML or SVG
+  process      Render template files to the standard output, a file or a directory
+  process-dir  Render a directory of templates into another directory
+  example      Render a built-in example page: runtime-info, build-info, jacoco-coverage
+  help         Show the help of th-tool or of a command, like: th-tool help eval
+
+Options (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
+                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json is the variable
+                             person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+  -h, --help                 Show this help message and exit.
+  -V, --version              Print version information and exit.
+
+Variables in expressions and templates:
+  cu     utility methods: cu.capitalize("text"), cu.latex("x^2"), cu.splitWordsList("a b"),
+         the environment: cu.env.HOME, system properties: cu.sys["java.version"], the runtime: cu.rt;
+         all of it, with signatures: th-tool eval cu.help
+  files  files and globs: files.list("docs/**/*.md"), files.json("data.json"), files.text("a.txt")
+  md     Markdown as HTML: md.file("README.md"), md.html("**bold**")
+  git    the history of files in git: git.pathHistory("docs/*.md").last
+  tth    the template being rendered: tth.inputFile, tth.inputLang
+  NAME   your own variables: --var-file, --var-res, --vars-dir
+An expression is the inside of ${...} in a template (Thymeleaf, OGNL); strings are "..." or '...'.
+In a shell, put it in single quotes, with double quotes inside: th-tool eval 'cu.env("HOME")'
+
+Examples:
+  # a simple expression
+  $ th-tool eval '1 + 2 * 3'
+  7
+
+  # text with an environment variable ("world" when USER is not set)
+  $ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
+  Hello, ann.
+
+  # the items of PATH, one per line
+  $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
+  /home/ann/.sdkman/candidates/jbang/current/bin
+  /usr/local/bin
+  /usr/bin
+  /bin
+
+  # a LaTeX formula as plain text (a LaTeX backslash is written twice)
+  $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
+  e^(iπ) + 1 = 0
+
+  # a map and a list as JSON (colored on a terminal)
+  $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
+  {
+    "name": "Ann",
+    "langs": [
+  ...
+
+  # a YAML picture: SVG, the same in every browser and on GitHub
+  $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
+  (writes person.svg)
+
+  # everything that cu has, with signatures
+  $ th-tool eval cu.help
+  cu: 635 function names from 41 utility classes
+    cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
+  ...
+
+  # render a template to the standard output
+  $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
+  Hello, ann!
+
+  # a JSON file as the variable person
+  $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
+  Ann
+
+  # a built-in page: this JVM and its host
+  $ th-tool example runtime-info --output runtime-info.html
+  (writes runtime-info.html)
+
+Exit codes:
+  0   success
+  1   an error while running: a template, a file, data
+  2   a wrong command line: an unknown command or option, a wrong value
+
+More: https://github.com/krm-demo/core-utils/tree/main/th-tool
+New to JBang? https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md
+```
+
+</details>
+
+<details><summary><code>th-tool eval --help</code></summary>
+
+```text
+$ th-tool eval --help
+Evaluate an expression and print it as text, JSON, YAML, HTML or SVG
+
+Usage: th-tool eval [OPTIONS] EXPRESSION...
+
+Evaluates an expression, the inside of ${...} in a template, and prints its value:
+text, numbers and other values as they are, the items of arrays and lists one per line,
+or the whole value as JSON or YAML (--format).
+In a shell, put the expression in single quotes and strings inside it in double quotes.
+An expression that starts with '-' goes after '--': th-tool eval -- -1 + 2
+
+Parameters:
+      EXPRESSION...          the expression; several arguments are joined with spaces:
+                             th-tool eval 1 + 2
+
+Options:
+  -f, --format=FORMAT        text (default), json, yaml (colored on a terminal),
+                             json-html, yaml-html (an HTML page),
+                             json-svg, yaml-svg (an SVG picture)
+  -o, --output=FILE          write the value into this file (directories are created)
+                             instead of the standard output
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
+                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json is the variable
+                             person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Examples:
+  # a simple expression
+  $ th-tool eval '1 + 2 * 3'
+  7
+
+  # text with an environment variable ("world" when USER is not set)
+  $ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
+  Hello, ann.
+
+  # an environment variable
+  $ th-tool eval cu.env.HOME
+  /home/ann
+
+  # the items of PATH, one per line
+  $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
+  /home/ann/.sdkman/candidates/jbang/current/bin
+  /usr/local/bin
+  /usr/bin
+  /bin
+
+  # system properties of the JVM
+  $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
+  25.0.1 on Linux
+
+  # a LaTeX formula as plain text (a LaTeX backslash is written twice)
+  $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
+  e^(iπ) + 1 = 0
+
+  # a map and a list as JSON (colored on a terminal)
+  $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
+  {
+    "name": "Ann",
+    "langs": [
+  ...
+
+  # the runtime (Java, OS, host, CI) as YAML
+  $ th-tool eval --format yaml cu.rt
+  hostName: my-laptop
+  userName: ann
+  osName: Linux (amd64)
+  ...
+
+  # the same without colors (also when NO_COLOR is set, or the output is not a terminal)
+  $ th-tool --color never eval --format yaml '#{"name": "Ann", "age": 7}'
+  name: Ann
+  age: 7
+
+  # a YAML picture: SVG, the same in every browser and on GitHub
+  $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
+  (writes person.svg)
+
+  # colored JSON as an HTML page
+  $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
+  (writes person.html)
+
+  # where a name of cu comes from
+  $ th-tool eval 'cu.which("capitalize")'
+  cu.capitalize(...) picks by the arguments one of (earlier wins a tie):
+    StringUtils.capitalize(String) : String
+    WordUtils.capitalize(String, char[]) : String
+  ...
+
+  # everything that cu has, with signatures
+  $ th-tool eval cu.help
+  cu: 635 function names from 41 utility classes
+    cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
+  ...
+
+  # a JSON file as the variable person
+  $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
+  Ann
+
+More: th-tool --help (the variables of templates and all examples)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool process --help</code></summary>
+
+```text
+$ th-tool process --help
+Render template files to the standard output, a file or a directory
+
+Usage: th-tool process [OPTIONS] TEMPLATE...
+
+Renders Thymeleaf templates: to the standard output, into a file, or into a directory.
+A template is any text file with Thymeleaf in it: [(${...})] for a value as it is, [[${...}]] for
+a value escaped for HTML, and th:* attributes in HTML and XML (https://www.thymeleaf.org/).
+Fragments of other templates are found by their paths, relative to the current directory.
+
+Parameters:
+      TEMPLATE...            the template files to render
+
+Options:
+  -o, --output=PATH          a file for one template; a directory for several, for an existing
+                             directory or for a PATH that ends with /: there page.html.th
+                             becomes page.html (default: the standard output)
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
+                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json is the variable
+                             person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Examples:
+  # render a template to the standard output
+  $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
+  Hello, ann!
+
+  # a template with a JSON variable, into a directory (without .th)
+  $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
+  (writes public/card.html)
+
+More: th-tool --help (the variables of templates and all examples)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool process-dir --help</code></summary>
+
+```text
+$ th-tool process-dir --help
+Render a directory of templates into another directory
+
+Usage: th-tool process-dir [OPTIONS] [PATTERN...]
+
+Renders a directory of templates into another directory, keeping the relative paths:
+every file is a template, or only those that match the PATTERNs (the rest are copied as they are).
+The result is the same as th-tool process of each file. Every broken template is reported,
+not only the first. Without --output-dir, it only lists what it would do.
+
+Parameters:
+      [PATTERN...]           the files to render, like *.html or /docs/*.md (globs relative to
+                             --input-dir), or glob:... and regex:... of FileSystem#getPathMatcher;
+                             !PATTERN: the matching files are copied as they are
+                             (default: every file is rendered)
+
+Options:
+  -i, --input-dir=DIR        the directory of templates
+  -o, --output-dir=DIR       the directory to write into (created when missing)
+      --clean-output         delete everything in --output-dir first
+                             (only when there is something to write)
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
+                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json is the variable
+                             person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Examples:
+  # render a directory of templates into another one
+  $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
+  rendered 1 and copied 0 files: site -> public
+  (writes public/index.html)
+
+More: th-tool --help (the variables of templates and all examples)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool example --help</code></summary>
+
+```text
+$ th-tool example --help
+Render a built-in example page: runtime-info, build-info, jacoco-coverage
+
+Usage: th-tool example [OPTIONS] NAME
+
+Renders one of the built-in example pages: a single HTML file without JavaScript.
+The templates are in the jar of th-tool, and every variable and helper of th-tool is there too.
+
+Parameters:
+      NAME                   runtime-info: this JVM and its host;
+                             build-info: the manifest and the Maven projects of a jar
+                               (default: the jar of th-tool);
+                             jacoco-coverage: a JaCoCo XML report with nested packages,
+                               sortable without JavaScript (default: the report of a Gradle or
+                               a Maven build in the current directory: build/reports/jacoco/test/
+                               jacocoTestReport.xml or target/site/jacoco/jacoco.xml)
+
+Options:
+  -i, --input=FILE           what to render: a jar for build-info,
+                             a JaCoCo XML report for jacoco-coverage
+  -o, --output=FILE          the HTML file to write (directories are created)
+                             (default: the standard output)
+      --title=TEXT           the title of the page
+                             (default: the name of the report, the jar or the host)
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
+                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json is the variable
+                             person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Examples:
+  # a built-in page: this JVM and its host
+  $ th-tool example runtime-info --output runtime-info.html
+  (writes runtime-info.html)
+
+More: th-tool --help (the variables of templates and all examples)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+<!-- /generated:help -->
+
+## Errors
+
+A mistake on the command line is one short message on the standard error: what is wrong, the closest right spelling,
+the synopsis of the command and how to get its help. The exit code is `2`.
+
+```console
+$ th-tool evl '1 + 2'
+error: unknown command 'evl'
+  did you mean: th-tool eval?
+  usage: th-tool [OPTIONS] COMMAND [ARGS]...
+     or: jbang th-tool@krm-demo/core-utils [OPTIONS] COMMAND [ARGS]...
+  help:  th-tool --help
+
+$ th-tool eval --outptu result.txt '1 + 2'
+error: unknown option '--outptu' of th-tool eval
+  did you mean: --output?
+  usage: th-tool eval [OPTIONS] EXPRESSION...
+  help:  th-tool eval --help
+```
+
+A mistake in an expression or a template is reported like a compiler does: the file, the line and the column, the
+line itself with a caret under the mistake, and a hint. The exit code is `1`. `--debug` (or `TH_TOOL_DEBUG=1`) adds
+the chain of causes and the stack trace.
+
+```console
+$ th-tool eval 'cu.capitalise("text")'
+error: cu has no 'capitalise' - did you mean cu.capitalize(...)?
+     | cu.capitalise("text")
+     |    ^^^^^^^^^^
+  (--debug or TH_TOOL_DEBUG=1 for details)
+```
+
+Results go to the standard output and everything else to the standard error, so a result can be piped or captured:
+`VERSION=$(th-tool eval 'cu.sys["java.version"]')`. th-tool writes its log into `$TH_TOOL_LOG_DIR`, or else into
+`th-tool-logs` in the temporary directory, never into the current directory.
+
+## Java API
+
+```kotlin
+implementation("io.github.krm-demo:th-tool:<version>")
+```
+
+```java
+ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> ctx.setVariable("name", "Ann"));
+Object value = tt.evaluate("'Hello, ' + name");                 // "Hello, Ann": the value itself, not text
+String html = tt.processTemplateContent("<p>[(${name})]</p>");  // "<p>Ann</p>"
+```
+
+The Java API throws the same errors as the command line prints: `ThToolException`, a `RuntimeException` whose
+`getMessage()` is the first line of the error, `getHint()` the advice and `report()` the whole report with the caret.
+Nothing throws checked exceptions. [examples/jbang/PlotSvg.java](../examples/jbang/PlotSvg.java) is a whole script.
