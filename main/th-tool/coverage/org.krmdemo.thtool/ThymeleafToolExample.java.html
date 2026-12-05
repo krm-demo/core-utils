@@ -152,9 +152,10 @@ import java.util.stream.Collectors;
 <span class="fc" id="L152">            System.out.flush();</span>
         } else {
 <span class="fc" id="L154">            ThymeleafTool.writeFile(output, html);</span>
-<span class="fc" id="L155">            log.info(&quot;... the example '{}' is written into '{}'&quot;, name, output.toAbsolutePath().normalize());</span>
+<span class="fc" id="L155">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
+<span class="fc" id="L156">            log.info(&quot;... the example '{}' is written into '{}'&quot;, name, output.toAbsolutePath().normalize());</span>
         }
-<span class="fc" id="L157">        return 0;</span>
+<span class="fc" id="L158">        return 0;</span>
     }
 
     /**
@@ -163,14 +164,14 @@ import java.util.stream.Collectors;
      * @return the page of that example
      */
     static String render(ThymeleafTool tt, String name) {
-<span class="fc" id="L166">        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver(ThymeleafToolExample.class.getClassLoader());</span>
-<span class="fc" id="L167">        resolver.setPrefix(TEMPLATES);</span>
-<span class="fc" id="L168">        resolver.setSuffix(&quot;.html&quot;);</span>
-<span class="fc" id="L169">        resolver.setTemplateMode(TemplateMode.HTML);</span>
-<span class="fc" id="L170">        resolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
-<span class="fc" id="L171">        resolver.setCheckExistence(true);</span>
-<span class="fc" id="L172">        tt.templateEngine.addTemplateResolver(resolver);</span>
-<span class="fc" id="L173">        return tt.templateEngine.process(name, tt.varsCtx);</span>
+<span class="fc" id="L167">        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver(ThymeleafToolExample.class.getClassLoader());</span>
+<span class="fc" id="L168">        resolver.setPrefix(TEMPLATES);</span>
+<span class="fc" id="L169">        resolver.setSuffix(&quot;.html&quot;);</span>
+<span class="fc" id="L170">        resolver.setTemplateMode(TemplateMode.HTML);</span>
+<span class="fc" id="L171">        resolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L172">        resolver.setCheckExistence(true);</span>
+<span class="fc" id="L173">        tt.templateEngine.addTemplateResolver(resolver);</span>
+<span class="fc" id="L174">        return tt.templateEngine.process(name, tt.varsCtx);</span>
     }
 
     /**
@@ -178,7 +179,7 @@ import java.util.stream.Collectors;
      * @return the first JaCoCo XML report of {@link #DEFAULT_JACOCO_XML} that is there, or {@code null}
      */
     static Path defaultJacocoXml(Path projectDir) {
-<span class="fc" id="L181">        return DEFAULT_JACOCO_XML.stream().map(projectDir::resolve).filter(Files::isRegularFile).findFirst().orElse(null);</span>
+<span class="fc" id="L182">        return DEFAULT_JACOCO_XML.stream().map(projectDir::resolve).filter(Files::isRegularFile).findFirst().orElse(null);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
