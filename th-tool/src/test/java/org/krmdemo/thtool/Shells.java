@@ -59,10 +59,10 @@ final class Shells {
      */
     static List<Shell> posix() {
         List<Shell> shells = new ArrayList<>();
-        shells.add(new Shell("bash", List.of(bash(), "-c")));
+        shells.add(new Shell("bash", List.of(bash())));
         for (String zsh : List.of("/bin/zsh", "/usr/bin/zsh")) {
             if (!WINDOWS && new File(zsh).canExecute()) {
-                shells.add(new Shell("zsh", List.of(zsh, "-c")));
+                shells.add(new Shell("zsh", List.of(zsh)));
                 break;
             }
         }
@@ -114,7 +114,8 @@ final class Shells {
         assertThat(sh.toFile().setExecutable(true)).isTrue();
         if (WINDOWS) {
             String bat = cmd.isEmpty() ? "\"" + installed.resolve("th-tool.bat") + "\"" : cmd;
-            Files.writeString(bin.resolve("th-tool.cmd"), "@call " + bat + " %*\r\n");
+            // no "call": it doubles every ^ of the arguments, even in quotes; the last line hands over anyway
+            Files.writeString(bin.resolve("th-tool.cmd"), "@" + bat + " %*\r\n");
         }
         return bin;
     }
@@ -136,7 +137,9 @@ final class Shells {
             Files.writeString(script, "@echo off\r\n" + command + "\r\n");
             args.add(script.toString());
         } else {
-            args.add(command);
+            // from a file, as typed: on Windows Java would drop the " inside the argument of bash -c
+            Files.writeString(dir.resolve(".command.sh"), command + "\n");
+            args.add(".command.sh");
         }
         Path out = dir.resolve(".out");
         Path err = dir.resolve(".err");
