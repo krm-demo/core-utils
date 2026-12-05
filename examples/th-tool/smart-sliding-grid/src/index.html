@@ -34,10 +34,11 @@
 <body>
   <h1 th:text="${ssgDemo.title}">Smart sliding grid</h1>
   <p>Each grid below is a Thymeleaf fragment, <code>smart-sliding-grid.html :: smartSlidingGrid</code>, rendered by th-tool. It
-     shows a window of rows in full; the rest become thin bars (colored by status, with a tooltip), and one line
-     counts them. <b>Drag the bottom-right corner of a grid</b>, pick a height below (on a phone), or zoom the page: the browser alone decides how many
+     shows a window of rows in full around one row (the focus: a selection, the first or the newest row); the rest
+     become thin bars (colored by status, with a tooltip), and a line above and below counts them. With no room even
+     for 7 full rows the grid says it is too small, and how many rows there are. <b>Drag the bottom-right corner of a grid</b>, pick a height below (on a phone), or zoom the page: the browser alone decides how many
      rows fit, from container queries the template wrote for exactly this number of rows. A click on the
-     "+N hidden" line shows every row. There is no JavaScript on this page.
+     "↑ N more" or "↓ N more" line shows every row. There is no JavaScript on this page.
      The <a href="viewport.html">full-window grid</a> follows the height of the browser window.</p>
 
   <div class="sizes" role="radiogroup" aria-label="height of the grids">
@@ -51,8 +52,28 @@
 
   <div class="cards">
     <section>
+      <h2>60 rows around row 30, the focus</h2>
+      <p class="note"><code>ssgFocus=30</code>: the window is symmetric around the focus, with bars above and below;
+        near an end it slides, so it still shows as many full rows as fit.</p>
+      <div class="box">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='around30',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.some}, ssgFocus=30, ssgWindow=15, ssgHeight='100%')}"></section>
+      </div>
+    </section>
+
+    <section>
+      <h2>The focus near the end: row 57 of 60</h2>
+      <p class="note"><code>ssgFocus=57</code>: three rows below the focus, the rest of the window above it.</p>
+      <div class="box">
+        <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='around57',
+                   ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.some}, ssgFocus=57, ssgWindow=15, ssgHeight='100%')}"></section>
+      </div>
+    </section>
+
+    <section>
       <h2>60 rows, a window of 20, the tail collapses</h2>
-      <p class="note"><code>ssgWindow=20</code>: at most 20 full rows even when there is room for more.</p>
+      <p class="note">No focus: the first row is the focus. <code>ssgWindow=20</code>: at most 20 full rows even
+        when there is room for more; <code>ssgMinRows</code> (7) at least, or "too small" (try 12em above).</p>
       <div class="box">
         <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='tail60',
                    ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.some}, ssgWindow=20, ssgHeight='100%')}"></section>
@@ -71,7 +92,7 @@
 
     <section>
       <h2>8 rows: a plain list</h2>
-      <p class="note">When every row fits, nothing is different from a stack of rows; make the box small to see bars.</p>
+      <p class="note">When every row fits, nothing is different from a stack of rows; make the box small to see one bar, then "too small".</p>
       <div class="box">
         <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(ssgId='few',
                    ssgColumns=${ssgDemo.columns}, ssgRows=${ssgDemo.few}, ssgHeight='100%')}"></section>

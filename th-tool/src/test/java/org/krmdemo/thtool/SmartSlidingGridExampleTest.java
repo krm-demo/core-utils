@@ -35,32 +35,43 @@ class SmartSlidingGridExampleTest {
         assertThat(index).doesNotContain("[(").doesNotContain(" th:").doesNotContain("/*[#").doesNotContain("<script");
         assertThat(index).contains(".ssg-body {").contains("container: ssg / size");   // the shared style, once
 
-        // 60 rows, a window of 20, the tail: 20 thresholds, the last one 20 * 1.75 + 40 * 0.125 + 1.5 = 41.5em
+        // 60 rows, a window of 20, no focus (the first row): 14 ranges for 7 .. 20 full rows, and "too small" below 7
         String tail60 = grid(index, "tail60");
-        assertThat(containerQueries(tail60)).isEqualTo(20);
+        assertThat(containerQueries(tail60)).isEqualTo(15);
         assertThat(tail60)
-            .contains("data-rows=\"60\"").contains("data-total=\"60\"")
-            .contains("@container ssg (height < 41.500em)")
-            .contains("@container ssg (height < 10.625em)")                  // one full row: 1.75 + 59 * 0.125 + 1.5
-            .contains("#tail60 > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(20) ~ .ssg-row {")  // the window
-            .contains(".ssg-row:nth-child(n + 1) {")
+            .contains("data-rows=\"60\"").contains("data-total=\"60\"").contains("data-focus=\"1\"")
+            .contains("@container ssg (41.500em <= height) {")                      // 20 * 1.75 + 40 * 0.125 + 1.5
+            .contains("@container ssg (39.875em <= height < 41.500em) {")
+            .contains("@container ssg (height < 20.375em) {")                       // 7 * 1.75 + 53 * 0.125 + 1.5
+            .contains("#tail60 > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n + 22) {")  // after row 20
+            .doesNotContain("counter-increment: ssg-above")
             .contains("#tail60 .ssg-c1 { flex: 0 0 3.5em; text-align: right; }")
             .contains("#tail60 .ssg-c3 { flex: 0 0 6.5em;  }")
             .doesNotContain("#tail60 .ssg-c2 {")
-            .contains("for=\"tail60-all\"").contains("data-label=\"hidden\"").contains("data-less=\"show fewer\"");
+            .contains("Too small to show 7 rows · 60 rows to display")
+            .contains("for=\"tail60-all\"").contains("data-label=\"more\"").contains("data-less=\"show fewer\"")
+            .doesNotContain("ssg-focus");
         assertThat(rows(tail60)).isEqualTo(60);
 
-        // the head collapses: the first rows become bars
+        // the focus in the middle, a window of 15: rows 23 .. 37 in full, bars above and below
+        String around = grid(index, "around30");
+        assertThat(around).contains("data-focus=\"30\"").contains("class=\"ssg-row ssg-focus\"")
+            .contains("/* 15 full rows: 23 .. 37 */")
+            .contains(".ssg-row:nth-child(-n + 22) {").contains(".ssg-row:nth-child(n + 39) {")   // the label shifts the rows after it
+            .contains("@container ssg (34.875em <= height) {");                    // 15 * 1.75 + 45 * 0.125 + 2 * 1.5
+        assertThat(around.indexOf("ssg-more ssg-above")).isLessThan(around.indexOf("class=\"ssg-row ssg-focus\""));
+        assertThat(grid(index, "around57")).contains("/* 15 full rows: 46 .. 60 */").contains("/* 7 full rows: 54 .. 60 */");
+
+        // the head collapses: the focus is the last row
         String head60 = grid(index, "head60");
-        assertThat(head60).contains("class=\"ssg ssg-head-mode\"")
-            .contains(".ssg-row:nth-child(-n + 40) {")                       // the window keeps the last 20
-            .contains(".ssg-row:nth-child(-n + 60) {")                       // no full row at all
+        assertThat(head60).contains("class=\"ssg ssg-head-mode\"").contains("data-focus=\"60\"")
+            .contains(".ssg-row:nth-child(-n + 40) {")                       // 20 full rows: 41 .. 60
             .contains("data-label=\"earlier\"").contains("data-less=\"only the latest\"");
 
-        // 8 rows: no window rule, no summary line in full height, the last threshold is 8 rows with no summary
+        // 8 rows: 7 full rows and one bar, or all 8; below 7 "too small"
         String few = grid(index, "few");
-        assertThat(containerQueries(few)).isEqualTo(8);
-        assertThat(few).contains("@container ssg (height < 14.000em)").doesNotContain("~ .ssg-row {");
+        assertThat(containerQueries(few)).isEqualTo(2);
+        assertThat(few).contains("@container ssg (13.875em <= height < 14.000em)").contains("@container ssg (height < 13.875em)");
 
         // 300 rows, cut to 120
         String cutTail = grid(index, "cutTail");
@@ -69,14 +80,15 @@ class SmartSlidingGridExampleTest {
             .contains(">1</span>").doesNotContain(">121</span>");
         assertThat(rows(cutTail)).isEqualTo(120);
         String cutHead = grid(index, "cutHead");
-        assertThat(cutHead).contains("the first ones are cut").contains(">300</span>").doesNotContain(">180</span>");
+        assertThat(cutHead).contains("the first ones are cut").contains(">300</span>").doesNotContain(">180</span>")
+            .contains("data-focus=\"120\"");
 
         // other heights in em: 20 * 2.25 + 40 * 0.25 + 1.5 = 56.5
-        assertThat(grid(index, "big")).contains("@container ssg (height < 56.500em)").contains("--ssg-row-h:2.25em");
+        assertThat(grid(index, "big")).contains("@container ssg (56.500em <= height)").contains("--ssg-row-h:2.25em");
 
         String viewport = Files.readString(RENDERED.resolve("viewport.html"));
         assertThat(rows(viewport)).isEqualTo(300);
-        assertThat(containerQueries(viewport)).isEqualTo(40);
+        assertThat(containerQueries(viewport)).isEqualTo(35);   // 7 .. 40 full rows, and "too small"
         assertThat(viewport).contains("height:100dvh");
     }
 

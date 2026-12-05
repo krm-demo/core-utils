@@ -2,40 +2,51 @@
 <!--
   Smart sliding grid: a Thymeleaf component with no JavaScript (examples/th-tool/smart-sliding-grid/README.md).
 
-  The grid shows up to ssgWindow rows in full; every other row is a thin bar, and one line says how many rows are
-  hidden ("+37 hidden"). How many rows fit is decided by the browser alone, from the height of the grid: the template
-  knows the number of rows and the heights of a row, a bar and the summary line (all in em), so it writes one
-  container query for each possible number of full rows. A click on the summary line shows every row (a checkbox
-  and :checked, still no JavaScript).
+  A window of rows is shown in full around one row, the focus (the selected country, the newest log line, the first
+  row); every other row is a thin bar, and two lines say how many rows are hidden above and below ("↑ 12 more",
+  "↓ 30 more"). The window is symmetric around the focus and slides away from the ends of the list. How many rows fit
+  is decided by the browser alone, from the height of the grid: the template knows the number of rows and the heights
+  of a row, a bar and a summary line (all in em), so it writes one container query for each possible number of full
+  rows. When not even ssgMinRows rows fit, the grid says so and how many rows there are. A click on a summary line
+  shows every row (a checkbox and :checked, still no JavaScript).
 
   Two fragments:
     smartSlidingGridStyle   the shared CSS, once per page (in <head>)
     smartSlidingGrid        one grid; the variables below are its parameters (pass them by name, all but three are optional)
 
     <section th:replace="~{examples/th-tool/smart-sliding-grid/smart-sliding-grid.html :: smartSlidingGrid(
-               ssgId='runs', ssgColumns=${demo.columns}, ssgRows=${demo.rows}, ssgWindow=15)}"></section>
+               ssgId='countries', ssgColumns=${demo.columns}, ssgRows=${demo.rows}, ssgFocus=42, ssgWindow=15)}"></section>
 
   Parameters:
     ssgId        (required) the id of the grid: letters, digits, '-' and '_'
     ssgColumns   (required) a list of {key, title, width?, align?}: width is a CSS length (none: an equal share)
     ssgRows      (required) a list of maps, column key -> value; "_tone" (ok, warn, err, info) colors the row and
                  its bar, "_hint" is its tooltip
+    ssgFocus     the number of the row (1 = the first of ssgRows) in the middle of the window; it is highlighted
+                                                                                  (default: see ssgCollapse)
+    ssgCollapse  with no focus: 'tail' (the focus is the first row, the last ones become bars) or 'head' (the
+                 focus is the last row, as for a log whose newest rows are at the bottom)  (default 'tail')
     ssgWindow    the most rows shown in full                                      (default 20)
+    ssgMinRows   the fewest rows shown in full; with less room the grid says it is too small  (default 7)
     ssgMaxRows   the most rows rendered at all: the page must stay small          (default 200)
     ssgOverflow  more rows than ssgMaxRows: 'cut-tail' (render the first ones), 'cut-head' (the last ones) or
                  'error' (the template fails)                                     (default 'cut-tail')
-    ssgCollapse  which rows become bars: 'tail' (the last ones) or 'head' (the first ones, as for a log whose
-                 newest rows are at the bottom)                                   (default 'tail')
     ssgHeight    the height of the grid, any CSS length                           (default '100dvh')
-    ssgRowH, ssgBarMin, ssgBarMax, ssgSumH   heights in em of a row, of a bar (from .. to) and of the summary line
+    ssgRowH, ssgBarMin, ssgBarMax, ssgSumH   heights in em of a row, of a bar (from .. to) and of a summary line
                                                                                   (defaults 1.75, 0.125, 0.5, 1.5)
     ssgLabel, ssgLess   the text after the number of hidden rows, and the text to show fewer rows again
-                                                                                  (defaults 'hidden', 'show fewer')
+                                                                                  (defaults 'more', 'show fewer')
+    ssgTooSmall  the text when not even ssgMinRows rows fit  (default 'Too small to show 7 rows · 60 rows to display')
+
+  For f full rows the window starts at s = clamp(focus - (f - 1) / 2, 1, n - f + 1), so it holds the focus, and the
+  window of f rows lies inside the window of f + 1. The grid needs
+      need(f) = f · rowH + (n − f) · barMin + sumH · (s > 1 ? 1 : 0) + sumH · (s + f − 1 < n ? 1 : 0)   (em)
+  and shows f rows while need(f) <= height < need(f + 1).
 
   Only simple expressions are used (properties, map keys, size(), subList(), ternaries, #numbers), so the same
   fragment runs in th-tool and plain Thymeleaf (OGNL) and in Spring (SpEL). One trap of OGNL: it reads
-  'a' + (n + 1) as 'a' + n + 1, so a number added after a text becomes text ("201" for 20 + 1); after a text the
-  fragment only subtracts, as in '-n + ' + (n - (k - 1)).
+  'a' + (n + 1) as 'a' + n + 1, so a number added after a text becomes text ("201" for 20 + 1); numbers are
+  computed first, in th:with, and only then joined with text.
 -->
 <html lang="en">
 <head>
@@ -57,23 +68,29 @@
 }
 .ssg-body {
   flex: 1 1 0; min-height: 0; container: ssg / size;
-  display: flex; flex-direction: column; overflow-y: auto; counter-reset: ssg-hidden;
+  display: flex; flex-direction: column; overflow-y: auto; counter-reset: ssg-above ssg-below;
 }
 .ssg-row { border-bottom: 1px solid var(--ssg-line); border-left: 0.25em solid var(--ssg-tone, transparent); }
 .ssg-row[data-tone="ok"]   { --ssg-tone: #2da44e; }
 .ssg-row[data-tone="warn"] { --ssg-tone: #d4a72c; }
 .ssg-row[data-tone="err"]  { --ssg-tone: #cf222e; }
 .ssg-row[data-tone="info"] { --ssg-tone: #0969da; }
+.ssg-row.ssg-focus { background: color-mix(in srgb, Highlight 22%, transparent); font-weight: 600; }
 .ssg-more {
   display: none; flex: none; height: var(--ssg-sum-h); align-items: center; justify-content: center;
   cursor: pointer; user-select: none; background: var(--ssg-soft-bg); opacity: 0.8;
 }
-.ssg-more::before { content: "+" counter(ssg-hidden) " " attr(data-label); }
-.ssg-head-mode > .ssg-body > .ssg-more { order: -1; margin-bottom: auto; }  /* full rows stay at the bottom */
+.ssg-above { order: -1; }
+.ssg-above::before { content: "\2191  " counter(ssg-above) " " attr(data-label); }
+.ssg-below::before { content: "\2193  " counter(ssg-below) " " attr(data-label); }
+.ssg-head-mode > .ssg-body > .ssg-above { margin-bottom: auto; }  /* a log: the full rows stay at the bottom */
+.ssg-small {
+  display: none; flex: 1 1 auto; align-items: center; justify-content: center; text-align: center;
+  padding: 0.5em; cursor: pointer; font-style: italic; opacity: 0.8;
+}
 .ssg-toggle { position: absolute; opacity: 0; pointer-events: none; }
-.ssg-toggle:checked ~ .ssg-body > .ssg-more { display: flex; position: sticky; bottom: 0; }
-.ssg-head-mode > .ssg-toggle:checked ~ .ssg-body > .ssg-more { top: 0; bottom: auto; }
-.ssg-toggle:checked ~ .ssg-body > .ssg-more::before { content: attr(data-less); }
+.ssg-toggle:checked ~ .ssg-body > .ssg-below { display: flex; position: sticky; bottom: 0; }
+.ssg-toggle:checked ~ .ssg-body > .ssg-below::before { content: attr(data-less); }
 .ssg-toggle:focus-visible ~ .ssg-body > .ssg-more { outline: 2px solid Highlight; outline-offset: -2px; }
 .ssg-cut { flex: none; padding: 0.15em 0.5em; font-size: 0.8em; border-top: 1px solid var(--ssg-line); background: var(--ssg-soft-bg); }
 .ssg-empty { padding: 0.5em; font-style: italic; opacity: 0.7; }
@@ -85,35 +102,56 @@
          th:with="total=${ssgRows.size()},
                   maxRows=${ssgMaxRows} ?: 200,
                   overflow=${ssgOverflow} ?: 'cut-tail',
-                  headMode=${ssgCollapse == 'head'},
+                  cutHead=${overflow == 'cut-head' and total > maxRows},
+                  headMode=${ssgFocus == null and ssgCollapse == 'head'},
                   window=${ssgWindow} ?: 20,
+                  minRows=${ssgMinRows} ?: 7,
                   height=${ssgHeight} ?: '100dvh',
                   rowH=${ssgRowH} ?: 1.75, barMin=${ssgBarMin} ?: 0.125, barMax=${ssgBarMax} ?: 0.5, sumH=${ssgSumH} ?: 1.5,
-                  rows=${total <= maxRows ? ssgRows : (overflow == 'cut-head' ? ssgRows.subList(total - maxRows, total) : ssgRows.subList(0, maxRows))},
+                  rows=${total <= maxRows ? ssgRows : (cutHead ? ssgRows.subList(total - maxRows, total) : ssgRows.subList(0, maxRows))},
                   n=${rows.size()},
-                  fullMax=${n < window ? n : window}"
+                  focus0=${ssgFocus != null ? ssgFocus - (cutHead ? total - maxRows : 0) : (headMode ? n : 1)},
+                  focus=${focus0 > n ? n : (focus0 < 1 ? 1 : focus0)},
+                  fullMax=${n < window ? n : window},
+                  minFull=${minRows < fullMax ? minRows : fullMax}"
          th:id="${ssgId}"
          th:class="${headMode} ? 'ssg ssg-head-mode' : 'ssg'"
          th:style="|height:${height};--ssg-row-h:${rowH}em;--ssg-bar-min:${barMin}em;--ssg-bar-max:${barMax}em;--ssg-sum-h:${sumH}em|"
-         th:attr="data-rows=${n},data-total=${total},data-window=${window}">
+         th:attr="data-rows=${n},data-total=${total},data-window=${window},data-focus=${focus},data-min-rows=${minFull}">
   <th:block th:assert="${overflow != 'error' or total <= maxRows}, ${ssgId != null}, ${ssgColumns != null}"/>
   <style th:inline="css">
 /*[# th:each="col, it : ${ssgColumns}" th:if="${col.width != null or col.align != null}"]*/
 #[(${ssgId})] .ssg-c[(${it.count})] { [(${col.width != null ? 'flex: 0 0 ' + col.width + ';' : ''})] [(${col.align != null ? 'text-align: ' + col.align + ';' : ''})] }
 /*[/]*/
-/*[# th:if="${n > window}"]*/
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row[(${headMode ? ':nth-child(-n + ' + (n - window) + ')' : ':nth-child(' + window + ') ~ .ssg-row'})] {
-  counter-increment: ssg-hidden; flex: 1 1 0; height: auto; min-height: var(--ssg-bar-min); max-height: var(--ssg-bar-max);
-  color: transparent; border: 0; background: var(--ssg-tone, var(--ssg-bar)); box-shadow: inset 0 -1px var(--ssg-gap); }
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-more { display: flex; }
+/*[# th:if="${minFull > 0}"]*/
+/*[# th:each="f : ${#numbers.sequence(minFull, fullMax)}"
+     th:with="a=${focus - (f - 1) / 2}, b=${n - f + 1}, s=${(a < b ? a : b) < 1 ? 1 : (a < b ? a : b)}, e=${s + f - 1},
+              a2=${focus - f / 2}, b2=${n - f}, s2=${(a2 < b2 ? a2 : b2) < 1 ? 1 : (a2 < b2 ? a2 : b2)}, e2=${s2 + f},
+              lo=${f * rowH + (n - f) * barMin + (s > 1 ? sumH : 0) + (e < n ? sumH : 0)},
+              hi=${(f + 1) * rowH + (n - f - 1) * barMin + (s2 > 1 ? sumH : 0) + (e2 < n ? sumH : 0)},
+              loEm=${#numbers.formatDecimal(lo, 1, 3, 'POINT')}, hiEm=${#numbers.formatDecimal(hi, 1, 3, 'POINT')},
+              lastAbove=${s - 1}, firstBelow=${e + 2}"]*/
+/*[# th:if="${f == minFull}"]*/
+@container ssg (height < [(${loEm})]em) {   /* not even [(${f})] rows fit */
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > :not(.ssg-small) { display: none; }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-small { display: flex; } }
 /*[/]*/
-/*[# th:if="${fullMax > 0}"]*/
-/*[# th:each="k : ${#numbers.sequence(1, fullMax)}"]*/
-@container ssg (height < [(${#numbers.formatDecimal(k * rowH + (n - k) * barMin + (k < n ? sumH : 0), 1, 3, 'POINT')})]em) {
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child([(${headMode ? '-n + ' + (n - (k - 1)) : 'n + ' + k})]) {
-  counter-increment: ssg-hidden; flex: 1 1 0; height: auto; min-height: var(--ssg-bar-min); max-height: var(--ssg-bar-max);
+/*[# th:if="${f < n}"]*/
+@container ssg ([(${loEm})]em <= height[(${f < fullMax ? ' < ' + hiEm + 'em' : ''})]) {   /* [(${f})] full rows: [(${s})] .. [(${e})] */
+/*[# th:if="${s > 1}"]*/
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(-n + [(${lastAbove})]) {
+  counter-increment: ssg-above; flex: 1 1 0; height: auto; min-height: var(--ssg-bar-min); max-height: var(--ssg-bar-max);
   color: transparent; border: 0; background: var(--ssg-tone, var(--ssg-bar)); box-shadow: inset 0 -1px var(--ssg-gap); }
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-more { display: flex; } }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-above { display: flex; }
+/*[/]*/
+/*[# th:if="${e < n}"]*/
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n + [(${firstBelow})]) {
+  counter-increment: ssg-below; flex: 1 1 0; height: auto; min-height: var(--ssg-bar-min); max-height: var(--ssg-bar-max);
+  color: transparent; border: 0; background: var(--ssg-tone, var(--ssg-bar)); box-shadow: inset 0 -1px var(--ssg-gap); }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-below { display: flex; }
+/*[/]*/
+}
+/*[/]*/
 /*[/]*/
 /*[/]*/
   </style>
@@ -122,16 +160,23 @@
     <span th:each="col, it : ${ssgColumns}" th:class="${'ssg-c' + it.count}" th:text="${col.title}" role="columnheader">Title</span>
   </div>
   <div class="ssg-body" role="rowgroup">
-    <div th:each="row : ${rows}" class="ssg-row" role="row"
-         th:attr="data-tone=${row['_tone']},title=${row['_hint']}">
-      <span th:each="col, it : ${ssgColumns}" th:class="${'ssg-c' + it.count}" th:text="${row[col.key]}">value</span>
-    </div>
+    <th:block th:each="row, rowIt : ${rows}">
+      <!--/* the line "↑ N more" stands right before the focus, after the rows it counts (CSS counters follow the markup); order: -1 shows it on top */-->
+      <label th:if="${rowIt.count == focus}" class="ssg-more ssg-above" th:for="${ssgId + '-all'}"
+             th:attr="data-label=${ssgLabel} ?: 'more'"></label>
+      <div class="ssg-row" role="row" th:classappend="${ssgFocus != null and rowIt.count == focus} ? 'ssg-focus'"
+           th:attr="data-tone=${row['_tone']},title=${row['_hint']}">
+        <span th:each="col, it : ${ssgColumns}" th:class="${'ssg-c' + it.count}" th:text="${row[col.key]}">value</span>
+      </div>
+    </th:block>
     <div th:if="${n == 0}" class="ssg-empty">no rows</div>
-    <label class="ssg-more" th:for="${ssgId + '-all'}"
-           th:attr="data-label=${ssgLabel} ?: 'hidden',data-less=${ssgLess} ?: 'show fewer'"></label>
+    <label class="ssg-more ssg-below" th:for="${ssgId + '-all'}"
+           th:attr="data-label=${ssgLabel} ?: 'more',data-less=${ssgLess} ?: 'show fewer'"></label>
+    <label class="ssg-small" th:for="${ssgId + '-all'}"
+           th:text="${ssgTooSmall} ?: ${'Too small to show ' + minFull + ' rows · ' + n + ' rows to display'}">too small</label>
   </div>
   <div th:if="${total > n}" class="ssg-cut"
-       th:text="${(total - n) + ' more rows not rendered: the limit is ' + maxRows + (overflow == 'cut-head' ? ', the first ones are cut' : ', the last ones are cut')}">cut</div>
+       th:text="${(total - n) + ' more rows not rendered: the limit is ' + maxRows + (cutHead ? ', the first ones are cut' : ', the last ones are cut')}">cut</div>
 </section>
 
 </body>
