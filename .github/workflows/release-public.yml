@@ -4,7 +4,8 @@ run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ git
 # PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
 # without building anything: the signed bundle attached to that pre-release is uploaded as it is.
 # Then the GitHub release becomes "latest", main moves to the next line (21.30-SNAPSHOT -> 21.31-SNAPSHOT),
-# and JBang checks the version as users get it from Maven Central.
+# and JBang checks the version as users get it from Maven Central. Then krm-demo-release-bot starts the native
+# binaries in krm-demo/th-tool-native (job "native"), which starts Homebrew, Scoop and apt/dnf in turn.
 #
 # Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD - a user token of https://central.sonatype.com
 # The job runs in the environment "maven-central": require a reviewer there to approve every public release.
@@ -140,6 +141,36 @@ jobs:
           KTS
           ./gradlew -q -p "$it/gradle" calc | tee "$it/gradle/out.txt" && grep -qx 7 "$it/gradle/out.txt"
           echo "### th-tool-maven-plugin and th-tool-gradle-plugin $VERSION work from Maven Central" >> "$GITHUB_STEP_SUMMARY"
+
+  # The native binaries: krm-demo-release-bot (a GitHub App with "Actions: write" on krm-demo/th-tool-native and the
+  # channel repositories) starts the poll of th-tool-native with this version; it waits until Maven Central serves
+  # the jar, builds, releases and starts Homebrew, Scoop and apt/dnf. Without the App, their schedules do it.
+  native:
+    needs: promote
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.promote.outputs.version }}
+    steps:
+      - name: Without krm-demo-release-bot
+        if: vars.RELEASE_BOT_APP_ID == ''
+        run: |
+          echo "### Native binaries: krm-demo-release-bot is not set up, th-tool-native picks $VERSION up on its schedule" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/create-github-app-token@v3
+        id: bot
+        if: vars.RELEASE_BOT_APP_ID != ''
+        with:
+          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          owner: krm-demo
+          repositories: th-tool-native
+      - name: Start th-tool-native
+        if: steps.bot.outputs.token
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run poll.yml --repo krm-demo/th-tool-native -f "version=$VERSION"
+          echo "### Native binaries of $VERSION: started https://github.com/krm-demo/th-tool-native/actions/workflows/poll.yml" >> "$GITHUB_STEP_SUMMARY"
 
   # The Gradle plugin on the Gradle Plugin Portal, where "plugins { id(...) version ... }" finds it with no repository.
   # Secrets GRADLE_PUBLISH_KEY and GRADLE_PUBLISH_SECRET: an API key of https://plugins.gradle.org (signed in with the
