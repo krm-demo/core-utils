@@ -3,6 +3,12 @@
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Configuration;
+import org.gradle.api.attributes.Bundling;
+import org.gradle.api.attributes.Category;
+import org.gradle.api.attributes.LibraryElements;
+import org.gradle.api.attributes.Usage;
+import org.gradle.api.model.ObjectFactory;
+import org.gradle.api.plugins.JavaBasePlugin;
 import org.gradle.api.tasks.TaskContainer;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.bundling.Jar;
@@ -27,7 +33,7 @@ import java.util.Properties;
  * The pages go to {@code build/reports/th-tool/}. More pages or templates: register tasks of the types
  * {@link ThTool}, {@link ThToolExample} and {@link ThToolProcessDir}.
  */
-<span class="nc" id="L30">public abstract class ThToolPlugin implements Plugin&lt;Project&gt; {</span>
+<span class="nc" id="L36">public abstract class ThToolPlugin implements Plugin&lt;Project&gt; {</span>
 
     /** the id of this plugin */
     public static final String ID = &quot;io.github.krm-demo.th-tool&quot;;
@@ -52,61 +58,72 @@ import java.util.Properties;
 
     @Override
     public void apply(Project project) {
-<span class="nc" id="L55">        ThToolExtension extension = project.getExtensions().create(CONFIGURATION, ThToolExtension.class);</span>
-<span class="nc" id="L56">        extension.getVersion().convention(project.provider(ThToolPlugin::pluginVersion));</span>
-<span class="nc" id="L57">        Configuration thTool = project.getConfigurations().create(CONFIGURATION, configuration -&gt; {</span>
-<span class="nc" id="L58">            configuration.setCanBeConsumed(false);</span>
-<span class="nc" id="L59">            configuration.setDescription(&quot;th-tool with its dependencies, to run it in the build&quot;);</span>
-<span class="nc" id="L60">            configuration.defaultDependencies(dependencies -&gt; dependencies.add(</span>
-<span class="nc" id="L61">                project.getDependencies().create(TH_TOOL + &quot;:&quot; + extension.getVersion().get())));</span>
-<span class="nc" id="L62">        });</span>
-<span class="nc" id="L63">        TaskContainer tasks = project.getTasks();</span>
-<span class="nc" id="L64">        tasks.withType(ThToolTask.class).configureEach(task -&gt; {</span>
-<span class="nc" id="L65">            task.setGroup(GROUP);</span>
-<span class="nc" id="L66">            task.getThToolClasspath().from(thTool);</span>
-<span class="nc" id="L67">            task.getWorkingDir().convention(project.getLayout().getProjectDirectory());</span>
-<span class="nc" id="L68">        });</span>
+        // the rules of the JVM ecosystem: without them a project with no &quot;java&quot; plugin loses the versions that
+        // th-tool takes from a BOM published as a POM only (jackson-bom), and cannot resolve th-tool
+<span class="nc" id="L63">        project.getPluginManager().apply(JavaBasePlugin.class);</span>
+<span class="nc" id="L64">        ThToolExtension extension = project.getExtensions().create(CONFIGURATION, ThToolExtension.class);</span>
+<span class="nc" id="L65">        extension.getVersion().convention(project.provider(ThToolPlugin::pluginVersion));</span>
+<span class="nc" id="L66">        ObjectFactory objects = project.getObjects();</span>
+<span class="nc" id="L67">        Configuration thTool = project.getConfigurations().create(CONFIGURATION, configuration -&gt; {</span>
+<span class="nc" id="L68">            configuration.setCanBeConsumed(false);</span>
+<span class="nc" id="L69">            configuration.attributes(attributes -&gt; {    // the runtime jars of a Java library, as &quot;java&quot; asks for</span>
+<span class="nc" id="L70">                attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.class, Usage.JAVA_RUNTIME));</span>
+<span class="nc" id="L71">                attributes.attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.class, Category.LIBRARY));</span>
+<span class="nc" id="L72">                attributes.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,</span>
+<span class="nc" id="L73">                    objects.named(LibraryElements.class, LibraryElements.JAR));</span>
+<span class="nc" id="L74">                attributes.attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.class, Bundling.EXTERNAL));</span>
+<span class="nc" id="L75">            });</span>
+<span class="nc" id="L76">            configuration.setDescription(&quot;th-tool with its dependencies, to run it in the build&quot;);</span>
+<span class="nc" id="L77">            configuration.defaultDependencies(dependencies -&gt; dependencies.add(</span>
+<span class="nc" id="L78">                project.getDependencies().create(TH_TOOL + &quot;:&quot; + extension.getVersion().get())));</span>
+<span class="nc" id="L79">        });</span>
+<span class="nc" id="L80">        TaskContainer tasks = project.getTasks();</span>
+<span class="nc" id="L81">        tasks.withType(ThToolTask.class).configureEach(task -&gt; {</span>
+<span class="nc" id="L82">            task.setGroup(GROUP);</span>
+<span class="nc" id="L83">            task.getThToolClasspath().from(thTool);</span>
+<span class="nc" id="L84">            task.getWorkingDir().convention(project.getLayout().getProjectDirectory());</span>
+<span class="nc" id="L85">        });</span>
 
-<span class="nc" id="L70">        tasks.register(RUNTIME_INFO, ThToolExample.class, task -&gt; {</span>
-<span class="nc" id="L71">            task.setDescription(&quot;Renders the page of this JVM and its host (th-tool example runtime-info)&quot;);</span>
-<span class="nc" id="L72">            task.getExample().set(&quot;runtime-info&quot;);</span>
-<span class="nc" id="L73">            task.getOutput().set(project.getLayout().getBuildDirectory().file(&quot;reports/th-tool/runtime-info.html&quot;));</span>
-<span class="nc" id="L74">            task.getOutputs().upToDateWhen(itself -&gt; false);   // the runtime is new on every build</span>
-<span class="nc" id="L75">        });</span>
-<span class="nc" id="L76">        project.getPluginManager().withPlugin(&quot;java&quot;, java -&gt; {</span>
-<span class="nc" id="L77">            tasks.register(BUILD_INFO, ThToolExample.class, task -&gt; {</span>
-<span class="nc" id="L78">                task.setDescription(&quot;Renders the page of the jar of this project (th-tool example build-info)&quot;);</span>
-<span class="nc" id="L79">                task.getExample().set(&quot;build-info&quot;);</span>
-<span class="nc" id="L80">                task.getInput().set(tasks.named(&quot;jar&quot;, Jar.class).flatMap(Jar::getArchiveFile));</span>
-<span class="nc" id="L81">                task.getOutput().set(project.getLayout().getBuildDirectory().file(&quot;reports/th-tool/build-info.html&quot;));</span>
-<span class="nc" id="L82">            });</span>
-<span class="nc" id="L83">            project.getPluginManager().withPlugin(&quot;jacoco&quot;, jacoco -&gt; {</span>
-<span class="nc" id="L84">                TaskProvider&lt;JacocoReport&gt; report = tasks.named(&quot;jacocoTestReport&quot;, JacocoReport.class);</span>
-<span class="nc" id="L85">                report.configure(jacocoReport -&gt; jacocoReport.getReports().getXml().getRequired().set(true));</span>
-<span class="nc" id="L86">                tasks.register(JACOCO_COVERAGE, ThToolExample.class, task -&gt; {</span>
-<span class="nc" id="L87">                    task.setDescription(&quot;Renders the coverage of jacocoTestReport as one page (th-tool example jacoco-coverage)&quot;);</span>
-<span class="nc" id="L88">                    task.getExample().set(&quot;jacoco-coverage&quot;);</span>
-<span class="nc" id="L89">                    task.getTitle().set(&quot;Coverage of &quot; + project.getName());</span>
-<span class="nc" id="L90">                    task.getInput().set(report.flatMap(jacocoReport -&gt; jacocoReport.getReports().getXml().getOutputLocation()));</span>
-<span class="nc" id="L91">                    task.getOutput().set(project.getLayout().getBuildDirectory().file(&quot;reports/th-tool/jacoco-coverage.html&quot;));</span>
-<span class="nc" id="L92">                });</span>
-<span class="nc" id="L93">            });</span>
-<span class="nc" id="L94">        });</span>
-<span class="nc" id="L95">    }</span>
+<span class="nc" id="L87">        tasks.register(RUNTIME_INFO, ThToolExample.class, task -&gt; {</span>
+<span class="nc" id="L88">            task.setDescription(&quot;Renders the page of this JVM and its host (th-tool example runtime-info)&quot;);</span>
+<span class="nc" id="L89">            task.getExample().set(&quot;runtime-info&quot;);</span>
+<span class="nc" id="L90">            task.getOutput().set(project.getLayout().getBuildDirectory().file(&quot;reports/th-tool/runtime-info.html&quot;));</span>
+<span class="nc" id="L91">            task.getOutputs().upToDateWhen(itself -&gt; false);   // the runtime is new on every build</span>
+<span class="nc" id="L92">        });</span>
+<span class="nc" id="L93">        project.getPluginManager().withPlugin(&quot;java&quot;, java -&gt; {</span>
+<span class="nc" id="L94">            tasks.register(BUILD_INFO, ThToolExample.class, task -&gt; {</span>
+<span class="nc" id="L95">                task.setDescription(&quot;Renders the page of the jar of this project (th-tool example build-info)&quot;);</span>
+<span class="nc" id="L96">                task.getExample().set(&quot;build-info&quot;);</span>
+<span class="nc" id="L97">                task.getInput().set(tasks.named(&quot;jar&quot;, Jar.class).flatMap(Jar::getArchiveFile));</span>
+<span class="nc" id="L98">                task.getOutput().set(project.getLayout().getBuildDirectory().file(&quot;reports/th-tool/build-info.html&quot;));</span>
+<span class="nc" id="L99">            });</span>
+<span class="nc" id="L100">            project.getPluginManager().withPlugin(&quot;jacoco&quot;, jacoco -&gt; {</span>
+<span class="nc" id="L101">                TaskProvider&lt;JacocoReport&gt; report = tasks.named(&quot;jacocoTestReport&quot;, JacocoReport.class);</span>
+<span class="nc" id="L102">                report.configure(jacocoReport -&gt; jacocoReport.getReports().getXml().getRequired().set(true));</span>
+<span class="nc" id="L103">                tasks.register(JACOCO_COVERAGE, ThToolExample.class, task -&gt; {</span>
+<span class="nc" id="L104">                    task.setDescription(&quot;Renders the coverage of jacocoTestReport as one page (th-tool example jacoco-coverage)&quot;);</span>
+<span class="nc" id="L105">                    task.getExample().set(&quot;jacoco-coverage&quot;);</span>
+<span class="nc" id="L106">                    task.getTitle().set(&quot;Coverage of &quot; + project.getName());</span>
+<span class="nc" id="L107">                    task.getInput().set(report.flatMap(jacocoReport -&gt; jacocoReport.getReports().getXml().getOutputLocation()));</span>
+<span class="nc" id="L108">                    task.getOutput().set(project.getLayout().getBuildDirectory().file(&quot;reports/th-tool/jacoco-coverage.html&quot;));</span>
+<span class="nc" id="L109">                });</span>
+<span class="nc" id="L110">            });</span>
+<span class="nc" id="L111">        });</span>
+<span class="nc" id="L112">    }</span>
 
     /** @return the version of this plugin, from the build information in its jar */
     static String pluginVersion() {
-<span class="nc" id="L99">        return pluginVersion(ThToolPlugin.class.getResourceAsStream(</span>
+<span class="nc" id="L116">        return pluginVersion(ThToolPlugin.class.getResourceAsStream(</span>
             &quot;/META-INF/maven/io.github.krm-demo/th-tool-gradle-plugin/maven-project.properties&quot;));
     }
 
     static String pluginVersion(InputStream buildInfo) {
-<span class="nc" id="L104">        try (InputStream in = buildInfo) {</span>
-<span class="nc" id="L105">            Properties props = new Properties();</span>
-<span class="nc" id="L106">            props.load(in);</span>
-<span class="nc" id="L107">            return props.getProperty(&quot;maven-project.version&quot;);</span>
-<span class="nc" id="L108">        } catch (IOException ioEx) {</span>
-<span class="nc" id="L109">            throw new UncheckedIOException(&quot;could not read the version of the plugin &quot; + ID, ioEx);</span>
+<span class="nc" id="L121">        try (InputStream in = buildInfo) {</span>
+<span class="nc" id="L122">            Properties props = new Properties();</span>
+<span class="nc" id="L123">            props.load(in);</span>
+<span class="nc" id="L124">            return props.getProperty(&quot;maven-project.version&quot;);</span>
+<span class="nc" id="L125">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L126">            throw new UncheckedIOException(&quot;could not read the version of the plugin &quot; + ID, ioEx);</span>
         }
     }
 }
