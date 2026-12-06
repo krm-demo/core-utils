@@ -117,3 +117,61 @@ jobs:
             echo "attempt $attempt: not available yet, waiting a minute"; sleep 60
           done
           echo "$VERSION is still not usable from Maven Central after 30 minutes"; exit 1
+
+      # the plugins of the same release, from Maven Central (the Gradle plugin through its marker there)
+      - uses: gradle/actions/setup-gradle@v6
+      - name: The Maven and the Gradle plugin from Maven Central
+        env:
+          VERSION: ${{ needs.promote.outputs.version }}
+        run: |
+          set -euo pipefail
+          it=$RUNNER_TEMP/plugins-it
+          mkdir -p "$it/maven" "$it/gradle"
+          (cd "$it/maven" && mvn --batch-mode -q "io.github.krm-demo:th-tool-maven-plugin:$VERSION:run" \
+            "-Dth-tool.args=eval '1 + 2 * 3'" | tee out.txt && grep -qx 7 out.txt)
+          cat > "$it/gradle/settings.gradle.kts" <<KTS
+          pluginManagement { repositories { mavenCentral() } }
+          dependencyResolutionManagement { repositories { mavenCentral() } }
+          rootProject.name = "plugins-it"
+          KTS
+          cat > "$it/gradle/build.gradle.kts" <<KTS
+          plugins { id("io.github.krm-demo.th-tool") version "$VERSION" }
+          tasks.register<org.krmdemo.thtool.gradle.ThTool>("calc") { args("eval", "1 + 2 * 3") }
+          KTS
+          ./gradlew -q -p "$it/gradle" calc | tee "$it/gradle/out.txt" && grep -qx 7 "$it/gradle/out.txt"
+          echo "### th-tool-maven-plugin and th-tool-gradle-plugin $VERSION work from Maven Central" >> "$GITHUB_STEP_SUMMARY"
+
+  # The Gradle plugin on the Gradle Plugin Portal, where "plugins { id(...) version ... }" finds it with no repository.
+  # Secrets GRADLE_PUBLISH_KEY and GRADLE_PUBLISH_SECRET: an API key of https://plugins.gradle.org (signed in with the
+  # GitHub account krm-demo, which owns the ids io.github.krm-demo.*). Without them the job only says so.
+  gradle-plugin-portal:
+    needs: promote
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.promote.outputs.version }}
+      GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+      GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+    steps:
+      - name: Without the secrets of the Plugin Portal
+        if: env.GRADLE_PUBLISH_KEY == '' || env.GRADLE_PUBLISH_SECRET == ''
+        run: |
+          echo "### Gradle Plugin Portal: skipped, the secrets GRADLE_PUBLISH_KEY / GRADLE_PUBLISH_SECRET are not set" >> "$GITHUB_STEP_SUMMARY"
+          echo "The plugin is on Maven Central with its marker: pluginManagement { repositories { mavenCentral() } } finds it" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v7
+        if: env.GRADLE_PUBLISH_KEY != '' && env.GRADLE_PUBLISH_SECRET != ''
+        with:
+          ref: ${{ env.VERSION }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        if: env.GRADLE_PUBLISH_KEY != '' && env.GRADLE_PUBLISH_SECRET != ''
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+        if: env.GRADLE_PUBLISH_KEY != '' && env.GRADLE_PUBLISH_SECRET != ''
+      - name: publishPlugins
+        if: env.GRADLE_PUBLISH_KEY != '' && env.GRADLE_PUBLISH_SECRET != ''
+        run: |
+          set -euo pipefail
+          ./gradlew :th-tool-gradle-plugin:publishPlugins "-Pversion=$VERSION" "-Pcu.repo.ref=$VERSION"
+          echo "### th-tool-gradle-plugin $VERSION: https://plugins.gradle.org/plugin/io.github.krm-demo.th-tool/$VERSION" >> "$GITHUB_STEP_SUMMARY"
