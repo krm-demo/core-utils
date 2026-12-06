@@ -1,5 +1,5 @@
-# Gradle. Everything generated goes into build/ of the project or module (the workflows too: build/catalog,
-# build/os-matrix, ...), never next to its sources, so nothing generated needs a line here.
+# Gradle. Everything generated goes into build/ of the project or module, never next to its sources; the workflows
+# write into build/ or outside the checkout. So nothing generated needs a line here.
 .gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
