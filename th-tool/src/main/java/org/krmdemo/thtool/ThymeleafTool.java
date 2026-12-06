@@ -443,7 +443,7 @@ public class ThymeleafTool implements Runnable {
                     + " " + System.getProperty("os.arch") + ")" : ""),
                 built,
                 "Java " + Runtime.version() + " (" + System.getProperty("java.vendor") + ")"));
-            // the native binary of a release: from which jars and by which workflow run (th-tool/build.gradle.kts)
+            // the native binary of a release: from which jars and by which workflow run (written by krm-demo/th-tool-native)
             Map<String, String> nativeBuild = CuProperties.propsMapResource(NATIVE_BUILD_INFO);
             if (nativeBuild.containsKey("native.source")) {
                 lines.add("native binary of " + nativeBuild.get("native.source") + " by " + nativeBuild.get("native.url"));
@@ -452,7 +452,7 @@ public class ThymeleafTool implements Runnable {
         }
 
         /**
-         * @return {@code true} in a native binary of GraalVM (native-image), {@code false} on the JVM
+         * @return {@code true} in a native binary (krm-demo/th-tool-native), {@code false} on the JVM
          */
         static boolean isNative() {
             return System.getProperty("org.graalvm.nativeimage.imagecode") != null;

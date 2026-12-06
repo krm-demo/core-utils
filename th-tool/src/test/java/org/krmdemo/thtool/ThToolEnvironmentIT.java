@@ -112,7 +112,7 @@ class ThToolEnvironmentIT {
         for (String name : List.of("os.name", "os.arch", "file.separator", "path.separator", "line.separator", "user.home")) {
             String expected = System.getProperty(name);
             if (name.equals("os.name") && expected.startsWith("Windows")) {
-                // a native binary of GraalVM names newer Windows by an older table ("Windows Server 2022" on 2025)
+                // a native binary names newer Windows by an older table ("Windows Server 2022" on 2025)
                 assertThat(env.path(name).asText()).as("%s of%n%s", name, report).startsWith("Windows");
                 continue;
             }

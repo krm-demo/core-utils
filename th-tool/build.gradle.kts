@@ -2,7 +2,6 @@ plugins {
     id("cu.library-conventions")
     id("cu.javadoc-conventions")
     application
-    alias(libs.plugins.graalvm.native)
 }
 
 description = "Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables"
@@ -40,8 +39,6 @@ dependencies {
     implementation(libs.slf4j.api)
     runtimeOnly(libs.logback.classic)
 
-    // ThToolFeature: used only when native-image builds the native binary (provided by GraalVM there)
-    compileOnly(libs.graalvm.nativeimage)
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
     annotationProcessor(libs.picocli.codegen)
@@ -52,21 +49,6 @@ dependencies {
 // the option of picocli's annotation processor, which runs only on the main sources (not on the tests)
 tasks.compileJava {
     options.compilerArgs.add("-Aproject=${project.group}/${project.name}")
-}
-
-// th-tool as a native binary of GraalVM: ./gradlew :th-tool:nativeCompile -> th-tool/build/native/nativeCompile/th-tool
-// It needs GraalVM 25 in GRAALVM_HOME (or JAVA_HOME). What it may reach by reflection is described in
-// src/main/resources/META-INF/native-image (see native-image/README.md); the examples check the binary with
-//   ./gradlew :th-tool:cliExamplesTest -Pth-tool.cmd=$PWD/th-tool/build/native/nativeCompile/th-tool
-graalvmNative {
-    toolchainDetection = false
-    binaries.named("main") {
-        imageName = "th-tool"
-        sharedLibrary = false
-        mainClass = application.mainClass
-        // the binary runs on every CPU of its architecture, not only on CPUs like the one of the build
-        buildArgs.add("-march=compatibility")
-    }
 }
 
 // The tool works on the whole repository (templates in site/, sources of core-utils, git history),

@@ -104,13 +104,14 @@ More (one kind of test, reports, the end-to-end tests through JBang): [docs/buil
 
 ## Install th-tool
 
-As a native binary: one file, no Java, starts in about 40 ms.
+Native binaries: see [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native).
 
 ```bash
-brew install krm-demo/native/th-tool       # macOS, Linux with Homebrew
-th-tool --version                          # the check: "th-tool 21.37.1 (native binary, ...)" and the workflow run that built it
+curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` says "command not found"; then open a new terminal
+jbang app install th-tool@krm-demo/core-utils          # the command th-tool, the newest release from Maven Central
+th-tool --version                                      # the check: "th-tool 21.35.1", the build time and the Java
 ```
 
-Windows (Scoop), Ubuntu and RHEL (`apt`, `dnf`), any Linux or macOS (`curl ... | sh`), the archives of every release, and th-tool through JBang
-from Maven Central (for an exact version in scripts): [th-tool/README.md, Install](th-tool/README.md#install). Every
-JBang step, with what each command prints: [docs/jbang-installation.md](docs/jbang-installation.md).
+Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
+[th-tool/README.md, Install](th-tool/README.md#install). Every step, with what each command prints:
+[docs/jbang-installation.md](docs/jbang-installation.md).

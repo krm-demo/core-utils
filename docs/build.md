@@ -63,14 +63,6 @@ th-tool/build/install/th-tool/bin/th-tool --help
 ./gradlew :th-tool:updateDocs                        # after a change of the help: th-tool/README.md and jbang-installation.md
 ```
 
-th-tool as a native binary needs GraalVM 25 in `GRAALVM_HOME` (see
-[th-tool/native-image/README.md](../th-tool/native-image/README.md)):
-
-```bash
-./gradlew :th-tool:nativeCompile                     # th-tool/build/native/nativeCompile/th-tool, about 1.5 minutes
-./gradlew :th-tool:cliExamplesTest -Pth-tool.cmd=$PWD/th-tool/build/native/nativeCompile/th-tool
-```
-
 ## As users get it: Maven local, then JBang
 
 ```bash

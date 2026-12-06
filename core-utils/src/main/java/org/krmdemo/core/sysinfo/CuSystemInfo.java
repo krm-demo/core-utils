@@ -23,8 +23,8 @@ import java.util.concurrent.Callable;
  * @param javaVersion    the full runtime version ({@link Runtime#version()})
  * @param javaVendor     the vendor of the runtime ({@code java.vendor})
  * @param vmName         the name of the virtual machine ({@code java.vm.name})
- * @param javaHome       the home directory of the runtime ({@code java.home}), {@code (native)} in a native binary
- *                       of GraalVM, which has no {@code java.home}
+ * @param javaHome       the home directory of the runtime ({@code java.home}), {@code (native)} in a native binary,
+ *                       which has no {@code java.home}
  * @param currentDir     the working directory ({@code user.dir})
  * @param tempDir        the temporary directory ({@code java.io.tmpdir})
  * @param pid            the id of this process
@@ -64,7 +64,7 @@ public record CuSystemInfo(
 
     private static final long MB = 1024 * 1024;
 
-    /** {@link #javaHome()} of a native binary of GraalVM, which has no {@code java.home} */
+    /** {@link #javaHome()} of a native binary, which has no {@code java.home} */
     public static final String NATIVE_JAVA_HOME = "(native)";
 
     /**

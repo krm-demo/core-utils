@@ -4,12 +4,9 @@ run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ git
 # PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
 # without building anything: the signed bundle attached to that pre-release is uploaded as it is.
 # Then the GitHub release becomes "latest", main moves to the next line (21.30-SNAPSHOT -> 21.31-SNAPSHOT),
-# and JBang checks the version as users get it from Maven Central. Only then native.yml builds the native binaries of
-# th-tool from those jars on Maven Central, attaches them to the release and tells Homebrew, Scoop, apt and dnf.
+# and JBang checks the version as users get it from Maven Central.
 #
 # Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD - a user token of https://central.sonatype.com
-#          TH_TOOL_CHANNELS_TOKEN - a fine-grained token with "Contents: read and write" on krm-demo/homebrew-native,
-#                                   scoop-native and linux-native (without it they are not told about the release)
 # The job runs in the environment "maven-central": require a reviewer there to approve every public release.
 
 on:
@@ -120,11 +117,3 @@ jobs:
             echo "attempt $attempt: not available yet, waiting a minute"; sleep 60
           done
           echo "$VERSION is still not usable from Maven Central after 30 minutes"; exit 1
-
-  native:
-    needs: [promote, verify]
-    uses: ./.github/workflows/native.yml
-    with:
-      version: ${{ needs.promote.outputs.version }}
-    secrets:
-      TH_TOOL_CHANNELS_TOKEN: ${{ secrets.TH_TOOL_CHANNELS_TOKEN }}
