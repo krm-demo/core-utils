@@ -37,7 +37,7 @@ The numbers count every test task of a module: for `th-tool` its unit tests and 
 ## Build
 
 ```bash
-./gradlew build          # compile, unit and integration tests, JavaDoc, coverage
+./gradlew clean build    # from scratch: compile, unit and integration tests, JavaDoc, coverage
 ```
 
 Everything else (one module, one kind of test, reports, th-tool from the sources, the end-to-end tests through

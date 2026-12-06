@@ -75,9 +75,8 @@ public class PathHistoryTest {
 
     @Test
     void testEmptyRepositoryAndNoRepository() throws Exception {
-        try (Git ignored = Git.init().setDirectory(dir.toFile()).call()) {
-            assertThat(PathHistory.of(dir.toFile(), "v", "**").isKnown()).isFalse();
-        }
+        Git.init().setDirectory(dir.toFile()).call().close();
+        assertThat(PathHistory.of(dir.toFile(), "v", "**").isKnown()).isFalse();
         File notRepo = Files.createDirectories(dir.resolve("plain")).toFile();
         assertThatThrownBy(() -> PathHistory.of(new File(notRepo, "missing"), "v", "**"))
             .isInstanceOf(UncheckedIOException.class);

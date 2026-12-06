@@ -74,7 +74,8 @@ class CuDumpTest {
         tricky.put("control", "bell\u0007");
         String json = CuDump.json(tricky).text();
         assertThat(json).contains("\"say \\\"hi\\\"\"", "\"line1\\nline2\\ttab \\\\ slash\"", "\"bell\\u0007\"");
-        assertThat(CuDump.MAPPER.readValue(json, Map.class)).isEqualTo(tricky);
+        Map<?, ?> back = CuDump.MAPPER.readValue(json, Map.class);
+        assertThat(back).isEqualTo(tricky);
     }
 
     @Test

@@ -18,8 +18,12 @@
 
 ```bash
 git clone https://github.com/krm-demo/core-utils.git && cd core-utils
-./gradlew build
+./gradlew clean build
 ```
+
+`clean` deletes the `build/` folders first, so nothing from an earlier build (classes of deleted sources, old
+reports, a stale JavaDoc) gets into the result. Without it Gradle rebuilds only what changed, which is faster and
+usually right; use `clean build` before you trust a result, and after switching branches or updating Gradle.
 
 `build` does the same as the workflow [`build`](../.github/workflows/build.yml) on every pull request. For every
 module it compiles, runs the unit tests and JavaDoc, and makes the coverage. On top of that, th-tool runs its

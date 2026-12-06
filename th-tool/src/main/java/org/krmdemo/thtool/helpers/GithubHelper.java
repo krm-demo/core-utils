@@ -25,7 +25,7 @@ public class GithubHelper {
     /**
      * The name of <b>{@code th-tool}</b>-variable, which is loaded from {@code var-github.json}-file
      * that becomes available in GitHub-workflows via following instruction in {@code run}-step:
-     * {@snippet : echo '${{ toJson(github) }}' > site/th-vars/var-github.json }
+     * {@code echo '${{ toJson(github) }}' > site/th-vars/var-github.json}
      */
     public static final String VAR_NAME__GITHUB = "github";
 
