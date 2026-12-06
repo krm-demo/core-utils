@@ -11,6 +11,7 @@
 [![Test site](https://img.shields.io/badge/test--site-th--tool-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-test-site/processed/)
 [![Reports of main](https://img.shields.io/badge/reports-tests_%C2%B7_coverage_of_main-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/)
 [![Tested on](https://img.shields.io/badge/tested_on-Ubuntu_%C2%B7_Red_Hat_%C2%B7_macOS_%C2%B7_Windows-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/os-matrix/)
+[![Native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://github.com/krm-demo/th-tool-native)
 [![th-tool reference](https://img.shields.io/badge/docs-th--tool_%26_cu-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/th-tool.md)
 [![Structure](https://img.shields.io/badge/docs-structure_%C2%B7_build_%C2%B7_releases-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/structure.md)
 
@@ -104,7 +105,17 @@ More (one kind of test, reports, the end-to-end tests through JBang): [docs/buil
 
 ## Install th-tool
 
-Native binaries: see [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native).
+**Native binary** (one file, no Java, starts in ~40 ms instead of ~570 ms), built from the jars on Maven Central by
+[krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native):
+
+| System | Install |
+|---|---|
+| macOS, Linux with [Homebrew](https://brew.sh) | `brew install krm-demo/native/th-tool` ([krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native)) |
+| Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native`, then `scoop install krm-demo-native/th-tool` ([krm-demo/scoop-native](https://github.com/krm-demo/scoop-native)) |
+| Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023 | `apt` or `dnf` from [krm-demo/linux-native](https://github.com/krm-demo/linux-native) |
+| any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` |
+
+**On the JVM** with [JBang](https://www.jbang.dev/), the same release from Maven Central:
 
 ```bash
 curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` says "command not found"; then open a new terminal
