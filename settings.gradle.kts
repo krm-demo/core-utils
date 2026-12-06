@@ -21,4 +21,6 @@ include(
     "core-utils-javadoc",  // JavaDoc taglets {@cu.src}, {@cu.tested}, {@cu.img}, {@cu.latex}, {@cu.dot}
     "core-utils-index",    // @CU + annotation processor: the utility classes behind the template variable "cu"
     "th-tool",             // command-line tool built on core-utils and Thymeleaf
+    "th-tool-gradle-plugin", // th-tool in a Gradle build (Gradle Plugin Portal, id io.github.krm-demo.th-tool)
+    "th-tool-maven-plugin",  // th-tool in a Maven build (Maven Central, goals th-tool:run, :process, :process-dir)
 )

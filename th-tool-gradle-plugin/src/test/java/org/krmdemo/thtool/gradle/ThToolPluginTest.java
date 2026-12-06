@@ -1,0 +1,127 @@
+package org.krmdemo.thtool.gradle;
+
+import org.gradle.testkit.runner.BuildResult;
+import org.gradle.testkit.runner.GradleRunner;
+import org.gradle.testkit.runner.TaskOutcome;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The plugin in real builds (Gradle TestKit), with th-tool of this build as the configuration {@code thTool}
+ * (the system property {@code th-tool.classpath}), so nothing comes from Maven Central.
+ */
+class ThToolPluginTest {
+
+    @TempDir
+    Path projectDir;
+
+    /** the build script: the plugin, th-tool of this build, then the given lines */
+    void buildScript(String... lines) throws IOException {
+        String classpath = System.getProperty("th-tool.classpath").replace("\\", "/");
+        List<String> script = new ArrayList<>(List.of(
+            "plugins {",
+            "    id(\"io.github.krm-demo.th-tool\")",
+            "}",
+            "dependencies {",
+            "    thTool(files(\"\"\"" + classpath + "\"\"\".split(\"" + java.io.File.pathSeparator + "\")))",
+            "}"));
+        script.addAll(Arrays.asList(lines));
+        write("settings.gradle.kts", "rootProject.name = \"demo\"");
+        write("build.gradle.kts", String.join("\n", script));
+    }
+
+    void write(String path, String text) throws IOException {
+        Path file = projectDir.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text + "\n", StandardCharsets.UTF_8);
+    }
+
+    String read(String path) throws IOException {
+        return Files.readString(projectDir.resolve(path), StandardCharsets.UTF_8);
+    }
+
+    BuildResult build(String... args) {
+        List<String> all = new ArrayList<>(Arrays.asList(args));
+        all.add("--configuration-cache");
+        all.add("--stacktrace");
+        return GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
+            .withArguments(all).forwardOutput().build();
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Test
+    void eval() throws IOException {
+        buildScript(
+            "tasks.register<org.krmdemo.thtool.gradle.ThTool>(\"calc\") {",
+            "    args(\"eval\", \"1 + 2 * 3\")",
+            "}");
+        BuildResult result = build("calc", "--quiet");
+        assertThat(result.getOutput().strip()).isEqualTo("7");
+    }
+
+    @Test
+    void process() throws IOException {
+        write("README.md.th", "# [(${cu.capitalize('demo')})]\n\n2 + 3 = [(${2 + 3})]");
+        buildScript(
+            "tasks.register<org.krmdemo.thtool.gradle.ThTool>(\"readme\") {",
+            "    args(\"process\", \"README.md.th\", \"--output\", \"README.md\")",
+            "    inputs.file(\"README.md.th\")",
+            "    outputs.file(\"README.md\")",
+            "}");
+        assertThat(build("readme").task(":readme").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(read("README.md")).isEqualToNormalizingNewlines("# Demo\n\n2 + 3 = 5\n");
+        assertThat(build("readme").task(":readme").getOutcome()).isEqualTo(TaskOutcome.UP_TO_DATE);
+    }
+
+    @Test
+    void processDir() throws IOException {
+        write("src/site/index.html", "<h1>[(${1 + 1})]</h1>");
+        write("src/site/docs/page.md", "Two: [(${1 + 1})]");
+        buildScript(
+            "tasks.register<org.krmdemo.thtool.gradle.ThToolProcessDir>(\"site\") {",
+            "    inputDir = layout.projectDirectory.dir(\"src/site\")",
+            "    outputDir = layout.buildDirectory.dir(\"site\")",
+            "}");
+        assertThat(build("site").task(":site").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(read("build/site/index.html")).contains("<h1>2</h1>");
+        assertThat(read("build/site/docs/page.md")).contains("Two: 2");
+    }
+
+    @Test
+    void examplePages() throws IOException {
+        buildScript(
+            "plugins.apply(\"java\")",
+            "tasks.register<org.krmdemo.thtool.gradle.ThToolExample>(\"coverage\") {",
+            "    example = \"jacoco-coverage\"",
+            "    input = file(\"\"\"" + System.getProperty("jacoco-sample").replace("\\", "/") + "\"\"\")",
+            "    title = \"Coverage of the sample\"",
+            "    output = layout.buildDirectory.file(\"pages/coverage.html\")",
+            "}");
+        BuildResult result = build("thToolRuntimeInfo", "coverage", "tasks", "--group", "th-tool");
+        assertThat(read("build/reports/th-tool/runtime-info.html")).contains("<html");
+        assertThat(read("build/pages/coverage.html")).contains("Coverage of the sample");
+        assertThat(result.getOutput()).contains("thToolRuntimeInfo", "thToolBuildInfo");
+    }
+
+    @Test
+    void anErrorFailsTheTask() throws IOException {
+        buildScript(
+            "tasks.register<org.krmdemo.thtool.gradle.ThTool>(\"typo\") {",
+            "    args(\"evl\", \"1\")",
+            "}");
+        BuildResult result = GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
+            .withArguments("typo").buildAndFail();
+        assertThat(result.getOutput()).contains("did you mean", "eval");
+    }
+}
