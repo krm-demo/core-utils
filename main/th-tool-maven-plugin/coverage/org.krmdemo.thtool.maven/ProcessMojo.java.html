@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProcessMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool-maven-plugin</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.maven</a> &gt; <span class="el_source">ProcessMojo.java</span></div><h1>ProcessMojo.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.maven;
+
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.LifecyclePhase;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Renders templates: {@code th-tool process [--output OUTPUT] TEMPLATE...}.
+ * &lt;pre&gt;
+ * &amp;lt;execution&amp;gt;
+ *   &amp;lt;id&amp;gt;readme&amp;lt;/id&amp;gt;
+ *   &amp;lt;goals&amp;gt;&amp;lt;goal&amp;gt;process&amp;lt;/goal&amp;gt;&amp;lt;/goals&amp;gt;
+ *   &amp;lt;configuration&amp;gt;
+ *     &amp;lt;templates&amp;gt;&amp;lt;template&amp;gt;README.md.th&amp;lt;/template&amp;gt;&amp;lt;/templates&amp;gt;
+ *     &amp;lt;output&amp;gt;README.md&amp;lt;/output&amp;gt;
+ *   &amp;lt;/configuration&amp;gt;
+ * &amp;lt;/execution&amp;gt;
+ * &lt;/pre&gt;
+ */
+@Mojo(name = &quot;process&quot;, defaultPhase = LifecyclePhase.GENERATE_RESOURCES, threadSafe = true)
+<span class="nc" id="L26">public class ProcessMojo extends AbstractThToolMojo {</span>
+
+    /** the templates ({@code *.th}) */
+    @Parameter(required = true)
+    protected List&lt;File&gt; templates;
+
+    /** the file (one template) or the directory (several) to write; without it the result goes to the build output */
+    @Parameter(property = &quot;th-tool.output&quot;)
+    protected File output;
+
+    @Override
+    protected List&lt;String&gt; commandArgs() throws MojoExecutionException {
+<span class="nc" id="L38">        List&lt;String&gt; args = new ArrayList&lt;&gt;(List.of(&quot;process&quot;));</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (output != null) {</span>
+<span class="nc" id="L40">            args.add(&quot;--output&quot;);</span>
+<span class="nc" id="L41">            args.add(output.getAbsolutePath());</span>
+        }
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        for (File template : templates) {</span>
+<span class="nc" id="L44">            args.add(template.getAbsolutePath());</span>
+<span class="nc" id="L45">        }</span>
+<span class="nc" id="L46">        return args;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
