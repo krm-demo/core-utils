@@ -59,6 +59,28 @@ class ThToolClipboardRealTest {
         }
     }
 
+    /** PowerShell: prints the format "HTML Format" of the clipboard, its bytes decoded as UTF-8 */
+    static final String WIN32_HTML_READER = """
+        Add-Type -Namespace W -Name Clip -MemberDefinition '
+          [DllImport("user32.dll")] public static extern bool OpenClipboard(System.IntPtr owner);
+          [DllImport("user32.dll")] public static extern bool CloseClipboard();
+          [DllImport("user32.dll")] public static extern uint RegisterClipboardFormat(string name);
+          [DllImport("user32.dll")] public static extern System.IntPtr GetClipboardData(uint format);
+          [DllImport("kernel32.dll")] public static extern System.IntPtr GlobalLock(System.IntPtr mem);
+          [DllImport("kernel32.dll")] public static extern bool GlobalUnlock(System.IntPtr mem);
+          [DllImport("kernel32.dll")] public static extern System.UIntPtr GlobalSize(System.IntPtr mem);'
+        if (-not [W.Clip]::OpenClipboard([IntPtr]::Zero)) { throw 'cannot open the clipboard' }
+        try {
+          $h = [W.Clip]::GetClipboardData([W.Clip]::RegisterClipboardFormat('HTML Format'))
+          if ($h -eq [IntPtr]::Zero) { throw 'no HTML Format on the clipboard' }
+          $p = [W.Clip]::GlobalLock($h)
+          $bytes = New-Object byte[] ([W.Clip]::GlobalSize($h).ToUInt64())
+          [Runtime.InteropServices.Marshal]::Copy($p, $bytes, 0, $bytes.Length)
+          [void][W.Clip]::GlobalUnlock($h)
+          [Console]::Out.Write([Text.Encoding]::UTF8.GetString($bytes).TrimEnd([char]0))
+        } finally { [void][W.Clip]::CloseClipboard() }
+        """;
+
     /** what the clipboard holds as text or as HTML, read by the tools of the system */
     static String paste(String kind) throws IOException, InterruptedException {
         List<String> cmd = new ArrayList<>();
@@ -67,11 +89,13 @@ class ThToolClipboardRealTest {
                 "ObjC.import('AppKit'); ObjC.unwrap($.NSPasteboard.generalPasteboard.stringForType('"
                     + (kind.equals("html") ? "public.html" : "public.utf8-plain-text") + "'))"));
         } else if (WINDOWS) {
-            String script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Add-Type -AssemblyName "
-                + "System.Windows.Forms; " + (kind.equals("html")
-                ? "[System.Windows.Forms.Clipboard]::GetText([System.Windows.Forms.TextDataFormat]::Html)"
-                : "[System.Windows.Forms.Clipboard]::GetText()");
-            cmd.addAll(List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-STA", "-Command", script));
+            // HTML: the raw bytes of "HTML Format" (UTF-8 by its specification), read through Win32 as Word or a
+            // browser reads them; Clipboard.GetText(Html) of .NET decodes them with the wrong code page
+            String script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + (kind.equals("html")
+                ? WIN32_HTML_READER
+                : "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Clipboard]::GetText()");
+            cmd.addAll(List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-STA", "-EncodedCommand",
+                java.util.Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE))));
         } else if (System.getenv("WAYLAND_DISPLAY") != null) {
             cmd.addAll(List.of("wl-paste", "--no-newline", "--type", kind.equals("html") ? "text/html" : "text/plain"));
         } else {
