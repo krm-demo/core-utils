@@ -53,7 +53,9 @@ class ThToolClipboardRealTest {
         }
         String note = ThToolClipboard.copy(HTML, As.AUTO, "card.html");
         assertThat(note).startsWith("copied to the clipboard as HTML");
-        assertThat(paste("html")).contains("<h1>th-tool</h1>").contains(HTML.substring(HTML.indexOf("Ёлка")));
+        // Windows wraps the body in <!--StartFragment--> ... <!--EndFragment--> (CF_HTML)
+        String paragraph = HTML.substring(HTML.indexOf("<p>"), HTML.indexOf("</p>") + 4);
+        assertThat(paste("html")).contains("<h1>th-tool</h1>").contains(paragraph);
         if (MAC || WINDOWS) {
             assertThat(paste("text")).isEqualTo(HTML);  // the source as plain text too
         }
