@@ -11,6 +11,8 @@ else to install.
 
 ## Install
 
+Native binaries: see [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native).
+
 Three steps. Each ends with a check, so you can tell at once whether it worked. Skip a step if its check already
 passes.
 

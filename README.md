@@ -104,6 +104,8 @@ More (one kind of test, reports, the end-to-end tests through JBang): [docs/buil
 
 ## Install th-tool
 
+Native binaries: see [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native).
+
 ```bash
 curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` says "command not found"; then open a new terminal
 jbang app install th-tool@krm-demo/core-utils          # the command th-tool, the newest release from Maven Central
