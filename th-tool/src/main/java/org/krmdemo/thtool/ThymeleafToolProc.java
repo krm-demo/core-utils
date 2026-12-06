@@ -49,6 +49,25 @@ public class ThymeleafToolProc implements Callable<Integer> {
         })
     String output;
 
+    @Option(names = "--clip",
+        description = {"put the result on the clipboard instead of the standard output,",
+            "ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor"})
+    boolean clip;
+
+    @Option(names = "--clip-as", paramLabel = "AS",
+        converter = ThToolClipboard.As.Converter.class, completionCandidates = ThToolClipboard.As.Names.class,
+        description = {
+            "what the result goes on the clipboard as (implies @|yellow --clip|@):",
+            "@|yellow auto|@ (default: by the name of the template), @|yellow text|@,",
+            "@|yellow html|@ (pastes as formatted content into an email), @|yellow svg|@"
+        })
+    ThToolClipboard.As clipAs;
+
+    /** @return whether the result goes to the clipboard */
+    private boolean toClipboard() {
+        return clip || clipAs != null;
+    }
+
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     boolean usageHelpRequested;
 
@@ -67,6 +86,13 @@ public class ThymeleafToolProc implements Callable<Integer> {
                     "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
             }
         }
+        if (toClipboard() && output != null) {
+            throw ThToolException.usage("--clip and --output cannot be used together",
+                "the result goes either to the clipboard or into a file");
+        } else if (toClipboard() && inputTemplates.size() > 1) {
+            throw ThToolException.usage("--clip takes one template, not " + inputTemplates.size(),
+                "render several templates into a directory: --output DIR/");
+        }
         File outputLocation = output == null ? null : new File(output);
         boolean intoDir = outputLocation != null
             && (outputLocation.isDirectory() || output.endsWith("/") || output.endsWith(File.separator)
@@ -80,7 +106,10 @@ public class ThymeleafToolProc implements Callable<Integer> {
         tt.templateEngine.addTemplateResolver(fileResolver());
         for (File template : inputTemplates) {
             String content = process(tt, template);
-            if (outputLocation == null) {
+            if (toClipboard()) {
+                String note = ThToolClipboard.copy(content, clipAs, outputName(template));
+                System.err.println(ThToolHelp.note(tt.ansi, note));
+            } else if (outputLocation == null) {
                 System.out.print(content);  // the only output to the standard output
             } else {
                 Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();

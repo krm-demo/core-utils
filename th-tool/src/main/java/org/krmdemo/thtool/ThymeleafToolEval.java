@@ -62,6 +62,25 @@ public class ThymeleafToolEval implements Callable<Integer> {
         description = {"write the value into this file (directories are created)", "instead of the standard output"})
     Path output;
 
+    @Option(names = "--clip",
+        description = {"put the value on the clipboard instead of the standard output,",
+            "ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor"})
+    boolean clip;
+
+    @Option(names = "--clip-as", paramLabel = "AS",
+        converter = ThToolClipboard.As.Converter.class, completionCandidates = ThToolClipboard.As.Names.class,
+        description = {
+            "what the value goes on the clipboard as (implies @|yellow --clip|@):",
+            "@|yellow auto|@ (default: by the format and the value), @|yellow text|@,",
+            "@|yellow html|@ (pastes as formatted content into an email), @|yellow svg|@"
+        })
+    ThToolClipboard.As clipAs;
+
+    /** @return whether the value goes to the clipboard */
+    private boolean toClipboard() {
+        return clip || clipAs != null;
+    }
+
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     boolean usageHelpRequested;
 
@@ -120,6 +139,14 @@ public class ThymeleafToolEval implements Callable<Integer> {
         Object value = tt.evaluate(expression);
         if (value == null) {
             unknownVariable(expression);
+        }
+        if (toClipboard() && output != null) {
+            throw ThToolException.usage("--clip and --output cannot be used together",
+                "the value goes either to the clipboard or into a file");
+        } else if (toClipboard()) {
+            String text = render(value, format, Ansi.OFF, expression);
+            System.err.println(ThToolHelp.note(tt.ansi, ThToolClipboard.copy(text, clipAs, format.id)));
+            return 0;
         }
         if (output != null) {
             ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression));

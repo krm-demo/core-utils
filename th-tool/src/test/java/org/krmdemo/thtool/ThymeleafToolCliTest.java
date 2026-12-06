@@ -214,6 +214,43 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void processAndEvalToTheClipboard() throws IOException {
+        List<String> copied = new ArrayList<>();
+        ThToolClipboard.Runner realRunner = ThToolClipboard.runner;
+        var realBackend = ThToolClipboard.backendOfThisSystem;
+        ThToolClipboard.backendOfThisSystem = () -> new ThToolClipboard.Linux("xclip");
+        ThToolClipboard.runner = (command, env, input, dir) ->
+            copied.add(command.get(command.size() - 1) + ": " + Files.readString(input).replace("\r\n", "\n"));
+        try {
+            Path page = write(tmp.resolve("page.html.th"), "<p>[(${person.name})]</p>");
+            assertThat(run("process", "--clip", page.toString())).isZero();
+            assertThat(out()).as("nothing to the standard output").isEmpty();
+            assertThat(err()).contains("copied to the clipboard as HTML (--clip-as=text for its source) (10 bytes)");
+            assertThat(run("process", "--clip-as=text", page.toString())).isZero();
+            assertThat(run("eval", "--clip", "person.name")).isZero();
+            assertThat(run("eval", "--clip", "--format", "json", "person")).isZero();
+            assertThat(copied).hasSize(4).startsWith("text/html: <p>Ann</p>", "UTF8_STRING: <p>Ann</p>", "UTF8_STRING: Ann");
+            assertThat(copied.get(3)).as("JSON, without colors").startsWith("UTF8_STRING: {").contains("Ann")
+                .doesNotContain("\u001b");
+
+            Path other = write(tmp.resolve("t.txt"), "x");
+            assertThat(run("process", "--clip", page.toString(), other.toString())).isEqualTo(2);
+            assertThat(err()).contains("--clip takes one template, not 2");
+            assertThat(run("process", "--clip", "-o", tmp.resolve("o.html").toString(), page.toString())).isEqualTo(2);
+            assertThat(err()).contains("--clip and --output cannot be used together");
+            assertThat(run("eval", "--clip-as=png", "1")).isEqualTo(2);
+            assertThat(err()).contains("'png' is not a kind of clipboard content");
+
+            ThToolClipboard.backendOfThisSystem = () -> ThToolClipboard.backend("Linux", Map.of(), c -> false);
+            assertThat(run("eval", "--clip", "1 + 2")).isEqualTo(1);
+            assertThat(err()).contains("error: no clipboard here").contains("hint: write the result into a file");
+        } finally {
+            ThToolClipboard.runner = realRunner;
+            ThToolClipboard.backendOfThisSystem = realBackend;
+        }
+    }
+
+    @Test
     void processMissingTemplate() {
         assertThat(run("process", tmp.resolve("missing.txt").toString())).isEqualTo(1);
         assertThat(err()).startsWith("error: no template '" + tmp.resolve("missing.txt") + "'\n")
