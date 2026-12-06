@@ -64,10 +64,23 @@ and push to main:
 | `macos-arm64`, `macos-x64` | `macos-latest`, `macos-15-intel` | |
 | `windows-x64` | `windows-latest` | `th-tool.exe` in a `.zip` |
 
-An internal release (`release-internal.yml`) calls it with its version and attaches the archives and
-`th-tool-<version>-checksums.txt` to the GitHub pre-release. The public release (`release-public.yml`) then writes the
-Homebrew formula ([homebrew-formula.sh](../../.github/native/homebrew-formula.sh)) into
-[krm-demo/homebrew-tap](https://github.com/krm-demo/homebrew-tap) and the Scoop manifest
-([scoop-manifest.sh](../../.github/native/scoop-manifest.sh)) into
-[krm-demo/scoop-bucket](https://github.com/krm-demo/scoop-bucket), with the secret `TH_TOOL_TAP_TOKEN`. In a binary
-built by a release, the second line of `th-tool --version` is the link to that workflow run.
+The binaries of a release are built only after the public release (`release-public.yml`): once JBang has checked the
+version on Maven Central, it calls native.yml with that version. Each binary is made by the standalone build
+[release/](release/) from the jars that Maven Central serves for the version, not from the sources, and is checked
+with the examples of the release tag. Then native.yml:
+
+1. checks that `th-tool-<version>.jar` has the same SHA-256 on the GitHub release, on Maven Central and in every
+   build;
+2. attaches the archives and `th-tool-<version>-checksums.txt` to the GitHub release;
+3. sends `repository_dispatch` (`th-tool-release`, with the version) to the channel repositories, with the secret
+   `TH_TOOL_CHANNELS_TOKEN`. Each of them writes its package from the checksums, tests an install, and only then
+   publishes it:
+
+| Repository | For | Install |
+|---|---|---|
+| [krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native) | macOS, Linux | `brew install krm-demo/native/th-tool` |
+| [krm-demo/scoop-native](https://github.com/krm-demo/scoop-native) | Windows | `scoop install krm-demo-native/th-tool` |
+| [krm-demo/linux-native](https://github.com/krm-demo/linux-native) | Ubuntu, RHEL 9, Amazon Linux 2023 | `apt install th-tool`, `dnf install th-tool` (signed repositories) |
+
+To build the binaries of a public release again (and tell the channels again): Actions → native → Run workflow, with
+the version. The last line of `th-tool --version` of such a binary names the jars and links that workflow run.

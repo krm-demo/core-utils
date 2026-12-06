@@ -107,10 +107,10 @@ More (one kind of test, reports, the end-to-end tests through JBang): [docs/buil
 As a native binary: one file, no Java, starts in about 40 ms.
 
 ```bash
-brew install krm-demo/tap/th-tool          # macOS, Linux with Homebrew
+brew install krm-demo/native/th-tool       # macOS, Linux with Homebrew
 th-tool --version                          # the check: "th-tool 21.37.1 (native binary, ...)" and the workflow run that built it
 ```
 
-Windows (Scoop), Linux without Homebrew (`curl ... | sh`), the archives of every release, and th-tool through JBang
+Windows (Scoop), Ubuntu and RHEL (`apt`, `dnf`), any Linux or macOS (`curl ... | sh`), the archives of every release, and th-tool through JBang
 from Maven Central (for an exact version in scripts): [th-tool/README.md, Install](th-tool/README.md#install). Every
 JBang step, with what each command prints: [docs/jbang-installation.md](docs/jbang-installation.md).

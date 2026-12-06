@@ -22,8 +22,10 @@ Two ways, both end with the same check:
 
 | System | Install | Update | Remove |
 |---|---|---|---|
-| macOS, Linux with [Homebrew](https://brew.sh) | `brew install krm-demo/tap/th-tool` | `brew upgrade th-tool` | `brew uninstall th-tool` |
-| Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo https://github.com/krm-demo/scoop-bucket`, then `scoop install th-tool` | `scoop update th-tool` | `scoop uninstall th-tool` |
+| macOS, Linux with [Homebrew](https://brew.sh) | `brew install krm-demo/native/th-tool` | `brew upgrade th-tool` | `brew uninstall th-tool` |
+| Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native`, then `scoop install krm-demo-native/th-tool` | `scoop update th-tool` | `scoop uninstall th-tool` |
+| Ubuntu 22.04+, Debian 12+ | the apt repository of [krm-demo/linux-native](https://github.com/krm-demo/linux-native#ubuntu-debian-amd64-arm64), then `sudo apt install th-tool` | `sudo apt upgrade th-tool` | `sudo apt remove th-tool` |
+| RHEL 9, Amazon Linux 2023 | the dnf repository of [krm-demo/linux-native](https://github.com/krm-demo/linux-native#rhel-9-rockyalma-9-amazon-linux-2023-x86_64-aarch64), then `sudo dnf install th-tool` | `sudo dnf upgrade th-tool` | `sudo dnf remove th-tool` |
 | macOS, Linux without Homebrew | `curl -fsSL https://raw.githubusercontent.com/krm-demo/core-utils/main/th-tool/install.sh \| sh` | the same again | `rm ~/.local/bin/th-tool` |
 
 The script [install.sh](install.sh) puts `th-tool` into `~/.local/bin` (another directory:

@@ -5,8 +5,7 @@ run-name: internal release by ${{ github.actor }} (#${{ github.run_number }})
 # (line from gradle.properties + next build number, like 21.30.4):
 #   - to GitHub Packages (Maven);
 #   - as a GitHub pre-release with the signed Maven Central bundle, the th-tool jar and the docs;
-#   - its documentation (JavaDoc + test report + coverage) to GitHub Pages under /<version>/;
-#   - the native binaries of th-tool for Linux, macOS and Windows, attached to the pre-release (native.yml).
+#   - its documentation (JavaDoc + test report + coverage) to GitHub Pages under /<version>/.
 # Nothing is committed: the version lives in the tag. release-public.yml promotes one of these pre-releases
 # to Maven Central without building again.
 
@@ -151,11 +150,5 @@ jobs:
   pages:
     needs: release
     uses: ./.github/workflows/pages.yml
-    with:
-      version: ${{ needs.release.outputs.version }}
-
-  native:
-    needs: release
-    uses: ./.github/workflows/native.yml
     with:
       version: ${{ needs.release.outputs.version }}
