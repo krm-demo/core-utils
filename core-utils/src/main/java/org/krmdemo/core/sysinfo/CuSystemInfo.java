@@ -23,7 +23,8 @@ import java.util.concurrent.Callable;
  * @param javaVersion    the full runtime version ({@link Runtime#version()})
  * @param javaVendor     the vendor of the runtime ({@code java.vendor})
  * @param vmName         the name of the virtual machine ({@code java.vm.name})
- * @param javaHome       the home directory of the runtime ({@code java.home})
+ * @param javaHome       the home directory of the runtime ({@code java.home}), {@code (native)} in a native binary,
+ *                       which has no {@code java.home}
  * @param currentDir     the working directory ({@code user.dir})
  * @param tempDir        the temporary directory ({@code java.io.tmpdir})
  * @param pid            the id of this process
@@ -63,6 +64,9 @@ public record CuSystemInfo(
 
     private static final long MB = 1024 * 1024;
 
+    /** {@link #javaHome()} of a native binary, which has no {@code java.home} */
+    public static final String NATIVE_JAVA_HOME = "(native)";
+
     /**
      * @return the facts about this JVM and host at this moment
      */
@@ -79,7 +83,7 @@ public record CuSystemInfo(
             Runtime.version().toString(),
             System.getProperty("java.vendor"),
             System.getProperty("java.vm.name"),
-            Path.of(System.getProperty("java.home")),
+            Path.of(System.getProperty("java.home", NATIVE_JAVA_HOME)),
             Path.of(System.getProperty("user.dir")),
             Path.of(System.getProperty("java.io.tmpdir")),
             self.pid(),

@@ -47,7 +47,7 @@ commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 # --- th-tool ------------------------------------------------------------------------------------------------
 # the command line of th-tool: sub-commands eval / process / process-dir, options, help with colors
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
-# annotation processor of picocli: checks the commands at compile time and writes GraalVM native-image config
+# annotation processor of picocli: checks the commands at compile time and writes their native-image config
 picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
 # the template engine of th-tool (Markdown, HTML, any text)
 thymeleaf = { module = "org.thymeleaf:thymeleaf", version.ref = "thymeleaf" }

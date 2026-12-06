@@ -2,7 +2,8 @@
 
 [← core-utils](../README.md) · [Install JBang step by step](../docs/jbang-installation.md) ·
 [Templates and `cu` in detail](../docs/th-tool.md) · [Gallery](../examples/th-tool/gallery/rendered) ·
-[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
+[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
+[Native binaries](https://github.com/krm-demo/th-tool-native)
 
 th-tool renders [Thymeleaf](https://www.thymeleaf.org/) templates (Markdown, HTML, SVG, any text) and evaluates
 expressions from the command line. Variables come from JSON and `.properties` files, and helpers cover text, files,
@@ -11,7 +12,18 @@ else to install.
 
 ## Install
 
-Three steps. Each ends with a check, so you can tell at once whether it worked. Skip a step if its check already
+**Native binary**: one file, no Java, starts in ~40 ms instead of ~570 ms. It is built from the jars of each release
+on Maven Central by [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native), which also explains how
+and has the archives for unpacking by hand:
+
+| System | Install |
+|---|---|
+| macOS, Linux with [Homebrew](https://brew.sh) | `brew install krm-demo/native/th-tool` ([krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native)) |
+| Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native`, then `scoop install krm-demo-native/th-tool` ([krm-demo/scoop-native](https://github.com/krm-demo/scoop-native)) |
+| Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023 | `apt` or `dnf` from [krm-demo/linux-native](https://github.com/krm-demo/linux-native) |
+| any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` |
+
+**On the JVM with JBang**: three steps. Each ends with a check, so you can tell at once whether it worked. Skip a step if its check already
 passes.
 
 **1. JBang.** Check with `jbang version`: it prints a version number. If it says `command not found`, install it:

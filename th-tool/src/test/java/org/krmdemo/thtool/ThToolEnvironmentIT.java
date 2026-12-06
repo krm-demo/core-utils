@@ -110,7 +110,13 @@ class ThToolEnvironmentIT {
 
         // the same machine as the JVM of this test
         for (String name : List.of("os.name", "os.arch", "file.separator", "path.separator", "line.separator", "user.home")) {
-            assertThat(env.path(name).asText()).as("%s of%n%s", name, report).isEqualTo(System.getProperty(name));
+            String expected = System.getProperty(name);
+            if (name.equals("os.name") && expected.startsWith("Windows")) {
+                // a native binary names newer Windows by an older table ("Windows Server 2022" on 2025)
+                assertThat(env.path(name).asText()).as("%s of%n%s", name, report).startsWith("Windows");
+                continue;
+            }
+            assertThat(env.path(name).asText()).as("%s of%n%s", name, report).isEqualTo(expected);
         }
         assertThat(Runtime.Version.parse(env.path("java.version").asText()).feature()).as("Java of th-tool").isGreaterThanOrEqualTo(21);
         assertThat(Path.of(env.path("user.dir").asText()).toRealPath()).as("the working directory").isEqualTo(dir.toRealPath());
