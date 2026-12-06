@@ -31,7 +31,7 @@ public interface BadgeVersionProvider {
     /**
      * Getting the HTML-badge that could be inserted at &lt;b&gt;{@code th-tool}&lt;/b&gt;-template,
      * according to the value of parameter {@code versionStr} in a following way:
-     * {@snippet : [(${ hhh.xxx.badgeHtml(versionStr) })] },
+     * {@code [(${ hhh.xxx.badgeHtml(versionStr) })]},
      * where {@code hhh} is the name of parent helper-variable
      * and {@code xxx} is a property that corresponds to the type of that badge.
      *
@@ -63,7 +63,7 @@ public interface BadgeVersionProvider {
     /**
      * Getting the 'GitHub-Markdown'-badge that could be inserted at &lt;b&gt;{@code th-tool}&lt;/b&gt;-template,
      * according to the value of parameter {@code versionStr} in a following way:
-     * {@snippet : [(${ hhh.xxx.badgeHtml(versionStr) })] },
+     * {@code [(${ hhh.xxx.badgeHtml(versionStr) })]},
      * where {@code hhh} is the name of parent helper
      * and {@code xxx} is a property that corresponds to the type of that badge.
      *
@@ -95,7 +95,7 @@ public interface BadgeVersionProvider {
     /**
      * Getting the taget URL for rendered badge that could be used to render custom links
      * that is available at &lt;b&gt;{@code th-tool}&lt;/b&gt;-template via following expression:
-     * {@snippet : [(${ hhh.xxx.targetUrl(versionStr) })] },
+     * {@code [(${ hhh.xxx.targetUrl(versionStr) })]},
      * where {@code hhh} is the name of parent helper
      * and {@code xxx} is a property that corresponds to the type of that badge.
      *

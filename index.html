@@ -39,9 +39,9 @@
   <section class="overview">
     <div class="card">
       <div class="label">Next internal release</div>
-      <div class="value">21.36.1</div>
+      <div class="value">21.36.2</div>
       <div class="links">
-        <a href="https://github.com/krm-demo/core-utils/commits/main">20 unreleased commits</a>
+        <a href="https://github.com/krm-demo/core-utils/commits/main">no unreleased commits</a>
         <a href="main/">reports of main</a>
         <a href="main/th-test-site/processed/">test site</a>
         <a href="main/gallery/">gallery</a>
@@ -49,12 +49,12 @@
     </div>
     <div class="card">
       <div class="label">Latest internal release</div>
-      <div class="value"><a href="#v21.30.4">21.30.4</a></div>
+      <div class="value"><a href="#v21.36.1">21.36.1</a></div>
       
       <div class="links">
-        <a href="21.30.4/core-utils/">docs</a>
-        <a href="21.30.4/core-utils/test-report/">tests</a>
-        <a href="https://github.com/krm-demo/core-utils/releases/tag/21.30.4">GitHub release</a>
+        <a href="21.36.1/core-utils/">docs</a>
+        <a href="21.36.1/core-utils/test-report/">tests</a>
+        <a href="https://github.com/krm-demo/core-utils/releases/tag/21.36.1">GitHub release</a>
       </div>
     </div>
     <div class="card">
@@ -73,147 +73,164 @@
     <button type="button" data-open="false">Collapse all</button>
   </div>
 
-  <details class="line" id="unreleased" open>
+  
+
+  <details class="line" id="line-21.36" open="open">
     <summary>
       <svg class="chev"><use href="#chev"/></svg>
-      <span class="name">Unreleased</span>
-      <span class="pill snapshot">next 21.36.1</span>
-      <span class="meta">20 commits on main after the latest release</span>
+      <span class="name">21.36</span>
+      <span class="pill current">current line</span>
+      
+      <span class="meta">1 release · 2026-12-06 (Sun)</span>
     </summary>
-    <ol class="commits">
-      <li>
-        <time>2026-12-06 (Sun)</time>
-        <time class="hm">22:39</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/771cf4082dae86c6859c3151eac13f8e85584632">771cf40</a>
-        <span class="msg">Merge pull request #41 from krm-demo/th-tool-clip</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:34</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/55582ee29c8161dd2c626d96eea9cc5c74e46925">55582ee</a>
-        <span class="msg">ThToolClipboardRealTest: Windows wraps the body in the fragment markers of CF_HTML</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:29</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/12422335d15cebd92d3196bfe42b62589a8f6e41">1242233</a>
-        <span class="msg">ThToolClipboardRealTest on Windows: read the raw bytes of HTML Format through Win32, as UTF-8</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:27</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/20530f83e5f93016a1951a4c2d3c28245a9b3c25">20530f8</a>
-        <span class="msg">Merge pull request #45 from krm-demo/tests-write-into-build</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:24</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/5757bf057abb7656070c56ab3784aa9c91df1fa4">5757bf0</a>
-        <span class="msg">th-tool --clip on the real clipboard: a test that copies and reads back, run by os-matrix on 4 systems</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:22</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/2a4cbc940bf901d5edb852d9e3b3d19a6072ec0b">2a4cbc9</a>
-        <span class="msg">Merge branch &#39;main&#39; into th-tool-clip</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:22</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/1303372663d7be61821efc24add1f541b2debf12">1303372</a>
-        <span class="msg">ThymeleafToolTest writes into th-tool/build/test-output, not into site/</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:21</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/51f378782a1614fc081a4d247d827b9037c3a46a">51f3787</a>
-        <span class="msg">Merge pull request #44 from krm-demo/gitignore-build-only</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:17</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/c353d26da79fa98466c3cb33e3e766a5697f544e">c353d26</a>
-        <span class="msg">.gitignore: the workflows write into build/ or outside the checkout</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">22:17</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/4dae5a58deb8607a4d6bc7df1e2bb06ef0178ea7">4dae5a5</a>
-        <span class="msg">.gitignore: generated files go into build/ only; drop the entries of the Maven-era outputs in site/</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">20:47</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/3467f786c300c9d77a9fb73482be82ece31a76ac">3467f78</a>
-        <span class="msg">README: install th-tool as a native binary (brew, scoop, apt, dnf, curl) with links to the native repos (#43)</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">20:33</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/5a8911ee31255cce254daa0bdd450c0a1649523f">5a8911e</a>
-        <span class="msg">th-tool: java.home and --version of a native binary; no GraalVM in core-utils (part of #42) (#40)</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">17:58</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/ffef5ea6da76583a6463686f7c885115d0483a24">ffef5ea</a>
-        <span class="msg">th-tool --clip: the result of eval and process on the clipboard, ready for Ctrl+V</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">01:50</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/5d0323349dc7f40e0d5739db743c358442f7bc66">5d03233</a>
-        <span class="msg">No warnings in the build: JavaDoc snippets, deprecated APIs, processor options; clean build in the docs (#39)</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">01:17</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/33615d8276d95bb5d9918da93d1d91bfb7f2584c">33615d8</a>
-        <span class="msg">The smart sliding grid moved to krm-demo/ai-plans-instr (#38)</span>
-      </li>
-      <li>
-        <time class="same">2026-12-06 (Sun)</time>
-        <time class="hm">00:01</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/a0f9a47dc8fb82da7ddbc44e791d85593e39b084">a0f9a47</a>
-        <span class="msg">Smart sliding grid: springs of grouped lines in place of a bar per hidden row (#37)</span>
-      </li>
-      <li>
-        <time>2026-12-05 (Sat)</time>
-        <time class="hm">23:34</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/221e6bc5a4fa9420c9c828deb2fe71dacdc32c33">221e6bc</a>
-        <span class="msg">Smart sliding grid: rows that fit around a focus, bars for the rest, no JavaScript (#35)</span>
-      </li>
-      <li>
-        <time class="same">2026-12-05 (Sat)</time>
-        <time class="hm">23:13</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/32e59ba07534fe150c5185a8af004bb7d6562ab0">32e59ba</a>
-        <span class="msg">Install th-tool: three steps with a check each, at the end of the README and in th-tool/README.md (#36)</span>
-      </li>
-      <li>
-        <time class="same">2026-12-05 (Sat)</time>
-        <time class="hm">22:41</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/41adeff9a5a046102b3d6eabc7f799b9be05a8ee">41adeff</a>
-        <span class="msg">README ends with how to build it; docs/build.md: every build command (#34)</span>
-      </li>
-      <li class="technical">
-        <time class="same">2026-12-05 (Sat)</time>
-        <time class="hm">22:12</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/21ad7a79e1d1cc6822219934cbc160702446c457">21ad7a7</a>
-        <span class="msg">Next line after the public release 21.35.1: 21.36-SNAPSHOT</span>
-      </li>
-    </ol>
-  </details>
 
-  <details class="line" id="line-21.35" open="open">
+    <details class="release" id="v21.36.1" open="open">
+      <summary>
+        <svg class="chev"><use href="#chev"/></svg>
+        <span class="name">21.36.1</span>
+        <span class="pill internal">internal</span>
+        <span class="meta">2026-12-06 (Sun) 22:39 · 20 commits</span>
+        <span class="links">
+          <a href="21.36.1/core-utils/">docs</a>
+          <a href="21.36.1/core-utils/test-report/">tests</a>
+          <a href="https://github.com/krm-demo/core-utils/tree/21.36.1">sources</a>
+          <a href="https://github.com/krm-demo/core-utils/releases/tag/21.36.1">release</a>
+          
+        </span>
+      </summary>
+      <ol class="commits">
+        <li class="tagged">
+          <time>2026-12-06 (Sun)</time>
+          <time class="hm">22:39</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/771cf4082dae86c6859c3151eac13f8e85584632">771cf40</a>
+          <span class="msg">Merge pull request #41 from krm-demo/th-tool-clip</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:34</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/55582ee29c8161dd2c626d96eea9cc5c74e46925">55582ee</a>
+          <span class="msg">ThToolClipboardRealTest: Windows wraps the body in the fragment markers of CF_HTML</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:29</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/12422335d15cebd92d3196bfe42b62589a8f6e41">1242233</a>
+          <span class="msg">ThToolClipboardRealTest on Windows: read the raw bytes of HTML Format through Win32, as UTF-8</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:27</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/20530f83e5f93016a1951a4c2d3c28245a9b3c25">20530f8</a>
+          <span class="msg">Merge pull request #45 from krm-demo/tests-write-into-build</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:24</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/5757bf057abb7656070c56ab3784aa9c91df1fa4">5757bf0</a>
+          <span class="msg">th-tool --clip on the real clipboard: a test that copies and reads back, run by os-matrix on 4 systems</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:22</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/2a4cbc940bf901d5edb852d9e3b3d19a6072ec0b">2a4cbc9</a>
+          <span class="msg">Merge branch &#39;main&#39; into th-tool-clip</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:22</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/1303372663d7be61821efc24add1f541b2debf12">1303372</a>
+          <span class="msg">ThymeleafToolTest writes into th-tool/build/test-output, not into site/</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:21</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/51f378782a1614fc081a4d247d827b9037c3a46a">51f3787</a>
+          <span class="msg">Merge pull request #44 from krm-demo/gitignore-build-only</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:17</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/c353d26da79fa98466c3cb33e3e766a5697f544e">c353d26</a>
+          <span class="msg">.gitignore: the workflows write into build/ or outside the checkout</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">22:17</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/4dae5a58deb8607a4d6bc7df1e2bb06ef0178ea7">4dae5a5</a>
+          <span class="msg">.gitignore: generated files go into build/ only; drop the entries of the Maven-era outputs in site/</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">20:47</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/3467f786c300c9d77a9fb73482be82ece31a76ac">3467f78</a>
+          <span class="msg">README: install th-tool as a native binary (brew, scoop, apt, dnf, curl) with links to the native repos (#43)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">20:33</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/5a8911ee31255cce254daa0bdd450c0a1649523f">5a8911e</a>
+          <span class="msg">th-tool: java.home and --version of a native binary; no GraalVM in core-utils (part of #42) (#40)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">17:58</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/ffef5ea6da76583a6463686f7c885115d0483a24">ffef5ea</a>
+          <span class="msg">th-tool --clip: the result of eval and process on the clipboard, ready for Ctrl+V</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">01:50</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/5d0323349dc7f40e0d5739db743c358442f7bc66">5d03233</a>
+          <span class="msg">No warnings in the build: JavaDoc snippets, deprecated APIs, processor options; clean build in the docs (#39)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">01:17</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/33615d8276d95bb5d9918da93d1d91bfb7f2584c">33615d8</a>
+          <span class="msg">The smart sliding grid moved to krm-demo/ai-plans-instr (#38)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-06 (Sun)</time>
+          <time class="hm">00:01</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/a0f9a47dc8fb82da7ddbc44e791d85593e39b084">a0f9a47</a>
+          <span class="msg">Smart sliding grid: springs of grouped lines in place of a bar per hidden row (#37)</span>
+        </li>
+        <li>
+          <time>2026-12-05 (Sat)</time>
+          <time class="hm">23:34</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/221e6bc5a4fa9420c9c828deb2fe71dacdc32c33">221e6bc</a>
+          <span class="msg">Smart sliding grid: rows that fit around a focus, bars for the rest, no JavaScript (#35)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-05 (Sat)</time>
+          <time class="hm">23:13</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/32e59ba07534fe150c5185a8af004bb7d6562ab0">32e59ba</a>
+          <span class="msg">Install th-tool: three steps with a check each, at the end of the README and in th-tool/README.md (#36)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-05 (Sat)</time>
+          <time class="hm">22:41</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/41adeff9a5a046102b3d6eabc7f799b9be05a8ee">41adeff</a>
+          <span class="msg">README ends with how to build it; docs/build.md: every build command (#34)</span>
+        </li>
+        <li class="technical ">
+          <time class="same">2026-12-05 (Sat)</time>
+          <time class="hm">22:12</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/21ad7a79e1d1cc6822219934cbc160702446c457">21ad7a7</a>
+          <span class="msg">Next line after the public release 21.35.1: 21.36-SNAPSHOT</span>
+        </li>
+      </ol>
+    </details>
+  </details><details class="line" id="line-21.35">
     <summary>
       <svg class="chev"><use href="#chev"/></svg>
       <span class="name">21.35</span>
-      <span class="pill current">current line</span>
+      
       <span class="pill public">public 21.35.1</span>
       <span class="meta">1 release · 2026-12-05 (Sat)</span>
     </summary>
 
-    <details class="release" id="v21.35.1" open="open">
+    <details class="release" id="v21.35.1">
       <summary>
         <svg class="chev"><use href="#chev"/></svg>
         <span class="name">21.35.1</span>
@@ -902,7 +919,7 @@
 
   <footer>
     Generated by <a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a> from the git history
-    on 2026-12-06 (Sun) 22:39 UTC. Every release links to its sources at the tag, its GitHub release, its documentation
+    on 2026-12-06 (Sun) 22:44 UTC. Every release links to its sources at the tag, its GitHub release, its documentation
     (JavaDoc with test report and coverage) and, when it is public, Maven Central.
   </footer>
 </main>

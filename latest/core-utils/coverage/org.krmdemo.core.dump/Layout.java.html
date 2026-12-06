@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
 <span class="fc" id="L52">                return;</span>
             }
 <span class="fc" id="L54">            out.add(DumpToken.punct(&quot;{&quot;));</span>
-<span class="fc" id="L55">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.fields();</span>
+<span class="fc" id="L55">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.properties().iterator();</span>
 <span class="fc bfc" id="L56" title="All 2 branches covered.">            while (it.hasNext()) {</span>
 <span class="fc" id="L57">                Map.Entry&lt;String, JsonNode&gt; field = it.next();</span>
 <span class="fc" id="L58">                out.newLine(depth + 1);</span>
@@ -129,7 +129,7 @@ import java.util.regex.Pattern;
     private static void yamlBlock(JsonNode node, Lines out, int depth) {
 <span class="fc" id="L130">        boolean first = true;</span>
 <span class="fc bfc" id="L131" title="All 2 branches covered.">        if (node.isObject()) {</span>
-<span class="fc" id="L132">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.fields();</span>
+<span class="fc" id="L132">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.properties().iterator();</span>
 <span class="fc bfc" id="L133" title="All 2 branches covered.">            while (it.hasNext()) {</span>
 <span class="fc" id="L134">                Map.Entry&lt;String, JsonNode&gt; field = it.next();</span>
 <span class="fc bfc" id="L135" title="All 2 branches covered.">                if (!first) {</span>
