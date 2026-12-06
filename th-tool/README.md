@@ -125,6 +125,36 @@ mvn io.github.krm-demo:th-tool-maven-plugin:<version>:run -Dth-tool.args="proces
 The same command line everywhere: every example below in all five forms (command line, JBang, a GitHub workflow,
 Gradle, Maven), each of them tested, and the setup of the plugins: [docs/th-tool-everywhere.md](../docs/th-tool-everywhere.md).
 
+## To the clipboard
+
+`--clip` puts the result on the clipboard instead of the standard output, so the next Ctrl+V (Cmd+V on a Mac) pastes
+it into an email, a messenger or an editor, with no file in between:
+
+```console
+$ th-tool process --clip report.html.th
+copied to the clipboard as HTML and plain text (3.2 KB)
+$ th-tool eval --clip '"Hello, " + "world"'
+copied to the clipboard as text (12 bytes)
+```
+
+What the result goes as is chosen by the name of the template (`.html`, `.svg`, anything else is text), by the
+`--format` of `eval`, or by `--clip-as=auto|text|html|svg`. The clipboard holds several formats at once and the
+application that pastes takes the one it understands: HTML pastes as formatted content into Gmail or Outlook and as its
+source into an editor; SVG goes as an SVG image and as its source.
+
+| System | Tool | Formats |
+|---|---|---|
+| macOS | `pbcopy`, `osascript` (built in) | HTML or SVG together with plain text |
+| Windows, WSL | `powershell.exe` (built in) | HTML or SVG together with plain text |
+| Linux, Wayland | `wl-copy` (package `wl-clipboard`) | one: HTML, SVG or text (`--clip-as=text` for the source) |
+| Linux, X11 | `xclip` | one, as with Wayland |
+
+The tools of the system are used (no AWT), so the content stays on the clipboard after th-tool exits and `--clip`
+works the same in a native binary. Where there is no clipboard (SSH, a container, CI) or no tool for it, th-tool says
+so and exits with 1: write the result into a file with `--output` instead. The result can be up to 16 MB.
+
+Most email clients and messengers do not show a pasted SVG; a PNG for them is planned.
+
 ## Examples
 
 Each example works as written in bash and zsh, in an empty directory: the test `ThToolExamplesIT` runs every one of
@@ -489,6 +519,11 @@ Options:
                              json-svg, yaml-svg (an SVG picture)
   -o, --output=FILE          write the value into this file (directories are created)
                              instead of the standard output
+      --clip                 put the value on the clipboard instead of the standard output,
+                             ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor
+      --clip-as=AS           what the value goes on the clipboard as (implies --clip):
+                             auto (default: by the format and the value), text,
+                             html (pastes as formatted content into an email), svg
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
@@ -629,6 +664,11 @@ Options:
   -o, --output=PATH          a file for one template; a directory for several, for an existing
                              directory or for a PATH that ends with /: there page.html.th
                              becomes page.html (default: the standard output)
+      --clip                 put the result on the clipboard instead of the standard output,
+                             ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor
+      --clip-as=AS           what the result goes on the clipboard as (implies --clip):
+                             auto (default: by the name of the template), text,
+                             html (pastes as formatted content into an email), svg
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
