@@ -3,6 +3,12 @@ package org.krmdemo.thtool.gradle;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Configuration;
+import org.gradle.api.attributes.Bundling;
+import org.gradle.api.attributes.Category;
+import org.gradle.api.attributes.LibraryElements;
+import org.gradle.api.attributes.Usage;
+import org.gradle.api.model.ObjectFactory;
+import org.gradle.api.plugins.JavaBasePlugin;
 import org.gradle.api.tasks.TaskContainer;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.bundling.Jar;
@@ -52,10 +58,21 @@ public abstract class ThToolPlugin implements Plugin<Project> {
 
     @Override
     public void apply(Project project) {
+        // the rules of the JVM ecosystem: without them a project with no "java" plugin loses the versions that
+        // th-tool takes from a BOM published as a POM only (jackson-bom), and cannot resolve th-tool
+        project.getPluginManager().apply(JavaBasePlugin.class);
         ThToolExtension extension = project.getExtensions().create(CONFIGURATION, ThToolExtension.class);
         extension.getVersion().convention(project.provider(ThToolPlugin::pluginVersion));
+        ObjectFactory objects = project.getObjects();
         Configuration thTool = project.getConfigurations().create(CONFIGURATION, configuration -> {
             configuration.setCanBeConsumed(false);
+            configuration.attributes(attributes -> {    // the runtime jars of a Java library, as "java" asks for
+                attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.class, Usage.JAVA_RUNTIME));
+                attributes.attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.class, Category.LIBRARY));
+                attributes.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,
+                    objects.named(LibraryElements.class, LibraryElements.JAR));
+                attributes.attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.class, Bundling.EXTERNAL));
+            });
             configuration.setDescription("th-tool with its dependencies, to run it in the build");
             configuration.defaultDependencies(dependencies -> dependencies.add(
                 project.getDependencies().create(TH_TOOL + ":" + extension.getVersion().get())));

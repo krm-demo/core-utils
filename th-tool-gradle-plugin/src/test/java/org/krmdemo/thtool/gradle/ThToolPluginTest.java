@@ -71,6 +71,29 @@ class ThToolPluginTest {
     }
 
     @Test
+    void thToolFromAMavenRepository() throws IOException {
+        // as for a user: th-tool and its dependencies resolved by Gradle (here this build's th-tool from
+        // build/test-repo, the libraries from Maven Central), in a project without the "java" plugin
+        String repo = Path.of(System.getProperty("test-repo")).toUri().toString();
+        write("settings.gradle.kts", "rootProject.name = \"demo\"");
+        write("build.gradle.kts", String.join("\n",
+            "plugins {",
+            "    id(\"io.github.krm-demo.th-tool\")",
+            "}",
+            "repositories {",
+            "    maven { url = uri(\"" + repo + "\") }",
+            "    mavenCentral()",
+            "}",
+            "thTool {",
+            "    version = \"" + System.getProperty("plugin-version") + "\"",
+            "}",
+            "tasks.register<org.krmdemo.thtool.gradle.ThTool>(\"calc\") {",
+            "    args(\"eval\", \"1 + 2 * 3\")",
+            "}"));
+        assertThat(build("calc", "--quiet").getOutput().strip()).isEqualTo("7");
+    }
+
+    @Test
     void process() throws IOException {
         write("README.md.th", "# [(${cu.capitalize('demo')})]\n\n2 + 3 = [(${2 + 3})]");
         buildScript(

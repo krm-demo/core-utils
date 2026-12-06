@@ -85,7 +85,8 @@ class ThToolMavenPluginTest {
 
     Result mvn(String... args) throws IOException, InterruptedException {
         assumeTrue(mvn != null, "no mvn on the PATH");
-        List<String> command = new ArrayList<>(List.of(mvn, "--batch-mode", "--no-transfer-progress",
+        // -U: the plugin of this build is a SNAPSHOT, which Maven would take from build/test-m2 for a day
+        List<String> command = new ArrayList<>(List.of(mvn, "--batch-mode", "--no-transfer-progress", "-U",
             "-Dmaven.repo.local=" + System.getProperty("test-m2")));
         command.addAll(Arrays.asList(args));
         Path log = projectDir.resolve("mvn.log");
@@ -105,6 +106,23 @@ class ThToolMavenPluginTest {
         Result result = mvn(PLUGIN + ":run", "-Dth-tool.args=eval '1 + 2 * 3'");
         assertThat(result.exitCode()).isZero();
         assertThat(result.output()).containsPattern("(?m)^7$");
+    }
+
+    @Test
+    void runWithoutAPom() throws Exception {
+        // the plugin repository of this build comes from a settings.xml here, as Maven Central serves a release
+        String repo = Path.of(System.getProperty("test-repo")).toUri().toString();
+        write("settings.xml", """
+            <settings><profiles><profile><id>this-build</id>
+              <pluginRepositories><pluginRepository><id>this-build</id><url>%s</url>
+                <snapshots><enabled>true</enabled></snapshots></pluginRepository></pluginRepositories>
+            </profile></profiles><activeProfiles><activeProfile>this-build</activeProfile></activeProfiles></settings>
+            """.formatted(repo));
+        write("hello.txt", "Hello, [(${1 + 1})]!\n");
+        assertThat(projectDir.resolve("pom.xml")).doesNotExist();
+        Result result = mvn("-s", "settings.xml", PLUGIN + ":run", "-Dth-tool.args=process hello.txt");
+        assertThat(result.exitCode()).as(result.output()).isZero();
+        assertThat(result.output()).contains("Hello, 2!");
     }
 
     @Test

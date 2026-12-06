@@ -27,8 +27,11 @@ public abstract class AbstractThToolMojo extends AbstractMojo {
     @Parameter(defaultValue = "${plugin.artifacts}", readonly = true, required = true)
     protected List<Artifact> pluginArtifacts;
 
-    /** where th-tool runs and relative paths start: the directory of the Maven module */
-    @Parameter(defaultValue = "${project.basedir}", required = true)
+    /**
+     * where th-tool runs and relative paths start: the directory of the Maven module, or the current directory
+     * when there is no {@code pom.xml} ({@code mvn io.github.krm-demo:th-tool-maven-plugin:<version>:run ...})
+     */
+    @Parameter(defaultValue = "${project.basedir}")
     protected File workingDirectory;
 
     /** a directory of variables ({@code var-person.json} is the variable {@code person}) */
@@ -79,7 +82,8 @@ public abstract class AbstractThToolMojo extends AbstractMojo {
         command.addAll(args);
         getLog().debug("th-tool: " + command);
         try {
-            Process process = new ProcessBuilder(command).directory(workingDirectory).inheritIO().start();
+            File dir = workingDirectory != null ? workingDirectory : new File(System.getProperty("user.dir"));
+            Process process = new ProcessBuilder(command).directory(dir).inheritIO().start();
             return process.waitFor();
         } catch (IOException ex) {
             throw new MojoExecutionException("cannot start the JVM of th-tool: " + ex.getMessage(), ex);
