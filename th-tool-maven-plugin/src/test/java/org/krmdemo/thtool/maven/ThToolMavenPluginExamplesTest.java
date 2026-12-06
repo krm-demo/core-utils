@@ -81,7 +81,7 @@ class ThToolMavenPluginExamplesTest {
                 if (!ex.setup().isEmpty()) {
                     run(List.of("bash", "-c", ex.setup()));
                 }
-                String output = run(List.of(ThToolMavenPluginTest.mvn, "-q", "--batch-mode",
+                String output = run(List.of(ThToolMavenPluginTest.mvn, "-q", "--batch-mode", "-U",
                     "-Dmaven.repo.local=" + System.getProperty("test-m2"), "th-tool:run@" + id))
                     .replace("\r\n", "\n").replace('\\', '/')
                     // Maven 3.9 itself warns on Java 23+ (sun.misc.Unsafe in its Guice): not from th-tool
