@@ -95,7 +95,7 @@ A JDK 25 is all you need: `./gradlew` downloads Gradle and the libraries.
 
 ```bash
 git clone https://github.com/krm-demo/core-utils.git && cd core-utils
-./gradlew build                                   # every module: compile, tests, JavaDoc, coverage (about a minute)
+./gradlew clean build                             # every module from scratch: compile, tests, JavaDoc, coverage (about a minute)
 ./gradlew :core-utils:test                        # the unit tests of one module
 ./gradlew :th-tool:run --args="eval 1 + 2"        # th-tool from the sources
 ```

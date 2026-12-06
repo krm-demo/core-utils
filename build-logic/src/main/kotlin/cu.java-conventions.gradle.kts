@@ -41,6 +41,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("junit.platform.reporting.output.dir",
         layout.buildDirectory.dir("test-results/open-xml/$name").get().asFile.path)
     jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
+    // ByteBuddy (under Mockito and AssertJ) still touches sun.misc.Unsafe, and Java 23+ warns about it (JEP 471);
+    // the flag allows it quietly. Older JVMs don't know the flag, so it is only passed to Java 23 and newer.
+    if (JavaVersion.current() >= JavaVersion.VERSION_23) {
+        jvmArgs("--sun-misc-unsafe-memory-access=allow")
+    }
     // -PignoreTestFailures: main-pages.yml publishes the reports (and a red badge) of a failing build too
     ignoreFailures = providers.gradleProperty("ignoreTestFailures").isPresent
 }
@@ -97,13 +102,11 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 //       badges/tests.json, badges/coverage.json   shields.io endpoints of the README badges (core-utils-badges)
 //       apidocs/              JavaDoc (modules with the cu.javadoc-conventions plugin)
 
-val openTestCli: Configuration by configurations.creating {
+val openTestCli = configurations.create("openTestCli") {
     isCanBeConsumed = false
-    isVisible = false
 }
-val badgesTool: Configuration by configurations.creating {
+val badgesTool = configurations.create("badgesTool") {
     isCanBeConsumed = false
-    isVisible = false
 }
 dependencies {
     openTestCli(lib("open-test-reporting-cli"))

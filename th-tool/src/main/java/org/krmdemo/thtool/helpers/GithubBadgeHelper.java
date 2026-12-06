@@ -117,7 +117,7 @@ public class GithubBadgeHelper {
     /**
      * A helper-property to be inserted at <b>{@code th-tool}</b>-template
      * in order to render the HTML-badge to 'Release Catalog':
-     * {@snippet : [(${ gbh.badgeReleaseCatalogHTML })] }
+     * {@code [(${ gbh.badgeReleaseCatalogHTML })]}
      *
      * @return the HTML-badge to 'Release Catalog' (to be inserted at each HTML-page in processed JavaDoc-report)
      */
@@ -556,7 +556,7 @@ public class GithubBadgeHelper {
     /**
      * A helper-property to be inserted at <b>{@code th-tool}</b>-template in order to render
      * HTML-badge to GitHub-project of the version that corresponds to the passed {@code commitGroupMinor}:
-     * {@snippet : [(${ gbh.badgeJavaDocHTML(commitGroupMinor) })] }
+     * {@code [(${ gbh.badgeJavaDocHTML(commitGroupMinor) })]}
      *
      * @return HTML-badge to GitHub-project of the version that corresponds to the passed {@code commitGroupMinor}
      */
@@ -576,7 +576,7 @@ public class GithubBadgeHelper {
     /**
      * A helper-property to be inserted at <b>{@code th-tool}</b>-template in order to render
      * HTML-badge to GitHub-project of the version that corresponds to the passed {@code commitGroupMajor}:
-     * {@snippet : [(${ gbh.badgeJavaDocHTML(commitGroupMajor) })] }
+     * {@code [(${ gbh.badgeJavaDocHTML(commitGroupMajor) })]}
      *
      * @return HTML-badge to GitHub-project of the version that corresponds to the passed {@code commitGroupMajor}
      */
@@ -678,11 +678,11 @@ public class GithubBadgeHelper {
     /**
      * A helper-property to be inserted at <b>{@code th-tool}</b>-template
      * in order to render the URL to root sources of the current version of GitHub-project:
-     * {@snippet : [(${ gbh.gitHubCurrentRootUrl })] }
+     * {@code [(${ gbh.gitHubCurrentRootUrl })]}
      * <hr/>
      * In some cases the usage of Thymeleaf-attribute is preferable over Thymeleaf-inline -
      * so, this helper-property could also be inserted into <b>{@code th-tool}</b>-template in following way:
-     * {@snippet : <a th:href="${jdh.gitHubCurrentRootUrl}/path/to/file/or/dir" ...>...link-text...</a> }
+     * {@code <a th:href="${jdh.gitHubCurrentRootUrl}/path/to/file/or/dir" ...>...link-text...</a>}
      * <hr/>
      * <u><i>Note:</i></u> the root of Java-sources is started either at {@code src/main/java} or at {@code src/test/java} -
      * so you should be careful when you are trying to render the HTML-link to Java-sources manually.
@@ -715,7 +715,7 @@ public class GithubBadgeHelper {
     /**
      * A helper-property to be inserted at <b>{@code th-tool}</b>-template
      * in order to render the link to <b>{@code git}</b>-commit at the GitHub-site:
-     * {@snippet : [(${ gbh.badgeCommit(commitInfo) })] }
+     * {@code [(${ gbh.badgeCommit(commitInfo) })]}
      *
      * @return an HTML-tag with link to <b>{@code git}</b>-commit at the GitHub-site,
      *         where the link-text corresponds to {@link CommitInfo#getShortCommitHash()}
@@ -786,8 +786,8 @@ public class GithubBadgeHelper {
 
     /**
      * For test and debug purposes the propertis of this helper could be rendered via th-template as:
-     * {@snippet : [(${ gbh })] }, or in command-line using the statement:
-     * {@snippet : ...> site/th-tool.sh eval gbh }
+     * {@code [(${ gbh })]}, or in command-line using the statement:
+     * {@code ...> site/th-tool.sh eval gbh}
      *
      * @return the properties of this helper in JSON-format
      */

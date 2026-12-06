@@ -46,7 +46,8 @@ dependencies {
     testAnnotationProcessor(libs.lombok)
 }
 
-tasks.withType<JavaCompile>().configureEach {
+// the option of picocli's annotation processor, which runs only on the main sources (not on the tests)
+tasks.compileJava {
     options.compilerArgs.add("-Aproject=${project.group}/${project.name}")
 }
 
@@ -117,7 +118,7 @@ val demoTest = tasks.register<Test>("demoTest") {
 }
 tasks.check { dependsOn(demoTest) }
 
-val openTestCliDemo: Configuration by configurations.creating
+val openTestCliDemo = configurations.create("openTestCliDemo")
 dependencies { openTestCliDemo(libs.open.test.reporting.cli) }
 // the report is a page next to its pictures: the results are copied out of test-results (which the badges read)
 val demoReportDir = layout.buildDirectory.dir("reports/demo")

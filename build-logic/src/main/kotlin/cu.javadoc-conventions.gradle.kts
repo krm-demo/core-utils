@@ -13,7 +13,7 @@ plugins {
     jacoco
 }
 
-val taglets: Configuration by configurations.creating {
+val taglets = configurations.create("taglets") {
     isCanBeConsumed = false
     isCanBeResolved = true
 }

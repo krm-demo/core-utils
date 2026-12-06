@@ -30,7 +30,7 @@ public class GithubInputsHelper {
     /**
      * The name of <b>{@code th-tool}</b>-variable, which is loaded from {@code var-githubInputs.json}-file
      * that becomes available in GitHub-workflows via following instruction in {@code run}-step:
-     * {@snippet : echo '${{ toJson(inputs) }}' > site/th-vars/var-githubInputs.json }
+     * {@code echo '${{ toJson(inputs) }}' > site/th-vars/var-githubInputs.json}
      */
     public static final String VAR_NAME__GITHUB_INPUTS = "githubInputs";
 

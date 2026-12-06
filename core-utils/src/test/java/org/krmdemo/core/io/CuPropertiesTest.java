@@ -34,7 +34,7 @@ public class CuPropertiesTest {
         Path file = java.nio.file.Files.writeString(tempDir.resolve("blanks.properties"), """
             kept = value
             empty =
-            spaces = \u0020\u0020
+            spaces = \s\s
             """);
         assertThat(CuProperties.propsMapFromFile(file.toFile())).as("like every map of CuStreams")
             .containsExactly(Map.entry("kept", "value"));

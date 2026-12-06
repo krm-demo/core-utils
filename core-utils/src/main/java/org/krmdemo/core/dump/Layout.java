@@ -52,7 +52,7 @@ enum Layout {
                 return;
             }
             out.add(DumpToken.punct("{"));
-            Iterator<Map.Entry<String, JsonNode>> it = node.fields();
+            Iterator<Map.Entry<String, JsonNode>> it = node.properties().iterator();
             while (it.hasNext()) {
                 Map.Entry<String, JsonNode> field = it.next();
                 out.newLine(depth + 1);
@@ -129,7 +129,7 @@ enum Layout {
     private static void yamlBlock(JsonNode node, Lines out, int depth) {
         boolean first = true;
         if (node.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> it = node.fields();
+            Iterator<Map.Entry<String, JsonNode>> it = node.properties().iterator();
             while (it.hasNext()) {
                 Map.Entry<String, JsonNode> field = it.next();
                 if (!first) {

@@ -194,9 +194,9 @@ public class JacocoHelper {
     }
 
     /**
-     * Lazy-loading of JaCoCo-XML-report - deserializing XML-file into {@link Map Map&lt;String,Object&gt>}.
+     * Lazy-loading of JaCoCo-XML-report - deserializing XML-file into {@link Map Map&lt;String,Object&gt;}.
      *
-     * @return JaCoCo-XML-report as {@link Map Map&lt;String,Object&gt>}
+     * @return JaCoCo-XML-report as {@link Map Map&lt;String,Object&gt;}
      */
     @SuppressWarnings("unchecked")
     public JacocoCounter getJacocoCounter() {
