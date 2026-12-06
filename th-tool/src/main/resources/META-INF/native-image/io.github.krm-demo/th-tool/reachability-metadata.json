@@ -3,6 +3,7 @@
     { "glob": "logback.xml" },
     { "glob": "META-INF/cu/**" },
     { "glob": "META-INF/maven/**" },
+    { "glob": "META-INF/th-tool/**" },
     { "glob": "org/krmdemo/**" }
   ]
 }
