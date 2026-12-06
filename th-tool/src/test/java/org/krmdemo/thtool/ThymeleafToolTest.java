@@ -24,6 +24,10 @@ import static org.krmdemo.core.io.CuFiles.loadFileAsText;
 @TestMethodOrder(MethodOrderer.MethodName.class)
 public class ThymeleafToolTest {
 
+    // what th-tool writes goes into build/ of th-tool (tests run in the root directory), never next to the templates
+    private static final String RELEASE_CATALOG = "th-tool/build/test-output/th-release-catalog/index.html";
+    private static final String TEST_SITE_PROCESSED = "th-tool/build/test-output/th-test-site/processed";
+
     @Test
     void testEval_SimpleExpression() {
         int exitCode = ThymeleafTool.executeMain("eval", "2 + 2");
@@ -64,7 +68,7 @@ public class ThymeleafToolTest {
     void testProcess_ReleaseCatalog() {
         int exitCode = ThymeleafTool.executeMain("process",
             "--output",
-            "site/th-release-catalog/index.html",
+            RELEASE_CATALOG,
             "site/th-templates/release-catalog.html.th"
         );
         if (!sbErr.isEmpty()) {
@@ -72,10 +76,10 @@ public class ThymeleafToolTest {
         }
         // stdErr.println(sbOut);
         assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
-        assertThat(sbErr.toString()).isEqualToNormalizingNewlines("wrote " + Path.of("site/th-release-catalog/index.html") + "\n");
+        assertThat(sbErr.toString()).isEqualToNormalizingNewlines("wrote " + Path.of(RELEASE_CATALOG) + "\n");
         assertThat(sbOut).isEmpty();
 
-        assertThat(loadFileAsText("site/th-release-catalog/index.html"))
+        assertThat(loadFileAsText(RELEASE_CATALOG))
             .contains("core-utils · release catalog")
             .contains("https://github.com/krm-demo/core-utils/commit/");
     }
@@ -103,7 +107,7 @@ public class ThymeleafToolTest {
             "--input-dir",
             "site/th-test-site/original",
             "--output-dir",
-            "site/th-test-site/processed",
+            TEST_SITE_PROCESSED,
             "--clean-output"
         );
         if (!sbErr.isEmpty()) {
@@ -114,7 +118,7 @@ public class ThymeleafToolTest {
         assertThat(sbErr).isEmpty();
         assertThat(sbOut).isNotBlank();
 
-        assertThat(loadFileAsText("site/th-test-site/processed/root-one.html"))
+        assertThat(loadFileAsText(TEST_SITE_PROCESSED + "/root-one.html"))
             .contains("[&#8203;[${ mh.projectCatalogName }]&#8203;] = core-utils-21");
     }
 
