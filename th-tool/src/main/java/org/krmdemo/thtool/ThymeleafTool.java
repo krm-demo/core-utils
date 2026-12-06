@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -425,14 +426,36 @@ public class ThymeleafTool implements Runnable {
         /** where the build of {@code th-tool} writes its build information */
         static final String BUILD_INFO = "/META-INF/maven/io.github.krm-demo/th-tool/maven-project.properties";
 
+        /** where the native binary of a release keeps the jars and the workflow run it was made from */
+        static final String NATIVE_BUILD_INFO = "/META-INF/th-tool/native-build.properties";
+
         @Override
         public String[] getVersion() {
             Map<String, String> props = CuProperties.propsMapResource(BUILD_INFO);
-            return new String[] {
-                "th-tool " + version(),
-                "built at " + props.getOrDefault("maven-project.build-date-time", "(unknown time)"),
-                "Java " + Runtime.version() + " (" + System.getProperty("java.vendor") + ")"
-            };
+            String built = "built at " + props.getOrDefault("maven-project.build-date-time", "(unknown time)");
+            String commit = props.get("build.commit");
+            String url = props.get("build.url");
+            if (url != null) {
+                built += " by " + url + (commit == null ? "" : " (commit " + commit.substring(0, Math.min(7, commit.length())) + ")");
+            }
+            List<String> lines = new ArrayList<>(List.of(
+                "th-tool " + version() + (isNative() ? " (native binary, " + System.getProperty("os.name")
+                    + " " + System.getProperty("os.arch") + ")" : ""),
+                built,
+                "Java " + Runtime.version() + " (" + System.getProperty("java.vendor") + ")"));
+            // the native binary of a release: from which jars and by which workflow run (th-tool/build.gradle.kts)
+            Map<String, String> nativeBuild = CuProperties.propsMapResource(NATIVE_BUILD_INFO);
+            if (nativeBuild.containsKey("native.source")) {
+                lines.add("native binary of " + nativeBuild.get("native.source") + " by " + nativeBuild.get("native.url"));
+            }
+            return lines.toArray(String[]::new);
+        }
+
+        /**
+         * @return {@code true} in a native binary of GraalVM (native-image), {@code false} on the JVM
+         */
+        static boolean isNative() {
+            return System.getProperty("org.graalvm.nativeimage.imagecode") != null;
         }
 
         /**
