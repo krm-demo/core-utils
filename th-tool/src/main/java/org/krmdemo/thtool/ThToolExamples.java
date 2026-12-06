@@ -46,6 +46,86 @@ public final class ThToolExamples {
         public boolean matches(String actual) {
             return check == null ? output.equals(actual) : Pattern.compile(check, Pattern.DOTALL).matcher(actual).matches();
         }
+
+        /**
+         * @return the shell commands that prepare the files of the example, before {@code && th-tool},
+         * like {@code echo '...' > hello.txt}; empty when there are none
+         */
+        public String setup() {
+            int i = command.lastIndexOf(AND_TH_TOOL);
+            return i < 0 ? "" : command.substring(0, i);
+        }
+
+        /**
+         * @return the command line after {@code th-tool}, as typed in a shell: {@code eval '1 + 2 * 3'}
+         */
+        public String argsLine() {
+            int i = command.lastIndexOf(AND_TH_TOOL);
+            String thTool = i < 0 ? command : command.substring(i + AND_TH_TOOL.length() - MAIN.length() - 1);
+            return thTool.substring(MAIN.length()).strip();
+        }
+
+        /**
+         * @return the arguments that th-tool gets from the shell: {@code [eval, 1 + 2 * 3]}
+         */
+        public List<String> args() {
+            return shellWords(argsLine());
+        }
+    }
+
+    private static final String AND_TH_TOOL = " && " + "th-tool" + " ";
+
+    /**
+     * Splits a command line into words like a POSIX shell does, without running anything in it: words are separated
+     * by white space; {@code 'single quotes'} keep everything, {@code "double quotes"} keep everything but
+     * {@code \"} and {@code \\}, and a backslash outside quotes keeps the next character.
+     *
+     * @param line a command line
+     * @return its words
+     * @throws IllegalArgumentException when a quote is not closed
+     */
+    public static List<String> shellWords(String line) {
+        List<String> words = new java.util.ArrayList<>();
+        StringBuilder word = new StringBuilder();
+        boolean inWord = false;
+        char quote = 0;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (quote == '\'') {
+                if (c == '\'') {
+                    quote = 0;
+                } else {
+                    word.append(c);
+                }
+            } else if (quote == '"') {
+                if (c == '"') {
+                    quote = 0;
+                } else if (c == '\\' && i + 1 < line.length() && "\"\\".indexOf(line.charAt(i + 1)) >= 0) {
+                    word.append(line.charAt(++i));
+                } else {
+                    word.append(c);
+                }
+            } else if (c == '\'' || c == '"') {
+                quote = c;
+                inWord = true;
+            } else if (Character.isWhitespace(c)) {
+                if (inWord) {
+                    words.add(word.toString());
+                    word.setLength(0);
+                    inWord = false;
+                }
+            } else {
+                word.append(c == '\\' && i + 1 < line.length() ? line.charAt(++i) : c);
+                inWord = true;
+            }
+        }
+        if (quote != 0) {
+            throw new IllegalArgumentException("the quote " + quote + " is not closed: " + line);
+        }
+        if (inWord) {
+            words.add(word.toString());
+        }
+        return words;
     }
 
     private static Example ex(String command, String comment, String output, String check, String file,

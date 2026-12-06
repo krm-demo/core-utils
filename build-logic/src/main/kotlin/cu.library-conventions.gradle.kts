@@ -41,8 +41,14 @@ tasks.jar {
 
 publishing {
     publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
+        // A Gradle plugin (java-gradle-plugin, applied before these conventions) has its own publications:
+        // "pluginMaven" with the jar and a marker per plugin id. Everything else gets "maven".
+        if (!pluginManager.hasPlugin("java-gradle-plugin")) {
+            create<MavenPublication>("maven") {
+                from(components["java"])
+            }
+        }
+        withType<MavenPublication>().configureEach {
             // Everything Maven Central shows on the page of an artifact. The same addresses are in README.md,
             // LICENSE, the "About" of the GitHub repository and the release catalog.
             pom {
@@ -92,6 +98,11 @@ publishing {
     }
     repositories {
         maven {
+            // the tests of th-tool-maven-plugin run mvn against this repository (unsigned, nothing leaves the build)
+            name = "testRepo"
+            url = uri(rootProject.layout.buildDirectory.dir("test-repo"))
+        }
+        maven {
             name = "staging"
             url = uri(rootProject.layout.buildDirectory.dir("staging-deploy"))
         }
@@ -119,6 +130,12 @@ signing {
         useGpgCmd()
     }
     if (isRequired) {
-        sign(publishing.publications["maven"])
+        sign(publishing.publications)
     }
+}
+// com.gradle.plugin-publish signs its publications by itself: there too, only with a key given as above
+val signWithKey = armoredKey.isPresent || gpgKeyName.isPresent
+tasks.withType<Sign>().configureEach {
+    val withKey = signWithKey   // a plain Boolean in the lambda: the configuration cache keeps no script object
+    onlyIf("a signing key is given (GPG_SIGNING_KEY_ARMORED or -Psigning.gnupg.keyName)") { withKey }
 }

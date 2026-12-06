@@ -1,0 +1,58 @@
+// The Gradle plugin of th-tool (id "io.github.krm-demo.th-tool"): any command line of th-tool as a task, the example
+// pages of th-tool (runtime-info, build-info, jacoco-coverage) and directories of templates processed in a build.
+// th-tool runs in a separate JVM, so the classpath of the build gets nothing but this small plugin.
+//
+// Published like the other modules (GitHub Packages, Maven Central: the jar and the plugin marker
+// io.github.krm-demo.th-tool:io.github.krm-demo.th-tool.gradle.plugin), and by release-public to the
+// Gradle Plugin Portal (./gradlew :th-tool-gradle-plugin:publishPlugins), where
+//     plugins { id("io.github.krm-demo.th-tool") version "<version>" }
+// finds it with no repository to declare.
+
+plugins {
+    `java-gradle-plugin`              // before the conventions: they leave the publications to it
+    id("cu.library-conventions")
+    alias(libs.plugins.plugin.publish)
+}
+
+description = "Gradle plugin of th-tool: any command line of th-tool as a task, templates processed in a build, single-page JaCoCo coverage, build-info and runtime-info pages"
+
+gradlePlugin {
+    website = "https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md"
+    vcsUrl = "https://github.com/krm-demo/core-utils"
+    plugins {
+        create("thTool") {
+            id = "io.github.krm-demo.th-tool"
+            implementationClass = "org.krmdemo.thtool.gradle.ThToolPlugin"
+            displayName = "th-tool: Thymeleaf templates and expressions in a Gradle build"
+            description = project.description
+            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme")
+        }
+    }
+}
+
+// th-tool itself (its jar and runtime classpath) for the tests that run it: the tests give it to the plugin
+// as the classpath of the configuration "thTool", so they need no th-tool on Maven Central
+val thToolUnderTest: Configuration = configurations.create("thToolUnderTest") {
+    isCanBeConsumed = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+        attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+    }
+}
+
+dependencies {
+    thToolUnderTest(project(":th-tool"))
+    testImplementation(gradleTestKit())
+    testImplementation(project(":th-tool"))     // ThToolExamples: every example of the help, run through the plugin
+}
+
+tasks.withType<Test>().configureEach {
+    val thToolClasspath: FileCollection = thToolUnderTest
+    inputs.files(thToolClasspath).withPropertyName("thToolClasspath").withNormalizer(ClasspathNormalizer::class)
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf("-Dth-tool.classpath=" + thToolClasspath.asPath)
+    })
+    systemProperty("jacoco-sample", rootDir.resolve("th-tool/src/test/resources/jacoco-sample/jacoco.xml").path)
+}

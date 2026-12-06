@@ -8,6 +8,8 @@
 #   core-utils-javadoc  core-utils (to draw {@cu.latex} formulas as SVG)
 #   th-tool             core-utils, core-utils-badges, picocli, thymeleaf, jgit, jackson (+xml),
 #                       open-test-reporting, commons-lang3, commons-text, slf4j + logback; lombok at compile time
+#   th-tool-gradle-plugin  th-tool (in a separate JVM); plugin-publish for the Gradle Plugin Portal
+#   th-tool-maven-plugin   th-tool (in a separate JVM); maven-plugin-api, maven-core, maven-plugin-annotations (provided)
 #   tests of all        junit, assertj, mockito
 
 [versions]
@@ -28,6 +30,9 @@ assertj = "3.27.7"
 mockito = "5.25.0"
 # the JaCoCo agent and reports of the Gradle "jacoco" plugin (test coverage)
 jacoco = "0.8.14"
+# th-tool-maven-plugin: the Maven API it is built against (it runs in Maven 3.9 and newer) and its annotations
+maven = "3.9.16"
+maven-plugin-tools = "3.15.2"
 
 [libraries]
 # --- core ---------------------------------------------------------------------------------------------------
@@ -68,6 +73,13 @@ logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "lo
 # compile time only: getters and loggers in th-tool (not a dependency of anything published)
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 
+# --- th-tool-maven-plugin ----------------------------------------------------------------------------------
+# the API of a Maven plugin (Mojo, logging, the project); "provided": Maven itself brings it
+maven-plugin-api = { module = "org.apache.maven:maven-plugin-api", version.ref = "maven" }
+maven-core = { module = "org.apache.maven:maven-core", version.ref = "maven" }
+# @Mojo, @Parameter: the plugin descriptor (META-INF/maven/plugin.xml) is generated from them
+maven-plugin-annotations = { module = "org.apache.maven.plugin-tools:maven-plugin-annotations", version.ref = "maven-plugin-tools" }
+
 # --- tests --------------------------------------------------------------------------------------------------
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
@@ -78,3 +90,9 @@ junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporti
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+
+[plugins]
+# th-tool-gradle-plugin: publishes it to the Gradle Plugin Portal (plugins.gradle.org)
+plugin-publish = { id = "com.gradle.plugin-publish", version = "2.2.1" }
+# th-tool-maven-plugin: a Maven plugin built by Gradle, with its descriptor generated from the annotations
+maven-plugin-development = { id = "org.gradlex.maven-plugin-development", version = "1.0.3" }

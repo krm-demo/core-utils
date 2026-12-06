@@ -128,7 +128,7 @@ jobs:
           cat > build/release-notes.md <<EOF
           Internal release **$VERSION** (staging). Promote it to Maven Central with the workflow *release-public*.
 
-          - Maven (GitHub Packages): \`io.github.krm-demo:core-utils:$VERSION\`, \`io.github.krm-demo:core-utils-badges:$VERSION\`, \`io.github.krm-demo:core-utils-javadoc:$VERSION\`, \`io.github.krm-demo:core-utils-index:$VERSION\`, \`io.github.krm-demo:th-tool:$VERSION\`
+          - Maven (GitHub Packages): \`io.github.krm-demo:core-utils:$VERSION\`, \`io.github.krm-demo:core-utils-badges:$VERSION\`, \`io.github.krm-demo:core-utils-javadoc:$VERSION\`, \`io.github.krm-demo:core-utils-index:$VERSION\`, \`io.github.krm-demo:th-tool:$VERSION\`, \`io.github.krm-demo:th-tool-maven-plugin:$VERSION\`, \`io.github.krm-demo:th-tool-gradle-plugin:$VERSION\` (plugin id \`io.github.krm-demo.th-tool\`)
           - Release catalog: https://krm-demo.github.io/core-utils/#v$VERSION
           - Documentation: https://krm-demo.github.io/core-utils/$VERSION/core-utils/
           - \`core-utils-$VERSION-bundle.zip\`: the signed Maven Central bundle that a public release uploads as it is
