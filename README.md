@@ -12,6 +12,7 @@
 [![Reports of main](https://img.shields.io/badge/reports-tests_%C2%B7_coverage_of_main-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/)
 [![Tested on](https://img.shields.io/badge/tested_on-Ubuntu_%C2%B7_Red_Hat_%C2%B7_macOS_%C2%B7_Windows-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/os-matrix/)
 [![Native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://github.com/krm-demo/th-tool-native)
+[![th-tool everywhere](https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/th-tool-everywhere.md)
 [![th-tool reference](https://img.shields.io/badge/docs-th--tool_%26_cu-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/th-tool.md)
 [![Structure](https://img.shields.io/badge/docs-structure_%C2%B7_build_%C2%B7_releases-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/structure.md)
 
@@ -122,6 +123,10 @@ curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` 
 jbang app install th-tool@krm-demo/core-utils          # the command th-tool, the newest release from Maven Central
 th-tool --version                                      # the check: "th-tool 21.35.1", the build time and the Java
 ```
+
+**In a build or a workflow**, with the same command line: the Gradle plugin `io.github.krm-demo.th-tool`, the Maven
+plugin `io.github.krm-demo:th-tool-maven-plugin`, and the GitHub Action `krm-demo/core-utils/.github/actions/th-tool`;
+every example of th-tool in each of these forms: [docs/th-tool-everywhere.md](docs/th-tool-everywhere.md).
 
 Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
 [th-tool/README.md, Install](th-tool/README.md#install). Every step, with what each command prints:

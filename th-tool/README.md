@@ -3,7 +3,8 @@
 [← core-utils](../README.md) · [Install JBang step by step](../docs/jbang-installation.md) ·
 [Templates and `cu` in detail](../docs/th-tool.md) · [Gallery](../examples/th-tool/gallery/rendered) ·
 [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
-[Native binaries](https://github.com/krm-demo/th-tool-native)
+[Native binaries](https://github.com/krm-demo/th-tool-native) ·
+[Gradle, Maven, GitHub workflow](../docs/th-tool-everywhere.md)
 
 th-tool renders [Thymeleaf](https://www.thymeleaf.org/) templates (Markdown, HTML, SVG, any text) and evaluates
 expressions from the command line. Variables come from JSON and `.properties` files, and helpers cover text, files,
@@ -106,6 +107,23 @@ with SDKMAN to the first template, with what each command prints.
   with:
     args: process docs/README.md.th --output README.md
 ```
+
+### In a Gradle or a Maven build
+
+```kotlin
+plugins { id("io.github.krm-demo.th-tool") version "<version>" }      // build.gradle.kts
+
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("readme") {
+    args("process", "README.md.th", "--output", "README.md")
+}
+```
+
+```bash
+mvn io.github.krm-demo:th-tool-maven-plugin:<version>:run -Dth-tool.args="process README.md.th --output README.md"
+```
+
+The same command line everywhere: every example below in all five forms (command line, JBang, a GitHub workflow,
+Gradle, Maven), each of them tested, and the setup of the plugins: [docs/th-tool-everywhere.md](../docs/th-tool-everywhere.md).
 
 ## Examples
 
