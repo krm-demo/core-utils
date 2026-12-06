@@ -89,6 +89,21 @@ jobs:
         id: unit
         run: ./gradlew :core-utils:test :th-tool:test --continue
 
+      # th-tool --clip on the real clipboard: put there, read back. Ubuntu gets a virtual display (Xvfb) and xclip;
+      # Red Hat runs in a container without a display, where the test checks the error "no clipboard here".
+      - name: th-tool --clip on the clipboard of the system
+        if: success() || failure()
+        env:
+          TH_TOOL_CLIP_REAL: 1
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.distro }}" = ubuntu ]; then
+            sudo apt-get install -y -qq xvfb xclip > /dev/null
+            Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
+            export DISPLAY=:99
+          fi
+          ./gradlew --no-daemon :th-tool:test --tests 'org.krmdemo.thtool.ThToolClipboardRealTest'
+
       # the JBang tests run even when a unit test failed: they show whether the jars work on this system
       - name: The jars into ~/.m2
         id: jars
