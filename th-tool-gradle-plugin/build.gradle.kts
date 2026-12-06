@@ -48,7 +48,19 @@ dependencies {
     testImplementation(project(":th-tool"))     // ThToolExamples: every example of the help, run through the plugin
 }
 
+// th-tool of this build in build/test-repo, for the test that resolves it as a user's build does
+val publishForTests = tasks.register("publishForTests") {
+    description = "Publishes th-tool with its modules into build/test-repo for the tests"
+    dependsOn(listOf(":th-tool", ":core-utils", ":core-utils-badges", ":core-utils-index")
+        .map { "$it:publishAllPublicationsToTestRepoRepository" })
+}
+
 tasks.withType<Test>().configureEach {
+    dependsOn(publishForTests)
+    val testRepo = rootProject.layout.buildDirectory.dir("test-repo").get().asFile.path
+    val pluginVersion = project.version.toString()
+    systemProperty("test-repo", testRepo)
+    systemProperty("plugin-version", pluginVersion)
     val thToolClasspath: FileCollection = thToolUnderTest
     inputs.files(thToolClasspath).withPropertyName("thToolClasspath").withNormalizer(ClasspathNormalizer::class)
     jvmArgumentProviders.add(CommandLineArgumentProvider {
