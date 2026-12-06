@@ -28,6 +28,9 @@ assertj = "3.27.7"
 mockito = "5.25.0"
 # the JaCoCo agent and reports of the Gradle "jacoco" plugin (test coverage)
 jacoco = "0.8.14"
+# th-tool as a native binary: the API of GraalVM native-image (ThToolFeature) and its Gradle plugin
+graalvm-sdk = "25.0.2"
+graalvm-native-plugin = "1.1.20"
 
 [libraries]
 # --- core ---------------------------------------------------------------------------------------------------
@@ -78,3 +81,10 @@ junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporti
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+
+# th-tool: compiled against the API of native-image (ThToolFeature), which only native-image provides at runtime
+graalvm-nativeimage = { module = "org.graalvm.sdk:nativeimage", version.ref = "graalvm-sdk" }
+
+[plugins]
+# th-tool as a native binary of GraalVM: ./gradlew :th-tool:nativeCompile (see th-tool/native-image/README.md)
+graalvm-native = { id = "org.graalvm.buildtools.native", version.ref = "graalvm-native-plugin" }

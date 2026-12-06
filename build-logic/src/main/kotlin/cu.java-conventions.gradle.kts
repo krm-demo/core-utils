@@ -83,6 +83,11 @@ val generateBuildInfo = tasks.register<GenerateBuildInfo>("generateBuildInfo") {
     projectArtifact = project.name
     projectVersion = provider { project.version.toString() }
     minimalJavaVersion = "$minimalJavaRelease"
+    // in GitHub Actions: the commit and the workflow run that built the jar (and the native binaries of th-tool)
+    buildCommit = providers.environmentVariable("GITHUB_SHA")
+    buildUrl = providers.environmentVariable("GITHUB_SERVER_URL")
+        .zip(providers.environmentVariable("GITHUB_REPOSITORY")) { server, repo -> "$server/$repo" }
+        .zip(providers.environmentVariable("GITHUB_RUN_ID")) { repoUrl, runId -> "$repoUrl/actions/runs/$runId" }
     outputDir = layout.buildDirectory.dir("generated/build-info")
 }
 sourceSets.main {

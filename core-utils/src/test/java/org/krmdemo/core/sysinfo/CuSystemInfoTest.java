@@ -20,7 +20,7 @@ public class CuSystemInfoTest {
         assertThat(info.osName()).startsWith(System.getProperty("os.name")).endsWith("(" + System.getProperty("os.arch") + ")");
         assertThat(info.javaVersion()).isEqualTo(Runtime.version().toString());
         assertThat(info.javaVendor()).isEqualTo(System.getProperty("java.vendor"));
-        assertThat(info.javaHome()).isEqualTo(Path.of(System.getProperty("java.home")));
+        assertThat(info.javaHome()).isEqualTo(Path.of(System.getProperty("java.home", CuSystemInfo.NATIVE_JAVA_HOME)));
         assertThat(info.currentDir()).isEqualTo(Path.of(System.getProperty("user.dir")));
         assertThat(info.tempDir()).isEqualTo(Path.of(System.getProperty("java.io.tmpdir")));
         assertThat(info.osVersion()).isEqualTo(System.getProperty("os.version"));

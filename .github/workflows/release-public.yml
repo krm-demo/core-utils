@@ -4,9 +4,12 @@ run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ git
 # PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
 # without building anything: the signed bundle attached to that pre-release is uploaded as it is.
 # Then the GitHub release becomes "latest", main moves to the next line (21.30-SNAPSHOT -> 21.31-SNAPSHOT),
-# and JBang checks the version as users get it from Maven Central.
+# and JBang checks the version as users get it from Maven Central. The native binaries of th-tool (attached to the
+# pre-release by native.yml) go into the Homebrew tap and the Scoop bucket.
 #
 # Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD - a user token of https://central.sonatype.com
+#          TH_TOOL_TAP_TOKEN - a fine-grained token with "Contents: write" on krm-demo/homebrew-tap and
+#                              krm-demo/scoop-bucket (without it the tap and the bucket are not updated)
 # The job runs in the environment "maven-central": require a reviewer there to approve every public release.
 
 on:
@@ -70,6 +73,37 @@ jobs:
         run: |
           gh release edit "$VERSION" --prerelease=false --latest --title "$VERSION"
           echo "- GitHub release $VERSION is now the latest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Homebrew tap and Scoop bucket
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAP_TOKEN: ${{ secrets.TH_TOOL_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::warning::secret TH_TOOL_TAP_TOKEN is not set: the Homebrew tap and the Scoop bucket were not updated"
+            echo "- ⚠️ Homebrew tap and Scoop bucket not updated (no TH_TOOL_TAP_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sums="build/th-tool-$VERSION-checksums.txt"
+          if ! gh release download "$VERSION" -p "th-tool-$VERSION-checksums.txt" -D build; then
+            echo "::warning::the release $VERSION has no native binaries of th-tool: the tap and the bucket stay as they are"
+            exit 0
+          fi
+          publish() {   # <repo> <file in it> <generator>
+            dir=$(mktemp -d)
+            git clone -q --depth 1 "https://x-access-token:$TAP_TOKEN@github.com/krm-demo/$1.git" "$dir"
+            mkdir -p "$dir/$(dirname "$2")"
+            "$3" "$VERSION" "$sums" > "$dir/$2"
+            git -C "$dir" add "$2"
+            if git -C "$dir" diff --cached --quiet; then echo "$1: nothing changed"; return; fi
+            git -C "$dir" -c user.name=github-actions -c user.email=github-actions@github.com \
+              commit -q -m "th-tool $VERSION"
+            git -C "$dir" push -q
+            echo "- $1: th-tool $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          }
+          publish homebrew-tap Formula/th-tool.rb .github/native/homebrew-formula.sh
+          publish scoop-bucket bucket/th-tool.json .github/native/scoop-manifest.sh
 
       - name: Move main to the next line
         env:

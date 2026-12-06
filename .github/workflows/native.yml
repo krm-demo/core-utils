@@ -1,0 +1,166 @@
+name: native
+run-name: native binaries of th-tool ${{ inputs.version || github.ref_name }}
+
+# th-tool as a native binary of GraalVM for each system: one file, no Java, starts in ~40 ms (570 ms on the JVM).
+# Every binary is built on its own system and checked with every example of the help (cliExamplesTest), then packed:
+#   th-tool-<version>-<target>.tar.gz (th-tool.zip on Windows) with the binary, LICENSE and NOTICE.
+# Linux binaries are built in Red Hat UBI 9 (glibc 2.34): they run on RHEL 9, Ubuntu 22.04, Debian 12 and newer.
+#
+# - pull requests and main: build and check (the archives are artifacts of the run);
+# - release-internal.yml calls it with the version of the release: the archives and their checksums are attached to
+#   that GitHub pre-release; release-public.yml then puts them into the Homebrew tap and the Scoop bucket.
+# See th-tool/native-image/README.md.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "the version of an internal release (its tag): build it and attach the archives to its release"
+        type: string
+        required: true
+
+permissions:
+  contents: write     # gh release upload (release only)
+
+concurrency:
+  group: native-${{ inputs.version || github.ref }}
+  cancel-in-progress: ${{ !inputs.version }}
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64,   runner: ubuntu-latest,    container: "registry.access.redhat.com/ubi9/ubi:latest" }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm, container: "registry.access.redhat.com/ubi9/ubi:latest" }
+          - { target: macos-arm64, runner: macos-latest }
+          - { target: macos-x64,   runner: macos-15-intel }
+          - { target: windows-x64, runner: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      # native-image needs gcc, the headers of glibc and zlib; git, tar and findutils are for checkout and gradlew
+      - name: Red Hat packages
+        if: matrix.container
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            gcc glibc-devel zlib-devel git unzip tar gzip findutils which
+          dnf install -y --setopt=install_weak_deps=False zsh || echo "no zsh in the UBI repositories: bash only"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.version || '' }}
+          fetch-depth: 0          # th-tool reads the git history and the release tags
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: 25
+          github-token: ${{ github.token }}
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: zsh
+        if: runner.os == 'Linux' && !matrix.container
+        run: sudo apt-get install -y -qq zsh > /dev/null
+
+      - name: Version
+        run: |
+          set -euo pipefail
+          if [ -n "$VERSION" ]; then
+            # the same version as the jars of the release
+            echo "ORG_GRADLE_PROJECT_version=$VERSION" >> "$GITHUB_ENV"
+            echo "ORG_GRADLE_PROJECT_cu.repo.ref=$VERSION" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=$(./gradlew -q properties --property version | tr -d '\r' | awk '/^version:/ {print $2}')" >> "$GITHUB_ENV"
+          fi
+
+      - name: Native binary
+        run: ./gradlew :th-tool:nativeCompile
+
+      - name: Every example of the help, run by the native binary
+        run: |
+          set -euo pipefail
+          bin=th-tool/build/native/nativeCompile/th-tool
+          if [ "$RUNNER_OS" = Windows ]; then
+            bin="\"$(cygpath -m "$PWD/$bin.exe")\""     # D:/a/... in quotes: the same for bash and cmd.exe
+          else
+            bin="$PWD/$bin"
+          fi
+          eval "$bin --version"
+          ./gradlew :th-tool:cliExamplesTest "-Pth-tool.cmd=$bin"
+
+      - name: Archive
+        run: |
+          set -euo pipefail
+          name="th-tool-$VERSION-${{ matrix.target }}"
+          mkdir -p "build/native/$name"
+          cp LICENSE NOTICE "build/native/$name/"
+          cd build/native
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp ../../th-tool/build/native/nativeCompile/th-tool.exe "$name/"
+            7z a -bd -tzip "$name.zip" "$name" > /dev/null
+            ls -la "$name.zip"
+          else
+            cp ../../th-tool/build/native/nativeCompile/th-tool "$name/"
+            tar -czf "$name.tar.gz" "$name"
+            ls -la "$name.tar.gz"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.target }}
+          path: build/native/th-tool-*.*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-reports-${{ matrix.target }}
+          path: |
+            th-tool/build/reports/tests/cliExamplesTest/
+            th-tool/build/test-results/cliExamplesTest/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    name: attach to the release
+    needs: build
+    if: inputs.version
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: native-*     # the archives (the reports are uploaded only when a build failed, and then this job doesn't run)
+          path: dist
+          merge-multiple: true
+      - name: Checksums and upload
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum th-tool-* > "th-tool-$VERSION-checksums.txt"
+          cat "th-tool-$VERSION-checksums.txt"
+          gh release upload "$VERSION" --repo "$GITHUB_REPOSITORY" --clobber th-tool-*
+          {
+            echo "### Native binaries of th-tool $VERSION"
+            echo '```'
+            cat "th-tool-$VERSION-checksums.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -428,11 +428,25 @@ public class ThymeleafTool implements Runnable {
         @Override
         public String[] getVersion() {
             Map<String, String> props = CuProperties.propsMapResource(BUILD_INFO);
+            String built = "built at " + props.getOrDefault("maven-project.build-date-time", "(unknown time)");
+            String commit = props.get("build.commit");
+            String url = props.get("build.url");
+            if (url != null) {
+                built += " by " + url + (commit == null ? "" : " (commit " + commit.substring(0, Math.min(7, commit.length())) + ")");
+            }
             return new String[] {
-                "th-tool " + version(),
-                "built at " + props.getOrDefault("maven-project.build-date-time", "(unknown time)"),
+                "th-tool " + version() + (isNative() ? " (native binary, " + System.getProperty("os.name")
+                    + " " + System.getProperty("os.arch") + ")" : ""),
+                built,
                 "Java " + Runtime.version() + " (" + System.getProperty("java.vendor") + ")"
             };
+        }
+
+        /**
+         * @return {@code true} in a native binary of GraalVM (native-image), {@code false} on the JVM
+         */
+        static boolean isNative() {
+            return System.getProperty("org.graalvm.nativeimage.imagecode") != null;
         }
 
         /**
