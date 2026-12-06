@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/5d0323349dc7f40e0d5739db743c358442f7bc66">sources at 5d0323349dc7</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/5a8911ee31255cce254daa0bdd450c0a1649523f">sources at 5a8911ee3125</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -55,8 +55,14 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#constructor-summary" tabindex="0">Constructor Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#NATIVE_JAVA_HOME" tabindex="0">NATIVE_JAVA_HOME</a></li>
+</ol>
+</li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,long,java.time.Instant,java.time.Duration,int,long,long,long,java.lang.String,java.lang.String,java.lang.String)" tabindex="0">CuSystemInfo(String, String, String, String, String, String, String, Path, Path, Path, long, Instant, Duration, int, long, long, long, String, String, String)</a></li>
@@ -112,7 +118,8 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-javaVersion">javaVersion</span></code> - the full runtime version (<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html#version()" title="class or interface in java.lang" class="external-link"><code>Runtime.version()</code></a>)</dd>
 <dd><code><span id="param-javaVendor">javaVendor</span></code> - the vendor of the runtime (<code>java.vendor</code>)</dd>
 <dd><code><span id="param-vmName">vmName</span></code> - the name of the virtual machine (<code>java.vm.name</code>)</dd>
-<dd><code><span id="param-javaHome">javaHome</span></code> - the home directory of the runtime (<code>java.home</code>)</dd>
+<dd><code><span id="param-javaHome">javaHome</span></code> - the home directory of the runtime (<code>java.home</code>), <code>(native)</code> in a native binary,
+                      which has no <code>java.home</code></dd>
 <dd><code><span id="param-currentDir">currentDir</span></code> - the working directory (<code>user.dir</code>)</dd>
 <dd><code><span id="param-tempDir">tempDir</span></code> - the temporary directory (<code>java.io.tmpdir</code>)</dd>
 <dd><code><span id="param-pid">pid</span></code> - the id of this process</dd>
@@ -125,11 +132,11 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-defaultCharset">defaultCharset</span></code> - the default charset (<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/charset/Charset.html#defaultCharset()" title="class or interface in java.nio.charset" class="external-link"><code>Charset.defaultCharset()</code></a>)</dd>
 <dd><code><span id="param-timeZone">timeZone</span></code> - the default time zone</dd>
 <dd><code><span id="param-locale">locale</span></code> - the default locale
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/5d0323349dc7f40e0d5739db743c358442f7bc66/core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java#L41" title="core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java on GitHub (5d0323349dc7f40e0d5739db743c358442f7bc66)">CuSystemInfo.java:41</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testHostName(), ✅ testCurrent()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.sysinfo.CuSystemInfoTest.html">CuSystemInfoTest</a>: 2 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/5d0323349dc7f40e0d5739db743c358442f7bc66/core-utils/src/test/java/org/krmdemo/core/sysinfo/CuSystemInfoTest.java">source</a></span></p></dd>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/5a8911ee31255cce254daa0bdd450c0a1649523f/core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java#L42" title="core-utils/src/main/java/org/krmdemo/core/sysinfo/CuSystemInfo.java on GitHub (5a8911ee31255cce254daa0bdd450c0a1649523f)">CuSystemInfo.java:42</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testHostName(), ✅ testCurrent()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.sysinfo.CuSystemInfoTest.html">CuSystemInfoTest</a>: 2 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/5a8911ee31255cce254daa0bdd450c0a1649523f/core-utils/src/test/java/org/krmdemo/core/sysinfo/CuSystemInfoTest.java">source</a></span></p></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">CuSystemInfo</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVendor, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;vmName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;javaHome, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;currentDir, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;tempDir, long&nbsp;pid, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;startTime, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;uptime, int&nbsp;processors, long&nbsp;maxMemoryMb, long&nbsp;totalMemoryMb, long&nbsp;freeMemoryMb, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultCharset, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timeZone, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;locale)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">CuSystemInfo</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVersion, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;javaVendor, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;vmName, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;javaHome, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;currentDir, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;tempDir, long&nbsp;pid, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;startTime, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;uptime, int&nbsp;processors, long&nbsp;maxMemoryMb, long&nbsp;totalMemoryMb, long&nbsp;freeMemoryMb, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultCharset, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timeZone, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;locale)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">A snapshot of the most useful facts about the running JVM and its host, taken with <a href="#current()"><code>current()</code></a>.
 Dumped with <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> it gives a short environment report for logs and bug reports;
@@ -140,6 +147,23 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#NATIVE_JAVA_HOME" class="member-name-link">NATIVE_JAVA_HOME</a></code></div>
+<div class="col-last even-row-color">
+<div class="block"><a href="#javaHome()"><code>javaHome()</code></a> of a native binary, which has no <code>java.home</code></div>
+</div>
+</div>
+</section>
+</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -315,6 +339,31 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="NATIVE_JAVA_HOME">
+<h3>NATIVE_JAVA_HOME</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-68">NATIVE_JAVA_HOME</a></span></div>
+<div class="block"><a href="#javaHome()"><code>javaHome()</code></a> of a native binary, which has no <code>java.home</code></div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../constant-values.html#org.krmdemo.core.sysinfo.CuSystemInfo.NATIVE_JAVA_HOME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">
@@ -324,7 +373,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="&lt;init&gt;(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,java.nio.file.Path,java.nio.file.Path,long,java.time.Instant,java.time.Duration,int,long,long,long,java.lang.String,java.lang.String,java.lang.String)">
 <h3>CuSystemInfo</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">CuSystemInfo</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">CuSystemInfo</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;hostName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;osVersion,
@@ -383,7 +432,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="current()">
 <h3>current</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-69">current</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-73">current</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the facts about this JVM and host at this moment</dd>
@@ -395,7 +444,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">toString</a></span>()</div>
 <div class="block">Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -410,7 +459,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="hashCode()">
 <h3>hashCode</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">hashCode</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">hashCode</a></span>()</div>
 <div class="block">Returns a hash code value for this object. The value is derived from the hash code of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -425,7 +474,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
 <div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>; primitive components are compared with the <code>compare</code> method from their corresponding wrapper classes.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -442,7 +491,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="hostName()">
 <h3>hostName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">hostName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">hostName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-hostName"><code>hostName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -455,7 +504,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="userName()">
 <h3>userName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">userName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">userName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-userName"><code>userName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -468,7 +517,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="osName()">
 <h3>osName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">osName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">osName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-osName"><code>osName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -481,7 +530,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="osVersion()">
 <h3>osVersion</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">osVersion</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">osVersion</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-osVersion"><code>osVersion</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -494,7 +543,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="javaVersion()">
 <h3>javaVersion</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">javaVersion</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">javaVersion</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-javaVersion"><code>javaVersion</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -507,7 +556,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="javaVendor()">
 <h3>javaVendor</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">javaVendor</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">javaVendor</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-javaVendor"><code>javaVendor</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -520,7 +569,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="vmName()">
 <h3>vmName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">vmName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">vmName</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-vmName"><code>vmName</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -533,7 +582,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="javaHome()">
 <h3>javaHome</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">javaHome</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">javaHome</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-javaHome"><code>javaHome</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -546,7 +595,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="currentDir()">
 <h3>currentDir</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">currentDir</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">currentDir</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-currentDir"><code>currentDir</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -559,7 +608,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="tempDir()">
 <h3>tempDir</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">tempDir</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">tempDir</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-tempDir"><code>tempDir</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -572,7 +621,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="pid()">
 <h3>pid</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">pid</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">pid</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-pid"><code>pid</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -585,7 +634,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="startTime()">
 <h3>startTime</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">startTime</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">startTime</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-startTime"><code>startTime</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -598,7 +647,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="uptime()">
 <h3>uptime</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">uptime</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">uptime</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-uptime"><code>uptime</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -611,7 +660,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="processors()">
 <h3>processors</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">processors</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">processors</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-processors"><code>processors</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -624,7 +673,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="maxMemoryMb()">
 <h3>maxMemoryMb</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">maxMemoryMb</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">maxMemoryMb</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-maxMemoryMb"><code>maxMemoryMb</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -637,7 +686,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="totalMemoryMb()">
 <h3>totalMemoryMb</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">totalMemoryMb</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">totalMemoryMb</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -650,7 +699,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="freeMemoryMb()">
 <h3>freeMemoryMb</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">freeMemoryMb</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">freeMemoryMb</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-freeMemoryMb"><code>freeMemoryMb</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -663,7 +712,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="defaultCharset()">
 <h3>defaultCharset</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">defaultCharset</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">defaultCharset</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-defaultCharset"><code>defaultCharset</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -676,7 +725,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="timeZone()">
 <h3>timeZone</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">timeZone</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">timeZone</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-timeZone"><code>timeZone</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -689,7 +738,7 @@ It holds no environment variables, JVM arguments or class path: those may carry 
 <section class="detail" id="locale()">
 <h3>locale</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-41">locale</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuSystemInfo.html#line-42">locale</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-locale"><code>locale</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
