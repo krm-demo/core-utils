@@ -10,7 +10,6 @@ run-name: reports of main ${{ github.sha }}
 #   https://krm-demo.github.io/core-utils/main/<module>/badges/tests.json, coverage.json   shields.io endpoints
 #   https://krm-demo.github.io/core-utils/main/th-test-site/processed/  the test site, rendered by th-tool of this commit
 #   https://krm-demo.github.io/core-utils/main/gallery/                 examples/th-tool/gallery/rendered (plots, formulas)
-#   https://krm-demo.github.io/core-utils/main/smart-sliding-grid/              examples/th-tool/smart-sliding-grid, rendered by th-tool of this commit
 # Built by ./gradlew pages (see build-logic: cu.java-conventions). With failing tests the reports and red badges are
 # published all the same, and then this workflow fails.
 
@@ -75,11 +74,9 @@ jobs:
           (cd src && ./gradlew -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $GITHUB_WORKSPACE/gh-pages/main/th-test-site/processed --clean-output")
           cp -r src/site/th-test-site/original gh-pages/main/th-test-site/original
           cp -r src/examples/th-tool/gallery/rendered gh-pages/main/gallery
-          (cd src && ./gradlew -q :th-tool:run --args="--vars-dir examples/th-tool/smart-sliding-grid/vars process-dir --input-dir examples/th-tool/smart-sliding-grid/src --output-dir $GITHUB_WORKSPACE/gh-pages/main/smart-sliding-grid --clean-output")
           echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
           echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
           echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="gallery/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
-          echo '<li><b>smart sliding grid</b>: <a href="smart-sliding-grid/">rows that fit, bars for the rest, no JavaScript</a> (a Thymeleaf fragment; and <a href="smart-sliding-grid/viewport.html">the full window</a>)</li>' >> gh-pages/main/index.html
           echo '<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> gh-pages/main/index.html
           echo '</ul></body></html>' >> gh-pages/main/index.html
           touch gh-pages/.nojekyll
@@ -99,3 +96,4 @@ jobs:
           if grep -l '"color":"e05d44"' src/*/build/pages/badges/tests.json; then
             echo "::error::tests failed (the reports are published)"; exit 1
           fi
+

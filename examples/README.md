@@ -12,7 +12,6 @@ zsh, through JBang, on [Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-re
 - [Badges and JavaDoc that documents itself](#badges-and-javadoc-that-documents-itself)
 - [JBang scripts](#jbang-scripts): core-utils from a single `.java` file
 - [The gallery](#the-gallery): plots and formulas from one JSON file
-- [Smart sliding grid](th-tool/smart-sliding-grid/README.md): a Thymeleaf fragment that shows the rows that fit and bars for the rest, with no JavaScript
 - [Tested on Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-red-hat-macos-and-windows): what th-tool sees on each
 
 ## th-tool in one line
