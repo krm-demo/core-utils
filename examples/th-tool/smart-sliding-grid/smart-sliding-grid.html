@@ -3,12 +3,14 @@
   Smart sliding grid: a Thymeleaf component with no JavaScript (examples/th-tool/smart-sliding-grid/README.md).
 
   A window of rows is shown in full around one row, the focus (the selected country, the newest log line, the first
-  row); every other row is a thin bar, and two lines say how many rows are hidden above and below ("↑ 12 more",
-  "↓ 30 more"). The window is symmetric around the focus and slides away from the ends of the list. How many rows fit
-  is decided by the browser alone, from the height of the grid: the template knows the number of rows and the heights
-  of a row, a bar and a summary line (all in em), so it writes one container query for each possible number of full
-  rows. When not even ssgMinRows rows fit, the grid says so and how many rows there are. A click on a summary line
-  shows every row (a checkbox and :checked, still no JavaScript).
+  row). The rows outside the window are not drawn one by one: above and below the window stands a "spring" that takes
+  the free space and draws a few lines, one line for 1, 2, 5, 10, 20, 50 or 100 hidden rows, at most 8 lines; a summary
+  line above and below says how many rows are hidden ("↑ 22 more · 5 per line"). The window is symmetric around the
+  focus and slides away from the ends of the list. How many rows fit is decided by the browser alone, from the height
+  of the grid: the template knows the number of rows and the heights of a row, a spring and a summary line (all in
+  em), so it writes one container query for each possible number of full rows, with everything that number implies.
+  When not even ssgMinRows rows fit, the grid says so and how many rows there are. A click on a summary line shows
+  every row (a checkbox and :checked, still no JavaScript).
 
   Two fragments:
     smartSlidingGridStyle   the shared CSS, once per page (in <head>)
@@ -20,11 +22,11 @@
   Parameters:
     ssgId        (required) the id of the grid: letters, digits, '-' and '_'
     ssgColumns   (required) a list of {key, title, width?, align?}: width is a CSS length (none: an equal share)
-    ssgRows      (required) a list of maps, column key -> value; "_tone" (ok, warn, err, info) colors the row and
-                 its bar, "_hint" is its tooltip
+    ssgRows      (required) a list of maps, column key -> value; "_tone" (ok, warn, err, info) marks the row,
+                 "_hint" is its tooltip
     ssgFocus     the number of the row (1 = the first of ssgRows) in the middle of the window; it is highlighted
                                                                                   (default: see ssgCollapse)
-    ssgCollapse  with no focus: 'tail' (the focus is the first row, the last ones become bars) or 'head' (the
+    ssgCollapse  with no focus: 'tail' (the focus is the first row, the last ones are hidden) or 'head' (the
                  focus is the last row, as for a log whose newest rows are at the bottom)  (default 'tail')
     ssgWindow    the most rows shown in full                                      (default 20)
     ssgMinRows   the fewest rows shown in full; with less room the grid says it is too small  (default 7)
@@ -32,16 +34,19 @@
     ssgOverflow  more rows than ssgMaxRows: 'cut-tail' (render the first ones), 'cut-head' (the last ones) or
                  'error' (the template fails)                                     (default 'cut-tail')
     ssgHeight    the height of the grid, any CSS length                           (default '100dvh')
-    ssgRowH, ssgBarMin, ssgBarMax, ssgSumH   heights in em of a row, of a bar (from .. to) and of a summary line
-                                                                                  (defaults 1.75, 0.125, 0.5, 1.5)
-    ssgLabel, ssgLess   the text after the number of hidden rows, and the text to show fewer rows again
-                                                                                  (defaults 'more', 'show fewer')
+    ssgRowH, ssgSpringH, ssgSumH   heights in em of a row, of a spring (at least) and of a summary line
+                                                                                  (defaults 1.75, 1.25, 1.5)
+    ssgLabel, ssgPerLine, ssgLess   the texts after the number of hidden rows, after the rows per line, and to
+                 show fewer rows again                         (defaults 'more', 'per line', 'show fewer')
     ssgTooSmall  the text when not even ssgMinRows rows fit  (default 'Too small to show 7 rows · 60 rows to display')
 
   For f full rows the window starts at s = clamp(focus - (f - 1) / 2, 1, n - f + 1), so it holds the focus, and the
-  window of f rows lies inside the window of f + 1. The grid needs
-      need(f) = f · rowH + (n − f) · barMin + sumH · (s > 1 ? 1 : 0) + sumH · (s + f − 1 < n ? 1 : 0)   (em)
-  and shows f rows while need(f) <= height < need(f + 1).
+  window of f rows lies inside the window of f + 1. Every side with hidden rows needs a summary line and a spring:
+      need(f) = f · rowH + (sumH + springH) · (s > 1 ? 1 : 0) + (sumH + springH) · (s + f − 1 < n ? 1 : 0)   (em)
+  One rule per f, in growing order, applies when need(f) <= height; the last rule that applies wins (the cascade),
+  so the grid shows the largest window that fits, even where need(f + 1) < need(f) (a spring that is no longer
+  needed frees more room than a row takes). With no rule, the grid is "too small". The springs share what is left,
+  each in proportion to the rows it hides.
 
   Only simple expressions are used (properties, map keys, size(), subList(), ternaries, #numbers), so the same
   fragment runs in th-tool and plain Thymeleaf (OGNL) and in Spring (SpEL). One trap of OGNL: it reads
@@ -52,11 +57,11 @@
 <head>
 <style th:fragment="smartSlidingGridStyle">
 .ssg {
-  --ssg-row-h: 1.75em; --ssg-bar-min: 0.125em; --ssg-bar-max: 0.5em; --ssg-sum-h: 1.5em;
+  --ssg-row-h: 1.75em; --ssg-spring-h: 1.25em; --ssg-sum-h: 1.5em;
   --ssg-line: color-mix(in srgb, currentColor 16%, transparent);
   --ssg-soft-bg: color-mix(in srgb, currentColor 6%, transparent);
-  --ssg-bar: color-mix(in srgb, currentColor 35%, transparent);
-  --ssg-gap: Canvas;
+  --ssg-stripe: color-mix(in srgb, currentColor 40%, transparent);
+  --ssg-stripe-w: 2px;
   position: relative; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
   border: 1px solid var(--ssg-line); font-variant-numeric: tabular-nums;
 }
@@ -66,24 +71,25 @@
 .ssg-head > *, .ssg-row > * {
   flex: 1 1 0; min-width: 0; padding-inline: 0.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-.ssg-body {
-  flex: 1 1 0; min-height: 0; container: ssg / size;
-  display: flex; flex-direction: column; overflow-y: auto; counter-reset: ssg-above ssg-below;
-}
+.ssg-body { flex: 1 1 0; min-height: 0; container: ssg / size; display: flex; flex-direction: column; overflow-y: auto; }
 .ssg-row { border-bottom: 1px solid var(--ssg-line); border-left: 0.25em solid var(--ssg-tone, transparent); }
 .ssg-row[data-tone="ok"]   { --ssg-tone: #2da44e; }
 .ssg-row[data-tone="warn"] { --ssg-tone: #d4a72c; }
 .ssg-row[data-tone="err"]  { --ssg-tone: #cf222e; }
 .ssg-row[data-tone="info"] { --ssg-tone: #0969da; }
 .ssg-row.ssg-focus { background: color-mix(in srgb, Highlight 22%, transparent); font-weight: 600; }
+/* a spring: --ssg-lines lines spread evenly over whatever height it gets */
+.ssg-spring {
+  display: none; flex: 1 1 0; min-height: var(--ssg-spring-h);
+  background: repeating-linear-gradient(to bottom,
+      transparent 0 calc(50% / var(--ssg-lines, 1) - var(--ssg-stripe-w) / 2),
+      var(--ssg-stripe) 0 calc(50% / var(--ssg-lines, 1) + var(--ssg-stripe-w) / 2),
+      transparent 0 calc(100% / var(--ssg-lines, 1)));
+}
 .ssg-more {
   display: none; flex: none; height: var(--ssg-sum-h); align-items: center; justify-content: center;
-  cursor: pointer; user-select: none; background: var(--ssg-soft-bg); opacity: 0.8;
+  cursor: pointer; user-select: none; background: var(--ssg-soft-bg); opacity: 0.8; white-space: nowrap; overflow: hidden;
 }
-.ssg-above { order: -1; }
-.ssg-above::before { content: "\2191  " counter(ssg-above) " " attr(data-label); }
-.ssg-below::before { content: "\2193  " counter(ssg-below) " " attr(data-label); }
-.ssg-head-mode > .ssg-body > .ssg-above { margin-bottom: auto; }  /* a log: the full rows stay at the bottom */
 .ssg-small {
   display: none; flex: 1 1 auto; align-items: center; justify-content: center; text-align: center;
   padding: 0.5em; cursor: pointer; font-style: italic; opacity: 0.8;
@@ -107,7 +113,8 @@
                   window=${ssgWindow} ?: 20,
                   minRows=${ssgMinRows} ?: 7,
                   height=${ssgHeight} ?: '100dvh',
-                  rowH=${ssgRowH} ?: 1.75, barMin=${ssgBarMin} ?: 0.125, barMax=${ssgBarMax} ?: 0.5, sumH=${ssgSumH} ?: 1.5,
+                  rowH=${ssgRowH} ?: 1.75, springH=${ssgSpringH} ?: 1.25, sumH=${ssgSumH} ?: 1.5,
+                  label=${ssgLabel} ?: 'more', perLine=${ssgPerLine} ?: 'per line',
                   rows=${total <= maxRows ? ssgRows : (cutHead ? ssgRows.subList(total - maxRows, total) : ssgRows.subList(0, maxRows))},
                   n=${rows.size()},
                   focus0=${ssgFocus != null ? ssgFocus - (cutHead ? total - maxRows : 0) : (headMode ? n : 1)},
@@ -115,43 +122,46 @@
                   fullMax=${n < window ? n : window},
                   minFull=${minRows < fullMax ? minRows : fullMax}"
          th:id="${ssgId}"
-         th:class="${headMode} ? 'ssg ssg-head-mode' : 'ssg'"
-         th:style="|height:${height};--ssg-row-h:${rowH}em;--ssg-bar-min:${barMin}em;--ssg-bar-max:${barMax}em;--ssg-sum-h:${sumH}em|"
+         class="ssg"
+         th:style="|height:${height};--ssg-row-h:${rowH}em;--ssg-spring-h:${springH}em;--ssg-sum-h:${sumH}em|"
          th:attr="data-rows=${n},data-total=${total},data-window=${window},data-focus=${focus},data-min-rows=${minFull}">
   <th:block th:assert="${overflow != 'error' or total <= maxRows}, ${ssgId != null}, ${ssgColumns != null}"/>
   <style th:inline="css">
 /*[# th:each="col, it : ${ssgColumns}" th:if="${col.width != null or col.align != null}"]*/
 #[(${ssgId})] .ssg-c[(${it.count})] { [(${col.width != null ? 'flex: 0 0 ' + col.width + ';' : ''})] [(${col.align != null ? 'text-align: ' + col.align + ';' : ''})] }
 /*[/]*/
+/* no window fits (and the state before the queries): "too small" */
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n):nth-child(n) { display: none; }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-small { display: flex; }
 /*[# th:if="${minFull > 0}"]*/
 /*[# th:each="f : ${#numbers.sequence(minFull, fullMax)}"
      th:with="a=${focus - (f - 1) / 2}, b=${n - f + 1}, s=${(a < b ? a : b) < 1 ? 1 : (a < b ? a : b)}, e=${s + f - 1},
-              a2=${focus - f / 2}, b2=${n - f}, s2=${(a2 < b2 ? a2 : b2) < 1 ? 1 : (a2 < b2 ? a2 : b2)}, e2=${s2 + f},
-              lo=${f * rowH + (n - f) * barMin + (s > 1 ? sumH : 0) + (e < n ? sumH : 0)},
-              hi=${(f + 1) * rowH + (n - f - 1) * barMin + (s2 > 1 ? sumH : 0) + (e2 < n ? sumH : 0)},
-              loEm=${#numbers.formatDecimal(lo, 1, 3, 'POINT')}, hiEm=${#numbers.formatDecimal(hi, 1, 3, 'POINT')},
-              lastAbove=${s - 1}, firstBelow=${e + 2}"]*/
-/*[# th:if="${f == minFull}"]*/
-@container ssg (height < [(${loEm})]em) {   /* not even [(${f})] rows fit */
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > :not(.ssg-small) { display: none; }
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-small { display: flex; } }
-/*[/]*/
-/*[# th:if="${f < n}"]*/
-@container ssg ([(${loEm})]em <= height[(${f < fullMax ? ' < ' + hiEm + 'em' : ''})]) {   /* [(${f})] full rows: [(${s})] .. [(${e})] */
-/*[# th:if="${s > 1}"]*/
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(-n + [(${lastAbove})]) {
-  counter-increment: ssg-above; flex: 1 1 0; height: auto; min-height: var(--ssg-bar-min); max-height: var(--ssg-bar-max);
-  color: transparent; border: 0; background: var(--ssg-tone, var(--ssg-bar)); box-shadow: inset 0 -1px var(--ssg-gap); }
+              need=${f * rowH + (s > 1 ? sumH + springH : 0) + (e < n ? sumH + springH : 0)},
+              up=${s - 1}, down=${n - e},
+              upPer=${up <= 8 ? 1 : (up <= 16 ? 2 : (up <= 40 ? 5 : (up <= 80 ? 10 : (up <= 160 ? 20 : (up <= 400 ? 50 : 100)))))},
+              downPer=${down <= 8 ? 1 : (down <= 16 ? 2 : (down <= 40 ? 5 : (down <= 80 ? 10 : (down <= 160 ? 20 : (down <= 400 ? 50 : 100)))))},
+              upLines=${(up + upPer - 1) / upPer}, downLines=${(down + downPer - 1) / downPer},
+              firstIdx=${s + 2}, lastIdx=${e + 2}"]*/
+@container ssg (height >= [(${#numbers.formatDecimal(need, 1, 3, 'POINT')})]em) {   /* [(${f})] full rows: [(${s})] .. [(${e})] */
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-small { display: none; }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n + [(${firstIdx})]):nth-child(-n + [(${lastIdx})]) { display: flex; }
+/*[# th:if="${up > 0}"]*/
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-up { display: block; flex-grow: [(${up})]; --ssg-lines: [(${upLines})]; }
 #[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-above { display: flex; }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-above::before { content: "\2191  [(${up})] [(${label})][(${upPer > 1 ? ' · ' + upPer + ' ' + perLine : ''})]"; }
 /*[/]*/
-/*[# th:if="${e < n}"]*/
-#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-row:nth-child(n + [(${firstBelow})]) {
-  counter-increment: ssg-below; flex: 1 1 0; height: auto; min-height: var(--ssg-bar-min); max-height: var(--ssg-bar-max);
-  color: transparent; border: 0; background: var(--ssg-tone, var(--ssg-bar)); box-shadow: inset 0 -1px var(--ssg-gap); }
+/*[# th:if="${up == 0}"]*/
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-up, #[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-above { display: none; }
+/*[/]*/
+/*[# th:if="${down > 0}"]*/
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-down { display: block; flex-grow: [(${down})]; --ssg-lines: [(${downLines})]; }
 #[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-below { display: flex; }
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-below::before { content: "\2193  [(${down})] [(${label})][(${downPer > 1 ? ' · ' + downPer + ' ' + perLine : ''})]"; }
+/*[/]*/
+/*[# th:if="${down == 0}"]*/
+#[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-down, #[(${ssgId})] > .ssg-toggle:not(:checked) ~ .ssg-body > .ssg-below { display: none; }
 /*[/]*/
 }
-/*[/]*/
 /*[/]*/
 /*[/]*/
   </style>
@@ -160,18 +170,17 @@
     <span th:each="col, it : ${ssgColumns}" th:class="${'ssg-c' + it.count}" th:text="${col.title}" role="columnheader">Title</span>
   </div>
   <div class="ssg-body" role="rowgroup">
-    <th:block th:each="row, rowIt : ${rows}">
-      <!--/* the line "↑ N more" stands right before the focus, after the rows it counts (CSS counters follow the markup); order: -1 shows it on top */-->
-      <label th:if="${rowIt.count == focus}" class="ssg-more ssg-above" th:for="${ssgId + '-all'}"
-             th:attr="data-label=${ssgLabel} ?: 'more'"></label>
-      <div class="ssg-row" role="row" th:classappend="${ssgFocus != null and rowIt.count == focus} ? 'ssg-focus'"
-           th:attr="data-tone=${row['_tone']},title=${row['_hint']}">
-        <span th:each="col, it : ${ssgColumns}" th:class="${'ssg-c' + it.count}" th:text="${row[col.key]}">value</span>
-      </div>
-    </th:block>
+    <!--/* the markup is fixed: the summary line and the spring above, the rows (row i is the child i + 2), the spring and the summary line below */-->
+    <label class="ssg-more ssg-above" th:for="${ssgId + '-all'}"></label>
+    <div class="ssg-spring ssg-up" aria-hidden="true"></div>
+    <div th:each="row, rowIt : ${rows}" class="ssg-row" role="row"
+         th:classappend="${ssgFocus != null and rowIt.count == focus} ? 'ssg-focus'"
+         th:attr="data-tone=${row['_tone']},title=${row['_hint']}">
+      <span th:each="col, it : ${ssgColumns}" th:class="${'ssg-c' + it.count}" th:text="${row[col.key]}">value</span>
+    </div>
     <div th:if="${n == 0}" class="ssg-empty">no rows</div>
-    <label class="ssg-more ssg-below" th:for="${ssgId + '-all'}"
-           th:attr="data-label=${ssgLabel} ?: 'more',data-less=${ssgLess} ?: 'show fewer'"></label>
+    <div class="ssg-spring ssg-down" aria-hidden="true"></div>
+    <label class="ssg-more ssg-below" th:for="${ssgId + '-all'}" th:attr="data-less=${ssgLess} ?: 'show fewer'"></label>
     <label class="ssg-small" th:for="${ssgId + '-all'}"
            th:text="${ssgTooSmall} ?: ${'Too small to show ' + minFull + ' rows · ' + n + ' rows to display'}">too small</label>
   </div>
