@@ -4,27 +4,14 @@ What is open in core-utils, as of 4 Dec 2026. Everything else is merged on `main
 (Apache 2.0 since 21.30.4, MIT up to 21.30.3).
 Remove an item when it is done.
 
-## 1. Delete the merged branches
+## 1. Delete the test tags
 
-All 24 branches besides `main` and `gh-pages` are merged, or superseded by a merged branch; nothing on them is
-lost (`finalize` is the branch of the PR that last changed this file). Checked on 4 Dec: each one's last commit is the head of its merged PR, or the branch has nothing that `main`
-lacks. `catalog-pages` (PR #4, closed) was superseded by `release-catalog-badges` (#5, merged).
-
-```bash
-git push origin --delete apache-license catalog-pages cu-names date-time-parts demo-tests deps-upgrade \
-  docs-links docs/todo finalize katex latex-everywhere latex-inline-pad latex-taglet linked-map-with-nulls \
-  plot-labels reengineer/gradle release-catalog-badges release-fixes svg-paths th-tool-cu-facade \
-  th-tool-docs-site-helpers th-tool-markdown-files th-tool-optional-vars-dir th-tool-path-history
-```
-
-Also delete the test tags that are not versions (left by an old test of `VersionTag`):
+The merged branches are deleted (7 Dec 2026), and **Automatically delete head branches** is on, so merged branches
+delete themselves. Left: the test tags that are not versions (left by an old test of `VersionTag`):
 
 ```bash
 git push origin --delete VersionTag.qualifier list my-first-tag my-second-tag my-thrird-tag
 ```
-
-Then turn on **Settings → General → Automatically delete head branches** (it is off here; ai-plans-instr has it
-on), so merged branches delete themselves.
 
 ## 2. A public release to Maven Central
 
