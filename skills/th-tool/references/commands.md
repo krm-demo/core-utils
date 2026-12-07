@@ -560,6 +560,9 @@ bold, dim, italic, underline, inverse; other sequences (cursor moves, titles) ar
 Writes it as plain text, an HTML page or an SVG picture of a terminal window,
 the same in every browser and on GitHub. Many tools print colors only to a terminal:
 ask them for colors (--color=always, FORCE_COLOR=1) when piping.
+An animated SVG (CSS only, it plays in an <img> and on GitHub): from a recording of
+asciinema rec demo.cast (recognized by its content), or with --typed for lines that
+appear one by one. Where animations do not run, the last screen is shown.
 
 Parameters:
       [FILE]                 a file with the colored text; - (the default) is the standard input
@@ -569,6 +572,8 @@ Options:
                              (default: by the extension of --output, else text)
   -t, --title=TITLE          draw the SVG as a terminal window with this title, like "$ ls -l"
       --theme=THEME          light (default) or dark: the background and the 16 colors
+      --typed=SECONDS        an animated SVG: the lines appear one after another, SECONDS apart
+                             (like 0.4), then the whole text stays for 3 seconds, and again
       --font-size=PX         the font size of HTML and SVG in pixels (default: 14)
   -o, --output=FILE          write the result into this file (directories are created)
                              instead of the standard output; its extension picks the format:
@@ -606,6 +611,14 @@ Examples:
   # colored output as an HTML page, on a dark background
   $ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\033[0m 2\n' > tests.txt && th-tool ansi --theme dark --output tests.html tests.txt
   wrote tests.html
+
+  # a recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back
+  $ printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdone\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool ansi --title '$ make' --output demo.svg demo.cast
+  wrote demo.svg
+
+  # colored output as an SVG whose lines appear one by one
+  $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-tool ansi --typed 0.5 --output tests.svg tests.txt
+  wrote tests.svg
 
 Exit codes:
   0   done
