@@ -88,4 +88,37 @@ public final class DumpUtils {
     public static String dumpAsYamlSvg(Object value) {
         return CuDump.yaml(value).svg();
     }
+
+    /**
+     * @param ansiText text with ANSI escape sequences, like the colored output of a command
+     * @return that text ready to render: {@code cu.ansi(out).html()}, {@code cu.ansi(out).terminal("$ ls").svg()},
+     *         with {@code .theme(...)}, {@code .fontSize(...)}
+     */
+    public static CuAnsi ansi(String ansiText) {
+        return CuAnsi.of(ansiText);
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text without them, as a terminal shows it
+     */
+    public static String ansiStrip(String ansiText) {
+        return CuAnsi.strip(ansiText);
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text as an HTML fragment ({@code <pre>} with styled spans)
+     */
+    public static String ansiToHtml(String ansiText) {
+        return CuAnsi.of(ansiText).html();
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text as an SVG picture
+     */
+    public static String ansiToSvg(String ansiText) {
+        return CuAnsi.of(ansiText).svg();
+    }
 }
