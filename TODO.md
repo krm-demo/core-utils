@@ -58,5 +58,5 @@ The secrets and the environment are listed in [docs/structure.md](docs/structure
 ```
 
 and drop the note about `21.41-SNAPSHOT` at the top of [examples/reactive.md](examples/reactive.md).
-Next helpers to consider: `CuMono.flaky` (fails N times, for learning `retryWhen`), load generators of
+Next helpers to consider: load generators of
 `CuFlux` (constant rate, Poisson arrivals, bursts), `CuFlux.record` (the opposite of a replay).

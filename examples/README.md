@@ -141,6 +141,7 @@ The sources are in [`jbang/`](jbang); the first two also have short names in the
 | [`PlotSvg.java`](jbang/PlotSvg.java) | th-tool's Java API from a script: a plot of any function into an SVG file | `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg` |
 | [`TimedReplay.java`](jbang/TimedReplay.java) | replays recorded events (JSON Lines or a JSON array) at the moments they happened, or faster; [the same without core-utils](jbang/TimedReplayPlain.java), compared in [reactive.md](reactive.md) | `jbang examples/jbang/TimedReplay.java examples/jbang/orders.jsonl 10` |
 | [`ValueLater.java`](jbang/ValueLater.java) | one value later, as `Optional`, `Stream`, `CompletableFuture` and `Flux`; lazy and cached | `jbang examples/jbang/ValueLater.java` |
+| [`Retries.java`](jbang/Retries.java) | retries, backoff and timeouts on a service that fails on purpose, each attempt in real time | `jbang examples/jbang/Retries.java` |
 | [`SmokeTest.java`](jbang/SmokeTest.java) | checks a published core-utils the way users get it; the release workflows run it | `jbang -Dcu.version=21.34.1 examples/jbang/SmokeTest.java` |
 
 All but the first two run from the root of a clone. `-Dcu.version=...` picks a version (the newest release otherwise).
