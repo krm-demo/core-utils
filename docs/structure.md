@@ -82,6 +82,8 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 |---|---|---|
 | every push to `main` | [`build`](../.github/workflows/build.yml) | tests, JavaDoc, JBang end-to-end tests |
 | every push to `main` | [`main-pages`](../.github/workflows/main-pages.yml) | the reports and badges of the latest build on GitHub Pages under `main/` |
+| every push to `main` and every PR | [`os-matrix`](../.github/workflows/os-matrix.yml) with [`os-test`](../.github/workflows/os-test.yml) | the tests and the JBang examples on Ubuntu, Red Hat and Windows; [the page of the systems](https://krm-demo.github.io/core-utils/os-matrix/) |
+| every push to `main` and every PR | [`os-matrix-macos`](../.github/workflows/os-matrix-macos.yml) | the same on macOS, in its own workflow: the job `macos` of `os-matrix` waits for a runner at most `MACOS_QUEUE_LIMIT_MINUTES` (a repository variable, default 10; 0 skips macOS), then cancels it and stays green with a warning |
 | **internal release** (staging) | [`release-internal`](../.github/workflows/release-internal.yml), run by hand | the next `21.30.N`: one signed build in GitHub Packages, a GitHub pre-release with the Maven Central bundle, docs on GitHub Pages |
 | **public release** (production) | [`release-public`](../.github/workflows/release-public.yml), run by hand | the chosen internal release, byte for byte, on Maven Central; `main` moves to the next line `21.31` |
 

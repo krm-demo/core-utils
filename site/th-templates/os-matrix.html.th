@@ -3,7 +3,8 @@
   https://krm-demo.github.io/core-utils/os-matrix/ : core-utils and th-tool on Ubuntu, Red Hat, macOS and Windows.
   The workflow os-matrix renders it with th-tool after every push to main:
     th-tool --var-file os=systems.json process site/th-templates/os-matrix.html.th --output index.html
-  systems.json: [{"label": "ubuntu", "title": "Ubuntu", "conclusion": "success", "md": "<path of its report>"}, ...]
+  systems.json: [{"label": "ubuntu", "title": "Ubuntu", "conclusion": "success", "note": "", "md": "<path of its report>"}, ...]
+  macOS may be "skipped" (no runner in time, see .github/os-matrix-macos-watchdog.sh): its note says why.
   Each report is Markdown (.github/os-matrix-summary.sh), turned into HTML by md.file(...).
 */-->
 <html lang="en" xmlns:th="https://www.thymeleaf.org/"
@@ -18,9 +19,9 @@
   <meta name="description" content="What th-tool sees on each system, and the tests of core-utils and th-tool there">
   <style>
     :root { color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --bg2: #f6f8fa;
-            --ok: #1a7f37; --bad: #cf222e; --link: #0969da; }
+            --ok: #1a7f37; --bad: #cf222e; --skip: #9a6700; --link: #0969da; }
     @media (prefers-color-scheme: dark) {
-      :root { --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --bg2: #151b23; --ok: #3fb950; --bad: #f85149; --link: #4493f8; }
+      :root { --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --bg2: #151b23; --ok: #3fb950; --bad: #f85149; --skip: #d29922; --link: #4493f8; }
       body { background: #0d1117; }
     }
     body { margin: 0; color: var(--fg); font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -31,7 +32,7 @@
     header p { margin: 4px 0; color: var(--muted); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     nav a { text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; color: var(--fg); }
-    .ok { color: var(--ok); } .bad { color: var(--bad); }
+    .ok { color: var(--ok); } .bad { color: var(--bad); } .skip { color: var(--skip); }
     section { border-bottom: 1px solid var(--line); padding: 8px 0 16px; }
     section h2 { display: flex; gap: 10px; align-items: baseline; }
     table { border-collapse: collapse; margin: 8px 0; }
@@ -56,7 +57,8 @@
       · [[${#temporals.format(cu.now, 'yyyy-MM-dd HH:mm z')}]]</p>
     <nav>
       <a th:each="s : ${os}" th:href="${'#' + s.label}">
-        <span th:class="${s.conclusion == 'success' ? 'ok' : 'bad'}" th:text="${s.conclusion == 'success' ? '✔' : '✘'}">✔</span>
+        <span th:class="${s.conclusion == 'success' ? 'ok' : (s.conclusion == 'skipped' || s.conclusion == 'cancelled' ? 'skip' : 'bad')}"
+              th:text="${s.conclusion == 'success' ? '✔' : (s.conclusion == 'skipped' || s.conclusion == 'cancelled' ? '–' : '✘')}">✔</span>
         [[${s.title}]]</a>
     </nav>
   </div>
@@ -64,10 +66,13 @@
 
 <main class="wrap">
   <section th:each="s : ${os}" th:id="${s.label}">
-    <p th:class="${s.conclusion == 'success' ? 'ok' : 'bad'}"
-       th:text="${s.title + ': ' + (s.conclusion == 'success' ? 'every test passed' : 'the job ended with ' + s.conclusion)}">Ubuntu: every test passed</p>
+    <th:block th:with="skipped=${s.conclusion == 'skipped' || s.conclusion == 'cancelled' || s.conclusion == 'missing'}">
+    <p th:class="${s.conclusion == 'success' ? 'ok' : (skipped ? 'skip' : 'bad')}"
+       th:text="${s.title + ': ' + (s.conclusion == 'success' ? 'every test passed'
+                 : (s.note != null && !#strings.isEmpty(s.note) ? s.note : 'the job ended with ' + s.conclusion))}">Ubuntu: every test passed</p>
     <div th:if="${s.md != null}" th:utext="${md.file(s.md)}">the report</div>
-    <p th:if="${s.md == null}">No report: the job ended before it.</p>
+    <p th:if="${s.md == null}" th:text="${skipped ? 'No report: the tests did not run here this time.' : 'No report: the job ended before it.'}">No report</p>
+    </th:block>
   </section>
 </main>
 

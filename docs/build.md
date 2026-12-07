@@ -74,6 +74,10 @@ VERSION=$(./gradlew -q properties --property version | awk '/^version:/ {print $
 
 The last line is what the workflow [`os-matrix`](../.github/workflows/os-matrix.yml) runs on Ubuntu, Red Hat, macOS
 and Windows. Its results: [the page of the four systems](https://krm-demo.github.io/core-utils/os-matrix/).
+macOS runs in a workflow of its own, [`os-matrix-macos`](../.github/workflows/os-matrix-macos.yml): GitHub's macOS
+runners are sometimes not available for many minutes. When none starts it within `MACOS_QUEUE_LIMIT_MINUTES` (a
+repository variable, default 10; `0` skips macOS), `os-matrix` cancels it and stays green with a warning; macOS is then
+checked on a Mac by hand (`TH_TOOL_CLIP_REAL=1 ./gradlew :th-tool:test`).
 
 ## Releases
 
