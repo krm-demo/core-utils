@@ -475,6 +475,76 @@ class ThymeleafToolCliTest {
         assertThat(err()).startsWith("error: --var-file d=-: not YAML: ");
     }
 
+    // ------------------------------------------- diff ---------------------------------------------
+
+    @Test
+    void diffOfTwoFiles() throws IOException {
+        Path before = write(tmp.resolve("before.yaml"), "name: demo\nversion: 1.0\nusers:\n"
+            + "  - {id: 1, name: Ann}\n  - {id: 2, name: Bob}\ntags: [a, b]\nupdatedAt: 2026-01-01\n");
+        Path after = write(tmp.resolve("after.json"), "{\"version\": 1, \"name\": \"demo\", \"tags\": [\"b\", \"a\"],"
+            + " \"users\": [{\"id\": 1, \"name\": \"Anna\"}], \"updatedAt\": \"2026-12-07\"}");
+        String[] options = {"--match-by", "$.users=id", "--unordered", "$.tags", "--ignore", "$.updatedAt"};
+        assertThat(run(concat(new String[]{"diff", before.toString(), after.toString()}, options))).as(err()).isZero();
+        assertThat(out()).isEqualTo("""
+              name: demo
+              version: 1.0
+              users:
+              - id: 1
+            -   name: Ann
+            +   name: Anna
+            - - id: 2
+            -   name: Bob
+              tags:
+              - a
+              - b
+            """);
+        assertThat(err()).isEqualTo("(0 added, 1 removed, 1 changed)\n");
+        assertThat(run(concat(new String[]{"reconcile", "-f", "changes", "--exit-code", before.toString(),
+            after.toString()}, options))).isEqualTo(ThymeleafToolDiff.EXIT_DIFFERENT);
+        assertThat(out()).isEqualTo("""
+            ~ $.users[?(@.id == 1)].name: "Ann" -> "Anna"
+            - $.users[?(@.id == 2)]: {"id":2,"name":"Bob"}
+            """);
+        assertThat(run("diff", "--exit-code", "-f", "changes", before.toString(), before.toString())).isZero();
+        assertThat(out()).isEmpty();
+        assertThat(err()).isEqualTo("(the same)\n");
+        assertThat(runWithInput("{\"name\": \"demo\"}", "diff", "-f", "changes-json", "-", after.toString(),
+            "--ignore", "$.users", "--ignore", "$.tags", "--ignore", "$.updatedAt")).isZero();
+        assertThat(out()).isEqualTo("[\n  {\n    \"kind\": \"added\",\n    \"path\": \"$.version\",\n    \"after\": 1\n  }\n]\n");
+        Path html = tmp.resolve("out/diff.html");
+        assertThat(run("diff", "-f", "yaml-html", "-o", html.toString(), before.toString(), after.toString())).isZero();
+        assertThat(Files.readString(html)).contains("<title>th-tool diff ", "cu-reconcile-removed", "cu-reconcile-added");
+        assertThat(err()).startsWith("wrote " + html + ": (");
+    }
+
+    @Test
+    void diffErrors() throws IOException {
+        Path a = write(tmp.resolve("a.json"), "{}");
+        assertThat(run("diff", "-f", "yalm", a.toString(), a.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: invalid value for option '--format': 'yalm' is not a format of diff"
+            + " (did you mean 'yaml'?)");
+        assertThat(run("diff", "--match-by", "$.users", a.toString(), a.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: --match-by $.users: no key after '='\n");
+        assertThat(run("diff", "--ignore", "$..[", a.toString(), a.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: not a JsonPath: $..[");
+        assertThat(run("diff", a.toString(), "nope.txt")).isEqualTo(2);
+        assertThat(err()).startsWith("error: diff AFTER: 'nope.txt' is not a .json, .yaml, .yml, .xml or .properties file\n");
+        assertThat(run("diff", a.toString(), tmp.resolve("nope.json").toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: diff AFTER: no file '");
+        assertThat(run("diff", "-", "-")).isEqualTo(2);
+        assertThat(err()).startsWith("error: diff - -: the standard input is read only once\n");
+        assertThat(run("diff", a.toString())).isEqualTo(2);
+        assertThat(err()).contains("AFTER");
+        assertThat(run("eval", "cu.reconcile(#{'a': 1}, #{'a': 2}).changes")).isZero();
+        assertThat(out()).isEqualTo("~ $.a: 1 -> 2\n");
+    }
+
+    private static String[] concat(String[] a, String[] b) {
+        String[] all = java.util.Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, all, a.length, b.length);
+        return all;
+    }
+
     private int runWithInput(String input, String... args) {
         java.io.InputStream stdin = System.in;
         System.setIn(new java.io.ByteArrayInputStream(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));

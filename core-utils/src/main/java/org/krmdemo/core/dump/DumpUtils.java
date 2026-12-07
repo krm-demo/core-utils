@@ -39,6 +39,17 @@ public final class DumpUtils {
     }
 
     /**
+     * @param before the left value: an object, a map, a list
+     * @param after  the right value
+     * @return what was added, removed and changed: {@code cu.reconcile(a, b).changes},
+     *         {@code cu.reconcile(a, b).yaml().text()}, with {@code .ignore(...)}, {@code .matchBy(...)},
+     *         {@code .unordered(...)}
+     */
+    public static CuReconcile reconcile(Object before, Object after) {
+        return CuReconcile.of(before, after);
+    }
+
+    /**
      * @param value object to dump
      * @return JSON of the object as an HTML fragment ({@code <pre>} with colored spans)
      */

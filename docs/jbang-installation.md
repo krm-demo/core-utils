@@ -418,6 +418,24 @@ $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.h
 rendered 1 and copied 0 files: site -> public
 ```
 
+Reconcile two data files: YAML with JSON, as data (the order of the properties does not matter):
+
+```console
+$ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
+- name: Ann
++ name: Anna
+  langs:
+  - Java
++ - Kotlin
+```
+
+The changes with their JsonPaths, the items of the list matched by their id:
+
+```console
+$ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml
+~ $[?(@.id == 1)].name: "Ann" -> "Anna"
+```
+
 A built-in page: this JVM and its host:
 
 ```console

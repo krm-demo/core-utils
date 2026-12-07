@@ -378,6 +378,24 @@ $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.h
 rendered 1 and copied 0 files: site -> public
 ```
 
+Reconcile two data files: YAML with JSON, as data (the order of the properties does not matter):
+
+```console
+$ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
+- name: Ann
++ name: Anna
+  langs:
+  - Java
++ - Kotlin
+```
+
+The changes with their JsonPaths, the items of the list matched by their id:
+
+```console
+$ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml
+~ $[?(@.id == 1)].name: "Ann" -> "Anna"
+```
+
 A built-in page: this JVM and its host:
 
 ```console
@@ -415,11 +433,12 @@ Renders Thymeleaf templates (Markdown, HTML, SVG, any text) and evaluates expres
 with variables from JSON and .properties files and helpers for text, files, git and LaTeX.
 
 Commands:
-  eval         Evaluate an expression and print it as text, JSON, YAML, HTML or SVG
-  process      Render template files to the standard output, a file or a directory
-  process-dir  Render a directory of templates into another directory
-  example      Render a built-in example page: runtime-info, build-info, jacoco-coverage
-  help         Show the help of th-tool or of a command, like: th-tool help eval
+  eval             Evaluate an expression and print it as text, JSON, YAML, HTML or SVG
+  process          Render template files to the standard output, a file or a directory
+  process-dir      Render a directory of templates into another directory
+  diff, reconcile  Reconcile two data files: what was added, removed and changed
+  example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
+  help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
       --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
@@ -520,6 +539,13 @@ Examples:
   $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
   Ann: Kotlin
 
+  # reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
+  $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
+  - name: Ann
+  + name: Anna
+    langs:
+  ...
+
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
   wrote runtime-info.html
@@ -528,6 +554,7 @@ Exit codes:
   0   success
   1   an error while running: a template, a file, data
   2   a wrong command line: an unknown command or option, a wrong value
+  3   diff --exit-code: the files differ
 
 More: https://github.com/krm-demo/core-utils/tree/main/th-tool
 New to JBang? https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md

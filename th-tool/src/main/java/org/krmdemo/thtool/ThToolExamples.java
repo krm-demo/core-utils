@@ -133,6 +133,22 @@ public final class ThToolExamples {
         return new Example(command, comment, output, check, file, List.of(commands));
     }
 
+    /**
+     * The summary that {@code diff} prints on the standard error, like {@code (1 added, 0 removed, 2 changed)}:
+     * Gradle and Maven show it among the output, a test of their plugins leaves it out.
+     */
+    public static final Pattern DIFF_SUMMARY =
+        Pattern.compile("\\((\\d+ added, \\d+ removed, \\d+ changed|the same)\\)");
+
+    /**
+     * @param output what Gradle or Maven showed
+     * @return the same without the lines of {@link #DIFF_SUMMARY}
+     */
+    public static String withoutDiffSummary(String output) {
+        return output.lines().filter(line -> !DIFF_SUMMARY.matcher(line).matches())
+            .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
     /** the name of the main command, as a key of {@link Example#commands()} */
     public static final String MAIN = "th-tool";
 
@@ -231,6 +247,14 @@ public final class ThToolExamples {
                 + " && th-tool process-dir --input-dir site --output-dir public",
             "render a directory of templates into another one",
             "rendered 1 and copied 0 files: site -> public", null, "public/index.html", "process-dir"),
+        ex("echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{\"langs\": [\"Java\", \"Kotlin\"], \"name\": \"Anna\"}' > b.json"
+                + " && th-tool diff a.yaml b.json",
+            "reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)",
+            "- name: Ann\n+ name: Anna\n  langs:\n  - Java\n+ - Kotlin", null, null, MAIN, "diff"),
+        ex("echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml"
+                + " && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml",
+            "the changes with their JsonPaths, the items of the list matched by their id",
+            "~ $[?(@.id == 1)].name: \"Ann\" -> \"Anna\"", null, null, "diff"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),

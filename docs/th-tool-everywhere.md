@@ -1496,7 +1496,127 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 27. A built-in page: this JVM and its host
+### 27. Reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
+
+```console
+$ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
+- name: Ann
++ name: Anna
+  langs:
+  - Java
++ - Kotlin
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+First the files it reads (in a shell, or check them in):
+
+```bash
+echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json
+```
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils diff a.yaml b.json
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      diff a.yaml b.json
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example27`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example27") {
+    args("diff", "a.yaml", "b.json")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example27`:
+
+```xml
+<execution>
+  <id>example27</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>diff</arg>
+      <arg>a.yaml</arg>
+      <arg>b.json</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 28. The changes with their JsonPaths, the items of the list matched by their id
+
+```console
+$ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml
+~ $[?(@.id == 1)].name: "Ann" -> "Anna"
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+First the files it reads (in a shell, or check them in):
+
+```bash
+echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml
+```
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils diff --format changes --match-by '$=id' a.yaml b.yaml
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      diff --format changes --match-by '$=id' a.yaml b.yaml
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example28`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example28") {
+    args("diff", "--format", "changes", "--match-by", "\$=id", "a.yaml", "b.yaml")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example28`:
+
+```xml
+<execution>
+  <id>example28</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>diff</arg>
+      <arg>--format</arg>
+      <arg>changes</arg>
+      <arg>--match-by</arg>
+      <arg>$=id</arg>
+      <arg>a.yaml</arg>
+      <arg>b.yaml</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 29. A built-in page: this JVM and its host
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
@@ -1520,19 +1640,19 @@ A GitHub workflow:
       example runtime-info --output runtime-info.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example27`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example29`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example27") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example29") {
     args("example", "runtime-info", "--output", "runtime-info.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example27`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example29`:
 
 ```xml
 <execution>
-  <id>example27</id>
+  <id>example29</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1547,7 +1667,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 28. The version of th-tool and of Java
+### 30. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -1573,19 +1693,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example28`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example30`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example28") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example30") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example28`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example30`:
 
 ```xml
 <execution>
-  <id>example28</id>
+  <id>example30</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
