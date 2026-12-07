@@ -94,7 +94,7 @@ public class CommitInfo {
     public void acceptTagInfo(CommitTagInfo tagInfo) {
 <span class="fc" id="L95">        this.tagInfoAll.put(tagInfo.tagName, tagInfo);</span>
 <span class="fc" id="L96">        VersionTag versionTag = VersionTag.parse(tagInfo.tagName);</span>
-<span class="fc bfc" id="L97" title="All 4 branches covered.">        if (versionTag != null &amp;&amp; versionTag.isValid()) {</span>
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">        if (versionTag != null &amp;&amp; versionTag.isValid()) {</span>
 <span class="fc" id="L98">            this.versionTag = versionTag;</span>
 <span class="fc" id="L99">            this.tagInfo = tagInfo;</span>
 <span class="fc bfc" id="L100" title="All 2 branches covered.">        } else if (this.tagInfo == null) {</span>
