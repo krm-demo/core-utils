@@ -1,14 +1,19 @@
 package org.krmdemo.core.reactive;
 
 import org.junit.jupiter.api.Test;
+import reactor.core.Exceptions;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
+import reactor.util.retry.Retry;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * A unit-test to verify the utility-class {@link CuMono}; its regions are shown in the JavaDoc of {@link CuMono}.
@@ -110,5 +115,114 @@ class CuMonoTest {
         assertThat(calls).hasValue(0);
         assertThat(call.block()).isEqualTo(1);
         assertThat(call.block()).isEqualTo(2);
+    }
+
+    // ------------------------------------------------------------------------------- flaky: retries, backoff, timeouts
+
+    @Test
+    void flaky_retry() {
+        // @start region="flaky-retry"
+        // two failures, then "ready"; every retry is a new subscription
+        StepVerifier.create(CuMono.flaky(2, () -> "ready"))
+            .verifyErrorMessage("failure 1 of 2");
+        StepVerifier.create(CuMono.flaky(2, () -> "ready").retry(1))
+            .verifyErrorMessage("failure 2 of 2");             // one retry is not enough
+        StepVerifier.create(CuMono.flaky(2, () -> "ready").retry(2))
+            .expectNext("ready")
+            .verifyComplete();
+        // @end
+    }
+
+    @Test
+    void flaky_eachRetryIsSubscription() {
+        AtomicInteger attempts = new AtomicInteger();
+        String value = CuMono.flaky(2, () -> "ready")
+            .doOnSubscribe(s -> attempts.incrementAndGet())
+            .retry(5)
+            .block();
+        assertThat(value).isEqualTo("ready");
+        assertThat(attempts).hasValue(3);
+    }
+
+    @Test
+    void flaky_backoff() {
+        // @start region="flaky-backoff"
+        // waits 100 ms, then 200 ms (doubling, no random jitter): the value comes at 300 ms
+        StepVerifier.withVirtualTime(() -> CuMono.flaky(2, () -> "ready")
+                .retryWhen(Retry.backoff(3, Duration.ofMillis(100)).jitter(0)))
+            .expectSubscription()
+            .expectNoEvent(Duration.ofMillis(299))
+            .thenAwait(Duration.ofMillis(1))
+            .expectNext("ready")
+            .verifyComplete();
+        // @end
+    }
+
+    @Test
+    void flaky_backoffExhausted() {
+        // @start region="flaky-exhausted"
+        // five failures, but only two retries: the error says so, and its cause is the last failure
+        StepVerifier.withVirtualTime(() -> CuMono.flaky(5, () -> "ready")
+                .retryWhen(Retry.backoff(2, Duration.ofMillis(100)).jitter(0)))
+            .expectSubscription()
+            .thenAwait(Duration.ofSeconds(1))
+            .expectErrorSatisfies(e -> {
+                assertThat(Exceptions.isRetryExhausted(e)).isTrue();
+                assertThat(e.getCause()).isInstanceOf(CuMono.FlakyException.class).hasMessage("failure 3 of 5");
+            })
+            .verify();
+        // @end
+    }
+
+    @Test
+    void flaky_fixedDelay() {
+        StepVerifier.withVirtualTime(() -> CuMono.flaky(3, () -> "ready")
+                .retryWhen(Retry.fixedDelay(5, Duration.ofSeconds(1))))
+            .expectSubscription()
+            .expectNoEvent(Duration.ofMillis(2999))
+            .thenAwait(Duration.ofMillis(1))
+            .expectNext("ready")
+            .verifyComplete();
+    }
+
+    @Test
+    void flaky_retryOnlyWhatIsWorthIt() {
+        // @start region="flaky-filter"
+        // a bad request does not get better: retry only the failures that may pass next time
+        Mono<String> badRequest = CuMono.flaky(1, () -> "ready", (failure, of) -> new IllegalArgumentException("bad request"))
+            .retryWhen(Retry.max(3).filter(CuMono.FlakyException.class::isInstance));
+        StepVerifier.create(badRequest).verifyErrorMessage("bad request");
+        // @end
+    }
+
+    @Test
+    void flaky_timeoutAndRetry() {
+        // @start region="timeout-retry"
+        // a slow answer (5 s) against timeout(1 s): retry(2) tries three times, then the TimeoutException stays
+        StepVerifier.withVirtualTime(() -> CuMono.after(Duration.ofSeconds(5), () -> "slow")
+                .timeout(Duration.ofSeconds(1))
+                .retry(2))
+            .expectSubscription()
+            .expectNoEvent(Duration.ofMillis(2999))
+            .thenAwait(Duration.ofMillis(1))
+            .verifyError(TimeoutException.class);
+        // @end
+    }
+
+    @Test
+    void flaky_noFailures() {
+        assertThat(CuMono.flaky(0, () -> "ready").block()).isEqualTo("ready");
+    }
+
+    @Test
+    void flaky_negativeFailures() {
+        assertThatIllegalArgumentException().isThrownBy(() -> CuMono.flaky(-1, () -> "ready"));
+    }
+
+    @Test
+    void flaky_exceptionTellsWhichFailure() {
+        CuMono.FlakyException e = assertThrows(CuMono.FlakyException.class, () -> CuMono.flaky(1, () -> "ready").block());
+        assertThat(e.getFailure()).isEqualTo(1);
+        assertThat(e).hasMessage("failure 1 of 1");
     }
 }

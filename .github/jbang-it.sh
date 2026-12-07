@@ -37,6 +37,13 @@ echo "$OUT" | grep -q 'calls with cache() *1$' || { echo "cache() did not share 
 echo "$OUT" | grep -q 'calls without it *2$' || { echo "the lazy Mono did not run again"; exit 1; }
 echo "$OUT" | grep -q 'blocking call *boundedElastic' || { echo "the blocking call did not run on boundedElastic"; exit 1; }
 
+echo "== core-utils: retries, backoff and timeouts (Retries.java)"
+OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/Retries.java)
+echo "$OUT"
+[ "$(echo "$OUT" | grep -c ' attempt$')" = "7" ] || { echo "expected 4 + 3 attempts"; exit 1; }
+echo "$OUT" | grep -q 'answer: ready$' || { echo "no answer after the backoff"; exit 1; }
+echo "$OUT" | grep -q 'gave up: TimeoutException$' || { echo "no TimeoutException"; exit 1; }
+
 echo "== th-tool: run the published jar by its coordinates"
 RESULT=$(jbang $FRESH "io.github.krm-demo:th-tool:$VERSION" eval "6 * 7")
 echo "$RESULT"

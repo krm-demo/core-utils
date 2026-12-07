@@ -9,6 +9,8 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -28,6 +30,8 @@ import java.util.function.Supplier;
  * </ul>
  * The methods without a {@link Scheduler} wait on {@link Schedulers#parallel()}, which the virtual time of
  * {@code StepVerifier.withVirtualTime} replaces, so a test of hours takes milliseconds.
+ * <p>
+ * {@link #flaky(int, Supplier)} fails on purpose, to learn and test retries, backoff and timeouts.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  *
  * @see CuFlux
@@ -38,6 +42,8 @@ public final class CuMono {
      * A value made by {@code supplier} after {@code delay}, counted from the subscription.
      * A {@code null} from the supplier gives an empty {@code Mono}; an exception gives an error.
      * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=after}
+     * A slow value against a timeout, retried:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=timeout-retry}
      *
      * @param delay    how long to wait after the subscription
      * @param supplier makes the value when the time comes (on the thread of the scheduler)
@@ -120,6 +126,77 @@ public final class CuMono {
     public static <T> Mono<T> fromBlocking(Callable<? extends T> call, Scheduler scheduler) {
         Objects.requireNonNull(call, "call");
         return Mono.<T>fromCallable(call).subscribeOn(scheduler);
+    }
+
+    /**
+     * The error of {@link #flaky(int, Supplier)}: a failure on purpose, to be retried.
+     */
+    public static class FlakyException extends RuntimeException {
+
+        /** which failure this is: 1, 2, ... */
+        private final int failure;
+
+        /**
+         * @param failure which failure this is: 1, 2, ...
+         * @param of      how many failures there are before the first success
+         */
+        public FlakyException(int failure, int of) {
+            super("failure " + failure + " of " + of);
+            this.failure = failure;
+        }
+
+        /** @return which failure this is: 1, 2, ... */
+        public int getFailure() {
+            return failure;
+        }
+    }
+
+    /**
+     * A {@code Mono} that fails its first {@code failures} subscriptions with a {@link FlakyException} and succeeds
+     * from then on, like a service that is not ready yet. It is the toy to learn retries with: {@code retry(n)},
+     * {@code retryWhen(Retry.backoff(...))}, {@code timeout(...)}. The returned instance counts its subscriptions,
+     * and every retry is a new subscription.
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-retry}
+     * With a backoff, the waiting between the attempts runs on {@link Schedulers#parallel()}, so virtual time works:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-backoff}
+     * When the retries run out, the error tells so, with the last failure as its cause:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-exhausted}
+     * <p>Tests: {@cu.tested}</p>
+     *
+     * @param failures how many subscriptions fail before the first success (0: it never fails)
+     * @param supplier makes the value of a successful subscription
+     * @param <T>      the type of the value
+     * @return a lazy {@code Mono} that fails {@code failures} times, then gives the value
+     */
+    public static <T> Mono<T> flaky(int failures, Supplier<? extends T> supplier) {
+        return flaky(failures, supplier, FlakyException::new);
+    }
+
+    /**
+     * The same as {@link #flaky(int, Supplier)}, with errors of your own, for example to check that
+     * only the errors worth it are retried:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-filter}
+     *
+     * @param failures how many subscriptions fail before the first success (0: it never fails)
+     * @param supplier makes the value of a successful subscription
+     * @param errorOf  makes the error of a failure from (which failure: 1, 2, ..., how many failures)
+     * @param <T>      the type of the value
+     * @return a lazy {@code Mono} that fails {@code failures} times, then gives the value
+     */
+    public static <T> Mono<T> flaky(int failures, Supplier<? extends T> supplier,
+                                    BiFunction<Integer, Integer, ? extends Throwable> errorOf) {
+        if (failures < 0) {
+            throw new IllegalArgumentException("the number of failures must not be negative, but it is " + failures);
+        }
+        Objects.requireNonNull(supplier, "supplier");
+        Objects.requireNonNull(errorOf, "errorOf");
+        AtomicInteger subscriptions = new AtomicInteger();
+        return Mono.defer(() -> {
+            int attempt = subscriptions.incrementAndGet();
+            return attempt <= failures
+                ? Mono.<T>error(errorOf.apply(attempt, failures))
+                : Mono.<T>fromSupplier(supplier);
+        });
     }
 
     private CuMono() {

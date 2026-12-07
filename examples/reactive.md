@@ -8,7 +8,8 @@ and `Flux` (many values, over time), and adds a few helpers on top of it:
 
 - **`CuFlux`**: a JSON array or JSON Lines file as a `Flux`, and **replays of recorded items in time**, to emulate
   the load of a real system (orders, payments, sensor readings) in tests and demos.
-- **`CuMono`**: one value after a delay or at a moment, and a blocking call made safe for a pipeline.
+- **`CuMono`**: one value after a delay or at a moment, a blocking call made safe for a pipeline, and a service
+  that fails on purpose, to learn retries, backoff and timeouts.
 - **`CuJson.jsonStreamFromFile`**: the same file reading as a plain `java.util.stream.Stream`, without Reactor.
 
 Every example below is a [JBang](https://www.jbang.dev/) script in [`jbang/`](jbang): one `.java` file, no build.
@@ -141,6 +142,74 @@ The script also shows the two things to learn first about every `Mono`:
   `cache()` makes the value once and shares it.
 - **`block()` belongs to the edges**: `main`, tests, plain threads. On a thread of Reactor it throws
   `IllegalStateException`.
+
+## Retries, backoff and timeouts
+
+`CuMono.flaky(n, supplier)` fails its first `n` subscriptions on purpose and succeeds from then on, like a service
+that is not ready yet. It is a toy to learn retries with. [`Retries.java`](jbang/Retries.java) shows each attempt
+in real time:
+
+```bash
+jbang examples/jbang/Retries.java        # fails 3 times, then answers
+jbang examples/jbang/Retries.java 6      # 6 failures: more than the 5 retries
+```
+
+```text
++   0 ms  == backoff, at most 5 retries
++   2 ms  attempt
++   3 ms    failure 1 of 3
++ 105 ms  attempt
++ 105 ms    failure 2 of 3
++ 306 ms  attempt
++ 306 ms    failure 3 of 3
++ 707 ms  attempt
++ 708 ms  answer: ready
++ 708 ms  == timeout, 2 retries
++ 708 ms  attempt
++ 809 ms  attempt
++ 910 ms  attempt
++1011 ms  gave up: TimeoutException
+```
+
+What to see in it:
+
+- **Every retry is a new subscription.** That's why `retry` works at all: a `Mono` is a recipe, and a retry runs
+  it again. It's also why `flaky` can count: the instance counts its subscriptions.
+- **`retry(n)` tries again at once; `Retry.backoff(n, first)` waits longer each time** (100, 200, 400 ms ...),
+  so a struggling service gets room to recover. Normally keep the random `jitter`, so that many clients don't
+  retry at the same moment; the example turns it off to make the timing plain.
+- **When the retries run out**, the error says so (`Exceptions.isRetryExhausted`), with the last failure as its cause.
+- **`timeout(d)` cancels a slow attempt** and fails; put `retry` after it to try again.
+
+The same in tests, with virtual time, from [`CuMonoTest`](../core-utils/src/test/java/org/krmdemo/core/reactive/CuMonoTest.java):
+
+```java
+// waits 100 ms, then 200 ms (doubling, no random jitter): the value comes at 300 ms
+StepVerifier.withVirtualTime(() -> CuMono.flaky(2, () -> "ready")
+        .retryWhen(Retry.backoff(3, Duration.ofMillis(100)).jitter(0)))
+    .expectSubscription()
+    .expectNoEvent(Duration.ofMillis(299))
+    .thenAwait(Duration.ofMillis(1))
+    .expectNext("ready")
+    .verifyComplete();
+```
+
+```java
+// a bad request does not get better: retry only the failures that may pass next time
+Mono<String> badRequest = CuMono.flaky(1, () -> "ready", (failure, of) -> new IllegalArgumentException("bad request"))
+    .retryWhen(Retry.max(3).filter(CuMono.FlakyException.class::isInstance));
+StepVerifier.create(badRequest).verifyErrorMessage("bad request");
+```
+
+Without core-utils, `flaky` is a counter and a `Mono.defer`; core-utils adds the parameters check, an exception
+that says which failure it is, and the tests:
+
+```java
+AtomicInteger subscriptions = new AtomicInteger();
+Mono<String> service = Mono.defer(() -> subscriptions.incrementAndGet() <= 3
+    ? Mono.error(new IllegalStateException("not ready"))
+    : Mono.just("ready"));
+```
 
 ## Without Reactor
 
