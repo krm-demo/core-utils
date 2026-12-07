@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Png.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">Png.java</span></div><h1>Png.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+import java.util.zip.CRC32;
+import java.util.zip.Deflater;
+
+/**
+ * A PNG encoder without AWT and {@code javax.imageio}: 8-bit RGBA, rows filtered by the best of the five PNG filters,
+ * compressed by {@link Deflater}, chunks checked by {@link CRC32}. So it works the same in a GraalVM native binary.
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+public final class Png {
+
+<span class="fc" id="L16">    private static final byte[] SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};</span>
+
+    private Png() {
+    }
+
+    /**
+     * @param width  the width in pixels
+     * @param height the height in pixels
+     * @param argb   the pixels row by row, each {@code 0xAARRGGBB} (as {@code BufferedImage.TYPE_INT_ARGB})
+     * @return the PNG file
+     */
+    public static byte[] encode(int width, int height, int[] argb) {
+<span class="fc" id="L28">        Objects.requireNonNull(argb, &quot;argb&quot;);</span>
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        if (width &lt;= 0 || height &lt;= 0) {</span>
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;a PNG needs a positive size, not &quot; + width + &quot;x&quot; + height);</span>
+        }
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (argb.length != (long) width * height) {</span>
+<span class="fc" id="L33">            throw new IllegalArgumentException(</span>
+                &quot;expected &quot; + (long) width * height + &quot; pixels for &quot; + width + &quot;x&quot; + height + &quot;, got &quot; + argb.length);
+        }
+<span class="fc" id="L36">        ByteArrayOutputStream out = new ByteArrayOutputStream();</span>
+<span class="fc" id="L37">        out.writeBytes(SIGNATURE);</span>
+<span class="fc" id="L38">        byte[] header = new byte[13];</span>
+<span class="fc" id="L39">        putInt(header, 0, width);</span>
+<span class="fc" id="L40">        putInt(header, 4, height);</span>
+<span class="fc" id="L41">        header[8] = 8;  // bits per channel</span>
+<span class="fc" id="L42">        header[9] = 6;  // RGBA</span>
+<span class="fc" id="L43">        chunk(out, &quot;IHDR&quot;, header);</span>
+<span class="fc" id="L44">        chunk(out, &quot;IDAT&quot;, deflate(filtered(width, height, argb)));</span>
+<span class="fc" id="L45">        chunk(out, &quot;IEND&quot;, new byte[0]);</span>
+<span class="fc" id="L46">        return out.toByteArray();</span>
+    }
+
+    /** the rows as bytes, each with the filter that gives the smallest sum of absolute values (a usual heuristic) */
+    private static byte[] filtered(int width, int height, int[] argb) {
+<span class="fc" id="L51">        int stride = width * 4;</span>
+<span class="fc" id="L52">        byte[] result = new byte[height * (stride + 1)];</span>
+<span class="fc" id="L53">        byte[] prev = new byte[stride];</span>
+<span class="fc" id="L54">        byte[] row = new byte[stride];</span>
+<span class="fc" id="L55">        byte[][] candidates = new byte[5][stride];</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L58">                int p = argb[y * width + x];</span>
+<span class="fc" id="L59">                row[x * 4] = (byte) (p &gt;&gt; 16);</span>
+<span class="fc" id="L60">                row[x * 4 + 1] = (byte) (p &gt;&gt; 8);</span>
+<span class="fc" id="L61">                row[x * 4 + 2] = (byte) p;</span>
+<span class="fc" id="L62">                row[x * 4 + 3] = (byte) (p &gt;&gt;&gt; 24);</span>
+            }
+<span class="fc" id="L64">            int best = 0;</span>
+<span class="fc" id="L65">            long bestSum = Long.MAX_VALUE;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int f = 0; f &lt; 5; f++) {</span>
+<span class="fc" id="L67">                long sum = 0;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                for (int i = 0; i &lt; stride; i++) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                    int a = i &gt;= 4 ? row[i - 4] &amp; 0xFF : 0;</span>
+<span class="fc" id="L70">                    int b = prev[i] &amp; 0xFF;</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                    int c = i &gt;= 4 ? prev[i - 4] &amp; 0xFF : 0;</span>
+<span class="fc bfc" id="L72" title="All 5 branches covered.">                    int predictor = switch (f) {</span>
+<span class="fc" id="L73">                        case 0 -&gt; 0;</span>
+<span class="fc" id="L74">                        case 1 -&gt; a;</span>
+<span class="fc" id="L75">                        case 2 -&gt; b;</span>
+<span class="fc" id="L76">                        case 3 -&gt; (a + b) / 2;</span>
+<span class="fc" id="L77">                        default -&gt; paeth(a, b, c);</span>
+<span class="fc" id="L78">                    };</span>
+<span class="fc" id="L79">                    byte v = (byte) ((row[i] &amp; 0xFF) - predictor);</span>
+<span class="fc" id="L80">                    candidates[f][i] = v;</span>
+<span class="fc" id="L81">                    sum += Math.abs((int) v);</span>
+                }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">                if (sum &lt; bestSum) {</span>
+<span class="fc" id="L84">                    bestSum = sum;</span>
+<span class="fc" id="L85">                    best = f;</span>
+                }
+            }
+<span class="fc" id="L88">            int at = y * (stride + 1);</span>
+<span class="fc" id="L89">            result[at] = (byte) best;</span>
+<span class="fc" id="L90">            System.arraycopy(candidates[best], 0, result, at + 1, stride);</span>
+<span class="fc" id="L91">            byte[] swap = prev;</span>
+<span class="fc" id="L92">            prev = row;</span>
+<span class="fc" id="L93">            row = swap;</span>
+        }
+<span class="fc" id="L95">        return result;</span>
+    }
+
+    private static int paeth(int a, int b, int c) {
+<span class="fc" id="L99">        int p = a + b - c;</span>
+<span class="fc" id="L100">        int pa = Math.abs(p - a);</span>
+<span class="fc" id="L101">        int pb = Math.abs(p - b);</span>
+<span class="fc" id="L102">        int pc = Math.abs(p - c);</span>
+<span class="fc bfc" id="L103" title="All 6 branches covered.">        return pa &lt;= pb &amp;&amp; pa &lt;= pc ? a : pb &lt;= pc ? b : c;</span>
+    }
+
+    private static byte[] deflate(byte[] data) {
+<span class="fc" id="L107">        Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);</span>
+        try {
+<span class="fc" id="L109">            deflater.setInput(data);</span>
+<span class="fc" id="L110">            deflater.finish();</span>
+<span class="fc" id="L111">            ByteArrayOutputStream out = new ByteArrayOutputStream(data.length / 4 + 64);</span>
+<span class="fc" id="L112">            byte[] buffer = new byte[64 * 1024];</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            while (!deflater.finished()) {</span>
+<span class="fc" id="L114">                out.write(buffer, 0, deflater.deflate(buffer));</span>
+            }
+<span class="fc" id="L116">            return out.toByteArray();</span>
+        } finally {
+<span class="fc" id="L118">            deflater.end();</span>
+        }
+    }
+
+    private static void chunk(ByteArrayOutputStream out, String type, byte[] data) {
+<span class="fc" id="L123">        byte[] length = new byte[4];</span>
+<span class="fc" id="L124">        putInt(length, 0, data.length);</span>
+<span class="fc" id="L125">        out.writeBytes(length);</span>
+<span class="fc" id="L126">        byte[] typeBytes = type.getBytes(StandardCharsets.US_ASCII);</span>
+<span class="fc" id="L127">        out.writeBytes(typeBytes);</span>
+<span class="fc" id="L128">        out.writeBytes(data);</span>
+<span class="fc" id="L129">        CRC32 crc = new CRC32();</span>
+<span class="fc" id="L130">        crc.update(typeBytes);</span>
+<span class="fc" id="L131">        crc.update(data);</span>
+<span class="fc" id="L132">        byte[] check = new byte[4];</span>
+<span class="fc" id="L133">        putInt(check, 0, (int) crc.getValue());</span>
+<span class="fc" id="L134">        out.writeBytes(check);</span>
+<span class="fc" id="L135">    }</span>
+
+    private static void putInt(byte[] bytes, int at, int value) {
+<span class="fc" id="L138">        bytes[at] = (byte) (value &gt;&gt;&gt; 24);</span>
+<span class="fc" id="L139">        bytes[at + 1] = (byte) (value &gt;&gt;&gt; 16);</span>
+<span class="fc" id="L140">        bytes[at + 2] = (byte) (value &gt;&gt;&gt; 8);</span>
+<span class="fc" id="L141">        bytes[at + 3] = (byte) value;</span>
+<span class="fc" id="L142">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

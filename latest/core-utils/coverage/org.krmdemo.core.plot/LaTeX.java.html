@@ -171,16 +171,24 @@ public final class LaTeX {
     }
 
     /**
+     * @return the formula as a PNG picture (the {@link #svg()} drawn by {@link SvgRaster}, 2 pixels per unit, on
+     * white): for an email or a messenger, which do not show SVG
+     */
+    public byte[] png() {
+<span class="fc" id="L178">        return SvgRaster.png(svg());</span>
+    }
+
+    /**
      * @return the same SVG as {@link #svg()}, for an HTML page (nothing to load: no fonts, no scripts)
      */
     public String html() {
-<span class="fc" id="L177">        return svg().strip();</span>
+<span class="fc" id="L185">        return svg().strip();</span>
     }
 
     /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval &quot;cu.latex('x^2')&quot;}) */
     @Override
     public String toString() {
-<span class="fc" id="L183">        return plain();</span>
+<span class="fc" id="L191">        return plain();</span>
     }
 
     /**
@@ -188,7 +196,7 @@ public final class LaTeX {
      * @return them, for one template loop
      */
     public static List&lt;LaTeX&gt; all(List&lt;String&gt; latex) {
-<span class="fc" id="L191">        return latex.stream().map(LaTeX::of).toList();</span>
+<span class="fc" id="L199">        return latex.stream().map(LaTeX::of).toList();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -77,120 +77,123 @@ import java.util.concurrent.Callable;
     int fontSize;
 
     @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;FILE&quot;,
-        description = {&quot;write the result into this file (directories are created)&quot;, &quot;instead of the standard output&quot;})
+        description = {&quot;write the result into this file (directories are created)&quot;,
+            &quot;instead of the standard output; its extension picks the format:&quot;,
+            &quot;@|yellow .svg|@, @|yellow .png|@ (the SVG drawn as a picture), @|yellow .html|@, else text&quot;})
     Path output;
 
     @Option(names = {&quot;-h&quot;, &quot;--help&quot;}, usageHelp = true, description = &quot;Show this help message and exit.&quot;)
     boolean usageHelpRequested;
 
     /** what the result is written as */
-<span class="fc" id="L87">    public enum Format {</span>
-<span class="fc" id="L88">        TEXT(&quot;text&quot;), HTML(&quot;html&quot;), SVG(&quot;svg&quot;);</span>
+<span class="fc" id="L89">    public enum Format {</span>
+<span class="fc" id="L90">        TEXT(&quot;text&quot;), HTML(&quot;html&quot;), SVG(&quot;svg&quot;);</span>
 
         /** the name on the command line */
         public final String id;
 
-<span class="fc" id="L93">        Format(String id) {</span>
-<span class="fc" id="L94">            this.id = id;</span>
-<span class="fc" id="L95">        }</span>
+<span class="fc" id="L95">        Format(String id) {</span>
+<span class="fc" id="L96">            this.id = id;</span>
+<span class="fc" id="L97">        }</span>
 
         @Override
         public String toString() {
-<span class="fc" id="L99">            return id;</span>
+<span class="fc" id="L101">            return id;</span>
         }
 
         /** the names, for the help and the completion */
-<span class="fc" id="L103">        static class Names implements Iterable&lt;String&gt; {</span>
+<span class="fc" id="L105">        static class Names implements Iterable&lt;String&gt; {</span>
             @Override
             public Iterator&lt;String&gt; iterator() {
-<span class="nc" id="L106">                return Arrays.stream(values()).map(f -&gt; f.id).iterator();</span>
+<span class="nc" id="L108">                return Arrays.stream(values()).map(f -&gt; f.id).iterator();</span>
             }
         }
 
         /** reads a format by its name */
-<span class="fc" id="L111">        static class Converter implements CommandLine.ITypeConverter&lt;Format&gt; {</span>
+<span class="fc" id="L113">        static class Converter implements CommandLine.ITypeConverter&lt;Format&gt; {</span>
             @Override
             public Format convert(String value) {
-<span class="fc" id="L114">                return byName(value, values(), f -&gt; f.id, &quot;a format of ansi&quot;);</span>
+<span class="fc" id="L116">                return byName(value, values(), f -&gt; f.id, &quot;a format of ansi&quot;);</span>
             }
         }
 
         /**
          * @param file the output file, or {@code null}
-         * @return the format that its extension asks for: {@code .svg}, {@code .html}/{@code .htm}, else text
+         * @return the format that its extension asks for: {@code .svg} and {@code .png} (SVG drawn as a picture),
+         *         {@code .html}/{@code .htm}, else text
          */
         static Format ofOutput(Path file) {
-<span class="fc bfc" id="L123" title="All 2 branches covered.">            String name = file == null ? &quot;&quot; : file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
-<span class="pc bpc" id="L124" title="1 of 6 branches missed.">            return name.endsWith(&quot;.svg&quot;) ? SVG : name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;) ? HTML : TEXT;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            String name = file == null ? &quot;&quot; : file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L127" title="2 of 8 branches missed.">            return name.endsWith(&quot;.svg&quot;) || name.endsWith(&quot;.png&quot;) ? SVG : name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;) ? HTML : TEXT;</span>
         }
     }
 
     /** the colors */
-<span class="fc" id="L129">    public enum Theme {</span>
-<span class="fc" id="L130">        LIGHT(&quot;light&quot;, DumpTheme.LIGHT), DARK(&quot;dark&quot;, DumpTheme.DARK);</span>
+<span class="fc" id="L132">    public enum Theme {</span>
+<span class="fc" id="L133">        LIGHT(&quot;light&quot;, DumpTheme.LIGHT), DARK(&quot;dark&quot;, DumpTheme.DARK);</span>
 
         /** the name on the command line */
         public final String id;
         final DumpTheme dumpTheme;
 
-<span class="fc" id="L136">        Theme(String id, DumpTheme dumpTheme) {</span>
-<span class="fc" id="L137">            this.id = id;</span>
-<span class="fc" id="L138">            this.dumpTheme = dumpTheme;</span>
-<span class="fc" id="L139">        }</span>
+<span class="fc" id="L139">        Theme(String id, DumpTheme dumpTheme) {</span>
+<span class="fc" id="L140">            this.id = id;</span>
+<span class="fc" id="L141">            this.dumpTheme = dumpTheme;</span>
+<span class="fc" id="L142">        }</span>
 
         @Override
         public String toString() {
-<span class="fc" id="L143">            return id;</span>
+<span class="fc" id="L146">            return id;</span>
         }
 
         /** the names, for the help and the completion */
-<span class="fc" id="L147">        static class Names implements Iterable&lt;String&gt; {</span>
+<span class="fc" id="L150">        static class Names implements Iterable&lt;String&gt; {</span>
             @Override
             public Iterator&lt;String&gt; iterator() {
-<span class="nc" id="L150">                return Arrays.stream(values()).map(t -&gt; t.id).iterator();</span>
+<span class="nc" id="L153">                return Arrays.stream(values()).map(t -&gt; t.id).iterator();</span>
             }
         }
 
         /** reads a theme by its name */
-<span class="fc" id="L155">        static class Converter implements CommandLine.ITypeConverter&lt;Theme&gt; {</span>
+<span class="fc" id="L158">        static class Converter implements CommandLine.ITypeConverter&lt;Theme&gt; {</span>
             @Override
             public Theme convert(String value) {
-<span class="fc" id="L158">                return byName(value, values(), t -&gt; t.id, &quot;a theme of ansi&quot;);</span>
+<span class="fc" id="L161">                return byName(value, values(), t -&gt; t.id, &quot;a theme of ansi&quot;);</span>
             }
         }
     }
 
     private static &lt;T&gt; T byName(String value, T[] values, java.util.function.Function&lt;T, String&gt; id, String what) {
-<span class="fc" id="L164">        List&lt;String&gt; ids = Arrays.stream(values).map(id).toList();</span>
-<span class="fc" id="L165">        return Arrays.stream(values).filter(v -&gt; id.apply(v).equalsIgnoreCase(value)).findFirst()</span>
-<span class="fc" id="L166">            .orElseThrow(() -&gt; {</span>
-<span class="fc" id="L167">                List&lt;String&gt; similar = CuRegistry.suggest(value, ids);</span>
-<span class="fc" id="L168">                return new CommandLine.TypeConversionException(&quot;'&quot; + value + &quot;' is not &quot; + what</span>
-<span class="pc bpc" id="L169" title="1 of 2 branches missed.">                    + (similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?)&quot;)</span>
-<span class="fc" id="L170">                    + &quot;; they are: &quot; + String.join(&quot;, &quot;, ids));</span>
+<span class="fc" id="L167">        List&lt;String&gt; ids = Arrays.stream(values).map(id).toList();</span>
+<span class="fc" id="L168">        return Arrays.stream(values).filter(v -&gt; id.apply(v).equalsIgnoreCase(value)).findFirst()</span>
+<span class="fc" id="L169">            .orElseThrow(() -&gt; {</span>
+<span class="fc" id="L170">                List&lt;String&gt; similar = CuRegistry.suggest(value, ids);</span>
+<span class="fc" id="L171">                return new CommandLine.TypeConversionException(&quot;'&quot; + value + &quot;' is not &quot; + what</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">                    + (similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?)&quot;)</span>
+<span class="fc" id="L173">                    + &quot;; they are: &quot; + String.join(&quot;, &quot;, ids));</span>
             });
     }
 
     @Override
     public Integer call() {
-<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (fontSize &lt;= 0) {</span>
-<span class="fc" id="L177">            throw ThToolException.usage(&quot;ansi --font-size &quot; + fontSize + &quot;: the size must be positive&quot;,</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if (fontSize &lt;= 0) {</span>
+<span class="fc" id="L180">            throw ThToolException.usage(&quot;ansi --font-size &quot; + fontSize + &quot;: the size must be positive&quot;,</span>
                 &quot;for example: --font-size 14&quot;);
         }
-<span class="fc" id="L180">        CuAnsi ansi = CuAnsi.of(read(input)).theme(theme.dumpTheme).fontSize(fontSize);</span>
-<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (title != null) {</span>
-<span class="fc" id="L182">            ansi = ansi.terminal(title);</span>
+<span class="fc" id="L183">        CuAnsi ansi = CuAnsi.of(read(input)).theme(theme.dumpTheme).fontSize(fontSize);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (title != null) {</span>
+<span class="fc" id="L185">            ansi = ansi.terminal(title);</span>
         }
-<span class="fc bfc" id="L184" title="All 2 branches covered.">        Format fmt = format != null ? format : Format.ofOutput(output);</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">        String result = render(ansi, fmt, output == null ? &quot;th-tool ansi&quot; : output.getFileName().toString());</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (output != null) {</span>
-<span class="fc" id="L187">            ThymeleafTool.writeFile(output, result);</span>
-<span class="fc" id="L188">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        Format fmt = format != null ? format : Format.ofOutput(output);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        String result = render(ansi, fmt, output == null ? &quot;th-tool ansi&quot; : output.getFileName().toString());</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (output != null) {</span>
+<span class="fc" id="L190">            ThymeleafTool.writeFile(output, result);</span>
+<span class="fc" id="L191">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
         } else {
-<span class="fc" id="L190">            System.out.print(result);</span>
-<span class="fc" id="L191">            System.out.flush();</span>
+<span class="fc" id="L193">            System.out.print(result);</span>
+<span class="fc" id="L194">            System.out.flush();</span>
         }
-<span class="fc" id="L193">        return 0;</span>
+<span class="fc" id="L196">        return 0;</span>
     }
 
     /**
@@ -200,10 +203,10 @@ import java.util.concurrent.Callable;
      * @return the text, the HTML page or the SVG, ending with a line break
      */
     public static String render(CuAnsi ansi, Format format, String title) {
-<span class="fc bfc" id="L203" title="All 3 branches covered.">        return switch (format) {</span>
-<span class="fc" id="L204">            case TEXT -&gt; ansi.text() + &quot;\n&quot;;</span>
-<span class="fc" id="L205">            case HTML -&gt; ansi.htmlPage(title);</span>
-<span class="fc" id="L206">            case SVG -&gt; ansi.svg();</span>
+<span class="fc bfc" id="L206" title="All 3 branches covered.">        return switch (format) {</span>
+<span class="fc" id="L207">            case TEXT -&gt; ansi.text() + &quot;\n&quot;;</span>
+<span class="fc" id="L208">            case HTML -&gt; ansi.htmlPage(title);</span>
+<span class="fc" id="L209">            case SVG -&gt; ansi.svg();</span>
         };
     }
 
@@ -213,19 +216,19 @@ import java.util.concurrent.Callable;
      */
     private static String read(String path) {
         try {
-<span class="fc bfc" id="L216" title="All 2 branches covered.">            if (&quot;-&quot;.equals(path)) {</span>
-<span class="fc" id="L217">                return new String(System.in.readAllBytes(), StandardCharsets.UTF_8);</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">            if (&quot;-&quot;.equals(path)) {</span>
+<span class="fc" id="L220">                return new String(System.in.readAllBytes(), StandardCharsets.UTF_8);</span>
             }
-<span class="fc" id="L219">            Path file = Path.of(path);</span>
-<span class="fc bfc" id="L220" title="All 2 branches covered.">            if (!Files.isRegularFile(file)) {</span>
-<span class="fc" id="L221">                throw ThToolException.usage(String.format(&quot;ansi: no file '%s'&quot;, path),</span>
-<span class="fc" id="L222">                    &quot;check the path (relative to &quot; + Path.of(&quot;&quot;).toAbsolutePath() + &quot;), or pipe the text: &quot;</span>
+<span class="fc" id="L222">            Path file = Path.of(path);</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            if (!Files.isRegularFile(file)) {</span>
+<span class="fc" id="L224">                throw ThToolException.usage(String.format(&quot;ansi: no file '%s'&quot;, path),</span>
+<span class="fc" id="L225">                    &quot;check the path (relative to &quot; + Path.of(&quot;&quot;).toAbsolutePath() + &quot;), or pipe the text: &quot;</span>
                         + &quot;ls --color=always | th-tool ansi --output ls.svg&quot;);
             }
-<span class="fc" id="L225">            return Files.readString(file, StandardCharsets.UTF_8);</span>
-<span class="nc" id="L226">        } catch (IOException ex) {</span>
-<span class="nc bnc" id="L227" title="All 2 branches missed.">            throw new ThToolException(&quot;ansi: cannot read &quot; + (&quot;-&quot;.equals(path) ? &quot;the standard input&quot; : path)</span>
-<span class="nc" id="L228">                + &quot;: &quot; + ex.getMessage(), null);</span>
+<span class="fc" id="L228">            return Files.readString(file, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L229">        } catch (IOException ex) {</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">            throw new ThToolException(&quot;ansi: cannot read &quot; + (&quot;-&quot;.equals(path) ? &quot;the standard input&quot; : path)</span>
+<span class="nc" id="L231">                + &quot;: &quot; + ex.getMessage(), null);</span>
         }
     }
 }

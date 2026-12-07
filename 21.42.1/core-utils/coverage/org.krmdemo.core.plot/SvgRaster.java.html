@@ -1,0 +1,1646 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SvgRaster.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">SvgRaster.java</span></div><h1>SvgRaster.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import org.krmdemo.cu.CU;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * SVG to pixels (and {@link Png PNG}) without AWT, so that the same code works in a GraalVM native binary.
+ * &lt;p&gt;
+ * It draws the SVG that core-utils itself writes: letters as filled paths ({@link LaTeX}, {@link SvgText}, the cards of
+ * th-tool), plots ({@link CuPlot}), dumps ({@link org.krmdemo.core.dump.CuDump},
+ * {@link org.krmdemo.core.dump.CuAnsi}). That is:
+ * &lt;ul&gt;
+ *     &lt;li&gt;{@code &lt;path&gt;} (the commands M L H V C S Q T Z, absolute and relative), {@code &lt;rect&gt;} (also rounded),
+ *         {@code &lt;circle&gt;}, {@code &lt;ellipse&gt;}, {@code &lt;line&gt;}, {@code &lt;polyline&gt;}, {@code &lt;polygon&gt;}, {@code &lt;g&gt;},
+ *         {@code &lt;use&gt;}, {@code &lt;defs&gt;}, {@code &lt;clipPath&gt;} (by {@code clip-path=&quot;url(#id)&quot;});&lt;/li&gt;
+ *     &lt;li&gt;fill (non-zero or even-odd) and stroke: width, joins, caps, dashes, {@code paint-order}; the opacities;&lt;/li&gt;
+ *     &lt;li&gt;{@code transform}: matrix, translate, scale, rotate, skewX, skewY;&lt;/li&gt;
+ *     &lt;li&gt;style from presentation attributes, {@code style=&quot;...&quot;} and a {@code &lt;style&gt;} sheet of class selectors
+ *         ({@code .ink}, {@code rect.bg}, {@code .a.b}); {@code @media} rules are skipped, so the light theme is
+ *         drawn; {@code var(--name, #fallback)} takes the fallback.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Anything else ({@code &lt;text&gt;}, {@code &lt;image&gt;}, gradients, filters, arcs in paths, ...) is an
+ * {@link UnsupportedSvgException} that names the element, never a silently wrong picture.
+ * &lt;p&gt;
+ * The picture is drawn on white, anti-aliased (16 sub-rows per pixel, exact coverage along a row), at
+ * {@link #DEFAULT_SCALE} times its size by default: sharp on a retina screen.
+ *
+ * {@snippet :
+ * byte[] png = SvgRaster.png(LaTeX.of(&quot;e^{i\\pi} + 1 = 0&quot;).svg());   // also LaTeX.png(), CuPlot.png()
+ * Files.write(Path.of(&quot;euler.png&quot;), png);
+ * }
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+@CU
+public final class SvgRaster {
+
+    /** the default scale: 2 pixels per unit of the SVG, as a retina screen shows it */
+    public static final double DEFAULT_SCALE = 2;
+
+    /** the largest picture drawn, in pixels: 8192 x 8192 */
+    public static final long MAX_PIXELS = 8192L * 8192L;
+
+    private SvgRaster() {
+    }
+
+    /**
+     * An SVG that this renderer cannot draw (an element or a feature out of its subset), or one that is not SVG.
+     */
+    public static final class UnsupportedSvgException extends IllegalArgumentException {
+        UnsupportedSvgException(String message) {
+<span class="fc" id="L63">            super(message);</span>
+<span class="fc" id="L64">        }</span>
+    }
+
+    /**
+     * Pixels.
+     *
+     * @param width  the width in pixels
+     * @param height the height in pixels
+     * @param argb   the pixels row by row, each {@code 0xAARRGGBB}
+     */
+<span class="fc" id="L74">    public record Image(int width, int height, int[] argb) {</span>
+        /**
+         * @param x a column
+         * @param y a row
+         * @return the pixel there, {@code 0xAARRGGBB}
+         */
+        public int pixel(int x, int y) {
+<span class="fc" id="L81">            return argb[y * width + x];</span>
+        }
+
+        /**
+         * @return the picture as a PNG file
+         */
+        public byte[] png() {
+<span class="fc" id="L88">            return Png.encode(width, height, argb);</span>
+        }
+    }
+
+    /**
+     * @param svg an SVG document, like the one of {@link LaTeX#svg()} or {@link CuPlot#svg()}
+     * @return it as a PNG file, at {@link #DEFAULT_SCALE} (2 pixels per unit)
+     * @throws UnsupportedSvgException when the SVG has something this renderer does not draw
+     */
+    public static byte[] png(String svg) {
+<span class="fc" id="L98">        return png(svg, DEFAULT_SCALE);</span>
+    }
+
+    /**
+     * @param svg   an SVG document
+     * @param scale pixels per unit of the SVG (1 - its own size, 2 - retina)
+     * @return it as a PNG file
+     * @throws UnsupportedSvgException when the SVG has something this renderer does not draw
+     */
+    public static byte[] png(String svg, double scale) {
+<span class="fc" id="L108">        return rasterize(svg, scale).png();</span>
+    }
+
+    /**
+     * @param svg   an SVG document
+     * @param scale pixels per unit of the SVG
+     * @return its pixels, on white
+     * @throws UnsupportedSvgException when the SVG has something this renderer does not draw
+     */
+    public static Image rasterize(String svg, double scale) {
+<span class="fc" id="L118">        Objects.requireNonNull(svg, &quot;svg&quot;);</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">        if (!(scale &gt; 0) || scale &gt; 64) {</span>
+<span class="fc" id="L120">            throw new IllegalArgumentException(&quot;the scale must be in (0, 64], not &quot; + scale);</span>
+        }
+<span class="fc" id="L122">        Node root = Xml.parse(svg);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (!root.name.equals(&quot;svg&quot;)) {</span>
+<span class="fc" id="L124">            throw new UnsupportedSvgException(&quot;not an SVG document: the root element is &lt;&quot; + root.name + &quot;&gt;&quot;);</span>
+        }
+<span class="fc" id="L126">        return new Renderer(root, scale).render();</span>
+    }
+
+    // ============================================================================================== XML ===
+
+    /** an element of the document */
+    static final class Node {
+        final String name;
+        final Map&lt;String, String&gt; attrs;
+<span class="fc" id="L135">        final List&lt;Node&gt; children = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L136">        final StringBuilder text = new StringBuilder();</span>
+
+<span class="fc" id="L138">        Node(String name, Map&lt;String, String&gt; attrs) {</span>
+<span class="fc" id="L139">            this.name = name;</span>
+<span class="fc" id="L140">            this.attrs = attrs;</span>
+<span class="fc" id="L141">        }</span>
+
+        String attr(String key) {
+<span class="fc" id="L144">            return attrs.get(key);</span>
+        }
+    }
+
+    /** a small XML reader: elements, attributes, text, CDATA, comments, entities; enough for SVG */
+    static final class Xml {
+        private final String s;
+        private int i;
+
+<span class="fc" id="L153">        private Xml(String s) {</span>
+<span class="fc" id="L154">            this.s = s;</span>
+<span class="fc" id="L155">        }</span>
+
+        static Node parse(String xml) {
+<span class="fc" id="L158">            return new Xml(xml).document();</span>
+        }
+
+        private Node document() {
+<span class="fc" id="L162">            Node root = null;</span>
+<span class="fc" id="L163">            List&lt;Node&gt; stack = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            while (i &lt; s.length()) {</span>
+<span class="fc" id="L165">                char c = s.charAt(i);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (c != '&lt;') {</span>
+<span class="fc" id="L167">                    int end = s.indexOf('&lt;', i);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                    end = end &lt; 0 ? s.length() : end;</span>
+<span class="fc" id="L169">                    String text = s.substring(i, end);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                    if (!stack.isEmpty()) {</span>
+<span class="fc" id="L171">                        stack.getLast().text.append(decode(text));</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                    } else if (!text.isBlank()) {</span>
+<span class="fc" id="L173">                        throw error(&quot;text outside of the root element&quot;);</span>
+                    }
+<span class="fc" id="L175">                    i = end;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">                } else if (s.startsWith(&quot;&lt;!--&quot;, i)) {</span>
+<span class="fc" id="L177">                    i = skipPast(&quot;--&gt;&quot;);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                } else if (s.startsWith(&quot;&lt;![CDATA[&quot;, i)) {</span>
+<span class="fc" id="L179">                    int end = s.indexOf(&quot;]]&gt;&quot;, i);</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">                    if (end &lt; 0) {</span>
+<span class="nc" id="L181">                        throw error(&quot;CDATA is not closed&quot;);</span>
+                    }
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">                    if (!stack.isEmpty()) {</span>
+<span class="fc" id="L184">                        stack.getLast().text.append(s, i + 9, end);</span>
+                    }
+<span class="fc" id="L186">                    i = end + 3;</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">                } else if (s.startsWith(&quot;&lt;!&quot;, i)) {</span>
+<span class="fc" id="L188">                    int bracket = s.indexOf('[', i);</span>
+<span class="fc" id="L189">                    int gt = s.indexOf('&gt;', i);</span>
+<span class="pc bpc" id="L190" title="2 of 4 branches missed.">                    i = bracket &gt;= 0 &amp;&amp; bracket &lt; gt ? skipPast(&quot;]&gt;&quot;) : skipPast(&quot;&gt;&quot;);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                } else if (s.startsWith(&quot;&lt;?&quot;, i)) {</span>
+<span class="fc" id="L192">                    i = skipPast(&quot;?&gt;&quot;);</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                } else if (s.startsWith(&quot;&lt;/&quot;, i)) {</span>
+<span class="fc" id="L194">                    i += 2;</span>
+<span class="fc" id="L195">                    String name = name();</span>
+<span class="fc" id="L196">                    skipSpaces();</span>
+<span class="fc" id="L197">                    expect('&gt;');</span>
+<span class="pc bpc" id="L198" title="1 of 4 branches missed.">                    if (stack.isEmpty() || !stack.getLast().name.equals(name)) {</span>
+<span class="fc" id="L199">                        throw error(&quot;&lt;/&quot; + name + &quot;&gt; does not close &quot;</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">                            + (stack.isEmpty() ? &quot;anything&quot; : &quot;&lt;&quot; + stack.getLast().name + &quot;&gt;&quot;));</span>
+                    }
+<span class="fc" id="L202">                    stack.removeLast();</span>
+<span class="fc" id="L203">                } else {</span>
+<span class="fc" id="L204">                    i++;</span>
+<span class="fc" id="L205">                    String name = name();</span>
+<span class="fc" id="L206">                    Map&lt;String, String&gt; attrs = new LinkedHashMap&lt;&gt;();</span>
+                    while (true) {
+<span class="fc" id="L208">                        skipSpaces();</span>
+<span class="fc bfc" id="L209" title="All 4 branches covered.">                        if (s.startsWith(&quot;/&gt;&quot;, i) || s.startsWith(&quot;&gt;&quot;, i)) {</span>
+<span class="fc" id="L210">                            break;</span>
+                        }
+<span class="fc" id="L212">                        String key = name();</span>
+<span class="fc" id="L213">                        skipSpaces();</span>
+<span class="fc" id="L214">                        expect('=');</span>
+<span class="fc" id="L215">                        skipSpaces();</span>
+<span class="pc bpc" id="L216" title="1 of 2 branches missed.">                        char quote = i &lt; s.length() ? s.charAt(i) : 0;</span>
+<span class="fc bfc" id="L217" title="All 4 branches covered.">                        if (quote != '&quot;' &amp;&amp; quote != '\'') {</span>
+<span class="fc" id="L218">                            throw error(&quot;the value of the attribute '&quot; + key + &quot;' is not quoted&quot;);</span>
+                        }
+<span class="fc" id="L220">                        int end = s.indexOf(quote, i + 1);</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">                        if (end &lt; 0) {</span>
+<span class="nc" id="L222">                            throw error(&quot;the value of the attribute '&quot; + key + &quot;' is not closed&quot;);</span>
+                        }
+<span class="fc" id="L224">                        attrs.put(key, decode(s.substring(i + 1, end)));</span>
+<span class="fc" id="L225">                        i = end + 1;</span>
+<span class="fc" id="L226">                    }</span>
+<span class="fc" id="L227">                    Node node = new Node(name, attrs);</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                    if (stack.isEmpty()) {</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                        if (root != null) {</span>
+<span class="fc" id="L230">                            throw error(&quot;a second root element &lt;&quot; + name + &quot;&gt;&quot;);</span>
+                        }
+<span class="fc" id="L232">                        root = node;</span>
+                    } else {
+<span class="fc" id="L234">                        stack.getLast().children.add(node);</span>
+                    }
+<span class="fc bfc" id="L236" title="All 2 branches covered.">                    if (s.startsWith(&quot;/&gt;&quot;, i)) {</span>
+<span class="fc" id="L237">                        i += 2;</span>
+                    } else {
+<span class="fc" id="L239">                        i++;</span>
+<span class="fc" id="L240">                        stack.add(node);</span>
+                    }
+                }
+<span class="fc" id="L243">            }</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">            if (!stack.isEmpty()) {</span>
+<span class="fc" id="L245">                throw error(&quot;&lt;&quot; + stack.getLast().name + &quot;&gt; is not closed&quot;);</span>
+            }
+<span class="fc bfc" id="L247" title="All 2 branches covered.">            if (root == null) {</span>
+<span class="fc" id="L248">                throw new UnsupportedSvgException(&quot;not an SVG document: no elements&quot;);</span>
+            }
+<span class="fc" id="L250">            return root;</span>
+        }
+
+        private String name() {
+<span class="fc" id="L254">            int start = i;</span>
+<span class="pc bpc" id="L255" title="1 of 2 branches missed.">            while (i &lt; s.length()) {</span>
+<span class="fc" id="L256">                char c = s.charAt(i);</span>
+<span class="pc bpc" id="L257" title="2 of 10 branches missed.">                if (Character.isLetterOrDigit(c) || c == '_' || c == '-' || c == ':' || c == '.') {</span>
+<span class="fc" id="L258">                    i++;</span>
+                } else {
+                    break;
+                }
+<span class="fc" id="L262">            }</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">            if (start == i) {</span>
+<span class="nc" id="L264">                throw error(&quot;a name is expected&quot;);</span>
+            }
+<span class="fc" id="L266">            return s.substring(start, i);</span>
+        }
+
+        private void skipSpaces() {
+<span class="pc bpc" id="L270" title="1 of 4 branches missed.">            while (i &lt; s.length() &amp;&amp; Character.isWhitespace(s.charAt(i))) {</span>
+<span class="fc" id="L271">                i++;</span>
+            }
+<span class="fc" id="L273">        }</span>
+
+        private void expect(char c) {
+<span class="pc bpc" id="L276" title="2 of 4 branches missed.">            if (i &gt;= s.length() || s.charAt(i) != c) {</span>
+<span class="nc" id="L277">                throw error(&quot;'&quot; + c + &quot;' is expected&quot;);</span>
+            }
+<span class="fc" id="L279">            i++;</span>
+<span class="fc" id="L280">        }</span>
+
+        private int skipPast(String end) {
+<span class="fc" id="L283">            int at = s.indexOf(end, i);</span>
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">            if (at &lt; 0) {</span>
+<span class="nc" id="L285">                throw error(&quot;'&quot; + end + &quot;' is missing&quot;);</span>
+            }
+<span class="fc" id="L287">            return at + end.length();</span>
+        }
+
+        private UnsupportedSvgException error(String what) {
+<span class="fc" id="L291">            int line = 1;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            for (int k = 0; k &lt; Math.min(i, s.length()); k++) {</span>
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">                if (s.charAt(k) == '\n') {</span>
+<span class="nc" id="L294">                    line++;</span>
+                }
+            }
+<span class="fc" id="L297">            return new UnsupportedSvgException(&quot;not well-formed XML at line &quot; + line + &quot;: &quot; + what);</span>
+        }
+
+        static String decode(String text) {
+<span class="fc bfc" id="L301" title="All 2 branches covered.">            if (text.indexOf('&amp;') &lt; 0) {</span>
+<span class="fc" id="L302">                return text;</span>
+            }
+<span class="fc" id="L304">            StringBuilder sb = new StringBuilder(text.length());</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">            for (int k = 0; k &lt; text.length(); k++) {</span>
+<span class="fc" id="L306">                char c = text.charAt(k);</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">                int semi = c == '&amp;' ? text.indexOf(';', k) : -1;</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">                if (semi &lt; 0) {</span>
+<span class="fc" id="L309">                    sb.append(c);</span>
+<span class="fc" id="L310">                    continue;</span>
+                }
+<span class="fc" id="L312">                String entity = text.substring(k + 1, semi);</span>
+<span class="pc bpc" id="L313" title="2 of 6 branches missed.">                switch (entity) {</span>
+<span class="fc" id="L314">                    case &quot;amp&quot; -&gt; sb.append('&amp;');</span>
+<span class="fc" id="L315">                    case &quot;lt&quot; -&gt; sb.append('&lt;');</span>
+<span class="nc" id="L316">                    case &quot;gt&quot; -&gt; sb.append('&gt;');</span>
+<span class="fc" id="L317">                    case &quot;quot&quot; -&gt; sb.append('&quot;');</span>
+<span class="nc" id="L318">                    case &quot;apos&quot; -&gt; sb.append('\'');</span>
+                    default -&gt; {
+<span class="pc bpc" id="L320" title="1 of 4 branches missed.">                        if (entity.startsWith(&quot;#x&quot;) || entity.startsWith(&quot;#X&quot;)) {</span>
+<span class="fc" id="L321">                            sb.appendCodePoint(Integer.parseInt(entity.substring(2), 16));</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">                        } else if (entity.startsWith(&quot;#&quot;)) {</span>
+<span class="fc" id="L323">                            sb.appendCodePoint(Integer.parseInt(entity.substring(1)));</span>
+                        } else {
+<span class="nc" id="L325">                            sb.append(c);</span>
+<span class="nc" id="L326">                            continue;</span>
+                        }
+                    }
+                }
+<span class="fc" id="L330">                k = semi;</span>
+            }
+<span class="fc" id="L332">            return sb.toString();</span>
+        }
+    }
+
+    // ============================================================================================== CSS ===
+
+    /** a rule of a style sheet: one compound selector ({@code rect.a.b}) and its declarations */
+<span class="fc" id="L339">    record Rule(String tag, Set&lt;String&gt; classes, int specificity, int order, Map&lt;String, String&gt; declarations) {</span>
+        boolean matches(Node node) {
+<span class="fc bfc" id="L341" title="All 4 branches covered.">            if (tag != null &amp;&amp; !tag.equals(node.name)) {</span>
+<span class="fc" id="L342">                return false;</span>
+            }
+<span class="pc bpc" id="L344" title="1 of 2 branches missed.">            if (classes.isEmpty()) {</span>
+<span class="nc" id="L345">                return true;</span>
+            }
+<span class="fc" id="L347">            String attr = node.attr(&quot;class&quot;);</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">            if (attr == null) {</span>
+<span class="fc" id="L349">                return false;</span>
+            }
+<span class="fc" id="L351">            Set&lt;String&gt; own = new HashSet&lt;&gt;(Arrays.asList(attr.strip().split(&quot;\\s+&quot;)));</span>
+<span class="fc" id="L352">            return own.containsAll(classes);</span>
+        }
+    }
+
+<span class="fc" id="L356">    private static final Pattern SELECTOR = Pattern.compile(&quot;(\\*|[a-zA-Z][\\w-]*)?((?:\\.[\\w-]+)*)&quot;);</span>
+
+    /**
+     * @param css   a style sheet
+     * @param rules where to add its rules (not those of {@code @media} and other at-rules)
+     */
+    static void parseCss(String css, List&lt;Rule&gt; rules) {
+<span class="fc" id="L363">        String text = css.replaceAll(&quot;(?s)/\\*.*?\\*/&quot;, &quot;&quot;);</span>
+<span class="fc" id="L364">        int i = 0;</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">        while (i &lt; text.length()) {</span>
+<span class="fc bfc" id="L366" title="All 4 branches covered.">            while (i &lt; text.length() &amp;&amp; Character.isWhitespace(text.charAt(i))) {</span>
+<span class="fc" id="L367">                i++;</span>
+            }
+<span class="fc bfc" id="L369" title="All 2 branches covered.">            if (i &gt;= text.length()) {</span>
+<span class="fc" id="L370">                break;</span>
+            }
+<span class="fc bfc" id="L372" title="All 2 branches covered.">            if (text.charAt(i) == '@') {</span>
+<span class="fc" id="L373">                int brace = text.indexOf('{', i);</span>
+<span class="fc" id="L374">                int semi = text.indexOf(';', i);</span>
+<span class="pc bpc" id="L375" title="1 of 6 branches missed.">                if (semi &gt;= 0 &amp;&amp; (brace &lt; 0 || semi &lt; brace)) {</span>
+<span class="fc" id="L376">                    i = semi + 1;  // @import, @charset</span>
+<span class="fc" id="L377">                    continue;</span>
+                }
+<span class="fc" id="L379">                i = matching(text, brace) + 1;  // @media (prefers-color-scheme: dark) and the like: the light theme</span>
+<span class="fc" id="L380">                continue;</span>
+            }
+<span class="fc" id="L382">            int open = text.indexOf('{', i);</span>
+<span class="pc bpc" id="L383" title="1 of 2 branches missed.">            if (open &lt; 0) {</span>
+<span class="nc" id="L384">                throw new UnsupportedSvgException(&quot;a CSS rule without a body: &quot; + text.substring(i).strip());</span>
+            }
+<span class="fc" id="L386">            int close = text.indexOf('}', open);</span>
+<span class="pc bpc" id="L387" title="1 of 2 branches missed.">            if (close &lt; 0) {</span>
+<span class="nc" id="L388">                throw new UnsupportedSvgException(&quot;a CSS rule is not closed: &quot; + text.substring(i, open).strip());</span>
+            }
+<span class="fc" id="L390">            Map&lt;String, String&gt; declarations = declarations(text.substring(open + 1, close));</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">            for (String selector : text.substring(i, open).split(&quot;,&quot;)) {</span>
+<span class="fc" id="L392">                String sel = selector.strip();</span>
+<span class="fc" id="L393">                Matcher m = SELECTOR.matcher(sel);</span>
+<span class="pc bpc" id="L394" title="1 of 4 branches missed.">                if (sel.isEmpty() || !m.matches()) {</span>
+<span class="fc" id="L395">                    throw new UnsupportedSvgException(&quot;the CSS selector '&quot; + sel + &quot;' is not supported &quot;</span>
+                        + &quot;(only an element and classes, like .ink, rect.bg or .a.b)&quot;);
+                }
+<span class="pc bpc" id="L398" title="1 of 4 branches missed.">                String tag = m.group(1) == null || m.group(1).equals(&quot;*&quot;) ? null : m.group(1);</span>
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">                Set&lt;String&gt; classes = m.group(2).isEmpty() ? Set.of()</span>
+<span class="fc" id="L400">                    : new HashSet&lt;&gt;(Arrays.asList(m.group(2).substring(1).split(&quot;\\.&quot;)));</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">                rules.add(new Rule(tag, classes, classes.size() * 10 + (tag == null ? 0 : 1), rules.size(),</span>
+                    declarations));
+            }
+<span class="fc" id="L404">            i = close + 1;</span>
+<span class="fc" id="L405">        }</span>
+<span class="fc" id="L406">    }</span>
+
+    private static int matching(String text, int open) {
+<span class="pc bpc" id="L409" title="1 of 2 branches missed.">        if (open &lt; 0) {</span>
+<span class="nc" id="L410">            return text.length() - 1;</span>
+        }
+<span class="fc" id="L412">        int depth = 0;</span>
+<span class="pc bpc" id="L413" title="1 of 2 branches missed.">        for (int k = open; k &lt; text.length(); k++) {</span>
+<span class="fc bfc" id="L414" title="All 2 branches covered.">            if (text.charAt(k) == '{') {</span>
+<span class="fc" id="L415">                depth++;</span>
+<span class="fc bfc" id="L416" title="All 4 branches covered.">            } else if (text.charAt(k) == '}' &amp;&amp; --depth == 0) {</span>
+<span class="fc" id="L417">                return k;</span>
+            }
+        }
+<span class="nc" id="L420">        return text.length() - 1;</span>
+    }
+
+    static Map&lt;String, String&gt; declarations(String body) {
+<span class="fc" id="L424">        Map&lt;String, String&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L425" title="All 2 branches covered.">        for (String decl : body.split(&quot;;&quot;)) {</span>
+<span class="fc" id="L426">            int colon = decl.indexOf(':');</span>
+<span class="pc bpc" id="L427" title="1 of 2 branches missed.">            if (colon &gt; 0) {</span>
+<span class="fc" id="L428">                String value = decl.substring(colon + 1).replace(&quot;!important&quot;, &quot;&quot;).strip();</span>
+<span class="fc" id="L429">                map.put(decl.substring(0, colon).strip().toLowerCase(Locale.ROOT), value);</span>
+            }
+        }
+<span class="fc" id="L432">        return map;</span>
+    }
+
+    // ============================================================================================ style ===
+
+    /** properties that children inherit */
+<span class="fc" id="L438">    private static final List&lt;String&gt; INHERITED = List.of(&quot;fill&quot;, &quot;fill-opacity&quot;, &quot;fill-rule&quot;, &quot;stroke&quot;,</span>
+        &quot;stroke-width&quot;, &quot;stroke-opacity&quot;, &quot;stroke-dasharray&quot;, &quot;stroke-dashoffset&quot;, &quot;stroke-linejoin&quot;,
+        &quot;stroke-linecap&quot;, &quot;stroke-miterlimit&quot;, &quot;paint-order&quot;, &quot;color&quot;, &quot;visibility&quot;, &quot;clip-rule&quot;);
+
+    /** properties read from attributes and CSS */
+    private static final List&lt;String&gt; PROPERTIES;
+
+    static {
+<span class="fc" id="L446">        List&lt;String&gt; all = new ArrayList&lt;&gt;(INHERITED);</span>
+<span class="fc" id="L447">        all.addAll(List.of(&quot;opacity&quot;, &quot;clip-path&quot;, &quot;display&quot;, &quot;filter&quot;, &quot;mask&quot;, &quot;marker-start&quot;, &quot;marker-mid&quot;,</span>
+            &quot;marker-end&quot;));
+<span class="fc" id="L449">        PROPERTIES = List.copyOf(all);</span>
+    }
+
+<span class="fc" id="L452">    private static final Map&lt;String, String&gt; INITIAL = Map.of(</span>
+        &quot;fill&quot;, &quot;#000000&quot;, &quot;fill-opacity&quot;, &quot;1&quot;, &quot;stroke&quot;, &quot;none&quot;, &quot;stroke-width&quot;, &quot;1&quot;, &quot;stroke-opacity&quot;, &quot;1&quot;,
+        &quot;stroke-linejoin&quot;, &quot;miter&quot;, &quot;stroke-linecap&quot;, &quot;butt&quot;, &quot;stroke-miterlimit&quot;, &quot;4&quot;, &quot;color&quot;, &quot;#000000&quot;);
+
+<span class="fc" id="L456">    private static final Map&lt;String, Integer&gt; NAMED_COLORS = Map.ofEntries(</span>
+<span class="fc" id="L457">        Map.entry(&quot;black&quot;, 0x000000), Map.entry(&quot;white&quot;, 0xffffff), Map.entry(&quot;red&quot;, 0xff0000),</span>
+<span class="fc" id="L458">        Map.entry(&quot;green&quot;, 0x008000), Map.entry(&quot;blue&quot;, 0x0000ff), Map.entry(&quot;yellow&quot;, 0xffff00),</span>
+<span class="fc" id="L459">        Map.entry(&quot;gray&quot;, 0x808080), Map.entry(&quot;grey&quot;, 0x808080), Map.entry(&quot;silver&quot;, 0xc0c0c0),</span>
+<span class="fc" id="L460">        Map.entry(&quot;orange&quot;, 0xffa500), Map.entry(&quot;purple&quot;, 0x800080), Map.entry(&quot;navy&quot;, 0x000080),</span>
+<span class="fc" id="L461">        Map.entry(&quot;whitesmoke&quot;, 0xf5f5f5), Map.entry(&quot;lightgray&quot;, 0xd3d3d3), Map.entry(&quot;lightgrey&quot;, 0xd3d3d3),</span>
+<span class="fc" id="L462">        Map.entry(&quot;darkgray&quot;, 0xa9a9a9), Map.entry(&quot;darkgrey&quot;, 0xa9a9a9));</span>
+
+    /** a color with its own alpha, or none */
+<span class="fc" id="L465">    record Paint(int rgb, double alpha) {</span>
+<span class="fc" id="L466">        static final Paint NONE = new Paint(0, 0);</span>
+
+        boolean none() {
+<span class="fc bfc" id="L469" title="All 2 branches covered.">            return alpha &lt;= 0;</span>
+        }
+    }
+
+    /**
+     * @param value a CSS value, maybe with {@code var(--x, fallback)}
+     * @return the value without {@code var(...)}
+     */
+    static String resolveVar(String value) {
+<span class="fc" id="L478">        String v = value.strip();</span>
+<span class="fc" id="L479">        int guard = 0;</span>
+<span class="pc bpc" id="L480" title="1 of 4 branches missed.">        while (v.startsWith(&quot;var(&quot;) &amp;&amp; guard++ &lt; 16) {</span>
+<span class="fc" id="L481">            int depth = 0;</span>
+<span class="fc" id="L482">            int comma = -1;</span>
+<span class="fc" id="L483">            int close = -1;</span>
+<span class="pc bpc" id="L484" title="1 of 2 branches missed.">            for (int k = 3; k &lt; v.length(); k++) {</span>
+<span class="fc" id="L485">                char c = v.charAt(k);</span>
+<span class="fc bfc" id="L486" title="All 2 branches covered.">                if (c == '(') {</span>
+<span class="fc" id="L487">                    depth++;</span>
+<span class="pc bpc" id="L488" title="1 of 4 branches missed.">                } else if (c == ')' &amp;&amp; --depth == 0) {</span>
+<span class="fc" id="L489">                    close = k;</span>
+<span class="fc" id="L490">                    break;</span>
+<span class="pc bpc" id="L491" title="2 of 6 branches missed.">                } else if (c == ',' &amp;&amp; depth == 1 &amp;&amp; comma &lt; 0) {</span>
+<span class="fc" id="L492">                    comma = k;</span>
+                }
+            }
+<span class="pc bpc" id="L495" title="1 of 4 branches missed.">            if (close &lt; 0 || comma &lt; 0) {</span>
+<span class="fc" id="L496">                throw new UnsupportedSvgException(&quot;'&quot; + value + &quot;' has no fallback value: write var(--name, #rrggbb)&quot;);</span>
+            }
+<span class="fc" id="L498">            v = (v.substring(comma + 1, close) + v.substring(close + 1)).strip();</span>
+<span class="fc" id="L499">        }</span>
+<span class="fc" id="L500">        return v;</span>
+    }
+
+    /**
+     * @param value a color: #rgb, #rrggbb, #rrggbbaa, rgb(...), rgba(...), a basic name, none, currentColor
+     * @param color the value of {@code color} for currentColor
+     * @param where the element, for errors
+     * @return the paint
+     */
+    static Paint paint(String value, String color, String where) {
+<span class="fc" id="L510">        String v = resolveVar(value).toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L511" title="1 of 4 branches missed.">        if (v.equals(&quot;none&quot;) || v.equals(&quot;transparent&quot;)) {</span>
+<span class="fc" id="L512">            return Paint.NONE;</span>
+        }
+<span class="pc bpc" id="L514" title="1 of 2 branches missed.">        if (v.equals(&quot;currentcolor&quot;)) {</span>
+<span class="nc bnc" id="L515" title="All 2 branches missed.">            return paint(color == null ? &quot;#000000&quot; : color, &quot;#000000&quot;, where);</span>
+        }
+<span class="fc bfc" id="L517" title="All 2 branches covered.">        if (v.startsWith(&quot;url(&quot;)) {</span>
+<span class="fc" id="L518">            throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: paint '&quot; + value + &quot;' (gradients and patterns)&quot;</span>
+                + &quot; is not supported&quot;);
+        }
+        try {
+<span class="fc bfc" id="L522" title="All 2 branches covered.">            if (v.startsWith(&quot;#&quot;)) {</span>
+<span class="fc" id="L523">                String hex = v.substring(1);</span>
+<span class="pc bpc" id="L524" title="1 of 4 branches missed.">                if (hex.length() == 3 || hex.length() == 4) {</span>
+<span class="fc" id="L525">                    StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L526" title="All 2 branches covered.">                    for (char c : hex.toCharArray()) {</span>
+<span class="fc" id="L527">                        sb.append(c).append(c);</span>
+                    }
+<span class="fc" id="L529">                    hex = sb.toString();</span>
+                }
+<span class="fc bfc" id="L531" title="All 2 branches covered.">                if (hex.length() == 6) {</span>
+<span class="fc" id="L532">                    return new Paint(Integer.parseInt(hex, 16), 1);</span>
+                }
+<span class="pc bpc" id="L534" title="1 of 2 branches missed.">                if (hex.length() == 8) {</span>
+<span class="fc" id="L535">                    long rgba = Long.parseLong(hex, 16);</span>
+<span class="fc" id="L536">                    return new Paint((int) (rgba &gt;&gt; 8), (rgba &amp; 0xFF) / 255.0);</span>
+                }
+<span class="pc bpc" id="L538" title="1 of 4 branches missed.">            } else if (v.startsWith(&quot;rgb(&quot;) || v.startsWith(&quot;rgba(&quot;)) {</span>
+<span class="fc" id="L539">                String[] parts = v.substring(v.indexOf('(') + 1, v.lastIndexOf(')')).split(&quot;[,\\s/]+&quot;);</span>
+<span class="fc" id="L540">                int rgb = 0;</span>
+<span class="fc bfc" id="L541" title="All 2 branches covered.">                for (int k = 0; k &lt; 3; k++) {</span>
+<span class="fc" id="L542">                    String p = parts[k].strip();</span>
+<span class="pc bpc" id="L543" title="1 of 2 branches missed.">                    double n = p.endsWith(&quot;%&quot;) ? Double.parseDouble(p.substring(0, p.length() - 1)) * 2.55</span>
+<span class="fc" id="L544">                        : Double.parseDouble(p);</span>
+<span class="fc" id="L545">                    rgb = rgb &lt;&lt; 8 | (int) Math.round(Math.max(0, Math.min(255, n)));</span>
+                }
+<span class="pc bpc" id="L547" title="1 of 2 branches missed.">                double alpha = parts.length &gt; 3 ? number(parts[3].strip()) : 1;</span>
+<span class="fc" id="L548">                return new Paint(rgb, alpha);</span>
+<span class="fc bfc" id="L549" title="All 2 branches covered.">            } else if (NAMED_COLORS.containsKey(v)) {</span>
+<span class="fc" id="L550">                return new Paint(NAMED_COLORS.get(v), 1);</span>
+            }
+<span class="nc" id="L552">        } catch (RuntimeException badNumber) {</span>
+            // reported below
+<span class="fc" id="L554">        }</span>
+<span class="fc" id="L555">        throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: the color '&quot; + value + &quot;' is not supported&quot;);</span>
+    }
+
+    /**
+     * @param value a number, maybe in px or a percentage (of 1)
+     * @return the number
+     */
+    static double number(String value) {
+<span class="fc" id="L563">        String v = value.strip().toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L564" title="All 2 branches covered.">        if (v.endsWith(&quot;%&quot;)) {</span>
+<span class="fc" id="L565">            return Double.parseDouble(v.substring(0, v.length() - 1)) / 100;</span>
+        }
+<span class="fc bfc" id="L567" title="All 2 branches covered.">        if (v.endsWith(&quot;px&quot;)) {</span>
+<span class="fc" id="L568">            v = v.substring(0, v.length() - 2);</span>
+        }
+<span class="fc" id="L570">        return Double.parseDouble(v);</span>
+    }
+
+    // ======================================================================================== geometry ===
+
+    /** an affine transform: x' = a x + c y + e, y' = b x + d y + f */
+<span class="fc" id="L576">    record Affine(double a, double b, double c, double d, double e, double f) {</span>
+<span class="fc" id="L577">        static final Affine IDENTITY = new Affine(1, 0, 0, 1, 0, 0);</span>
+
+        Affine then(Affine t) {  // this * t: t is applied first
+<span class="fc" id="L580">            return new Affine(a * t.a + c * t.b, b * t.a + d * t.b, a * t.c + c * t.d, b * t.c + d * t.d,</span>
+                a * t.e + c * t.f + e, b * t.e + d * t.f + f);
+        }
+
+        double x(double x, double y) {
+<span class="fc" id="L585">            return a * x + c * y + e;</span>
+        }
+
+        double y(double x, double y) {
+<span class="fc" id="L589">            return b * x + d * y + f;</span>
+        }
+
+        double scale() {
+<span class="fc" id="L593">            return Math.sqrt(Math.abs(a * d - b * c));</span>
+        }
+
+        static Affine translate(double x, double y) {
+<span class="fc" id="L597">            return new Affine(1, 0, 0, 1, x, y);</span>
+        }
+    }
+
+<span class="fc" id="L601">    private static final Pattern TRANSFORM = Pattern.compile(&quot;(\\w+)\\s*\\(([^)]*)\\)&quot;);</span>
+
+    static Affine transform(String value, String where) {
+<span class="fc" id="L604">        Affine result = Affine.IDENTITY;</span>
+<span class="fc" id="L605">        Matcher m = TRANSFORM.matcher(value);</span>
+<span class="fc" id="L606">        int end = 0;</span>
+<span class="fc bfc" id="L607" title="All 2 branches covered.">        while (m.find()) {</span>
+<span class="pc bpc" id="L608" title="1 of 2 branches missed.">            if (!value.substring(end, m.start()).replace(&quot;,&quot;, &quot;&quot;).isBlank()) {</span>
+<span class="nc" id="L609">                throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: the transform '&quot; + value + &quot;' is not readable&quot;);</span>
+            }
+<span class="fc" id="L611">            end = m.end();</span>
+<span class="fc" id="L612">            double[] p = numbers(m.group(2));</span>
+<span class="pc bpc" id="L613" title="1 of 7 branches missed.">            Affine t = switch (m.group(1)) {</span>
+<span class="pc bpc" id="L614" title="1 of 2 branches missed.">                case &quot;matrix&quot; -&gt; p.length == 6 ? new Affine(p[0], p[1], p[2], p[3], p[4], p[5]) : null;</span>
+<span class="pc bpc" id="L615" title="2 of 4 branches missed.">                case &quot;translate&quot; -&gt; p.length &gt;= 1 ? Affine.translate(p[0], p.length &gt; 1 ? p[1] : 0) : null;</span>
+<span class="pc bpc" id="L616" title="2 of 4 branches missed.">                case &quot;scale&quot; -&gt; p.length &gt;= 1 ? new Affine(p[0], 0, 0, p.length &gt; 1 ? p[1] : p[0], 0, 0) : null;</span>
+                case &quot;rotate&quot; -&gt; {
+<span class="pc bpc" id="L618" title="1 of 2 branches missed.">                    if (p.length &lt; 1) {</span>
+<span class="nc" id="L619">                        yield null;</span>
+                    }
+<span class="fc" id="L621">                    double r = Math.toRadians(p[0]);</span>
+<span class="fc" id="L622">                    Affine rot = new Affine(Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0);</span>
+<span class="fc bfc" id="L623" title="All 2 branches covered.">                    yield p.length &gt;= 3 ? Affine.translate(p[1], p[2]).then(rot).then(Affine.translate(-p[1], -p[2]))</span>
+<span class="fc" id="L624">                        : rot;</span>
+                }
+<span class="pc bpc" id="L626" title="1 of 2 branches missed.">                case &quot;skewX&quot; -&gt; p.length == 1 ? new Affine(1, 0, Math.tan(Math.toRadians(p[0])), 1, 0, 0) : null;</span>
+<span class="nc bnc" id="L627" title="All 2 branches missed.">                case &quot;skewY&quot; -&gt; p.length == 1 ? new Affine(1, Math.tan(Math.toRadians(p[0])), 0, 1, 0, 0) : null;</span>
+<span class="fc" id="L628">                default -&gt; null;</span>
+            };
+<span class="fc bfc" id="L630" title="All 2 branches covered.">            if (t == null) {</span>
+<span class="fc" id="L631">                throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: the transform '&quot; + m.group() + &quot;' is not supported&quot;);</span>
+            }
+<span class="fc" id="L633">            result = result.then(t);</span>
+<span class="fc" id="L634">        }</span>
+<span class="pc bpc" id="L635" title="1 of 2 branches missed.">        if (!value.substring(end).replace(&quot;,&quot;, &quot;&quot;).isBlank()) {</span>
+<span class="nc" id="L636">            throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: the transform '&quot; + value + &quot;' is not readable&quot;);</span>
+        }
+<span class="fc" id="L638">        return result;</span>
+    }
+
+<span class="fc" id="L641">    private static final Pattern NUMBER = Pattern.compile(&quot;[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?&quot;);</span>
+
+    static double[] numbers(String text) {
+<span class="fc" id="L644">        Matcher m = NUMBER.matcher(text);</span>
+<span class="fc" id="L645">        List&lt;Double&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L646" title="All 2 branches covered.">        while (m.find()) {</span>
+<span class="fc" id="L647">            list.add(Double.parseDouble(m.group()));</span>
+        }
+<span class="fc" id="L649">        return list.stream().mapToDouble(Double::doubleValue).toArray();</span>
+    }
+
+    /** a polyline in device pixels; closed or open */
+<span class="fc" id="L653">    static final class Poly {</span>
+<span class="fc" id="L654">        double[] xy = new double[16];</span>
+        int n;
+        boolean closed;
+
+        void add(double x, double y) {
+<span class="pc bpc" id="L659" title="1 of 6 branches missed.">            if (n &gt; 0 &amp;&amp; xy[2 * n - 2] == x &amp;&amp; xy[2 * n - 1] == y) {</span>
+<span class="nc" id="L660">                return;</span>
+            }
+<span class="fc bfc" id="L662" title="All 2 branches covered.">            if (2 * n + 2 &gt; xy.length) {</span>
+<span class="fc" id="L663">                xy = Arrays.copyOf(xy, xy.length * 2);</span>
+            }
+<span class="fc" id="L665">            xy[2 * n] = x;</span>
+<span class="fc" id="L666">            xy[2 * n + 1] = y;</span>
+<span class="fc" id="L667">            n++;</span>
+<span class="fc" id="L668">        }</span>
+
+        double x(int k) {
+<span class="fc" id="L671">            return xy[2 * k];</span>
+        }
+
+        double y(int k) {
+<span class="fc" id="L675">            return xy[2 * k + 1];</span>
+        }
+    }
+
+    /** builds polylines from path commands, flattening the curves in device space */
+    static final class Shape {
+        final Affine ctm;
+<span class="fc" id="L682">        final List&lt;Poly&gt; polys = new ArrayList&lt;&gt;();</span>
+        private Poly current;
+        private double ux;
+        private double uy;
+
+<span class="fc" id="L687">        Shape(Affine ctm) {</span>
+<span class="fc" id="L688">            this.ctm = ctm;</span>
+<span class="fc" id="L689">        }</span>
+
+        void moveTo(double x, double y) {
+<span class="fc" id="L692">            current = new Poly();</span>
+<span class="fc" id="L693">            polys.add(current);</span>
+<span class="fc" id="L694">            current.add(ctm.x(x, y), ctm.y(x, y));</span>
+<span class="fc" id="L695">            ux = x;</span>
+<span class="fc" id="L696">            uy = y;</span>
+<span class="fc" id="L697">        }</span>
+
+        void lineTo(double x, double y) {
+<span class="pc bpc" id="L700" title="1 of 2 branches missed.">            if (current == null) {</span>
+<span class="nc" id="L701">                moveTo(ux, uy);</span>
+            }
+<span class="fc" id="L703">            current.add(ctm.x(x, y), ctm.y(x, y));</span>
+<span class="fc" id="L704">            ux = x;</span>
+<span class="fc" id="L705">            uy = y;</span>
+<span class="fc" id="L706">        }</span>
+
+        void cubicTo(double x1, double y1, double x2, double y2, double x, double y) {
+<span class="pc bpc" id="L709" title="1 of 2 branches missed.">            if (current == null) {</span>
+<span class="nc" id="L710">                moveTo(ux, uy);</span>
+            }
+<span class="fc" id="L712">            double p0x = ctm.x(ux, uy);</span>
+<span class="fc" id="L713">            double p0y = ctm.y(ux, uy);</span>
+<span class="fc" id="L714">            double p1x = ctm.x(x1, y1);</span>
+<span class="fc" id="L715">            double p1y = ctm.y(x1, y1);</span>
+<span class="fc" id="L716">            double p2x = ctm.x(x2, y2);</span>
+<span class="fc" id="L717">            double p2y = ctm.y(x2, y2);</span>
+<span class="fc" id="L718">            double p3x = ctm.x(x, y);</span>
+<span class="fc" id="L719">            double p3y = ctm.y(x, y);</span>
+<span class="fc" id="L720">            double len = Math.hypot(p1x - p0x, p1y - p0y) + Math.hypot(p2x - p1x, p2y - p1y)</span>
+<span class="fc" id="L721">                + Math.hypot(p3x - p2x, p3y - p2y);</span>
+<span class="fc" id="L722">            int steps = (int) Math.max(1, Math.min(256, Math.ceil(Math.sqrt(len * 4))));</span>
+<span class="fc bfc" id="L723" title="All 2 branches covered.">            for (int k = 1; k &lt;= steps; k++) {</span>
+<span class="fc" id="L724">                double t = (double) k / steps;</span>
+<span class="fc" id="L725">                double u = 1 - t;</span>
+<span class="fc" id="L726">                double b0 = u * u * u;</span>
+<span class="fc" id="L727">                double b1 = 3 * u * u * t;</span>
+<span class="fc" id="L728">                double b2 = 3 * u * t * t;</span>
+<span class="fc" id="L729">                double b3 = t * t * t;</span>
+<span class="fc" id="L730">                current.add(b0 * p0x + b1 * p1x + b2 * p2x + b3 * p3x, b0 * p0y + b1 * p1y + b2 * p2y + b3 * p3y);</span>
+            }
+<span class="fc" id="L732">            ux = x;</span>
+<span class="fc" id="L733">            uy = y;</span>
+<span class="fc" id="L734">        }</span>
+
+        void quadTo(double x1, double y1, double x, double y) {
+<span class="fc" id="L737">            cubicTo(ux + 2.0 / 3 * (x1 - ux), uy + 2.0 / 3 * (y1 - uy),</span>
+                x + 2.0 / 3 * (x1 - x), y + 2.0 / 3 * (y1 - y), x, y);
+<span class="fc" id="L739">        }</span>
+
+        void close() {
+<span class="pc bpc" id="L742" title="1 of 2 branches missed.">            if (current != null) {</span>
+<span class="fc" id="L743">                current.closed = true;</span>
+<span class="fc" id="L744">                double x = current.x(0);</span>
+<span class="fc" id="L745">                double y = current.y(0);</span>
+<span class="fc" id="L746">                current = null;</span>
+                // after Z the pen is at the start of the closed subpath (in user space)
+<span class="fc" id="L748">                Affine inv = inverse(ctm);</span>
+<span class="fc" id="L749">                ux = inv.x(x, y);</span>
+<span class="fc" id="L750">                uy = inv.y(x, y);</span>
+            }
+<span class="fc" id="L752">        }</span>
+
+        private static Affine inverse(Affine m) {
+<span class="fc" id="L755">            double det = m.a() * m.d() - m.b() * m.c();</span>
+<span class="pc bpc" id="L756" title="1 of 2 branches missed.">            if (det == 0) {</span>
+<span class="nc" id="L757">                return Affine.IDENTITY;</span>
+            }
+<span class="fc" id="L759">            double a = m.d() / det;</span>
+<span class="fc" id="L760">            double b = -m.b() / det;</span>
+<span class="fc" id="L761">            double c = -m.c() / det;</span>
+<span class="fc" id="L762">            double d = m.a() / det;</span>
+<span class="fc" id="L763">            return new Affine(a, b, c, d, -(a * m.e() + c * m.f()), -(b * m.e() + d * m.f()));</span>
+        }
+
+        void ellipse(double cx, double cy, double rx, double ry) {
+<span class="fc" id="L767">            double k = 0.5522847498;</span>
+<span class="fc" id="L768">            moveTo(cx + rx, cy);</span>
+<span class="fc" id="L769">            cubicTo(cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry);</span>
+<span class="fc" id="L770">            cubicTo(cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy);</span>
+<span class="fc" id="L771">            cubicTo(cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry);</span>
+<span class="fc" id="L772">            cubicTo(cx + k * rx, cy - ry, cx + rx, cy - k * ry, cx + rx, cy);</span>
+<span class="fc" id="L773">            close();</span>
+<span class="fc" id="L774">        }</span>
+
+        void rect(double x, double y, double w, double h, double rx, double ry) {
+<span class="pc bpc" id="L777" title="1 of 4 branches missed.">            if (rx &lt;= 0 || ry &lt;= 0) {</span>
+<span class="fc" id="L778">                moveTo(x, y);</span>
+<span class="fc" id="L779">                lineTo(x + w, y);</span>
+<span class="fc" id="L780">                lineTo(x + w, y + h);</span>
+<span class="fc" id="L781">                lineTo(x, y + h);</span>
+<span class="fc" id="L782">                close();</span>
+<span class="fc" id="L783">                return;</span>
+            }
+<span class="fc" id="L785">            double k = 0.5522847498;</span>
+<span class="fc" id="L786">            moveTo(x + rx, y);</span>
+<span class="fc" id="L787">            lineTo(x + w - rx, y);</span>
+<span class="fc" id="L788">            cubicTo(x + w - rx + k * rx, y, x + w, y + ry - k * ry, x + w, y + ry);</span>
+<span class="fc" id="L789">            lineTo(x + w, y + h - ry);</span>
+<span class="fc" id="L790">            cubicTo(x + w, y + h - ry + k * ry, x + w - rx + k * rx, y + h, x + w - rx, y + h);</span>
+<span class="fc" id="L791">            lineTo(x + rx, y + h);</span>
+<span class="fc" id="L792">            cubicTo(x + rx - k * rx, y + h, x, y + h - ry + k * ry, x, y + h - ry);</span>
+<span class="fc" id="L793">            lineTo(x, y + ry);</span>
+<span class="fc" id="L794">            cubicTo(x, y + ry - k * ry, x + rx - k * rx, y, x + rx, y);</span>
+<span class="fc" id="L795">            close();</span>
+<span class="fc" id="L796">        }</span>
+
+        /** the commands of {@code d}: M L H V C S Q T Z, absolute and relative */
+        void path(String d, String where) {
+<span class="fc" id="L800">            int i = 0;</span>
+<span class="fc" id="L801">            char cmd = 0;</span>
+<span class="fc" id="L802">            double sx = 0;</span>
+<span class="fc" id="L803">            double sy = 0;       // the start of the subpath</span>
+<span class="fc" id="L804">            double cx2 = 0;</span>
+<span class="fc" id="L805">            double cy2 = 0;      // the last control point, for S and T</span>
+<span class="fc" id="L806">            char last = 0;</span>
+<span class="fc" id="L807">            int len = d.length();</span>
+<span class="fc" id="L808">            double[] buf = new double[6];</span>
+            while (true) {
+<span class="pc bpc" id="L810" title="1 of 6 branches missed.">                while (i &lt; len &amp;&amp; (Character.isWhitespace(d.charAt(i)) || d.charAt(i) == ',')) {</span>
+<span class="fc" id="L811">                    i++;</span>
+                }
+<span class="fc bfc" id="L813" title="All 2 branches covered.">                if (i &gt;= len) {</span>
+<span class="fc" id="L814">                    break;</span>
+                }
+<span class="fc" id="L816">                char c = d.charAt(i);</span>
+<span class="pc bpc" id="L817" title="2 of 6 branches missed.">                if (Character.isLetter(c) &amp;&amp; c != 'e' &amp;&amp; c != 'E') {</span>
+<span class="fc" id="L818">                    cmd = c;</span>
+<span class="fc" id="L819">                    i++;</span>
+<span class="fc bfc" id="L820" title="All 4 branches covered.">                    if (cmd == 'Z' || cmd == 'z') {</span>
+<span class="fc" id="L821">                        close();</span>
+<span class="fc" id="L822">                        ux = sx;</span>
+<span class="fc" id="L823">                        uy = sy;</span>
+<span class="fc" id="L824">                        last = 'Z';</span>
+<span class="fc" id="L825">                        continue;</span>
+                    }
+<span class="fc bfc" id="L827" title="All 2 branches covered.">                    if (&quot;MmLlHhVvCcSsQqTt&quot;.indexOf(cmd) &lt; 0) {</span>
+<span class="fc" id="L828">                        throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: the path command '&quot; + cmd + &quot;' is not &quot;</span>
+<span class="pc bpc" id="L829" title="3 of 4 branches missed.">                            + &quot;supported&quot; + (cmd == 'A' || cmd == 'a' ? &quot; (arcs)&quot; : &quot;&quot;));</span>
+                    }
+<span class="pc bpc" id="L831" title="1 of 2 branches missed.">                } else if (cmd == 0) {</span>
+<span class="fc" id="L832">                    throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: the path data does not start with a command&quot;);</span>
+                }
+<span class="pc bpc" id="L834" title="1 of 5 branches missed.">                int count = switch (Character.toUpperCase(cmd)) {</span>
+<span class="fc" id="L835">                    case 'H', 'V' -&gt; 1;</span>
+<span class="fc" id="L836">                    case 'M', 'L', 'T' -&gt; 2;</span>
+<span class="fc" id="L837">                    case 'S', 'Q' -&gt; 4;</span>
+<span class="fc" id="L838">                    case 'C' -&gt; 6;</span>
+<span class="nc" id="L839">                    default -&gt; 0;</span>
+<span class="fc" id="L840">                };</span>
+<span class="fc bfc" id="L841" title="All 2 branches covered.">                for (int k = 0; k &lt; count; k++) {</span>
+<span class="pc bpc" id="L842" title="1 of 6 branches missed.">                    while (i &lt; len &amp;&amp; (Character.isWhitespace(d.charAt(i)) || d.charAt(i) == ',')) {</span>
+<span class="fc" id="L843">                        i++;</span>
+                    }
+<span class="fc" id="L845">                    int start = i;</span>
+<span class="pc bpc" id="L846" title="2 of 6 branches missed.">                    if (i &lt; len &amp;&amp; (d.charAt(i) == '-' || d.charAt(i) == '+')) {</span>
+<span class="fc" id="L847">                        i++;</span>
+                    }
+<span class="fc" id="L849">                    boolean dot = false;</span>
+<span class="pc bpc" id="L850" title="1 of 8 branches missed.">                    while (i &lt; len &amp;&amp; (Character.isDigit(d.charAt(i)) || d.charAt(i) == '.' &amp;&amp; !dot)) {</span>
+<span class="fc bfc" id="L851" title="All 2 branches covered.">                        dot |= d.charAt(i) == '.';</span>
+<span class="fc" id="L852">                        i++;</span>
+                    }
+<span class="pc bpc" id="L854" title="2 of 6 branches missed.">                    if (i &lt; len &amp;&amp; (d.charAt(i) == 'e' || d.charAt(i) == 'E')) {</span>
+<span class="nc" id="L855">                        i++;</span>
+<span class="nc bnc" id="L856" title="All 6 branches missed.">                        if (i &lt; len &amp;&amp; (d.charAt(i) == '-' || d.charAt(i) == '+')) {</span>
+<span class="nc" id="L857">                            i++;</span>
+                        }
+<span class="nc bnc" id="L859" title="All 4 branches missed.">                        while (i &lt; len &amp;&amp; Character.isDigit(d.charAt(i))) {</span>
+<span class="nc" id="L860">                            i++;</span>
+                        }
+                    }
+<span class="fc bfc" id="L863" title="All 2 branches covered.">                    if (start == i) {</span>
+<span class="fc" id="L864">                        throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: a number is expected in the path data at &quot;</span>
+<span class="fc" id="L865">                            + start + &quot;: '&quot; + d.substring(start, Math.min(len, start + 20)) + &quot;'&quot;);</span>
+                    }
+<span class="fc" id="L867">                    buf[k] = Double.parseDouble(d.substring(start, i));</span>
+                }
+<span class="fc" id="L869">                boolean rel = Character.isLowerCase(cmd);</span>
+<span class="fc bfc" id="L870" title="All 2 branches covered.">                double ox = rel ? ux : 0;</span>
+<span class="fc bfc" id="L871" title="All 2 branches covered.">                double oy = rel ? uy : 0;</span>
+<span class="pc bpc" id="L872" title="1 of 9 branches missed.">                switch (Character.toUpperCase(cmd)) {</span>
+                    case 'M' -&gt; {
+<span class="fc" id="L874">                        moveTo(ox + buf[0], oy + buf[1]);</span>
+<span class="fc" id="L875">                        sx = ux;</span>
+<span class="fc" id="L876">                        sy = uy;</span>
+<span class="fc bfc" id="L877" title="All 2 branches covered.">                        cmd = rel ? 'l' : 'L';  // the next pairs are lines</span>
+<span class="fc" id="L878">                        last = 'M';</span>
+<span class="fc" id="L879">                        continue;</span>
+                    }
+<span class="fc" id="L881">                    case 'L' -&gt; lineTo(ox + buf[0], oy + buf[1]);</span>
+<span class="fc" id="L882">                    case 'H' -&gt; lineTo(ox + buf[0], uy);</span>
+<span class="fc" id="L883">                    case 'V' -&gt; lineTo(ux, oy + buf[0]);</span>
+                    case 'C' -&gt; {
+<span class="fc" id="L885">                        cx2 = ox + buf[2];</span>
+<span class="fc" id="L886">                        cy2 = oy + buf[3];</span>
+<span class="fc" id="L887">                        cubicTo(ox + buf[0], oy + buf[1], cx2, cy2, ox + buf[4], oy + buf[5]);</span>
+<span class="fc" id="L888">                    }</span>
+                    case 'S' -&gt; {
+<span class="pc bpc" id="L890" title="1 of 2 branches missed.">                        double x1 = &quot;CS&quot;.indexOf(last) &gt;= 0 ? 2 * ux - cx2 : ux;</span>
+<span class="pc bpc" id="L891" title="1 of 2 branches missed.">                        double y1 = &quot;CS&quot;.indexOf(last) &gt;= 0 ? 2 * uy - cy2 : uy;</span>
+<span class="fc" id="L892">                        cx2 = ox + buf[0];</span>
+<span class="fc" id="L893">                        cy2 = oy + buf[1];</span>
+<span class="fc" id="L894">                        cubicTo(x1, y1, cx2, cy2, ox + buf[2], oy + buf[3]);</span>
+<span class="fc" id="L895">                    }</span>
+                    case 'Q' -&gt; {
+<span class="fc" id="L897">                        cx2 = ox + buf[0];</span>
+<span class="fc" id="L898">                        cy2 = oy + buf[1];</span>
+<span class="fc" id="L899">                        quadTo(cx2, cy2, ox + buf[2], oy + buf[3]);</span>
+<span class="fc" id="L900">                    }</span>
+                    case 'T' -&gt; {
+<span class="pc bpc" id="L902" title="1 of 2 branches missed.">                        cx2 = &quot;QT&quot;.indexOf(last) &gt;= 0 ? 2 * ux - cx2 : ux;</span>
+<span class="pc bpc" id="L903" title="1 of 2 branches missed.">                        cy2 = &quot;QT&quot;.indexOf(last) &gt;= 0 ? 2 * uy - cy2 : uy;</span>
+<span class="fc" id="L904">                        quadTo(cx2, cy2, ox + buf[0], oy + buf[1]);</span>
+<span class="fc" id="L905">                    }</span>
+<span class="nc" id="L906">                    default -&gt; throw new IllegalStateException(&quot;unreachable: &quot; + cmd);</span>
+                }
+<span class="fc" id="L908">                last = Character.toUpperCase(cmd);</span>
+<span class="fc" id="L909">            }</span>
+<span class="fc" id="L910">        }</span>
+    }
+
+    // ========================================================================================= raster ===
+
+    /** receives the coverage of one row of pixels */
+    interface RowSink {
+        void row(int y, int x0, float[] coverage, int length);
+    }
+
+    /** sub-rows per pixel row */
+    private static final int SUB = 16;
+
+    /**
+     * Scan-converts closed polygons (non-zero or even-odd), with exact coverage along each of {@link #SUB} sub-rows.
+     */
+    static void scan(List&lt;Poly&gt; polys, boolean evenOdd, int width, int height, RowSink sink) {
+<span class="fc" id="L927">        int edges = 0;</span>
+<span class="fc bfc" id="L928" title="All 2 branches covered.">        for (Poly p : polys) {</span>
+<span class="fc" id="L929">            edges += p.n;</span>
+<span class="fc" id="L930">        }</span>
+<span class="fc" id="L931">        double[] x0s = new double[edges];</span>
+<span class="fc" id="L932">        double[] y0s = new double[edges];</span>
+<span class="fc" id="L933">        double[] slopes = new double[edges];</span>
+<span class="fc" id="L934">        double[] y1s = new double[edges];</span>
+<span class="fc" id="L935">        int[] dirs = new int[edges];</span>
+<span class="fc" id="L936">        int count = 0;</span>
+<span class="fc" id="L937">        double minX = Double.MAX_VALUE;</span>
+<span class="fc" id="L938">        double maxX = -Double.MAX_VALUE;</span>
+<span class="fc" id="L939">        double minY = Double.MAX_VALUE;</span>
+<span class="fc" id="L940">        double maxY = -Double.MAX_VALUE;</span>
+<span class="fc bfc" id="L941" title="All 2 branches covered.">        for (Poly p : polys) {</span>
+<span class="fc bfc" id="L942" title="All 2 branches covered.">            for (int k = 0; k &lt; p.n; k++) {</span>
+<span class="fc" id="L943">                double ax = p.x(k);</span>
+<span class="fc" id="L944">                double ay = p.y(k);</span>
+<span class="fc" id="L945">                double bx = p.x((k + 1) % p.n);</span>
+<span class="fc" id="L946">                double by = p.y((k + 1) % p.n);</span>
+<span class="fc" id="L947">                minX = Math.min(minX, ax);</span>
+<span class="fc" id="L948">                maxX = Math.max(maxX, ax);</span>
+<span class="fc" id="L949">                minY = Math.min(minY, ay);</span>
+<span class="fc" id="L950">                maxY = Math.max(maxY, ay);</span>
+<span class="pc bpc" id="L951" title="1 of 4 branches missed.">                if (ay == by || !Double.isFinite(ax + ay + bx + by)) {</span>
+<span class="nc" id="L952">                    continue;</span>
+                }
+<span class="fc bfc" id="L954" title="All 2 branches covered.">                int dir = ay &lt; by ? 1 : -1;</span>
+<span class="fc bfc" id="L955" title="All 2 branches covered.">                if (dir &lt; 0) {</span>
+<span class="fc" id="L956">                    double t = ax;</span>
+<span class="fc" id="L957">                    ax = bx;</span>
+<span class="fc" id="L958">                    bx = t;</span>
+<span class="fc" id="L959">                    t = ay;</span>
+<span class="fc" id="L960">                    ay = by;</span>
+<span class="fc" id="L961">                    by = t;</span>
+                }
+<span class="fc" id="L963">                x0s[count] = ax;</span>
+<span class="fc" id="L964">                y0s[count] = ay;</span>
+<span class="fc" id="L965">                y1s[count] = by;</span>
+<span class="fc" id="L966">                slopes[count] = (bx - ax) / (by - ay);</span>
+<span class="fc" id="L967">                dirs[count] = dir;</span>
+<span class="fc" id="L968">                count++;</span>
+            }
+<span class="fc" id="L970">        }</span>
+<span class="fc bfc" id="L971" title="All 2 branches covered.">        if (count == 0) {</span>
+<span class="fc" id="L972">            return;</span>
+        }
+<span class="fc" id="L974">        int rowFrom = (int) Math.max(0, Math.floor(minY));</span>
+<span class="fc" id="L975">        int rowTo = (int) Math.min(height, Math.ceil(maxY));</span>
+<span class="fc" id="L976">        int colFrom = (int) Math.max(0, Math.floor(minX));</span>
+<span class="fc" id="L977">        int colTo = (int) Math.min(width, Math.ceil(maxX) + 1);</span>
+<span class="pc bpc" id="L978" title="2 of 4 branches missed.">        if (rowFrom &gt;= rowTo || colFrom &gt;= colTo) {</span>
+<span class="nc" id="L979">            return;</span>
+        }
+<span class="fc" id="L981">        Integer[] boxed = new Integer[count];</span>
+<span class="fc bfc" id="L982" title="All 2 branches covered.">        for (int k = 0; k &lt; count; k++) {</span>
+<span class="fc" id="L983">            boxed[k] = k;</span>
+        }
+<span class="fc" id="L985">        Arrays.sort(boxed, (p, q) -&gt; Double.compare(y0s[p], y0s[q]));</span>
+<span class="fc" id="L986">        int[] order = new int[count];</span>
+<span class="fc bfc" id="L987" title="All 2 branches covered.">        for (int k = 0; k &lt; count; k++) {</span>
+<span class="fc" id="L988">            order[k] = boxed[k];</span>
+        }
+<span class="fc" id="L990">        int w = colTo - colFrom;</span>
+<span class="fc" id="L991">        float[] direct = new float[w + 2];</span>
+<span class="fc" id="L992">        float[] carry = new float[w + 2];</span>
+<span class="fc" id="L993">        float[] coverage = new float[w];</span>
+<span class="fc" id="L994">        int[] active = new int[count];</span>
+<span class="fc" id="L995">        int activeCount = 0;</span>
+<span class="fc" id="L996">        int next = 0;</span>
+<span class="fc" id="L997">        double[] xs = new double[count];</span>
+<span class="fc" id="L998">        int[] ds = new int[count];</span>
+<span class="fc" id="L999">        float weight = 1f / SUB;</span>
+<span class="fc bfc" id="L1000" title="All 2 branches covered.">        for (int row = rowFrom; row &lt; rowTo; row++) {</span>
+<span class="fc" id="L1001">            Arrays.fill(direct, 0);</span>
+<span class="fc" id="L1002">            Arrays.fill(carry, 0);</span>
+<span class="fc" id="L1003">            boolean any = false;</span>
+<span class="fc bfc" id="L1004" title="All 2 branches covered.">            for (int sub = 0; sub &lt; SUB; sub++) {</span>
+<span class="fc" id="L1005">                double sy = row + (sub + 0.5) / SUB;</span>
+<span class="fc bfc" id="L1006" title="All 4 branches covered.">                while (next &lt; count &amp;&amp; y0s[order[next]] &lt;= sy) {</span>
+<span class="fc" id="L1007">                    active[activeCount++] = order[next++];</span>
+                }
+<span class="fc" id="L1009">                int n = 0;</span>
+<span class="fc bfc" id="L1010" title="All 2 branches covered.">                for (int k = 0; k &lt; activeCount; k++) {</span>
+<span class="fc" id="L1011">                    int e = active[k];</span>
+<span class="fc bfc" id="L1012" title="All 2 branches covered.">                    if (y1s[e] &lt;= sy) {</span>
+<span class="fc" id="L1013">                        active[k--] = active[--activeCount];</span>
+<span class="fc" id="L1014">                        continue;</span>
+                    }
+<span class="pc bpc" id="L1016" title="1 of 2 branches missed.">                    if (y0s[e] &gt; sy) {</span>
+<span class="nc" id="L1017">                        continue;</span>
+                    }
+<span class="fc" id="L1019">                    double x = x0s[e] + (sy - y0s[e]) * slopes[e];</span>
+<span class="fc" id="L1020">                    int at = n++;</span>
+<span class="fc bfc" id="L1021" title="All 4 branches covered.">                    while (at &gt; 0 &amp;&amp; xs[at - 1] &gt; x) {</span>
+<span class="fc" id="L1022">                        xs[at] = xs[at - 1];</span>
+<span class="fc" id="L1023">                        ds[at] = ds[at - 1];</span>
+<span class="fc" id="L1024">                        at--;</span>
+                    }
+<span class="fc" id="L1026">                    xs[at] = x;</span>
+<span class="fc" id="L1027">                    ds[at] = dirs[e];</span>
+                }
+<span class="fc" id="L1029">                int winding = 0;</span>
+<span class="fc bfc" id="L1030" title="All 2 branches covered.">                for (int k = 0; k + 1 &lt;= n; k++) {</span>
+<span class="fc" id="L1031">                    winding += ds[k];</span>
+<span class="fc bfc" id="L1032" title="All 6 branches covered.">                    boolean inside = evenOdd ? (winding &amp; 1) != 0 : winding != 0;</span>
+<span class="pc bpc" id="L1033" title="1 of 4 branches missed.">                    if (!inside || k + 1 &gt;= n) {</span>
+<span class="nc" id="L1034">                        continue;</span>
+                    }
+<span class="fc" id="L1036">                    double xa = Math.max(colFrom, Math.min(colTo, xs[k])) - colFrom;</span>
+<span class="fc" id="L1037">                    double xb = Math.max(colFrom, Math.min(colTo, xs[k + 1])) - colFrom;</span>
+<span class="fc bfc" id="L1038" title="All 2 branches covered.">                    if (xb &lt;= xa) {</span>
+<span class="fc" id="L1039">                        continue;</span>
+                    }
+<span class="fc" id="L1041">                    any = true;</span>
+<span class="fc" id="L1042">                    int pa = (int) xa;</span>
+<span class="fc" id="L1043">                    int pb = (int) xb;</span>
+<span class="fc" id="L1044">                    direct[pa] += (float) ((1 - (xa - pa)) * weight);</span>
+<span class="fc" id="L1045">                    carry[pa + 1] += weight;</span>
+<span class="fc" id="L1046">                    direct[pb] -= (float) ((1 - (xb - pb)) * weight);</span>
+<span class="fc" id="L1047">                    carry[pb + 1] -= weight;</span>
+                }
+            }
+<span class="fc bfc" id="L1050" title="All 2 branches covered.">            if (!any) {</span>
+<span class="fc" id="L1051">                continue;</span>
+            }
+<span class="fc" id="L1053">            float run = 0;</span>
+<span class="fc bfc" id="L1054" title="All 2 branches covered.">            for (int k = 0; k &lt; w; k++) {</span>
+<span class="fc" id="L1055">                run += carry[k];</span>
+<span class="fc" id="L1056">                float c = direct[k] + run;</span>
+<span class="pc bpc" id="L1057" title="1 of 2 branches missed.">                coverage[k] = c &lt; 0 ? 0 : Math.min(1, c);</span>
+            }
+<span class="fc" id="L1059">            sink.row(row, colFrom, coverage, w);</span>
+        }
+<span class="fc" id="L1061">    }</span>
+
+    // ========================================================================================= stroke ===
+
+    /** outlines of a stroke as polygons, all counter-clockwise, so that their non-zero union is the stroke */
+    static List&lt;Poly&gt; strokeOutline(List&lt;Poly&gt; lines, double halfWidth, String join, String cap, double miterLimit,
+                                    double[] dashes, double dashOffset) {
+<span class="fc" id="L1068">        List&lt;Poly&gt; out = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L1069" title="All 2 branches covered.">        for (Poly line : lines) {</span>
+<span class="fc bfc" id="L1070" title="All 2 branches covered.">            List&lt;Poly&gt; pieces = dashes == null ? List.of(line) : dash(line, dashes, dashOffset);</span>
+<span class="fc bfc" id="L1071" title="All 2 branches covered.">            for (Poly p : pieces) {</span>
+<span class="fc" id="L1072">                outline(p, halfWidth, join, cap, miterLimit, out);</span>
+<span class="fc" id="L1073">            }</span>
+<span class="fc" id="L1074">        }</span>
+<span class="fc" id="L1075">        return out;</span>
+    }
+
+    private static List&lt;Poly&gt; dash(Poly line, double[] pattern, double offset) {
+<span class="fc" id="L1079">        List&lt;Poly&gt; out = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L1080">        double total = 0;</span>
+<span class="fc bfc" id="L1081" title="All 2 branches covered.">        for (double v : pattern) {</span>
+<span class="fc" id="L1082">            total += v;</span>
+        }
+<span class="pc bpc" id="L1084" title="1 of 2 branches missed.">        if (total &lt;= 0) {</span>
+<span class="nc" id="L1085">            return List.of(line);</span>
+        }
+<span class="fc" id="L1087">        int index = 0;</span>
+<span class="fc" id="L1088">        double left = pattern[0];</span>
+<span class="fc" id="L1089">        double off = ((offset % total) + total) % total;</span>
+<span class="pc bpc" id="L1090" title="1 of 2 branches missed.">        while (off &gt; 0) {</span>
+<span class="nc bnc" id="L1091" title="All 2 branches missed.">            if (off &gt;= left) {</span>
+<span class="nc" id="L1092">                off -= left;</span>
+<span class="nc" id="L1093">                index = (index + 1) % pattern.length;</span>
+<span class="nc" id="L1094">                left = pattern[index];</span>
+            } else {
+<span class="nc" id="L1096">                left -= off;</span>
+<span class="nc" id="L1097">                off = 0;</span>
+            }
+        }
+<span class="pc bpc" id="L1100" title="1 of 2 branches missed.">        int segments = line.closed ? line.n : line.n - 1;</span>
+<span class="fc" id="L1101">        Poly current = null;</span>
+<span class="fc bfc" id="L1102" title="All 2 branches covered.">        for (int k = 0; k &lt; segments; k++) {</span>
+<span class="fc" id="L1103">            double ax = line.x(k);</span>
+<span class="fc" id="L1104">            double ay = line.y(k);</span>
+<span class="fc" id="L1105">            double bx = line.x((k + 1) % line.n);</span>
+<span class="fc" id="L1106">            double by = line.y((k + 1) % line.n);</span>
+<span class="fc" id="L1107">            double len = Math.hypot(bx - ax, by - ay);</span>
+<span class="fc" id="L1108">            double pos = 0;</span>
+<span class="fc bfc" id="L1109" title="All 2 branches covered.">            while (pos &lt; len) {</span>
+<span class="fc" id="L1110">                double step = Math.min(left, len - pos);</span>
+<span class="fc bfc" id="L1111" title="All 2 branches covered.">                boolean on = index % 2 == 0;</span>
+<span class="fc bfc" id="L1112" title="All 2 branches covered.">                if (on) {</span>
+<span class="fc bfc" id="L1113" title="All 2 branches covered.">                    if (current == null) {</span>
+<span class="fc" id="L1114">                        current = new Poly();</span>
+<span class="fc" id="L1115">                        current.add(ax + (bx - ax) * pos / len, ay + (by - ay) * pos / len);</span>
+                    }
+<span class="fc" id="L1117">                    current.add(ax + (bx - ax) * (pos + step) / len, ay + (by - ay) * (pos + step) / len);</span>
+                }
+<span class="fc" id="L1119">                pos += step;</span>
+<span class="fc" id="L1120">                left -= step;</span>
+<span class="fc bfc" id="L1121" title="All 2 branches covered.">                if (left &lt;= 1e-9) {</span>
+<span class="pc bpc" id="L1122" title="1 of 4 branches missed.">                    if (on &amp;&amp; current != null) {</span>
+<span class="fc" id="L1123">                        out.add(current);</span>
+<span class="fc" id="L1124">                        current = null;</span>
+                    }
+<span class="fc" id="L1126">                    index = (index + 1) % pattern.length;</span>
+<span class="fc" id="L1127">                    left = pattern[index];</span>
+                }
+<span class="fc" id="L1129">            }</span>
+        }
+<span class="fc bfc" id="L1131" title="All 2 branches covered.">        if (current != null) {</span>
+<span class="fc" id="L1132">            out.add(current);</span>
+        }
+<span class="fc" id="L1134">        return out;</span>
+    }
+
+    private static void outline(Poly p, double hw, String join, String cap, double miterLimit, List&lt;Poly&gt; out) {
+<span class="fc" id="L1138">        int n = p.n;</span>
+<span class="pc bpc" id="L1139" title="1 of 2 branches missed.">        if (n == 1) {</span>
+<span class="nc bnc" id="L1140" title="All 2 branches missed.">            if (cap.equals(&quot;round&quot;)) {</span>
+<span class="nc" id="L1141">                out.add(circle(p.x(0), p.y(0), hw));</span>
+<span class="nc bnc" id="L1142" title="All 2 branches missed.">            } else if (cap.equals(&quot;square&quot;)) {</span>
+<span class="nc" id="L1143">                out.add(ccw(box(p.x(0) - hw, p.y(0) - hw, p.x(0) + hw, p.y(0) + hw)));</span>
+            }
+<span class="nc" id="L1145">            return;</span>
+        }
+<span class="pc bpc" id="L1147" title="1 of 4 branches missed.">        boolean closed = p.closed &amp;&amp; n &gt; 2;</span>
+<span class="fc bfc" id="L1148" title="All 2 branches covered.">        int segments = closed ? n : n - 1;</span>
+<span class="fc bfc" id="L1149" title="All 2 branches covered.">        for (int k = 0; k &lt; segments; k++) {</span>
+<span class="fc" id="L1150">            double ax = p.x(k);</span>
+<span class="fc" id="L1151">            double ay = p.y(k);</span>
+<span class="fc" id="L1152">            double bx = p.x((k + 1) % n);</span>
+<span class="fc" id="L1153">            double by = p.y((k + 1) % n);</span>
+<span class="fc" id="L1154">            double len = Math.hypot(bx - ax, by - ay);</span>
+<span class="fc bfc" id="L1155" title="All 2 branches covered.">            if (len == 0) {</span>
+<span class="fc" id="L1156">                continue;</span>
+            }
+<span class="fc" id="L1158">            double dx = (bx - ax) / len;</span>
+<span class="fc" id="L1159">            double dy = (by - ay) / len;</span>
+<span class="fc bfc" id="L1160" title="All 4 branches covered.">            if (!closed &amp;&amp; cap.equals(&quot;square&quot;)) {</span>
+<span class="pc bpc" id="L1161" title="1 of 2 branches missed.">                if (k == 0) {</span>
+<span class="fc" id="L1162">                    ax -= dx * hw;</span>
+<span class="fc" id="L1163">                    ay -= dy * hw;</span>
+                }
+<span class="pc bpc" id="L1165" title="1 of 2 branches missed.">                if (k == segments - 1) {</span>
+<span class="fc" id="L1166">                    bx += dx * hw;</span>
+<span class="fc" id="L1167">                    by += dy * hw;</span>
+                }
+            }
+<span class="fc" id="L1170">            double nx = -dy * hw;</span>
+<span class="fc" id="L1171">            double ny = dx * hw;</span>
+<span class="fc" id="L1172">            Poly quad = new Poly();</span>
+<span class="fc" id="L1173">            quad.add(ax + nx, ay + ny);</span>
+<span class="fc" id="L1174">            quad.add(bx + nx, by + ny);</span>
+<span class="fc" id="L1175">            quad.add(bx - nx, by - ny);</span>
+<span class="fc" id="L1176">            quad.add(ax - nx, ay - ny);</span>
+<span class="fc" id="L1177">            out.add(ccw(quad));</span>
+        }
+<span class="fc bfc" id="L1179" title="All 2 branches covered.">        int from = closed ? 0 : 1;</span>
+<span class="fc bfc" id="L1180" title="All 2 branches covered.">        int to = closed ? n : n - 1;</span>
+<span class="fc bfc" id="L1181" title="All 2 branches covered.">        for (int k = from; k &lt; to; k++) {</span>
+<span class="fc" id="L1182">            double vx = p.x(k);</span>
+<span class="fc" id="L1183">            double vy = p.y(k);</span>
+<span class="fc" id="L1184">            double px = p.x((k - 1 + n) % n);</span>
+<span class="fc" id="L1185">            double py = p.y((k - 1 + n) % n);</span>
+<span class="fc" id="L1186">            double qx = p.x((k + 1) % n);</span>
+<span class="fc" id="L1187">            double qy = p.y((k + 1) % n);</span>
+<span class="fc" id="L1188">            double l1 = Math.hypot(vx - px, vy - py);</span>
+<span class="fc" id="L1189">            double l2 = Math.hypot(qx - vx, qy - vy);</span>
+<span class="fc bfc" id="L1190" title="All 4 branches covered.">            if (l1 == 0 || l2 == 0) {</span>
+<span class="fc" id="L1191">                continue;</span>
+            }
+<span class="fc" id="L1193">            double d1x = (vx - px) / l1;</span>
+<span class="fc" id="L1194">            double d1y = (vy - py) / l1;</span>
+<span class="fc" id="L1195">            double d2x = (qx - vx) / l2;</span>
+<span class="fc" id="L1196">            double d2y = (qy - vy) / l2;</span>
+<span class="fc" id="L1197">            double cross = d1x * d2y - d1y * d2x;</span>
+<span class="pc bpc" id="L1198" title="1 of 4 branches missed.">            if (Math.abs(cross) &lt; 1e-9 &amp;&amp; d1x * d2x + d1y * d2y &gt; 0) {</span>
+<span class="fc" id="L1199">                continue;  // straight on</span>
+            }
+<span class="fc bfc" id="L1201" title="All 2 branches covered.">            if (join.equals(&quot;round&quot;)) {</span>
+<span class="fc" id="L1202">                out.add(circle(vx, vy, hw));</span>
+<span class="fc" id="L1203">                continue;</span>
+            }
+            // the outer side is the one the next segment turns away from
+<span class="fc" id="L1206">            double n1x = -d1y;</span>
+<span class="fc" id="L1207">            double n1y = d1x;</span>
+<span class="fc bfc" id="L1208" title="All 2 branches covered.">            double side = n1x * d2x + n1y * d2y &lt; 0 ? 1 : -1;</span>
+<span class="fc" id="L1209">            double o1x = n1x * side * hw;</span>
+<span class="fc" id="L1210">            double o1y = n1y * side * hw;</span>
+<span class="fc" id="L1211">            double o2x = -d2y * side * hw;</span>
+<span class="fc" id="L1212">            double o2y = d2x * side * hw;</span>
+<span class="fc" id="L1213">            double cosHalf = Math.sqrt(Math.max(0, (1 + (o1x * o2x + o1y * o2y) / (hw * hw)) / 2));</span>
+<span class="fc" id="L1214">            Poly wedge = new Poly();</span>
+<span class="fc" id="L1215">            wedge.add(vx, vy);</span>
+<span class="fc" id="L1216">            wedge.add(vx + o1x, vy + o1y);</span>
+<span class="pc bpc" id="L1217" title="2 of 6 branches missed.">            if (join.startsWith(&quot;miter&quot;) &amp;&amp; cosHalf &gt; 1e-9 &amp;&amp; 1 / cosHalf &lt;= miterLimit) {</span>
+<span class="fc" id="L1218">                double mx = o1x + o2x;</span>
+<span class="fc" id="L1219">                double my = o1y + o2y;</span>
+<span class="fc" id="L1220">                double ml = Math.hypot(mx, my);</span>
+<span class="fc" id="L1221">                double dist = hw / cosHalf;</span>
+<span class="fc" id="L1222">                wedge.add(vx + mx / ml * dist, vy + my / ml * dist);</span>
+            }
+<span class="fc" id="L1224">            wedge.add(vx + o2x, vy + o2y);</span>
+<span class="fc" id="L1225">            out.add(ccw(wedge));</span>
+        }
+<span class="fc bfc" id="L1227" title="All 4 branches covered.">        if (!closed &amp;&amp; cap.equals(&quot;round&quot;)) {</span>
+<span class="fc" id="L1228">            out.add(circle(p.x(0), p.y(0), hw));</span>
+<span class="fc" id="L1229">            out.add(circle(p.x(n - 1), p.y(n - 1), hw));</span>
+        }
+<span class="fc" id="L1231">    }</span>
+
+    private static Poly box(double x0, double y0, double x1, double y1) {
+<span class="nc" id="L1234">        Poly b = new Poly();</span>
+<span class="nc" id="L1235">        b.add(x0, y0);</span>
+<span class="nc" id="L1236">        b.add(x1, y0);</span>
+<span class="nc" id="L1237">        b.add(x1, y1);</span>
+<span class="nc" id="L1238">        b.add(x0, y1);</span>
+<span class="nc" id="L1239">        return b;</span>
+    }
+
+    private static Poly circle(double cx, double cy, double r) {
+<span class="fc" id="L1243">        int steps = (int) Math.max(8, Math.min(256, Math.ceil(2 * Math.PI * r / 1.5)));</span>
+<span class="fc" id="L1244">        Poly c = new Poly();</span>
+<span class="fc bfc" id="L1245" title="All 2 branches covered.">        for (int k = 0; k &lt; steps; k++) {</span>
+<span class="fc" id="L1246">            double t = 2 * Math.PI * k / steps;</span>
+<span class="fc" id="L1247">            c.add(cx + r * Math.cos(t), cy + r * Math.sin(t));</span>
+        }
+<span class="fc" id="L1249">        return ccw(c);</span>
+    }
+
+    /** the same polygon, turned so that its signed area is positive */
+    private static Poly ccw(Poly p) {
+<span class="fc" id="L1254">        double area = 0;</span>
+<span class="fc bfc" id="L1255" title="All 2 branches covered.">        for (int k = 0; k &lt; p.n; k++) {</span>
+<span class="fc" id="L1256">            int j = (k + 1) % p.n;</span>
+<span class="fc" id="L1257">            area += p.x(k) * p.y(j) - p.x(j) * p.y(k);</span>
+        }
+<span class="fc bfc" id="L1259" title="All 2 branches covered.">        if (area &gt;= 0) {</span>
+<span class="fc" id="L1260">            return p;</span>
+        }
+<span class="fc" id="L1262">        Poly r = new Poly();</span>
+<span class="fc bfc" id="L1263" title="All 2 branches covered.">        for (int k = p.n - 1; k &gt;= 0; k--) {</span>
+<span class="fc" id="L1264">            r.add(p.x(k), p.y(k));</span>
+        }
+<span class="fc" id="L1266">        return r;</span>
+    }
+
+    // ======================================================================================= renderer ===
+
+    /** draws a parsed document */
+    static final class Renderer {
+        private final Node root;
+        private final double scale;
+<span class="fc" id="L1275">        private final List&lt;Rule&gt; rules = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L1276">        private final Map&lt;String, Node&gt; ids = new HashMap&lt;&gt;();</span>
+        private int width;
+        private int height;
+        private double viewW;
+        private double viewH;
+        private float[] red;
+        private float[] green;
+        private float[] blue;
+        private int depth;
+
+<span class="fc" id="L1286">        Renderer(Node root, double scale) {</span>
+<span class="fc" id="L1287">            this.root = root;</span>
+<span class="fc" id="L1288">            this.scale = scale;</span>
+<span class="fc" id="L1289">            collect(root);</span>
+<span class="fc" id="L1290">        }</span>
+
+        private void collect(Node node) {
+<span class="fc" id="L1293">            String id = node.attr(&quot;id&quot;);</span>
+<span class="fc bfc" id="L1294" title="All 2 branches covered.">            if (id != null) {</span>
+<span class="fc" id="L1295">                ids.putIfAbsent(id, node);</span>
+            }
+<span class="fc bfc" id="L1297" title="All 2 branches covered.">            if (node.name.equals(&quot;style&quot;)) {</span>
+<span class="fc" id="L1298">                parseCss(node.text.toString(), rules);</span>
+            }
+<span class="fc" id="L1300">            node.children.forEach(this::collect);</span>
+<span class="fc" id="L1301">        }</span>
+
+        Image render() {
+<span class="fc bfc" id="L1304" title="All 2 branches covered.">            double[] viewBox = root.attr(&quot;viewBox&quot;) == null ? null : numbers(root.attr(&quot;viewBox&quot;));</span>
+<span class="fc bfc" id="L1305" title="All 4 branches covered.">            if (viewBox != null &amp;&amp; viewBox.length != 4) {</span>
+<span class="fc" id="L1306">                throw new UnsupportedSvgException(&quot;&lt;svg&gt;: the viewBox '&quot; + root.attr(&quot;viewBox&quot;) + &quot;' is not readable&quot;);</span>
+            }
+<span class="fc bfc" id="L1308" title="All 2 branches covered.">            double w = size(root.attr(&quot;width&quot;), viewBox == null ? -1 : viewBox[2]);</span>
+<span class="fc bfc" id="L1309" title="All 2 branches covered.">            double h = size(root.attr(&quot;height&quot;), viewBox == null ? -1 : viewBox[3]);</span>
+<span class="pc bpc" id="L1310" title="1 of 4 branches missed.">            if (w &lt;= 0 || h &lt;= 0) {</span>
+<span class="fc" id="L1311">                throw new UnsupportedSvgException(&quot;&lt;svg&gt;: the size is unknown (no width and height, no viewBox)&quot;);</span>
+            }
+<span class="fc bfc" id="L1313" title="All 2 branches covered.">            viewW = viewBox == null ? w : viewBox[2];</span>
+<span class="fc bfc" id="L1314" title="All 2 branches covered.">            viewH = viewBox == null ? h : viewBox[3];</span>
+<span class="fc" id="L1315">            width = (int) Math.ceil(w * scale - 1e-9);</span>
+<span class="fc" id="L1316">            height = (int) Math.ceil(h * scale - 1e-9);</span>
+<span class="fc bfc" id="L1317" title="All 2 branches covered.">            if ((long) width * height &gt; MAX_PIXELS) {</span>
+<span class="fc" id="L1318">                throw new UnsupportedSvgException(&quot;&lt;svg&gt;: &quot; + width + &quot;x&quot; + height + &quot; pixels is too large &quot;</span>
+                    + &quot;(at most &quot; + MAX_PIXELS + &quot; pixels): use a smaller scale&quot;);
+            }
+<span class="fc" id="L1321">            red = new float[width * height];</span>
+<span class="fc" id="L1322">            green = new float[width * height];</span>
+<span class="fc" id="L1323">            blue = new float[width * height];</span>
+<span class="fc" id="L1324">            Arrays.fill(red, 1);</span>
+<span class="fc" id="L1325">            Arrays.fill(green, 1);</span>
+<span class="fc" id="L1326">            Arrays.fill(blue, 1);</span>
+<span class="fc" id="L1327">            Affine base = new Affine(scale, 0, 0, scale, 0, 0);</span>
+<span class="fc bfc" id="L1328" title="All 2 branches covered.">            if (viewBox != null) {</span>
+<span class="fc" id="L1329">                base = base.then(new Affine(w / viewBox[2], 0, 0, h / viewBox[3], 0, 0))</span>
+<span class="fc" id="L1330">                    .then(Affine.translate(-viewBox[0], -viewBox[1]));</span>
+            }
+<span class="fc" id="L1332">            Map&lt;String, String&gt; initial = new HashMap&lt;&gt;(INITIAL);</span>
+<span class="fc" id="L1333">            draw(root, base, computed(root, initial), 1, null);</span>
+<span class="fc" id="L1334">            int[] argb = new int[width * height];</span>
+<span class="fc bfc" id="L1335" title="All 2 branches covered.">            for (int k = 0; k &lt; argb.length; k++) {</span>
+<span class="fc" id="L1336">                argb[k] = 0xFF000000 | channel(red[k]) &lt;&lt; 16 | channel(green[k]) &lt;&lt; 8 | channel(blue[k]);</span>
+            }
+<span class="fc" id="L1338">            return new Image(width, height, argb);</span>
+        }
+
+        private static int channel(float v) {
+<span class="fc" id="L1342">            return Math.round(Math.max(0, Math.min(1, v)) * 255);</span>
+        }
+
+        private static double size(String value, double fallback) {
+<span class="pc bpc" id="L1346" title="2 of 6 branches missed.">            if (value == null || value.isBlank() || value.strip().endsWith(&quot;%&quot;)) {</span>
+<span class="fc" id="L1347">                return fallback;</span>
+            }
+<span class="fc" id="L1349">            String v = value.strip();</span>
+<span class="fc bfc" id="L1350" title="All 2 branches covered.">            if (!v.matches(&quot;[-+]?[\\d.]+(px)?&quot;)) {</span>
+<span class="fc" id="L1351">                throw new UnsupportedSvgException(&quot;&lt;svg&gt;: the size '&quot; + value + &quot;' is not supported (only pixels)&quot;);</span>
+            }
+<span class="fc" id="L1353">            return number(v);</span>
+        }
+
+        /** the style of an element: inherited values, then attributes, then the style sheet, then style=&quot;...&quot; */
+        private Map&lt;String, String&gt; computed(Node node, Map&lt;String, String&gt; parent) {
+<span class="fc" id="L1358">            Map&lt;String, String&gt; style = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L1359" title="All 2 branches covered.">            for (String key : INHERITED) {</span>
+<span class="fc" id="L1360">                String v = parent.get(key);</span>
+<span class="fc bfc" id="L1361" title="All 2 branches covered.">                if (v != null) {</span>
+<span class="fc" id="L1362">                    style.put(key, v);</span>
+                }
+<span class="fc" id="L1364">            }</span>
+<span class="fc bfc" id="L1365" title="All 2 branches covered.">            for (String key : PROPERTIES) {</span>
+<span class="fc" id="L1366">                String v = node.attr(key);</span>
+<span class="fc bfc" id="L1367" title="All 2 branches covered.">                if (v != null) {</span>
+<span class="fc" id="L1368">                    style.put(key, v.strip());</span>
+                }
+<span class="fc" id="L1370">            }</span>
+<span class="fc" id="L1371">            List&lt;Rule&gt; matching = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L1372" title="All 2 branches covered.">            for (Rule rule : rules) {</span>
+<span class="fc bfc" id="L1373" title="All 2 branches covered.">                if (rule.matches(node)) {</span>
+<span class="fc" id="L1374">                    matching.add(rule);</span>
+                }
+<span class="fc" id="L1376">            }</span>
+<span class="pc bpc" id="L1377" title="1 of 2 branches missed.">            matching.sort((p, q) -&gt; p.specificity() != q.specificity()</span>
+<span class="pc" id="L1378">                ? Integer.compare(p.specificity(), q.specificity()) : Integer.compare(p.order(), q.order()));</span>
+<span class="fc bfc" id="L1379" title="All 2 branches covered.">            for (Rule rule : matching) {</span>
+<span class="fc" id="L1380">                style.putAll(rule.declarations());</span>
+<span class="fc" id="L1381">            }</span>
+<span class="fc" id="L1382">            String inline = node.attr(&quot;style&quot;);</span>
+<span class="fc bfc" id="L1383" title="All 2 branches covered.">            if (inline != null) {</span>
+<span class="fc" id="L1384">                style.putAll(declarations(inline));</span>
+            }
+<span class="fc bfc" id="L1386" title="All 2 branches covered.">            for (String key : List.of(&quot;filter&quot;, &quot;mask&quot;, &quot;marker-start&quot;, &quot;marker-mid&quot;, &quot;marker-end&quot;)) {</span>
+<span class="fc" id="L1387">                String v = style.get(key);</span>
+<span class="pc bpc" id="L1388" title="1 of 4 branches missed.">                if (v != null &amp;&amp; !v.equals(&quot;none&quot;)) {</span>
+<span class="fc" id="L1389">                    throw new UnsupportedSvgException(&quot;&lt;&quot; + node.name + &quot;&gt;: &quot; + key + &quot; is not supported&quot;);</span>
+                }
+<span class="fc" id="L1391">            }</span>
+<span class="fc" id="L1392">            return style;</span>
+        }
+
+        private void draw(Node node, Affine ctm, Map&lt;String, String&gt; style, double alpha, float[] mask) {
+<span class="pc bpc" id="L1396" title="1 of 2 branches missed.">            if (++depth &gt; 64) {</span>
+<span class="nc" id="L1397">                throw new UnsupportedSvgException(&quot;&lt;&quot; + node.name + &quot;&gt;: too deeply nested (or &lt;use&gt; refers to itself)&quot;);</span>
+            }
+            try {
+<span class="pc bpc" id="L1400" title="1 of 4 branches missed.">                if (&quot;none&quot;.equals(style.get(&quot;display&quot;)) || &quot;hidden&quot;.equals(style.get(&quot;visibility&quot;))</span>
+<span class="nc bnc" id="L1401" title="All 4 branches missed.">                        &amp;&amp; !node.name.equals(&quot;g&quot;) &amp;&amp; !node.name.equals(&quot;svg&quot;)) {</span>
+<span class="fc" id="L1402">                    return;</span>
+                }
+<span class="pc bpc" id="L1404" title="1 of 4 branches missed.">                Affine m = node.attr(&quot;transform&quot;) == null || node == root ? ctm</span>
+<span class="fc" id="L1405">                    : ctm.then(transform(node.attr(&quot;transform&quot;), node.name));</span>
+<span class="fc" id="L1406">                double a = alpha * opacity(style.get(&quot;opacity&quot;));</span>
+<span class="fc" id="L1407">                float[] clip = clip(style.get(&quot;clip-path&quot;), m, mask, node.name);</span>
+<span class="fc bfc" id="L1408" title="All 6 branches covered.">                switch (node.name) {</span>
+                    case &quot;svg&quot; -&gt; {
+<span class="fc bfc" id="L1410" title="All 2 branches covered.">                        if (node != root) {</span>
+<span class="fc" id="L1411">                            throw new UnsupportedSvgException(&quot;&lt;svg&gt; inside &lt;svg&gt; is not supported&quot;);</span>
+                        }
+<span class="fc" id="L1413">                        children(node, m, style, a, clip);</span>
+<span class="fc" id="L1414">                    }</span>
+<span class="fc" id="L1415">                    case &quot;g&quot;, &quot;a&quot; -&gt; children(node, m, style, a, clip);</span>
+                    case &quot;defs&quot;, &quot;clipPath&quot;, &quot;title&quot;, &quot;desc&quot;, &quot;metadata&quot;, &quot;style&quot;, &quot;symbol&quot;, &quot;linearGradient&quot;,
+                         &quot;radialGradient&quot;, &quot;pattern&quot;, &quot;marker&quot;, &quot;mask&quot;, &quot;filter&quot; -&gt; {
+                        // not drawn by themselves
+<span class="fc" id="L1419">                    }</span>
+                    case &quot;use&quot; -&gt; {
+<span class="fc bfc" id="L1421" title="All 2 branches covered.">                        String href = node.attr(&quot;href&quot;) != null ? node.attr(&quot;href&quot;) : node.attr(&quot;xlink:href&quot;);</span>
+<span class="pc bpc" id="L1422" title="2 of 4 branches missed.">                        Node target = href != null &amp;&amp; href.startsWith(&quot;#&quot;) ? ids.get(href.substring(1)) : null;</span>
+<span class="fc bfc" id="L1423" title="All 2 branches covered.">                        if (target == null) {</span>
+<span class="fc" id="L1424">                            throw new UnsupportedSvgException(&quot;&lt;use&gt;: '&quot; + href + &quot;' is not an element of this SVG&quot;);</span>
+                        }
+<span class="fc" id="L1426">                        Affine at = m.then(Affine.translate(len(node, &quot;x&quot;, viewW), len(node, &quot;y&quot;, viewH)));</span>
+<span class="fc" id="L1427">                        draw(target, at, computed(target, style), a, clip);</span>
+<span class="fc" id="L1428">                    }</span>
+                    case &quot;path&quot;, &quot;rect&quot;, &quot;circle&quot;, &quot;ellipse&quot;, &quot;line&quot;, &quot;polyline&quot;, &quot;polygon&quot; -&gt;
+<span class="fc" id="L1430">                        shape(node, geometry(node, m), style, a, clip);</span>
+<span class="fc" id="L1431">                    default -&gt; throw new UnsupportedSvgException(&quot;the SVG element &lt;&quot; + node.name + &quot;&gt; is not &quot;</span>
+<span class="fc bfc" id="L1432" title="All 2 branches covered.">                        + &quot;supported by the PNG renderer&quot; + (node.name.equals(&quot;text&quot;)</span>
+<span class="fc" id="L1433">                        ? &quot; (text is drawn as paths in core-utils; a character without a glyph in its fonts?)&quot; : &quot;&quot;));</span>
+                }
+            } finally {
+<span class="fc" id="L1436">                depth--;</span>
+            }
+<span class="fc" id="L1438">        }</span>
+
+        private void children(Node node, Affine m, Map&lt;String, String&gt; style, double alpha, float[] mask) {
+<span class="fc bfc" id="L1441" title="All 2 branches covered.">            for (Node child : node.children) {</span>
+<span class="fc" id="L1442">                draw(child, m, computed(child, style), alpha, mask);</span>
+<span class="fc" id="L1443">            }</span>
+<span class="fc" id="L1444">        }</span>
+
+        private static double opacity(String value) {
+<span class="fc bfc" id="L1447" title="All 2 branches covered.">            if (value == null) {</span>
+<span class="fc" id="L1448">                return 1;</span>
+            }
+<span class="fc" id="L1450">            double v = number(resolveVar(value));</span>
+<span class="fc" id="L1451">            return Math.max(0, Math.min(1, v));</span>
+        }
+
+        private double len(Node node, String key, double reference) {
+<span class="fc" id="L1455">            String v = node.attr(key);</span>
+<span class="pc bpc" id="L1456" title="1 of 4 branches missed.">            if (v == null || v.isBlank()) {</span>
+<span class="fc" id="L1457">                return 0;</span>
+            }
+<span class="fc" id="L1459">            v = v.strip();</span>
+            try {
+<span class="fc bfc" id="L1461" title="All 2 branches covered.">                return v.endsWith(&quot;%&quot;) ? number(v) * reference : number(v);</span>
+<span class="nc" id="L1462">            } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L1463">                throw new UnsupportedSvgException(&quot;&lt;&quot; + node.name + &quot;&gt;: &quot; + key + &quot;=\&quot;&quot; + v + &quot;\&quot; is not supported&quot;);</span>
+            }
+        }
+
+        private Shape geometry(Node node, Affine m) {
+<span class="fc" id="L1468">            Shape shape = new Shape(m);</span>
+<span class="pc bpc" id="L1469" title="2 of 7 branches missed.">            switch (node.name) {</span>
+                case &quot;path&quot; -&gt; {
+<span class="fc" id="L1471">                    String d = node.attr(&quot;d&quot;);</span>
+<span class="pc bpc" id="L1472" title="1 of 2 branches missed.">                    if (d != null) {</span>
+<span class="fc" id="L1473">                        shape.path(d, &quot;path&quot;);</span>
+                    }
+<span class="fc" id="L1475">                }</span>
+                case &quot;rect&quot; -&gt; {
+<span class="fc" id="L1477">                    double w = len(node, &quot;width&quot;, viewW);</span>
+<span class="fc" id="L1478">                    double h = len(node, &quot;height&quot;, viewH);</span>
+<span class="pc bpc" id="L1479" title="2 of 4 branches missed.">                    if (w &gt; 0 &amp;&amp; h &gt; 0) {</span>
+<span class="fc bfc" id="L1480" title="All 2 branches covered.">                        double rx = node.attr(&quot;rx&quot;) != null ? len(node, &quot;rx&quot;, viewW) : len(node, &quot;ry&quot;, viewH);</span>
+<span class="pc bpc" id="L1481" title="1 of 2 branches missed.">                        double ry = node.attr(&quot;ry&quot;) != null ? len(node, &quot;ry&quot;, viewH) : rx;</span>
+<span class="fc" id="L1482">                        shape.rect(len(node, &quot;x&quot;, viewW), len(node, &quot;y&quot;, viewH), w, h,</span>
+<span class="fc" id="L1483">                            Math.min(rx, w / 2), Math.min(ry, h / 2));</span>
+                    }
+<span class="fc" id="L1485">                }</span>
+                case &quot;circle&quot; -&gt; {
+<span class="fc" id="L1487">                    double r = len(node, &quot;r&quot;, Math.hypot(viewW, viewH) / Math.sqrt(2));</span>
+<span class="pc bpc" id="L1488" title="1 of 2 branches missed.">                    if (r &gt; 0) {</span>
+<span class="fc" id="L1489">                        shape.ellipse(len(node, &quot;cx&quot;, viewW), len(node, &quot;cy&quot;, viewH), r, r);</span>
+                    }
+<span class="fc" id="L1491">                }</span>
+                case &quot;ellipse&quot; -&gt; {
+<span class="nc" id="L1493">                    double rx = len(node, &quot;rx&quot;, viewW);</span>
+<span class="nc" id="L1494">                    double ry = len(node, &quot;ry&quot;, viewH);</span>
+<span class="nc bnc" id="L1495" title="All 4 branches missed.">                    if (rx &gt; 0 &amp;&amp; ry &gt; 0) {</span>
+<span class="nc" id="L1496">                        shape.ellipse(len(node, &quot;cx&quot;, viewW), len(node, &quot;cy&quot;, viewH), rx, ry);</span>
+                    }
+<span class="nc" id="L1498">                }</span>
+                case &quot;line&quot; -&gt; {
+<span class="fc" id="L1500">                    shape.moveTo(len(node, &quot;x1&quot;, viewW), len(node, &quot;y1&quot;, viewH));</span>
+<span class="fc" id="L1501">                    shape.lineTo(len(node, &quot;x2&quot;, viewW), len(node, &quot;y2&quot;, viewH));</span>
+<span class="fc" id="L1502">                }</span>
+                case &quot;polyline&quot;, &quot;polygon&quot; -&gt; {
+<span class="pc bpc" id="L1504" title="1 of 2 branches missed.">                    double[] p = numbers(node.attr(&quot;points&quot;) == null ? &quot;&quot; : node.attr(&quot;points&quot;));</span>
+<span class="fc bfc" id="L1505" title="All 2 branches covered.">                    for (int k = 0; k + 1 &lt; p.length; k += 2) {</span>
+<span class="fc bfc" id="L1506" title="All 2 branches covered.">                        if (k == 0) {</span>
+<span class="fc" id="L1507">                            shape.moveTo(p[0], p[1]);</span>
+                        } else {
+<span class="fc" id="L1509">                            shape.lineTo(p[k], p[k + 1]);</span>
+                        }
+                    }
+<span class="pc bpc" id="L1512" title="1 of 4 branches missed.">                    if (node.name.equals(&quot;polygon&quot;) &amp;&amp; p.length &gt;= 2) {</span>
+<span class="fc" id="L1513">                        shape.close();</span>
+                    }
+<span class="fc" id="L1515">                }</span>
+<span class="nc" id="L1516">                default -&gt; throw new IllegalStateException(&quot;not a shape: &quot; + node.name);</span>
+            }
+<span class="fc" id="L1518">            return shape;</span>
+        }
+
+        private void shape(Node node, Shape shape, Map&lt;String, String&gt; style, double alpha, float[] mask) {
+<span class="pc bpc" id="L1522" title="1 of 2 branches missed.">            if (shape.polys.isEmpty()) {</span>
+<span class="nc" id="L1523">                return;</span>
+            }
+<span class="fc" id="L1525">            String color = style.getOrDefault(&quot;color&quot;, &quot;#000000&quot;);</span>
+<span class="fc" id="L1526">            Paint fill = paint(style.getOrDefault(&quot;fill&quot;, &quot;#000000&quot;), color, node.name);</span>
+<span class="fc" id="L1527">            Paint stroke = paint(style.getOrDefault(&quot;stroke&quot;, &quot;none&quot;), color, node.name);</span>
+<span class="fc" id="L1528">            double fillAlpha = alpha * fill.alpha() * opacity(style.get(&quot;fill-opacity&quot;));</span>
+<span class="fc" id="L1529">            double strokeAlpha = alpha * stroke.alpha() * opacity(style.get(&quot;stroke-opacity&quot;));</span>
+<span class="fc" id="L1530">            boolean strokeFirst = style.getOrDefault(&quot;paint-order&quot;, &quot;normal&quot;).strip().startsWith(&quot;stroke&quot;);</span>
+<span class="fc bfc" id="L1531" title="All 2 branches covered.">            if (strokeFirst) {</span>
+<span class="fc" id="L1532">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
+            }
+<span class="pc bpc" id="L1534" title="1 of 4 branches missed.">            if (!fill.none() &amp;&amp; fillAlpha &gt; 0) {</span>
+<span class="fc" id="L1535">                boolean evenOdd = &quot;evenodd&quot;.equals(style.get(&quot;fill-rule&quot;));</span>
+<span class="fc" id="L1536">                fill(shape.polys, evenOdd, fill.rgb(), fillAlpha, mask);</span>
+            }
+<span class="fc bfc" id="L1538" title="All 2 branches covered.">            if (!strokeFirst) {</span>
+<span class="fc" id="L1539">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
+            }
+<span class="fc" id="L1541">        }</span>
+
+        private void stroke(Shape shape, Map&lt;String, String&gt; style, Paint stroke, double alpha, float[] mask,
+                            String where) {
+<span class="pc bpc" id="L1545" title="1 of 4 branches missed.">            if (stroke.none() || alpha &lt;= 0) {</span>
+<span class="fc" id="L1546">                return;</span>
+            }
+<span class="fc" id="L1548">            double k = shape.ctm.scale();</span>
+<span class="fc" id="L1549">            double w = number(resolveVar(style.getOrDefault(&quot;stroke-width&quot;, &quot;1&quot;))) * k;</span>
+<span class="pc bpc" id="L1550" title="1 of 2 branches missed.">            if (w &lt;= 0) {</span>
+<span class="nc" id="L1551">                return;</span>
+            }
+<span class="fc" id="L1553">            double[] dashes = null;</span>
+<span class="fc" id="L1554">            String dash = style.get(&quot;stroke-dasharray&quot;);</span>
+<span class="pc bpc" id="L1555" title="2 of 6 branches missed.">            if (dash != null &amp;&amp; !dash.isBlank() &amp;&amp; !dash.strip().equals(&quot;none&quot;)) {</span>
+<span class="fc" id="L1556">                double[] d = numbers(resolveVar(dash));</span>
+<span class="pc bpc" id="L1557" title="5 of 10 branches missed.">                if (d.length &gt; 0 &amp;&amp; Arrays.stream(d).anyMatch(v -&gt; v &gt; 0) &amp;&amp; Arrays.stream(d).noneMatch(v -&gt; v &lt; 0)) {</span>
+<span class="pc bpc" id="L1558" title="1 of 2 branches missed.">                    dashes = d.length % 2 == 0 ? d : concat(d, d);</span>
+<span class="fc bfc" id="L1559" title="All 2 branches covered.">                    for (int i = 0; i &lt; dashes.length; i++) {</span>
+<span class="fc" id="L1560">                        dashes[i] *= k;</span>
+                    }
+                }
+            }
+<span class="pc bpc" id="L1564" title="1 of 2 branches missed.">            double offset = style.get(&quot;stroke-dashoffset&quot;) == null ? 0</span>
+<span class="pc" id="L1565">                : number(resolveVar(style.get(&quot;stroke-dashoffset&quot;))) * k;</span>
+<span class="fc" id="L1566">            String join = style.getOrDefault(&quot;stroke-linejoin&quot;, &quot;miter&quot;).strip();</span>
+<span class="fc" id="L1567">            String cap = style.getOrDefault(&quot;stroke-linecap&quot;, &quot;butt&quot;).strip();</span>
+<span class="fc bfc" id="L1568" title="All 2 branches covered.">            if (!Set.of(&quot;miter&quot;, &quot;miter-clip&quot;, &quot;round&quot;, &quot;bevel&quot;, &quot;arcs&quot;).contains(join)</span>
+<span class="pc bpc" id="L1569" title="1 of 2 branches missed.">                    || !Set.of(&quot;butt&quot;, &quot;round&quot;, &quot;square&quot;).contains(cap)) {</span>
+<span class="fc" id="L1570">                throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: stroke-linejoin '&quot; + join + &quot;' or stroke-linecap '&quot;</span>
+                    + cap + &quot;' is not supported&quot;);
+            }
+<span class="fc" id="L1573">            double limit = number(style.getOrDefault(&quot;stroke-miterlimit&quot;, &quot;4&quot;));</span>
+<span class="fc" id="L1574">            fill(strokeOutline(shape.polys, w / 2, join, cap, limit, dashes, offset), false, stroke.rgb(), alpha, mask);</span>
+<span class="fc" id="L1575">        }</span>
+
+        private static double[] concat(double[] a, double[] b) {
+<span class="nc" id="L1578">            double[] r = Arrays.copyOf(a, a.length + b.length);</span>
+<span class="nc" id="L1579">            System.arraycopy(b, 0, r, a.length, b.length);</span>
+<span class="nc" id="L1580">            return r;</span>
+        }
+
+        private void fill(List&lt;Poly&gt; polys, boolean evenOdd, int rgb, double alpha, float[] mask) {
+<span class="fc" id="L1584">            float r = (rgb &gt;&gt; 16 &amp; 0xFF) / 255f;</span>
+<span class="fc" id="L1585">            float g = (rgb &gt;&gt; 8 &amp; 0xFF) / 255f;</span>
+<span class="fc" id="L1586">            float b = (rgb &amp; 0xFF) / 255f;</span>
+<span class="fc" id="L1587">            float a = (float) alpha;</span>
+<span class="fc" id="L1588">            scan(polys, evenOdd, width, height, (y, x0, coverage, length) -&gt; {</span>
+<span class="fc" id="L1589">                int base = y * width + x0;</span>
+<span class="fc bfc" id="L1590" title="All 2 branches covered.">                for (int k = 0; k &lt; length; k++) {</span>
+<span class="fc" id="L1591">                    float c = coverage[k];</span>
+<span class="fc bfc" id="L1592" title="All 2 branches covered.">                    if (c &lt;= 0) {</span>
+<span class="fc" id="L1593">                        continue;</span>
+                    }
+<span class="fc" id="L1595">                    int at = base + k;</span>
+<span class="fc bfc" id="L1596" title="All 2 branches covered.">                    float s = c * a * (mask == null ? 1 : mask[at]);</span>
+<span class="fc" id="L1597">                    red[at] += (r - red[at]) * s;</span>
+<span class="fc" id="L1598">                    green[at] += (g - green[at]) * s;</span>
+<span class="fc" id="L1599">                    blue[at] += (b - blue[at]) * s;</span>
+                }
+<span class="fc" id="L1601">            });</span>
+<span class="fc" id="L1602">        }</span>
+
+        /** the coverage of a clipPath, multiplied by the clip of the parent */
+        private float[] clip(String value, Affine m, float[] parentMask, String where) {
+<span class="pc bpc" id="L1606" title="2 of 6 branches missed.">            if (value == null || value.isBlank() || value.strip().equals(&quot;none&quot;)) {</span>
+<span class="fc" id="L1607">                return parentMask;</span>
+            }
+<span class="fc" id="L1609">            Matcher url = Pattern.compile(&quot;url\\(\\s*['\&quot;]?#([^)'\&quot;]+)['\&quot;]?\\s*\\)&quot;).matcher(value.strip());</span>
+<span class="pc bpc" id="L1610" title="1 of 2 branches missed.">            Node clipPath = url.matches() ? ids.get(url.group(1)) : null;</span>
+<span class="pc bpc" id="L1611" title="1 of 4 branches missed.">            if (clipPath == null || !clipPath.name.equals(&quot;clipPath&quot;)) {</span>
+<span class="fc" id="L1612">                throw new UnsupportedSvgException(&quot;&lt;&quot; + where + &quot;&gt;: clip-path '&quot; + value + &quot;' is not a &lt;clipPath&gt; of &quot;</span>
+                    + &quot;this SVG&quot;);
+            }
+<span class="pc bpc" id="L1615" title="1 of 2 branches missed.">            if (&quot;objectBoundingBox&quot;.equals(clipPath.attr(&quot;clipPathUnits&quot;))) {</span>
+<span class="nc" id="L1616">                throw new UnsupportedSvgException(&quot;&lt;clipPath&gt;: clipPathUnits=\&quot;objectBoundingBox\&quot; is not supported&quot;);</span>
+            }
+<span class="fc" id="L1618">            float[] mask = new float[width * height];</span>
+<span class="pc bpc" id="L1619" title="1 of 2 branches missed.">            Affine cm = clipPath.attr(&quot;transform&quot;) == null ? m : m.then(transform(clipPath.attr(&quot;transform&quot;), &quot;clipPath&quot;));</span>
+<span class="fc" id="L1620">            List&lt;Poly&gt; polys = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L1621" title="All 2 branches covered.">            for (Node child : clipPath.children) {</span>
+<span class="pc bpc" id="L1622" title="2 of 3 branches missed.">                switch (child.name) {</span>
+                    case &quot;path&quot;, &quot;rect&quot;, &quot;circle&quot;, &quot;ellipse&quot;, &quot;polygon&quot; -&gt; {
+<span class="pc bpc" id="L1624" title="1 of 2 branches missed.">                        Affine at = child.attr(&quot;transform&quot;) == null ? cm : cm.then(transform(child.attr(&quot;transform&quot;),</span>
+                            child.name));
+<span class="fc" id="L1626">                        polys.addAll(geometry(child, at).polys);</span>
+<span class="fc" id="L1627">                    }</span>
+                    case &quot;title&quot;, &quot;desc&quot; -&gt; {
+                        // nothing to draw
+<span class="nc" id="L1630">                    }</span>
+<span class="nc" id="L1631">                    default -&gt; throw new UnsupportedSvgException(&quot;&lt;clipPath&gt;: &lt;&quot; + child.name + &quot;&gt; inside is not &quot;</span>
+                        + &quot;supported&quot;);
+                }
+<span class="fc" id="L1634">            }</span>
+<span class="fc" id="L1635">            scan(polys, false, width, height, (y, x0, coverage, length) -&gt;</span>
+<span class="fc" id="L1636">                System.arraycopy(coverage, 0, mask, y * width + x0, length));</span>
+<span class="pc bpc" id="L1637" title="1 of 2 branches missed.">            if (parentMask != null) {</span>
+<span class="nc bnc" id="L1638" title="All 2 branches missed.">                for (int k = 0; k &lt; mask.length; k++) {</span>
+<span class="nc" id="L1639">                    mask[k] *= parentMask[k];</span>
+                }
+            }
+<span class="fc" id="L1642">            return mask;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

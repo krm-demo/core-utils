@@ -9,6 +9,8 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -28,6 +30,8 @@ import java.util.function.Supplier;
  * &lt;/ul&gt;
  * The methods without a {@link Scheduler} wait on {@link Schedulers#parallel()}, which the virtual time of
  * {@code StepVerifier.withVirtualTime} replaces, so a test of hours takes milliseconds.
+ * &lt;p&gt;
+ * {@link #flaky(int, Supplier)} fails on purpose, to learn and test retries, backoff and timeouts.
  * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
  *
  * @see CuFlux
@@ -38,6 +42,8 @@ public final class CuMono {
      * A value made by {@code supplier} after {@code delay}, counted from the subscription.
      * A {@code null} from the supplier gives an empty {@code Mono}; an exception gives an error.
      * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=after}
+     * A slow value against a timeout, retried:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=timeout-retry}
      *
      * @param delay    how long to wait after the subscription
      * @param supplier makes the value when the time comes (on the thread of the scheduler)
@@ -45,7 +51,7 @@ public final class CuMono {
      * @return a lazy {@code Mono} of the value
      */
     public static &lt;T&gt; Mono&lt;T&gt; after(Duration delay, Supplier&lt;? extends T&gt; supplier) {
-<span class="fc" id="L48">        return after(delay, supplier, Schedulers.parallel());</span>
+<span class="fc" id="L54">        return after(delay, supplier, Schedulers.parallel());</span>
     }
 
     /**
@@ -58,9 +64,9 @@ public final class CuMono {
      * @return a lazy {@code Mono} of the value
      */
     public static &lt;T&gt; Mono&lt;T&gt; after(Duration delay, Supplier&lt;? extends T&gt; supplier, Scheduler timer) {
-<span class="fc" id="L61">        Objects.requireNonNull(delay, &quot;delay&quot;);</span>
-<span class="fc" id="L62">        Objects.requireNonNull(supplier, &quot;supplier&quot;);</span>
-<span class="fc" id="L63">        return Mono.delay(delay, timer).then(Mono.&lt;T&gt;fromSupplier(supplier));</span>
+<span class="fc" id="L67">        Objects.requireNonNull(delay, &quot;delay&quot;);</span>
+<span class="fc" id="L68">        Objects.requireNonNull(supplier, &quot;supplier&quot;);</span>
+<span class="fc" id="L69">        return Mono.delay(delay, timer).then(Mono.&lt;T&gt;fromSupplier(supplier));</span>
     }
 
     /**
@@ -75,7 +81,7 @@ public final class CuMono {
      * @return a lazy {@code Mono} of the value
      */
     public static &lt;T&gt; Mono&lt;T&gt; at(Instant time, Supplier&lt;? extends T&gt; supplier) {
-<span class="fc" id="L78">        return at(time, supplier, Schedulers.parallel());</span>
+<span class="fc" id="L84">        return at(time, supplier, Schedulers.parallel());</span>
     }
 
     /**
@@ -88,10 +94,10 @@ public final class CuMono {
      * @return a lazy {@code Mono} of the value
      */
     public static &lt;T&gt; Mono&lt;T&gt; at(Instant time, Supplier&lt;? extends T&gt; supplier, Scheduler timer) {
-<span class="fc" id="L91">        Objects.requireNonNull(time, &quot;time&quot;);</span>
-<span class="fc" id="L92">        return Mono.defer(() -&gt; {</span>
-<span class="fc" id="L93">            long waitMs = time.toEpochMilli() - timer.now(TimeUnit.MILLISECONDS);</span>
-<span class="fc" id="L94">            return after(Duration.ofMillis(Math.max(0, waitMs)), supplier, timer);</span>
+<span class="fc" id="L97">        Objects.requireNonNull(time, &quot;time&quot;);</span>
+<span class="fc" id="L98">        return Mono.defer(() -&gt; {</span>
+<span class="fc" id="L99">            long waitMs = time.toEpochMilli() - timer.now(TimeUnit.MILLISECONDS);</span>
+<span class="fc" id="L100">            return after(Duration.ofMillis(Math.max(0, waitMs)), supplier, timer);</span>
         });
     }
 
@@ -106,7 +112,7 @@ public final class CuMono {
      * @return a lazy {@code Mono} of the result
      */
     public static &lt;T&gt; Mono&lt;T&gt; fromBlocking(Callable&lt;? extends T&gt; call) {
-<span class="fc" id="L109">        return fromBlocking(call, Schedulers.boundedElastic());</span>
+<span class="fc" id="L115">        return fromBlocking(call, Schedulers.boundedElastic());</span>
     }
 
     /**
@@ -118,8 +124,79 @@ public final class CuMono {
      * @return a lazy {@code Mono} of the result
      */
     public static &lt;T&gt; Mono&lt;T&gt; fromBlocking(Callable&lt;? extends T&gt; call, Scheduler scheduler) {
-<span class="fc" id="L121">        Objects.requireNonNull(call, &quot;call&quot;);</span>
-<span class="fc" id="L122">        return Mono.&lt;T&gt;fromCallable(call).subscribeOn(scheduler);</span>
+<span class="fc" id="L127">        Objects.requireNonNull(call, &quot;call&quot;);</span>
+<span class="fc" id="L128">        return Mono.&lt;T&gt;fromCallable(call).subscribeOn(scheduler);</span>
+    }
+
+    /**
+     * The error of {@link #flaky(int, Supplier)}: a failure on purpose, to be retried.
+     */
+    public static class FlakyException extends RuntimeException {
+
+        /** which failure this is: 1, 2, ... */
+        private final int failure;
+
+        /**
+         * @param failure which failure this is: 1, 2, ...
+         * @param of      how many failures there are before the first success
+         */
+        public FlakyException(int failure, int of) {
+<span class="fc" id="L144">            super(&quot;failure &quot; + failure + &quot; of &quot; + of);</span>
+<span class="fc" id="L145">            this.failure = failure;</span>
+<span class="fc" id="L146">        }</span>
+
+        /** @return which failure this is: 1, 2, ... */
+        public int getFailure() {
+<span class="fc" id="L150">            return failure;</span>
+        }
+    }
+
+    /**
+     * A {@code Mono} that fails its first {@code failures} subscriptions with a {@link FlakyException} and succeeds
+     * from then on, like a service that is not ready yet. It is the toy to learn retries with: {@code retry(n)},
+     * {@code retryWhen(Retry.backoff(...))}, {@code timeout(...)}. The returned instance counts its subscriptions,
+     * and every retry is a new subscription.
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-retry}
+     * With a backoff, the waiting between the attempts runs on {@link Schedulers#parallel()}, so virtual time works:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-backoff}
+     * When the retries run out, the error tells so, with the last failure as its cause:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-exhausted}
+     * &lt;p&gt;Tests: {@cu.tested}&lt;/p&gt;
+     *
+     * @param failures how many subscriptions fail before the first success (0: it never fails)
+     * @param supplier makes the value of a successful subscription
+     * @param &lt;T&gt;      the type of the value
+     * @return a lazy {@code Mono} that fails {@code failures} times, then gives the value
+     */
+    public static &lt;T&gt; Mono&lt;T&gt; flaky(int failures, Supplier&lt;? extends T&gt; supplier) {
+<span class="fc" id="L172">        return flaky(failures, supplier, FlakyException::new);</span>
+    }
+
+    /**
+     * The same as {@link #flaky(int, Supplier)}, with errors of your own, for example to check that
+     * only the errors worth it are retried:
+     * {@snippet class=org.krmdemo.core.reactive.CuMonoTest region=flaky-filter}
+     *
+     * @param failures how many subscriptions fail before the first success (0: it never fails)
+     * @param supplier makes the value of a successful subscription
+     * @param errorOf  makes the error of a failure from (which failure: 1, 2, ..., how many failures)
+     * @param &lt;T&gt;      the type of the value
+     * @return a lazy {@code Mono} that fails {@code failures} times, then gives the value
+     */
+    public static &lt;T&gt; Mono&lt;T&gt; flaky(int failures, Supplier&lt;? extends T&gt; supplier,
+                                    BiFunction&lt;Integer, Integer, ? extends Throwable&gt; errorOf) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (failures &lt; 0) {</span>
+<span class="fc" id="L189">            throw new IllegalArgumentException(&quot;the number of failures must not be negative, but it is &quot; + failures);</span>
+        }
+<span class="fc" id="L191">        Objects.requireNonNull(supplier, &quot;supplier&quot;);</span>
+<span class="fc" id="L192">        Objects.requireNonNull(errorOf, &quot;errorOf&quot;);</span>
+<span class="fc" id="L193">        AtomicInteger subscriptions = new AtomicInteger();</span>
+<span class="fc" id="L194">        return Mono.defer(() -&gt; {</span>
+<span class="fc" id="L195">            int attempt = subscriptions.incrementAndGet();</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            return attempt &lt;= failures</span>
+<span class="fc" id="L197">                ? Mono.&lt;T&gt;error(errorOf.apply(attempt, failures))</span>
+<span class="fc" id="L198">                : Mono.&lt;T&gt;fromSupplier(supplier);</span>
+        });
     }
 
     private CuMono() {
