@@ -32,8 +32,8 @@ mockito = "5.25.0"
 # the JaCoCo agent and reports of the Gradle "jacoco" plugin (test coverage)
 jacoco = "0.8.14"
 # th-tool-maven-plugin: the Maven API it is built against (it runs in Maven 3.9 and newer) and its annotations
-maven = "3.9.16"
-maven-plugin-tools = "3.15.2"
+maven = "3.10.2"
+maven-plugin-tools = "3.16.0"
 
 [libraries]
 # --- core ---------------------------------------------------------------------------------------------------
