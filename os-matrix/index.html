@@ -9,9 +9,9 @@
   <meta name="description" content="What th-tool sees on each system, and the tests of core-utils and th-tool there">
   <style>
     :root { color-scheme: light dark; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --bg2: #f6f8fa;
-            --ok: #1a7f37; --bad: #cf222e; --link: #0969da; }
+            --ok: #1a7f37; --bad: #cf222e; --skip: #9a6700; --link: #0969da; }
     @media (prefers-color-scheme: dark) {
-      :root { --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --bg2: #151b23; --ok: #3fb950; --bad: #f85149; --link: #4493f8; }
+      :root { --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --bg2: #151b23; --ok: #3fb950; --bad: #f85149; --skip: #d29922; --link: #4493f8; }
       body { background: #0d1117; }
     }
     body { margin: 0; color: var(--fg); font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -22,7 +22,7 @@
     header p { margin: 4px 0; color: var(--muted); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     nav a { text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; color: var(--fg); }
-    .ok { color: var(--ok); } .bad { color: var(--bad); }
+    .ok { color: var(--ok); } .bad { color: var(--bad); } .skip { color: var(--skip); }
     section { border-bottom: 1px solid var(--line); padding: 8px 0 16px; }
     section h2 { display: flex; gap: 10px; align-items: baseline; }
     table { border-collapse: collapse; margin: 8px 0; }
@@ -42,16 +42,16 @@
     <p>On every system the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
       (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
-    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/cd1768f4682222c81fbe4c411fef74eccaa552cb"><code>cd1768f4</code></a>
-      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47878206524">the run of the workflow os-matrix</a>
-      · 2026-12-07 17:42 UTC</p>
+    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/e81c7a021df2a166fe459169bf4c00f403b0c59d"><code>e81c7a02</code></a>
+      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47896914260">the run of the workflow os-matrix</a>
+      · 2026-12-07 19:09 UTC</p>
     <nav>
       <a href="#ubuntu">
         <span class="ok">✔</span>
         Ubuntu</a><a href="#redhat">
         <span class="ok">✔</span>
         Red Hat (UBI 9)</a><a href="#macos">
-        <span class="bad">✘</span>
+        <span class="skip">–</span>
         macOS</a><a href="#windows">
         <span class="ok">✔</span>
         Windows</a>
@@ -61,6 +61,7 @@
 
 <main class="wrap">
   <section id="ubuntu">
+    
     <p class="ok">Ubuntu: every test passed</p>
     <div><h2 id="th-tool-on-ubuntu">th-tool on ubuntu</h2>
 <table>
@@ -70,8 +71,8 @@
 <tbody>
 <tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1020-azure / amd64</code></td></tr>
 <tr><td>/etc/os-release</td><td><code>Ubuntu 26.04.1 LTS</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.42-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.42-SNAPSHOT</code></td></tr>
+<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.43-SNAPSHOT</code></td></tr>
+<tr><td>th-tool --version</td><td><code>th-tool 21.43-SNAPSHOT</code></td></tr>
 <tr><td>jbang --version</td><td><code>0.144.0</code></td></tr>
 <tr><td>shells</td><td><code>bash, zsh</code></td></tr>
 </tbody>
@@ -87,11 +88,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-13675515142769819455/env-5377808072526399807
+user.dir: /tmp/junit-4794295336601810799/env-12565822971277828218
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-13675515142769819455/env-5377808072526399807/.bin
+- /tmp/junit-4794295336601810799/env-12565822971277828218/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -123,11 +124,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-13675515142769819455/env-14485530022968991496
+user.dir: /tmp/junit-4794295336601810799/env-3082710500848202884
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-13675515142769819455/env-14485530022968991496/.bin
+- /tmp/junit-4794295336601810799/env-3082710500848202884/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -162,8 +163,10 @@ PATH:
 </table>
 </div>
     
+    
   </section>
   <section id="redhat">
+    
     <p class="ok">Red Hat (UBI 9): every test passed</p>
     <div><h2 id="th-tool-on-redhat">th-tool on redhat</h2>
 <table>
@@ -171,17 +174,17 @@ PATH:
 <tr><th> </th><th> </th></tr>
 </thead>
 <tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1020-azure / amd64</code></td></tr>
+<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1018-aws / amd64</code></td></tr>
 <tr><td>/etc/os-release</td><td><code>Red Hat Enterprise Linux 9.9 (Plow)</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.42-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.42-SNAPSHOT</code></td></tr>
+<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.43-SNAPSHOT</code></td></tr>
+<tr><td>th-tool --version</td><td><code>th-tool 21.43-SNAPSHOT</code></td></tr>
 <tr><td>jbang --version</td><td><code>0.144.0</code></td></tr>
 <tr><td>shells</td><td><code>bash, zsh</code></td></tr>
 </tbody>
 </table>
 <details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
 <pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
+os.version: 7.0.0-1018-aws
 os.arch: amd64
 java.version: 25.0.5.1
 java.vendor: Eclipse Adoptium
@@ -190,11 +193,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /root
-user.dir: /tmp/junit-687640417334618538/env-6695563418834271654
+user.dir: /tmp/junit-1188169737954368611/env-16610199809928551659
 shell: none
 latex: x² − 1
 PATH:
-- /tmp/junit-687640417334618538/env-6695563418834271654/.bin
+- /tmp/junit-1188169737954368611/env-16610199809928551659/.bin
 - /github/home/.jbang/bin
 - /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
 - /usr/local/sbin
@@ -207,7 +210,7 @@ PATH:
 </details>
 <details><summary>zsh: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
 <pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
+os.version: 7.0.0-1018-aws
 os.arch: amd64
 java.version: 25.0.5.1
 java.vendor: Eclipse Adoptium
@@ -216,11 +219,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /root
-user.dir: /tmp/junit-687640417334618538/env-3108658949575748666
+user.dir: /tmp/junit-1188169737954368611/env-11871526067297351120
 shell: none
 latex: x² − 1
 PATH:
-- /tmp/junit-687640417334618538/env-3108658949575748666/.bin
+- /tmp/junit-1188169737954368611/env-11871526067297351120/.bin
 - /github/home/.jbang/bin
 - /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
 - /usr/local/sbin
@@ -245,13 +248,17 @@ PATH:
 </table>
 </div>
     
+    
   </section>
   <section id="macos">
-    <p class="bad">macOS: the job ended with cancelled</p>
     
-    <p>No report: the job ended before it.</p>
+    <p class="skip">macOS: skipped, no runner within 10 min</p>
+    
+    <p>No report: the tests did not run here this time.</p>
+    
   </section>
   <section id="windows">
+    
     <p class="ok">Windows: every test passed</p>
     <div><h2 id="th-tool-on-windows">th-tool on windows</h2>
 <table>
@@ -260,8 +267,8 @@ PATH:
 </thead>
 <tbody>
 <tr><td>os.name / os.version / os.arch</td><td><code>Windows Server 2025 / 10.0 / amd64</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.42-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.42-SNAPSHOT</code></td></tr>
+<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.43-SNAPSHOT</code></td></tr>
+<tr><td>th-tool --version</td><td><code>th-tool 21.43-SNAPSHOT</code></td></tr>
 <tr><td>jbang --version</td><td><code>0.144.0</code></td></tr>
 <tr><td>shells</td><td><code>bash, cmd</code></td></tr>
 </tbody>
@@ -277,14 +284,14 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-14797326888418363012\env-11366181320913736114
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-7989112050969514803\env-17845287767257830521
 shell: none
 latex: x² − 1
 PATH:
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-14797326888418363012\env-11366181320913736114\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-7989112050969514803\env-17845287767257830521\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -375,11 +382,11 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-14797326888418363012\env-4525656220406074992
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-7989112050969514803\env-14400652016144272835
 shell: none
 latex: x² − 1
 PATH:
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-14797326888418363012\env-4525656220406074992\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-7989112050969514803\env-14400652016144272835\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -472,6 +479,7 @@ PATH:
 </tbody>
 </table>
 </div>
+    
     
   </section>
 </main>
