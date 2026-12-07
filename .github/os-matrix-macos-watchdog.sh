@@ -63,7 +63,7 @@ while true; do
       gh api -X POST "repos/$repo/actions/runs/$run_id/cancel" > /dev/null || true
       note="skipped, no runner within $limit min"
       [ "$limit" -eq 0 ] && note="skipped (MACOS_QUEUE_LIMIT_MINUTES=0)"
-      echo "::warning title=macOS skipped::$note; the run $url is cancelled"
+      echo "::warning title=macOS::$note; the run $url is cancelled"
       finish skipped "$note"
       exit 0
     fi
