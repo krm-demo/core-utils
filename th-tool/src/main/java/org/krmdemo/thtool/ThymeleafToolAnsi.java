@@ -35,7 +35,10 @@ import java.util.concurrent.Callable;
         "bold, dim, italic, underline, inverse; other sequences (cursor moves, titles) are skipped.",
         "Writes it as plain text, an HTML page or an SVG picture of a terminal window,",
         "the same in every browser and on GitHub. Many tools print colors only to a terminal:",
-        "ask them for colors (@|bold --color=always|@, @|bold FORCE_COLOR=1|@) when piping."
+        "ask them for colors (@|bold --color=always|@, @|bold FORCE_COLOR=1|@) when piping.",
+        "An animated SVG (CSS only, it plays in an <img> and on GitHub): from a recording of",
+        "@|bold asciinema rec demo.cast|@ (recognized by its content), or with @|bold --typed|@ for lines that",
+        "appear one by one. Where animations do not run, the last screen is shown."
     },
     parameterListHeading = "%n@|bold Parameters:|@%n",
     optionListHeading = "%n@|bold Options:|@%n",
@@ -71,6 +74,11 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
         converter = Theme.Converter.class, completionCandidates = Theme.Names.class,
         description = {"@|yellow light|@ (default) or @|yellow dark|@: the background and the 16 colors"})
     Theme theme;
+
+    @Option(names = "--typed", paramLabel = "SECONDS",
+        description = {"an animated SVG: the lines appear one after another, SECONDS apart",
+            "(like @|yellow 0.4|@), then the whole text stays for 3 seconds, and again"})
+    Double typed;
 
     @Option(names = "--font-size", paramLabel = "PX", defaultValue = "14",
         description = {"the font size of HTML and SVG in pixels (default: ${DEFAULT-VALUE})"})
@@ -180,9 +188,27 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
             throw ThToolException.usage("ansi --font-size " + fontSize + ": the size must be positive",
                 "for example: --font-size 14");
         }
-        CuAnsi ansi = CuAnsi.of(read(input)).theme(theme.dumpTheme).fontSize(fontSize);
+        if (typed != null && !(typed > 0 && typed <= 60)) {
+            throw ThToolException.usage("ansi --typed " + typed + ": the time per line must be more than 0 and at most 60 seconds",
+                "for example: --typed 0.4");
+        }
+        String text = read(input);
+        CuAnsi ansi;
+        try {
+            ansi = CuAnsi.isCast(text) ? CuAnsi.cast(text) : CuAnsi.of(text);
+        } catch (IllegalArgumentException ex) {
+            throw new ThToolException("ansi: " + ("-".equals(input) ? "the standard input" : input) + ": "
+                + ex.getMessage(), "a recording of asciinema (asciicast version 2 or 3), or any colored text");
+        }
+        ansi = ansi.theme(theme.dumpTheme).fontSize(fontSize);
+        if (typed != null) {
+            ansi = ansi.typed(typed);
+        }
         if (title != null) {
             ansi = ansi.terminal(title);
+        }
+        if (output != null && output.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png")) {
+            ansi = ansi.still();   // a picture shows the last screen
         }
         Format fmt = format != null ? format : Format.ofOutput(output);
         String result = render(ansi, fmt, output == null ? "th-tool ansi" : output.getFileName().toString());

@@ -1797,7 +1797,125 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 32. A built-in page: this JVM and its host
+### 32. A recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back
+
+```console
+$ printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdone\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool ansi --title '$ make' --output demo.svg demo.cast
+wrote demo.svg
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+First the files it reads (in a shell, or check them in):
+
+```bash
+printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdone\\u001b[0m\\r\\n"]\n' > demo.cast
+```
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils ansi --title '$ make' --output demo.svg demo.cast
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      ansi --title '$ make' --output demo.svg demo.cast
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example32`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example32") {
+    args("ansi", "--title", "\$ make", "--output", "demo.svg", "demo.cast")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example32`:
+
+```xml
+<execution>
+  <id>example32</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>ansi</arg>
+      <arg>--title</arg>
+      <arg>$ make</arg>
+      <arg>--output</arg>
+      <arg>demo.svg</arg>
+      <arg>demo.cast</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 33. Colored output as an SVG whose lines appear one by one
+
+```console
+$ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-tool ansi --typed 0.5 --output tests.svg tests.txt
+wrote tests.svg
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+First the files it reads (in a shell, or check them in):
+
+```bash
+printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt
+```
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils ansi --typed 0.5 --output tests.svg tests.txt
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      ansi --typed 0.5 --output tests.svg tests.txt
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example33`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example33") {
+    args("ansi", "--typed", "0.5", "--output", "tests.svg", "tests.txt")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example33`:
+
+```xml
+<execution>
+  <id>example33</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>ansi</arg>
+      <arg>--typed</arg>
+      <arg>0.5</arg>
+      <arg>--output</arg>
+      <arg>tests.svg</arg>
+      <arg>tests.txt</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 34. A built-in page: this JVM and its host
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
@@ -1821,19 +1939,19 @@ A GitHub workflow:
       example runtime-info --output runtime-info.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example32`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example34`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example32") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example34") {
     args("example", "runtime-info", "--output", "runtime-info.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example32`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example34`:
 
 ```xml
 <execution>
-  <id>example32</id>
+  <id>example34</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1848,7 +1966,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 33. The version of th-tool and of Java
+### 35. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -1874,19 +1992,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example33`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example35`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example33") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example35") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example33`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example35`:
 
 ```xml
 <execution>
-  <id>example33</id>
+  <id>example35</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>

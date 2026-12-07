@@ -457,6 +457,20 @@ $ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\
 wrote tests.html
 ```
 
+A recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back:
+
+```console
+$ printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdone\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool ansi --title '$ make' --output demo.svg demo.cast
+wrote demo.svg
+```
+
+Colored output as an SVG whose lines appear one by one:
+
+```console
+$ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-tool ansi --typed 0.5 --output tests.svg tests.txt
+wrote tests.svg
+```
+
 A built-in page: this JVM and its host:
 
 ```console

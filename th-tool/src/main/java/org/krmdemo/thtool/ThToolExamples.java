@@ -250,6 +250,14 @@ public final class ThToolExamples {
                 + " && th-tool ansi --theme dark --output tests.html tests.txt",
             "colored output as an HTML page, on a dark background",
             "", null, "tests.html", "ansi"),
+        ex("printf '{\"version\": 2}\\n[0.5, \"o\", \"$ make\\\\r\\\\n\"]\\n[1.5, \"o\", \"\\\\u001b[32mdone\\\\u001b[0m\\\\r\\\\n\"]\\n' > demo.cast"
+                + " && th-tool ansi --title '$ make' --output demo.svg demo.cast",
+            "a recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back",
+            "", null, "demo.svg", "ansi"),
+        ex("printf '\\033[32mPASS\\033[0m 12\\n\\033[31mFAIL\\033[0m 1\\n' > tests.txt"
+                + " && th-tool ansi --typed 0.5 --output tests.svg tests.txt",
+            "colored output as an SVG whose lines appear one by one",
+            "", null, "tests.svg", "ansi"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),

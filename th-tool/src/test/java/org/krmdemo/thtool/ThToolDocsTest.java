@@ -81,7 +81,9 @@ class ThToolDocsTest {
                 """);
         assertThat(AnsiDocs.section("ansi-html")).contains("<span style=\"color:#cd3131\">red fragment</span>");
         assertThat(AnsiDocs.section("no-such")).isNull();
-        assertThat(AnsiDocs.pictures()).hasSize(8).allSatisfy((path, svg) -> assertThat(svg).startsWith("<svg "));
+        assertThat(AnsiDocs.pictures()).hasSize(11).allSatisfy((path, content) -> assertThat(content)
+            .startsWith(path.toString().endsWith(".cast") ? "{\"version\": 2" : "<svg "));
+        assertThat(AnsiDocs.pictures().get(AnsiDocs.IMAGES.resolve("test-run.svg"))).contains("@keyframes");
     }
 
     @Test

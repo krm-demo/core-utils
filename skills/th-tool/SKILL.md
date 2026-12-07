@@ -48,7 +48,7 @@ Below, `th-tool` stands for whichever form you use.
 | `th-tool process FILE` | render a template to standard output, or `--output FILE`; into a directory with `--output DIR/`, where `page.html.th` becomes `page.html`; a `.png` output draws an SVG result as a picture |
 | `th-tool process-dir --input-dir IN --output-dir OUT` | render every file of a directory, in parallel; `--clean-output` empties OUT first |
 | `th-tool diff A B` | compare two JSON/YAML files; `--format changes --match-by '$=id'` matches list items by a key |
-| `th-tool ansi FILE` | colored terminal output (ANSI escape sequences) to `--format text\|html\|svg`, `--title`, `--theme light\|dark` |
+| `th-tool ansi FILE` | colored terminal output (ANSI escape sequences) to `--format text\|html\|svg`, `--title`, `--theme light\|dark`; an asciinema recording (`.cast`) or `--typed 0.5` gives an SVG that plays (CSS only) |
 | `th-tool example NAME --output FILE` | write a built-in example page (`runtime-info`) |
 
 Options of th-tool itself (before or after the command): `--var-file NAME=FILE` (JSON, YAML or XML, repeatable), `--vars-dir DIR`
