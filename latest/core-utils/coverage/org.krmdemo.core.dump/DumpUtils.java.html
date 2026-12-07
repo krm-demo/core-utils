@@ -88,5 +88,38 @@ public final class DumpUtils {
     public static String dumpAsYamlSvg(Object value) {
 <span class="fc" id="L89">        return CuDump.yaml(value).svg();</span>
     }
+
+    /**
+     * @param ansiText text with ANSI escape sequences, like the colored output of a command
+     * @return that text ready to render: {@code cu.ansi(out).html()}, {@code cu.ansi(out).terminal(&quot;$ ls&quot;).svg()},
+     *         with {@code .theme(...)}, {@code .fontSize(...)}
+     */
+    public static CuAnsi ansi(String ansiText) {
+<span class="fc" id="L98">        return CuAnsi.of(ansiText);</span>
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text without them, as a terminal shows it
+     */
+    public static String ansiStrip(String ansiText) {
+<span class="fc" id="L106">        return CuAnsi.strip(ansiText);</span>
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text as an HTML fragment ({@code &lt;pre&gt;} with styled spans)
+     */
+    public static String ansiToHtml(String ansiText) {
+<span class="fc" id="L114">        return CuAnsi.of(ansiText).html();</span>
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text as an SVG picture
+     */
+    public static String ansiToSvg(String ansiText) {
+<span class="fc" id="L122">        return CuAnsi.of(ansiText).svg();</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

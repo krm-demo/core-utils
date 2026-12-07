@@ -221,15 +221,27 @@ public final class ThToolHelp {
      * @return the help without colors, at the width of the README, exactly as {@code --help} prints it
      */
     public static String plainHelp(String... commandPath) {
-<span class="fc" id="L224">        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), Ansi.OFF);</span>
-<span class="fc" id="L225">        cmd.setUsageHelpAutoWidth(false);</span>
-<span class="fc" id="L226">        cmd.setUsageHelpWidth(WIDTH);</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (String name : commandPath) {</span>
-<span class="fc" id="L228">            cmd = cmd.getSubcommands().get(name);</span>
+<span class="fc" id="L224">        return help(Ansi.OFF, commandPath);</span>
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with ANSI colors, at the width of the README, as {@code --color always --help} prints it
+     */
+    public static String coloredHelp(String... commandPath) {
+<span class="fc" id="L232">        return help(Ansi.ON, commandPath);</span>
+    }
+
+    private static String help(Ansi ansi, String... commandPath) {
+<span class="fc" id="L236">        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), ansi);</span>
+<span class="fc" id="L237">        cmd.setUsageHelpAutoWidth(false);</span>
+<span class="fc" id="L238">        cmd.setUsageHelpWidth(WIDTH);</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        for (String name : commandPath) {</span>
+<span class="fc" id="L240">            cmd = cmd.getSubcommands().get(name);</span>
         }
-<span class="fc" id="L230">        StringWriter sw = new StringWriter();</span>
-<span class="fc" id="L231">        cmd.usage(new PrintWriter(sw), Ansi.OFF);</span>
-<span class="fc" id="L232">        return sw.toString().replace(&quot;\r\n&quot;, &quot;\n&quot;);  // for the docs: the same on every system</span>
+<span class="fc" id="L242">        StringWriter sw = new StringWriter();</span>
+<span class="fc" id="L243">        cmd.usage(new PrintWriter(sw), ansi);</span>
+<span class="fc" id="L244">        return sw.toString().replace(&quot;\r\n&quot;, &quot;\n&quot;);  // for the docs: the same on every system</span>
     }
 
     // ------------------------------------------- errors -------------------------------------------
@@ -242,27 +254,27 @@ public final class ThToolHelp {
      * @return {@value ThToolException#EXIT_USAGE}
      */
     static int onWrongCommandLine(ParameterException ex, String[] args) {
-<span class="fc" id="L245">        CommandLine cmd = ex.getCommandLine();</span>
-<span class="fc" id="L246">        Ansi ansi = cmd.getColorScheme().ansi();</span>
-<span class="fc" id="L247">        PrintWriter err = cmd.getErr();</span>
-<span class="fc" id="L248">        err.println(style(ansi, &quot;error:&quot;, BOLD, RED) + &quot; &quot; + message(ex));</span>
-<span class="fc" id="L249">        List&lt;String&gt; suggestions = suggestions(ex);</span>
-<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (!suggestions.isEmpty()) {</span>
-<span class="fc" id="L251">            err.println(&quot;  &quot; + style(ansi, &quot;did you mean:&quot;, BOLD) + &quot; &quot; + style(ansi, String.join(&quot; or &quot;, suggestions), YELLOW) + &quot;?&quot;);</span>
+<span class="fc" id="L257">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc" id="L258">        Ansi ansi = cmd.getColorScheme().ansi();</span>
+<span class="fc" id="L259">        PrintWriter err = cmd.getErr();</span>
+<span class="fc" id="L260">        err.println(style(ansi, &quot;error:&quot;, BOLD, RED) + &quot; &quot; + message(ex));</span>
+<span class="fc" id="L261">        List&lt;String&gt; suggestions = suggestions(ex);</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">        if (!suggestions.isEmpty()) {</span>
+<span class="fc" id="L263">            err.println(&quot;  &quot; + style(ansi, &quot;did you mean:&quot;, BOLD) + &quot; &quot; + style(ansi, String.join(&quot; or &quot;, suggestions), YELLOW) + &quot;?&quot;);</span>
         }
-<span class="fc" id="L253">        String dashed = dashedArgument(ex, args);</span>
-<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (dashed != null) {</span>
-<span class="fc" id="L255">            err.println(&quot;  &quot; + style(ansi, &quot;hint:&quot;, BOLD, YELLOW) + &quot; '&quot; + dashed + &quot;' is taken for an option; put -- before it: &quot;</span>
-<span class="fc" id="L256">                + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; -- '&quot; + dashed + &quot;'&quot;, BOLD));</span>
+<span class="fc" id="L265">        String dashed = dashedArgument(ex, args);</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">        if (dashed != null) {</span>
+<span class="fc" id="L267">            err.println(&quot;  &quot; + style(ansi, &quot;hint:&quot;, BOLD, YELLOW) + &quot; '&quot; + dashed + &quot;' is taken for an option; put -- before it: &quot;</span>
+<span class="fc" id="L268">                + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; -- '&quot; + dashed + &quot;'&quot;, BOLD));</span>
         }
-<span class="pc bpc" id="L258" title="1 of 4 branches missed.">        if (!cmd.getSubcommands().isEmpty() &amp;&amp; ex.getMessage().startsWith(&quot;Missing required subcommand&quot;)) {</span>
-<span class="nc" id="L259">            err.println(&quot;  commands: &quot; + String.join(&quot;, &quot;, cmd.getSubcommands().keySet()));</span>
+<span class="pc bpc" id="L270" title="1 of 4 branches missed.">        if (!cmd.getSubcommands().isEmpty() &amp;&amp; ex.getMessage().startsWith(&quot;Missing required subcommand&quot;)) {</span>
+<span class="nc" id="L271">            err.println(&quot;  commands: &quot; + String.join(&quot;, &quot;, cmd.getSubcommands().keySet()));</span>
         }
-<span class="fc" id="L261">        String synopsis = cmd.getHelp().synopsis(0).stripTrailing().replaceFirst(&quot;^Usage: &quot;, &quot;&quot;);</span>
-<span class="fc" id="L262">        err.println(&quot;  usage: &quot; + synopsis.replace(&quot;\n&quot;, &quot;\n  &quot;));</span>
-<span class="fc" id="L263">        err.println(&quot;  help:  &quot; + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; --help&quot;, BOLD));</span>
-<span class="fc" id="L264">        err.flush();</span>
-<span class="fc" id="L265">        return ThToolException.EXIT_USAGE;</span>
+<span class="fc" id="L273">        String synopsis = cmd.getHelp().synopsis(0).stripTrailing().replaceFirst(&quot;^Usage: &quot;, &quot;&quot;);</span>
+<span class="fc" id="L274">        err.println(&quot;  usage: &quot; + synopsis.replace(&quot;\n&quot;, &quot;\n  &quot;));</span>
+<span class="fc" id="L275">        err.println(&quot;  help:  &quot; + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; --help&quot;, BOLD));</span>
+<span class="fc" id="L276">        err.flush();</span>
+<span class="fc" id="L277">        return ThToolException.EXIT_USAGE;</span>
     }
 
     /**
@@ -270,20 +282,20 @@ public final class ThToolHelp {
      * @return the closest commands or options to an unknown one, best first (none when nothing is close)
      */
     static List&lt;String&gt; suggestions(ParameterException ex) {
-<span class="pc bpc" id="L273" title="1 of 4 branches missed.">        if (!(ex instanceof UnmatchedArgumentException unmatched) || unmatched.getUnmatched().isEmpty()) {</span>
-<span class="fc" id="L274">            return List.of();</span>
+<span class="pc bpc" id="L285" title="1 of 4 branches missed.">        if (!(ex instanceof UnmatchedArgumentException unmatched) || unmatched.getUnmatched().isEmpty()) {</span>
+<span class="fc" id="L286">            return List.of();</span>
         }
-<span class="fc" id="L276">        CommandLine cmd = ex.getCommandLine();</span>
-<span class="fc" id="L277">        String first = unmatched.getUnmatched().getFirst();</span>
-<span class="fc bfc" id="L278" title="All 2 branches covered.">        if (first.startsWith(&quot;-&quot;)) {</span>
-<span class="fc" id="L279">            List&lt;String&gt; names = cmd.getCommandSpec().options().stream().flatMap(o -&gt; Arrays.stream(o.names())).toList();</span>
-<span class="fc" id="L280">            return CuRegistry.suggest(first.replaceFirst(&quot;=.*&quot;, &quot;&quot;), names);</span>
+<span class="fc" id="L288">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc" id="L289">        String first = unmatched.getUnmatched().getFirst();</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">        if (first.startsWith(&quot;-&quot;)) {</span>
+<span class="fc" id="L291">            List&lt;String&gt; names = cmd.getCommandSpec().options().stream().flatMap(o -&gt; Arrays.stream(o.names())).toList();</span>
+<span class="fc" id="L292">            return CuRegistry.suggest(first.replaceFirst(&quot;=.*&quot;, &quot;&quot;), names);</span>
         }
-<span class="fc bfc" id="L282" title="All 2 branches covered.">        if (cmd.getSubcommands().isEmpty()) {</span>
-<span class="fc" id="L283">            return List.of();</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">        if (cmd.getSubcommands().isEmpty()) {</span>
+<span class="fc" id="L295">            return List.of();</span>
         }
-<span class="fc" id="L285">        return CuRegistry.suggest(first, cmd.getSubcommands().keySet()).stream()</span>
-<span class="fc" id="L286">            .map(name -&gt; cmd.getCommandSpec().qualifiedName() + &quot; &quot; + name).toList();</span>
+<span class="fc" id="L297">        return CuRegistry.suggest(first, cmd.getSubcommands().keySet()).stream()</span>
+<span class="fc" id="L298">            .map(name -&gt; cmd.getCommandSpec().qualifiedName() + &quot; &quot; + name).toList();</span>
     }
 
     /**
@@ -292,38 +304,38 @@ public final class ThToolHelp {
      * @return an argument that starts with '-' but is not an option (like the expression {@code -1 + 2}), or {@code null}
      */
     private static String dashedArgument(ParameterException ex, String[] args) {
-<span class="fc bfc" id="L295" title="All 2 branches covered.">        if (!(ex instanceof CommandLine.MissingParameterException)) {</span>
-<span class="fc" id="L296">            return null;</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        if (!(ex instanceof CommandLine.MissingParameterException)) {</span>
+<span class="fc" id="L308">            return null;</span>
         }
-<span class="fc" id="L298">        CommandLine cmd = ex.getCommandLine();</span>
-<span class="fc bfc" id="L299" title="All 2 branches covered.">        for (String arg : args) {</span>
-<span class="pc bpc" id="L300" title="2 of 6 branches missed.">            if (arg.startsWith(&quot;-&quot;) &amp;&amp; arg.length() &gt; 1 &amp;&amp; !&quot;--&quot;.equals(arg)</span>
-<span class="fc bfc" id="L301" title="All 2 branches covered.">                    &amp;&amp; cmd.getCommandSpec().findOption(arg.replaceFirst(&quot;=.*&quot;, &quot;&quot;)) == null) {</span>
-<span class="fc" id="L302">                return arg;</span>
+<span class="fc" id="L310">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">        for (String arg : args) {</span>
+<span class="pc bpc" id="L312" title="2 of 6 branches missed.">            if (arg.startsWith(&quot;-&quot;) &amp;&amp; arg.length() &gt; 1 &amp;&amp; !&quot;--&quot;.equals(arg)</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">                    &amp;&amp; cmd.getCommandSpec().findOption(arg.replaceFirst(&quot;=.*&quot;, &quot;&quot;)) == null) {</span>
+<span class="fc" id="L314">                return arg;</span>
             }
         }
-<span class="fc" id="L305">        return null;</span>
+<span class="fc" id="L317">        return null;</span>
     }
 
     static String message(ParameterException ex) {
-<span class="fc" id="L309">        CommandLine cmd = ex.getCommandLine();</span>
-<span class="fc" id="L310">        String name = cmd.getCommandSpec().qualifiedName();</span>
-<span class="pc bpc" id="L311" title="1 of 4 branches missed.">        if (ex instanceof UnmatchedArgumentException unmatched &amp;&amp; !unmatched.getUnmatched().isEmpty()) {</span>
-<span class="fc" id="L312">            String first = unmatched.getUnmatched().getFirst();</span>
-<span class="pc bpc" id="L313" title="1 of 4 branches missed.">            if (unmatched.isUnknownOption() || first.startsWith(&quot;-&quot;)) {</span>
-<span class="fc" id="L314">                return &quot;unknown option '&quot; + first + &quot;' of &quot; + name;</span>
+<span class="fc" id="L321">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc" id="L322">        String name = cmd.getCommandSpec().qualifiedName();</span>
+<span class="pc bpc" id="L323" title="1 of 4 branches missed.">        if (ex instanceof UnmatchedArgumentException unmatched &amp;&amp; !unmatched.getUnmatched().isEmpty()) {</span>
+<span class="fc" id="L324">            String first = unmatched.getUnmatched().getFirst();</span>
+<span class="pc bpc" id="L325" title="1 of 4 branches missed.">            if (unmatched.isUnknownOption() || first.startsWith(&quot;-&quot;)) {</span>
+<span class="fc" id="L326">                return &quot;unknown option '&quot; + first + &quot;' of &quot; + name;</span>
             }
-<span class="fc bfc" id="L316" title="All 2 branches covered.">            if (!cmd.getSubcommands().isEmpty()) {</span>
-<span class="fc" id="L317">                return &quot;unknown command '&quot; + first + &quot;'&quot;;</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">            if (!cmd.getSubcommands().isEmpty()) {</span>
+<span class="fc" id="L329">                return &quot;unknown command '&quot; + first + &quot;'&quot;;</span>
             }
-<span class="pc bpc" id="L319" title="1 of 2 branches missed.">            return &quot;unexpected argument&quot; + (unmatched.getUnmatched().size() &gt; 1 ? &quot;s &quot; : &quot; &quot;)</span>
-<span class="fc" id="L320">                + String.join(&quot; &quot;, unmatched.getUnmatched().stream().map(a -&gt; &quot;'&quot; + a + &quot;'&quot;).toList()) + &quot; of &quot; + name;</span>
+<span class="pc bpc" id="L331" title="1 of 2 branches missed.">            return &quot;unexpected argument&quot; + (unmatched.getUnmatched().size() &gt; 1 ? &quot;s &quot; : &quot; &quot;)</span>
+<span class="fc" id="L332">                + String.join(&quot; &quot;, unmatched.getUnmatched().stream().map(a -&gt; &quot;'&quot; + a + &quot;'&quot;).toList()) + &quot; of &quot; + name;</span>
         }
-<span class="pc bpc" id="L322" title="1 of 2 branches missed.">        if (ex.getMessage().startsWith(&quot;Missing required subcommand&quot;)) {</span>
-<span class="nc" id="L323">            return &quot;a command is missing&quot;;</span>
+<span class="pc bpc" id="L334" title="1 of 2 branches missed.">        if (ex.getMessage().startsWith(&quot;Missing required subcommand&quot;)) {</span>
+<span class="nc" id="L335">            return &quot;a command is missing&quot;;</span>
         }
-<span class="fc" id="L325">        String message = ex.getMessage();</span>
-<span class="fc" id="L326">        return Character.toLowerCase(message.charAt(0)) + message.substring(1);</span>
+<span class="fc" id="L337">        String message = ex.getMessage();</span>
+<span class="fc" id="L338">        return Character.toLowerCase(message.charAt(0)) + message.substring(1);</span>
     }
 
     /**
@@ -335,15 +347,15 @@ public final class ThToolHelp {
      * @return the exit code of the error
      */
     static int onError(ThymeleafTool tt, CommandLine cmd, Exception ex) {
-<span class="pc bpc" id="L338" title="1 of 2 branches missed.">        ThToolException error = ex instanceof ThToolException tte ? tte : tt.failure(ex, null);</span>
-<span class="fc" id="L339">        Ansi ansi = cmd.getColorScheme().ansi();</span>
-<span class="fc" id="L340">        PrintWriter err = cmd.getErr();</span>
-<span class="fc" id="L341">        err.print(colored(ansi, error.report()));</span>
-<span class="fc bfc" id="L342" title="All 2 branches covered.">        if (error.getExitCode() == ThToolException.EXIT_USAGE) {</span>
-<span class="fc" id="L343">            err.println(&quot;  help:  &quot; + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; --help&quot;, BOLD));</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        ThToolException error = ex instanceof ThToolException tte ? tte : tt.failure(ex, null);</span>
+<span class="fc" id="L351">        Ansi ansi = cmd.getColorScheme().ansi();</span>
+<span class="fc" id="L352">        PrintWriter err = cmd.getErr();</span>
+<span class="fc" id="L353">        err.print(colored(ansi, error.report()));</span>
+<span class="fc bfc" id="L354" title="All 2 branches covered.">        if (error.getExitCode() == ThToolException.EXIT_USAGE) {</span>
+<span class="fc" id="L355">            err.println(&quot;  help:  &quot; + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; --help&quot;, BOLD));</span>
         }
-<span class="fc" id="L345">        err.flush();</span>
-<span class="fc" id="L346">        return error.getExitCode();</span>
+<span class="fc" id="L357">        err.flush();</span>
+<span class="fc" id="L358">        return error.getExitCode();</span>
     }
 
     /**
@@ -352,11 +364,11 @@ public final class ThToolHelp {
      * @return the report with {@code error:} in red and {@code hint:} in bold
      */
     static String colored(Ansi ansi, String report) {
-<span class="pc bpc" id="L355" title="1 of 2 branches missed.">        if (!ansi.enabled()) {</span>
-<span class="fc" id="L356">            return report;</span>
+<span class="pc bpc" id="L367" title="1 of 2 branches missed.">        if (!ansi.enabled()) {</span>
+<span class="fc" id="L368">            return report;</span>
         }
-<span class="nc" id="L358">        return report.replaceFirst(&quot;^error:&quot;, style(ansi, &quot;error:&quot;, BOLD, RED))</span>
-<span class="nc" id="L359">            .replace(&quot;\n  hint:&quot;, &quot;\n  &quot; + style(ansi, &quot;hint:&quot;, BOLD, YELLOW));</span>
+<span class="nc" id="L370">        return report.replaceFirst(&quot;^error:&quot;, style(ansi, &quot;error:&quot;, BOLD, RED))</span>
+<span class="nc" id="L371">            .replace(&quot;\n  hint:&quot;, &quot;\n  &quot; + style(ansi, &quot;hint:&quot;, BOLD, YELLOW));</span>
     }
 
     /**
@@ -365,7 +377,7 @@ public final class ThToolHelp {
      * @return the note, faint
      */
     static String note(Ansi ansi, String text) {
-<span class="fc" id="L368">        return style(ansi, text, FAINT);</span>
+<span class="fc" id="L380">        return style(ansi, text, FAINT);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
