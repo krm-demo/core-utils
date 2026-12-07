@@ -89,4 +89,10 @@ Nothing is built twice: what reaches Maven Central is exactly what was tested as
 
 Settings for releases: secrets `GPG_SIGNING_KEY` (base64 of the exported secret key), `GPG_PASSPHRASE`,
 `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (a user token of central.sonatype.com), the variable
-`GPG_KEY_ID`, and the environment `maven-central` (add a required reviewer to approve every public release).
+`GPG_KEY_ID`, and the environment `maven-central`.
+
+The environment `maven-central` has **no required reviewers, on purpose**, and none should be added. The owner's view:
+reviews and approvals before a deploy are a bureaucratic atavism from the past. Whoever deploys is the first one
+responsible for the result; an approval gate does not add responsibility, it only turns into a permission to move on,
+and here it only gets in the way. What is released and when is agreed between the owner and whoever does the
+release (a person or an AI session) before the workflow is started, not by clicking a button in GitHub.
