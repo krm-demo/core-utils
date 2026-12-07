@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/11c67715dc87b3b8c38c93d629eaf699cb3abbdb">sources at 11c67715dc87</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/173df8d3be0cd1e72075b781f634150381a628bd">sources at 173df8d3be0c</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -67,6 +67,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#call()" tabindex="0">call()</a></li>
 <li><a href="#render(java.lang.Object,org.krmdemo.thtool.ThymeleafToolEval.Format,picocli.CommandLine.Help.Ansi,java.lang.String)" tabindex="0">render(Object, ThymeleafToolEval.Format, CommandLine.Help.Ansi, String)</a></li>
+<li><a href="#render(java.lang.Object,org.krmdemo.thtool.ThymeleafToolEval.Format,picocli.CommandLine.Help.Ansi,java.lang.String,java.util.function.UnaryOperator)" tabindex="0">render(Object, ThymeleafToolEval.Format, CommandLine.Help.Ansi, String, UnaryOperator)</a></li>
 <li><a href="#text(java.lang.Object)" tabindex="0">text(Object)</a></li>
 </ol>
 </li>
@@ -149,8 +150,15 @@ as text, JSON or YAML (colored on a terminal), or writes it as an HTML page or a
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expression)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#text(java.lang.Object)" class="member-name-link">text</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#render(java.lang.Object,org.krmdemo.thtool.ThymeleafToolEval.Format,picocli.CommandLine.Help.Ansi,java.lang.String,java.util.function.UnaryOperator)" class="member-name-link">render</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value,
+ <a href="ThymeleafToolEval.Format.html" title="enum class in org.krmdemo.thtool">ThymeleafToolEval.Format</a>&nbsp;format,
+ picocli.CommandLine.Help.Ansi&nbsp;ansi,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expression,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/UnaryOperator.html" title="class or interface in java.util.function" class="external-link">UnaryOperator</a>&lt;org.krmdemo.core.dump.CuDump&gt;&nbsp;view)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#text(java.lang.Object)" class="member-name-link">text</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -213,6 +221,28 @@ as text, JSON or YAML (colored on a terminal), or writes it as an HTML page or a
 <dd><code>format</code> - what to print it as</dd>
 <dd><code>ansi</code> - colors for <code>json</code> and <code>yaml</code></dd>
 <dd><code>expression</code> - the expression (the title of a page or a picture)</dd>
+<dt>Returns:</dt>
+<dd>the value as text, JSON, YAML, an HTML page or an SVG picture</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="render(java.lang.Object,org.krmdemo.thtool.ThymeleafToolEval.Format,picocli.CommandLine.Help.Ansi,java.lang.String,java.util.function.UnaryOperator)">
+<h3>render</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">render</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value,
+ <a href="ThymeleafToolEval.Format.html" title="enum class in org.krmdemo.thtool">ThymeleafToolEval.Format</a>&nbsp;format,
+ picocli.CommandLine.Help.Ansi&nbsp;ansi,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;expression,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/UnaryOperator.html" title="class or interface in java.util.function" class="external-link">UnaryOperator</a>&lt;org.krmdemo.core.dump.CuDump&gt;&nbsp;view)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the value of an expression</dd>
+<dd><code>format</code> - what to print it as</dd>
+<dd><code>ansi</code> - colors for <code>json</code> and <code>yaml</code></dd>
+<dd><code>expression</code> - the expression (the title of a page or a picture)</dd>
+<dd><code>view</code> - what to do with a JSON or YAML dump before it is printed (filters, highlights)</dd>
 <dt>Returns:</dt>
 <dd>the value as text, JSON, YAML, an HTML page or an SVG picture</dd>
 </dl>

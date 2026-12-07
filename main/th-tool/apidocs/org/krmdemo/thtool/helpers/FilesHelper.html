@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/11c67715dc87b3b8c38c93d629eaf699cb3abbdb">sources at 11c67715dc87</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/173df8d3be0cd1e72075b781f634150381a628bd">sources at 173df8d3be0c</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -77,6 +77,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#exists(java.lang.String)" tabindex="0">exists(String)</a></li>
 <li><a href="#text(java.lang.String)" tabindex="0">text(String)</a></li>
 <li><a href="#json(java.lang.String)" tabindex="0">json(String)</a></li>
+<li><a href="#yaml(java.lang.String)" tabindex="0">yaml(String)</a></li>
+<li><a href="#xml(java.lang.String)" tabindex="0">xml(String)</a></li>
 <li><a href="#jsonAll(java.lang.String)" tabindex="0">jsonAll(String)</a></li>
 </ol>
 </li>
@@ -175,6 +177,12 @@ Paths are relative to the working directory; the results are sorted by path.
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text(java.lang.String)" class="member-name-link">text</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#xml(java.lang.String)" class="member-name-link">xml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#yaml(java.lang.String)" class="member-name-link">yaml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
@@ -329,6 +337,35 @@ Paths are relative to the working directory; the results are sorted by path.
 <dd><code>path</code> - a JSON file with an object</dd>
 <dt>Returns:</dt>
 <dd>the object as nested maps and lists, keys in file order</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="yaml(java.lang.String)">
+<h3>yaml</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">yaml</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>path</code> - a YAML file with an object (or a list)</dd>
+<dt>Returns:</dt>
+<dd>its content as nested maps and lists, keys in file order</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="xml(java.lang.String)">
+<h3>xml</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">xml</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>path</code> - an XML file</dd>
+<dt>Returns:</dt>
+<dd>its root element as nested maps and lists: attributes and child elements are properties,
+        repeated elements a list, values strings</dd>
 </dl>
 </div>
 </section>

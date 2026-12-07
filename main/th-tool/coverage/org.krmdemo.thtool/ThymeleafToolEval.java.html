@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
@@ -39,8 +40,8 @@ import java.util.stream.Collectors;
     parameterListHeading = &quot;%n@|bold Parameters:|@%n&quot;,
     optionListHeading = &quot;%n@|bold Options:|@%n&quot;
 )
-<span class="fc" id="L42">@Slf4j</span>
-<span class="fc" id="L43">public class ThymeleafToolEval implements Callable&lt;Integer&gt; {</span>
+<span class="fc" id="L43">@Slf4j</span>
+<span class="fc" id="L44">public class ThymeleafToolEval implements Callable&lt;Integer&gt; {</span>
 
     @ParentCommand
     ThymeleafTool tt;
@@ -57,6 +58,29 @@ import java.util.stream.Collectors;
             &quot;@|yellow json-svg|@, @|yellow yaml-svg|@ (an SVG picture)&quot;
         })
     Format format;
+
+    @Option(names = &quot;--read-only&quot;, paramLabel = &quot;HOW&quot;, defaultValue = &quot;key&quot;,
+        converter = ReadOnlyConverter.class, completionCandidates = ReadOnlyNames.class,
+        description = {
+            &quot;how the read-only properties of objects look in @|yellow json|@ and @|yellow yaml|@ (what Jackson writes&quot;,
+            &quot;but cannot read back, like a derived getDurationText()): @|yellow key|@ (default, the name in&quot;,
+            &quot;another color and italic), @|yellow key-and-value|@, @|yellow plain|@&quot;
+        })
+    CuDump.ReadOnly readOnly;
+
+<span class="fc" id="L71">    @Option(names = &quot;--only&quot;, paramLabel = &quot;JSONPATH&quot;,</span>
+        description = {&quot;show only what this JsonPath selects (with the way to it), like @|bold $.tasks[*].name|@;&quot;,
+            &quot;can be repeated&quot;})
+    List&lt;String&gt; only = new ArrayList&lt;&gt;();
+
+<span class="fc" id="L76">    @Option(names = &quot;--except&quot;, paramLabel = &quot;JSONPATH&quot;,</span>
+        description = {&quot;leave out what this JsonPath selects, like @|bold $..password|@; can be repeated&quot;})
+    List&lt;String&gt; except = new ArrayList&lt;&gt;();
+
+<span class="fc" id="L80">    @Option(names = &quot;--highlight&quot;, paramLabel = &quot;JSONPATH&quot;,</span>
+        description = {&quot;highlight the names and values this JsonPath selects,&quot;,
+            &quot;like @|bold $.tasks[?(@.done == false)]|@; can be repeated&quot;})
+    List&lt;String&gt; highlight = new ArrayList&lt;&gt;();
 
     @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;FILE&quot;,
         description = {&quot;write the value into this file (directories are created)&quot;, &quot;instead of the standard output&quot;})
@@ -78,50 +102,50 @@ import java.util.stream.Collectors;
 
     /** @return whether the value goes to the clipboard */
     private boolean toClipboard() {
-<span class="pc bpc" id="L81" title="1 of 4 branches missed.">        return clip || clipAs != null;</span>
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">        return clip || clipAs != null;</span>
     }
 
     @Option(names = {&quot;-h&quot;, &quot;--help&quot;}, usageHelp = true, description = &quot;Show this help message and exit.&quot;)
     boolean usageHelpRequested;
 
     /** what the value is printed as */
-<span class="fc" id="L88">    public enum Format {</span>
-<span class="fc" id="L89">        TEXT(&quot;text&quot;), JSON(&quot;json&quot;), YAML(&quot;yaml&quot;),</span>
-<span class="fc" id="L90">        JSON_HTML(&quot;json-html&quot;), YAML_HTML(&quot;yaml-html&quot;), JSON_SVG(&quot;json-svg&quot;), YAML_SVG(&quot;yaml-svg&quot;);</span>
+<span class="fc" id="L112">    public enum Format {</span>
+<span class="fc" id="L113">        TEXT(&quot;text&quot;), JSON(&quot;json&quot;), YAML(&quot;yaml&quot;),</span>
+<span class="fc" id="L114">        JSON_HTML(&quot;json-html&quot;), YAML_HTML(&quot;yaml-html&quot;), JSON_SVG(&quot;json-svg&quot;), YAML_SVG(&quot;yaml-svg&quot;);</span>
 
         /** the name on the command line */
         public final String id;
 
-<span class="fc" id="L95">        Format(String id) {</span>
-<span class="fc" id="L96">            this.id = id;</span>
-<span class="fc" id="L97">        }</span>
+<span class="fc" id="L119">        Format(String id) {</span>
+<span class="fc" id="L120">            this.id = id;</span>
+<span class="fc" id="L121">        }</span>
 
         @Override
         public String toString() {
-<span class="fc" id="L101">            return id;</span>
+<span class="fc" id="L125">            return id;</span>
         }
 
         /** the names, for the help and the completion */
-<span class="fc" id="L105">        static class Names implements Iterable&lt;String&gt; {</span>
+<span class="fc" id="L129">        static class Names implements Iterable&lt;String&gt; {</span>
             @Override
             public Iterator&lt;String&gt; iterator() {
-<span class="nc" id="L108">                return Arrays.stream(values()).map(f -&gt; f.id).iterator();</span>
+<span class="nc" id="L132">                return Arrays.stream(values()).map(f -&gt; f.id).iterator();</span>
             }
         }
 
         /** reads a format by its name */
-<span class="fc" id="L113">        static class Converter implements CommandLine.ITypeConverter&lt;Format&gt; {</span>
+<span class="fc" id="L137">        static class Converter implements CommandLine.ITypeConverter&lt;Format&gt; {</span>
             @Override
             public Format convert(String value) {
-<span class="fc" id="L116">                return Arrays.stream(values()).filter(f -&gt; f.id.equalsIgnoreCase(value)).findFirst()</span>
-<span class="fc" id="L117">                    .orElseThrow(() -&gt; new CommandLine.TypeConversionException(&quot;'&quot; + value + &quot;' is not a format&quot;</span>
-<span class="fc" id="L118">                        + suggestion(value) + &quot;; the formats are: &quot;</span>
-<span class="fc" id="L119">                        + Arrays.stream(values()).map(f -&gt; f.id).collect(Collectors.joining(&quot;, &quot;))));</span>
+<span class="fc" id="L140">                return Arrays.stream(values()).filter(f -&gt; f.id.equalsIgnoreCase(value)).findFirst()</span>
+<span class="fc" id="L141">                    .orElseThrow(() -&gt; new CommandLine.TypeConversionException(&quot;'&quot; + value + &quot;' is not a format&quot;</span>
+<span class="fc" id="L142">                        + suggestion(value) + &quot;; the formats are: &quot;</span>
+<span class="fc" id="L143">                        + Arrays.stream(values()).map(f -&gt; f.id).collect(Collectors.joining(&quot;, &quot;))));</span>
             }
 
             private static String suggestion(String value) {
-<span class="fc" id="L123">                List&lt;String&gt; similar = CuRegistry.suggest(value, Arrays.stream(values()).map(f -&gt; f.id).toList());</span>
-<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                return similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?)&quot;;</span>
+<span class="fc" id="L147">                List&lt;String&gt; similar = CuRegistry.suggest(value, Arrays.stream(values()).map(f -&gt; f.id).toList());</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">                return similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?)&quot;;</span>
             }
         }
     }
@@ -133,37 +157,38 @@ import java.util.stream.Collectors;
      */
     @Override
     public Integer call() {
-<span class="fc" id="L136">        tt.initVars();</span>
-<span class="fc" id="L137">        String expression = String.join(&quot; &quot;, expressionArgs);</span>
-<span class="fc" id="L138">        log.info(&quot;- expression is &lt;&lt;{}&gt;&gt;&quot;, expression);</span>
-<span class="fc" id="L139">        Object value = tt.evaluate(expression);</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (value == null) {</span>
-<span class="fc" id="L141">            unknownVariable(expression);</span>
+<span class="fc" id="L160">        UnaryOperator&lt;CuDump&gt; view = view();</span>
+<span class="fc" id="L161">        tt.initVars();</span>
+<span class="fc" id="L162">        String expression = String.join(&quot; &quot;, expressionArgs);</span>
+<span class="fc" id="L163">        log.info(&quot;- expression is &lt;&lt;{}&gt;&gt;&quot;, expression);</span>
+<span class="fc" id="L164">        Object value = tt.evaluate(expression);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L166">            unknownVariable(expression);</span>
         }
-<span class="pc bpc" id="L143" title="1 of 4 branches missed.">        if (toClipboard() &amp;&amp; output != null) {</span>
-<span class="nc" id="L144">            throw ThToolException.usage(&quot;--clip and --output cannot be used together&quot;,</span>
+<span class="pc bpc" id="L168" title="1 of 4 branches missed.">        if (toClipboard() &amp;&amp; output != null) {</span>
+<span class="nc" id="L169">            throw ThToolException.usage(&quot;--clip and --output cannot be used together&quot;,</span>
                 &quot;the value goes either to the clipboard or into a file&quot;);
-<span class="fc bfc" id="L146" title="All 2 branches covered.">        } else if (toClipboard()) {</span>
-<span class="fc" id="L147">            String text = render(value, format, Ansi.OFF, expression);</span>
-<span class="fc" id="L148">            System.err.println(ThToolHelp.note(tt.ansi, ThToolClipboard.copy(text, clipAs, format.id)));</span>
-<span class="fc" id="L149">            return 0;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        } else if (toClipboard()) {</span>
+<span class="fc" id="L172">            String text = render(value, format, Ansi.OFF, expression, view);</span>
+<span class="fc" id="L173">            System.err.println(ThToolHelp.note(tt.ansi, ThToolClipboard.copy(text, clipAs, format.id)));</span>
+<span class="fc" id="L174">            return 0;</span>
         }
-<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (output != null) {</span>
-<span class="fc" id="L152">            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression));</span>
-<span class="fc" id="L153">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
-<span class="fc" id="L154">            return 0;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (output != null) {</span>
+<span class="fc" id="L177">            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view));</span>
+<span class="fc" id="L178">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
+<span class="fc" id="L179">            return 0;</span>
         }
-<span class="fc" id="L156">        String text = render(value, format, tt.ansi, expression);</span>
-<span class="fc" id="L157">        System.out.print(text);</span>
-<span class="pc bpc" id="L158" title="1 of 4 branches missed.">        if (!text.isEmpty() &amp;&amp; !text.endsWith(&quot;\n&quot;)) {</span>
-<span class="fc" id="L159">            System.out.println();</span>
+<span class="fc" id="L181">        String text = render(value, format, tt.ansi, expression, view);</span>
+<span class="fc" id="L182">        System.out.print(text);</span>
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">        if (!text.isEmpty() &amp;&amp; !text.endsWith(&quot;\n&quot;)) {</span>
+<span class="fc" id="L184">            System.out.println();</span>
         }
-<span class="fc" id="L161">        System.out.flush();</span>
-<span class="fc" id="L162">        String note = note(value);</span>
-<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (note != null) {</span>
-<span class="fc" id="L164">            System.err.println(ThToolHelp.note(tt.ansi, note));</span>
+<span class="fc" id="L186">        System.out.flush();</span>
+<span class="fc" id="L187">        String note = note(value);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (note != null) {</span>
+<span class="fc" id="L189">            System.err.println(ThToolHelp.note(tt.ansi, note));</span>
         }
-<span class="fc" id="L166">        return 0;</span>
+<span class="fc" id="L191">        return 0;</span>
     }
 
     /**
@@ -172,31 +197,31 @@ import java.util.stream.Collectors;
      * @param expression the expression whose value is {@code null}
      */
     private void unknownVariable(String expression) {
-<span class="fc" id="L175">        String name = expression.strip();</span>
-<span class="fc bfc" id="L176" title="All 4 branches covered.">        if (name.matches(&quot;[A-Za-z_$][\\w$]*&quot;) &amp;&amp; !List.of(&quot;null&quot;, &quot;true&quot;, &quot;false&quot;).contains(name)</span>
-<span class="pc bpc" id="L177" title="1 of 2 branches missed.">                &amp;&amp; !tt.variableNames().contains(name)) {</span>
-<span class="fc" id="L178">            List&lt;String&gt; similar = CuRegistry.suggest(name, tt.variableNames());</span>
-<span class="fc" id="L179">            throw new ThToolException(&quot;unknown variable '&quot; + name + &quot;'&quot;</span>
-<span class="fc bfc" id="L180" title="All 2 branches covered.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;),</span>
-<span class="fc" id="L181">                &quot;the variables: &quot; + String.join(&quot;, &quot;, tt.variableNames().stream().sorted().toList()));</span>
+<span class="fc" id="L200">        String name = expression.strip();</span>
+<span class="fc bfc" id="L201" title="All 4 branches covered.">        if (name.matches(&quot;[A-Za-z_$][\\w$]*&quot;) &amp;&amp; !List.of(&quot;null&quot;, &quot;true&quot;, &quot;false&quot;).contains(name)</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                &amp;&amp; !tt.variableNames().contains(name)) {</span>
+<span class="fc" id="L203">            List&lt;String&gt; similar = CuRegistry.suggest(name, tt.variableNames());</span>
+<span class="fc" id="L204">            throw new ThToolException(&quot;unknown variable '&quot; + name + &quot;'&quot;</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;),</span>
+<span class="fc" id="L206">                &quot;the variables: &quot; + String.join(&quot;, &quot;, tt.variableNames().stream().sorted().toList()));</span>
         }
-<span class="fc" id="L183">    }</span>
+<span class="fc" id="L208">    }</span>
 
     /**
      * @param value a value that was printed
      * @return a note for the standard error when the value is easy to miss: {@code null}, empty or blank
      */
     static String note(Object value) {
-<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (value == null) {</span>
-<span class="fc" id="L191">            return &quot;(the value is null)&quot;;</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L216">            return &quot;(the value is null)&quot;;</span>
         }
-<span class="fc bfc" id="L193" title="All 4 branches covered.">        String text = value instanceof CharSequence || value instanceof Character ? String.valueOf(value) : null;</span>
-<span class="fc bfc" id="L194" title="All 4 branches covered.">        if (text != null &amp;&amp; text.isEmpty()) {</span>
-<span class="fc" id="L195">            return &quot;(the value is an empty string)&quot;;</span>
-<span class="fc bfc" id="L196" title="All 4 branches covered.">        } else if (text != null &amp;&amp; text.isBlank()) {</span>
-<span class="pc bpc" id="L197" title="1 of 2 branches missed.">            return &quot;(the value is blank: &quot; + text.length() + &quot; whitespace character&quot; + (text.length() &gt; 1 ? &quot;s)&quot; : &quot;)&quot;);</span>
+<span class="fc bfc" id="L218" title="All 4 branches covered.">        String text = value instanceof CharSequence || value instanceof Character ? String.valueOf(value) : null;</span>
+<span class="fc bfc" id="L219" title="All 4 branches covered.">        if (text != null &amp;&amp; text.isEmpty()) {</span>
+<span class="fc" id="L220">            return &quot;(the value is an empty string)&quot;;</span>
+<span class="fc bfc" id="L221" title="All 4 branches covered.">        } else if (text != null &amp;&amp; text.isBlank()) {</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            return &quot;(the value is blank: &quot; + text.length() + &quot; whitespace character&quot; + (text.length() &gt; 1 ? &quot;s)&quot; : &quot;)&quot;);</span>
         }
-<span class="fc" id="L199">        return null;</span>
+<span class="fc" id="L224">        return null;</span>
     }
 
     /**
@@ -207,15 +232,82 @@ import java.util.stream.Collectors;
      * @return the value as text, JSON, YAML, an HTML page or an SVG picture
      */
     public static String render(Object value, Format format, Ansi ansi, String expression) {
-<span class="pc bpc" id="L210" title="2 of 7 branches missed.">        return switch (format) {</span>
-<span class="fc" id="L211">            case TEXT -&gt; text(value);</span>
-<span class="pc bpc" id="L212" title="1 of 2 branches missed.">            case JSON -&gt; ansi.enabled() ? CuDump.json(value).ansi() : CuDump.json(value).text();</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">            case YAML -&gt; ansi.enabled() ? CuDump.yaml(value).ansi() : CuDump.yaml(value).text();</span>
-<span class="fc" id="L214">            case JSON_HTML -&gt; CuDump.json(value).htmlPage(&quot;th-tool eval &quot; + expression);</span>
-<span class="nc" id="L215">            case YAML_HTML -&gt; CuDump.yaml(value).htmlPage(&quot;th-tool eval &quot; + expression);</span>
-<span class="nc" id="L216">            case JSON_SVG -&gt; CuDump.json(value).terminal(&quot;$ th-tool eval &quot; + expression).svg();</span>
-<span class="fc" id="L217">            case YAML_SVG -&gt; CuDump.yaml(value).terminal(&quot;$ th-tool eval &quot; + expression).svg();</span>
+<span class="nc" id="L235">        return render(value, format, ansi, expression, UnaryOperator.identity());</span>
+    }
+
+    /**
+     * @param value      the value of an expression
+     * @param format     what to print it as
+     * @param ansi       colors for {@code json} and {@code yaml}
+     * @param expression the expression (the title of a page or a picture)
+     * @param view       what to do with a JSON or YAML dump before it is printed (filters, highlights)
+     * @return the value as text, JSON, YAML, an HTML page or an SVG picture
+     */
+    public static String render(Object value, Format format, Ansi ansi, String expression,
+                                UnaryOperator&lt;CuDump&gt; view) {
+<span class="pc bpc" id="L248" title="2 of 7 branches missed.">        return switch (format) {</span>
+<span class="fc" id="L249">            case TEXT -&gt; text(value);</span>
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">            case JSON -&gt; ansi.enabled() ? view.apply(CuDump.json(value)).ansi() : view.apply(CuDump.json(value)).text();</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            case YAML -&gt; ansi.enabled() ? view.apply(CuDump.yaml(value)).ansi() : view.apply(CuDump.yaml(value)).text();</span>
+<span class="fc" id="L252">            case JSON_HTML -&gt; view.apply(CuDump.json(value)).htmlPage(&quot;th-tool eval &quot; + expression);</span>
+<span class="nc" id="L253">            case YAML_HTML -&gt; view.apply(CuDump.yaml(value)).htmlPage(&quot;th-tool eval &quot; + expression);</span>
+<span class="nc" id="L254">            case JSON_SVG -&gt; view.apply(CuDump.json(value)).terminal(&quot;$ th-tool eval &quot; + expression).svg();</span>
+<span class="fc" id="L255">            case YAML_SVG -&gt; view.apply(CuDump.yaml(value)).terminal(&quot;$ th-tool eval &quot; + expression).svg();</span>
         };
+    }
+
+    /**
+     * @return the options --read-only, --only, --except and --highlight as one step, checked before the
+     *         expression runs (a bad JsonPath is an error of the command line)
+     */
+    private UnaryOperator&lt;CuDump&gt; view() {
+<span class="pc bpc" id="L264" title="3 of 6 branches missed.">        boolean given = !only.isEmpty() || !except.isEmpty() || !highlight.isEmpty();</span>
+<span class="pc bpc" id="L265" title="3 of 4 branches missed.">        if (given &amp;&amp; format == Format.TEXT) {</span>
+<span class="nc" id="L266">            throw ThToolException.usage(&quot;--only, --except and --highlight need --format json or yaml (or their html, svg)&quot;,</span>
+                &quot;for example: th-tool eval --format json --only '$.name' '#{\&quot;name\&quot;: \&quot;Ann\&quot;, \&quot;age\&quot;: 7}'&quot;);
+        }
+<span class="fc" id="L269">        UnaryOperator&lt;CuDump&gt; view = dump -&gt; {</span>
+<span class="fc" id="L270">            CuDump result = dump.readOnly(readOnly).only(only.toArray(String[]::new))</span>
+<span class="fc" id="L271">                .except(except.toArray(String[]::new));</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            for (String jsonPath : highlight) {</span>
+<span class="nc" id="L273">                result = result.highlight(jsonPath);</span>
+<span class="nc" id="L274">            }</span>
+<span class="fc" id="L275">            return result;</span>
+        };
+        try {
+<span class="fc" id="L278">            view.apply(CuDump.json(java.util.Map.of()));</span>
+<span class="nc" id="L279">        } catch (IllegalArgumentException badPath) {</span>
+<span class="nc" id="L280">            throw ThToolException.usage(badPath.getMessage(),</span>
+                &quot;a JsonPath starts with $: $.name, $.items[0], $.items[*].id, $..price, $.items[?(@.done)]&quot;);
+<span class="fc" id="L282">        }</span>
+<span class="fc" id="L283">        return view;</span>
+    }
+
+    /** the names of --read-only */
+<span class="fc" id="L287">    static class ReadOnlyNames implements Iterable&lt;String&gt; {</span>
+        @Override
+        public Iterator&lt;String&gt; iterator() {
+<span class="nc" id="L290">            return Arrays.stream(CuDump.ReadOnly.values()).map(ThymeleafToolEval::readOnlyId).iterator();</span>
+        }
+    }
+
+    static String readOnlyId(CuDump.ReadOnly readOnly) {
+<span class="fc" id="L295">        return readOnly.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');</span>
+    }
+
+    /** reads a value of --read-only */
+<span class="fc" id="L299">    static class ReadOnlyConverter implements CommandLine.ITypeConverter&lt;CuDump.ReadOnly&gt; {</span>
+        @Override
+        public CuDump.ReadOnly convert(String value) {
+<span class="fc" id="L302">            List&lt;String&gt; ids = Arrays.stream(CuDump.ReadOnly.values()).map(ThymeleafToolEval::readOnlyId).toList();</span>
+<span class="fc" id="L303">            return Arrays.stream(CuDump.ReadOnly.values()).filter(r -&gt; readOnlyId(r).equalsIgnoreCase(value))</span>
+<span class="fc" id="L304">                .findFirst().orElseThrow(() -&gt; {</span>
+<span class="nc" id="L305">                    List&lt;String&gt; similar = CuRegistry.suggest(value, ids);</span>
+<span class="nc" id="L306">                    return new CommandLine.TypeConversionException(&quot;'&quot; + value + &quot;' is not a way to show read-only&quot;</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">                        + &quot; properties&quot; + (similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar)</span>
+<span class="nc" id="L308">                        + &quot;'?)&quot;) + &quot;; they are: &quot; + String.join(&quot;, &quot;, ids));</span>
+                });
+        }
     }
 
     /**
@@ -224,24 +316,24 @@ import java.util.stream.Collectors;
      * {@code toString()}, and nothing for {@code null}
      */
     public static String text(Object value) {
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (value == null) {</span>
-<span class="fc" id="L228">            return &quot;&quot;;</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        } else if (value.getClass().isArray()) {</span>
-<span class="fc" id="L230">            List&lt;Object&gt; items = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            for (int i = 0; i &lt; Array.getLength(value); i++) {</span>
-<span class="fc" id="L232">                items.add(Array.get(value, i));</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L320">            return &quot;&quot;;</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        } else if (value.getClass().isArray()) {</span>
+<span class="fc" id="L322">            List&lt;Object&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">            for (int i = 0; i &lt; Array.getLength(value); i++) {</span>
+<span class="fc" id="L324">                items.add(Array.get(value, i));</span>
             }
-<span class="fc" id="L234">            return lines(items);</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        } else if (value instanceof Iterable&lt;?&gt; iterable) {</span>
-<span class="fc" id="L236">            List&lt;Object&gt; items = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L237">            iterable.forEach(items::add);</span>
-<span class="fc" id="L238">            return lines(items);</span>
+<span class="fc" id="L326">            return lines(items);</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        } else if (value instanceof Iterable&lt;?&gt; iterable) {</span>
+<span class="fc" id="L328">            List&lt;Object&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L329">            iterable.forEach(items::add);</span>
+<span class="fc" id="L330">            return lines(items);</span>
         }
-<span class="fc" id="L240">        return String.valueOf(value);</span>
+<span class="fc" id="L332">        return String.valueOf(value);</span>
     }
 
     private static String lines(List&lt;Object&gt; items) {
-<span class="fc" id="L244">        return items.stream().map(String::valueOf).collect(Collectors.joining(&quot;\n&quot;));</span>
+<span class="fc" id="L336">        return items.stream().map(String::valueOf).collect(Collectors.joining(&quot;\n&quot;));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

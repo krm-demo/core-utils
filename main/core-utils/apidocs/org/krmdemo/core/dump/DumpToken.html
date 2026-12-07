@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/11c67715dc87b3b8c38c93d629eaf699cb3abbdb">sources at 11c67715dc87</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/173df8d3be0cd1e72075b781f634150381a628bd">sources at 173df8d3be0c</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -60,16 +60,20 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
+<li><a href="#%3Cinit%3E(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String,boolean,boolean)" tabindex="0">DumpToken(DumpToken.Kind, String, boolean, boolean)</a></li>
 <li><a href="#%3Cinit%3E(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String)" tabindex="0">DumpToken(DumpToken.Kind, String)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#marked(boolean,boolean)" tabindex="0">marked(boolean, boolean)</a></li>
 <li><a href="#toString()" tabindex="0">toString()</a></li>
 <li><a href="#hashCode()" tabindex="0">hashCode()</a></li>
 <li><a href="#equals(java.lang.Object)" tabindex="0">equals(Object)</a></li>
 <li><a href="#kind()" tabindex="0">kind()</a></li>
 <li><a href="#text()" tabindex="0">text()</a></li>
+<li><a href="#readOnly()" tabindex="0">readOnly()</a></li>
+<li><a href="#highlighted()" tabindex="0">highlighted()</a></li>
 </ol>
 </li>
 </ol>
@@ -88,15 +92,20 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Record Components:</dt>
 <dd><code><span id="param-kind">kind</span></code> - what this piece is</dd>
-<dd><code><span id="param-text">text</span></code> - raw text of this piece
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/11c67715dc87b3b8c38c93d629eaf699cb3abbdb/core-utils/src/main/java/org/krmdemo/core/dump/DumpToken.java#L13" title="core-utils/src/main/java/org/krmdemo/core/dump/DumpToken.java on GitHub (11c67715dc87b3b8c38c93d629eaf699cb3abbdb)">DumpToken.java:13</a> &middot; tests: <span class="cu-tested cu-tested-none" title="no results for org.krmdemo.core.dump.DumpTokenTest">⚪ not tested</span></p></dd>
+<dd><code><span id="param-text">text</span></code> - raw text of this piece</dd>
+<dd><code><span id="param-readOnly">readOnly</span></code> - a part of a read-only property</dd>
+<dd><code><span id="param-highlighted">highlighted</span></code> - a part of something highlighted
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/173df8d3be0cd1e72075b781f634150381a628bd/core-utils/src/main/java/org/krmdemo/core/dump/DumpToken.java#L18" title="core-utils/src/main/java/org/krmdemo/core/dump/DumpToken.java on GitHub (173df8d3be0cd1e72075b781f634150381a628bd)">DumpToken.java:18</a> &middot; tests: <span class="cu-tested cu-tested-none" title="no results for org.krmdemo.core.dump.DumpTokenTest">⚪ not tested</span></p></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-13">DumpToken</a></span>(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">DumpToken</a></span>(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text, boolean&nbsp;readOnly, boolean&nbsp;highlighted)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">A piece of a dumped line: its <a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump"><code>DumpToken.Kind</code></a> decides how a <a href="DumpTheme.html" title="class in org.krmdemo.core.dump"><code>DumpTheme</code></a> colors it,
-the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (renderers escape it for their target).</div>
+the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (renderers escape it for their target).
+
+Two marks change how it looks on top of its kind: <a href="#readOnly()"><code>readOnly()</code></a> (a property that Jackson writes but cannot
+read back, see <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><code>JsonReadOnly</code></a>) and <a href="#highlighted()"><code>highlighted()</code></a> (chosen by a JsonPath).</div>
 </div>
 </section>
 <section class="summary">
@@ -128,7 +137,12 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String)" class="member-name-link">DumpToken</a><wbr>(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String,boolean,boolean)" class="member-name-link">DumpToken</a><wbr>(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text,
+ boolean&nbsp;readOnly,
+ boolean&nbsp;highlighted)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates an instance of a <code>DumpToken</code> record class.</div>
 </div>
 </div>
@@ -155,19 +169,33 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#kind()" class="member-name-link">kind</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#highlighted()" class="member-name-link">highlighted</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-highlighted"><code>highlighted</code></a> record component.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#kind()" class="member-name-link">kind</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-kind"><code>kind</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text()" class="member-name-link">text</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#marked(boolean,boolean)" class="member-name-link">marked</a><wbr>(boolean&nbsp;readOnly,
+ boolean&nbsp;highlighted)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readOnly()" class="member-name-link">readOnly</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-readOnly"><code>readOnly</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text()" class="member-name-link">text</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-text"><code>text</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
 </div>
@@ -188,16 +216,34 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String)">
+<section class="detail" id="&lt;init&gt;(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String,boolean,boolean)">
 <h3>DumpToken</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-39">DumpToken</a></span><wbr><span class="parameters">(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-46">DumpToken</a></span><wbr><span class="parameters">(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text,
+ boolean&nbsp;readOnly,
+ boolean&nbsp;highlighted)</span></div>
 <div class="block">Creates an instance of a <code>DumpToken</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>kind</code> - the value for the <a href="#param-kind"><code>kind</code></a> record component</dd>
 <dd><code>text</code> - the value for the <a href="#param-text"><code>text</code></a> record component</dd>
+<dd><code>readOnly</code> - the value for the <a href="#param-readOnly"><code>readOnly</code></a> record component</dd>
+<dd><code>highlighted</code> - the value for the <a href="#param-highlighted"><code>highlighted</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String)">
+<h3>DumpToken</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-55">DumpToken</a></span><wbr><span class="parameters">(<a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a>&nbsp;kind,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>kind</code> - what this piece is</dd>
+<dd><code>text</code> - raw text of this piece</dd>
 </dl>
 </div>
 </section>
@@ -211,10 +257,26 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="marked(boolean,boolean)">
+<h3>marked</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-64">marked</a></span><wbr><span class="parameters">(boolean&nbsp;readOnly,
+ boolean&nbsp;highlighted)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>readOnly</code> - a part of a read-only property</dd>
+<dd><code>highlighted</code> - a part of something highlighted</dd>
+<dt>Returns:</dt>
+<dd>this piece with these marks (spaces never take marks)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-13">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">toString</a></span>()</div>
 <div class="block">Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -229,7 +291,7 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <section class="detail" id="hashCode()">
 <h3>hashCode</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-13">hashCode</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">hashCode</a></span>()</div>
 <div class="block">Returns a hash code value for this object. The value is derived from the hash code of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -244,8 +306,8 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-13">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
-<div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>.</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
+<div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>; primitive components are compared with the <code>compare</code> method from their corresponding wrapper classes.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></code></dd>
@@ -261,7 +323,7 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <section class="detail" id="kind()">
 <h3>kind</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-13">kind</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">kind</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-kind"><code>kind</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -274,11 +336,37 @@ the <a href="#text()"><code>text()</code></a> is the raw, unescaped text (render
 <section class="detail" id="text()">
 <h3>text</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-13">text</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">text</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-text"><code>text</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-text"><code>text</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="readOnly()">
+<h3>readOnly</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">readOnly</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-readOnly"><code>readOnly</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-readOnly"><code>readOnly</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="highlighted()">
+<h3>highlighted</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpToken.html#line-18">highlighted</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-highlighted"><code>highlighted</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-highlighted"><code>highlighted</code></a> record component</dd>
 </dl>
 </div>
 </section>

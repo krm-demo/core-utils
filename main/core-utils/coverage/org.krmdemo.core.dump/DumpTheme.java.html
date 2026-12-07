@@ -23,6 +23,7 @@ import java.util.Objects;
  * @param colors      color of each kind of token, {@code #rrggbb}; kinds without a color use the foreground
  * @param ansi        ANSI SGR code of each kind of token (like {@code &quot;34&quot;} for blue); kinds without one stay plain
  * @param mode        how colors are written into HTML and SVG
+ * @param marks       how the two marks of a token look: {@link MarkStyle#NONE} for no marks
  * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
  */
 public record DumpTheme(
@@ -31,19 +32,37 @@ public record DumpTheme(
     String foreground,
     Map&lt;DumpToken.Kind, String&gt; colors,
     Map&lt;DumpToken.Kind, String&gt; ansi,
-    Mode mode
+    Mode mode,
+    MarkStyle marks
 ) {
+    /**
+     * How the marks of a {@link DumpToken} look: a read-only part in its own color and italic, a highlighted part on
+     * a background (a marker pen), in HTML, SVG and ANSI. A {@code null} value leaves that mark invisible.
+     *
+     * @param readOnlyColor       text color of a read-only part, {@code #rrggbb}
+     * @param readOnlyAnsi        ANSI SGR codes of a read-only part, like {@code &quot;3;33&quot;} (italic yellow)
+     * @param highlightBackground background of a highlighted part, {@code #rrggbb}
+     * @param highlightAnsi       ANSI SGR codes added to a highlighted part, like {@code &quot;43&quot;} (yellow background)
+     */
+<span class="fc" id="L47">    public record MarkStyle(String readOnlyColor, String readOnlyAnsi, String highlightBackground, String highlightAnsi) {</span>
+        /** marks are not shown */
+<span class="fc" id="L49">        public static final MarkStyle NONE = new MarkStyle(null, null, null, null);</span>
+        /** amber italic for read-only, a light yellow marker for highlights */
+<span class="fc" id="L51">        public static final MarkStyle LIGHT = new MarkStyle(&quot;#9a6700&quot;, &quot;3;33&quot;, &quot;#fff3a3&quot;, &quot;43&quot;);</span>
+        /** amber italic for read-only, a dark yellow marker for highlights */
+<span class="fc" id="L53">        public static final MarkStyle DARK = new MarkStyle(&quot;#d29922&quot;, &quot;3;93&quot;, &quot;#5a4a00&quot;, &quot;43&quot;);</span>
+    }
 
     /**
      * How a theme puts its colors into HTML and SVG.
      */
-<span class="fc" id="L40">    public enum Mode {</span>
+<span class="fc" id="L59">    public enum Mode {</span>
         /** hex colors right in the markup */
-<span class="fc" id="L42">        INLINE,</span>
+<span class="fc" id="L61">        INLINE,</span>
         /** CSS variables {@code --cu-dump-&lt;kind&gt;} with the hex colors as fallbacks */
-<span class="fc" id="L44">        CSS_VARS,</span>
+<span class="fc" id="L63">        CSS_VARS,</span>
         /** CSS classes {@code cu-dump-&lt;kind&gt;} only */
-<span class="fc" id="L46">        CSS_CLASSES</span>
+<span class="fc" id="L65">        CSS_CLASSES</span>
     }
 
     /**
@@ -54,37 +73,119 @@ public record DumpTheme(
      * @param ansi        ANSI SGR code of each kind of token
      * @param mode        how colors are written into HTML and SVG
      */
-<span class="fc" id="L57">    public DumpTheme {</span>
-<span class="fc" id="L58">        Objects.requireNonNull(name, &quot;name&quot;);</span>
-<span class="fc" id="L59">        Objects.requireNonNull(background, &quot;background&quot;);</span>
-<span class="fc" id="L60">        Objects.requireNonNull(foreground, &quot;foreground&quot;);</span>
-<span class="fc" id="L61">        colors = Map.copyOf(colors);</span>
-<span class="fc" id="L62">        ansi = Map.copyOf(ansi);</span>
-<span class="fc" id="L63">        Objects.requireNonNull(mode, &quot;mode&quot;);</span>
-<span class="fc" id="L64">    }</span>
+<span class="fc" id="L76">    public DumpTheme {</span>
+<span class="fc" id="L77">        Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L78">        Objects.requireNonNull(background, &quot;background&quot;);</span>
+<span class="fc" id="L79">        Objects.requireNonNull(foreground, &quot;foreground&quot;);</span>
+<span class="fc" id="L80">        colors = Map.copyOf(colors);</span>
+<span class="fc" id="L81">        ansi = Map.copyOf(ansi);</span>
+<span class="fc" id="L82">        Objects.requireNonNull(mode, &quot;mode&quot;);</span>
+<span class="fc" id="L83">        Objects.requireNonNull(marks, &quot;marks&quot;);</span>
+<span class="fc" id="L84">    }</span>
+
+    /**
+     * A theme with the marks of {@link MarkStyle#LIGHT}.
+     *
+     * @param name        a short name used in CSS class names
+     * @param background  background color
+     * @param foreground  default text color
+     * @param colors      color of each kind of token
+     * @param ansi        ANSI SGR code of each kind of token
+     * @param mode        how colors are written into HTML and SVG
+     */
+    public DumpTheme(String name, String background, String foreground,
+                     Map&lt;DumpToken.Kind, String&gt; colors, Map&lt;DumpToken.Kind, String&gt; ansi, Mode mode) {
+<span class="nc" id="L98">        this(name, background, foreground, colors, ansi, mode, MarkStyle.LIGHT);</span>
+<span class="nc" id="L99">    }</span>
 
     /** dark blue keys, green strings, blue numbers, purple keywords, grey punctuation on white */
-<span class="fc" id="L67">    public static final DumpTheme LIGHT = new DumpTheme(&quot;light&quot;, &quot;#ffffff&quot;, &quot;#1f2328&quot;,</span>
-<span class="fc" id="L68">        kinds(&quot;#808080&quot;, &quot;#000080&quot;, &quot;#008000&quot;, &quot;#1750eb&quot;, &quot;#800080&quot;, &quot;#800080&quot;),</span>
-<span class="fc" id="L69">        kinds(&quot;90&quot;, &quot;34&quot;, &quot;32&quot;, &quot;36&quot;, &quot;35&quot;, &quot;35&quot;),</span>
-        Mode.INLINE);
+<span class="fc" id="L102">    public static final DumpTheme LIGHT = new DumpTheme(&quot;light&quot;, &quot;#ffffff&quot;, &quot;#1f2328&quot;,</span>
+<span class="fc" id="L103">        kinds(&quot;#808080&quot;, &quot;#000080&quot;, &quot;#008000&quot;, &quot;#1750eb&quot;, &quot;#800080&quot;, &quot;#800080&quot;),</span>
+<span class="fc" id="L104">        kinds(&quot;90&quot;, &quot;34&quot;, &quot;32&quot;, &quot;36&quot;, &quot;35&quot;, &quot;35&quot;),</span>
+        Mode.INLINE, MarkStyle.LIGHT);
 
     /** the look of a dark terminal (GitHub dark colors) */
-<span class="fc" id="L73">    public static final DumpTheme DARK = new DumpTheme(&quot;dark&quot;, &quot;#0d1117&quot;, &quot;#e6edf3&quot;,</span>
-<span class="fc" id="L74">        kinds(&quot;#8b949e&quot;, &quot;#79c0ff&quot;, &quot;#a5d6ff&quot;, &quot;#ffa657&quot;, &quot;#ff7b72&quot;, &quot;#d2a8ff&quot;),</span>
-<span class="fc" id="L75">        kinds(&quot;90&quot;, &quot;94&quot;, &quot;96&quot;, &quot;93&quot;, &quot;91&quot;, &quot;95&quot;),</span>
-        Mode.INLINE);
+<span class="fc" id="L108">    public static final DumpTheme DARK = new DumpTheme(&quot;dark&quot;, &quot;#0d1117&quot;, &quot;#e6edf3&quot;,</span>
+<span class="fc" id="L109">        kinds(&quot;#8b949e&quot;, &quot;#79c0ff&quot;, &quot;#a5d6ff&quot;, &quot;#ffa657&quot;, &quot;#ff7b72&quot;, &quot;#d2a8ff&quot;),</span>
+<span class="fc" id="L110">        kinds(&quot;90&quot;, &quot;94&quot;, &quot;96&quot;, &quot;93&quot;, &quot;91&quot;, &quot;95&quot;),</span>
+        Mode.INLINE, MarkStyle.DARK);
 
     /** no colors at all */
-<span class="fc" id="L79">    public static final DumpTheme PLAIN = new DumpTheme(&quot;plain&quot;, &quot;#ffffff&quot;, &quot;#000000&quot;,</span>
-<span class="fc" id="L80">        Map.of(), Map.of(), Mode.INLINE);</span>
+<span class="fc" id="L114">    public static final DumpTheme PLAIN = new DumpTheme(&quot;plain&quot;, &quot;#ffffff&quot;, &quot;#000000&quot;,</span>
+<span class="fc" id="L115">        Map.of(), Map.of(), Mode.INLINE, MarkStyle.NONE);</span>
 
     /**
      * @param mode how colors are written into HTML and SVG
      * @return the same colors with another {@link Mode}
      */
     public DumpTheme withMode(Mode mode) {
-<span class="fc" id="L87">        return new DumpTheme(name, background, foreground, colors, ansi, mode);</span>
+<span class="fc" id="L122">        return new DumpTheme(name, background, foreground, colors, ansi, mode, marks);</span>
+    }
+
+    /**
+     * @param marks how the marks look
+     * @return the same colors with other marks ({@link MarkStyle#NONE} hides them)
+     */
+    public DumpTheme withMarks(MarkStyle marks) {
+<span class="nc" id="L130">        return new DumpTheme(name, background, foreground, colors, ansi, mode, marks);</span>
+    }
+
+    /**
+     * @param token a token
+     * @return the ANSI SGR codes of that token with its marks, or {@code null} for plain text
+     */
+    String ansiCodes(DumpToken token) {
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (token.kind() == DumpToken.Kind.SPACE) {</span>
+<span class="fc" id="L139">            return null;</span>
+        }
+<span class="pc bpc" id="L141" title="1 of 4 branches missed.">        String code = token.readOnly() &amp;&amp; marks.readOnlyAnsi() != null ? marks.readOnlyAnsi() : ansi.get(token.kind());</span>
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">        if (token.highlighted() &amp;&amp; marks.highlightAnsi() != null) {</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            code = code == null ? marks.highlightAnsi() : code + &quot;;&quot; + marks.highlightAnsi();</span>
+        }
+<span class="fc" id="L145">        return code;</span>
+    }
+
+    /**
+     * @param token a token
+     * @return the CSS declarations of that token with its marks (without the background), or &quot;&quot; for plain text
+     */
+    String cssStyle(DumpToken token) {
+<span class="fc" id="L153">        StringBuilder css = new StringBuilder();</span>
+<span class="fc bfc" id="L154" title="All 4 branches covered.">        if (token.readOnly() &amp;&amp; marks.readOnlyColor() != null) {</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">            css.append(&quot;color:&quot;).append(mode == Mode.CSS_VARS</span>
+<span class="pc" id="L156">                ? &quot;var(--cu-dump-read-only,&quot; + marks.readOnlyColor() + &quot;)&quot; : marks.readOnlyColor())</span>
+<span class="fc" id="L157">                .append(&quot;;font-style:italic&quot;);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        } else if (colored(token.kind())) {</span>
+<span class="fc" id="L159">            css.append(&quot;color:&quot;).append(cssColor(token.kind()));</span>
+        }
+<span class="fc" id="L161">        return css.toString();</span>
+    }
+
+    /**
+     * @param token a token
+     * @return the CSS value of the background of a highlighted token, or {@code null}
+     */
+    String cssHighlight(DumpToken token) {
+<span class="pc bpc" id="L169" title="1 of 6 branches missed.">        if (!token.highlighted() || marks.highlightBackground() == null || token.kind() == DumpToken.Kind.SPACE) {</span>
+<span class="fc" id="L170">            return null;</span>
+        }
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">        return mode == Mode.CSS_VARS</span>
+<span class="pc" id="L173">            ? &quot;var(--cu-dump-highlight,&quot; + marks.highlightBackground() + &quot;)&quot; : marks.highlightBackground();</span>
+    }
+
+    /**
+     * @param token a token
+     * @return the CSS classes of that token with its marks ({@link Mode#CSS_CLASSES}), or &quot;&quot; for plain text
+     */
+    String cssClasses(DumpToken token) {
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        StringBuilder classes = new StringBuilder(colored(token.kind()) ? cssClass(token.kind()) : &quot;&quot;);</span>
+<span class="pc bpc" id="L182" title="1 of 4 branches missed.">        if (token.readOnly() &amp;&amp; token.kind() != DumpToken.Kind.SPACE) {</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">            classes.append(classes.isEmpty() ? &quot;&quot; : &quot; &quot;).append(&quot;cu-dump-read-only&quot;);</span>
+        }
+<span class="pc bpc" id="L185" title="1 of 4 branches missed.">        if (token.highlighted() &amp;&amp; token.kind() != DumpToken.Kind.SPACE) {</span>
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">            classes.append(classes.isEmpty() ? &quot;&quot; : &quot; &quot;).append(&quot;cu-dump-highlight&quot;);</span>
+        }
+<span class="fc" id="L188">        return classes.toString();</span>
     }
 
     /**
@@ -92,7 +193,7 @@ public record DumpTheme(
      * @return the hex color of that kind, or the {@link #foreground()} color
      */
     public String color(DumpToken.Kind kind) {
-<span class="fc" id="L95">        return colors.getOrDefault(kind, foreground);</span>
+<span class="fc" id="L196">        return colors.getOrDefault(kind, foreground);</span>
     }
 
     /**
@@ -100,7 +201,7 @@ public record DumpTheme(
      * @return the CSS class of that kind, like {@code cu-dump-key}
      */
     public static String cssClass(DumpToken.Kind kind) {
-<span class="fc" id="L103">        return &quot;cu-dump-&quot; + kind.name().toLowerCase();</span>
+<span class="fc" id="L204">        return &quot;cu-dump-&quot; + kind.name().toLowerCase();</span>
     }
 
     /**
@@ -108,33 +209,33 @@ public record DumpTheme(
      * @return CSS value of the color of that kind according to the {@link #mode()}
      */
     String cssColor(DumpToken.Kind kind) {
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        return mode == Mode.CSS_VARS</span>
-<span class="fc" id="L112">            ? &quot;var(--&quot; + cssClass(kind) + &quot;,&quot; + color(kind) + &quot;)&quot;</span>
-<span class="fc" id="L113">            : color(kind);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        return mode == Mode.CSS_VARS</span>
+<span class="fc" id="L213">            ? &quot;var(--&quot; + cssClass(kind) + &quot;,&quot; + color(kind) + &quot;)&quot;</span>
+<span class="fc" id="L214">            : color(kind);</span>
     }
 
     String cssBackground() {
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        return mode == Mode.CSS_VARS ? &quot;var(--cu-dump-bg,&quot; + background + &quot;)&quot; : background;</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        return mode == Mode.CSS_VARS ? &quot;var(--cu-dump-bg,&quot; + background + &quot;)&quot; : background;</span>
     }
 
     String cssForeground() {
-<span class="fc bfc" id="L121" title="All 2 branches covered.">        return mode == Mode.CSS_VARS ? &quot;var(--cu-dump-fg,&quot; + foreground + &quot;)&quot; : foreground;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        return mode == Mode.CSS_VARS ? &quot;var(--cu-dump-fg,&quot; + foreground + &quot;)&quot; : foreground;</span>
     }
 
     boolean colored(DumpToken.Kind kind) {
-<span class="fc bfc" id="L125" title="All 4 branches covered.">        return kind != DumpToken.Kind.SPACE &amp;&amp; colors.containsKey(kind);</span>
+<span class="fc bfc" id="L226" title="All 4 branches covered.">        return kind != DumpToken.Kind.SPACE &amp;&amp; colors.containsKey(kind);</span>
     }
 
     private static Map&lt;DumpToken.Kind, String&gt; kinds(
         String punct, String key, String string, String number, String bool, String nul) {
-<span class="fc" id="L130">        Map&lt;DumpToken.Kind, String&gt; map = new EnumMap&lt;&gt;(DumpToken.Kind.class);</span>
-<span class="fc" id="L131">        map.put(DumpToken.Kind.PUNCT, punct);</span>
-<span class="fc" id="L132">        map.put(DumpToken.Kind.KEY, key);</span>
-<span class="fc" id="L133">        map.put(DumpToken.Kind.STRING, string);</span>
-<span class="fc" id="L134">        map.put(DumpToken.Kind.NUMBER, number);</span>
-<span class="fc" id="L135">        map.put(DumpToken.Kind.BOOLEAN, bool);</span>
-<span class="fc" id="L136">        map.put(DumpToken.Kind.NULL, nul);</span>
-<span class="fc" id="L137">        return map;</span>
+<span class="fc" id="L231">        Map&lt;DumpToken.Kind, String&gt; map = new EnumMap&lt;&gt;(DumpToken.Kind.class);</span>
+<span class="fc" id="L232">        map.put(DumpToken.Kind.PUNCT, punct);</span>
+<span class="fc" id="L233">        map.put(DumpToken.Kind.KEY, key);</span>
+<span class="fc" id="L234">        map.put(DumpToken.Kind.STRING, string);</span>
+<span class="fc" id="L235">        map.put(DumpToken.Kind.NUMBER, number);</span>
+<span class="fc" id="L236">        map.put(DumpToken.Kind.BOOLEAN, bool);</span>
+<span class="fc" id="L237">        map.put(DumpToken.Kind.NULL, nul);</span>
+<span class="fc" id="L238">        return map;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

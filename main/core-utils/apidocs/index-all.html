@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/11c67715dc87b3b8c38c93d629eaf699cb3abbdb">sources at 11c67715dc87</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/173df8d3be0cd1e72075b781f634150381a628bd">sources at 173df8d3be0c</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -205,6 +205,15 @@ and the stream of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/ja
 <dd>
 <div class="block">Dumps any object as JSON or YAML: plain text, text with ANSI colors, HTML or SVG.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.Part.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">CuDump.Part</a> - Enum Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
+<dd>
+<div class="block">What a highlight by a JsonPath marks.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a> - Enum Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
+<dd>
+<div class="block">How the read-only properties of a dump look: properties that Jackson writes but cannot read back, like a
+derived <code>getDurationText()</code> or <code>isHasEvents()</code> (see <a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><code>JsonReadOnly</code></a>).</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.Syntax.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a> - Enum Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
 <dd>
 <div class="block">The syntax of a dump.</div>
@@ -281,6 +290,10 @@ and stream or var-args-arrays of <a href="https://docs.oracle.com/en/java/javase
 <dd>
 <div class="block">the look of a dark terminal (GitHub dark colors)</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#DARK" class="member-name-link">DARK</a> - Static variable in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">amber italic for read-only, a dark yellow marker for highlights</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#dashed()" class="member-name-link">dashed()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/time/CoreDateTimeUtils.html#DATE_TIME_PARTS_DESERIALIZER" class="member-name-link">DATE_TIME_PARTS_DESERIALIZER</a> - Static variable in class org.krmdemo.core.time.<a href="org/krmdemo/core/time/CoreDateTimeUtils.html" title="class in org.krmdemo.core.time">CoreDateTimeUtils</a></dt>
@@ -329,6 +342,12 @@ Each part can be shown in its own column, so a list of events sorted by time sta
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#dumpAsJsonHtml(java.lang.Object)" class="member-name-link">dumpAsJsonHtml(Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpUtils.html#dumpAsJsonString(java.lang.Object)" class="member-name-link">dumpAsJsonString(Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
+<dd>
+<div class="block">JSON to store, send or compare, not to read with eyes: one line without spaces, and without the read-only
+properties (what Jackson writes but cannot read back, like a derived <code>getDurationText()</code>), so
+<code>CuJson.jsonValueFromString(dumpAsJsonString(x), X.class)</code> gives <code>x</code> back.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#dumpAsJsonSvg(java.lang.Object)" class="member-name-link">dumpAsJsonSvg(Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#dumpAsJsonTxt(java.lang.Object)" class="member-name-link">dumpAsJsonTxt(Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
@@ -369,7 +388,16 @@ Each part can be shown in its own column, so a list of events sorted by time sta
 </dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.util.Map,org.krmdemo.core.dump.DumpTheme.Mode)" class="member-name-link">DumpTheme(String, String, String, Map, Map, DumpTheme.Mode)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
+<div class="block">A theme with the marks of <a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#LIGHT"><code>DumpTheme.MarkStyle.LIGHT</code></a>.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.util.Map,org.krmdemo.core.dump.DumpTheme.Mode,org.krmdemo.core.dump.DumpTheme.MarkStyle)" class="member-name-link">DumpTheme(String, String, String, Map, Map, DumpTheme.Mode, DumpTheme.MarkStyle)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
+<dd>
 <div class="block">Creates an instance of a <code>DumpTheme</code> record class.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" class="type-name-link" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a> - Record Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
+<dd>
+<div class="block">How the marks of a <a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump"><code>DumpToken</code></a> look: a read-only part in its own color and italic, a highlighted part on
+a background (a marker pen), in HTML, SVG and ANSI.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.Mode.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">DumpTheme.Mode</a> - Enum Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
 <dd>
@@ -381,6 +409,8 @@ Each part can be shown in its own column, so a list of events sorted by time sta
 the <a href="org/krmdemo/core/dump/DumpToken.html#text()"><code>DumpToken.text()</code></a> is the raw, unescaped text (renderers escape it for their target).</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/DumpToken.html#%3Cinit%3E(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String)" class="member-name-link">DumpToken(DumpToken.Kind, String)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpToken.html#%3Cinit%3E(org.krmdemo.core.dump.DumpToken.Kind,java.lang.String,boolean,boolean)" class="member-name-link">DumpToken(DumpToken.Kind, String, boolean, boolean)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>DumpToken</code> record class.</div>
 </dd>
@@ -426,6 +456,10 @@ or its key or value is <code>null</code> (JDK's collectors reject those) or blan
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpToken.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
@@ -450,6 +484,10 @@ or its key or value is <code>null</code> (JDK's collectors reject those) or blan
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/LaTeXSvg.html#escape(java.lang.String)" class="member-name-link">escape(String)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.html#except(java.lang.String...)" class="member-name-link">except(String...)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>
+<div class="block">What these JsonPaths select is left out.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#extrema(java.util.function.DoubleUnaryOperator,double,double)" class="member-name-link">extrema(DoubleUnaryOperator, double, double)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -610,6 +648,10 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpToken.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
@@ -632,6 +674,24 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 <dd>
 <div class="block">This method could be used to check whether the multi-line output ends with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#lineSeparator()" title="class or interface in java.lang" class="external-link"><code>new-line</code></a>-symbol(s),
 because in most cases it's quite impossible to realize that fact visually (unless using different background).</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.html#highlight(java.lang.String)" class="member-name-link">highlight(String)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>
+<div class="block">Highlights the names and the values that a JsonPath selects.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.html#highlight(java.lang.String,org.krmdemo.core.dump.CuDump.Part)" class="member-name-link">highlight(String, CuDump.Part)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#highlightAnsi()" class="member-name-link">highlightAnsi()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.MarkStyle.html#param-highlightAnsi"><code>highlightAnsi</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#highlightBackground()" class="member-name-link">highlightBackground()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.MarkStyle.html#param-highlightBackground"><code>highlightBackground</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpToken.html#highlighted()" class="member-name-link">highlighted()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpToken.html#param-highlighted"><code>highlighted</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/sysinfo/CuSystemInfo.html#hostName()" class="member-name-link">hostName()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/CuSystemInfo.html" title="class in org.krmdemo.core.sysinfo">CuSystemInfo</a></dt>
 <dd>
@@ -691,6 +751,8 @@ either in HTML-attributes (for HTTP-URL parameter - additional URL-encoding shou
 <dd>
 <div class="block">Comparing on equality on <b>the third part</b> of <a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> with <b>the previous</b> linked value</div>
 </dd>
+<dt><a href="org/krmdemo/core/json/JsonReadOnly.html#isReadOnly(com.fasterxml.jackson.databind.JavaType,java.lang.String)" class="member-name-link">isReadOnly(JavaType, String)</a> - Method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/time/LinkedDateTimePartsMap.LinkedParts.html#isTheSameAsNext()" class="member-name-link">isTheSameAsNext()</a> - Method in class org.krmdemo.core.time.<a href="org/krmdemo/core/time/LinkedDateTimePartsMap.LinkedParts.html" title="class in org.krmdemo.core.time">LinkedDateTimePartsMap.LinkedParts</a></dt>
 <dd>
 <div class="block">Allows to determine whether to display all three parts of these linked date-time parts (not used now),
@@ -783,6 +845,18 @@ where the type of elements is determined by passed <code>itemClass</code>.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/json/CuJson.html#jsonObjFromString(java.lang.String)" class="member-name-link">jsonObjFromString(String)</a> - Static method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/json/JsonReadOnly.html" class="type-name-link" title="class in org.krmdemo.core.json">JsonReadOnly</a> - Class in <a href="org/krmdemo/core/json/package-summary.html">org.krmdemo.core.json</a></dt>
+<dd>
+<div class="block">The <i>read-only</i> properties of a type: Jackson writes them, but cannot read them back.</div>
+</dd>
+<dt><a href="org/krmdemo/core/json/JsonReadOnly.html#%3Cinit%3E(com.fasterxml.jackson.databind.ObjectMapper)" class="member-name-link">JsonReadOnly(ObjectMapper)</a> - Constructor for class org.krmdemo.core.json.<a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/json/CuJson.html#jsonString(java.lang.Object)" class="member-name-link">jsonString(Object)</a> - Static method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
+<dd>
+<div class="block">JSON to store or to send: one line without spaces, and without the read-only properties (what Jackson writes
+but cannot read back, see <a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><code>JsonReadOnly</code></a>), so <code>jsonValueFromString(jsonString(x), X.class)</code>
+gives <code>x</code> back.</div>
+</dd>
 <dt><a href="org/krmdemo/core/json/CuJson.html#jsonTreeFromFile(java.io.File)" class="member-name-link">jsonTreeFromFile(File)</a> - Static method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/json/CuJson.html#jsonTreeFromResource(java.lang.String)" class="member-name-link">jsonTreeFromResource(String)</a> - Static method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
@@ -810,14 +884,32 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/json/CuJson.html#jsonValueFromString(java.lang.String,com.fasterxml.jackson.databind.JavaType)" class="member-name-link">jsonValueFromString(String, JavaType)</a> - Static method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/json/CuJson.html#jsonValueFromString(java.lang.String,java.lang.Class)" class="member-name-link">jsonValueFromString(String, Class)</a> - Static method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:K">K</h2>
 <dl class="index">
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#katex()" class="member-name-link">katex()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.Part.html#KEY" class="member-name-link">KEY</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></dt>
+<dd>
+<div class="block">the name of a selected property</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html#KEY" class="member-name-link">KEY</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></dt>
+<dd>
+<div class="block">the name of the property is marked (the default)</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpToken.Kind.html#KEY" class="member-name-link">KEY</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></dt>
 <dd>
 <div class="block">the name of an object property (mapping key)</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.Part.html#KEY_AND_VALUE" class="member-name-link">KEY_AND_VALUE</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></dt>
+<dd>
+<div class="block">both</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html#KEY_AND_VALUE" class="member-name-link">KEY_AND_VALUE</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></dt>
+<dd>
+<div class="block">the name and the value are marked</div>
 </dd>
 <dt><a href="org/krmdemo/core/collect/CuStreams.html#keyValue(K,V)" class="member-name-link">keyValue(K, V)</a> - Static method in class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/CuStreams.html" title="class in org.krmdemo.core.collect">CuStreams</a></dt>
 <dd>
@@ -853,6 +945,10 @@ what the formula is, and each output asks for its own form, with the same colors
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#LIGHT" class="member-name-link">LIGHT</a> - Static variable in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
 <div class="block">dark blue keys, green strings, blue numbers, purple keywords, grey punctuation on white</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#LIGHT" class="member-name-link">LIGHT</a> - Static variable in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">amber italic for read-only, a light yellow marker for highlights</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#line(java.util.Collection,java.lang.String)" class="member-name-link">line(Collection, String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
@@ -948,15 +1044,30 @@ where each line is an element of returning <a href="https://docs.oracle.com/en/j
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.html#MAPPER" class="member-name-link">MAPPER</a> - Static variable in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
 <dd>
-<div class="block">The Jackson mapper that turns objects into trees: <code>java.time</code> values and
-<a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed.</div>
+<div class="block">The Jackson mapper that turns objects into trees: <a href="org/krmdemo/core/json/CuJson.html#MAPPER"><code>CuJson.MAPPER</code></a>, the one that also reads them back
+(<code>java.time</code> values and <a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed).</div>
+</dd>
+<dt><a href="org/krmdemo/core/json/CuJson.html#MAPPER" class="member-name-link">MAPPER</a> - Static variable in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
+<dd>
+<div class="block">The one mapper of core-utils, for writing and for reading: <code>java.time</code> values and
+<a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed, unknown properties ignored.</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#mark(double,double,java.lang.String)" class="member-name-link">mark(double, double, String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpToken.html#marked(boolean,boolean)" class="member-name-link">marked(boolean, boolean)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#markExtrema()" class="member-name-link">markExtrema()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#markIntercepts()" class="member-name-link">markIntercepts()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.html#marks()" class="member-name-link">marks()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.html#param-marks"><code>marks</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">MarkStyle(String, String, String, String)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>MarkStyle</code> record class.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/MathExpr.html" class="type-name-link" title="class in org.krmdemo.core.plot">MathExpr</a> - Class in <a href="org/krmdemo/core/plot/package-summary.html">org.krmdemo.core.plot</a></dt>
 <dd>
 <div class="block">A function of one variable <code>x</code>, parsed from the way people write it: <code>x^2 - 2x - 3</code>,
@@ -1034,6 +1145,10 @@ but when the type of <code>key</code> is <a href="https://docs.oracle.com/en/jav
 <div class="block">A helper method that allows to instantiate any class with empty-constructor
 without necessity to handle multiple checked exceptions</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#NONE" class="member-name-link">NONE</a> - Static variable in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">marks are not shown</div>
+</dd>
 <dt><a href="org/krmdemo/core/time/DateTimeParts.html#now()" class="member-name-link">now()</a> - Static method in class org.krmdemo.core.time.<a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time">DateTimeParts</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/time/DateTimeParts.html#NOW_PROVIDER" class="member-name-link">NOW_PROVIDER</a> - Static variable in class org.krmdemo.core.time.<a href="org/krmdemo/core/time/DateTimeParts.html" title="class in org.krmdemo.core.time">DateTimeParts</a></dt>
@@ -1059,6 +1174,10 @@ without necessity to handle multiple checked exceptions</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.html#of(org.krmdemo.core.dump.CuDump.Syntax,java.lang.Object)" class="member-name-link">of(CuDump.Syntax, Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.html#only(java.lang.String...)" class="member-name-link">only(String...)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>
+<div class="block">Only what these JsonPaths select is dumped, with everything in it and the way to it from the root.</div>
+</dd>
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#op()" class="member-name-link">op()</a> - Method in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/package-summary.html">org.krmdemo.core</a> - package org.krmdemo.core</dt>
@@ -1155,6 +1274,10 @@ back to original instance of <a href="org/krmdemo/core/time/DateTimeParts.html" 
 </dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#plain()" class="member-name-link">plain()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html#PLAIN" class="member-name-link">PLAIN</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></dt>
+<dd>
+<div class="block">like every other property</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#PLAIN" class="member-name-link">PLAIN</a> - Static variable in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
 <div class="block">no colors at all</div>
@@ -1208,6 +1331,10 @@ are escaped with <code>StringEscapeUtils.escapeJava(String)</code>, which is ver
 and convenient when the content of the result map is going to be represented as JSON or YAML,
 but some values like <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#lineSeparator()" title="class or interface in java.lang" class="external-link"><code>System.lineSeparator()</code></a> requires to be escaped.</div>
 </dd>
+<dt><a href="org/krmdemo/core/json/JsonReadOnly.html#propertiesOf(com.fasterxml.jackson.databind.JavaType)" class="member-name-link">propertiesOf(JavaType)</a> - Method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/json/JsonReadOnly.html#propertiesOf(java.lang.Class)" class="member-name-link">propertiesOf(Class)</a> - Method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/io/CuProperties.html#propsMapFromFile(java.io.File)" class="member-name-link">propsMapFromFile(File)</a> - Static method in class org.krmdemo.core.io.<a href="org/krmdemo/core/io/CuProperties.html" title="class in org.krmdemo.core.io">CuProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/io/CuProperties.html#propsMapFromURL(java.net.URL)" class="member-name-link">propsMapFromURL(URL)</a> - Static method in class org.krmdemo.core.io.<a href="org/krmdemo/core/io/CuProperties.html" title="class in org.krmdemo.core.io">CuProperties</a></dt>
@@ -1283,6 +1410,24 @@ which are <b>sorted</b> in <b>descending</b> order, but <b>not distinct</b>.</di
 </dd>
 <dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#read(java.nio.file.Path)" class="member-name-link">read(Path)</a> - Static method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/json/CuJson.html#READ_ONLY" class="member-name-link">READ_ONLY</a> - Static variable in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/CuJson.html" title="class in org.krmdemo.core.json">CuJson</a></dt>
+<dd>
+<div class="block">the read-only properties of the types, as <a href="org/krmdemo/core/json/CuJson.html#MAPPER"><code>CuJson.MAPPER</code></a> writes and reads them</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpToken.html#readOnly()" class="member-name-link">readOnly()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpToken.html#param-readOnly"><code>readOnly</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.html#readOnly(org.krmdemo.core.dump.CuDump.ReadOnly)" class="member-name-link">readOnly(CuDump.ReadOnly)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#readOnlyAnsi()" class="member-name-link">readOnlyAnsi()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.MarkStyle.html#param-readOnlyAnsi"><code>readOnlyAnsi</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#readOnlyColor()" class="member-name-link">readOnlyColor()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.MarkStyle.html#param-readOnlyColor"><code>readOnlyColor</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/io/CuFiles.html#removePathSilent(java.nio.file.Path)" class="member-name-link">removePathSilent(Path)</a> - Static method in class org.krmdemo.core.io.<a href="org/krmdemo/core/io/CuFiles.html" title="class in org.krmdemo.core.io">CuFiles</a></dt>
 <dd>
 <div class="block">The same as <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#deleteIfExists(java.nio.file.Path)" title="class or interface in java.nio.file" class="external-link"><code>Files.deleteIfExists(Path)</code></a>, but ignore any kind of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link"><code>IOException</code></a>.</div>
@@ -1585,6 +1730,10 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.html#toString()" class="member-name-link">toString()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html#toString()" class="member-name-link">toString()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#toString()" class="member-name-link">toString()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
@@ -1639,7 +1788,19 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 </dl>
 <h2 class="title" id="I:V">V</h2>
 <dl class="index">
+<dt><a href="org/krmdemo/core/dump/CuDump.Part.html#VALUE" class="member-name-link">VALUE</a> - Enum constant in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></dt>
+<dd>
+<div class="block">the selected value, everything in it</div>
+</dd>
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.Part.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
@@ -1656,6 +1817,16 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#values()" class="member-name-link">values()</a> - Static method in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.Part.html#values()" class="member-name-link">values()</a> - Static method in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html#values()" class="member-name-link">values()</a> - Static method in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
@@ -1686,7 +1857,11 @@ the order they are declared.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/LaTeXSvg.html#width(java.lang.String,double)" class="member-name-link">width(String, double)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/DumpTheme.html#withMarks(org.krmdemo.core.dump.DumpTheme.MarkStyle)" class="member-name-link">withMarks(DumpTheme.MarkStyle)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#withMode(org.krmdemo.core.dump.DumpTheme.Mode)" class="member-name-link">withMode(DumpTheme.Mode)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/json/JsonReadOnly.html#withoutReadOnly()" class="member-name-link">withoutReadOnly()</a> - Method in class org.krmdemo.core.json.<a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:X">X</h2>

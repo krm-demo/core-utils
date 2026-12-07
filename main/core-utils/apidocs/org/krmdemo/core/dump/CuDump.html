@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/11c67715dc87b3b8c38c93d629eaf699cb3abbdb">sources at 11c67715dc87</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/173df8d3be0cd1e72075b781f634150381a628bd">sources at 173df8d3be0c</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -72,6 +72,11 @@ loadScripts(document, 'script');</script>
 <li><a href="#theme(org.krmdemo.core.dump.DumpTheme)" tabindex="0">theme(DumpTheme)</a></li>
 <li><a href="#terminal(java.lang.String)" tabindex="0">terminal(String)</a></li>
 <li><a href="#fontSize(int)" tabindex="0">fontSize(int)</a></li>
+<li><a href="#readOnly(org.krmdemo.core.dump.CuDump.ReadOnly)" tabindex="0">readOnly(CuDump.ReadOnly)</a></li>
+<li><a href="#only(java.lang.String...)" tabindex="0">only(String...)</a></li>
+<li><a href="#except(java.lang.String...)" tabindex="0">except(String...)</a></li>
+<li><a href="#highlight(java.lang.String)" tabindex="0">highlight(String)</a></li>
+<li><a href="#highlight(java.lang.String,org.krmdemo.core.dump.CuDump.Part)" tabindex="0">highlight(String, CuDump.Part)</a></li>
 <li><a href="#syntax()" tabindex="0">syntax()</a></li>
 <li><a href="#lines()" tabindex="0">lines()</a></li>
 <li><a href="#text()" tabindex="0">text()</a></li>
@@ -98,7 +103,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-50">CuDump</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-51">CuDump</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Dumps any object as JSON or YAML: plain text, text with ANSI colors, HTML or SVG.
 <p>
@@ -127,7 +132,7 @@ CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a 
 </code></pre>
 </div>
 
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/11c67715dc87b3b8c38c93d629eaf699cb3abbdb/core-utils/src/main/java/org/krmdemo/core/dump/CuDump.java#L50" title="core-utils/src/main/java/org/krmdemo/core/dump/CuDump.java on GitHub (11c67715dc87b3b8c38c93d629eaf699cb3abbdb)">CuDump.java:50</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ jsonText_emptyContainersAndScalars(), ✅ [1] value = &quot;&quot;, ✅ [2] value = &quot; lead&quot;, ✅ [3] value = &quot;trail &quot;, ✅ [4] value = &quot;true&quot;, ✅ [5] value = &quot;No&quot;, ✅ [6] value = &quot;null&quot;, ✅ [7] value = &quot;~&quot;, ✅ [8] value = &quot;007&quot;, ✅ [9] value = &quot;1.5&quot;, ✅ [10] value = &quot;-3&quot;, ✅ [11] value = &quot;0x1F&quot;, ✅ [12] value = &quot;.inf&quot;, ✅ [13] value = &quot;2026-12-03&quot;, ✅ [14] value = &quot;- dash&quot;, ✅ [15] value = &quot;a: b&quot;, ✅ [16] value = &quot;x #comment&quot;, ✅ [17] value = &quot;key:&quot;, ✅ [18] value = &quot;#hash&quot;, ✅ [19] value = &quot;&amp;anchor&quot;, ✅ [20] value = &quot;*alias&quot;, ✅ [21] value = &quot;!tag&quot;, ✅ [22] value = &quot;{a}&quot;, ✅ [23] value = &quot;[a]&quot;, ✅ [24] value = &quot;&#39;single&quot;, ✅ [25] value = &quot;\&quot;double&quot;, ✅ [26] value = &quot;line1\nline2&quot;, ✅ [27] value = &quot;y&quot;, ✅ [28] value = &quot;N&quot;, ✅ [1] value = &quot;plain&quot;, ✅ [2] value = &quot;core-utils&quot;, ✅ [3] value = &quot;a:b&quot;, ✅ [4] value = &quot;x#y&quot;, ✅ [5] value = &quot;hello world&quot;, ✅ [6] value = &quot;v21.30&quot;, ✅ [7] value = &quot;C:\\dir&quot;, ✅ [8] value = &quot;ümlaut&quot;, ✅ [9] value = &quot;1.2.3&quot;, ✅ yamlText_keepsTypes(), ✅ html_cssVariablesAndClasses(), ✅ ansi_colorsTokensButNotSpaces(), ✅ save_choosesFormatByExtension(Path), ✅ jsonText_keepsTypes(), ✅ html_escapesMarkup(), ✅ fontSize_mustBePositive(), ✅ svgDataUri_decodesToSvg(), ✅ [1] syntax = &quot;JSON&quot;, terminal = &quot;false&quot;, ✅ [2] syntax = &quot;YAML&quot;, terminal = &quot;false&quot;, ✅ [3] syntax = &quot;JSON&quot;, terminal = &quot;true&quot;, ✅ [4] syntax = &quot;YAML&quot;, terminal = &quot;true&quot;, ✅ dumpUtils_delegatesToDump(), ✅ jsonText_isValidJson(), ✅ yaml_nestedSequencesAndMappings()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.dump.CuDumpTest.html">CuDumpTest</a>: 53 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/11c67715dc87b3b8c38c93d629eaf699cb3abbdb/core-utils/src/test/java/org/krmdemo/core/dump/CuDumpTest.java">source</a></span></p></div>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/173df8d3be0cd1e72075b781f634150381a628bd/core-utils/src/main/java/org/krmdemo/core/dump/CuDump.java#L51" title="core-utils/src/main/java/org/krmdemo/core/dump/CuDump.java on GitHub (173df8d3be0cd1e72075b781f634150381a628bd)">CuDump.java:51</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ jsonText_emptyContainersAndScalars(), ✅ [1] value = &quot;&quot;, ✅ [2] value = &quot; lead&quot;, ✅ [3] value = &quot;trail &quot;, ✅ [4] value = &quot;true&quot;, ✅ [5] value = &quot;No&quot;, ✅ [6] value = &quot;null&quot;, ✅ [7] value = &quot;~&quot;, ✅ [8] value = &quot;007&quot;, ✅ [9] value = &quot;1.5&quot;, ✅ [10] value = &quot;-3&quot;, ✅ [11] value = &quot;0x1F&quot;, ✅ [12] value = &quot;.inf&quot;, ✅ [13] value = &quot;2026-12-03&quot;, ✅ [14] value = &quot;- dash&quot;, ✅ [15] value = &quot;a: b&quot;, ✅ [16] value = &quot;x #comment&quot;, ✅ [17] value = &quot;key:&quot;, ✅ [18] value = &quot;#hash&quot;, ✅ [19] value = &quot;&amp;anchor&quot;, ✅ [20] value = &quot;*alias&quot;, ✅ [21] value = &quot;!tag&quot;, ✅ [22] value = &quot;{a}&quot;, ✅ [23] value = &quot;[a]&quot;, ✅ [24] value = &quot;&#39;single&quot;, ✅ [25] value = &quot;\&quot;double&quot;, ✅ [26] value = &quot;line1\nline2&quot;, ✅ [27] value = &quot;y&quot;, ✅ [28] value = &quot;N&quot;, ✅ [1] value = &quot;plain&quot;, ✅ [2] value = &quot;core-utils&quot;, ✅ [3] value = &quot;a:b&quot;, ✅ [4] value = &quot;x#y&quot;, ✅ [5] value = &quot;hello world&quot;, ✅ [6] value = &quot;v21.30&quot;, ✅ [7] value = &quot;C:\\dir&quot;, ✅ [8] value = &quot;ümlaut&quot;, ✅ [9] value = &quot;1.2.3&quot;, ✅ yamlText_keepsTypes(), ✅ html_cssVariablesAndClasses(), ✅ ansi_colorsTokensButNotSpaces(), ✅ save_choosesFormatByExtension(Path), ✅ jsonText_keepsTypes(), ✅ html_escapesMarkup(), ✅ fontSize_mustBePositive(), ✅ svgDataUri_decodesToSvg(), ✅ [1] syntax = &quot;JSON&quot;, terminal = &quot;false&quot;, ✅ [2] syntax = &quot;YAML&quot;, terminal = &quot;false&quot;, ✅ [3] syntax = &quot;JSON&quot;, terminal = &quot;true&quot;, ✅ [4] syntax = &quot;YAML&quot;, terminal = &quot;true&quot;, ✅ dumpUtils_delegatesToDump(), ✅ jsonText_isValidJson(), ✅ yaml_nestedSequencesAndMappings()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.dump.CuDumpTest.html">CuDumpTest</a>: 53 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/173df8d3be0cd1e72075b781f634150381a628bd/core-utils/src/test/java/org/krmdemo/core/dump/CuDumpTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -141,6 +146,17 @@ CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a 
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Class</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="CuDump.Part.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">What a highlight by a JsonPath marks.</div>
+</div>
+<div class="col-first odd-row-color"><code>static enum&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="CuDump.ReadOnly.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">How the read-only properties of a dump look: properties that Jackson writes but cannot read back, like a
+derived <code>getDurationText()</code> or <code>isHasEvents()</code> (see <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><code>JsonReadOnly</code></a>).</div>
+</div>
 <div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="CuDump.Syntax.html" class="type-name-link" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></code></div>
 <div class="col-last even-row-color">
@@ -161,8 +177,8 @@ CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a 
 <div class="col-first even-row-color"><code>static final com.fasterxml.jackson.databind.ObjectMapper</code></div>
 <div class="col-second even-row-color"><code><a href="#MAPPER" class="member-name-link">MAPPER</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The Jackson mapper that turns objects into trees: <code>java.time</code> values and
-<a href="../time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed.</div>
+<div class="block">The Jackson mapper that turns objects into trees: <a href="../json/CuJson.html#MAPPER"><code>CuJson.MAPPER</code></a>, the one that also reads them back
+(<code>java.time</code> values and <a href="../time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed).</div>
 </div>
 </div>
 </section>
@@ -182,64 +198,86 @@ CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a 
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ansi()" class="member-name-link">ansi</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fontSize(int)" class="member-name-link">fontSize</a><wbr>(int&nbsp;fontSizePx)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#html()" class="member-name-link">html</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#except(java.lang.String...)" class="member-name-link">except</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">What these JsonPaths select is left out.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fontSize(int)" class="member-name-link">fontSize</a><wbr>(int&nbsp;fontSizePx)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#highlight(java.lang.String)" class="member-name-link">highlight</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonPath)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Highlights the names and the values that a JsonPath selects.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#highlight(java.lang.String,org.krmdemo.core.dump.CuDump.Part)" class="member-name-link">highlight</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonPath,
+ <a href="CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a>&nbsp;part)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#htmlPage(java.lang.String)" class="member-name-link">htmlPage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#html()" class="member-name-link">html</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#json(java.lang.Object)" class="member-name-link">json</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a>&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lines()" class="member-name-link">lines</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(org.krmdemo.core.dump.CuDump.Syntax,java.lang.Object)" class="member-name-link">of</a><wbr>(<a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a>&nbsp;syntax,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#htmlPage(java.lang.String)" class="member-name-link">htmlPage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#json(java.lang.Object)" class="member-name-link">json</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a>&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lines()" class="member-name-link">lines</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(org.krmdemo.core.dump.CuDump.Syntax,java.lang.Object)" class="member-name-link">of</a><wbr>(<a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a>&nbsp;syntax,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#only(java.lang.String...)" class="member-name-link">only</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Only what these JsonPaths select is dumped, with everything in it and the way to it from the root.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#print(java.io.PrintStream)" class="member-name-link">print</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html" title="class or interface in java.io" class="external-link">PrintStream</a>&nbsp;out)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Prints the dump: with ANSI colors when the stream is the console of an interactive terminal,
 as plain text otherwise.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(java.nio.file.Path)" class="member-name-link">save</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readOnly(org.krmdemo.core.dump.CuDump.ReadOnly)" class="member-name-link">readOnly</a><wbr>(<a href="CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a>&nbsp;readOnly)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#save(java.nio.file.Path)" class="member-name-link">save</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Saves the dump in the format that the file extension asks for:
 <code>.svg</code> - <a href="#svg()"><code>svg()</code></a>, <code>.html</code>/<code>.htm</code> - <a href="#htmlPage(java.lang.String)"><code>htmlPage(String)</code></a>,
 <code>.ansi</code> - <a href="#ansi()"><code>ansi()</code></a>, anything else - <a href="#text()"><code>text()</code></a>.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svgDataUri()" class="member-name-link">svgDataUri</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syntax()" class="member-name-link">syntax</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminal(java.lang.String)" class="member-name-link">terminal</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svgDataUri()" class="member-name-link">svgDataUri</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text()" class="member-name-link">text</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#syntax()" class="member-name-link">syntax</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#theme(org.krmdemo.core.dump.DumpTheme)" class="member-name-link">theme</a><wbr>(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminal(java.lang.String)" class="member-name-link">terminal</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text()" class="member-name-link">text</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#theme(org.krmdemo.core.dump.DumpTheme)" class="member-name-link">theme</a><wbr>(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.fasterxml.jackson.databind.JsonNode</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#toTree(java.lang.Object)" class="member-name-link">toTree</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#yaml(java.lang.Object)" class="member-name-link">yaml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static com.fasterxml.jackson.databind.JsonNode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#toTree(java.lang.Object)" class="member-name-link">toTree</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#yaml(java.lang.Object)" class="member-name-link">yaml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -261,9 +299,9 @@ as plain text otherwise.</div>
 <section class="detail" id="MAPPER">
 <h3>MAPPER</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.ObjectMapper</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-66">MAPPER</a></span></div>
-<div class="block">The Jackson mapper that turns objects into trees: <code>java.time</code> values and
-<a href="../time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed.</div>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.ObjectMapper</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-67">MAPPER</a></span></div>
+<div class="block">The Jackson mapper that turns objects into trees: <a href="../json/CuJson.html#MAPPER"><code>CuJson.MAPPER</code></a>, the one that also reads them back
+(<code>java.time</code> values and <a href="../time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed).</div>
 </div>
 </section>
 </li>
@@ -279,7 +317,7 @@ as plain text otherwise.</div>
 <section class="detail" id="json(java.lang.Object)">
 <h3>json</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-91">json</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-124">json</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>value</code> - any object (or a <code>JsonNode</code>)</dd>
@@ -293,7 +331,7 @@ as plain text otherwise.</div>
 <section class="detail" id="yaml(java.lang.Object)">
 <h3>yaml</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-99">yaml</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-132">yaml</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>value</code> - any object (or a <code>JsonNode</code>)</dd>
@@ -307,7 +345,7 @@ as plain text otherwise.</div>
 <section class="detail" id="of(org.krmdemo.core.dump.CuDump.Syntax,java.lang.Object)">
 <h3>of</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-108">of</a></span><wbr><span class="parameters">(<a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a>&nbsp;syntax,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-141">of</a></span><wbr><span class="parameters">(<a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a>&nbsp;syntax,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -323,7 +361,7 @@ as plain text otherwise.</div>
 <section class="detail" id="toTree(java.lang.Object)">
 <h3>toTree</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-116">toTree</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-149">toTree</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>value</code> - any object</dd>
@@ -337,7 +375,7 @@ as plain text otherwise.</div>
 <section class="detail" id="theme(org.krmdemo.core.dump.DumpTheme)">
 <h3>theme</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-124">theme</a></span><wbr><span class="parameters">(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-157">theme</a></span><wbr><span class="parameters">(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>theme</code> - colors to use</dd>
@@ -351,7 +389,7 @@ as plain text otherwise.</div>
 <section class="detail" id="terminal(java.lang.String)">
 <h3>terminal</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-132">terminal</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-167">terminal</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>title</code> - the title of the window (like the command that printed the dump), or <code>null</code></dd>
@@ -365,7 +403,7 @@ as plain text otherwise.</div>
 <section class="detail" id="fontSize(int)">
 <h3>fontSize</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-140">fontSize</a></span><wbr><span class="parameters">(int&nbsp;fontSizePx)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-176">fontSize</a></span><wbr><span class="parameters">(int&nbsp;fontSizePx)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>fontSizePx</code> - font size of HTML and SVG output in pixels</dd>
@@ -376,10 +414,85 @@ as plain text otherwise.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="readOnly(org.krmdemo.core.dump.CuDump.ReadOnly)">
+<h3>readOnly</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-188">readOnly</a></span><wbr><span class="parameters">(<a href="CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a>&nbsp;readOnly)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>readOnly</code> - how the read-only properties look (<a href="CuDump.ReadOnly.html#KEY"><code>CuDump.ReadOnly.KEY</code></a> by default)</dd>
+<dt>Returns:</dt>
+<dd>the same dump with read-only properties shown so</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="only(java.lang.String...)">
+<h3>only</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-200">only</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</span></div>
+<div class="block">Only what these JsonPaths select is dumped, with everything in it and the way to it from the root.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>jsonPaths</code> - JsonPaths, like <code>$.name</code> or <code>$.tasks[?(@.done == false)]</code></dd>
+<dt>Returns:</dt>
+<dd>the same dump of less</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="except(java.lang.String...)">
+<h3>except</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-211">except</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</span></div>
+<div class="block">What these JsonPaths select is left out.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>jsonPaths</code> - JsonPaths, like <code>$..password</code> or <code>$.tasks[*].log</code></dd>
+<dt>Returns:</dt>
+<dd>the same dump of less</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="highlight(java.lang.String)">
+<h3>highlight</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-222">highlight</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonPath)</span></div>
+<div class="block">Highlights the names and the values that a JsonPath selects.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>jsonPath</code> - a JsonPath, like <code>$..[?(@.balance &lt; 0)].balance</code></dd>
+<dt>Returns:</dt>
+<dd>the same dump with a highlight</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="highlight(java.lang.String,org.krmdemo.core.dump.CuDump.Part)">
+<h3>highlight</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-231">highlight</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonPath,
+ <a href="CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a>&nbsp;part)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>jsonPath</code> - a JsonPath</dd>
+<dd><code>part</code> - what to highlight: the name of a selected property, the value, both</dd>
+<dt>Returns:</dt>
+<dd>the same dump with a highlight</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="syntax()">
 <h3>syntax</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-150">syntax</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-254">syntax</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the syntax of this dump</dd>
@@ -391,7 +504,7 @@ as plain text otherwise.</div>
 <section class="detail" id="lines()">
 <h3>lines</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a>&gt;&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-157">lines</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a>&gt;&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-261">lines</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the lines of the dump as tokens (for custom renderers)</dd>
@@ -403,7 +516,7 @@ as plain text otherwise.</div>
 <section class="detail" id="text()">
 <h3>text</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-166">text</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-294">text</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the dump as plain text, lines separated by <code>'\n'</code>, without a line break at the end</dd>
@@ -415,7 +528,7 @@ as plain text otherwise.</div>
 <section class="detail" id="ansi()">
 <h3>ansi</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-180">ansi</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-308">ansi</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the dump as text with ANSI color sequences (for a terminal), without a line break at the end</dd>
@@ -427,7 +540,7 @@ as plain text otherwise.</div>
 <section class="detail" id="print(java.io.PrintStream)">
 <h3>print</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-204">print</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html" title="class or interface in java.io" class="external-link">PrintStream</a>&nbsp;out)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-332">print</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html" title="class or interface in java.io" class="external-link">PrintStream</a>&nbsp;out)</span></div>
 <div class="block">Prints the dump: with ANSI colors when the stream is the console of an interactive terminal,
 as plain text otherwise.</div>
 <dl class="notes">
@@ -441,7 +554,7 @@ as plain text otherwise.</div>
 <section class="detail" id="html()">
 <h3>html</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-226">html</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-354">html</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the dump as an HTML fragment: a <code>&lt;pre class="cu-dump cu-dump-json"&gt;</code> element</dd>
@@ -453,7 +566,7 @@ as plain text otherwise.</div>
 <section class="detail" id="htmlPage(java.lang.String)">
 <h3>htmlPage</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-262">htmlPage</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-393">htmlPage</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>title</code> - the title of the page</dd>
@@ -467,7 +580,7 @@ as plain text otherwise.</div>
 <section class="detail" id="svg()">
 <h3>svg</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-284">svg</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-415">svg</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the dump as a standalone SVG picture (a terminal window if <a href="#terminal(java.lang.String)"><code>terminal(String)</code></a> was set): the letters are
@@ -480,7 +593,7 @@ paths (LM Mono 10), so it needs no font and looks the same in every browser and 
 <section class="detail" id="svgDataUri()">
 <h3>svgDataUri</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-345">svgDataUri</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-485">svgDataUri</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the <a href="#svg()"><code>svg()</code></a> as a <code>data:</code> URI, for <code>&lt;img src="..."&gt;</code></dd>
@@ -492,7 +605,7 @@ paths (LM Mono 10), so it needs no font and looks the same in every browser and 
 <section class="detail" id="save(java.nio.file.Path)">
 <h3>save</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-361">save</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-501">save</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
 <div class="block">Saves the dump in the format that the file extension asks for:
 <code>.svg</code> - <a href="#svg()"><code>svg()</code></a>, <code>.html</code>/<code>.htm</code> - <a href="#htmlPage(java.lang.String)"><code>htmlPage(String)</code></a>,
 <code>.ansi</code> - <a href="#ansi()"><code>ansi()</code></a>, anything else - <a href="#text()"><code>text()</code></a>.
@@ -510,7 +623,7 @@ Missing parent directories are created.</div>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-382">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuDump.html#line-522">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>

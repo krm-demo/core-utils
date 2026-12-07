@@ -10,22 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders templates: {@code th-tool process [--output OUTPUT] TEMPLATE...}.
- * &lt;pre&gt;
- * &amp;lt;execution&amp;gt;
- *   &amp;lt;id&amp;gt;readme&amp;lt;/id&amp;gt;
- *   &amp;lt;goals&amp;gt;&amp;lt;goal&amp;gt;process&amp;lt;/goal&amp;gt;&amp;lt;/goals&amp;gt;
- *   &amp;lt;configuration&amp;gt;
- *     &amp;lt;templates&amp;gt;&amp;lt;template&amp;gt;README.md.th&amp;lt;/template&amp;gt;&amp;lt;/templates&amp;gt;
- *     &amp;lt;output&amp;gt;README.md&amp;lt;/output&amp;gt;
- *   &amp;lt;/configuration&amp;gt;
- * &amp;lt;/execution&amp;gt;
- * &lt;/pre&gt;
+ * Renders templates, as th-tool process --output OUTPUT TEMPLATE... does: the parameters templates (one template
+ * element each) and output (a file or a directory). Runs in generate-resources.
+ * Examples: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md#maven
  */
 @Mojo(name = &quot;process&quot;, defaultPhase = LifecyclePhase.GENERATE_RESOURCES, threadSafe = true)
-<span class="nc" id="L26">public class ProcessMojo extends AbstractThToolMojo {</span>
+<span class="nc" id="L18">public class ProcessMojo extends AbstractThToolMojo {</span>
 
-    /** the templates ({@code *.th}) */
+    /** the templates (*.th) */
     @Parameter(required = true)
     protected List&lt;File&gt; templates;
 
@@ -35,15 +27,15 @@ import java.util.List;
 
     @Override
     protected List&lt;String&gt; commandArgs() throws MojoExecutionException {
-<span class="nc" id="L38">        List&lt;String&gt; args = new ArrayList&lt;&gt;(List.of(&quot;process&quot;));</span>
-<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (output != null) {</span>
-<span class="nc" id="L40">            args.add(&quot;--output&quot;);</span>
-<span class="nc" id="L41">            args.add(output.getAbsolutePath());</span>
+<span class="nc" id="L30">        List&lt;String&gt; args = new ArrayList&lt;&gt;(List.of(&quot;process&quot;));</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">        if (output != null) {</span>
+<span class="nc" id="L32">            args.add(&quot;--output&quot;);</span>
+<span class="nc" id="L33">            args.add(output.getAbsolutePath());</span>
         }
-<span class="nc bnc" id="L43" title="All 2 branches missed.">        for (File template : templates) {</span>
-<span class="nc" id="L44">            args.add(template.getAbsolutePath());</span>
-<span class="nc" id="L45">        }</span>
-<span class="nc" id="L46">        return args;</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        for (File template : templates) {</span>
+<span class="nc" id="L36">            args.add(template.getAbsolutePath());</span>
+<span class="nc" id="L37">        }</span>
+<span class="nc" id="L38">        return args;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

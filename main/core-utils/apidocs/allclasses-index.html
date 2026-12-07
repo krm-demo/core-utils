@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/11c67715dc87b3b8c38c93d629eaf699cb3abbdb">sources at 11c67715dc87</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/173df8d3be0cd1e72075b781f634150381a628bd">sources at 173df8d3be0c</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -89,6 +89,15 @@ and the stream of <a href="https://docs.oracle.com/en/java/javase/21/docs/api/ja
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Dumps any object as JSON or YAML: plain text, text with ANSI colors, HTML or SVG.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/CuDump.Part.html" title="enum class in org.krmdemo.core.dump">CuDump.Part</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="block">What a highlight by a JsonPath marks.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/CuDump.ReadOnly.html" title="enum class in org.krmdemo.core.dump">CuDump.ReadOnly</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="block">How the read-only properties of a dump look: properties that Jackson writes but cannot read back, like a
+derived <code>getDurationText()</code> or <code>isHasEvents()</code> (see <a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><code>JsonReadOnly</code></a>).</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/CuDump.Syntax.html" title="enum class in org.krmdemo.core.dump">CuDump.Syntax</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab3">
@@ -164,28 +173,37 @@ Each part can be shown in its own column, so a list of events sorted by time sta
 <div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Colors of a dump: one color per <a href="org/krmdemo/core/dump/DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump"><code>DumpToken.Kind</code></a>, plus the background and the default text color.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/DumpTheme.Mode.html" title="enum class in org.krmdemo.core.dump">DumpTheme.Mode</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/DumpTheme.MarkStyle.html" title="class in org.krmdemo.core.dump">DumpTheme.MarkStyle</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="block">How the marks of a <a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump"><code>DumpToken</code></a> look: a read-only part in its own color and italic, a highlighted part on
+a background (a marker pen), in HTML, SVG and ANSI.</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/DumpTheme.Mode.html" title="enum class in org.krmdemo.core.dump">DumpTheme.Mode</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">How a theme puts its colors into HTML and SVG.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">A piece of a dumped line: its <a href="org/krmdemo/core/dump/DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump"><code>DumpToken.Kind</code></a> decides how a <a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump"><code>DumpTheme</code></a> colors it,
 the <a href="org/krmdemo/core/dump/DumpToken.html#text()"><code>DumpToken.text()</code></a> is the raw, unescaped text (renderers escape it for their target).</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="org/krmdemo/core/dump/DumpToken.Kind.html" title="enum class in org.krmdemo.core.dump">DumpToken.Kind</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Kinds of tokens that JSON and YAML layouts produce.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Shortcuts to <a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> for the most common cases: an object as JSON or YAML text, HTML or SVG
 with the default <a href="org/krmdemo/core/dump/DumpTheme.html#LIGHT"><code>DumpTheme.LIGHT</code></a> colors.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">What a jar file tells about itself, read at once by <a href="org/krmdemo/core/sysinfo/JarFileInfo.html#read(java.nio.file.Path)"><code>JarFileInfo.read(Path)</code></a> (the jar is closed afterwards):
 its manifest and the Maven projects packed in it.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/json/JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">The <i>read-only</i> properties of a type: Jackson writes them, but cannot read them back.</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">

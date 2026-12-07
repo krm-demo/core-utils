@@ -10,21 +10,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Copies a directory and renders its templates on the way:
- * {@code th-tool process-dir --input-dir INPUT --output-dir OUTPUT --clean-output [PATTERN...]}.
- * &lt;pre&gt;
- * &amp;lt;execution&amp;gt;
- *   &amp;lt;id&amp;gt;site&amp;lt;/id&amp;gt;
- *   &amp;lt;goals&amp;gt;&amp;lt;goal&amp;gt;process-dir&amp;lt;/goal&amp;gt;&amp;lt;/goals&amp;gt;
- *   &amp;lt;configuration&amp;gt;
- *     &amp;lt;inputDir&amp;gt;src/site&amp;lt;/inputDir&amp;gt;
- *     &amp;lt;outputDir&amp;gt;${project.build.directory}/site&amp;lt;/outputDir&amp;gt;
- *   &amp;lt;/configuration&amp;gt;
- * &amp;lt;/execution&amp;gt;
- * &lt;/pre&gt;
+ * Copies a directory and renders its templates on the way, as th-tool process-dir --input-dir INPUT --output-dir
+ * OUTPUT --clean-output does: the parameters inputDir, outputDir (default target/th-tool), cleanOutput and patterns.
+ * Runs in generate-resources.
+ * Examples: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md#maven
  */
 @Mojo(name = &quot;process-dir&quot;, defaultPhase = LifecyclePhase.GENERATE_RESOURCES, threadSafe = true)
-<span class="nc" id="L27">public class ProcessDirMojo extends AbstractThToolMojo {</span>
+<span class="nc" id="L19">public class ProcessDirMojo extends AbstractThToolMojo {</span>
 
     /** the directory to copy and render */
     @Parameter(property = &quot;th-tool.inputDir&quot;, required = true)
@@ -44,15 +36,15 @@ import java.util.List;
 
     @Override
     protected List&lt;String&gt; commandArgs() throws MojoExecutionException {
-<span class="nc" id="L47">        List&lt;String&gt; args = new ArrayList&lt;&gt;(List.of(&quot;process-dir&quot;,</span>
-<span class="nc" id="L48">            &quot;--input-dir&quot;, inputDir.getAbsolutePath(), &quot;--output-dir&quot;, outputDir.getAbsolutePath()));</span>
-<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (cleanOutput) {</span>
-<span class="nc" id="L50">            args.add(&quot;--clean-output&quot;);</span>
+<span class="nc" id="L39">        List&lt;String&gt; args = new ArrayList&lt;&gt;(List.of(&quot;process-dir&quot;,</span>
+<span class="nc" id="L40">            &quot;--input-dir&quot;, inputDir.getAbsolutePath(), &quot;--output-dir&quot;, outputDir.getAbsolutePath()));</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (cleanOutput) {</span>
+<span class="nc" id="L42">            args.add(&quot;--clean-output&quot;);</span>
         }
-<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (patterns != null) {</span>
-<span class="nc" id="L53">            args.addAll(patterns);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (patterns != null) {</span>
+<span class="nc" id="L45">            args.addAll(patterns);</span>
         }
-<span class="nc" id="L55">        return args;</span>
+<span class="nc" id="L47">        return args;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
