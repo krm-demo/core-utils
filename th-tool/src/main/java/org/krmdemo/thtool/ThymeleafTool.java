@@ -69,7 +69,8 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
 @Command(name = "th-tool",
     versionProvider = ThymeleafTool.Version.class,
     subcommands = {
-        ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolExample.class,
+        ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolDiff.class,
+        ThymeleafToolExample.class,
         HelpCommand.class
     },
     mixinStandardHelpOptions = true,
@@ -92,7 +93,8 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
     exitCodeList = {
         "0:success",
         "1:an error while running: a template, a file, data",
-        "2:a wrong command line: an unknown command or option, a wrong value"
+        "2:a wrong command line: an unknown command or option, a wrong value",
+        "3:diff --exit-code: the files differ"
     }
 )
 @Slf4j

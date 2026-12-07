@@ -231,6 +231,14 @@ public final class ThToolExamples {
                 + " && th-tool process-dir --input-dir site --output-dir public",
             "render a directory of templates into another one",
             "rendered 1 and copied 0 files: site -> public", null, "public/index.html", "process-dir"),
+        ex("echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{\"langs\": [\"Java\", \"Kotlin\"], \"name\": \"Anna\"}' > b.json"
+                + " && th-tool diff a.yaml b.json",
+            "reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)",
+            "- name: Ann\n+ name: Anna\n  langs:\n  - Java\n+ - Kotlin", null, null, MAIN, "diff"),
+        ex("echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml"
+                + " && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml",
+            "the changes with their JsonPaths, the items of the list matched by their id",
+            "~ $[?(@.id == 1)].name: \"Ann\" -> \"Anna\"", null, null, "diff"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),
