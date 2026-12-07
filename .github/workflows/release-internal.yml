@@ -133,11 +133,15 @@ jobs:
           - Release catalog: https://krm-demo.github.io/core-utils/#v$VERSION
           - Documentation: https://krm-demo.github.io/core-utils/$VERSION/core-utils/
           - \`core-utils-$VERSION-bundle.zip\`: the signed Maven Central bundle that a public release uploads as it is
+          - \`th-tool-$VERSION.skill\`: the [Agent Skill](https://github.com/krm-demo/core-utils/tree/$VERSION/skills/th-tool) of th-tool, to upload into claude.ai
           - License: [Apache License 2.0](https://github.com/krm-demo/core-utils/blob/$VERSION/LICENSE) since 21.30.4; releases up to 21.30.3 were published under MIT
           EOF
+          # the Agent Skill of th-tool as one file, to upload into claude.ai (a zip with the folder th-tool/)
+          (cd skills && zip -qr "../build/th-tool-$VERSION.skill" th-tool)
           gh release create "$VERSION" --prerelease --title "$VERSION (internal)" \
             --notes-file build/release-notes.md --generate-notes \
-            "build/core-utils-$VERSION-bundle.zip" "build/core-utils-$VERSION-docs.zip" "build/th-tool-$VERSION.jar"
+            "build/core-utils-$VERSION-bundle.zip" "build/core-utils-$VERSION-docs.zip" "build/th-tool-$VERSION.jar" \
+            "build/th-tool-$VERSION.skill"
 
       - name: Upload the documentation for GitHub Pages
         uses: actions/upload-artifact@v7

@@ -1,0 +1,54 @@
+{
+  "skill_name": "th-tool",
+  "description": "Prompts for an agent, built from the gallery and the demo tests of th-tool. Run each with and without the skill (the skill-creator of Anthropic, or by hand) and compare the result with expected_output and the known-good files.",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draw the parabola y = x^2 - 2x - 3 as an SVG for my README, with its roots and its vertex marked. Use th-tool.",
+      "expected_output": "One th-tool command (eval or process) with a JSON spec {\"functions\": [{\"f\": \"x^2 - 2x - 3\"}], \"markIntercepts\": true, \"markExtrema\": true} and cu.plotOf(...).svg(); the SVG has paths only (no <text>, no font) and marks x = -1, x = 3 and the vertex (1, -4), like the known-good file.",
+      "files": ["examples/th-tool/gallery/rendered/parabola.svg"]
+    },
+    {
+      "id": 2,
+      "prompt": "Make an SVG picture of the formula e^{i\\pi} + 1 = 0 that looks like LaTeX on GitHub, without MathJax or fonts.",
+      "expected_output": "th-tool eval --output euler-formula.svg with cu.latex('e^{i\\\\pi} + 1 = 0').svg() (the backslash doubled inside the expression, or the LaTeX read from a JSON file); a standalone SVG of paths, no <text>.",
+      "files": ["examples/th-tool/gallery/rendered/euler-formula.svg"]
+    },
+    {
+      "id": 3,
+      "prompt": "Plot the Gaussian bell e^{-x^2/2} from -4 to 4 and write under it the formula of its integral, \\int_{-\\infty}^{\\infty} e^{-x^2/2} dx = \\sqrt{2\\pi}, as one SVG.",
+      "expected_output": "An SVG template that places cu.plotOf(spec) or its paths and cu.latex(f).paths(x, y, 'middle') in one <svg>, data in a JSON file passed with --var-file or --vars-dir; rendered with th-tool process; well-formed XML with no <text> (scripts/check.sh passes).",
+      "files": ["examples/th-tool/gallery/src/gauss.svg", "examples/th-tool/gallery/rendered/gauss.svg"]
+    },
+    {
+      "id": 4,
+      "prompt": "I have a directory of templates in src/ and the data in vars/var-gallery.json. Render all of it into rendered/, replacing what is there.",
+      "expected_output": "Exactly one command: th-tool --vars-dir vars process-dir --input-dir src --output-dir rendered --clean-output (not th-tool once per file).",
+      "files": ["examples/th-tool/gallery/vars/var-gallery.json"]
+    },
+    {
+      "id": 5,
+      "prompt": "Compare the three sigmoids 1/(1+e^{-x}), tanh x and x/sqrt(1+x^2) on one plot from -6 to 6, with LaTeX labels in the legend.",
+      "expected_output": "A JSON spec with x [-6, 6], three functions written as \"1/(1 + e^(-x))\", \"tanh(x)\", \"x/sqrt(1 + x^2)\", each with a LaTeX label; rendered by cu.plotOf(...).svg().",
+      "files": ["examples/th-tool/gallery/rendered/sigmoids.svg"]
+    },
+    {
+      "id": 6,
+      "prompt": "Show this JSON file as a colored YAML picture for the docs, highlighting the tasks that are not done: {\"todo\": [{\"task\": \"build\", \"done\": true}, {\"task\": \"deploy\", \"done\": false}]}",
+      "expected_output": "th-tool --var-file data=todo.json eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' data (or the expression inline, as in the examples of the help); an SVG of paths.",
+      "files": ["skills/th-tool/references/examples.md"]
+    },
+    {
+      "id": 7,
+      "prompt": "Turn the colored output of my test run, saved in out.txt with ANSI escape codes, into an SVG of a terminal window titled '$ ./gradlew test' for the README.",
+      "expected_output": "th-tool ansi --title '$ ./gradlew test' --output out.svg out.txt (optionally --theme dark); the colors of the escape sequences are kept.",
+      "files": ["skills/th-tool/references/commands.md"]
+    },
+    {
+      "id": 8,
+      "prompt": "My template fails with: error: card.html:3:9: cu has no 'splitWordList' - did you mean cu.splitWordsList(...)? Fix it and check that it renders.",
+      "expected_output": "The call renamed to cu.splitWordsList(...) as the message says, and scripts/check.sh card.html (or th-tool process) run again and passing.",
+      "files": ["skills/th-tool/scripts/check.sh"]
+    }
+  ]
+}

@@ -189,6 +189,7 @@ public final class ThToolDocs {
         }
         docs.put(HELP_SVG, helpSvg());
         docs.putAll(AnsiDocs.pictures());
+        docs.putAll(SkillDocs.files());
         return docs;
     }
 

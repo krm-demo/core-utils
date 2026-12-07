@@ -1,0 +1,21 @@
+{
+  "name": "krm-demo",
+  "owner": {
+    "name": "krm-demo",
+    "url": "https://github.com/krm-demo"
+  },
+  "metadata": {
+    "description": "Agent Skills of krm-demo: th-tool draws LaTeX formulas and plots as pure SVG and renders templates"
+  },
+  "plugins": [
+    {
+      "name": "th-tool",
+      "source": "./",
+      "description": "Render LaTeX formulas, plots and colored JSON/YAML as pure SVG, and Thymeleaf templates from JSON, YAML or XML data, with th-tool",
+      "homepage": "https://github.com/krm-demo/core-utils/tree/main/skills/th-tool",
+      "license": "Apache-2.0",
+      "strict": false,
+      "skills": ["./skills/th-tool"]
+    }
+  ]
+}
