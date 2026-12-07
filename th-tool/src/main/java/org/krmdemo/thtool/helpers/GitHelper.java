@@ -226,7 +226,7 @@ public class GitHelper {
      *
      * @return new or previously built instance of {@link ReleaseCatalog release-catalog}
      */
-    public ReleaseCatalog getReleaseCatalog() {
+    public synchronized ReleaseCatalog getReleaseCatalog() {
         if (this.releaseCatalog == null) {
             this.releaseCatalog = new ReleaseCatalog(this.getGitLog());
         }

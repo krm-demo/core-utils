@@ -355,6 +355,70 @@ class ThymeleafToolCliTest {
         assertThat(newOut.resolve("index.html")).exists();
     }
 
+    // ------------------------------------------ process-dir --threads ---------------------------------
+
+    /** every file under a directory and its bytes, by the relative path */
+    static java.util.SortedMap<String, String> tree(Path dir) throws IOException {
+        java.util.SortedMap<String, String> files = new java.util.TreeMap<>();
+        try (java.util.stream.Stream<Path> walk = Files.walk(dir)) {
+            for (Path file : walk.filter(Files::isRegularFile).toList()) {
+                files.put(dir.relativize(file).toString().replace('\\', '/'),
+                    java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(Files.readAllBytes(file))));
+            }
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+        return files;
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "examples/th-tool/gallery/vars, examples/th-tool/gallery/src",
+        "site/th-vars,                  site/th-test-site/original",
+    })
+    void processDirInParallelGivesTheSameBytes(String vars, String input) throws IOException {
+        Path one = tmp.resolve("one");
+        Path many = tmp.resolve("many");
+        assertThat(runIn(Path.of(vars), "process-dir", "--threads", "1", "-i", input, "-o", one.toString())).as(err()).isZero();
+        String outOne = out().replace(one.toString(), "OUT");
+        assertThat(runIn(Path.of(vars), "process-dir", "--threads", "8", "-i", input, "-o", many.toString())).as(err()).isZero();
+        assertThat(out().replace(many.toString(), "OUT")).isEqualTo(outOne);
+        assertThat(tree(many)).isNotEmpty().isEqualTo(tree(one));
+    }
+
+    @Test
+    void processDirInParallelReportsEveryErrorInOrder() throws IOException {
+        Path in = tmp.resolve("many-in");
+        for (int i = 0; i < 24; i++) {
+            write(in.resolve(String.format("p%02d.txt", i)), i % 7 == 3
+                ? "line one\n[(${person.nmae})] and [(${1 +})]" : "[(${person.name})] " + i);
+        }
+        assertThat(run("process-dir", "--threads", "1", "-i", in.toString(), "-o", tmp.resolve("o1").toString()))
+            .isEqualTo(1);
+        String sequential = err();
+        assertThat(sequential).contains("3 of 24 templates failed");
+        assertThat(sequential.indexOf("p03.txt")).as("in the order of the files")
+            .isLessThan(sequential.indexOf("p10.txt")).isPositive();
+        assertThat(sequential.indexOf("p10.txt")).isLessThan(sequential.indexOf("p17.txt"));
+        for (String threads : List.of("8", "24", "64")) {
+            assertThat(run("process-dir", "--threads", threads, "-i", in.toString(), "-o", tmp.resolve("o" + threads).toString()))
+                .isEqualTo(1);
+            assertThat(err()).as("--threads %s", threads).isEqualTo(sequential);
+            assertThat(tmp.resolve("o" + threads + "/p05.txt")).content().isEqualTo("Ann 5");
+        }
+    }
+
+    @Test
+    void processDirThreadsMustBePositive() throws IOException {
+        Path in = inputSite();
+        assertThat(run("process-dir", "--threads", "0", "-i", in.toString(), "-o", tmp.resolve("o").toString()))
+            .isEqualTo(2);
+        assertThat(err()).contains("--threads 0: at least 1").contains("--threads 1 renders one file after another");
+        assertThat(run("process-dir", "--threads", "x", "-i", in.toString())).isEqualTo(2);
+        assertThat(err()).contains("--threads");
+    }
+
     @Test
     void processDirErrors() throws IOException {
         Path in = inputSite();

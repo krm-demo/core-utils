@@ -27,6 +27,20 @@ densities and sigmoids (`cu.plotOf(...)`), Euler's identity with each constant i
 name resolves. `cu.name(...)` finds a method in any registered class: your own and core-utils first, then the JDK
 and Apache Commons; overloads are chosen by the arguments, like in Java.
 
+**A directory: one `process-dir`, not th-tool once per template.** One start of the JVM (or of the native binary),
+the variables read once, and the templates rendered in parallel, on as many threads as there are processors
+(`--threads N`; `--threads 1` renders one after another). The output is the same byte for byte, and the errors come
+in the order of the files. For the [gallery](../examples/th-tool/gallery/rendered) (11 templates, 12 cores) that is
+0.8 s for the whole directory against 8.2 s for th-tool once per template:
+
+```shell
+th-tool --vars-dir examples/th-tool/gallery/vars \
+        process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered
+```
+
+The order in which files are rendered is not defined, so a template must not read a file rendered in the same run;
+it may read the templates and any other file of the input directory (the gallery `README.md` reads `src/*.svg`).
+
 A mistake in a template is reported like a compiler does: file, line, column, the line itself with a caret under
 the wrong name, and what to write instead. `process-dir` reports every broken template, not only the first.
 `--debug` (or `TH_TOOL_DEBUG=1`) adds the chain of causes and the stack trace.

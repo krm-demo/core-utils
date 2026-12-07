@@ -199,7 +199,7 @@ public class JacocoHelper {
      * @return JaCoCo-XML-report as {@link Map Map&lt;String,Object&gt;}
      */
     @SuppressWarnings("unchecked")
-    public JacocoCounter getJacocoCounter() {
+    public synchronized JacocoCounter getJacocoCounter() {
         if (jacocoCounter != null) {
             return jacocoCounter;
         }
