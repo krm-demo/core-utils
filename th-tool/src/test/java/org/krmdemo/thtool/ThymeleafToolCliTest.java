@@ -498,7 +498,7 @@ class ThymeleafToolCliTest {
               - a
               - b
             """);
-        assertThat(err()).isEqualTo("(0 added, 1 removed, 1 changed)\n");
+        assertThat(err()).as("no summary when the output is not a terminal").isEmpty();
         assertThat(run(concat(new String[]{"reconcile", "-f", "changes", "--exit-code", before.toString(),
             after.toString()}, options))).isEqualTo(ThymeleafToolDiff.EXIT_DIFFERENT);
         assertThat(out()).isEqualTo("""
@@ -507,14 +507,13 @@ class ThymeleafToolCliTest {
             """);
         assertThat(run("diff", "--exit-code", "-f", "changes", before.toString(), before.toString())).isZero();
         assertThat(out()).isEmpty();
-        assertThat(err()).isEqualTo("(the same)\n");
         assertThat(runWithInput("{\"name\": \"demo\"}", "diff", "-f", "changes-json", "-", after.toString(),
             "--ignore", "$.users", "--ignore", "$.tags", "--ignore", "$.updatedAt")).isZero();
         assertThat(out()).isEqualTo("[\n  {\n    \"kind\": \"added\",\n    \"path\": \"$.version\",\n    \"after\": 1\n  }\n]\n");
         Path html = tmp.resolve("out/diff.html");
         assertThat(run("diff", "-f", "yaml-html", "-o", html.toString(), before.toString(), after.toString())).isZero();
         assertThat(Files.readString(html)).contains("<title>th-tool diff ", "cu-reconcile-removed", "cu-reconcile-added");
-        assertThat(err()).startsWith("wrote " + html + ": (");
+        assertThat(err()).startsWith("wrote " + html + ": (0 added, 1 removed, 4 changed)");
     }
 
     @Test

@@ -37,7 +37,8 @@ import java.util.stream.Collectors;
     description = {
         "Compares two data files as data, not as text: the order of the properties, the way of",
         "writing (JSON or YAML, 1 or 1.0) and the format (a .yaml with a .json) do not matter.",
-        "Prints both as YAML or JSON, lines only in BEFORE with '-', only in AFTER with '+';",
+        "Prints both as YAML or JSON, lines only in BEFORE with '-', only in AFTER with '+'",
+        "(and on a terminal a summary: 1 added, 0 removed, 2 changed);",
         "or the list of changes with the JsonPath of each: @|bold ~ $.users[?(@.id == 7)].name: \"Ann\" -> \"Anna\"|@.",
         "The items of a list are matched by their positions, or by a key (--match-by),",
         "or by their values (--unordered)."
@@ -103,6 +104,9 @@ public class ThymeleafToolDiff implements Callable<Integer> {
         description = {"write the result into this file (directories are created)", "instead of the standard output"})
     Path output;
 
+    /** whether the output goes to a terminal, where the summary is shown too; a test sets it */
+    boolean terminal = System.console() != null;
+
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     boolean usageHelpRequested;
 
@@ -165,7 +169,9 @@ public class ThymeleafToolDiff implements Callable<Integer> {
                 System.out.println();
             }
             System.out.flush();
-            System.err.println(ThToolHelp.note(tt.ansi, summary(rec)));
+            if (terminal) {         // not in pipes and scripts: their standard error stays clean
+                System.err.println(ThToolHelp.note(tt.ansi, summary(rec)));
+            }
         }
         return exitCode && !rec.isEqual() ? EXIT_DIFFERENT : 0;
     }

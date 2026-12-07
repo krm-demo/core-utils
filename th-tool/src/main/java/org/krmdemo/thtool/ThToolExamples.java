@@ -133,22 +133,6 @@ public final class ThToolExamples {
         return new Example(command, comment, output, check, file, List.of(commands));
     }
 
-    /**
-     * The summary that {@code diff} prints on the standard error, like {@code (1 added, 0 removed, 2 changed)}:
-     * Gradle and Maven show it among the output, a test of their plugins leaves it out.
-     */
-    public static final Pattern DIFF_SUMMARY =
-        Pattern.compile("\\((\\d+ added, \\d+ removed, \\d+ changed|the same)\\)");
-
-    /**
-     * @param output what Gradle or Maven showed
-     * @return the same without the lines of {@link #DIFF_SUMMARY}
-     */
-    public static String withoutDiffSummary(String output) {
-        return output.lines().filter(line -> !DIFF_SUMMARY.matcher(line).matches())
-            .collect(java.util.stream.Collectors.joining("\n"));
-    }
-
     /** the name of the main command, as a key of {@link Example#commands()} */
     public static final String MAIN = "th-tool";
 

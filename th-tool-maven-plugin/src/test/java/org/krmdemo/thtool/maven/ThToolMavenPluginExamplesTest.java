@@ -85,9 +85,7 @@ class ThToolMavenPluginExamplesTest {
                     "-Dmaven.repo.local=" + System.getProperty("test-m2"), "th-tool:run@" + id))
                     .replace("\r\n", "\n").replace('\\', '/')
                     // Maven 3.9 itself warns on Java 23+ (sun.misc.Unsafe in its Guice): not from th-tool
-                    .lines().filter(line -> !line.startsWith("WARNING: "))
-                    .filter(line -> !ThToolExamples.DIFF_SUMMARY.matcher(line).matches())
-                    .collect(Collectors.joining("\n")).strip();
+                    .lines().filter(line -> !line.startsWith("WARNING: ")).collect(Collectors.joining("\n")).strip();
                 if (ex.output().isEmpty()) {
                     assertThat(output).as(id).isEqualTo(ex.file() == null ? "" : "wrote " + ex.file());
                 } else {

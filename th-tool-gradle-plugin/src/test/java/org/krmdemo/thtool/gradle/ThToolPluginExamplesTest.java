@@ -69,9 +69,8 @@ class ThToolPluginExamplesTest {
                 }
                 BuildResult result = GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
                     .withArguments(task, "-q", "--configuration-cache").build();
-                // the build output has the standard error of th-tool too: "wrote FILE", the summary of diff
-                String output = ThToolExamples.withoutDiffSummary(
-                    result.getOutput().replace("\r\n", "\n").replace('\\', '/')).strip();
+                // the build output has the standard error of th-tool too: "wrote FILE"
+                String output = result.getOutput().replace("\r\n", "\n").replace('\\', '/').strip();
                 if (ex.output().isEmpty()) {
                     assertThat(output).as(task).isEqualTo(ex.file() == null ? "" : "wrote " + ex.file());
                 } else {
