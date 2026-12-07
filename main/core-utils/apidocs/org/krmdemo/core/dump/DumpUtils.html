@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/8497924a7ec754548e32dab6e21a9679a9d46037">sources at 8497924a7ec7</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/7b890972e335084779565b3ddb6cc160ce816dc2">sources at 7b890972e335</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -66,6 +66,10 @@ loadScripts(document, 'script');</script>
 <li><a href="#dumpAsYamlTxt(java.lang.Object)" tabindex="0">dumpAsYamlTxt(Object)</a></li>
 <li><a href="#dumpAsYamlHtml(java.lang.Object)" tabindex="0">dumpAsYamlHtml(Object)</a></li>
 <li><a href="#dumpAsYamlSvg(java.lang.Object)" tabindex="0">dumpAsYamlSvg(Object)</a></li>
+<li><a href="#ansi(java.lang.String)" tabindex="0">ansi(String)</a></li>
+<li><a href="#ansiStrip(java.lang.String)" tabindex="0">ansiStrip(String)</a></li>
+<li><a href="#ansiToHtml(java.lang.String)" tabindex="0">ansiToHtml(String)</a></li>
+<li><a href="#ansiToSvg(java.lang.String)" tabindex="0">ansiToSvg(String)</a></li>
 </ol>
 </li>
 </ol>
@@ -86,7 +90,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Shortcuts to <a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> for the most common cases: an object as JSON or YAML text, HTML or SVG
 with the default <a href="DumpTheme.html#LIGHT"><code>DumpTheme.LIGHT</code></a> colors. Use <a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> directly for other themes, ANSI colors
 or a terminal-window frame.
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/8497924a7ec754548e32dab6e21a9679a9d46037/core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java#L13" title="core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java on GitHub (8497924a7ec754548e32dab6e21a9679a9d46037)">DumpUtils.java:13</a> &middot; tests: <span class="cu-tested cu-tested-none" title="no results for org.krmdemo.core.dump.DumpUtilsTest">⚪ not tested</span></p></div>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7b890972e335084779565b3ddb6cc160ce816dc2/core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java#L13" title="core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java on GitHub (7b890972e335084779565b3ddb6cc160ce816dc2)">DumpUtils.java:13</a> &middot; tests: <span class="cu-tested cu-tested-none" title="no results for org.krmdemo.core.dump.DumpUtilsTest">⚪ not tested</span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -102,6 +106,18 @@ or a terminal-window frame.
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ansi(java.lang.String)" class="member-name-link">ansi</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ansiStrip(java.lang.String)" class="member-name-link">ansiStrip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ansiToHtml(java.lang.String)" class="member-name-link">ansiToHtml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#ansiToSvg(java.lang.String)" class="member-name-link">ansiToSvg</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#dumpAsJsonHtml(java.lang.Object)" class="member-name-link">dumpAsJsonHtml</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
@@ -264,6 +280,63 @@ See <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><
 <dd><code>value</code> - object to dump</dd>
 <dt>Returns:</dt>
 <dd>YAML of the object as an SVG picture</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ansi(java.lang.String)">
+<h3>ansi</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-97">ansi</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ansiText</code> - text with ANSI escape sequences, like the colored output of a command</dd>
+<dt>Returns:</dt>
+<dd>that text ready to render: <code>cu.ansi(out).html()</code>, <code>cu.ansi(out).terminal("$ ls").svg()</code>,
+        with <code>.theme(...)</code>, <code>.fontSize(...)</code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ansiStrip(java.lang.String)">
+<h3>ansiStrip</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-105">ansiStrip</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ansiText</code> - text with ANSI escape sequences</dd>
+<dt>Returns:</dt>
+<dd>the text without them, as a terminal shows it</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ansiToHtml(java.lang.String)">
+<h3>ansiToHtml</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-113">ansiToHtml</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ansiText</code> - text with ANSI escape sequences</dd>
+<dt>Returns:</dt>
+<dd>the text as an HTML fragment (<code>&lt;pre&gt;</code> with styled spans)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ansiToSvg(java.lang.String)">
+<h3>ansiToSvg</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-121">ansiToSvg</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>ansiText</code> - text with ANSI escape sequences</dd>
+<dt>Returns:</dt>
+<dd>the text as an SVG picture</dd>
 </dl>
 </div>
 </section>

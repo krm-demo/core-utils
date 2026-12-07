@@ -70,6 +70,7 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
     versionProvider = ThymeleafTool.Version.class,
     subcommands = {
         ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolDiff.class,
+        ThymeleafToolAnsi.class,
         ThymeleafToolExample.class,
         HelpCommand.class
     },
@@ -97,7 +98,7 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
         &quot;3:diff --exit-code: the files differ&quot;
     }
 )
-<span class="fc" id="L100">@Slf4j</span>
+<span class="fc" id="L101">@Slf4j</span>
 public class ThymeleafTool implements Runnable {
 
     @Option(
@@ -169,26 +170,26 @@ public class ThymeleafTool implements Runnable {
     CommandSpec spec; // &lt;-- injected by picocli
 
     /** when to use colors */
-<span class="fc" id="L172">    public enum ColorWhen { auto, always, never }</span>
+<span class="fc" id="L173">    public enum ColorWhen { auto, always, never }</span>
 
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Template Engine}
      */
-<span class="fc" id="L177">    final TemplateEngine templateEngine = new TemplateEngine();</span>
+<span class="fc" id="L178">    final TemplateEngine templateEngine = new TemplateEngine();</span>
 
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Context} that holds the variables for templates
      */
-<span class="fc" id="L182">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
+<span class="fc" id="L183">    final ThymeleafToolCtx varsCtx = new ThymeleafToolCtx();</span>
 
     /** the colors of the output: off for the Java API, chosen by {@code --color} on the command line */
-<span class="fc" id="L185">    Ansi ansi = Ansi.OFF;</span>
+<span class="fc" id="L186">    Ansi ansi = Ansi.OFF;</span>
 
     @SafeVarargs
     @SuppressWarnings(&quot;varargs&quot;)
-<span class="fc" id="L189">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
-<span class="fc" id="L190">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
-<span class="fc" id="L191">    }</span>
+<span class="fc" id="L190">    public ThymeleafTool(Consumer&lt;ThymeleafToolCtx&gt;... ctxInitArr) {</span>
+<span class="fc" id="L191">        Arrays.stream(ctxInitArr).forEach(init -&gt; init.accept(varsCtx));</span>
+<span class="fc" id="L192">    }</span>
 
     /**
      * The default {@value ThymeleafToolCtx#DEFAULT_VARS_DIR} is read only when it exists, so th-tool runs in any
@@ -199,7 +200,7 @@ public class ThymeleafTool implements Runnable {
      */
     static boolean shouldReadVarsDir(File dir) {
         // compared as File: the default is site\th-vars on Windows
-<span class="pc bpc" id="L202" title="1 of 6 branches missed.">        return dir != null &amp;&amp; (dir.isDirectory() || !new File(DEFAULT_VARS_DIR).equals(dir));</span>
+<span class="pc bpc" id="L203" title="1 of 6 branches missed.">        return dir != null &amp;&amp; (dir.isDirectory() || !new File(DEFAULT_VARS_DIR).equals(dir));</span>
     }
 
     /**
@@ -208,42 +209,42 @@ public class ThymeleafTool implements Runnable {
      * @throws ThToolException when a variable cannot be read (with the same message as the command line prints)
      */
     public void initVars() {
-<span class="fc bfc" id="L211" title="All 2 branches covered.">        if (shouldReadVarsDir(varsDir)) {</span>
-<span class="fc" id="L212">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
-<span class="fc" id="L213">            varsCtx.processDirectory(varsDir);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (shouldReadVarsDir(varsDir)) {</span>
+<span class="fc" id="L213">            logInfo(&quot;- varsDir = '%s';&quot;, () -&gt; varsDir.getCanonicalPath());</span>
+<span class="fc" id="L214">            varsCtx.processDirectory(varsDir);</span>
         }
-<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (varFilePairs != null) {</span>
-<span class="fc" id="L216">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (String varPair : varFilePairs) {</span>
-<span class="fc" id="L218">                varsCtx.processVarFilePair(varPair);</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        if (varFilePairs != null) {</span>
+<span class="fc" id="L217">            logInfo(&quot;- varFilePairs --&gt; %s&quot;, () -&gt; Arrays.toString(varFilePairs));</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (String varPair : varFilePairs) {</span>
+<span class="fc" id="L219">                varsCtx.processVarFilePair(varPair);</span>
             }
         }
-<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (varResPairs != null) {</span>
-<span class="fc" id="L222">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
-<span class="fc bfc" id="L223" title="All 2 branches covered.">            for (String varPair : varResPairs) {</span>
-<span class="fc" id="L224">                varsCtx.processVarResourcePair(varPair);</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        if (varResPairs != null) {</span>
+<span class="fc" id="L223">            logInfo(&quot;- varResPairs --&gt; %s&quot;, () -&gt; Arrays.toString(varResPairs));</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            for (String varPair : varResPairs) {</span>
+<span class="fc" id="L225">                varsCtx.processVarResourcePair(varPair);</span>
             }
         }
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (cuClasses != null) {</span>
-<span class="fc" id="L228">            logInfo(&quot;- cuClasses --&gt; %s&quot;, () -&gt; Arrays.toString(cuClasses));</span>
-<span class="fc" id="L229">            CuRegistry cuRegistry = CoreUtilsHelper.fromCtx(varsCtx).registry();</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">            for (String cuClass : cuClasses) {</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        if (cuClasses != null) {</span>
+<span class="fc" id="L229">            logInfo(&quot;- cuClasses --&gt; %s&quot;, () -&gt; Arrays.toString(cuClasses));</span>
+<span class="fc" id="L230">            CuRegistry cuRegistry = CoreUtilsHelper.fromCtx(varsCtx).registry();</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            for (String cuClass : cuClasses) {</span>
                 try {
-<span class="fc" id="L232">                    cuRegistry.add(cuClass, Thread.currentThread().getContextClassLoader());</span>
-<span class="fc" id="L233">                } catch (RuntimeException ex) {</span>
-<span class="fc" id="L234">                    throw new ThToolException(&quot;--cu &quot; + cuClass + &quot;: &quot; + ex.getMessage(),</span>
+<span class="fc" id="L233">                    cuRegistry.add(cuClass, Thread.currentThread().getContextClassLoader());</span>
+<span class="fc" id="L234">                } catch (RuntimeException ex) {</span>
+<span class="fc" id="L235">                    throw new ThToolException(&quot;--cu &quot; + cuClass + &quot;: &quot; + ex.getMessage(),</span>
                         &quot;the class must be on the class path, like: jbang --deps com.acme:text:1.0 th-tool@krm-demo/core-utils&quot;
                             + &quot; --cu com.acme.TextUtils ...&quot;,
                         ThToolException.EXIT_USAGE, ex, null);
-<span class="fc" id="L238">                }</span>
+<span class="fc" id="L239">                }</span>
             }
         }
         // Here the predefined helper-objects are registered in Thymeleaf-Context
-<span class="fc" id="L242">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
-<span class="fc" id="L243">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
-<span class="fc" id="L244">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
-<span class="fc" id="L245">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
-<span class="fc" id="L246">    }</span>
+<span class="fc" id="L243">        varsCtx.setVariable(&quot;mh&quot;, new MavenHelper());</span>
+<span class="fc" id="L244">        varsCtx.setVariable(&quot;zh&quot;, new ZeroSpaceHelper());</span>
+<span class="fc" id="L245">        logInfo(&quot;... variables and helpers with following names are available in templates --&gt; %s&quot;,</span>
+<span class="fc" id="L246">            () -&gt; dumpAsJsonTxt(sortedSet(varsCtx.getVariableNames().stream())));</span>
+<span class="fc" id="L247">    }</span>
 
     /**
      * @param templateContent the content of 'th-tool' template to process
@@ -253,14 +254,14 @@ public class ThymeleafTool implements Runnable {
      * @throws ThToolException when the template is wrong (the report of the command line, with the line and a caret)
      */
     public String processTemplateContent(String templateContent) {
-<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (StringUtils.isBlank(templateContent)) {</span>
-<span class="fc" id="L257">            return null;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        if (StringUtils.isBlank(templateContent)) {</span>
+<span class="fc" id="L258">            return null;</span>
         }
-<span class="fc" id="L259">        varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
+<span class="fc" id="L260">        varsCtx.getThToolHelper().setInputFile(null); // &lt;-- no input-file is available in this thread</span>
         try {
-<span class="fc" id="L261">            return templateEngine.process(templateContent, varsCtx);</span>
-<span class="fc" id="L262">        } catch (RuntimeException ex) {</span>
-<span class="fc" id="L263">            throw failure(ex, null);</span>
+<span class="fc" id="L262">            return templateEngine.process(templateContent, varsCtx);</span>
+<span class="fc" id="L263">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L264">            throw failure(ex, null);</span>
         }
     }
 
@@ -272,28 +273,28 @@ public class ThymeleafTool implements Runnable {
      * @throws ThToolException when the expression is wrong (the report of the command line, with a caret)
      */
     public Object evaluate(String expression) {
-<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (StringUtils.isBlank(expression)) {</span>
-<span class="fc" id="L276">            throw ThToolException.usage(&quot;the expression is empty&quot;, &quot;for example: th-tool eval '1 + 2'&quot;);</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        if (StringUtils.isBlank(expression)) {</span>
+<span class="fc" id="L277">            throw ThToolException.usage(&quot;the expression is empty&quot;, &quot;for example: th-tool eval '1 + 2'&quot;);</span>
         }
-<span class="fc" id="L278">        varsCtx.getThToolHelper().setInputFile(null);</span>
-<span class="fc" id="L279">        Capture capture = new Capture();</span>
-<span class="fc" id="L280">        varsCtx.setVariable(Capture.NAME, capture);</span>
+<span class="fc" id="L279">        varsCtx.getThToolHelper().setInputFile(null);</span>
+<span class="fc" id="L280">        Capture capture = new Capture();</span>
+<span class="fc" id="L281">        varsCtx.setVariable(Capture.NAME, capture);</span>
         try {
             // a template of one expression, whose value is kept as it is (not turned into text)
-<span class="fc" id="L283">            String template = &quot;[(${&quot; + Capture.NAME + &quot;.set(&quot; + expression + &quot;)})]&quot;;</span>
-<span class="fc" id="L284">            templateEngine.process(new TemplateSpec(template, TemplateMode.TEXT), varsCtx);</span>
-<span class="fc" id="L285">            return capture.value;</span>
-<span class="fc" id="L286">        } catch (RuntimeException ex) {</span>
-<span class="fc" id="L287">            throw failure(ex, expression);</span>
+<span class="fc" id="L284">            String template = &quot;[(${&quot; + Capture.NAME + &quot;.set(&quot; + expression + &quot;)})]&quot;;</span>
+<span class="fc" id="L285">            templateEngine.process(new TemplateSpec(template, TemplateMode.TEXT), varsCtx);</span>
+<span class="fc" id="L286">            return capture.value;</span>
+<span class="fc" id="L287">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L288">            throw failure(ex, expression);</span>
         } finally {
-<span class="fc" id="L289">            varsCtx.removeVariable(Capture.NAME);</span>
+<span class="fc" id="L290">            varsCtx.removeVariable(Capture.NAME);</span>
         }
     }
 
     /**
      * Keeps the value of an expression in {@link #evaluate}: a template can only give text.
      */
-<span class="fc" id="L296">    public static final class Capture {</span>
+<span class="fc" id="L297">    public static final class Capture {</span>
 
         /** the name of the variable while an expression is evaluated */
         static final String NAME = &quot;__thToolCapture&quot;;
@@ -305,8 +306,8 @@ public class ThymeleafTool implements Runnable {
          * @return nothing to render
          */
         public String set(Object value) {
-<span class="fc" id="L308">            this.value = value;</span>
-<span class="fc" id="L309">            return &quot;&quot;;</span>
+<span class="fc" id="L309">            this.value = value;</span>
+<span class="fc" id="L310">            return &quot;&quot;;</span>
         }
     }
 
@@ -315,14 +316,14 @@ public class ThymeleafTool implements Runnable {
      */
     @Override
     public void run() {
-<span class="fc" id="L318">        spec.commandLine().usage(spec.commandLine().getOut());</span>
-<span class="fc" id="L319">    }</span>
+<span class="fc" id="L319">        spec.commandLine().usage(spec.commandLine().getOut());</span>
+<span class="fc" id="L320">    }</span>
 
     /**
      * @return whether errors are reported with all details ({@code --debug} or {@code TH_TOOL_DEBUG=1})
      */
     public boolean isDebug() {
-<span class="pc bpc" id="L325" title="1 of 4 branches missed.">        return debug || ThToolErrors.debugFromEnv();</span>
+<span class="pc bpc" id="L326" title="1 of 4 branches missed.">        return debug || ThToolErrors.debugFromEnv();</span>
     }
 
     /**
@@ -330,7 +331,7 @@ public class ThymeleafTool implements Runnable {
      * @return a short report (or a detailed one with {@code --debug}): where the error is and how to fix it
      */
     public String errorReport(Throwable failure) {
-<span class="nc" id="L333">        return failure(failure, null).report();</span>
+<span class="nc" id="L334">        return failure(failure, null).report();</span>
     }
 
     /**
@@ -339,15 +340,15 @@ public class ThymeleafTool implements Runnable {
      * @return the error as the command line reports it
      */
     ThToolException failure(Throwable failure, String expression) {
-<span class="fc" id="L342">        log.error(&quot;th-tool failed&quot;, failure);</span>
-<span class="fc" id="L343">        return ThToolErrors.exception(failure, varsCtx.getVariableNames(), isDebug(), expression);</span>
+<span class="fc" id="L343">        log.error(&quot;th-tool failed&quot;, failure);</span>
+<span class="fc" id="L344">        return ThToolErrors.exception(failure, varsCtx.getVariableNames(), isDebug(), expression);</span>
     }
 
     /**
      * @return the names of the variables (to suggest the right one for a typo)
      */
     List&lt;String&gt; variableNames() {
-<span class="fc" id="L350">        return List.copyOf(varsCtx.getVariableNames());</span>
+<span class="fc" id="L351">        return List.copyOf(varsCtx.getVariableNames());</span>
     }
 
     // --------------------------------------------------------------------------------------------
@@ -362,12 +363,12 @@ public class ThymeleafTool implements Runnable {
      * &lt;/a&gt;
      */
     public static void main(String... args) {
-<span class="fc" id="L365">        ThToolTerminal.setUp();  // UTF-8 in pipes and files, on every system</span>
-<span class="fc" id="L366">        exit.accept(executeMain(args));</span>
-<span class="fc" id="L367">    }</span>
+<span class="fc" id="L366">        ThToolTerminal.setUp();  // UTF-8 in pipes and files, on every system</span>
+<span class="fc" id="L367">        exit.accept(executeMain(args));</span>
+<span class="fc" id="L368">    }</span>
 
     /** how {@link #main} ends the JVM with the exit code; a test replaces it to check the code */
-<span class="fc" id="L370">    static IntConsumer exit = System::exit;</span>
+<span class="fc" id="L371">    static IntConsumer exit = System::exit;</span>
 
     /**
      * Used in functional-tests - the same as {@link #main(String...)},
@@ -377,13 +378,13 @@ public class ThymeleafTool implements Runnable {
      * @return system exit-code ({@code 0} means that everything is OK)
      */
     public static int executeMain(String... args) {
-<span class="fc" id="L380">        ThymeleafTool tt = newWithHelpers();</span>
-<span class="fc" id="L381">        CommandLine cmd = commandLine(tt, ThToolHelp.ansi(args));</span>
-<span class="fc bfc" id="L382" title="All 2 branches covered.">        if (args.length == 0) {</span>
-<span class="fc" id="L383">            cmd.usage(cmd.getOut());  // no arguments: the help, like --help</span>
-<span class="fc" id="L384">            return 0;</span>
+<span class="fc" id="L381">        ThymeleafTool tt = newWithHelpers();</span>
+<span class="fc" id="L382">        CommandLine cmd = commandLine(tt, ThToolHelp.ansi(args));</span>
+<span class="fc bfc" id="L383" title="All 2 branches covered.">        if (args.length == 0) {</span>
+<span class="fc" id="L384">            cmd.usage(cmd.getOut());  // no arguments: the help, like --help</span>
+<span class="fc" id="L385">            return 0;</span>
         }
-<span class="fc" id="L386">        return cmd.execute(args);</span>
+<span class="fc" id="L387">        return cmd.execute(args);</span>
     }
 
     /**
@@ -391,7 +392,7 @@ public class ThymeleafTool implements Runnable {
      */
     static ThymeleafTool newWithHelpers() {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
-<span class="fc" id="L394">        return new ThymeleafTool(</span>
+<span class="fc" id="L395">        return new ThymeleafTool(</span>
             ArtifactoryHelper::register,
             BadgesHelper::register,
             CatalogHelper::register,
@@ -413,19 +414,19 @@ public class ThymeleafTool implements Runnable {
      * @return the command line of th-tool, with its help sections and its handlers of errors
      */
     static CommandLine commandLine(ThymeleafTool tt, Ansi ansi) {
-<span class="fc" id="L416">        tt.ansi = ansi;</span>
-<span class="fc" id="L417">        CommandLine cmd = new CommandLine(tt);</span>
-<span class="fc" id="L418">        ThToolHelp.configure(cmd, ansi);</span>
-<span class="fc" id="L419">        cmd.setParameterExceptionHandler(ThToolHelp::onWrongCommandLine);</span>
-<span class="fc" id="L420">        cmd.setExecutionExceptionHandler((ex, sub, parseResult) -&gt; ThToolHelp.onError(tt, sub, ex));</span>
-<span class="fc" id="L421">        return cmd;</span>
+<span class="fc" id="L417">        tt.ansi = ansi;</span>
+<span class="fc" id="L418">        CommandLine cmd = new CommandLine(tt);</span>
+<span class="fc" id="L419">        ThToolHelp.configure(cmd, ansi);</span>
+<span class="fc" id="L420">        cmd.setParameterExceptionHandler(ThToolHelp::onWrongCommandLine);</span>
+<span class="fc" id="L421">        cmd.setExecutionExceptionHandler((ex, sub, parseResult) -&gt; ThToolHelp.onError(tt, sub, ex));</span>
+<span class="fc" id="L422">        return cmd;</span>
     }
 
     /**
      * The version of {@code th-tool} for {@code --version}: from the build information in its jar
      * (see {@link org.krmdemo.core.buildinfo.MavenBuildInfo})
      */
-<span class="fc" id="L428">    static class Version implements CommandLine.IVersionProvider {</span>
+<span class="fc" id="L429">    static class Version implements CommandLine.IVersionProvider {</span>
 
         /** where the build of {@code th-tool} writes its build information */
         static final String BUILD_INFO = &quot;/META-INF/maven/io.github.krm-demo/th-tool/maven-project.properties&quot;;
@@ -435,38 +436,38 @@ public class ThymeleafTool implements Runnable {
 
         @Override
         public String[] getVersion() {
-<span class="fc" id="L438">            Map&lt;String, String&gt; props = CuProperties.propsMapResource(BUILD_INFO);</span>
-<span class="fc" id="L439">            String built = &quot;built at &quot; + props.getOrDefault(&quot;maven-project.build-date-time&quot;, &quot;(unknown time)&quot;);</span>
-<span class="fc" id="L440">            String commit = props.get(&quot;build.commit&quot;);</span>
-<span class="fc" id="L441">            String url = props.get(&quot;build.url&quot;);</span>
-<span class="pc bpc" id="L442" title="1 of 2 branches missed.">            if (url != null) {</span>
-<span class="pc bpc" id="L443" title="1 of 2 branches missed.">                built += &quot; by &quot; + url + (commit == null ? &quot;&quot; : &quot; (commit &quot; + commit.substring(0, Math.min(7, commit.length())) + &quot;)&quot;);</span>
+<span class="fc" id="L439">            Map&lt;String, String&gt; props = CuProperties.propsMapResource(BUILD_INFO);</span>
+<span class="fc" id="L440">            String built = &quot;built at &quot; + props.getOrDefault(&quot;maven-project.build-date-time&quot;, &quot;(unknown time)&quot;);</span>
+<span class="fc" id="L441">            String commit = props.get(&quot;build.commit&quot;);</span>
+<span class="fc" id="L442">            String url = props.get(&quot;build.url&quot;);</span>
+<span class="pc bpc" id="L443" title="1 of 2 branches missed.">            if (url != null) {</span>
+<span class="pc bpc" id="L444" title="1 of 2 branches missed.">                built += &quot; by &quot; + url + (commit == null ? &quot;&quot; : &quot; (commit &quot; + commit.substring(0, Math.min(7, commit.length())) + &quot;)&quot;);</span>
             }
-<span class="fc" id="L445">            List&lt;String&gt; lines = new ArrayList&lt;&gt;(List.of(</span>
-<span class="pc bpc" id="L446" title="1 of 2 branches missed.">                &quot;th-tool &quot; + version() + (isNative() ? &quot; (native binary, &quot; + System.getProperty(&quot;os.name&quot;)</span>
-<span class="pc" id="L447">                    + &quot; &quot; + System.getProperty(&quot;os.arch&quot;) + &quot;)&quot; : &quot;&quot;),</span>
+<span class="fc" id="L446">            List&lt;String&gt; lines = new ArrayList&lt;&gt;(List.of(</span>
+<span class="pc bpc" id="L447" title="1 of 2 branches missed.">                &quot;th-tool &quot; + version() + (isNative() ? &quot; (native binary, &quot; + System.getProperty(&quot;os.name&quot;)</span>
+<span class="pc" id="L448">                    + &quot; &quot; + System.getProperty(&quot;os.arch&quot;) + &quot;)&quot; : &quot;&quot;),</span>
                 built,
-<span class="fc" id="L449">                &quot;Java &quot; + Runtime.version() + &quot; (&quot; + System.getProperty(&quot;java.vendor&quot;) + &quot;)&quot;));</span>
+<span class="fc" id="L450">                &quot;Java &quot; + Runtime.version() + &quot; (&quot; + System.getProperty(&quot;java.vendor&quot;) + &quot;)&quot;));</span>
             // the native binary of a release: from which jars and by which workflow run (written by krm-demo/th-tool-native)
-<span class="fc" id="L451">            Map&lt;String, String&gt; nativeBuild = CuProperties.propsMapResource(NATIVE_BUILD_INFO);</span>
-<span class="pc bpc" id="L452" title="1 of 2 branches missed.">            if (nativeBuild.containsKey(&quot;native.source&quot;)) {</span>
-<span class="nc" id="L453">                lines.add(&quot;native binary of &quot; + nativeBuild.get(&quot;native.source&quot;) + &quot; by &quot; + nativeBuild.get(&quot;native.url&quot;));</span>
+<span class="fc" id="L452">            Map&lt;String, String&gt; nativeBuild = CuProperties.propsMapResource(NATIVE_BUILD_INFO);</span>
+<span class="pc bpc" id="L453" title="1 of 2 branches missed.">            if (nativeBuild.containsKey(&quot;native.source&quot;)) {</span>
+<span class="nc" id="L454">                lines.add(&quot;native binary of &quot; + nativeBuild.get(&quot;native.source&quot;) + &quot; by &quot; + nativeBuild.get(&quot;native.url&quot;));</span>
             }
-<span class="fc" id="L455">            return lines.toArray(String[]::new);</span>
+<span class="fc" id="L456">            return lines.toArray(String[]::new);</span>
         }
 
         /**
          * @return {@code true} in a native binary (krm-demo/th-tool-native), {@code false} on the JVM
          */
         static boolean isNative() {
-<span class="pc bpc" id="L462" title="1 of 2 branches missed.">            return System.getProperty(&quot;org.graalvm.nativeimage.imagecode&quot;) != null;</span>
+<span class="pc bpc" id="L463" title="1 of 2 branches missed.">            return System.getProperty(&quot;org.graalvm.nativeimage.imagecode&quot;) != null;</span>
         }
 
         /**
          * @return the version of th-tool, like {@code 21.31.0}
          */
         static String version() {
-<span class="fc" id="L469">            return CuProperties.propsMapResource(BUILD_INFO).getOrDefault(&quot;maven-project.version&quot;, &quot;(unknown version)&quot;);</span>
+<span class="fc" id="L470">            return CuProperties.propsMapResource(BUILD_INFO).getOrDefault(&quot;maven-project.version&quot;, &quot;(unknown version)&quot;);</span>
         }
     }
 
@@ -477,22 +478,22 @@ public class ThymeleafTool implements Runnable {
      */
     static void writeFile(Path file, String content) {
         try {
-<span class="fc" id="L480">            Path parent = file.toAbsolutePath().getParent();</span>
-<span class="pc bpc" id="L481" title="1 of 2 branches missed.">            if (parent != null) {</span>
-<span class="fc" id="L482">                Files.createDirectories(parent);</span>
+<span class="fc" id="L481">            Path parent = file.toAbsolutePath().getParent();</span>
+<span class="pc bpc" id="L482" title="1 of 2 branches missed.">            if (parent != null) {</span>
+<span class="fc" id="L483">                Files.createDirectories(parent);</span>
             }
-<span class="fc" id="L484">            Files.writeString(file, content);</span>
-<span class="nc" id="L485">        } catch (IOException ex) {</span>
-<span class="nc" id="L486">            throw new ThToolException(&quot;cannot write '&quot; + file + &quot;': &quot; + ex.getMessage(),</span>
+<span class="fc" id="L485">            Files.writeString(file, content);</span>
+<span class="nc" id="L486">        } catch (IOException ex) {</span>
+<span class="nc" id="L487">            throw new ThToolException(&quot;cannot write '&quot; + file + &quot;': &quot; + ex.getMessage(),</span>
                 &quot;check that the directory is writable&quot;, ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
-<span class="fc" id="L488">        }</span>
-<span class="fc" id="L489">    }</span>
+<span class="fc" id="L489">        }</span>
+<span class="fc" id="L490">    }</span>
 
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, IOSupplier&lt;?&gt;... formatArgs) {
-<span class="fc" id="L494">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
-<span class="fc" id="L495">    }</span>
+<span class="fc" id="L495">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
+<span class="fc" id="L496">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

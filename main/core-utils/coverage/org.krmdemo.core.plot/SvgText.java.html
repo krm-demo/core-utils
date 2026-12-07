@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SvgText.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">SvgText.java</span></div><h1>SvgText.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 /**
  * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a
  * picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.
@@ -26,7 +29,76 @@ public final class SvgText {
      * @return a {@code &lt;path&gt;} with all the letters, or &quot;&quot; for blank text
      */
     public static String mono(String text, double x, double y, double size, String attrs) {
-<span class="fc" id="L29">        return LaTeXLayout.mono(text, x, y, size, attrs);</span>
+<span class="fc" id="L32">        return LaTeXLayout.mono(text, x, y, size, attrs);</span>
+    }
+
+    /**
+     * Monospace text for long pictures (a terminal, a log): each character is drawn once, in {@code &lt;defs&gt;}, and
+     * placed with {@code &lt;use&gt;} wherever it occurs, so the picture grows by a short element per character, not by
+     * the outline of its glyph. The ids ({@code cu-mono-&lt;size&gt;-&lt;code point&gt;}) are the same for the same glyph at the
+     * same size, so several such pictures can be put into one HTML page.
+     */
+    public static final class MonoGlyphs {
+        private final double size;
+<span class="fc" id="L43">        private final Map&lt;Integer, String&gt; glyphs = new TreeMap&lt;&gt;();</span>
+
+        /**
+         * @param size the font size, px
+         */
+<span class="fc" id="L48">        public MonoGlyphs(double size) {</span>
+<span class="fc" id="L49">            this.size = size;</span>
+<span class="fc" id="L50">        }</span>
+
+        /**
+         * @param text  one line of monospace text
+         * @param x     the left of the first character
+         * @param y     the baseline
+         * @param attrs attributes of the group of the characters, like {@code style=&quot;fill:#c00&quot;} (&quot;&quot; - none)
+         * @return a {@code &lt;g&gt;} with a {@code &lt;use&gt;} per character (characters without a glyph as {@code &lt;text&gt;}),
+         *         or &quot;&quot; for blank text
+         */
+        public String text(String text, double x, double y, String attrs) {
+<span class="fc" id="L61">            StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L62">            int[] cps = text.codePoints().toArray();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (int i = 0; i &lt; cps.length; i++) {</span>
+<span class="fc" id="L64">                double cell = x + i * MONO_ADVANCE * size;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : LaTeXLayout.monoGlyph(cps[i], size);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                if (d == null) {</span>
+<span class="fc" id="L67">                    sb.append(&quot;&lt;text x=\&quot;&quot;).append(LaTeXLayout.n(cell)).append(&quot;\&quot; y=\&quot;&quot;).append(LaTeXLayout.n(y))</span>
+<span class="fc" id="L68">                        .append(&quot;\&quot; font-size=\&quot;&quot;).append(LaTeXLayout.n(size)).append(&quot;\&quot; font-family=\&quot;monospace\&quot;&gt;&quot;)</span>
+<span class="fc" id="L69">                        .append(LaTeXSvg.escape(new String(Character.toChars(cps[i])))).append(&quot;&lt;/text&gt;&quot;);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                } else if (!d.isEmpty()) {</span>
+<span class="fc" id="L71">                    glyphs.put(cps[i], d);</span>
+<span class="fc" id="L72">                    sb.append(&quot;&lt;use href=\&quot;#&quot;).append(id(cps[i])).append(&quot;\&quot; x=\&quot;&quot;).append(LaTeXLayout.n(cell))</span>
+<span class="fc" id="L73">                        .append(&quot;\&quot; y=\&quot;&quot;).append(LaTeXLayout.n(y)).append(&quot;\&quot;/&gt;&quot;);</span>
+                }
+            }
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (sb.isEmpty()) {</span>
+<span class="fc" id="L77">                return &quot;&quot;;</span>
+            }
+<span class="fc bfc" id="L79" title="All 4 branches covered.">            String at = attrs == null || attrs.isBlank() ? &quot;&quot; : &quot; &quot; + attrs.strip();</span>
+<span class="fc" id="L80">            return &quot;&lt;g&quot; + at + &quot;&gt;&quot; + sb + &quot;&lt;/g&gt;&quot;;</span>
+        }
+
+        /**
+         * @return {@code &lt;defs&gt;} with every glyph used so far (put it anywhere into the same SVG), or &quot;&quot;
+         */
+        public String defs() {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (glyphs.values().stream().allMatch(String::isEmpty)) {</span>
+<span class="fc" id="L88">                return &quot;&quot;;</span>
+            }
+<span class="fc" id="L90">            StringBuilder sb = new StringBuilder(&quot;&lt;defs&gt;&quot;);</span>
+<span class="fc" id="L91">            glyphs.forEach((cp, d) -&gt; {</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">                if (!d.isEmpty()) {</span>
+<span class="fc" id="L93">                    sb.append(&quot;&lt;path id=\&quot;&quot;).append(id(cp)).append(&quot;\&quot; d=\&quot;&quot;).append(d).append(&quot;\&quot;/&gt;&quot;);</span>
+                }
+<span class="fc" id="L95">            });</span>
+<span class="fc" id="L96">            return sb.append(&quot;&lt;/defs&gt;&quot;).toString();</span>
+        }
+
+        private String id(int cp) {
+<span class="fc" id="L100">            return &quot;cu-mono-&quot; + LaTeXLayout.n(size).replace('.', '_') + &quot;-&quot; + Integer.toHexString(cp);</span>
+        }
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

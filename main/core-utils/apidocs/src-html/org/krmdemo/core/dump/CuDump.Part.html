@@ -431,146 +431,116 @@
 <span class="source-line-no">417</span><span id="line-417">        int maxLen = lines.stream()</span>
 <span class="source-line-no">418</span><span id="line-418">            .mapToInt(line -&gt; line.stream().mapToInt(t -&gt; t.text().codePointCount(0, t.text().length())).sum())</span>
 <span class="source-line-no">419</span><span id="line-419">            .max().orElse(0);</span>
-<span class="source-line-no">420</span><span id="line-420">        double charWidth = options.fontSize() * SvgText.MONO_ADVANCE;</span>
-<span class="source-line-no">421</span><span id="line-421">        double lineHeight = options.fontSize() * 1.3;</span>
-<span class="source-line-no">422</span><span id="line-422">        double pad = options.fontSize();</span>
-<span class="source-line-no">423</span><span id="line-423">        double barHeight = options.terminalTitle() == null ? 0 : options.fontSize() * 2;</span>
-<span class="source-line-no">424</span><span id="line-424">        long width = Math.round(Math.max(maxLen * charWidth, options.terminalTitle() == null ? 0 : 160) + 2 * pad);</span>
-<span class="source-line-no">425</span><span id="line-425">        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - options.fontSize()));</span>
-<span class="source-line-no">426</span><span id="line-426"></span>
-<span class="source-line-no">427</span><span id="line-427">        StringBuilder sb = new StringBuilder();</span>
-<span class="source-line-no">428</span><span id="line-428">        sb.append("&lt;svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width)</span>
-<span class="source-line-no">429</span><span id="line-429">            .append("\" height=\"").append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)</span>
-<span class="source-line-no">430</span><span id="line-430">            .append("\" font-size=\"").append(options.fontSize()).append("\" role=\"img\" aria-label=\"").append(Markup.escape(</span>
-<span class="source-line-no">431</span><span id="line-431">                options.terminalTitle() == null || options.terminalTitle().isEmpty() ? syntax + " dump" : options.terminalTitle()))</span>
-<span class="source-line-no">432</span><span id="line-432">            .append("\"&gt;\n");</span>
-<span class="source-line-no">433</span><span id="line-433">        sb.append("&lt;desc&gt;").append(Markup.escape(text())).append("&lt;/desc&gt;\n");</span>
-<span class="source-line-no">434</span><span id="line-434">        sb.append("&lt;rect width=\"").append(width).append("\" height=\"").append(height)</span>
-<span class="source-line-no">435</span><span id="line-435">            .append("\" rx=\"").append(options.terminalTitle() == null ? 6 : 10)</span>
-<span class="source-line-no">436</span><span id="line-436">            .append("\" style=\"fill:").append(options.theme().cssBackground()).append("\"/&gt;\n");</span>
-<span class="source-line-no">437</span><span id="line-437">        if (options.terminalTitle() != null) {</span>
-<span class="source-line-no">438</span><span id="line-438">            double r = options.fontSize() * 0.42;</span>
-<span class="source-line-no">439</span><span id="line-439">            double cy = barHeight / 2;</span>
-<span class="source-line-no">440</span><span id="line-440">            sb.append("&lt;g&gt;");</span>
-<span class="source-line-no">441</span><span id="line-441">            String[] dots = {"#ff5f56", "#ffbd2e", "#27c93f"};</span>
-<span class="source-line-no">442</span><span id="line-442">            for (int i = 0; i &lt; dots.length; i++) {</span>
-<span class="source-line-no">443</span><span id="line-443">                sb.append(String.format(Locale.ROOT, "&lt;circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"%s\"/&gt;",</span>
-<span class="source-line-no">444</span><span id="line-444">                    pad + i * r * 3.2, cy, r, dots[i]));</span>
-<span class="source-line-no">445</span><span id="line-445">            }</span>
-<span class="source-line-no">446</span><span id="line-446">            double titleSize = options.fontSize() * 0.85;</span>
-<span class="source-line-no">447</span><span id="line-447">            double titleW = options.terminalTitle().codePointCount(0, options.terminalTitle().length()) * titleSize * SvgText.MONO_ADVANCE;</span>
-<span class="source-line-no">448</span><span id="line-448">            sb.append(SvgText.mono(options.terminalTitle(), (width - titleW) / 2, cy + options.fontSize() * 0.35, titleSize,</span>
-<span class="source-line-no">449</span><span id="line-449">                "style=\"fill:" + options.theme().cssForeground() + "\" opacity=\"0.7\""));</span>
-<span class="source-line-no">450</span><span id="line-450">            sb.append("&lt;/g&gt;\n");</span>
-<span class="source-line-no">451</span><span id="line-451">        }</span>
-<span class="source-line-no">452</span><span id="line-452">        sb.append("&lt;g style=\"fill:").append(options.theme().cssForeground()).append("\"&gt;\n");</span>
-<span class="source-line-no">453</span><span id="line-453">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="source-line-no">454</span><span id="line-454">            double y = barHeight + pad + options.fontSize() * 0.8 + i * lineHeight;</span>
-<span class="source-line-no">455</span><span id="line-455">            int column = 0;</span>
-<span class="source-line-no">456</span><span id="line-456">            for (DumpToken token : lines.get(i)) {</span>
-<span class="source-line-no">457</span><span id="line-457">                DumpTheme theme = options.theme();</span>
-<span class="source-line-no">458</span><span id="line-458">                int length = token.text().codePointCount(0, token.text().length());</span>
-<span class="source-line-no">459</span><span id="line-459">                String background = theme.cssHighlight(token);</span>
-<span class="source-line-no">460</span><span id="line-460">                if (background != null) {</span>
-<span class="source-line-no">461</span><span id="line-461">                    sb.append(String.format(Locale.ROOT,</span>
-<span class="source-line-no">462</span><span id="line-462">                        "&lt;rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" style=\"fill:%s\"/&gt;",</span>
-<span class="source-line-no">463</span><span id="line-463">                        pad + column * charWidth, y - options.fontSize() * 0.95, length * charWidth, lineHeight,</span>
-<span class="source-line-no">464</span><span id="line-464">                        background));</span>
-<span class="source-line-no">465</span><span id="line-465">                }</span>
-<span class="source-line-no">466</span><span id="line-466">                String attrs;</span>
-<span class="source-line-no">467</span><span id="line-467">                if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {</span>
-<span class="source-line-no">468</span><span id="line-468">                    String classes = theme.cssClasses(token);</span>
-<span class="source-line-no">469</span><span id="line-469">                    attrs = classes.isEmpty() ? "" : "class=\"" + classes + "\"";</span>
-<span class="source-line-no">470</span><span id="line-470">                } else {</span>
-<span class="source-line-no">471</span><span id="line-471">                    String style = theme.cssStyle(token).replace("color:", "fill:");</span>
-<span class="source-line-no">472</span><span id="line-472">                    attrs = style.isEmpty() ? "" : "style=\"" + style + "\"";</span>
-<span class="source-line-no">473</span><span id="line-473">                }</span>
-<span class="source-line-no">474</span><span id="line-474">                sb.append(SvgText.mono(token.text(), pad + column * charWidth, y, options.fontSize(), attrs));</span>
-<span class="source-line-no">475</span><span id="line-475">                column += length;</span>
-<span class="source-line-no">476</span><span id="line-476">            }</span>
-<span class="source-line-no">477</span><span id="line-477">            sb.append('\n');</span>
-<span class="source-line-no">478</span><span id="line-478">        }</span>
-<span class="source-line-no">479</span><span id="line-479">        return sb.append("&lt;/g&gt;\n&lt;/svg&gt;\n").toString();</span>
-<span class="source-line-no">480</span><span id="line-480">    }</span>
-<span class="source-line-no">481</span><span id="line-481"></span>
-<span class="source-line-no">482</span><span id="line-482">    /**</span>
-<span class="source-line-no">483</span><span id="line-483">     * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src="..."&gt;}</span>
-<span class="source-line-no">484</span><span id="line-484">     */</span>
-<span class="source-line-no">485</span><span id="line-485">    public String svgDataUri() {</span>
-<span class="source-line-no">486</span><span id="line-486">        return "data:image/svg+xml;base64," +</span>
-<span class="source-line-no">487</span><span id="line-487">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
-<span class="source-line-no">488</span><span id="line-488">    }</span>
-<span class="source-line-no">489</span><span id="line-489"></span>
-<span class="source-line-no">490</span><span id="line-490">    // -------------------------------------------- files --------------------------------------------</span>
+<span class="source-line-no">420</span><span id="line-420">        TerminalSvg frame = new TerminalSvg(options.theme(), options.fontSize(), options.terminalTitle(), maxLen, lines.size());</span>
+<span class="source-line-no">421</span><span id="line-421">        StringBuilder sb = frame.open(syntax + " dump", text());</span>
+<span class="source-line-no">422</span><span id="line-422">        sb.append("&lt;g style=\"fill:").append(options.theme().cssForeground()).append("\"&gt;\n");</span>
+<span class="source-line-no">423</span><span id="line-423">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="source-line-no">424</span><span id="line-424">            double y = frame.baseline(i);</span>
+<span class="source-line-no">425</span><span id="line-425">            int column = 0;</span>
+<span class="source-line-no">426</span><span id="line-426">            for (DumpToken token : lines.get(i)) {</span>
+<span class="source-line-no">427</span><span id="line-427">                DumpTheme theme = options.theme();</span>
+<span class="source-line-no">428</span><span id="line-428">                int length = token.text().codePointCount(0, token.text().length());</span>
+<span class="source-line-no">429</span><span id="line-429">                String background = theme.cssHighlight(token);</span>
+<span class="source-line-no">430</span><span id="line-430">                if (background != null) {</span>
+<span class="source-line-no">431</span><span id="line-431">                    sb.append(String.format(Locale.ROOT,</span>
+<span class="source-line-no">432</span><span id="line-432">                        "&lt;rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" style=\"fill:%s\"/&gt;",</span>
+<span class="source-line-no">433</span><span id="line-433">                        frame.x(column), y - options.fontSize() * 0.95, length * frame.charWidth(), frame.lineHeight(),</span>
+<span class="source-line-no">434</span><span id="line-434">                        background));</span>
+<span class="source-line-no">435</span><span id="line-435">                }</span>
+<span class="source-line-no">436</span><span id="line-436">                String attrs;</span>
+<span class="source-line-no">437</span><span id="line-437">                if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {</span>
+<span class="source-line-no">438</span><span id="line-438">                    String classes = theme.cssClasses(token);</span>
+<span class="source-line-no">439</span><span id="line-439">                    attrs = classes.isEmpty() ? "" : "class=\"" + classes + "\"";</span>
+<span class="source-line-no">440</span><span id="line-440">                } else {</span>
+<span class="source-line-no">441</span><span id="line-441">                    String style = theme.cssStyle(token).replace("color:", "fill:");</span>
+<span class="source-line-no">442</span><span id="line-442">                    attrs = style.isEmpty() ? "" : "style=\"" + style + "\"";</span>
+<span class="source-line-no">443</span><span id="line-443">                }</span>
+<span class="source-line-no">444</span><span id="line-444">                sb.append(SvgText.mono(token.text(), frame.x(column), y, options.fontSize(), attrs));</span>
+<span class="source-line-no">445</span><span id="line-445">                column += length;</span>
+<span class="source-line-no">446</span><span id="line-446">            }</span>
+<span class="source-line-no">447</span><span id="line-447">            sb.append('\n');</span>
+<span class="source-line-no">448</span><span id="line-448">        }</span>
+<span class="source-line-no">449</span><span id="line-449">        return sb.append("&lt;/g&gt;\n&lt;/svg&gt;\n").toString();</span>
+<span class="source-line-no">450</span><span id="line-450">    }</span>
+<span class="source-line-no">451</span><span id="line-451"></span>
+<span class="source-line-no">452</span><span id="line-452">    /**</span>
+<span class="source-line-no">453</span><span id="line-453">     * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src="..."&gt;}</span>
+<span class="source-line-no">454</span><span id="line-454">     */</span>
+<span class="source-line-no">455</span><span id="line-455">    public String svgDataUri() {</span>
+<span class="source-line-no">456</span><span id="line-456">        return "data:image/svg+xml;base64," +</span>
+<span class="source-line-no">457</span><span id="line-457">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
+<span class="source-line-no">458</span><span id="line-458">    }</span>
+<span class="source-line-no">459</span><span id="line-459"></span>
+<span class="source-line-no">460</span><span id="line-460">    // -------------------------------------------- files --------------------------------------------</span>
+<span class="source-line-no">461</span><span id="line-461"></span>
+<span class="source-line-no">462</span><span id="line-462">    /**</span>
+<span class="source-line-no">463</span><span id="line-463">     * Saves the dump in the format that the file extension asks for:</span>
+<span class="source-line-no">464</span><span id="line-464">     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)},</span>
+<span class="source-line-no">465</span><span id="line-465">     * {@code .ansi} - {@link #ansi()}, anything else - {@link #text()}.</span>
+<span class="source-line-no">466</span><span id="line-466">     * Missing parent directories are created.</span>
+<span class="source-line-no">467</span><span id="line-467">     *</span>
+<span class="source-line-no">468</span><span id="line-468">     * @param file the file to write</span>
+<span class="source-line-no">469</span><span id="line-469">     * @return the same file</span>
+<span class="source-line-no">470</span><span id="line-470">     */</span>
+<span class="source-line-no">471</span><span id="line-471">    public Path save(Path file) {</span>
+<span class="source-line-no">472</span><span id="line-472">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="source-line-no">473</span><span id="line-473">        String content;</span>
+<span class="source-line-no">474</span><span id="line-474">        if (name.endsWith(".svg")) {</span>
+<span class="source-line-no">475</span><span id="line-475">            content = svg();</span>
+<span class="source-line-no">476</span><span id="line-476">        } else if (name.endsWith(".html") || name.endsWith(".htm")) {</span>
+<span class="source-line-no">477</span><span id="line-477">            content = htmlPage(file.getFileName().toString());</span>
+<span class="source-line-no">478</span><span id="line-478">        } else if (name.endsWith(".ansi")) {</span>
+<span class="source-line-no">479</span><span id="line-479">            content = ansi() + "\n";</span>
+<span class="source-line-no">480</span><span id="line-480">        } else {</span>
+<span class="source-line-no">481</span><span id="line-481">            content = text() + "\n";</span>
+<span class="source-line-no">482</span><span id="line-482">        }</span>
+<span class="source-line-no">483</span><span id="line-483">        try {</span>
+<span class="source-line-no">484</span><span id="line-484">            // a file name was read above, so the absolute path always has a parent (at least the root)</span>
+<span class="source-line-no">485</span><span id="line-485">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
+<span class="source-line-no">486</span><span id="line-486">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
+<span class="source-line-no">487</span><span id="line-487">        } catch (IOException ioEx) {</span>
+<span class="source-line-no">488</span><span id="line-488">            throw new UncheckedIOException("could not save the dump into '" + file + "'", ioEx);</span>
+<span class="source-line-no">489</span><span id="line-489">        }</span>
+<span class="source-line-no">490</span><span id="line-490">    }</span>
 <span class="source-line-no">491</span><span id="line-491"></span>
-<span class="source-line-no">492</span><span id="line-492">    /**</span>
-<span class="source-line-no">493</span><span id="line-493">     * Saves the dump in the format that the file extension asks for:</span>
-<span class="source-line-no">494</span><span id="line-494">     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)},</span>
-<span class="source-line-no">495</span><span id="line-495">     * {@code .ansi} - {@link #ansi()}, anything else - {@link #text()}.</span>
-<span class="source-line-no">496</span><span id="line-496">     * Missing parent directories are created.</span>
-<span class="source-line-no">497</span><span id="line-497">     *</span>
-<span class="source-line-no">498</span><span id="line-498">     * @param file the file to write</span>
-<span class="source-line-no">499</span><span id="line-499">     * @return the same file</span>
-<span class="source-line-no">500</span><span id="line-500">     */</span>
-<span class="source-line-no">501</span><span id="line-501">    public Path save(Path file) {</span>
-<span class="source-line-no">502</span><span id="line-502">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
-<span class="source-line-no">503</span><span id="line-503">        String content;</span>
-<span class="source-line-no">504</span><span id="line-504">        if (name.endsWith(".svg")) {</span>
-<span class="source-line-no">505</span><span id="line-505">            content = svg();</span>
-<span class="source-line-no">506</span><span id="line-506">        } else if (name.endsWith(".html") || name.endsWith(".htm")) {</span>
-<span class="source-line-no">507</span><span id="line-507">            content = htmlPage(file.getFileName().toString());</span>
-<span class="source-line-no">508</span><span id="line-508">        } else if (name.endsWith(".ansi")) {</span>
-<span class="source-line-no">509</span><span id="line-509">            content = ansi() + "\n";</span>
-<span class="source-line-no">510</span><span id="line-510">        } else {</span>
-<span class="source-line-no">511</span><span id="line-511">            content = text() + "\n";</span>
-<span class="source-line-no">512</span><span id="line-512">        }</span>
-<span class="source-line-no">513</span><span id="line-513">        try {</span>
-<span class="source-line-no">514</span><span id="line-514">            // a file name was read above, so the absolute path always has a parent (at least the root)</span>
-<span class="source-line-no">515</span><span id="line-515">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
-<span class="source-line-no">516</span><span id="line-516">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
-<span class="source-line-no">517</span><span id="line-517">        } catch (IOException ioEx) {</span>
-<span class="source-line-no">518</span><span id="line-518">            throw new UncheckedIOException("could not save the dump into '" + file + "'", ioEx);</span>
-<span class="source-line-no">519</span><span id="line-519">        }</span>
-<span class="source-line-no">520</span><span id="line-520">    }</span>
-<span class="source-line-no">521</span><span id="line-521"></span>
-<span class="source-line-no">522</span><span id="line-522">    @Override</span>
-<span class="source-line-no">523</span><span id="line-523">    public String toString() {</span>
-<span class="source-line-no">524</span><span id="line-524">        return text();</span>
-<span class="source-line-no">525</span><span id="line-525">    }</span>
-<span class="source-line-no">526</span><span id="line-526"></span>
-<span class="source-line-no">527</span><span id="line-527">    /**</span>
-<span class="source-line-no">528</span><span id="line-528">     * Escaping for HTML and XML text and attribute values.</span>
-<span class="source-line-no">529</span><span id="line-529">     */</span>
-<span class="source-line-no">530</span><span id="line-530">    static final class Markup {</span>
-<span class="source-line-no">531</span><span id="line-531">        private Markup() {</span>
-<span class="source-line-no">532</span><span id="line-532">        }</span>
-<span class="source-line-no">533</span><span id="line-533"></span>
-<span class="source-line-no">534</span><span id="line-534">        static String escape(String str) {</span>
-<span class="source-line-no">535</span><span id="line-535">            StringBuilder sb = null;</span>
-<span class="source-line-no">536</span><span id="line-536">            for (int i = 0; i &lt; str.length(); i++) {</span>
-<span class="source-line-no">537</span><span id="line-537">                String rep = switch (str.charAt(i)) {</span>
-<span class="source-line-no">538</span><span id="line-538">                    case '&amp;' -&gt; "&amp;amp;";</span>
-<span class="source-line-no">539</span><span id="line-539">                    case '&lt;' -&gt; "&amp;lt;";</span>
-<span class="source-line-no">540</span><span id="line-540">                    case '&gt;' -&gt; "&amp;gt;";</span>
-<span class="source-line-no">541</span><span id="line-541">                    case '"' -&gt; "&amp;quot;";</span>
-<span class="source-line-no">542</span><span id="line-542">                    case '\'' -&gt; "&amp;#39;";</span>
-<span class="source-line-no">543</span><span id="line-543">                    default -&gt; null;</span>
-<span class="source-line-no">544</span><span id="line-544">                };</span>
-<span class="source-line-no">545</span><span id="line-545">                if (rep != null &amp;&amp; sb == null) {</span>
-<span class="source-line-no">546</span><span id="line-546">                    sb = new StringBuilder(str.length() + 16).append(str, 0, i);</span>
-<span class="source-line-no">547</span><span id="line-547">                }</span>
-<span class="source-line-no">548</span><span id="line-548">                if (sb != null) {</span>
-<span class="source-line-no">549</span><span id="line-549">                    if (rep != null) {</span>
-<span class="source-line-no">550</span><span id="line-550">                        sb.append(rep);</span>
-<span class="source-line-no">551</span><span id="line-551">                    } else {</span>
-<span class="source-line-no">552</span><span id="line-552">                        sb.append(str.charAt(i));</span>
-<span class="source-line-no">553</span><span id="line-553">                    }</span>
-<span class="source-line-no">554</span><span id="line-554">                }</span>
-<span class="source-line-no">555</span><span id="line-555">            }</span>
-<span class="source-line-no">556</span><span id="line-556">            return sb == null ? str : sb.toString();</span>
-<span class="source-line-no">557</span><span id="line-557">        }</span>
-<span class="source-line-no">558</span><span id="line-558">    }</span>
-<span class="source-line-no">559</span><span id="line-559">}</span>
+<span class="source-line-no">492</span><span id="line-492">    @Override</span>
+<span class="source-line-no">493</span><span id="line-493">    public String toString() {</span>
+<span class="source-line-no">494</span><span id="line-494">        return text();</span>
+<span class="source-line-no">495</span><span id="line-495">    }</span>
+<span class="source-line-no">496</span><span id="line-496"></span>
+<span class="source-line-no">497</span><span id="line-497">    /**</span>
+<span class="source-line-no">498</span><span id="line-498">     * Escaping for HTML and XML text and attribute values.</span>
+<span class="source-line-no">499</span><span id="line-499">     */</span>
+<span class="source-line-no">500</span><span id="line-500">    static final class Markup {</span>
+<span class="source-line-no">501</span><span id="line-501">        private Markup() {</span>
+<span class="source-line-no">502</span><span id="line-502">        }</span>
+<span class="source-line-no">503</span><span id="line-503"></span>
+<span class="source-line-no">504</span><span id="line-504">        static String escape(String str) {</span>
+<span class="source-line-no">505</span><span id="line-505">            StringBuilder sb = null;</span>
+<span class="source-line-no">506</span><span id="line-506">            for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="source-line-no">507</span><span id="line-507">                String rep = switch (str.charAt(i)) {</span>
+<span class="source-line-no">508</span><span id="line-508">                    case '&amp;' -&gt; "&amp;amp;";</span>
+<span class="source-line-no">509</span><span id="line-509">                    case '&lt;' -&gt; "&amp;lt;";</span>
+<span class="source-line-no">510</span><span id="line-510">                    case '&gt;' -&gt; "&amp;gt;";</span>
+<span class="source-line-no">511</span><span id="line-511">                    case '"' -&gt; "&amp;quot;";</span>
+<span class="source-line-no">512</span><span id="line-512">                    case '\'' -&gt; "&amp;#39;";</span>
+<span class="source-line-no">513</span><span id="line-513">                    default -&gt; null;</span>
+<span class="source-line-no">514</span><span id="line-514">                };</span>
+<span class="source-line-no">515</span><span id="line-515">                if (rep != null &amp;&amp; sb == null) {</span>
+<span class="source-line-no">516</span><span id="line-516">                    sb = new StringBuilder(str.length() + 16).append(str, 0, i);</span>
+<span class="source-line-no">517</span><span id="line-517">                }</span>
+<span class="source-line-no">518</span><span id="line-518">                if (sb != null) {</span>
+<span class="source-line-no">519</span><span id="line-519">                    if (rep != null) {</span>
+<span class="source-line-no">520</span><span id="line-520">                        sb.append(rep);</span>
+<span class="source-line-no">521</span><span id="line-521">                    } else {</span>
+<span class="source-line-no">522</span><span id="line-522">                        sb.append(str.charAt(i));</span>
+<span class="source-line-no">523</span><span id="line-523">                    }</span>
+<span class="source-line-no">524</span><span id="line-524">                }</span>
+<span class="source-line-no">525</span><span id="line-525">            }</span>
+<span class="source-line-no">526</span><span id="line-526">            return sb == null ? str : sb.toString();</span>
+<span class="source-line-no">527</span><span id="line-527">        }</span>
+<span class="source-line-no">528</span><span id="line-528">    }</span>
+<span class="source-line-no">529</span><span id="line-529">}</span>
 
 
 
