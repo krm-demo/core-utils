@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/1812c3fcc7009cff930d28d689274dff4c1033c0">sources at 1812c3fcc700</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/c05dc5a79cde79253eca009f8853bcb1930effd2">sources at c05dc5a79cde</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -73,6 +73,12 @@ loadScripts(document, 'script');</script>
 <li><a href="#htmlPage(java.lang.String)" tabindex="0">htmlPage(String)</a></li>
 <li><a href="#svg()" tabindex="0">svg()</a></li>
 <li><a href="#svgDataUri()" tabindex="0">svgDataUri()</a></li>
+<li><a href="#cast(java.lang.String)" tabindex="0">cast(String)</a></li>
+<li><a href="#isCast(java.lang.String)" tabindex="0">isCast(String)</a></li>
+<li><a href="#typed(double)" tabindex="0">typed(double)</a></li>
+<li><a href="#still()" tabindex="0">still()</a></li>
+<li><a href="#animated()" tabindex="0">animated()</a></li>
+<li><a href="#duration()" tabindex="0">duration()</a></li>
 <li><a href="#save(java.nio.file.Path)" tabindex="0">save(Path)</a></li>
 <li><a href="#toString()" tabindex="0">toString()</a></li>
 </ol>
@@ -90,7 +96,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-43">CuAnsi</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-48">CuAnsi</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Colored output of a command (text with ANSI escape sequences) as plain text, HTML or SVG, for documentation.
 <p>
@@ -118,7 +124,7 @@ on a dark one, unless <a href="#palette(org.krmdemo.core.dump.CuAnsi.Palette)"><
 how they get into HTML and SVG, as in <a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a>: hex colors, CSS variables <code>--cu-ansi-0</code> ...
 <code>--cu-ansi-15</code> with the hex colors as fallbacks, or CSS classes (<a href="#styleSheet()"><code>styleSheet()</code></a>). Colors out of the
 16 (256 colors and 24-bit) are always written as hex colors.
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/1812c3fcc7009cff930d28d689274dff4c1033c0/core-utils/src/main/java/org/krmdemo/core/dump/CuAnsi.java#L43" title="core-utils/src/main/java/org/krmdemo/core/dump/CuAnsi.java on GitHub (1812c3fcc7009cff930d28d689274dff4c1033c0)">CuAnsi.java:43</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ dumpUtils_shortcuts(), ✅ brokenSequences_areSafe(), ✅ redFragment_spans(), ✅ svgDataUri_decodes(), ✅ [1] index = &quot;0&quot;, hex = &quot;#000000&quot;, ✅ [2] index = &quot;1&quot;, hex = &quot;#cd3131&quot;, ✅ [3] index = &quot;15&quot;, hex = &quot;#a5a5a5&quot;, ✅ [4] index = &quot;16&quot;, hex = &quot;#000000&quot;, ✅ [5] index = &quot;21&quot;, hex = &quot;#0000ff&quot;, ✅ [6] index = &quot;196&quot;, hex = &quot;#ff0000&quot;, ✅ [7] index = &quot;208&quot;, hex = &quot;#ff8700&quot;, ✅ [8] index = &quot;231&quot;, hex = &quot;#ffffff&quot;, ✅ [9] index = &quot;232&quot;, hex = &quot;#080808&quot;, ✅ [10] index = &quot;244&quot;, hex = &quot;#808080&quot;, ✅ [11] index = &quot;255&quot;, hex = &quot;#eeeeee&quot;, ✅ inverse_swapsColors(), ✅ brightColors(), ✅ attributes_combinedInOneSequence(), ✅ wrongArguments(), ✅ redFragment_htmlModes(), ✅ colors256_parsed(), ✅ carriageReturn_overwrites(), ✅ svg_colorsAndAttributes(), ✅ redFragment_html(), ✅ redFragment_text(), ✅ trueColor_parsed(), ✅ tabsAndBackspaces(), ✅ html_attributesAndEscaping(), ✅ darkTheme_choosesDarkPalette(), ✅ save_byExtension(Path), ✅ lineEnds(), ✅ htmlPage_withStyleSheetForClasses(), ✅ svg_isWellFormed(), ✅ attributes_nestedAndReset(), ✅ otherSequences_areSkipped()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.dump.CuAnsiTest.html">CuAnsiTest</a>: 35 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/1812c3fcc7009cff930d28d689274dff4c1033c0/core-utils/src/test/java/org/krmdemo/core/dump/CuAnsiTest.java">source</a></span></p></div>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/c05dc5a79cde79253eca009f8853bcb1930effd2/core-utils/src/main/java/org/krmdemo/core/dump/CuAnsi.java#L48" title="core-utils/src/main/java/org/krmdemo/core/dump/CuAnsi.java on GitHub (c05dc5a79cde79253eca009f8853bcb1930effd2)">CuAnsi.java:48</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ dumpUtils_shortcuts(), ✅ brokenSequences_areSafe(), ✅ redFragment_spans(), ✅ svgDataUri_decodes(), ✅ [1] index = &quot;0&quot;, hex = &quot;#000000&quot;, ✅ [2] index = &quot;1&quot;, hex = &quot;#cd3131&quot;, ✅ [3] index = &quot;15&quot;, hex = &quot;#a5a5a5&quot;, ✅ [4] index = &quot;16&quot;, hex = &quot;#000000&quot;, ✅ [5] index = &quot;21&quot;, hex = &quot;#0000ff&quot;, ✅ [6] index = &quot;196&quot;, hex = &quot;#ff0000&quot;, ✅ [7] index = &quot;208&quot;, hex = &quot;#ff8700&quot;, ✅ [8] index = &quot;231&quot;, hex = &quot;#ffffff&quot;, ✅ [9] index = &quot;232&quot;, hex = &quot;#080808&quot;, ✅ [10] index = &quot;244&quot;, hex = &quot;#808080&quot;, ✅ [11] index = &quot;255&quot;, hex = &quot;#eeeeee&quot;, ✅ inverse_swapsColors(), ✅ brightColors(), ✅ attributes_combinedInOneSequence(), ✅ wrongArguments(), ✅ redFragment_htmlModes(), ✅ colors256_parsed(), ✅ carriageReturn_overwrites(), ✅ svg_colorsAndAttributes(), ✅ redFragment_html(), ✅ redFragment_text(), ✅ trueColor_parsed(), ✅ tabsAndBackspaces(), ✅ html_attributesAndEscaping(), ✅ darkTheme_choosesDarkPalette(), ✅ save_byExtension(Path), ✅ lineEnds(), ✅ htmlPage_withStyleSheetForClasses(), ✅ svg_isWellFormed(), ✅ attributes_nestedAndReset(), ✅ otherSequences_areSkipped()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.dump.CuAnsiTest.html">CuAnsiTest</a>: 35 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/c05dc5a79cde79253eca009f8853bcb1930effd2/core-utils/src/test/java/org/krmdemo/core/dump/CuAnsiTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -168,15 +174,30 @@ ones in the same order.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fontSize(int)" class="member-name-link">fontSize</a><wbr>(int&nbsp;fontSizePx)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#animated()" class="member-name-link">animated</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#html()" class="member-name-link">html</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#cast(java.lang.String)" class="member-name-link">cast</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;asciicast)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">A terminal recording of <a href="https://docs.asciinema.org/manual/asciicast/v2/">asciinema</a> (asciicast
+version 2 or 3: <code>asciinema rec demo.cast</code>), to be played back as an animated SVG.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#duration()" class="member-name-link">duration</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fontSize(int)" class="member-name-link">fontSize</a><wbr>(int&nbsp;fontSizePx)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#htmlPage(java.lang.String)" class="member-name-link">htmlPage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#html()" class="member-name-link">html</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#htmlPage(java.lang.String)" class="member-name-link">htmlPage</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isCast(java.lang.String)" class="member-name-link">isCast</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="CuAnsi.Span.html" title="class in org.krmdemo.core.dump">CuAnsi.Span</a>&gt;&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lines()" class="member-name-link">lines</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -196,31 +217,37 @@ ones in the same order.</div>
 <code>.svg</code> - <a href="#svg()"><code>svg()</code></a>, <code>.html</code>/<code>.htm</code> - <a href="#htmlPage(java.lang.String)"><code>htmlPage(String)</code></a>,
 anything else - <a href="#text()"><code>text()</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#strip(java.lang.String)" class="member-name-link">strip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#styleSheet()" class="member-name-link">styleSheet</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#still()" class="member-name-link">still</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#strip(java.lang.String)" class="member-name-link">strip</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#styleSheet()" class="member-name-link">styleSheet</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The style sheet of <a href="DumpTheme.Mode.html#CSS_CLASSES"><code>DumpTheme.Mode.CSS_CLASSES</code></a>: the classes <code>cu-ansi-fg-0</code> ...</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svgDataUri()" class="member-name-link">svgDataUri</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svgDataUri()" class="member-name-link">svgDataUri</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminal(java.lang.String)" class="member-name-link">terminal</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminal(java.lang.String)" class="member-name-link">terminal</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text()" class="member-name-link">text</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#text()" class="member-name-link">text</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#theme(org.krmdemo.core.dump.DumpTheme)" class="member-name-link">theme</a><wbr>(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#theme(org.krmdemo.core.dump.DumpTheme)" class="member-name-link">theme</a><wbr>(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#typed(double)" class="member-name-link">typed</a><wbr>(double&nbsp;secondsPerLine)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
@@ -243,7 +270,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="of(java.lang.String)">
 <h3>of</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-238">of</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-254">of</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>ansiText</code> - text with ANSI escape sequences, like the output of a command</dd>
@@ -257,7 +284,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="strip(java.lang.String)">
 <h3>strip</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-246">strip</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-262">strip</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>ansiText</code> - text with ANSI escape sequences</dd>
@@ -271,7 +298,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="theme(org.krmdemo.core.dump.DumpTheme)">
 <h3>theme</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-254">theme</a></span><wbr><span class="parameters">(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-270">theme</a></span><wbr><span class="parameters">(<a href="DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a>&nbsp;theme)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>theme</code> - the background, the default text color and the <a href="DumpTheme.Mode.html" title="enum class in org.krmdemo.core.dump"><code>DumpTheme.Mode</code></a>; its marks do not matter</dd>
@@ -285,7 +312,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="palette(org.krmdemo.core.dump.CuAnsi.Palette)">
 <h3>palette</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-263">palette</a></span><wbr><span class="parameters">(<a href="CuAnsi.Palette.html" title="class in org.krmdemo.core.dump">CuAnsi.Palette</a>&nbsp;palette)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-279">palette</a></span><wbr><span class="parameters">(<a href="CuAnsi.Palette.html" title="class in org.krmdemo.core.dump">CuAnsi.Palette</a>&nbsp;palette)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>palette</code> - the 16 standard colors, or <code>null</code> to choose by the background of the theme</dd>
@@ -299,7 +326,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="terminal(java.lang.String)">
 <h3>terminal</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-271">terminal</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-287">terminal</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>title</code> - the title of the window (like the command that printed the text), or <code>null</code></dd>
@@ -313,7 +340,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="fontSize(int)">
 <h3>fontSize</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-280">fontSize</a></span><wbr><span class="parameters">(int&nbsp;fontSizePx)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-296">fontSize</a></span><wbr><span class="parameters">(int&nbsp;fontSizePx)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>fontSizePx</code> - font size of HTML and SVG output in pixels</dd>
@@ -327,7 +354,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="palette()">
 <h3>palette</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.Palette.html" title="class in org.krmdemo.core.dump">CuAnsi.Palette</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-290">palette</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.Palette.html" title="class in org.krmdemo.core.dump">CuAnsi.Palette</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-306">palette</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the 16 standard colors in use: the chosen ones, or those that fit the background of the theme</dd>
@@ -339,7 +366,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="lines()">
 <h3>lines</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="CuAnsi.Span.html" title="class in org.krmdemo.core.dump">CuAnsi.Span</a>&gt;&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-300">lines</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="CuAnsi.Span.html" title="class in org.krmdemo.core.dump">CuAnsi.Span</a>&gt;&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-316">lines</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the lines of the text as spans of one style (for custom renderers)</dd>
@@ -351,7 +378,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="text()">
 <h3>text</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-567">text</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-583">text</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the text without escape sequences, lines separated by <code>'\n'</code>, without a line break at the end</dd>
@@ -363,7 +390,7 @@ anything else - <a href="#text()"><code>text()</code></a>.</div>
 <section class="detail" id="styleSheet()">
 <h3>styleSheet</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-663">styleSheet</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-679">styleSheet</a></span>()</div>
 <div class="block">The style sheet of <a href="DumpTheme.Mode.html#CSS_CLASSES"><code>DumpTheme.Mode.CSS_CLASSES</code></a>: the classes <code>cu-ansi-fg-0</code> ...
 <code>cu-ansi-fg-15</code>, <code>cu-ansi-bg-0</code> ... <code>cu-ansi-bg-15</code>, <code>cu-ansi-bold</code>, <code>cu-ansi-dim</code>,
 <code>cu-ansi-italic</code>, <code>cu-ansi-underline</code>, <code>cu-ansi-strike</code> with the colors of this theme and
@@ -379,7 +406,7 @@ palette, for HTML and for SVG.</div>
 <section class="detail" id="html()">
 <h3>html</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-694">html</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-710">html</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the text as an HTML fragment: a <code>&lt;pre class="cu-ansi"&gt;</code> element with styled spans</dd>
@@ -391,7 +418,7 @@ palette, for HTML and for SVG.</div>
 <section class="detail" id="htmlPage(java.lang.String)">
 <h3>htmlPage</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-755">htmlPage</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-771">htmlPage</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>title</code> - the title of the page</dd>
@@ -406,7 +433,7 @@ palette, for HTML and for SVG.</div>
 <section class="detail" id="svg()">
 <h3>svg</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-781">svg</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-797">svg</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the text as a standalone SVG picture (a terminal window if <a href="#terminal(java.lang.String)"><code>terminal(String)</code></a> was set): the letters are
@@ -421,7 +448,7 @@ ones a slant</dd>
 <section class="detail" id="svgDataUri()">
 <h3>svgDataUri</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-859">svgDataUri</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-886">svgDataUri</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the <a href="#svg()"><code>svg()</code></a> as a <code>data:</code> URI, for <code>&lt;img src="..."&gt;</code></dd>
@@ -430,10 +457,95 @@ ones a slant</dd>
 </section>
 </li>
 <li>
+<section class="detail" id="cast(java.lang.String)">
+<h3>cast</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-912">cast</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;asciicast)</span></div>
+<div class="block">A terminal recording of <a href="https://docs.asciinema.org/manual/asciicast/v2/">asciinema</a> (asciicast
+version 2 or 3: <code>asciinema rec demo.cast</code>), to be played back as an animated SVG. Only the output
+(<code>"o"</code> events) is used; pauses longer than <code>idle_time_limit</code> of the header (2 seconds when there is
+none) are shortened to it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>asciicast</code> - the content of a <code>.cast</code> file: a JSON header, then one JSON array per event</dd>
+<dt>Returns:</dt>
+<dd>the recording: <a href="#svg()"><code>svg()</code></a> plays it back, <a href="#text()"><code>text()</code></a> and <a href="#html()"><code>html()</code></a> show its last screen</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - when it is not an asciicast of version 2 or 3</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isCast(java.lang.String)">
+<h3>isCast</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-949">isCast</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>text</code> - any text</dd>
+<dt>Returns:</dt>
+<dd>whether it looks like an asciinema recording (its first line a JSON object with a <code>version</code>)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="typed(double)">
+<h3>typed</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-967">typed</a></span><wbr><span class="parameters">(double&nbsp;secondsPerLine)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>secondsPerLine</code> - the time between two lines</dd>
+<dt>Returns:</dt>
+<dd>the same text, whose <a href="#svg()"><code>svg()</code></a> shows its lines one after another, like a command that prints
+        them, and then the whole text for a while (<code>HOLD</code> seconds) before it starts again</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="still()">
+<h3>still</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-985">still</a></span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the same text without its timing: <a href="#svg()"><code>svg()</code></a> draws the last screen only</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="animated()">
+<h3>animated</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-992">animated</a></span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>whether <a href="#svg()"><code>svg()</code></a> is animated (a recording, or <a href="#typed(double)"><code>typed(double)</code></a>)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="duration()">
+<h3>duration</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-999">duration</a></span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="save(java.nio.file.Path)">
 <h3>save</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-874">save</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-1094">save</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;file)</span></div>
 <div class="block">Saves the text in the format that the file extension asks for:
 <code>.svg</code> - <a href="#svg()"><code>svg()</code></a>, <code>.html</code>/<code>.htm</code> - <a href="#htmlPage(java.lang.String)"><code>htmlPage(String)</code></a>,
 anything else - <a href="#text()"><code>text()</code></a>. Missing parent directories are created.</div>
@@ -450,7 +562,7 @@ anything else - <a href="#text()"><code>text()</code></a>. Missing parent direct
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-892">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuAnsi.html#line-1112">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>

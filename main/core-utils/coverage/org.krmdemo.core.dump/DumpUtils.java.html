@@ -90,12 +90,13 @@ public final class DumpUtils {
     }
 
     /**
-     * @param ansiText text with ANSI escape sequences, like the colored output of a command
+     * @param ansiText text with ANSI escape sequences, like the colored output of a command, or an asciinema
+     *                 recording ({@code .cast}), which {@link CuAnsi#svg()} then plays back
      * @return that text ready to render: {@code cu.ansi(out).html()}, {@code cu.ansi(out).terminal(&quot;$ ls&quot;).svg()},
-     *         with {@code .theme(...)}, {@code .fontSize(...)}
+     *         with {@code .theme(...)}, {@code .fontSize(...)}, {@code .typed(0.4)} for lines that appear one by one
      */
     public static CuAnsi ansi(String ansiText) {
-<span class="fc" id="L98">        return CuAnsi.of(ansiText);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        return CuAnsi.isCast(ansiText) ? CuAnsi.cast(ansiText) : CuAnsi.of(ansiText);</span>
     }
 
     /**
@@ -103,7 +104,7 @@ public final class DumpUtils {
      * @return the text without them, as a terminal shows it
      */
     public static String ansiStrip(String ansiText) {
-<span class="fc" id="L106">        return CuAnsi.strip(ansiText);</span>
+<span class="fc" id="L107">        return CuAnsi.strip(ansiText);</span>
     }
 
     /**
@@ -111,7 +112,7 @@ public final class DumpUtils {
      * @return the text as an HTML fragment ({@code &lt;pre&gt;} with styled spans)
      */
     public static String ansiToHtml(String ansiText) {
-<span class="fc" id="L114">        return CuAnsi.of(ansiText).html();</span>
+<span class="fc" id="L115">        return CuAnsi.of(ansiText).html();</span>
     }
 
     /**
@@ -119,7 +120,7 @@ public final class DumpUtils {
      * @return the text as an SVG picture
      */
     public static String ansiToSvg(String ansiText) {
-<span class="fc" id="L122">        return CuAnsi.of(ansiText).svg();</span>
+<span class="fc" id="L123">        return CuAnsi.of(ansiText).svg();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -310,10 +310,10 @@ public final class SvgRaster {
 <span class="fc" id="L310">                    continue;</span>
                 }
 <span class="fc" id="L312">                String entity = text.substring(k + 1, semi);</span>
-<span class="pc bpc" id="L313" title="2 of 6 branches missed.">                switch (entity) {</span>
+<span class="pc bpc" id="L313" title="1 of 6 branches missed.">                switch (entity) {</span>
 <span class="fc" id="L314">                    case &quot;amp&quot; -&gt; sb.append('&amp;');</span>
 <span class="fc" id="L315">                    case &quot;lt&quot; -&gt; sb.append('&lt;');</span>
-<span class="nc" id="L316">                    case &quot;gt&quot; -&gt; sb.append('&gt;');</span>
+<span class="fc" id="L316">                    case &quot;gt&quot; -&gt; sb.append('&gt;');</span>
 <span class="fc" id="L317">                    case &quot;quot&quot; -&gt; sb.append('&quot;');</span>
 <span class="nc" id="L318">                    case &quot;apos&quot; -&gt; sb.append('\'');</span>
                     default -&gt; {

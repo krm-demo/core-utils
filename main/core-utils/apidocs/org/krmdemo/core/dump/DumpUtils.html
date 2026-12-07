@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/1812c3fcc7009cff930d28d689274dff4c1033c0">sources at 1812c3fcc700</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/c05dc5a79cde79253eca009f8853bcb1930effd2">sources at c05dc5a79cde</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -90,7 +90,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Shortcuts to <a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> for the most common cases: an object as JSON or YAML text, HTML or SVG
 with the default <a href="DumpTheme.html#LIGHT"><code>DumpTheme.LIGHT</code></a> colors. Use <a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> directly for other themes, ANSI colors
 or a terminal-window frame.
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/1812c3fcc7009cff930d28d689274dff4c1033c0/core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java#L13" title="core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java on GitHub (1812c3fcc7009cff930d28d689274dff4c1033c0)">DumpUtils.java:13</a> &middot; tests: <span class="cu-tested cu-tested-none" title="no results for org.krmdemo.core.dump.DumpUtilsTest">⚪ not tested</span></p></div>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/c05dc5a79cde79253eca009f8853bcb1930effd2/core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java#L13" title="core-utils/src/main/java/org/krmdemo/core/dump/DumpUtils.java on GitHub (c05dc5a79cde79253eca009f8853bcb1930effd2)">DumpUtils.java:13</a> &middot; tests: <span class="cu-tested cu-tested-none" title="no results for org.krmdemo.core.dump.DumpUtilsTest">⚪ not tested</span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -288,13 +288,14 @@ See <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><
 <section class="detail" id="ansi(java.lang.String)">
 <h3>ansi</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-97">ansi</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-98">ansi</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>ansiText</code> - text with ANSI escape sequences, like the colored output of a command</dd>
+<dd><code>ansiText</code> - text with ANSI escape sequences, like the colored output of a command, or an asciinema
+                recording (<code>.cast</code>), which <a href="CuAnsi.html#svg()"><code>CuAnsi.svg()</code></a> then plays back</dd>
 <dt>Returns:</dt>
 <dd>that text ready to render: <code>cu.ansi(out).html()</code>, <code>cu.ansi(out).terminal("$ ls").svg()</code>,
-        with <code>.theme(...)</code>, <code>.fontSize(...)</code></dd>
+        with <code>.theme(...)</code>, <code>.fontSize(...)</code>, <code>.typed(0.4)</code> for lines that appear one by one</dd>
 </dl>
 </div>
 </section>
@@ -303,7 +304,7 @@ See <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><
 <section class="detail" id="ansiStrip(java.lang.String)">
 <h3>ansiStrip</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-105">ansiStrip</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-106">ansiStrip</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>ansiText</code> - text with ANSI escape sequences</dd>
@@ -317,7 +318,7 @@ See <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><
 <section class="detail" id="ansiToHtml(java.lang.String)">
 <h3>ansiToHtml</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-113">ansiToHtml</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-114">ansiToHtml</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>ansiText</code> - text with ANSI escape sequences</dd>
@@ -331,7 +332,7 @@ See <a href="../json/JsonReadOnly.html" title="class in org.krmdemo.core.json"><
 <section class="detail" id="ansiToSvg(java.lang.String)">
 <h3>ansiToSvg</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-121">ansiToSvg</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/DumpUtils.html#line-122">ansiToSvg</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;ansiText)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>ansiText</code> - text with ANSI escape sequences</dd>
