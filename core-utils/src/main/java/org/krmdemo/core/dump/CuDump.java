@@ -2,11 +2,8 @@ package org.krmdemo.core.dump;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.krmdemo.core.json.CuJson;
 import org.krmdemo.core.plot.SvgText;
-import org.krmdemo.core.time.CoreDateTimeUtils;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -60,15 +57,10 @@ public final class CuDump {
     }
 
     /**
-     * The Jackson mapper that turns objects into trees: {@code java.time} values and
-     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed.
+     * The Jackson mapper that turns objects into trees: {@link CuJson#MAPPER}, the one that also reads them back
+     * ({@code java.time} values and {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed).
      */
-    public static final ObjectMapper MAPPER = JsonMapper.builder()
-        .addModule(new JavaTimeModule())
-        .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-        .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-        .build();
+    public static final ObjectMapper MAPPER = CuJson.MAPPER;
 
     private final Syntax syntax;
     private final JsonNode root;

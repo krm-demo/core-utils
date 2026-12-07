@@ -1,5 +1,7 @@
 package org.krmdemo.core.dump;
 
+import org.krmdemo.core.json.CuJson;
+
 import org.krmdemo.cu.CU;
 
 /**
@@ -21,6 +23,19 @@ public final class DumpUtils {
      */
     public static String dumpAsJsonTxt(Object value) {
         return CuDump.json(value).text();
+    }
+
+    /**
+     * JSON to store, send or compare, not to read with eyes: one line without spaces, and without the read-only
+     * properties (what Jackson writes but cannot read back, like a derived {@code getDurationText()}), so
+     * {@code CuJson.jsonValueFromString(dumpAsJsonString(x), X.class)} gives {@code x} back.
+     * See {@link org.krmdemo.core.json.JsonReadOnly}.
+     *
+     * @param value object to dump
+     * @return compact JSON of the object, without a line separator
+     */
+    public static String dumpAsJsonString(Object value) {
+        return CuJson.jsonString(value);
     }
 
     /**

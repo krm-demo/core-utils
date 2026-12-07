@@ -19,6 +19,10 @@ dependencies {
     compileOnly(project(":core-utils-index"))
     annotationProcessor(project(":core-utils-index"))
 
+    // the round trip of a Lombok builder (@Jacksonized) in the tests of JsonReadOnly
+    testCompileOnly(libs.lombok)
+    testAnnotationProcessor(libs.lombok)
+
     testImplementation(libs.slf4j.api)
     testRuntimeOnly(libs.logback.classic)
 }

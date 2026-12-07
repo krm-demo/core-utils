@@ -14,9 +14,11 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.krmdemo.core.time.CoreDateTimeUtils;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -81,15 +83,54 @@ public class CuJson {
     public static AnyError errorFrom(Exception ex) { return new AnyError(ex); }
     public static JsonError errorFrom(JsonProcessingException jsonEx) { return new JsonError(jsonEx); }
 
-    private static final ObjectMapper OBJECT_MAPPER_DUMP =
-        new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .enable(SerializationFeature.INDENT_OUTPUT);
+    /**
+     * The one mapper of core-utils, for writing and for reading: {@code java.time} values and
+     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed, unknown properties ignored.
+     * {@link org.krmdemo.core.dump.CuDump} turns objects into trees with it, so what is dumped reads back here.
+     */
+    public static final ObjectMapper MAPPER = JsonMapper.builder()
+        .addModule(new JavaTimeModule())
+        .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())
+        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
+
+    /** the read-only properties of the types, as {@link #MAPPER} writes and reads them */
+    public static final JsonReadOnly READ_ONLY = new JsonReadOnly(MAPPER);
+
+    private static final ObjectMapper MAPPER_TO_STORE = MAPPER.copy().registerModule(READ_ONLY.withoutReadOnly());
+
+    /**
+     * JSON to store or to send: one line without spaces, and without the read-only properties (what Jackson writes
+     * but cannot read back, see {@link JsonReadOnly}), so {@code jsonValueFromString(jsonString(x), X.class)}
+     * gives {@code x} back.
+     *
+     * @param value any object (or a {@link JsonNode})
+     * @return compact JSON of that object
+     */
+    public static String jsonString(Object value) {
+        try {
+            return MAPPER_TO_STORE.writeValueAsString(value);
+        } catch (JsonProcessingException jsonEx) {
+            throw new IllegalArgumentException(String.format(
+                "could not write a value of %s as JSON", value == null ? null : value.getClass()), jsonEx);
+        }
+    }
+
+    /**
+     * @param jsonContent JSON text
+     * @param valueClass the class of the value
+     * @param <T> the type of the value
+     * @return the value read from that JSON
+     */
+    public static <T> T jsonValueFromString(String jsonContent, Class<T> valueClass) {
+        return jsonValueFromString(jsonContent, MAPPER.constructType(valueClass));
+    }
 
     public static JsonNode jsonTreeFromString(String jsonContent) {
         try {
-            return OBJECT_MAPPER_DUMP.readTree(jsonContent);
+            return MAPPER.readTree(jsonContent);
         } catch (JsonProcessingException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not read the JSON-Tree:%n---%n'%s'%n---%n", jsonContent), jsonEx);
@@ -98,7 +139,7 @@ public class CuJson {
 
     public static <T> T jsonValueFromString(String jsonContent, TypeReference<T> typeRef) {
         try {
-            return OBJECT_MAPPER_DUMP.readValue(jsonContent, typeRef);
+            return MAPPER.readValue(jsonContent, typeRef);
         } catch (JsonProcessingException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not read by type-ref <%s>:%n---%n'%s'%n---%n", typeRef, jsonContent), jsonEx);
@@ -107,7 +148,7 @@ public class CuJson {
 
     public static <T> T jsonValueFromString(String jsonContent, JavaType javaType) {
         try {
-            return OBJECT_MAPPER_DUMP.readValue(jsonContent, javaType);
+            return MAPPER.readValue(jsonContent, javaType);
         } catch (JsonProcessingException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not read by java-type <%s>:%n---%n'%s'%n---%n", javaType, jsonContent), jsonEx);
@@ -126,7 +167,7 @@ public class CuJson {
 
     public static JsonNode jsonTreeFromResource(String resourcePath) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
-            return OBJECT_MAPPER_DUMP.readTree(resourceStream);
+            return MAPPER.readTree(resourceStream);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the JSON-Tree from JSON-resource by path '%s'", resourcePath), ioEx);
@@ -144,7 +185,7 @@ public class CuJson {
      */
     public static <T> T jsonValueFromResource(String resourcePath, Class<T> classValue) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
-            return OBJECT_MAPPER_DUMP.readValue(resourceStream, classValue);
+            return MAPPER.readValue(resourceStream, classValue);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the value of class <%s> from resource by path '%s'",
@@ -163,7 +204,7 @@ public class CuJson {
      */
     public static <T> T jsonValueFromResource(String resourcePath, TypeReference<T> typeRef) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
-            return OBJECT_MAPPER_DUMP.readValue(resourceStream, typeRef);
+            return MAPPER.readValue(resourceStream, typeRef);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the value of type <%s> from resource by path '%s'",
@@ -186,7 +227,7 @@ public class CuJson {
      */
     public static <T> T jsonValueFromResource(String resourcePath, JavaType javaType) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
-            return OBJECT_MAPPER_DUMP.readValue(resourceStream, javaType);
+            return MAPPER.readValue(resourceStream, javaType);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the value of java-type <%s> from resource by path '%s'",
@@ -249,7 +290,7 @@ public class CuJson {
      */
     public static JsonNode jsonTreeFromFile(File jsonFile) {
         try (FileInputStream resourceStream = new FileInputStream(jsonFile)) {
-            return OBJECT_MAPPER_DUMP.readTree(resourceStream);
+            return MAPPER.readTree(resourceStream);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(
                 String.format("could not load the JSON-Tree from JSON-file '%s'", jsonFile), ioEx);
@@ -264,7 +305,7 @@ public class CuJson {
      */
     public static <T> T jsonValueFromFile(File jsonFile, TypeReference<T> typeRef) {
         try (FileInputStream resourceStream = new FileInputStream(jsonFile)) {
-            return OBJECT_MAPPER_DUMP.readValue(resourceStream, typeRef);
+            return MAPPER.readValue(resourceStream, typeRef);
         } catch (IOException ioEx) {
             throw new IllegalArgumentException(
                 String.format("could not load <%s> from JSON-file '%s'", typeRef, jsonFile), ioEx);
