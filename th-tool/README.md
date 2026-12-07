@@ -111,7 +111,10 @@ with SDKMAN to the first template, with what each command prints.
 ### In a Gradle or a Maven build
 
 ```kotlin
+pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }  // settings.gradle.kts (until the
+                                                                           // Gradle Plugin Portal approves it)
 plugins { id("io.github.krm-demo.th-tool") version "<version>" }      // build.gradle.kts
+repositories { mavenCentral() }                                       // where th-tool itself comes from
 
 tasks.register<org.krmdemo.thtool.gradle.ThTool>("readme") {
     args("process", "README.md.th", "--output", "README.md")
