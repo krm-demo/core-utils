@@ -53,7 +53,8 @@ final class SkillDocs {
     static String gallery() {
         StringBuilder sb = new StringBuilder("# th-tool: the gallery, a directory of templates\n\n").append(GENERATED);
         sb.append("""
-            Plots, formulas and Euler's identity (in English and Russian), all drawn from one JSON file, and a README
+            Plots, formulas, Euler's identity (in English and Russian) and the Gaussian bell in 3D, still and turning, all
+            drawn from one JSON file, and a README
             that shows them. Rendered with one command:
 
             ```bash
