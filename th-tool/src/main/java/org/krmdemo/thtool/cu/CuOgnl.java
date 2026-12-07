@@ -39,6 +39,7 @@ public final class CuOgnl {
         if (!installed) {
             install(CuScope.class);
             install(CuNamespace.class);
+            CuMemberAccess.install();  // Thymeleaf's check of every call, remembered (see there)
             installed = true;
         }
         for (Class<? extends CuScope> scopeClass : scopeClasses) {
