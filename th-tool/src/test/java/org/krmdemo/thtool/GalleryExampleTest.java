@@ -32,7 +32,7 @@ class GalleryExampleTest {
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
         List<String> names = List.of("README.md", "index.html", "euler.svg", "euler.ru.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
-            "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg");
+            "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg", "gauss-bells.svg", "gauss-bells-spin.svg");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
             if (name.endsWith(".svg")) {
@@ -61,6 +61,14 @@ class GalleryExampleTest {
             .contains("![formula card: The area under the bell curve](gauss.svg)");
         assertThat(Files.readString(RENDERED.resolve("gauss.svg")))        // Poisson's steps, the factor r in red
             .contains("<title>The area under the bell curve: ").contains("fill=\"#d62728\"").contains("fill=\"#2ca02c\"");
+        assertThat(readme).contains("![3D: The bell over a square and over a disc of the same area](gauss-bells.svg)")
+            .contains("(gauss-bells-spin.svg)");
+        String bells = Files.readString(RENDERED.resolve("gauss-bells.svg"));       // 3D, shaded by classes
+        assertThat(bells).contains("<path class=\"s0\"").contains("<path class=\"ln\"")
+            .contains("@media (prefers-color-scheme: dark)").hasSizeLessThan(250 * 1024);
+        String spin = Files.readString(RENDERED.resolve("gauss-bells-spin.svg"));   // 24 frames, by CSS only
+        assertThat(spin).contains("<g class=\"f f23\">").doesNotContain("<g class=\"f f24\">")
+            .contains("prefers-reduced-motion").doesNotContain("<script").doesNotContain("<animate");
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
             .doesNotContain("@font-face");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");

@@ -77,6 +77,11 @@ drawn as one card and put on the clipboard with `--clip`, ready to paste
 
 <a href="th-tool/gallery/rendered/gauss.svg"><img src="th-tool/gallery/rendered/gauss.svg" width="70%" alt="The area under the bell curve: the Gaussian integral computed in polar coordinates"></a>
 
+The bell itself in 3D, turning by CSS alone, from one line of a template, `cu.surface('e^(-(x^2+y^2)/2)').spin()`
+([how it is made](th-tool/gallery/rendered/README.md#the-bell-over-a-square-and-over-a-disc-of-the-same-area)):
+
+<a href="th-tool/gallery/rendered/gauss-bells-spin.svg"><img src="th-tool/gallery/rendered/gauss-bells-spin.svg" width="70%" alt="The Gaussian bell over a square and over a disc, turning"></a>
+
 **Why not [KaTeX](https://katex.org)?** We used KaTeX for formulas in JavaDoc and don't anymore. KaTeX renders all
 of LaTeX math, but only in a browser page that loads its JavaScript, CSS and fonts. core-utils draws a subset of
 LaTeX math (the formulas of labels, docs and articles: scripts, fractions, roots, Greek, operators, colors) once,
