@@ -31,7 +31,8 @@ The numbers count every test task of a module: for `th-tool` its unit tests and 
 | `org.krmdemo.core.collect` | `CuCollectors` (sorted and linked maps and sets, reversed lists), `CuStreams`, `Counting`, `MergeFunction` |
 | `org.krmdemo.core.text` | `CuStrings` |
 | `org.krmdemo.core.io` | `CuFiles`, `CuResources` (classpath), `CuProperties` |
-| `org.krmdemo.core.json` | `CuJson`: reading JSON with Jackson from strings, files and resources |
+| `org.krmdemo.core.json` | `CuJson`: reading JSON with Jackson from strings, files and resources; many values of a file as a lazy `Stream` |
+| `org.krmdemo.core.reactive` | `CuFlux` (a JSON file as a `Flux`, replays of recorded items in time), `CuMono` (a value later, a blocking call): [examples](../examples/reactive.md) |
 | `org.krmdemo.core.dump` | `CuDump`, `DumpTheme`, `DumpToken`: any object as JSON or YAML in text, ANSI, HTML or SVG |
 | `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
@@ -57,6 +58,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 |---|---|---|
 | `core-utils` | Jackson (`databind`, `jsr310`) | turning objects into trees for `CuDump`, reading JSON (`CuJson`), `java.time` values |
 | | Apache Commons (`lang3`, `text`, `io`) | core helpers |
+| | [Project Reactor](https://projectreactor.io) (`reactor-core`) | `Mono` and `Flux` of `CuMono` and `CuFlux` |
 | `core-utils-badges` | - | JDK only |
 | `core-utils-javadoc` | `core-utils` | `{@cu.latex}` draws formulas as SVG with `LaTeX`; the other taglets use only the JDK |
 | `core-utils-index` | - | JDK only: the annotation processor runs inside `javac` |
@@ -70,7 +72,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 | | Lombok | compile time only |
 | `th-tool-gradle-plugin` | `th-tool` (run in a separate JVM, from the configuration `thTool`) | the Gradle API only, provided by Gradle |
 | `th-tool-maven-plugin` | `th-tool` (run in a separate JVM) | Maven API (`maven-plugin-api`, `maven-core`, provided by Maven) and `maven-plugin-annotations` at compile time |
-| tests | JUnit 6, AssertJ, Mockito | |
+| tests | JUnit 6, AssertJ, Mockito; `reactor-test` (virtual time) in `core-utils` | |
 
 ## Versions and releases
 

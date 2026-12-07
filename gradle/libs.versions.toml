@@ -3,7 +3,7 @@
 # dependabot-merge.yml merges them when the build is green (see .github/dependabot.yml).
 #
 # Who uses what (also in README.md, "Dependencies"):
-#   core-utils          jackson, commons-lang3, commons-text, commons-io
+#   core-utils          jackson, commons-lang3, commons-text, commons-io, reactor-core
 #   core-utils-badges   - (JDK only)
 #   core-utils-javadoc  core-utils (to draw {@cu.latex} formulas as SVG)
 #   th-tool             core-utils, core-utils-badges, picocli, thymeleaf, jgit, jackson (+xml),
@@ -26,6 +26,7 @@ jgit = "7.8.1.202611041320-r"
 open-test-reporting = "0.3.0"
 lombok = "1.18.48"
 json-path = "3.0.0"
+reactor = "3.8.8"
 junit = "6.1.3"
 assertj = "3.27.7"
 mockito = "5.25.0"
@@ -75,6 +76,8 @@ logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "lo
 # compile time only: getters and loggers in th-tool (not a dependency of anything published)
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 json-path = { module = "com.jayway.jsonpath:json-path", version.ref = "json-path" }
+# Project Reactor: Mono and Flux of core-utils (CuMono, CuFlux: values later, JSON files as a Flux, replays in time)
+reactor-core = { module = "io.projectreactor:reactor-core", version.ref = "reactor" }
 
 # --- th-tool-maven-plugin ----------------------------------------------------------------------------------
 # the API of a Maven plugin (Mojo, logging, the project); "provided": Maven itself brings it
@@ -91,6 +94,8 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporting" }
 # fluent assertions
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+# StepVerifier and virtual time for the tests of CuMono and CuFlux
+reactor-test = { module = "io.projectreactor:reactor-test", version.ref = "reactor" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 

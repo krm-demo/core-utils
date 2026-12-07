@@ -11,6 +11,7 @@ zsh, through JBang, on [Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-re
 - [A typo is easy to find](#a-typo-is-easy-to-find)
 - [Badges and JavaDoc that documents itself](#badges-and-javadoc-that-documents-itself)
 - [JBang scripts](#jbang-scripts): core-utils from a single `.java` file
+- [Mono and Flux](reactive.md): a recorded workload replayed in time, a value later; with core-utils and without it
 - [The gallery](#the-gallery): plots and formulas from one JSON file
 - [Tested on Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-red-hat-macos-and-windows): what th-tool sees on each
 
@@ -138,9 +139,11 @@ The sources are in [`jbang/`](jbang); the first two also have short names in the
 | [`SysInfo.java`](jbang/SysInfo.java) | a short report about this JVM and host, as colored YAML (or JSON) | `jbang sysinfo@krm-demo/core-utils` |
 | [`DumpJson.java`](jbang/DumpJson.java) | a JSON file or standard input as colored JSON or YAML, or saved as SVG or HTML | `jbang dump@krm-demo/core-utils data.json --yaml` |
 | [`PlotSvg.java`](jbang/PlotSvg.java) | th-tool's Java API from a script: a plot of any function into an SVG file | `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg` |
+| [`TimedReplay.java`](jbang/TimedReplay.java) | replays recorded events (JSON Lines or a JSON array) at the moments they happened, or faster; [the same without core-utils](jbang/TimedReplayPlain.java), compared in [reactive.md](reactive.md) | `jbang examples/jbang/TimedReplay.java examples/jbang/orders.jsonl 10` |
+| [`ValueLater.java`](jbang/ValueLater.java) | one value later, as `Optional`, `Stream`, `CompletableFuture` and `Flux`; lazy and cached | `jbang examples/jbang/ValueLater.java` |
 | [`SmokeTest.java`](jbang/SmokeTest.java) | checks a published core-utils the way users get it; the release workflows run it | `jbang -Dcu.version=21.34.1 examples/jbang/SmokeTest.java` |
 
-The last two run from the root of a clone. `-Dcu.version=...` picks a version (the newest release otherwise).
+All but the first two run from the root of a clone. `-Dcu.version=...` picks a version (the newest release otherwise).
 
 ## The gallery
 

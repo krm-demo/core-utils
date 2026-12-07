@@ -3,7 +3,7 @@ plugins {
     id("cu.javadoc-conventions")
 }
 
-description = "Java utilities: collectors and streams, files and resources, JSON with Jackson, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info"
+description = "Java utilities: collectors and streams, files and resources, JSON with Jackson, Mono and Flux helpers, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info"
 
 dependencies {
     api(platform(libs.jackson.bom))
@@ -13,6 +13,8 @@ dependencies {
     api(libs.commons.lang3)
     api(libs.commons.text)
     api(libs.commons.io)
+    // Mono and Flux of CuMono and CuFlux; api, so a JBang script needs only one //DEPS line
+    api(libs.reactor.core)
     // JsonPath for the filters and highlights of CuDump (on Jackson trees)
     implementation(libs.json.path)
 
@@ -25,6 +27,7 @@ dependencies {
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
 
+    testImplementation(libs.reactor.test)
     testImplementation(libs.slf4j.api)
     testRuntimeOnly(libs.logback.classic)
 }

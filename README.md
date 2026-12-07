@@ -40,7 +40,7 @@ dependencies {
 }
 ```
 
-It brings Jackson and Apache Commons on the versions it is tested with. th-tool needs nothing installed but
+It brings Jackson, Apache Commons and Project Reactor on the versions it is tested with. th-tool needs nothing installed but
 [JBang](https://www.jbang.dev/) (or a JDK); new to JBang? [step by step, with what each command prints](docs/jbang-installation.md):
 
 ```bash
@@ -71,6 +71,8 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
   with a "did you mean".
 - [**Badges and JavaDoc that documents itself**](examples/README.md#badges-and-javadoc-that-documents-itself):
   coverage and Maven Central badges, formulas and test counts in JavaDoc.
+- [**Mono and Flux helpers**](examples/reactive.md): a recorded workload replayed in time, as recorded or faster,
+  and a value later; the same JBang script with core-utils and without it.
 - [**JBang scripts**](examples/README.md#jbang-scripts): core-utils from a single `.java` file.
 - [**Tested on Ubuntu, Red Hat, macOS and Windows**](examples/README.md#tested-on-ubuntu-red-hat-macos-and-windows):
   [what th-tool sees on each system](https://krm-demo.github.io/core-utils/os-matrix/), renewed after every push.

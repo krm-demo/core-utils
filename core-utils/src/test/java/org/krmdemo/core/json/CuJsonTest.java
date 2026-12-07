@@ -25,14 +25,17 @@ import org.krmdemo.core.model.Angle;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.SequencedSet;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -326,4 +329,59 @@ public class CuJsonTest {
             "prop-three": 456.789
           }
         ]""";
+
+    // ------------------------------------------------------------------------------- jsonStreamFromFile
+
+    record Trade(Instant ts, String symbol, int qty) {}
+
+    @Test
+    void jsonStreamFromFile_jsonLines(@TempDir Path dir) throws IOException {
+        // @start region="json-stream-from-file"
+        // JSON Lines: one value per line (a JSON array "[{...}, {...}]" is read the same way)
+        Path file = Files.writeString(dir.resolve("trades.jsonl"), """
+            {"ts":"2026-12-07T10:00:00Z","symbol":"AAPL","qty":10}
+            {"ts":"2026-12-07T10:00:01.5Z","symbol":"MSFT","qty":5,"note":"unknown fields are ignored"}
+            """);
+        try (Stream<Trade> trades = CuJson.jsonStreamFromFile(file, Trade.class)) {
+            assertThat(trades).containsExactly(
+                new Trade(Instant.parse("2026-12-07T10:00:00Z"), "AAPL", 10),
+                new Trade(Instant.parse("2026-12-07T10:00:01.5Z"), "MSFT", 5));
+        }
+        // @end
+    }
+
+    @Test
+    void jsonStreamFromFile_jsonArray(@TempDir Path dir) throws IOException {
+        Path file = Files.writeString(dir.resolve("trades.json"), """
+            [
+              {"ts":"2026-12-07T10:00:00Z","symbol":"AAPL","qty":10},
+              {"ts":"2026-12-07T10:00:02Z","symbol":"IBM","qty":7}
+            ]
+            """);
+        try (Stream<Trade> trades = CuJson.jsonStreamFromFile(file, Trade.class)) {
+            assertThat(trades.map(Trade::symbol)).containsExactly("AAPL", "IBM");
+        }
+    }
+
+    @Test
+    void jsonStreamFromFile_isLazy(@TempDir Path dir) throws IOException {
+        // the broken second line is never read
+        Path file = Files.writeString(dir.resolve("broken.jsonl"), """
+            {"ts":"2026-12-07T10:00:00Z","symbol":"AAPL","qty":10}
+            {oops
+            """);
+        try (Stream<Trade> trades = CuJson.jsonStreamFromFile(file, Trade.class)) {
+            assertThat(trades.limit(1).map(Trade::symbol)).containsExactly("AAPL");
+        }
+        try (Stream<Trade> trades = CuJson.jsonStreamFromFile(file, Trade.class)) {
+            assertThatExceptionOfType(RuntimeException.class).isThrownBy(trades::toList);
+        }
+    }
+
+    @Test
+    void jsonStreamFromFile_missingFile(@TempDir Path dir) {
+        assertThatExceptionOfType(UncheckedIOException.class)
+            .isThrownBy(() -> CuJson.jsonStreamFromFile(dir.resolve("no-such.jsonl"), Trade.class))
+            .withMessageContaining("no-such.jsonl");
+    }
 }
