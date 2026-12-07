@@ -42,18 +42,18 @@
     <p>On every system the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
       (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
-    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/0a5de2cc40435c4a0ed28b9199a9017f201e3751"><code>0a5de2cc</code></a>
-      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47928890385">the run of the workflow os-matrix</a>
-      · 2026-12-07 22:09 UTC</p>
+    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/554137314bae4a27f10e3363c65e510e9c143a96"><code>55413731</code></a>
+      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47931079116">the run of the workflow os-matrix</a>
+      · 2026-12-07 22:11 UTC</p>
     <nav>
       <a href="#ubuntu">
-        <span class="ok">✔</span>
-        Ubuntu</a><a href="#redhat">
-        <span class="ok">✔</span>
-        Red Hat (UBI 9)</a><a href="#macos">
         <span class="skip">–</span>
+        Ubuntu</a><a href="#redhat">
+        <span class="skip">–</span>
+        Red Hat (UBI 9)</a><a href="#macos">
+        <span class="bad">✘</span>
         macOS</a><a href="#windows">
-        <span class="ok">✔</span>
+        <span class="skip">–</span>
         Windows</a>
     </nav>
   </div>
@@ -62,424 +62,30 @@
 <main class="wrap">
   <section id="ubuntu">
     
-    <p class="ok">Ubuntu: every test passed</p>
-    <div><h2 id="th-tool-on-ubuntu">th-tool on ubuntu</h2>
-<table>
-<thead>
-<tr><th> </th><th> </th></tr>
-</thead>
-<tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1020-azure / amd64</code></td></tr>
-<tr><td>/etc/os-release</td><td><code>Ubuntu 26.04.1 LTS</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.43-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.43-SNAPSHOT</code></td></tr>
-<tr><td>jbang --version</td><td><code>0.145.0</code></td></tr>
-<tr><td>shells</td><td><code>bash, zsh</code></td></tr>
-</tbody>
-</table>
-<details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
-os.arch: amd64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: /
-path.separator: &quot;:&quot;
-line.separator: &quot;\n&quot;
-stdout.encoding: UTF-8
-user.home: /home/runner
-user.dir: /tmp/junit-3670255514897292938/env-7416032635186415072
-shell: /bin/bash
-latex: x² − 1
-PATH:
-- /tmp/junit-3670255514897292938/env-7416032635186415072/.bin
-- /home/runner/.jbang/bin
-- /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
-- /snap/bin
-- /home/runner/.local/bin
-- /opt/pipx_bin
-- /home/runner/.cargo/bin
-- /home/runner/.config/composer/vendor/bin
-- /usr/local/.ghcup/bin
-- /home/runner/.dotnet/tools
-- /usr/local/sbin
-- /usr/local/bin
-- /usr/sbin
-- /usr/bin
-- /sbin
-- /bin
-- /usr/games
-- /usr/local/games
-- /snap/bin
-</code></pre>
-</details>
-<details><summary>zsh: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
-os.arch: amd64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: /
-path.separator: &quot;:&quot;
-line.separator: &quot;\n&quot;
-stdout.encoding: UTF-8
-user.home: /home/runner
-user.dir: /tmp/junit-3670255514897292938/env-7254550540969973528
-shell: /bin/bash
-latex: x² − 1
-PATH:
-- /tmp/junit-3670255514897292938/env-7254550540969973528/.bin
-- /home/runner/.jbang/bin
-- /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
-- /snap/bin
-- /home/runner/.local/bin
-- /opt/pipx_bin
-- /home/runner/.cargo/bin
-- /home/runner/.config/composer/vendor/bin
-- /usr/local/.ghcup/bin
-- /home/runner/.dotnet/tools
-- /usr/local/sbin
-- /usr/local/bin
-- /usr/sbin
-- /usr/bin
-- /sbin
-- /bin
-- /usr/games
-- /usr/local/games
-- /snap/bin
-</code></pre>
-</details>
-<table>
-<thead>
-<tr><th>tests</th><th align="right">run</th><th align="right">skipped</th><th align="right">failed</th></tr>
-</thead>
-<tbody>
-<tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">374</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>th-tool (unit)</td><td align="right">3</td><td align="right">0</td><td align="right">0</td></tr>
-</tbody>
-</table>
-</div>
+    <p class="skip">Ubuntu: the job ended with cancelled</p>
     
+    <p>No report: the tests did not run here this time.</p>
     
   </section>
   <section id="redhat">
     
-    <p class="ok">Red Hat (UBI 9): every test passed</p>
-    <div><h2 id="th-tool-on-redhat">th-tool on redhat</h2>
-<table>
-<thead>
-<tr><th> </th><th> </th></tr>
-</thead>
-<tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1020-azure / amd64</code></td></tr>
-<tr><td>/etc/os-release</td><td><code>Red Hat Enterprise Linux 9.9 (Plow)</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.43-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.43-SNAPSHOT</code></td></tr>
-<tr><td>jbang --version</td><td><code>0.145.0</code></td></tr>
-<tr><td>shells</td><td><code>bash, zsh</code></td></tr>
-</tbody>
-</table>
-<details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
-os.arch: amd64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: /
-path.separator: &quot;:&quot;
-line.separator: &quot;\n&quot;
-stdout.encoding: UTF-8
-user.home: /root
-user.dir: /tmp/junit-1337867900901428964/env-154243142765744848
-shell: none
-latex: x² − 1
-PATH:
-- /tmp/junit-1337867900901428964/env-154243142765744848/.bin
-- /github/home/.jbang/bin
-- /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
-- /usr/local/sbin
-- /usr/local/bin
-- /usr/sbin
-- /usr/bin
-- /sbin
-- /bin
-</code></pre>
-</details>
-<details><summary>zsh: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
-os.arch: amd64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: /
-path.separator: &quot;:&quot;
-line.separator: &quot;\n&quot;
-stdout.encoding: UTF-8
-user.home: /root
-user.dir: /tmp/junit-1337867900901428964/env-9606688207036577809
-shell: none
-latex: x² − 1
-PATH:
-- /tmp/junit-1337867900901428964/env-9606688207036577809/.bin
-- /github/home/.jbang/bin
-- /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
-- /usr/local/sbin
-- /usr/local/bin
-- /usr/sbin
-- /usr/bin
-- /sbin
-- /bin
-</code></pre>
-</details>
-<table>
-<thead>
-<tr><th>tests</th><th align="right">run</th><th align="right">skipped</th><th align="right">failed</th></tr>
-</thead>
-<tbody>
-<tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">374</td><td align="right">2</td><td align="right">0</td></tr>
-<tr><td>th-tool (unit)</td><td align="right">3</td><td align="right">0</td><td align="right">0</td></tr>
-</tbody>
-</table>
-</div>
+    <p class="skip">Red Hat (UBI 9): the job ended with cancelled</p>
     
+    <p>No report: the tests did not run here this time.</p>
     
   </section>
   <section id="macos">
     
-    <p class="skip">macOS: skipped, no runner within 10 min</p>
+    <p class="skip">macOS: the job ended with missing</p>
     
     <p>No report: the tests did not run here this time.</p>
     
   </section>
   <section id="windows">
     
-    <p class="ok">Windows: every test passed</p>
-    <div><h2 id="th-tool-on-windows">th-tool on windows</h2>
-<table>
-<thead>
-<tr><th> </th><th> </th></tr>
-</thead>
-<tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Windows Server 2025 / 10.0 / amd64</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.43-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.43-SNAPSHOT</code></td></tr>
-<tr><td>jbang --version</td><td><code>0.145.0</code></td></tr>
-<tr><td>shells</td><td><code>bash, cmd</code></td></tr>
-</tbody>
-</table>
-<details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Windows Server 2025
-os.version: &quot;10.0&quot;
-os.arch: amd64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: \
-path.separator: ;
-line.separator: &quot;\r\n&quot;
-stdout.encoding: UTF-8
-user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-13672767911982132162\env-13025681234363250737
-shell: none
-latex: x² − 1
-PATH:
-- C:\Program Files\Git\ucrt64\bin
-- C:\Program Files\Git\usr\bin
-- C:\Users\runneradmin\bin
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-13672767911982132162\env-13025681234363250737\.bin
-- C:\Program Files\Git\ucrt64\bin
-- C:\Program Files\Git\usr\bin
-- C:\Users\runneradmin\bin
-- C:\Users\runneradmin\.jbang\bin
-- C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\25.0.5-100000002.0\x64\bin
-- C:\Program Files\MongoDB\Server\7.0\bin
-- C:\vcpkg
-- C:\tools\zstd
-- C:\hostedtoolcache\windows\stack\3.11.1\x64
-- C:\cabal\bin
-- C:\ghcup\bin
-- C:\mingw64\bin
-- C:\Program Files\dotnet
-- C:\Program Files\MySQL\MySQL Server 8.4\bin
-- C:\Program Files\R\R-4.6.2\bin\x64
-- C:\SeleniumWebDrivers\GeckoDriver
-- C:\SeleniumWebDrivers\EdgeDriver
-- C:\SeleniumWebDrivers\ChromeDriver
-- C:\Program Files (x86)\sbt\bin
-- C:\Program Files (x86)\GitHub CLI
-- C:\Program Files\Git\usr\bin
-- C:\Program Files (x86)\pipx_bin
-- C:\npm\prefix
-- C:\hostedtoolcache\windows\go\1.26.11\x64\bin
-- C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts
-- C:\hostedtoolcache\windows\Python\3.12.10\x64
-- C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin
-- C:\Program Files\OpenSSL\bin
-- C:\tools\kotlinc\bin
-- C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin
-- C:\Program Files\ImageMagick-7.1.2-Q16-HDRI
-- C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin
-- C:\ProgramData\kind
-- C:\ProgramData\Chocolatey\bin
-- C:\Windows\system32
-- C:\Windows
-- C:\Windows\System32\Wbem
-- C:\Windows\System32\WindowsPowerShell\v1.0
-- C:\Windows\System32\OpenSSH
-- C:\Program Files\WSL
-- C:\Program Files\PowerShell\7
-- C:\Program Files\Microsoft\Web Platform Installer
-- C:\Program Files\Microsoft SQL Server\170\Tools\Binn
-- C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn
-- C:\Program Files\dotnet
-- C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
-- C:\Program Files (x86)\WiX Toolset v3.14\bin
-- C:\Program Files\Microsoft SQL Server\130\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\140\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\150\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\160\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\170\DTS\Binn
-- C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin
-- C:\Program Files\CMake\bin
-- C:\Strawberry\c\bin
-- C:\Strawberry\perl\site\bin
-- C:\Strawberry\perl\bin
-- C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin
-- C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code
-- C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager
-- C:\Program Files\LLVM\bin
-- C:\Program Files (x86)\LLVM\bin
-- C:\Program Files\nodejs
-- C:\Program Files\Git\cmd
-- C:\Program Files\Git\ucrt64\bin
-- C:\Program Files\Git\usr\bin
-- C:\Program Files\GitHub CLI
-- C:\tools\php
-- C:\Program Files (x86)\sbt\bin
-- C:\Program Files\Amazon\AWSCLIV2
-- C:\Program Files\Amazon\SessionManagerPlugin\bin
-- C:\Program Files\Amazon\AWSSAMCLI\bin
-- C:\Program Files\Microsoft SQL Server\130\Tools\Binn
-- C:\Program Files\mongosh
-- C:\Users\runneradmin\.dotnet\tools
-- C:\Users\runneradmin\.cargo\bin
-- C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
-</code></pre>
-</details>
-<details><summary>cmd: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Windows Server 2025
-os.version: &quot;10.0&quot;
-os.arch: amd64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: \
-path.separator: ;
-line.separator: &quot;\r\n&quot;
-stdout.encoding: UTF-8
-user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-13672767911982132162\env-1848255144248642812
-shell: none
-latex: x² − 1
-PATH:
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-13672767911982132162\env-1848255144248642812\.bin
-- C:\Program Files\Git\ucrt64\bin
-- C:\Program Files\Git\usr\bin
-- C:\Users\runneradmin\bin
-- C:\Users\runneradmin\.jbang\bin
-- C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\25.0.5-100000002.0\x64\bin
-- C:\Program Files\MongoDB\Server\7.0\bin
-- C:\vcpkg
-- C:\tools\zstd
-- C:\hostedtoolcache\windows\stack\3.11.1\x64
-- C:\cabal\bin
-- C:\ghcup\bin
-- C:\mingw64\bin
-- C:\Program Files\dotnet
-- C:\Program Files\MySQL\MySQL Server 8.4\bin
-- C:\Program Files\R\R-4.6.2\bin\x64
-- C:\SeleniumWebDrivers\GeckoDriver
-- C:\SeleniumWebDrivers\EdgeDriver
-- C:\SeleniumWebDrivers\ChromeDriver
-- C:\Program Files (x86)\sbt\bin
-- C:\Program Files (x86)\GitHub CLI
-- C:\Program Files\Git\usr\bin
-- C:\Program Files (x86)\pipx_bin
-- C:\npm\prefix
-- C:\hostedtoolcache\windows\go\1.26.11\x64\bin
-- C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts
-- C:\hostedtoolcache\windows\Python\3.12.10\x64
-- C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin
-- C:\Program Files\OpenSSL\bin
-- C:\tools\kotlinc\bin
-- C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin
-- C:\Program Files\ImageMagick-7.1.2-Q16-HDRI
-- C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin
-- C:\ProgramData\kind
-- C:\ProgramData\Chocolatey\bin
-- C:\Windows\system32
-- C:\Windows
-- C:\Windows\System32\Wbem
-- C:\Windows\System32\WindowsPowerShell\v1.0
-- C:\Windows\System32\OpenSSH
-- C:\Program Files\WSL
-- C:\Program Files\PowerShell\7
-- C:\Program Files\Microsoft\Web Platform Installer
-- C:\Program Files\Microsoft SQL Server\170\Tools\Binn
-- C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn
-- C:\Program Files\dotnet
-- C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
-- C:\Program Files (x86)\WiX Toolset v3.14\bin
-- C:\Program Files\Microsoft SQL Server\130\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\140\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\150\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\160\DTS\Binn
-- C:\Program Files\Microsoft SQL Server\170\DTS\Binn
-- C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin
-- C:\Program Files\CMake\bin
-- C:\Strawberry\c\bin
-- C:\Strawberry\perl\site\bin
-- C:\Strawberry\perl\bin
-- C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin
-- C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code
-- C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager
-- C:\Program Files\LLVM\bin
-- C:\Program Files (x86)\LLVM\bin
-- C:\Program Files\nodejs
-- C:\Program Files\Git\cmd
-- C:\Program Files\Git\ucrt64\bin
-- C:\Program Files\Git\usr\bin
-- C:\Program Files\GitHub CLI
-- C:\tools\php
-- C:\Program Files (x86)\sbt\bin
-- C:\Program Files\Amazon\AWSCLIV2
-- C:\Program Files\Amazon\SessionManagerPlugin\bin
-- C:\Program Files\Amazon\AWSSAMCLI\bin
-- C:\Program Files\Microsoft SQL Server\130\Tools\Binn
-- C:\Program Files\mongosh
-- C:\Users\runneradmin\.dotnet\tools
-- C:\Users\runneradmin\.cargo\bin
-- C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
-</code></pre>
-</details>
-<table>
-<thead>
-<tr><th>tests</th><th align="right">run</th><th align="right">skipped</th><th align="right">failed</th></tr>
-</thead>
-<tbody>
-<tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">33</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">374</td><td align="right">2</td><td align="right">0</td></tr>
-<tr><td>th-tool (unit)</td><td align="right">3</td><td align="right">0</td><td align="right">0</td></tr>
-</tbody>
-</table>
-</div>
+    <p class="skip">Windows: the job ended with cancelled</p>
     
+    <p>No report: the tests did not run here this time.</p>
     
   </section>
 </main>
