@@ -185,26 +185,34 @@
 <span class="source-line-no">171</span><span id="line-171">    }</span>
 <span class="source-line-no">172</span><span id="line-172"></span>
 <span class="source-line-no">173</span><span id="line-173">    /**</span>
-<span class="source-line-no">174</span><span id="line-174">     * @return the same SVG as {@link #svg()}, for an HTML page (nothing to load: no fonts, no scripts)</span>
-<span class="source-line-no">175</span><span id="line-175">     */</span>
-<span class="source-line-no">176</span><span id="line-176">    public String html() {</span>
-<span class="source-line-no">177</span><span id="line-177">        return svg().strip();</span>
-<span class="source-line-no">178</span><span id="line-178">    }</span>
-<span class="source-line-no">179</span><span id="line-179"></span>
-<span class="source-line-no">180</span><span id="line-180">    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.latex('x^2')"}) */</span>
-<span class="source-line-no">181</span><span id="line-181">    @Override</span>
-<span class="source-line-no">182</span><span id="line-182">    public String toString() {</span>
-<span class="source-line-no">183</span><span id="line-183">        return plain();</span>
-<span class="source-line-no">184</span><span id="line-184">    }</span>
-<span class="source-line-no">185</span><span id="line-185"></span>
-<span class="source-line-no">186</span><span id="line-186">    /**</span>
-<span class="source-line-no">187</span><span id="line-187">     * @param latex formulas</span>
-<span class="source-line-no">188</span><span id="line-188">     * @return them, for one template loop</span>
-<span class="source-line-no">189</span><span id="line-189">     */</span>
-<span class="source-line-no">190</span><span id="line-190">    public static List&lt;LaTeX&gt; all(List&lt;String&gt; latex) {</span>
-<span class="source-line-no">191</span><span id="line-191">        return latex.stream().map(LaTeX::of).toList();</span>
+<span class="source-line-no">174</span><span id="line-174">     * @return the formula as a PNG picture (the {@link #svg()} drawn by {@link SvgRaster}, 2 pixels per unit, on</span>
+<span class="source-line-no">175</span><span id="line-175">     * white): for an email or a messenger, which do not show SVG</span>
+<span class="source-line-no">176</span><span id="line-176">     */</span>
+<span class="source-line-no">177</span><span id="line-177">    public byte[] png() {</span>
+<span class="source-line-no">178</span><span id="line-178">        return SvgRaster.png(svg());</span>
+<span class="source-line-no">179</span><span id="line-179">    }</span>
+<span class="source-line-no">180</span><span id="line-180"></span>
+<span class="source-line-no">181</span><span id="line-181">    /**</span>
+<span class="source-line-no">182</span><span id="line-182">     * @return the same SVG as {@link #svg()}, for an HTML page (nothing to load: no fonts, no scripts)</span>
+<span class="source-line-no">183</span><span id="line-183">     */</span>
+<span class="source-line-no">184</span><span id="line-184">    public String html() {</span>
+<span class="source-line-no">185</span><span id="line-185">        return svg().strip();</span>
+<span class="source-line-no">186</span><span id="line-186">    }</span>
+<span class="source-line-no">187</span><span id="line-187"></span>
+<span class="source-line-no">188</span><span id="line-188">    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.latex('x^2')"}) */</span>
+<span class="source-line-no">189</span><span id="line-189">    @Override</span>
+<span class="source-line-no">190</span><span id="line-190">    public String toString() {</span>
+<span class="source-line-no">191</span><span id="line-191">        return plain();</span>
 <span class="source-line-no">192</span><span id="line-192">    }</span>
-<span class="source-line-no">193</span><span id="line-193">}</span>
+<span class="source-line-no">193</span><span id="line-193"></span>
+<span class="source-line-no">194</span><span id="line-194">    /**</span>
+<span class="source-line-no">195</span><span id="line-195">     * @param latex formulas</span>
+<span class="source-line-no">196</span><span id="line-196">     * @return them, for one template loop</span>
+<span class="source-line-no">197</span><span id="line-197">     */</span>
+<span class="source-line-no">198</span><span id="line-198">    public static List&lt;LaTeX&gt; all(List&lt;String&gt; latex) {</span>
+<span class="source-line-no">199</span><span id="line-199">        return latex.stream().map(LaTeX::of).toList();</span>
+<span class="source-line-no">200</span><span id="line-200">    }</span>
+<span class="source-line-no">201</span><span id="line-201">}</span>
 
 
 

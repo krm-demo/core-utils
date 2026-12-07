@@ -260,7 +260,7 @@ public final class LaTeXSvg {
 <span class="fc bfc" id="L260" title="All 2 branches covered.">            if (mapped != null) {</span>
 <span class="fc" id="L261">                out.append(mapped);                                  // x², e⁻ⁿ, a₁</span>
             } else {
-<span class="pc bpc" id="L263" title="2 of 4 branches missed.">                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : &quot;(&quot; + inner + &quot;)&quot;);</span>
+<span class="fc bfc" id="L263" title="All 4 branches covered.">                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : &quot;(&quot; + inner + &quot;)&quot;);</span>
             }
 <span class="fc" id="L265">        }</span>
 
@@ -271,8 +271,8 @@ public final class LaTeXSvg {
         private void command(int level) {
 <span class="fc" id="L272">            pos++; // backslash</span>
 <span class="fc" id="L273">            int start = pos;</span>
-<span class="pc bpc" id="L274" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
-<span class="nc" id="L275">                pos++;                                              // \, \{ \} \% ...</span>
+<span class="pc bpc" id="L274" title="1 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L275">                pos++;                                              // \, \{ \} \% ...</span>
             } else {
 <span class="pc bpc" id="L277" title="1 of 4 branches missed.">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
 <span class="fc" id="L278">                    pos++;</span>

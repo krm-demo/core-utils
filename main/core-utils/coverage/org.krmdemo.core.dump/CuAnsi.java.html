@@ -847,7 +847,7 @@ public final class CuAnsi {
 
     private static String line(double x, double y, double w, int fontSize, Look look, List&lt;String&gt; textClasses,
                                boolean classes) {
-<span class="pc bpc" id="L850" title="1 of 2 branches missed.">        String paint = look.fg() != null ? &quot; style=\&quot;fill:&quot; + look.fg() + &quot;\&quot;&quot;</span>
+<span class="fc bfc" id="L850" title="All 2 branches covered.">        String paint = look.fg() != null ? &quot; style=\&quot;fill:&quot; + look.fg() + &quot;\&quot;&quot;</span>
 <span class="pc bpc" id="L851" title="1 of 4 branches missed.">            : classes &amp;&amp; !textClasses.isEmpty() ? &quot; class=\&quot;&quot; + String.join(&quot; &quot;, textClasses) + &quot;\&quot;&quot; : &quot;&quot;;</span>
 <span class="fc" id="L852">        return String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.2f\&quot;%s/&gt;&quot;,</span>
 <span class="fc" id="L853">            x, y, w, fontSize * 0.07, paint);</span>
