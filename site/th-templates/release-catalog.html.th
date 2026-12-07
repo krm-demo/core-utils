@@ -48,11 +48,12 @@
         <a href="main/gallery/">gallery</a>
       </div>
     </div>
-    <div class="card" th:with="r=${p.latestInternal()}">
+    <div class="card" th:with="r=${p.internalAhead() ? p.latestInternal() : p.latestPublic()}">
       <div class="label">Latest internal release</div>
       <div class="value" th:if="${r != null}"><a th:href="${'#' + r.anchor()}" th:text="${r.version()}">21.30.1</a></div>
       <div class="value" th:if="${r == null}" th:text="${p.since() == null ? 'none yet' : 'none yet in ' + p.since() + '+'}">none yet</div>
-      <div class="links" th:if="${r != null}">
+      <div class="links" th:if="${r != null and !p.internalAhead()}"><span>promoted to public: no newer internal one</span></div>
+      <div class="links" th:if="${r != null and p.internalAhead()}">
         <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
         <a th:if="${r.testsUrl() != null}" th:href="${r.testsUrl()}">tests</a>
         <a th:if="${r.releaseUrl() != null}" th:href="${r.releaseUrl()}">GitHub release</a>
