@@ -75,7 +75,9 @@ final class SkillDocs {
 
     private static List<Path> list(Path dir) {
         try (Stream<Path> files = Files.list(dir)) {
-            return files.filter(Files::isRegularFile).sorted().toList();
+            // by the name as a string: Path compares without case on Windows, and the order must be the same everywhere
+            return files.filter(Files::isRegularFile)
+                .sorted(java.util.Comparator.comparing(file -> file.getFileName().toString())).toList();
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
