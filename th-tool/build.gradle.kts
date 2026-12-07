@@ -56,6 +56,9 @@ tasks.compileJava {
 // so its tests run from the repository root.
 tasks.test {
     workingDir = rootDir
+    // site/th-test-site reads the JaCoCo report of core-utils (a badge): when both run, it must be written first, or
+    // the demo is rendered from a half-written report (ProcessDirGoldenTest saw that on macOS)
+    mustRunAfter(":core-utils:jacocoTestReport")
     // -Pth-tool.skipTags=race leaves out more tags, like the slow race test of ProcessDirGoldenTest
     val skipTags = providers.gradleProperty("th-tool.skipTags").orNull?.split(",")?.map { it.trim() } ?: emptyList()
     useJUnitPlatform { excludeTags("integration-test", "demo", "cli-examples", *skipTags.toTypedArray()) }
