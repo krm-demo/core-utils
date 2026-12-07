@@ -4,16 +4,7 @@ What is open in core-utils, as of 4 Dec 2026. Everything else is merged on `main
 (Apache 2.0 since 21.30.4, MIT up to 21.30.3).
 Remove an item when it is done.
 
-## 1. Delete the test tags
-
-The merged branches are deleted (7 Dec 2026), and **Automatically delete head branches** is on, so merged branches
-delete themselves. Left: the test tags that are not versions (left by an old test of `VersionTag`):
-
-```bash
-git push origin --delete VersionTag.qualifier list my-first-tag my-second-tag my-thrird-tag
-```
-
-## 2. A public release to Maven Central
+## 1. A public release to Maven Central
 
 The newest version on Maven Central is `21.28.001` (Nov 2025), `core-utils` only. `core-utils-badges`,
 `core-utils-index`, `core-utils-javadoc` and `th-tool` have never been published there; `21.30.1`–`21.30.4` are
@@ -32,7 +23,7 @@ Until then `jbang th-tool@krm-demo/core-utils` and the `th-tool` action, which r
 do not find th-tool; krm-demo/ai-plans-instr builds what it needs from source or reads GitHub Packages.
 The secrets and the environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
 
-## 3. After the public release: the JBang alias `replay`
+## 2. After the public release: the JBang alias `replay`
 
 `CuFlux` and `CuMono` (line `21.41`) are not on Maven Central yet, so the scripts that use them resolve
 `${cu.version:RELEASE}` to `21.28.001` and fail to compile. After the public release, add to `jbang-catalog.json`:
