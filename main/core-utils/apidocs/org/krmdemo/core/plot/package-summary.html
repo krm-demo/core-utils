@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/0a5de2cc40435c4a0ed28b9199a9017f201e3751">sources at 0a5de2cc4043</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/1812c3fcc7009cff930d28d689274dff4c1033c0">sources at 1812c3fcc700</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -102,45 +102,51 @@ loadScripts(document, 'script');</script>
 
 In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().svg() })]</code>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">A surface <code>z = f(x, y)</code> in 3D, drawn as SVG with no fonts and no JavaScript: over a square (a cartesian grid)
+or over a disc (rings and radii), shaded by a light, the grid lines on top with their hidden parts removed.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">One formula, written once in LaTeX, for every output, so LaTeX stays transparent: the template or the code says
 what the formula is, and each output asks for its own form, with the same colors, symbols and text everywhere.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">LaTeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
 <code>&lt;path&gt;</code> (Latin Modern, the Computer Modern of LaTeX), so it looks like LaTeX and the same everywhere.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">A function of one variable <code>x</code>, parsed from the way people write it: <code>x^2 - 2x - 3</code>,
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">A function of one variable <code>x</code> (or of <code>x</code> and <code>y</code>: <a href="MathExpr.html#parseXY(java.lang.String)"><code>MathExpr.parseXY(String)</code></a>), parsed from the way people
+write it: <code>x^2 - 2x - 3</code>,
 <code>2 sin(x) + 1</code>, <code>(x - 1)(x + 3)</code>, <code>e^(-x^2/2)</code>.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Png.html" title="class in org.krmdemo.core.plot">Png</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Png.html" title="class in org.krmdemo.core.plot">Png</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">A PNG encoder without AWT and <code>javax.imageio</code>: 8-bit RGBA, rows filtered by the best of the five PNG filters,
 compressed by <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/Deflater.html" title="class or interface in java.util.zip" class="external-link"><code>Deflater</code></a>, chunks checked by <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/CRC32.html" title="class or interface in java.util.zip" class="external-link"><code>CRC32</code></a>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgRaster.html" title="class in org.krmdemo.core.plot">SvgRaster</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgRaster.html" title="class in org.krmdemo.core.plot">SvgRaster</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">SVG to pixels (and <a href="Png.html" title="class in org.krmdemo.core.plot"><code>PNG</code></a>) without AWT, so that the same code works in a GraalVM native binary.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="SvgRaster.Image.html" title="class in org.krmdemo.core.plot">SvgRaster.Image</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="SvgRaster.Image.html" title="class in org.krmdemo.core.plot">SvgRaster.Image</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
 <div class="block">Pixels.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab5"><a href="SvgRaster.UnsupportedSvgException.html" title="class in org.krmdemo.core.plot">SvgRaster.UnsupportedSvgException</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab5">
+<div class="col-first even-row-color class-summary class-summary-tab5"><a href="SvgRaster.UnsupportedSvgException.html" title="class in org.krmdemo.core.plot">SvgRaster.UnsupportedSvgException</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab5">
 <div class="block">An SVG that this renderer cannot draw (an element or a feature out of its subset), or one that is not SVG.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a
 picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgText.MonoGlyphs.html" title="class in org.krmdemo.core.plot">SvgText.MonoGlyphs</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgText.MonoGlyphs.html" title="class in org.krmdemo.core.plot">SvgText.MonoGlyphs</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Monospace text for long pictures (a terminal, a log): each character is drawn once, in <code>&lt;defs&gt;</code>, and
 placed with <code>&lt;use&gt;</code> wherever it occurs, so the picture grows by a short element per character, not by
 the outline of its glyph.</div>

@@ -1,0 +1,32 @@
+# core-utils and th-tool
+
+> Java utilities that draw, dump and document (Java 21+, Apache 2.0, by krm-demo), and th-tool, a command-line
+> template tool built on them: LaTeX formulas and plots as pure SVG with no fonts (every letter is a path), any
+> object as colored JSON or YAML, Thymeleaf templates that call every utility through one variable, `cu`.
+
+Maven coordinates: `io.github.krm-demo:core-utils` and `io.github.krm-demo:th-tool` on Maven Central.
+Install th-tool: `brew`, `scoop`, `apt` or `dnf` (native binaries, see th-tool-native), or run it with JBang:
+`jbang th-tool@krm-demo/core-utils --help`. Try it: `th-tool eval '1 + 2 * 3'` prints `7`.
+
+## Docs
+
+- [README](https://github.com/krm-demo/core-utils/blob/main/README.md): what core-utils is, how to get it
+- [th-tool README](https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md): install, every command and option with working examples, errors, the Java API
+- [th-tool and `cu` in detail](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md): templates, LaTeX in templates, plots
+- [th-tool everywhere](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md): the same examples on the command line, with JBang, in a GitHub workflow, Gradle and Maven
+- [JBang step by step](https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md): a JDK, JBang and th-tool, with the expected output of every step
+- [ANSI escape sequences](https://github.com/krm-demo/core-utils/blob/main/docs/ansi-escape-sequences.md): colored command output turned into SVG and HTML
+
+## Examples
+
+- [Examples](https://github.com/krm-demo/core-utils/blob/main/examples/README.md): an example of every use
+- [Gallery](https://krm-demo.github.io/core-utils/main/gallery/): plots and formulas from one JSON file, with their templates
+- [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): every picture next to the source that made it
+
+## Optional
+
+- [Release catalog](https://krm-demo.github.io/core-utils/): every release, its commits, JavaDoc and test reports
+- [Native binaries](https://github.com/krm-demo/th-tool-native): th-tool for five platforms
+- [Structure, build, releases](https://github.com/krm-demo/core-utils/blob/main/docs/structure.md)
+- [How it is built](https://github.com/krm-demo/core-utils/blob/main/docs/how-it-is-built.md): GitHub issues as tasks for AI coding agents, CI, releases approved by the owner
+- [krm-demo.org](https://krm-demo.org): articles on math, benchmarks and AWS

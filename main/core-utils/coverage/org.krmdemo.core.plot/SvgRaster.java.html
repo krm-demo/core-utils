@@ -656,8 +656,8 @@ public final class SvgRaster {
         boolean closed;
 
         void add(double x, double y) {
-<span class="pc bpc" id="L659" title="1 of 6 branches missed.">            if (n &gt; 0 &amp;&amp; xy[2 * n - 2] == x &amp;&amp; xy[2 * n - 1] == y) {</span>
-<span class="nc" id="L660">                return;</span>
+<span class="fc bfc" id="L659" title="All 6 branches covered.">            if (n &gt; 0 &amp;&amp; xy[2 * n - 2] == x &amp;&amp; xy[2 * n - 1] == y) {</span>
+<span class="fc" id="L660">                return;</span>
             }
 <span class="fc bfc" id="L662" title="All 2 branches covered.">            if (2 * n + 2 &gt; xy.length) {</span>
 <span class="fc" id="L663">                xy = Arrays.copyOf(xy, xy.length * 2);</span>
@@ -1195,7 +1195,7 @@ public final class SvgRaster {
 <span class="fc" id="L1195">            double d2x = (qx - vx) / l2;</span>
 <span class="fc" id="L1196">            double d2y = (qy - vy) / l2;</span>
 <span class="fc" id="L1197">            double cross = d1x * d2y - d1y * d2x;</span>
-<span class="pc bpc" id="L1198" title="1 of 4 branches missed.">            if (Math.abs(cross) &lt; 1e-9 &amp;&amp; d1x * d2x + d1y * d2y &gt; 0) {</span>
+<span class="fc bfc" id="L1198" title="All 4 branches covered.">            if (Math.abs(cross) &lt; 1e-9 &amp;&amp; d1x * d2x + d1y * d2y &gt; 0) {</span>
 <span class="fc" id="L1199">                continue;  // straight on</span>
             }
 <span class="fc bfc" id="L1201" title="All 2 branches covered.">            if (join.equals(&quot;round&quot;)) {</span>
@@ -1531,7 +1531,7 @@ public final class SvgRaster {
 <span class="fc bfc" id="L1531" title="All 2 branches covered.">            if (strokeFirst) {</span>
 <span class="fc" id="L1532">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
             }
-<span class="pc bpc" id="L1534" title="1 of 4 branches missed.">            if (!fill.none() &amp;&amp; fillAlpha &gt; 0) {</span>
+<span class="fc bfc" id="L1534" title="All 4 branches covered.">            if (!fill.none() &amp;&amp; fillAlpha &gt; 0) {</span>
 <span class="fc" id="L1535">                boolean evenOdd = &quot;evenodd&quot;.equals(style.get(&quot;fill-rule&quot;));</span>
 <span class="fc" id="L1536">                fill(shape.polys, evenOdd, fill.rgb(), fillAlpha, mask);</span>
             }
@@ -1542,7 +1542,7 @@ public final class SvgRaster {
 
         private void stroke(Shape shape, Map&lt;String, String&gt; style, Paint stroke, double alpha, float[] mask,
                             String where) {
-<span class="pc bpc" id="L1545" title="1 of 4 branches missed.">            if (stroke.none() || alpha &lt;= 0) {</span>
+<span class="fc bfc" id="L1545" title="All 4 branches covered.">            if (stroke.none() || alpha &lt;= 0) {</span>
 <span class="fc" id="L1546">                return;</span>
             }
 <span class="fc" id="L1548">            double k = shape.ctm.scale();</span>
