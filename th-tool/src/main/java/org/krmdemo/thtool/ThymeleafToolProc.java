@@ -45,7 +45,8 @@ public class ThymeleafToolProc implements Callable<Integer> {
         description = {
             "a file for one template; a directory for several, for an existing",
             "directory or for a PATH that ends with @|yellow /|@: there @|yellow page.html.th|@",
-            "becomes @|yellow page.html|@ (default: the standard output)"
+            "becomes @|yellow page.html|@ (default: the standard output); a @|yellow .png|@ file",
+            "gets an SVG result drawn as a picture"
         })
     String output;
 
@@ -58,8 +59,9 @@ public class ThymeleafToolProc implements Callable<Integer> {
         converter = ThToolClipboard.As.Converter.class, completionCandidates = ThToolClipboard.As.Names.class,
         description = {
             "what the result goes on the clipboard as (implies @|yellow --clip|@):",
-            "@|yellow auto|@ (default: by the name of the template), @|yellow text|@,",
-            "@|yellow html|@ (pastes as formatted content into an email), @|yellow svg|@"
+            "@|yellow auto|@ (default: by the name of the template; SVG goes as PNG too),",
+            "@|yellow text|@, @|yellow html|@ (pastes as formatted content into an email),",
+            "@|yellow svg|@, @|yellow png|@ (an SVG result drawn as a picture)"
         })
     ThToolClipboard.As clipAs;
 

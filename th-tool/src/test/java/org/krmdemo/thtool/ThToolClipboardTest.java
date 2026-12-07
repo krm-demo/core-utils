@@ -44,17 +44,30 @@ class ThToolClipboardTest {
             Map<String, String> files = new java.util.TreeMap<>();
             for (Map.Entry<String, String> var : env.entrySet()) {
                 if (var.getKey().startsWith("TH_TOOL_CLIP_")) {
-                    files.put(var.getKey(), Files.readString(Path.of(var.getValue()), StandardCharsets.UTF_8));
+                    files.put(var.getKey(), read(Path.of(var.getValue())));
                 }
             }
             for (int i = 0; i < command.size(); i++) {
                 if (command.get(i).startsWith(dir.toString())) {
-                    files.put("arg" + i, Files.readString(Path.of(command.get(i)), StandardCharsets.UTF_8));
+                    files.put("arg" + i, read(Path.of(command.get(i))));
                 }
             }
-            calls.add(new Call(command, env, input == null ? null : Files.readString(input), files));
+            calls.add(new Call(command, env, input == null ? null : read(input), files));
         };
     }
+
+    /** a file as text, or {@code PNG <width>x<height>} for a PNG */
+    static String read(Path file) throws java.io.IOException {
+        byte[] bytes = Files.readAllBytes(file);
+        if (bytes.length > 24 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
+            java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(bytes);
+            return "PNG " + b.getInt(16) + "x" + b.getInt(20);
+        }
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"30\" height=\"20\">"
+        + "<rect width=\"10\" height=\"10\" fill=\"red\"/></svg>";
 
     // ------------------------------------------- kind --------------------------------------------
 
@@ -70,15 +83,17 @@ class ThToolClipboardTest {
         assertThat(ThToolClipboard.kindOf(null, "text", "<!DOCTYPE html><html>")).isEqualTo(As.HTML);
         assertThat(ThToolClipboard.kindOf(null, "json", "{\"a\": 1}")).isEqualTo(As.TEXT);
         assertThat(ThToolClipboard.kindOf(As.TEXT, "plot.svg", "<svg>")).as("asked for").isEqualTo(As.TEXT);
+        assertThat(ThToolClipboard.kindOf(As.AUTO, "card.png", "<svg>")).isEqualTo(As.PNG);
     }
 
     @Test
     void namesOfTheKinds() {
         ThToolClipboard.As.Converter converter = new ThToolClipboard.As.Converter();
         assertThat(converter.convert("HTML")).isEqualTo(As.HTML);
-        assertThatThrownBy(() -> converter.convert("png"))
-            .hasMessageContaining("'png' is not a kind of clipboard content")
-            .hasMessageContaining("auto, text, html, svg");
+        assertThat(converter.convert("png")).isEqualTo(As.PNG);
+        assertThatThrownBy(() -> converter.convert("jpg"))
+            .hasMessageContaining("'jpg' is not a kind of clipboard content")
+            .hasMessageContaining("auto, text, html, svg, png");
     }
 
     // ------------------------------------------- systems --------------------------------------------
@@ -146,7 +161,9 @@ class ThToolClipboardTest {
         assertThat(calls.get(0).env()).containsEntry("LC_CTYPE", "UTF-8");
 
         assertThat(ThToolClipboard.copy("<svg/>", As.AUTO, null))
-            .startsWith("copied to the clipboard as an SVG image and plain text");
+            .as("an SVG that cannot be drawn still goes as SVG, with the reason")
+            .startsWith("copied to the clipboard as an SVG image and plain text")
+            .endsWith("; no PNG: <svg>: the size is unknown (no width and height, no viewBox)");
         Call svg = calls.get(1);
         assertThat(svg.command().subList(0, 3)).containsExactly("osascript", "-l", "JavaScript");
         assertThat(svg.command()).contains("public.svg-image", "public.utf8-plain-text");
@@ -171,6 +188,67 @@ class ThToolClipboardTest {
         record(new ThToolClipboard.Windows(true));
         ThToolClipboard.copy("text", As.TEXT, null);
         assertThat(calls.get(1).env()).containsEntry("WSLENV", "TH_TOOL_CLIP_TEXT/p");
+    }
+
+    // ------------------------------------------- PNG --------------------------------------------
+
+    @Test
+    void macOsPngFirstThenSvgAndText() {
+        record(new ThToolClipboard.MacOs());
+        assertThat(ThToolClipboard.copy(SVG, As.AUTO, "card.svg"))
+            .startsWith("copied to the clipboard as a PNG image, an SVG image and plain text (");
+        List<String> cmd = calls.get(0).command();
+        assertThat(cmd.subList(5, cmd.size()).stream().filter(a -> a.startsWith("public.")).toList())
+            .containsExactly("public.png", "public.svg-image", "public.utf8-plain-text");
+        assertThat(calls.get(0).files()).containsValues("PNG 60x40", SVG);
+
+        assertThat(ThToolClipboard.copy(SVG, As.PNG, null)).startsWith("copied to the clipboard as a PNG image (");
+        assertThat(calls.get(1).command()).contains("public.png").doesNotContain("public.svg-image");
+        assertThat(ThToolClipboard.copy(SVG, As.SVG, null)).as("asked for SVG: no PNG")
+            .startsWith("copied to the clipboard as an SVG image and plain text");
+        assertThat(calls.get(2).command()).doesNotContain("public.png");
+    }
+
+    @Test
+    void windowsPngNextToSvgAndText() {
+        record(new ThToolClipboard.Windows(true));
+        assertThat(ThToolClipboard.copy(SVG, As.AUTO, null))
+            .startsWith("copied to the clipboard as a PNG image, an SVG image and plain text");
+        Call call = calls.get(0);
+        assertThat(call.files()).containsEntry("TH_TOOL_CLIP_PNG", "PNG 60x40").containsEntry("TH_TOOL_CLIP_SVG", SVG)
+            .containsEntry("TH_TOOL_CLIP_TEXT", SVG);
+        assertThat(call.env().get("WSLENV")).contains("TH_TOOL_CLIP_PNG/p");
+        String script = new String(Base64.getDecoder().decode(call.command().get(5)), StandardCharsets.UTF_16LE);
+        assertThat(script).contains("SetData('PNG'", "SetImage(");
+
+        ThToolClipboard.copy(SVG, As.PNG, null);
+        assertThat(calls.get(1).files()).containsOnlyKeys("TH_TOOL_CLIP_PNG");
+    }
+
+    @Test
+    void linuxPngForAuto() {
+        record(new ThToolClipboard.Linux("wl-copy"));
+        assertThat(ThToolClipboard.copy(SVG, As.AUTO, "plot.svg")).startsWith("copied to the clipboard as a PNG image "
+            + "(--clip-as=svg for the SVG, --clip-as=text for its source)");
+        assertThat(calls.get(0).command()).containsExactly("wl-copy", "--type", "image/png");
+        assertThat(calls.get(0).input()).isEqualTo("PNG 60x40");
+
+        record(new ThToolClipboard.Linux("xclip"));
+        ThToolClipboard.copy(SVG, As.SVG, null);
+        assertThat(calls.get(1).command()).containsExactly("xclip", "-selection", "clipboard", "-t", "image/svg+xml");
+        ThToolClipboard.copy(SVG, As.PNG, null);
+        assertThat(calls.get(2).command()).containsExactly("xclip", "-selection", "clipboard", "-t", "image/png");
+    }
+
+    @Test
+    void pngOfNoSvgIsAnError() {
+        record(new ThToolClipboard.MacOs());
+        assertThatThrownBy(() -> ThToolClipboard.copy("hello", As.PNG, null))
+            .isInstanceOf(ThToolException.class)
+            .hasMessage("--clip-as=png: the result is not SVG, so there is no picture to draw");
+        assertThatThrownBy(() -> ThToolClipboard.copy("<svg width='5' height='5'><text>A</text></svg>", As.PNG, null))
+            .hasMessageStartingWith("--clip-as=png: cannot draw the SVG as PNG: the SVG element <text>");
+        assertThat(calls).isEmpty();
     }
 
     // ------------------------------------------- HTML Format --------------------------------------------

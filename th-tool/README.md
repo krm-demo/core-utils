@@ -143,25 +143,32 @@ $ th-tool process --clip report.html.th
 copied to the clipboard as HTML and plain text (3.2 KB)
 $ th-tool eval --clip '"Hello, " + "world"'
 copied to the clipboard as text (12 bytes)
+$ th-tool process --clip card.svg.th
+copied to the clipboard as a PNG image, an SVG image and plain text (161.3 KB)
 ```
 
 What the result goes as is chosen by the name of the template (`.html`, `.svg`, anything else is text), by the
-`--format` of `eval`, or by `--clip-as=auto|text|html|svg`. The clipboard holds several formats at once and the
+`--format` of `eval`, or by `--clip-as=auto|text|html|svg|png`. The clipboard holds several formats at once and the
 application that pastes takes the one it understands: HTML pastes as formatted content into Gmail or Outlook and as its
-source into an editor; SVG goes as an SVG image and as its source.
+source into an editor; SVG goes as a PNG picture (for email clients and messengers: Gmail, Outlook, Slack, Telegram,
+WhatsApp do not show SVG), as an SVG image (for an SVG editor) and as its source.
 
 | System | Tool | Formats |
 |---|---|---|
-| macOS | `pbcopy`, `osascript` (built in) | HTML or SVG together with plain text |
-| Windows, WSL | `powershell.exe` (built in) | HTML or SVG together with plain text |
-| Linux, Wayland | `wl-copy` (package `wl-clipboard`) | one: HTML, SVG or text (`--clip-as=text` for the source) |
+| macOS | `pbcopy`, `osascript` (built in) | HTML with plain text; SVG as PNG, SVG and plain text |
+| Windows, WSL | `powershell.exe` (built in) | HTML with plain text; SVG as PNG, SVG and plain text |
+| Linux, Wayland | `wl-copy` (package `wl-clipboard`) | one: HTML, PNG for SVG, or text (`--clip-as=svg` for the SVG, `--clip-as=text` for the source) |
 | Linux, X11 | `xclip` | one, as with Wayland |
 
 The tools of the system are used (no AWT), so the content stays on the clipboard after th-tool exits and `--clip`
 works the same in a native binary. Where there is no clipboard (SSH, a container, CI) or no tool for it, th-tool says
 so and exits with 1: write the result into a file with `--output` instead. The result can be up to 16 MB.
 
-Most email clients and messengers do not show a pasted SVG; a PNG for them is planned.
+The PNG is drawn by th-tool itself (`SvgRaster` of core-utils: no AWT, the same in the native binary), at 2 pixels per
+unit for retina screens, on white. `--output card.png` writes the same picture into a file, and `--clip-as=png` puts the
+PNG alone on the clipboard. It draws the SVG that th-tool and core-utils make (formulas, plots, cards, dumps); for
+anything else (`<text>`, gradients, filters) it says what it cannot draw, and `--clip` then puts the SVG and its source
+without a PNG.
 
 ## Examples
 
@@ -630,12 +637,14 @@ Options:
       --highlight=JSONPATH   highlight the names and values this JsonPath selects,
                              like $.tasks[?(@.done == false)]; can be repeated
   -o, --output=FILE          write the value into this file (directories are created)
-                             instead of the standard output
+                             instead of the standard output; a .png file gets an SVG value
+                             drawn as a picture
       --clip                 put the value on the clipboard instead of the standard output,
                              ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor
       --clip-as=AS           what the value goes on the clipboard as (implies --clip):
-                             auto (default: by the format and the value), text,
-                             html (pastes as formatted content into an email), svg
+                             auto (default: by the format and the value; SVG goes as PNG too),
+                             text, html (pastes as formatted content into an email),
+                             svg, png (an SVG value drawn as a picture)
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
@@ -797,12 +806,14 @@ Parameters:
 Options:
   -o, --output=PATH          a file for one template; a directory for several, for an existing
                              directory or for a PATH that ends with /: there page.html.th
-                             becomes page.html (default: the standard output)
+                             becomes page.html (default: the standard output); a .png file
+                             gets an SVG result drawn as a picture
       --clip                 put the result on the clipboard instead of the standard output,
                              ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor
       --clip-as=AS           what the result goes on the clipboard as (implies --clip):
-                             auto (default: by the name of the template), text,
-                             html (pastes as formatted content into an email), svg
+                             auto (default: by the name of the template; SVG goes as PNG too),
+                             text, html (pastes as formatted content into an email),
+                             svg, png (an SVG result drawn as a picture)
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
@@ -1008,7 +1019,8 @@ Options:
       --theme=THEME          light (default) or dark: the background and the 16 colors
       --font-size=PX         the font size of HTML and SVG in pixels (default: 14)
   -o, --output=FILE          write the result into this file (directories are created)
-                             instead of the standard output
+                             instead of the standard output; its extension picks the format:
+                             .svg, .png (the SVG drawn as a picture), .html, else text
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):

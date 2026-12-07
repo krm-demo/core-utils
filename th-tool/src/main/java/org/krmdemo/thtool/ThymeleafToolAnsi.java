@@ -77,7 +77,9 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
     int fontSize;
 
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
-        description = {"write the result into this file (directories are created)", "instead of the standard output"})
+        description = {"write the result into this file (directories are created)",
+            "instead of the standard output; its extension picks the format:",
+            "@|yellow .svg|@, @|yellow .png|@ (the SVG drawn as a picture), @|yellow .html|@, else text"})
     Path output;
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
@@ -117,11 +119,12 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
 
         /**
          * @param file the output file, or {@code null}
-         * @return the format that its extension asks for: {@code .svg}, {@code .html}/{@code .htm}, else text
+         * @return the format that its extension asks for: {@code .svg} and {@code .png} (SVG drawn as a picture),
+         *         {@code .html}/{@code .htm}, else text
          */
         static Format ofOutput(Path file) {
             String name = file == null ? "" : file.getFileName().toString().toLowerCase(Locale.ROOT);
-            return name.endsWith(".svg") ? SVG : name.endsWith(".html") || name.endsWith(".htm") ? HTML : TEXT;
+            return name.endsWith(".svg") || name.endsWith(".png") ? SVG : name.endsWith(".html") || name.endsWith(".htm") ? HTML : TEXT;
         }
     }
 

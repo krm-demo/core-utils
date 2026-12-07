@@ -127,6 +127,30 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void pngOutput() throws IOException {
+        Path png = tmp.resolve("out/formula.png");
+        assertThat(run("eval", "--output", png.toString(), "cu.latex('x^2').svg()")).isZero();
+        byte[] bytes = Files.readAllBytes(png);
+        assertThat(new String(bytes, 1, 3, java.nio.charset.StandardCharsets.US_ASCII)).isEqualTo("PNG");
+        assertThat(javax.imageio.ImageIO.read(png.toFile()).getWidth()).isGreaterThan(20);
+
+        Path template = write(tmp.resolve("box.svg.th"),
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:th=\"http://www.thymeleaf.org\" th:width=\"${3 * 10}\" height=\"20\"><rect width=\"5\" height=\"5\"/></svg>");
+        Path card = tmp.resolve("out/box.png");
+        assertThat(run("process", "--output", card.toString(), template.toString())).isZero();
+        assertThat(javax.imageio.ImageIO.read(card.toFile()).getWidth()).as("2 pixels per unit").isEqualTo(60);
+        assertThat(err()).contains("wrote " + card);
+
+        assertThat(run("eval", "--output", tmp.resolve("n.png").toString(), "1 + 2")).isEqualTo(1);
+        assertThat(err()).contains("error: --output " + tmp.resolve("n.png") + ": the result is not SVG")
+            .contains("hint: a PNG is drawn from an SVG result");
+        assertThat(tmp.resolve("n.png")).doesNotExist();
+        Path text = write(tmp.resolve("t.svg.th"), "<svg width=\"5\" height=\"5\"><text>A</text></svg>");
+        assertThat(run("process", "--output", tmp.resolve("t.png").toString(), text.toString())).isEqualTo(1);
+        assertThat(err()).contains("cannot draw the SVG as PNG: the SVG element <text> is not supported");
+    }
+
+    @Test
     void evalWithVarFilesAndResources() throws IOException {
         Path json = write(tmp.resolve("some.json"), "{\"k\":\"from-file\"}");
         Path props = write(tmp.resolve("some.properties"), "p=from-props");
@@ -238,8 +262,10 @@ class ThymeleafToolCliTest {
             assertThat(err()).contains("--clip takes one template, not 2");
             assertThat(run("process", "--clip", "-o", tmp.resolve("o.html").toString(), page.toString())).isEqualTo(2);
             assertThat(err()).contains("--clip and --output cannot be used together");
-            assertThat(run("eval", "--clip-as=png", "1")).isEqualTo(2);
-            assertThat(err()).contains("'png' is not a kind of clipboard content");
+            assertThat(run("eval", "--clip-as=jpg", "1")).isEqualTo(2);
+            assertThat(err()).contains("'jpg' is not a kind of clipboard content");
+            assertThat(run("eval", "--clip-as=png", "1")).isEqualTo(1);
+            assertThat(err()).contains("error: --clip-as=png: the result is not SVG");
 
             ThToolClipboard.backendOfThisSystem = () -> ThToolClipboard.backend("Linux", Map.of(), c -> false);
             assertThat(run("eval", "--clip", "1 + 2")).isEqualTo(1);

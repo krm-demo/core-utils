@@ -64,11 +64,12 @@ LaTeX euler = LaTeX.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\col
 euler.svg();      // a picture: every letter a path, laid out like LaTeX, no fonts
 euler.html();     // the same picture, inline in a page
 euler.size(28).paths(430, 132, "middle");   // the <path>s, for an SVG of your own
+euler.png();      // the same picture as PNG bytes (no AWT), for an email or a messenger
 euler.md();       // $…$ for GitHub Markdown: the same symbols and colors
 euler.plain();    // e^(iπ) + 1 = 0
 ```
 
-In templates: `cu.latex(f).svg()`, `.html()`, `.md()`, or `cu.latex(f)` for plain text ([how each output is drawn](../docs/th-tool.md#latex-in-templates)).
+In templates: `cu.latex(f).svg()`, `.html()`, `.md()`, `.png()`, or `cu.latex(f)` for plain text ([how each output is drawn](../docs/th-tool.md#latex-in-templates)).
 
 A derivation, not just one line: the Gaussian integral by Poisson's trick, every step a LaTeX string in a JSON file,
 drawn as one card and put on the clipboard with `--clip`, ready to paste

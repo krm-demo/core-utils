@@ -1,6 +1,7 @@
 package org.krmdemo.thtool;
 
 import lombok.extern.slf4j.Slf4j;
+import org.krmdemo.core.plot.SvgRaster;
 import picocli.CommandLine;
 
 import java.io.File;
@@ -27,9 +28,10 @@ import java.util.stream.Collectors;
  * or an editor, with no file in between.
  * <p>
  * The clipboard can hold one content in several formats at once, and the application that pastes takes the one it
- * understands. So HTML goes there as HTML <em>and</em> as its source (plain text), and SVG as an SVG image <em>and</em>
- * as its source. Linux tools ({@code wl-copy}, {@code xclip}) keep one format only: there HTML and SVG go as their own
- * format, and {@code --clip-as=text} gives the source.
+ * understands. So HTML goes there as HTML <em>and</em> as its source (plain text), and SVG as a PNG picture (drawn by
+ * {@link SvgRaster}: email clients and messengers do not show SVG), an SVG image <em>and</em> its source. Linux tools
+ * ({@code wl-copy}, {@code xclip}) keep one format only: there HTML goes as HTML and SVG as PNG;
+ * {@code --clip-as=svg} gives the SVG and {@code --clip-as=text} the source.
  * <p>
  * The work is done by the tools of the system, so that the content stays on the clipboard after th-tool exits
  * (on Linux the clipboard belongs to a running process; {@code wl-copy} and {@code xclip} stay in the background):
@@ -59,7 +61,9 @@ public final class ThToolClipboard {
         /** HTML, which pastes as formatted content into an email; plus its source as plain text */
         HTML,
         /** an SVG image; plus its source as plain text */
-        SVG;
+        SVG,
+        /** a PNG picture of an SVG result, only it */
+        PNG;
 
         /** the name on the command line */
         public String id() {
@@ -107,6 +111,8 @@ public final class ThToolClipboard {
         String lowerName = name == null ? "" : name.toLowerCase(Locale.ROOT);
         if (lowerName.endsWith(".html") || lowerName.endsWith(".htm") || lowerName.endsWith("-html")) {
             return As.HTML;
+        } else if (lowerName.endsWith(".png")) {
+            return As.PNG;
         } else if (lowerName.endsWith(".svg") || lowerName.endsWith("-svg")) {
             return As.SVG;
         } else if (!lowerName.isEmpty() && lowerName.matches(".*\\.\\w+$")) {
@@ -138,11 +144,26 @@ public final class ThToolClipboard {
             throw new ThToolException("the result is too large for the clipboard: " + size(bytes.length)
                 + " (at most " + size(MAX_BYTES) + ")", "write it into a file instead: --output FILE");
         }
+        byte[] png = null;
+        String noPng = "";
+        if (kind == As.PNG) {
+            png = png(content, "--clip-as=png");
+        } else if (kind == As.SVG && (as == null || as == As.AUTO)) {
+            try {
+                png = SvgRaster.png(content);
+            } catch (SvgRaster.UnsupportedSvgException ex) {
+                noPng = "; no PNG: " + ex.getMessage();  // the SVG and its source still go
+            }
+        }
+        if (png != null && png.length > MAX_BYTES) {
+            throw new ThToolException("the PNG is too large for the clipboard: " + size(png.length)
+                + " (at most " + size(MAX_BYTES) + ")", "write it into a file instead: --output FILE.png");
+        }
         Backend backend = backendOfThisSystem.get();
         Path dir = null;
         try {
             dir = Files.createTempDirectory("th-tool-clip-");
-            backend.copy(dir, content, kind);
+            backend.copy(dir, content, kind, png);
         } catch (IOException ex) {
             throw new ThToolException("cannot copy to the clipboard: " + ex.getMessage(),
                 "write the result into a file instead: --output FILE",
@@ -150,7 +171,30 @@ public final class ThToolClipboard {
         } finally {
             deleteQuietly(dir);
         }
-        return "copied to the clipboard " + backend.formats(kind) + " (" + size(bytes.length) + ")";
+        return "copied to the clipboard " + backend.formats(kind, png != null) + " ("
+            + size(png != null && kind == As.PNG ? png.length : bytes.length) + ")" + noPng;
+    }
+
+    /**
+     * @param content a result that should be SVG
+     * @param what    the option that asks for a PNG, for the messages
+     * @return the SVG drawn as PNG (2 pixels per unit)
+     * @throws ThToolException when the result is not SVG or has something that cannot be drawn
+     */
+    public static byte[] png(String content, String what) {
+        String start = content.stripLeading();
+        start = start.substring(0, Math.min(start.length(), 512)).toLowerCase(Locale.ROOT);
+        if (!(start.startsWith("<svg") || start.startsWith("<?xml") && start.contains("<svg")
+                || start.startsWith("<!--") && start.contains("<svg"))) {
+            throw new ThToolException(what + ": the result is not SVG, so there is no picture to draw",
+                "a PNG is drawn from an SVG result: a .svg template, --format yaml-svg, cu.latex(\"x^2\").svg()");
+        }
+        try {
+            return SvgRaster.png(content);
+        } catch (IllegalArgumentException ex) {
+            throw new ThToolException(what + ": cannot draw the SVG as PNG: " + ex.getMessage(),
+                "keep it as SVG (--output FILE.svg, --clip-as=svg), or open it in a browser and take a screenshot");
+        }
     }
 
     // --------------------------------------------------------------------------------------------
@@ -198,17 +242,19 @@ public final class ThToolClipboard {
 
         /**
          * @param kind what the content is
+         * @param png  whether a PNG picture goes too
          * @return the formats this way puts it as, for the note: {@code "as HTML and plain text"}
          */
-        String formats(As kind);
+        String formats(As kind, boolean png);
 
         /**
          * @param dir     a temporary directory for the files of the content
          * @param content the content
          * @param kind    what the content is
+         * @param png     the PNG picture of an SVG content, or {@code null}
          * @throws IOException when the files cannot be written
          */
-        void copy(Path dir, String content, As kind) throws IOException;
+        void copy(Path dir, String content, As kind, byte[] png) throws IOException;
     }
 
     /** {@code wl-copy} or {@code xclip}: one format, the tool stays in the background and serves it */
@@ -218,6 +264,7 @@ public final class ThToolClipboard {
             return switch (kind) {
                 case HTML -> "text/html";
                 case SVG -> "image/svg+xml";
+                case PNG -> "image/png";
                 default -> "text/plain;charset=utf-8";
             };
         }
@@ -229,7 +276,11 @@ public final class ThToolClipboard {
         }
 
         @Override
-        public String formats(As kind) {
+        public String formats(As kind, boolean png) {
+            if (png) {
+                return kind == As.PNG ? "as a PNG image"
+                    : "as a PNG image (--clip-as=svg for the SVG, --clip-as=text for its source)";
+            }
             return switch (kind) {
                 case HTML -> "as HTML (--clip-as=text for its source)";
                 case SVG -> "as an SVG image (--clip-as=text for its source)";
@@ -238,7 +289,11 @@ public final class ThToolClipboard {
         }
 
         @Override
-        public void copy(Path dir, String content, As kind) throws IOException {
+        public void copy(Path dir, String content, As kind, byte[] png) throws IOException {
+            if (png != null) {  // one format only: the picture
+                run(command(As.PNG), Map.of(), write(dir.resolve("content.png"), png), dir);
+                return;
+            }
             Path input = write(dir.resolve("content"), content.getBytes(StandardCharsets.UTF_8));
             run(command(kind), Map.of(), input, dir);
         }
@@ -263,16 +318,19 @@ public final class ThToolClipboard {
             """;
 
         @Override
-        public String formats(As kind) {
+        public String formats(As kind, boolean png) {
+            if (kind == As.PNG) {
+                return "as a PNG image";
+            }
             return switch (kind) {
                 case HTML -> "as HTML and plain text";
-                case SVG -> "as an SVG image and plain text";
+                case SVG -> png ? "as a PNG image, an SVG image and plain text" : "as an SVG image and plain text";
                 default -> "as text";
             };
         }
 
         @Override
-        public void copy(Path dir, String content, As kind) throws IOException {
+        public void copy(Path dir, String content, As kind, byte[] png) throws IOException {
             byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
             Path source = write(dir.resolve("content.txt"), bytes);
             if (kind == As.TEXT) {
@@ -280,10 +338,16 @@ public final class ThToolClipboard {
                 return;
             }
             List<String> cmd = new ArrayList<>(List.of("osascript", "-l", "JavaScript", "-e", JXA));
-            cmd.add(kind == As.HTML ? "public.html" : "public.svg-image");
-            cmd.add(source.toString());
-            cmd.add("public.utf8-plain-text");
-            cmd.add(source.toString());
+            if (png != null) {  // first: the pasting application takes the first type it understands
+                cmd.add("public.png");
+                cmd.add(write(dir.resolve("content.png"), png).toString());
+            }
+            if (kind != As.PNG) {
+                cmd.add(kind == As.HTML ? "public.html" : "public.svg-image");
+                cmd.add(source.toString());
+                cmd.add("public.utf8-plain-text");
+                cmd.add(source.toString());
+            }
             run(cmd, Map.of(), null, dir);
         }
     }
@@ -295,8 +359,16 @@ public final class ThToolClipboard {
             $ErrorActionPreference = 'Stop'
             Add-Type -AssemblyName System.Windows.Forms
             $d = New-Object System.Windows.Forms.DataObject
-            $text = [IO.File]::ReadAllText($env:TH_TOOL_CLIP_TEXT, [Text.Encoding]::UTF8)
-            $d.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $text)
+            if ($env:TH_TOOL_CLIP_TEXT) {
+              $text = [IO.File]::ReadAllText($env:TH_TOOL_CLIP_TEXT, [Text.Encoding]::UTF8)
+              $d.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $text)
+            }
+            if ($env:TH_TOOL_CLIP_PNG) {
+              Add-Type -AssemblyName System.Drawing
+              $png = [IO.File]::ReadAllBytes($env:TH_TOOL_CLIP_PNG)
+              $d.SetData('PNG', (New-Object IO.MemoryStream(,$png)))
+              $d.SetImage([System.Drawing.Image]::FromStream((New-Object IO.MemoryStream(,$png))))
+            }
             if ($env:TH_TOOL_CLIP_HTML) {
               $d.SetData('HTML Format', (New-Object IO.MemoryStream(,[IO.File]::ReadAllBytes($env:TH_TOOL_CLIP_HTML))))
             }
@@ -312,19 +384,27 @@ public final class ThToolClipboard {
         }
 
         @Override
-        public String formats(As kind) {
+        public String formats(As kind, boolean png) {
+            if (kind == As.PNG) {
+                return "as a PNG image";
+            }
             return switch (kind) {
                 case HTML -> "as HTML and plain text";
-                case SVG -> "as an SVG image and plain text";
+                case SVG -> png ? "as a PNG image, an SVG image and plain text" : "as an SVG image and plain text";
                 default -> "as text";
             };
         }
 
         @Override
-        public void copy(Path dir, String content, As kind) throws IOException {
+        public void copy(Path dir, String content, As kind, byte[] png) throws IOException {
             Map<String, String> env = new LinkedHashMap<>();
-            env.put("TH_TOOL_CLIP_TEXT", write(dir.resolve("content.txt"),
-                content.getBytes(StandardCharsets.UTF_8)).toString());
+            if (kind != As.PNG) {
+                env.put("TH_TOOL_CLIP_TEXT", write(dir.resolve("content.txt"),
+                    content.getBytes(StandardCharsets.UTF_8)).toString());
+            }
+            if (png != null) {
+                env.put("TH_TOOL_CLIP_PNG", write(dir.resolve("content.png"), png).toString());
+            }
             if (kind == As.HTML) {
                 env.put("TH_TOOL_CLIP_HTML", write(dir.resolve("content.cf-html"), cfHtml(content)).toString());
             } else if (kind == As.SVG) {

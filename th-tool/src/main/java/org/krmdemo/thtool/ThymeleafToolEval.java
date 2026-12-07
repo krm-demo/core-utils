@@ -83,7 +83,9 @@ public class ThymeleafToolEval implements Callable<Integer> {
     List<String> highlight = new ArrayList<>();
 
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
-        description = {"write the value into this file (directories are created)", "instead of the standard output"})
+        description = {"write the value into this file (directories are created)",
+            "instead of the standard output; a @|yellow .png|@ file gets an SVG value",
+            "drawn as a picture"})
     Path output;
 
     @Option(names = "--clip",
@@ -95,8 +97,9 @@ public class ThymeleafToolEval implements Callable<Integer> {
         converter = ThToolClipboard.As.Converter.class, completionCandidates = ThToolClipboard.As.Names.class,
         description = {
             "what the value goes on the clipboard as (implies @|yellow --clip|@):",
-            "@|yellow auto|@ (default: by the format and the value), @|yellow text|@,",
-            "@|yellow html|@ (pastes as formatted content into an email), @|yellow svg|@"
+            "@|yellow auto|@ (default: by the format and the value; SVG goes as PNG too),",
+            "@|yellow text|@, @|yellow html|@ (pastes as formatted content into an email),",
+            "@|yellow svg|@, @|yellow png|@ (an SVG value drawn as a picture)"
         })
     ThToolClipboard.As clipAs;
 
