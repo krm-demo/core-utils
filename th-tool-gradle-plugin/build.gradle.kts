@@ -28,7 +28,7 @@ gradlePlugin {
             implementationClass = "org.krmdemo.thtool.gradle.ThToolPlugin"
             displayName = "th-tool: Thymeleaf templates and expressions in a Gradle build"
             description = project.description
-            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme")
+            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme", "latex", "svg")
             // every TestKit test runs with --configuration-cache
             compatibility { features { configurationCache = true } }
         }
