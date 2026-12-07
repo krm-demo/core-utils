@@ -231,10 +231,18 @@ public final class ThToolExamples {
                 + &quot; &amp;&amp; th-tool process-dir --input-dir site --output-dir public&quot;,
             &quot;render a directory of templates into another one&quot;,
             &quot;rendered 1 and copied 0 files: site -&gt; public&quot;, null, &quot;public/index.html&quot;, &quot;process-dir&quot;),
-<span class="fc" id="L234">        ex(&quot;th-tool example runtime-info --output runtime-info.html&quot;,</span>
+<span class="fc" id="L234">        ex(&quot;echo '{name: Ann, langs: [Java]}' &gt; a.yaml &amp;&amp; echo '{\&quot;langs\&quot;: [\&quot;Java\&quot;, \&quot;Kotlin\&quot;], \&quot;name\&quot;: \&quot;Anna\&quot;}' &gt; b.json&quot;</span>
+                + &quot; &amp;&amp; th-tool diff a.yaml b.json&quot;,
+            &quot;reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)&quot;,
+            &quot;- name: Ann\n+ name: Anna\n  langs:\n  - Java\n+ - Kotlin&quot;, null, null, MAIN, &quot;diff&quot;),
+<span class="fc" id="L238">        ex(&quot;echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' &gt; a.yaml &amp;&amp; echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' &gt; b.yaml&quot;</span>
+                + &quot; &amp;&amp; th-tool diff --format changes --match-by '$=id' a.yaml b.yaml&quot;,
+            &quot;the changes with their JsonPaths, the items of the list matched by their id&quot;,
+            &quot;~ $[?(@.id == 1)].name: \&quot;Ann\&quot; -&gt; \&quot;Anna\&quot;&quot;, null, null, &quot;diff&quot;),
+<span class="fc" id="L242">        ex(&quot;th-tool example runtime-info --output runtime-info.html&quot;,</span>
             &quot;a built-in page: this JVM and its host&quot;,
             &quot;&quot;, null, &quot;runtime-info.html&quot;, MAIN, &quot;example&quot;),
-<span class="fc" id="L237">        ex(&quot;th-tool --version&quot;,</span>
+<span class="fc" id="L245">        ex(&quot;th-tool --version&quot;,</span>
             &quot;the version of th-tool and of Java&quot;,
             &quot;th-tool 21.31.0\nbuilt at 2026-12-04T10:00:00Z\nJava 25.0.1+8-LTS (Eclipse Adoptium)&quot;,
             &quot;th-tool .+\nbuilt at .+\nJava .+&quot;, null)
@@ -245,7 +253,7 @@ public final class ThToolExamples {
      * @return the examples that the help of that command shows
      */
     public static List&lt;Example&gt; of(String commandName) {
-<span class="fc" id="L248">        return ALL.stream().filter(e -&gt; e.isFor(commandName)).toList();</span>
+<span class="fc" id="L256">        return ALL.stream().filter(e -&gt; e.isFor(commandName)).toList();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

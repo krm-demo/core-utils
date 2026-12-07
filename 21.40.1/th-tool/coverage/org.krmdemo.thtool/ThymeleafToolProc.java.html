@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolProc.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolProc.java</span></div><h1>ThymeleafToolProc.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import lombok.extern.slf4j.Slf4j;
+import org.thymeleaf.templateresolver.FileTemplateResolver;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+import picocli.CommandLine.ParentCommand;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.Callable;
+
+/**
+ * Sub-command {@code process} of &lt;b&gt;{@code th-tool}&lt;/b&gt; that transforms the input-templates
+ * by {@link ThymeleafTool#templateEngine Thymeleaf-Engine} with {@link ThymeleafTool#varsCtx th-tool variables}
+ */
+@Command(name = &quot;process&quot;,
+    header = &quot;Render template files to the standard output, a file or a directory&quot;,
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = &quot;%nUsage: &quot;,
+    descriptionHeading = &quot;%n&quot;,
+    description = {
+        &quot;Renders Thymeleaf templates: to the standard output, into a file, or into a directory.&quot;,
+        &quot;A template is any text file with Thymeleaf in it: [($${...})] for a value as it is, [[$${...}]] for&quot;,
+        &quot;a value escaped for HTML, and th:* attributes in HTML and XML (https://www.thymeleaf.org/).&quot;,
+        &quot;Fragments of other templates are found by their paths, relative to the current directory.&quot;
+    },
+    parameterListHeading = &quot;%n@|bold Parameters:|@%n&quot;,
+    optionListHeading = &quot;%n@|bold Options:|@%n&quot;
+)
+<span class="fc" id="L34">@Slf4j</span>
+<span class="fc" id="L35">public class ThymeleafToolProc implements Callable&lt;Integer&gt; {</span>
+
+    @ParentCommand
+    ThymeleafTool tt;
+
+    @Parameters(paramLabel = &quot;TEMPLATE&quot;, arity = &quot;1..*&quot;,
+        description = &quot;the template files to render&quot;)
+    List&lt;File&gt; inputTemplates;
+
+    @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;PATH&quot;,
+        description = {
+            &quot;a file for one template; a directory for several, for an existing&quot;,
+            &quot;directory or for a PATH that ends with @|yellow /|@: there @|yellow page.html.th|@&quot;,
+            &quot;becomes @|yellow page.html|@ (default: the standard output)&quot;
+        })
+    String output;
+
+    @Option(names = &quot;--clip&quot;,
+        description = {&quot;put the result on the clipboard instead of the standard output,&quot;,
+            &quot;ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor&quot;})
+    boolean clip;
+
+    @Option(names = &quot;--clip-as&quot;, paramLabel = &quot;AS&quot;,
+        converter = ThToolClipboard.As.Converter.class, completionCandidates = ThToolClipboard.As.Names.class,
+        description = {
+            &quot;what the result goes on the clipboard as (implies @|yellow --clip|@):&quot;,
+            &quot;@|yellow auto|@ (default: by the name of the template), @|yellow text|@,&quot;,
+            &quot;@|yellow html|@ (pastes as formatted content into an email), @|yellow svg|@&quot;
+        })
+    ThToolClipboard.As clipAs;
+
+    /** @return whether the result goes to the clipboard */
+    private boolean toClipboard() {
+<span class="fc bfc" id="L68" title="All 4 branches covered.">        return clip || clipAs != null;</span>
+    }
+
+    @Option(names = {&quot;-h&quot;, &quot;--help&quot;}, usageHelp = true, description = &quot;Show this help message and exit.&quot;)
+    boolean usageHelpRequested;
+
+    /**
+     * Entry-point of Pico-Cli Command {@code process}
+     *
+     * @return zero if everything is processed successfully and non-zero otherwise
+     */
+    @Override
+    public Integer call() {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (File template : inputTemplates) {</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (!template.isFile()) {</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">                throw new ThToolException(template.isDirectory()</span>
+<span class="fc" id="L84">                        ? &quot;'&quot; + template + &quot;' is a directory, not a template (for a directory: th-tool process-dir)&quot;</span>
+<span class="fc" id="L85">                        : &quot;no template '&quot; + template + &quot;'&quot;,</span>
+<span class="fc" id="L86">                    &quot;a relative path starts at the current directory '&quot; + new File(&quot;&quot;).getAbsolutePath() + &quot;'&quot;);</span>
+            }
+<span class="fc" id="L88">        }</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        if (toClipboard() &amp;&amp; output != null) {</span>
+<span class="fc" id="L90">            throw ThToolException.usage(&quot;--clip and --output cannot be used together&quot;,</span>
+                &quot;the result goes either to the clipboard or into a file&quot;);
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        } else if (toClipboard() &amp;&amp; inputTemplates.size() &gt; 1) {</span>
+<span class="fc" id="L93">            throw ThToolException.usage(&quot;--clip takes one template, not &quot; + inputTemplates.size(),</span>
+                &quot;render several templates into a directory: --output DIR/&quot;);
+        }
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        File outputLocation = output == null ? null : new File(output);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        boolean intoDir = outputLocation != null</span>
+<span class="pc bpc" id="L98" title="2 of 6 branches missed.">            &amp;&amp; (outputLocation.isDirectory() || output.endsWith(&quot;/&quot;) || output.endsWith(File.separator)</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                || inputTemplates.size() &gt; 1);</span>
+<span class="fc bfc" id="L100" title="All 4 branches covered.">        if (intoDir &amp;&amp; outputLocation.isFile()) {</span>
+<span class="fc" id="L101">            throw ThToolException.usage(&quot;--output &quot; + outputLocation + &quot; is a file, but &quot;</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                + (inputTemplates.size() &gt; 1 ? &quot;there are &quot; + inputTemplates.size() + &quot; templates&quot; : &quot;it ends with /&quot;),</span>
+                &quot;give a directory for several templates&quot;);
+        }
+<span class="fc" id="L105">        tt.initVars();</span>
+<span class="fc" id="L106">        tt.templateEngine.addTemplateResolver(fileResolver());</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (File template : inputTemplates) {</span>
+<span class="fc" id="L108">            String content = process(tt, template);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (toClipboard()) {</span>
+<span class="fc" id="L110">                String note = ThToolClipboard.copy(content, clipAs, outputName(template));</span>
+<span class="fc" id="L111">                System.err.println(ThToolHelp.note(tt.ansi, note));</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            } else if (outputLocation == null) {</span>
+<span class="fc" id="L113">                System.out.print(content);  // the only output to the standard output</span>
+            } else {
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();</span>
+<span class="fc" id="L116">                ThymeleafTool.writeFile(target, content);</span>
+<span class="fc" id="L117">                System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + target));</span>
+<span class="fc" id="L118">                log.info(&quot;- '{}' is rendered into '{}'&quot;, template, target);</span>
+            }
+<span class="fc" id="L120">        }</span>
+<span class="fc" id="L121">        System.out.flush();</span>
+<span class="fc" id="L122">        return 0;</span>
+    }
+
+    /**
+     * @return a resolver of templates by their paths, so that templates can use fragments of other files
+     */
+    static FileTemplateResolver fileResolver() {
+<span class="fc" id="L129">        FileTemplateResolver fileResolver = new FileTemplateResolver();</span>
+<span class="fc" id="L130">        fileResolver.setOrder(1);</span>
+<span class="fc" id="L131">        fileResolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L132">        fileResolver.setCacheable(false); // &lt;-- there's no need to cache things like that for CLI-application</span>
+<span class="fc" id="L133">        fileResolver.setCheckExistence(true);  // &lt;-- very important for the chain of resolvers</span>
+<span class="fc" id="L134">        return fileResolver;</span>
+    }
+
+    /**
+     * @param tt           th-tool with its variables
+     * @param templateFile a template
+     * @return the rendered template
+     * @throws ThToolException when the template is wrong (the line and a caret under the mistake)
+     */
+    static String process(ThymeleafTool tt, File templateFile) {
+<span class="fc" id="L144">        log.info(&quot;- processing the template '{}'&quot;, templateFile);</span>
+<span class="fc" id="L145">        tt.varsCtx.getThToolHelper().setInputFile(templateFile);</span>
+        try {
+<span class="fc" id="L147">            return tt.templateEngine.process(templateFile.getPath(), tt.varsCtx);</span>
+<span class="fc" id="L148">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L149">            throw tt.failure(ex, null);</span>
+        }
+    }
+
+    /**
+     * @param template a template
+     * @return its name without the extension {@code .th}: {@code page.html.th} becomes {@code page.html}
+     */
+    static String outputName(File template) {
+<span class="fc" id="L158">        String name = template.getName();</span>
+<span class="pc bpc" id="L159" title="1 of 4 branches missed.">        return name.endsWith(&quot;.th&quot;) &amp;&amp; name.length() &gt; 3 ? name.substring(0, name.length() - 3) : name;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonReadOnly.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.json</a> &gt; <span class="el_source">JsonReadOnly.java</span></div><h1>JsonReadOnly.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.json;
+
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.DeserializationConfig;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationConfig;
+import com.fasterxml.jackson.databind.deser.DefaultDeserializationContext;
+import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
+import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+
+/**
+ * The &lt;i&gt;read-only&lt;/i&gt; properties of a type: Jackson writes them, but cannot read them back. Derived getters like
+ * {@code getDurationText()} ({@code &quot;1 min 23 sec&quot;}) or {@code isEmpty()}, getters without a field, a setter or a
+ * creator parameter behind them, {@code @JsonProperty(access = READ_ONLY)}.
+ * &lt;p&gt;The answer is Jackson's own: the names that the deserializer of the type accepts
+ * ({@link JsonDeserializer#getKnownPropertyNames()}), so record components, setters, {@code @JsonCreator}
+ * parameters, fields (also behind a getter), builders ({@code @JsonDeserialize(builder = ...)}, Lombok's
+ * {@code @Jacksonized}) and {@code @JsonIgnore} count as Jackson counts them. Nothing is read-only in a type with its
+ * own deserializer (Jackson cannot know what it reads) or a {@code @JsonAnySetter} (it reads any name).&lt;/p&gt;
+ */
+public final class JsonReadOnly {
+
+    private final ObjectMapper mapper;
+<span class="fc" id="L38">    private final Map&lt;JavaType, Set&lt;String&gt;&gt; cache = new ConcurrentHashMap&lt;&gt;();</span>
+
+    /**
+     * @param mapper the mapper that writes and reads the values
+     */
+<span class="fc" id="L43">    public JsonReadOnly(ObjectMapper mapper) {</span>
+<span class="fc" id="L44">        this.mapper = Objects.requireNonNull(mapper);</span>
+<span class="fc" id="L45">    }</span>
+
+    /**
+     * @param type a type
+     * @return the names (as in JSON) of the properties of that type that Jackson writes but cannot read back;
+     *         empty for anything that is not a bean
+     */
+    public Set&lt;String&gt; propertiesOf(Class&lt;?&gt; type) {
+<span class="fc" id="L53">        return propertiesOf(mapper.constructType(type));</span>
+    }
+
+    /**
+     * @param type a type
+     * @return the names (as in JSON) of the properties of that type that Jackson writes but cannot read back;
+     *         empty for anything that is not a bean
+     */
+    public Set&lt;String&gt; propertiesOf(JavaType type) {
+<span class="fc" id="L62">        return cache.computeIfAbsent(type, this::find);</span>
+    }
+
+    /**
+     * @param type a type
+     * @param name the name of a property in JSON
+     * @return {@code true} when Jackson writes that property of that type but cannot read it back
+     */
+    public boolean isReadOnly(JavaType type, String name) {
+<span class="nc" id="L71">        return propertiesOf(type).contains(name);</span>
+    }
+
+    /**
+     * @return a module that leaves the read-only properties out of everything a mapper with it writes
+     */
+    public SimpleModule withoutReadOnly() {
+<span class="fc" id="L78">        SimpleModule module = new SimpleModule(&quot;JsonReadOnly.withoutReadOnly&quot;);</span>
+<span class="fc" id="L79">        module.setSerializerModifier(new BeanSerializerModifier() {</span>
+            @Override
+            public List&lt;BeanPropertyWriter&gt; changeProperties(SerializationConfig config, BeanDescription beanDesc,
+                                                             List&lt;BeanPropertyWriter&gt; beanProperties) {
+<span class="fc" id="L83">                Set&lt;String&gt; readOnly = propertiesOf(beanDesc.getType());</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                return readOnly.isEmpty() ? beanProperties : beanProperties.stream()</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                    .filter(writer -&gt; !readOnly.contains(writer.getName()))</span>
+<span class="fc" id="L86">                    .collect(Collectors.toList());</span>
+            }
+        });
+<span class="fc" id="L89">        return module;</span>
+    }
+
+    private Set&lt;String&gt; find(JavaType type) {
+<span class="pc bpc" id="L93" title="2 of 6 branches missed.">        if (type.isContainerType() || type.isPrimitive() || type.isEnumType()</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            || type.getRawClass().getName().startsWith(&quot;java.&quot;)) {</span>
+<span class="fc" id="L95">            return Set.of();</span>
+        }
+        try {
+<span class="fc" id="L98">            DeserializationConfig config = mapper.getDeserializationConfig();</span>
+<span class="fc" id="L99">            BeanDescription description = config.introspect(type);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            if (description.findAnySetterAccessor() != null) {</span>
+<span class="fc" id="L101">                return Set.of();</span>
+            }
+<span class="fc" id="L103">            DefaultDeserializationContext context =</span>
+<span class="fc" id="L104">                ((DefaultDeserializationContext) mapper.getDeserializationContext()).createDummyInstance(config);</span>
+<span class="fc" id="L105">            Collection&lt;Object&gt; known = context.findRootValueDeserializer(type).getKnownPropertyNames();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (known == null) {</span>
+<span class="fc" id="L107">                return Set.of();        // its own deserializer: what it reads is unknown</span>
+            }
+<span class="fc" id="L109">            Set&lt;String&gt; readable = known.stream().map(String::valueOf).collect(Collectors.toSet());</span>
+<span class="fc" id="L110">            Set&lt;String&gt; readOnly = mapper.getSerializationConfig().introspect(type).findProperties().stream()</span>
+<span class="fc" id="L111">                .filter(BeanPropertyDefinition::couldSerialize)</span>
+<span class="fc" id="L112">                .map(BeanPropertyDefinition::getName)</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                .filter(name -&gt; !readable.contains(name))</span>
+<span class="fc" id="L114">                .collect(Collectors.toCollection(TreeSet::new));</span>
+<span class="fc" id="L115">            return Collections.unmodifiableSet(readOnly);</span>
+<span class="nc" id="L116">        } catch (Exception | LinkageError cannotTell) {</span>
+<span class="nc" id="L117">            return Set.of();            // no deserializer (an interface, no creator): nothing to compare with</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
