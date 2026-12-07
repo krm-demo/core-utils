@@ -188,6 +188,14 @@ public final class ThToolExamples {
         ex("th-tool eval --format json-html --output person.html '#{\"name\": \"Ann\", \"age\": 7}'",
             "colored JSON as an HTML page",
             "", null, "person.html", "eval"),
+        ex("th-tool eval --format json --only '$.name' --only '$.langs[0]'"
+                + " '#{\"name\": \"Ann\", \"age\": 7, \"langs\": {\"Java\", \"Kotlin\"}}'",
+            "only what JsonPaths select (--except leaves it out)",
+            "{\n  \"name\": \"Ann\",\n  \"langs\": [\n    \"Java\"\n  ]\n}", null, null, "eval"),
+        ex("th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task'"
+                + " '#{\"todo\": {#{\"task\": \"build\", \"done\": true}, #{\"task\": \"deploy\", \"done\": false}}}'",
+            "a picture with what a JsonPath selects highlighted",
+            "", null, "todo.svg", "eval"),
         ex("th-tool eval 'cu.which(\"capitalize\")'",
             "where a name of cu comes from",
             "cu.capitalize(...) picks by the arguments one of (earlier wins a tie):\n"

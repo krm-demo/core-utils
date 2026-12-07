@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
@@ -57,6 +58,29 @@ public class ThymeleafToolEval implements Callable<Integer> {
             "@|yellow json-svg|@, @|yellow yaml-svg|@ (an SVG picture)"
         })
     Format format;
+
+    @Option(names = "--read-only", paramLabel = "HOW", defaultValue = "key",
+        converter = ReadOnlyConverter.class, completionCandidates = ReadOnlyNames.class,
+        description = {
+            "how the read-only properties of objects look in @|yellow json|@ and @|yellow yaml|@ (what Jackson writes",
+            "but cannot read back, like a derived getDurationText()): @|yellow key|@ (default, the name in",
+            "another color and italic), @|yellow key-and-value|@, @|yellow plain|@"
+        })
+    CuDump.ReadOnly readOnly;
+
+    @Option(names = "--only", paramLabel = "JSONPATH",
+        description = {"show only what this JsonPath selects (with the way to it), like @|bold $.tasks[*].name|@;",
+            "can be repeated"})
+    List<String> only = new ArrayList<>();
+
+    @Option(names = "--except", paramLabel = "JSONPATH",
+        description = {"leave out what this JsonPath selects, like @|bold $..password|@; can be repeated"})
+    List<String> except = new ArrayList<>();
+
+    @Option(names = "--highlight", paramLabel = "JSONPATH",
+        description = {"highlight the names and values this JsonPath selects,",
+            "like @|bold $.tasks[?(@.done == false)]|@; can be repeated"})
+    List<String> highlight = new ArrayList<>();
 
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
         description = {"write the value into this file (directories are created)", "instead of the standard output"})
@@ -133,6 +157,7 @@ public class ThymeleafToolEval implements Callable<Integer> {
      */
     @Override
     public Integer call() {
+        UnaryOperator<CuDump> view = view();
         tt.initVars();
         String expression = String.join(" ", expressionArgs);
         log.info("- expression is <<{}>>", expression);
@@ -144,16 +169,16 @@ public class ThymeleafToolEval implements Callable<Integer> {
             throw ThToolException.usage("--clip and --output cannot be used together",
                 "the value goes either to the clipboard or into a file");
         } else if (toClipboard()) {
-            String text = render(value, format, Ansi.OFF, expression);
+            String text = render(value, format, Ansi.OFF, expression, view);
             System.err.println(ThToolHelp.note(tt.ansi, ThToolClipboard.copy(text, clipAs, format.id)));
             return 0;
         }
         if (output != null) {
-            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression));
+            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view));
             System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
             return 0;
         }
-        String text = render(value, format, tt.ansi, expression);
+        String text = render(value, format, tt.ansi, expression, view);
         System.out.print(text);
         if (!text.isEmpty() && !text.endsWith("\n")) {
             System.out.println();
@@ -207,15 +232,82 @@ public class ThymeleafToolEval implements Callable<Integer> {
      * @return the value as text, JSON, YAML, an HTML page or an SVG picture
      */
     public static String render(Object value, Format format, Ansi ansi, String expression) {
+        return render(value, format, ansi, expression, UnaryOperator.identity());
+    }
+
+    /**
+     * @param value      the value of an expression
+     * @param format     what to print it as
+     * @param ansi       colors for {@code json} and {@code yaml}
+     * @param expression the expression (the title of a page or a picture)
+     * @param view       what to do with a JSON or YAML dump before it is printed (filters, highlights)
+     * @return the value as text, JSON, YAML, an HTML page or an SVG picture
+     */
+    public static String render(Object value, Format format, Ansi ansi, String expression,
+                                UnaryOperator<CuDump> view) {
         return switch (format) {
             case TEXT -> text(value);
-            case JSON -> ansi.enabled() ? CuDump.json(value).ansi() : CuDump.json(value).text();
-            case YAML -> ansi.enabled() ? CuDump.yaml(value).ansi() : CuDump.yaml(value).text();
-            case JSON_HTML -> CuDump.json(value).htmlPage("th-tool eval " + expression);
-            case YAML_HTML -> CuDump.yaml(value).htmlPage("th-tool eval " + expression);
-            case JSON_SVG -> CuDump.json(value).terminal("$ th-tool eval " + expression).svg();
-            case YAML_SVG -> CuDump.yaml(value).terminal("$ th-tool eval " + expression).svg();
+            case JSON -> ansi.enabled() ? view.apply(CuDump.json(value)).ansi() : view.apply(CuDump.json(value)).text();
+            case YAML -> ansi.enabled() ? view.apply(CuDump.yaml(value)).ansi() : view.apply(CuDump.yaml(value)).text();
+            case JSON_HTML -> view.apply(CuDump.json(value)).htmlPage("th-tool eval " + expression);
+            case YAML_HTML -> view.apply(CuDump.yaml(value)).htmlPage("th-tool eval " + expression);
+            case JSON_SVG -> view.apply(CuDump.json(value)).terminal("$ th-tool eval " + expression).svg();
+            case YAML_SVG -> view.apply(CuDump.yaml(value)).terminal("$ th-tool eval " + expression).svg();
         };
+    }
+
+    /**
+     * @return the options --read-only, --only, --except and --highlight as one step, checked before the
+     *         expression runs (a bad JsonPath is an error of the command line)
+     */
+    private UnaryOperator<CuDump> view() {
+        boolean given = !only.isEmpty() || !except.isEmpty() || !highlight.isEmpty();
+        if (given && format == Format.TEXT) {
+            throw ThToolException.usage("--only, --except and --highlight need --format json or yaml (or their html, svg)",
+                "for example: th-tool eval --format json --only '$.name' '#{\"name\": \"Ann\", \"age\": 7}'");
+        }
+        UnaryOperator<CuDump> view = dump -> {
+            CuDump result = dump.readOnly(readOnly).only(only.toArray(String[]::new))
+                .except(except.toArray(String[]::new));
+            for (String jsonPath : highlight) {
+                result = result.highlight(jsonPath);
+            }
+            return result;
+        };
+        try {
+            view.apply(CuDump.json(java.util.Map.of()));
+        } catch (IllegalArgumentException badPath) {
+            throw ThToolException.usage(badPath.getMessage(),
+                "a JsonPath starts with $: $.name, $.items[0], $.items[*].id, $..price, $.items[?(@.done)]");
+        }
+        return view;
+    }
+
+    /** the names of --read-only */
+    static class ReadOnlyNames implements Iterable<String> {
+        @Override
+        public Iterator<String> iterator() {
+            return Arrays.stream(CuDump.ReadOnly.values()).map(ThymeleafToolEval::readOnlyId).iterator();
+        }
+    }
+
+    static String readOnlyId(CuDump.ReadOnly readOnly) {
+        return readOnly.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+    }
+
+    /** reads a value of --read-only */
+    static class ReadOnlyConverter implements CommandLine.ITypeConverter<CuDump.ReadOnly> {
+        @Override
+        public CuDump.ReadOnly convert(String value) {
+            List<String> ids = Arrays.stream(CuDump.ReadOnly.values()).map(ThymeleafToolEval::readOnlyId).toList();
+            return Arrays.stream(CuDump.ReadOnly.values()).filter(r -> readOnlyId(r).equalsIgnoreCase(value))
+                .findFirst().orElseThrow(() -> {
+                    List<String> similar = CuRegistry.suggest(value, ids);
+                    return new CommandLine.TypeConversionException("'" + value + "' is not a way to show read-only"
+                        + " properties" + (similar.isEmpty() ? "" : " (did you mean '" + String.join("' or '", similar)
+                        + "'?)") + "; they are: " + String.join(", ", ids));
+                });
+        }
     }
 
     /**

@@ -331,6 +331,25 @@ $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 
 wrote person.html
 ```
 
+Only what JsonPaths select (--except leaves it out):
+
+```console
+$ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
+{
+  "name": "Ann",
+  "langs": [
+    "Java"
+  ]
+}
+```
+
+A picture with what a JsonPath selects highlighted:
+
+```console
+$ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
+wrote todo.svg
+```
+
 Where a name of cu comes from:
 
 ```console

@@ -291,6 +291,25 @@ $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 
 wrote person.html
 ```
 
+Only what JsonPaths select (--except leaves it out):
+
+```console
+$ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
+{
+  "name": "Ann",
+  "langs": [
+    "Java"
+  ]
+}
+```
+
+A picture with what a JsonPath selects highlighted:
+
+```console
+$ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
+wrote todo.svg
+```
+
 Where a name of cu comes from:
 
 ```console
@@ -517,6 +536,17 @@ Options:
   -f, --format=FORMAT        text (default), json, yaml (colored on a terminal),
                              json-html, yaml-html (an HTML page),
                              json-svg, yaml-svg (an SVG picture)
+      --read-only=HOW        how the read-only properties of objects look in json and yaml (what
+                               Jackson writes
+                             but cannot read back, like a derived getDurationText()): key (default,
+                               the name in
+                             another color and italic), key-and-value, plain
+      --only=JSONPATH        show only what this JsonPath selects (with the way to it), like $.tasks
+                               [*].name;
+                             can be repeated
+      --except=JSONPATH      leave out what this JsonPath selects, like $..password; can be repeated
+      --highlight=JSONPATH   highlight the names and values this JsonPath selects,
+                             like $.tasks[?(@.done == false)]; can be repeated
   -o, --output=FILE          write the value into this file (directories are created)
                              instead of the standard output
       --clip                 put the value on the clipboard instead of the standard output,
@@ -620,6 +650,17 @@ Examples:
   # colored JSON as an HTML page
   $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
   wrote person.html
+
+  # only what JsonPaths select (--except leaves it out)
+  $ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
+  {
+    "name": "Ann",
+    "langs": [
+  ...
+
+  # a picture with what a JsonPath selects highlighted
+  $ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
+  wrote todo.svg
 
   # where a name of cu comes from
   $ th-tool eval 'cu.which("capitalize")'
