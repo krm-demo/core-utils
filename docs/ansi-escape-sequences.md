@@ -275,16 +275,43 @@ Most tools print colors only when their output is a terminal, so `ls > out.txt` 
 
 And the other way round: the environment variable [`NO_COLOR`](https://no-color.org) asks programs for no colors.
 
-## 10. Animation, GIF and video
+## 10. Animation: an SVG that plays
 
-`CuAnsi` draws a still picture of the final state. For a recording of a session, with timing:
+`CuAnsi` and `th-tool ansi` also draw an SVG that plays the output back, with no JavaScript and no SMIL: each version
+of each line is drawn once, and CSS `@keyframes` show it from the moment it appears to the moment it is replaced, so it
+plays in an `<img>`, in a GitHub README and on any page. Where animations do not run (a PNG, a viewer without CSS
+animations) and with `prefers-reduced-motion: reduce`, the last screen stands still.
+
+A recording of [asciinema](https://asciinema.org) (`asciinema rec demo.cast`, an asciicast of version 2 or 3) is
+played with its own timing; pauses are cut to its `idle_time_limit` (2 seconds when it has none), and the last screen
+stays for 3 seconds before it starts again:
+
+```bash
+th-tool ansi --title '~/project' --output test-run.svg test-run.cast
+```
+
+![A test run played back: a command typed, a progress bar, the result](images/ansi/test-run.svg)
+
+[`test-run.cast`](images/ansi/test-run.cast) is made up, so that it is the same on every build. `--typed` plays any
+colored text line by line instead:
+
+```bash
+./gradlew test --console=rich > out.txt; th-tool ansi --typed 0.5 --theme dark --title '$ ./gradlew test' --output typed.svg out.txt
+```
+
+![The lines of a result, one by one](images/ansi/typed.svg)
+
+In a template: `cu.ansi(files.text('demo.cast')).svg()` (a recording is recognized by its content), or
+`cu.ansi(out).typed(0.5).svg()`. In Java: `CuAnsi.cast(text)`, `CuAnsi.of(text).typed(0.5)`, and `.still()` for the
+last screen only.
+
+The screen is as tall as the whole output: programs that redraw the screen with cursor moves (editors, `top`) are not
+played back, only what a command prints line by line, with `\r` for progress bars. For those, and for GIF or video:
 
 - [VHS](https://github.com/charmbracelet/vhs) writes GIF, MP4 or WebM from a script of keystrokes (a `.tape` file),
   so the recording is reproducible;
-- [asciinema](https://asciinema.org) records a session as a text file (`.cast`), with its own player for web pages;
-  [agg](https://github.com/asciinema/agg) turns such a recording into a GIF.
-
-core-utils does not build GIFs or videos.
+- asciinema has its own player for web pages (JavaScript), and [agg](https://github.com/asciinema/agg) turns a
+  recording into a GIF.
 
 ## Resources
 

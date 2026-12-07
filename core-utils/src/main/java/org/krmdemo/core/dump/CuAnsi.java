@@ -1,5 +1,7 @@
 package org.krmdemo.core.dump;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.krmdemo.core.plot.SvgText;
 
 import java.io.IOException;
@@ -8,10 +10,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Colored output of a command (text with ANSI escape sequences) as plain text, HTML or SVG, for documentation.
@@ -224,11 +229,22 @@ public final class CuAnsi {
     }
 
     private final List<List<Span>> lines;
+    private final List<Step> steps;
     private final Options options;
 
-    private CuAnsi(List<List<Span>> lines, Options options) {
+    private CuAnsi(List<List<Span>> lines, List<Step> steps, Options options) {
         this.lines = lines;
+        this.steps = steps;
         this.options = options;
+    }
+
+    /**
+     * One moment of a recording: what the screen shows from this time on.
+     *
+     * @param time  seconds from the start
+     * @param lines the lines of the screen at that time
+     */
+    private record Step(double time, List<List<Span>> lines) {
     }
 
     /**
@@ -236,7 +252,7 @@ public final class CuAnsi {
      * @return that text, ready to render, with the {@link DumpTheme#LIGHT} theme
      */
     public static CuAnsi of(String ansiText) {
-        return new CuAnsi(parse(Objects.requireNonNull(ansiText, "ansiText")), Options.DEFAULT);
+        return new CuAnsi(parse(Objects.requireNonNull(ansiText, "ansiText")), null, Options.DEFAULT);
     }
 
     /**
@@ -253,7 +269,7 @@ public final class CuAnsi {
      */
     public CuAnsi theme(DumpTheme theme) {
         Objects.requireNonNull(theme, "theme");
-        return new CuAnsi(lines, new Options(theme, options.palette(), options.terminalTitle(), options.fontSize()));
+        return new CuAnsi(lines, steps, new Options(theme, options.palette(), options.terminalTitle(), options.fontSize()));
     }
 
     /**
@@ -261,7 +277,7 @@ public final class CuAnsi {
      * @return the same text with other standard colors
      */
     public CuAnsi palette(Palette palette) {
-        return new CuAnsi(lines, new Options(options.theme(), palette, options.terminalTitle(), options.fontSize()));
+        return new CuAnsi(lines, steps, new Options(options.theme(), palette, options.terminalTitle(), options.fontSize()));
     }
 
     /**
@@ -269,7 +285,7 @@ public final class CuAnsi {
      * @return the same text, whose SVG is drawn inside a terminal window
      */
     public CuAnsi terminal(String title) {
-        return new CuAnsi(lines, new Options(options.theme(), options.palette(), title == null ? "" : title,
+        return new CuAnsi(lines, steps, new Options(options.theme(), options.palette(), title == null ? "" : title,
             options.fontSize()));
     }
 
@@ -281,7 +297,7 @@ public final class CuAnsi {
         if (fontSizePx <= 0) {
             throw new IllegalArgumentException("font size must be positive: " + fontSizePx);
         }
-        return new CuAnsi(lines, new Options(options.theme(), options.palette(), options.terminalTitle(), fontSizePx));
+        return new CuAnsi(lines, steps, new Options(options.theme(), options.palette(), options.terminalTitle(), fontSizePx));
     }
 
     /**
@@ -781,68 +797,79 @@ public final class CuAnsi {
     public String svg() {
         DumpTheme theme = options.theme();
         int fontSize = options.fontSize();
-        int columns = lines.stream().mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
+        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))
+            .flatMap(List::stream).mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
         TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns, lines.size());
         StringBuilder head = frame.open("terminal output", text());
         SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);
-        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
         StringBuilder sb = new StringBuilder();
         sb.append("<g class=\"cu-ansi\" style=\"fill:").append(theme.cssForeground()).append("\">\n");
+        if (steps != null) {
+            return animatedSvg(head, sb, frame, glyphs);
+        }
         for (int i = 0; i < lines.size(); i++) {
-            double y = frame.baseline(i);
-            int column = 0;
-            for (Span span : lines.get(i)) {
-                Style style = span.style();
-                Look look = look(style);
-                double x = frame.x(column);
-                double w = span.length() * frame.charWidth();
-                List<String> bgClasses = look.classes().stream().filter(c -> c.startsWith("cu-ansi-bg-")).toList();
-                if (look.bg() != null || !bgClasses.isEmpty()) {
-                    // neighbouring backgrounds share their edges exactly, without seams between them
-                    double left = Math.round(x * 10) / 10.0;
-                    double right = Math.round((x + w) * 10) / 10.0;
-                    sb.append(String.format(Locale.ROOT,
-                        "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" shape-rendering=\"crispEdges\"",
-                        left, y - fontSize * 0.95, right - left, frame.lineHeight()));
-                    sb.append(look.bg() != null ? " style=\"fill:" + look.bg() + "\""
-                        : " class=\"" + String.join(" ", bgClasses) + "\"").append("/>");
-                }
-                List<String> textClasses = look.classes().stream().filter(c -> !c.startsWith("cu-ansi-bg-")).toList();
-                String fill = look.fg() != null ? look.fg() : theme.cssForeground();
-                StringBuilder attrs = new StringBuilder();
-                if (!textClasses.isEmpty()) {
-                    attrs.append("class=\"").append(String.join(" ", textClasses)).append("\" ");
-                }
-                StringBuilder css = new StringBuilder();
-                if (look.fg() != null) {
-                    css.append("fill:").append(look.fg());
-                }
-                if (!classes && style.bold()) {
-                    css.append(css.isEmpty() ? "" : ";").append("stroke:").append(fill)
-                        .append(String.format(Locale.ROOT, ";stroke-width:%.2f", fontSize * 0.04));
-                }
-                if (!css.isEmpty()) {
-                    attrs.append("style=\"").append(css).append("\" ");
-                }
-                if (!classes && style.dim()) {
-                    attrs.append("opacity=\"0.6\" ");
-                }
-                if (style.italic()) {
-                    attrs.append(String.format(Locale.ROOT, "transform=\"matrix(1 0 -0.2 1 %.2f 0)\" ", 0.2 * y));
-                }
-                sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));
-                if (style.underline()) {
-                    sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));
-                }
-                if (style.strike()) {
-                    sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));
-                }
-                column += span.length();
-            }
+            appendLine(sb, lines.get(i), frame.baseline(i), frame, glyphs);
             sb.append('\n');
         }
         String defs = glyphs.defs();
         return head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n").toString();
+    }
+
+    /** draws one line of spans at the baseline y */
+    private void appendLine(StringBuilder sb, List<Span> line, double y, TerminalSvg frame,
+                            SvgText.MonoGlyphs glyphs) {
+        DumpTheme theme = options.theme();
+        int fontSize = options.fontSize();
+        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
+        int column = 0;
+        for (Span span : line) {
+            Style style = span.style();
+            Look look = look(style);
+            double x = frame.x(column);
+            double w = span.length() * frame.charWidth();
+            List<String> bgClasses = look.classes().stream().filter(c -> c.startsWith("cu-ansi-bg-")).toList();
+            if (look.bg() != null || !bgClasses.isEmpty()) {
+                // neighbouring backgrounds share their edges exactly, without seams between them
+                double left = Math.round(x * 10) / 10.0;
+                double right = Math.round((x + w) * 10) / 10.0;
+                sb.append(String.format(Locale.ROOT,
+                    "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" shape-rendering=\"crispEdges\"",
+                    left, y - fontSize * 0.95, right - left, frame.lineHeight()));
+                sb.append(look.bg() != null ? " style=\"fill:" + look.bg() + "\""
+                    : " class=\"" + String.join(" ", bgClasses) + "\"").append("/>");
+            }
+            List<String> textClasses = look.classes().stream().filter(c -> !c.startsWith("cu-ansi-bg-")).toList();
+            String fill = look.fg() != null ? look.fg() : theme.cssForeground();
+            StringBuilder attrs = new StringBuilder();
+            if (!textClasses.isEmpty()) {
+                attrs.append("class=\"").append(String.join(" ", textClasses)).append("\" ");
+            }
+            StringBuilder css = new StringBuilder();
+            if (look.fg() != null) {
+                css.append("fill:").append(look.fg());
+            }
+            if (!classes && style.bold()) {
+                css.append(css.isEmpty() ? "" : ";").append("stroke:").append(fill)
+                    .append(String.format(Locale.ROOT, ";stroke-width:%.2f", fontSize * 0.04));
+            }
+            if (!css.isEmpty()) {
+                attrs.append("style=\"").append(css).append("\" ");
+            }
+            if (!classes && style.dim()) {
+                attrs.append("opacity=\"0.6\" ");
+            }
+            if (style.italic()) {
+                attrs.append(String.format(Locale.ROOT, "transform=\"matrix(1 0 -0.2 1 %.2f 0)\" ", 0.2 * y));
+            }
+            sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));
+            if (style.underline()) {
+                sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));
+            }
+            if (style.strike()) {
+                sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));
+            }
+            column += span.length();
+        }
     }
 
     private static String line(double x, double y, double w, int fontSize, Look look, List<String> textClasses,
@@ -859,6 +886,199 @@ public final class CuAnsi {
     public String svgDataUri() {
         return "data:image/svg+xml;base64," +
             Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));
+    }
+
+    // ------------------------------------------- playback -------------------------------------------
+
+    /** steps closer than this (in seconds) are shown as one, so that typing does not give a frame per key */
+    static final double STEP = 0.05;
+
+    /** the longest recording, in steps, that is drawn: a longer one would give a picture too big for a page */
+    static final int MAX_STEPS = 2000;
+
+    /** how long the last screen stays before the playback starts again, in seconds */
+    static final double HOLD = 3;
+
+    /**
+     * A terminal recording of <a href="https://docs.asciinema.org/manual/asciicast/v2/">asciinema</a> (asciicast
+     * version 2 or 3: {@code asciinema rec demo.cast}), to be played back as an animated SVG. Only the output
+     * ({@code "o"} events) is used; pauses longer than {@code idle_time_limit} of the header (2 seconds when there is
+     * none) are shortened to it.
+     *
+     * @param asciicast the content of a {@code .cast} file: a JSON header, then one JSON array per event
+     * @return the recording: {@link #svg()} plays it back, {@link #text()} and {@link #html()} show its last screen
+     * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3
+     */
+    public static CuAnsi cast(String asciicast) {
+        Objects.requireNonNull(asciicast, "asciicast");
+        ObjectMapper mapper = new ObjectMapper();
+        List<String> rows = asciicast.lines().filter(line -> !line.isBlank()).toList();
+        if (rows.isEmpty() || !isCast(asciicast)) {
+            throw new IllegalArgumentException("not an asciicast: the first line must be a JSON object with "
+                + "\"version\": 2 or 3 (asciinema rec demo.cast)");
+        }
+        JsonNode header = read(mapper, rows.getFirst(), 1);
+        int version = header.path("version").asInt();
+        double idle = header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;
+        List<Double> at = new ArrayList<>();
+        List<String> chunks = new ArrayList<>();
+        double time = 0;
+        double last = 0;
+        for (int i = 1; i < rows.size(); i++) {
+            JsonNode event = read(mapper, rows.get(i), i + 1);
+            if (!event.isArray() || event.size() < 3 || !event.get(0).isNumber()) {
+                throw new IllegalArgumentException("asciicast, line " + (i + 1) + ": an event is [time, code, data], not "
+                    + rows.get(i));
+            }
+            // version 2 gives the time since the start, version 3 the time since the previous event
+            double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;
+            last = event.get(0).asDouble();
+            time += Math.max(0, Math.min(gap, idle));
+            if ("o".equals(event.get(1).asText())) {
+                at.add(time);
+                chunks.add(event.get(2).asText());
+            }
+        }
+        return played(at, chunks);
+    }
+
+    /**
+     * @param text any text
+     * @return whether it looks like an asciinema recording (its first line a JSON object with a {@code version})
+     */
+    public static boolean isCast(String text) {
+        String first = text.strip().lines().findFirst().orElse("");
+        return first.startsWith("{") && first.matches("\\{.*\"version\"\\s*:\\s*[23]\\b.*\\}");
+    }
+
+    private static JsonNode read(ObjectMapper mapper, String row, int lineNo) {
+        try {
+            return mapper.readTree(row);
+        } catch (IOException ex) {
+            throw new IllegalArgumentException("asciicast, line " + lineNo + ": not JSON: " + row, ex);
+        }
+    }
+
+    /**
+     * @param secondsPerLine the time between two lines
+     * @return the same text, whose {@link #svg()} shows its lines one after another, like a command that prints
+     *         them, and then the whole text for a while ({@link #HOLD} seconds) before it starts again
+     */
+    public CuAnsi typed(double secondsPerLine) {
+        if (!(secondsPerLine > 0) || secondsPerLine > 60) {
+            throw new IllegalArgumentException("typed: the time per line must be more than 0 and at most 60 seconds, not "
+                + secondsPerLine);
+        }
+        if (lines.stream().allMatch(List::isEmpty)) {
+            return still();   // nothing to play
+        }
+        List<Step> typed = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));
+        }
+        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);
+    }
+
+    /**
+     * @return the same text without its timing: {@link #svg()} draws the last screen only
+     */
+    public CuAnsi still() {
+        return new CuAnsi(lines, null, options);
+    }
+
+    /**
+     * @return whether {@link #svg()} is animated (a recording, or {@link #typed(double)})
+     */
+    public boolean animated() {
+        return steps != null;
+    }
+
+    /**
+     * @return how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text
+     */
+    public double duration() {
+        return steps == null ? 0 : steps.getLast().time() + HOLD;
+    }
+
+    /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */
+    private static CuAnsi played(List<Double> at, List<String> chunks) {
+        StringBuilder all = new StringBuilder();
+        List<Step> steps = new ArrayList<>();
+        for (int i = 0; i < chunks.size(); i++) {
+            all.append(chunks.get(i));
+            boolean merged = i + 1 < chunks.size() && at.get(i + 1) - at.get(i) < STEP;
+            if (!merged) {
+                List<List<Span>> screen = parse(all.toString());
+                double t = Math.round(at.get(i) / STEP) * STEP;
+                if (!steps.isEmpty() && steps.getLast().lines().equals(screen)) {
+                    continue;
+                }
+                if (!steps.isEmpty() && t <= steps.getLast().time()) {
+                    steps.removeLast();
+                }
+                steps.add(new Step(t, screen));
+            }
+        }
+        if (steps.size() > MAX_STEPS) {
+            throw new IllegalArgumentException("the recording has " + steps.size() + " changes of the screen; "
+                + MAX_STEPS + " at most are drawn (record a shorter one, or with fewer updates of a progress bar)");
+        }
+        List<List<Span>> last = steps.isEmpty() ? List.of() : steps.getLast().lines();
+        return new CuAnsi(last, steps.isEmpty() ? null : steps, Options.DEFAULT);
+    }
+
+    /**
+     * Each version of each line is drawn once, as a {@code <g>} that CSS {@code @keyframes} show from the time it
+     * appears to the time it is replaced; the playback repeats. Where CSS animations do not run (a PNG, a viewer
+     * without them) and with {@code prefers-reduced-motion: reduce}, the last screen stands still.
+     */
+    private String animatedSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs) {
+        double total = duration();
+        Map<String, String> keyframes = new LinkedHashMap<>();
+        StringBuilder css = new StringBuilder();
+        int rows = steps.stream().mapToInt(step -> step.lines().size()).max().orElse(0);
+        for (int row = 0; row < rows; row++) {
+            List<Span> shown = null;
+            double from = 0;
+            for (int k = 0; k <= steps.size(); k++) {
+                List<Span> now = k == steps.size() ? null
+                    : row < steps.get(k).lines().size() ? steps.get(k).lines().get(row) : null;
+                double t = k == steps.size() ? total : steps.get(k).time();
+                if (k < steps.size() && Objects.equals(now, shown)) {
+                    continue;
+                }
+                if (shown != null && !shown.isEmpty()) {
+                    boolean last = k == steps.size();
+                    String name = keyframes.computeIfAbsent(percent(from, total) + "-" + (last ? "" : percent(t, total)),
+                        key -> "cu-k" + keyframes.size());
+                    sb.append("<g class=\"").append(name).append(last ? "" : " cu-z").append("\">");
+                    appendLine(sb, shown, frame.baseline(row), frame, glyphs);
+                    sb.append("</g>\n");
+                }
+                shown = now;
+                from = t;
+            }
+        }
+        css.append("<style>.cu-z{opacity:0}");
+        for (Map.Entry<String, String> kf : keyframes.entrySet()) {
+            String[] range = kf.getKey().split("-", -1);
+            css.append('.').append(kf.getValue()).append("{animation:").append(kf.getValue()).append(' ')
+                .append(String.format(Locale.ROOT, "%.2f", total)).append("s step-end infinite}");
+            css.append("@keyframes ").append(kf.getValue()).append('{')
+                .append(range[0].equals("0.00") ? "" : "0%{opacity:0}").append(range[0]).append("%{opacity:1}");
+            if (!range[1].isEmpty()) {
+                css.append(range[1]).append("%{opacity:0}");
+            }
+            css.append("100%{opacity:").append(range[1].isEmpty() ? 1 : 0).append("}}");
+        }
+        css.append("@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}</style>\n");
+        String defs = glyphs.defs();
+        return head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n")
+            .toString();
+    }
+
+    private static String percent(double t, double total) {
+        return String.format(Locale.ROOT, "%.2f", 100 * t / total);
     }
 
     // -------------------------------------------- files --------------------------------------------

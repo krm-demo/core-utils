@@ -90,12 +90,13 @@ public final class DumpUtils {
     }
 
     /**
-     * @param ansiText text with ANSI escape sequences, like the colored output of a command
+     * @param ansiText text with ANSI escape sequences, like the colored output of a command, or an asciinema
+     *                 recording ({@code .cast}), which {@link CuAnsi#svg()} then plays back
      * @return that text ready to render: {@code cu.ansi(out).html()}, {@code cu.ansi(out).terminal("$ ls").svg()},
-     *         with {@code .theme(...)}, {@code .fontSize(...)}
+     *         with {@code .theme(...)}, {@code .fontSize(...)}, {@code .typed(0.4)} for lines that appear one by one
      */
     public static CuAnsi ansi(String ansiText) {
-        return CuAnsi.of(ansiText);
+        return CuAnsi.isCast(ansiText) ? CuAnsi.cast(ansiText) : CuAnsi.of(ansiText);
     }
 
     /**

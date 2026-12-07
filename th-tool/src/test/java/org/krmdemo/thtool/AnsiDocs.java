@@ -46,6 +46,10 @@ final class AnsiDocs {
         pictures.put(IMAGES.resolve("colors-256.svg"), CuAnsi.of(colors256()).theme(DumpTheme.DARK).fontSize(11).svg());
         pictures.put(IMAGES.resolve("truecolor.svg"), CuAnsi.of(trueColor()).theme(DumpTheme.DARK).fontSize(13).svg());
         pictures.put(IMAGES.resolve("progress.svg"), CuAnsi.of(progress()).terminal("$ ./download.sh").svg());
+        pictures.put(IMAGES.resolve("test-run.cast"), recording());
+        pictures.put(IMAGES.resolve("test-run.svg"), CuAnsi.cast(recording()).terminal("~/project").svg());
+        pictures.put(IMAGES.resolve("typed.svg"),
+            CuAnsi.of(TYPED).theme(DumpTheme.DARK).terminal("$ ./gradlew test").typed(0.5).svg());
         return pictures;
     }
 
@@ -196,6 +200,39 @@ final class AnsiDocs {
             default -> new double[]{1, 0, x};
         };
         return new int[]{(int) Math.round(rgb[0] * 255), (int) Math.round(rgb[1] * 255), (int) Math.round(rgb[2] * 255)};
+    }
+
+    /** the lines of {@code typed.svg}: the result of a test run, line by line */
+    static final String TYPED = ESC + "1mcore-utils" + ESC + "0m  " + ESC + "32m412 passed" + ESC + "0m\n"
+        + ESC + "1mth-tool" + ESC + "0m     " + ESC + "32m286 passed" + ESC + "0m, " + ESC + "33m2 skipped" + ESC + "0m\n"
+        + ESC + "1mplugins" + ESC + "0m     " + ESC + "32m31 passed" + ESC + "0m\n"
+        + ESC + "1;32mBUILD SUCCESSFUL" + ESC + "0m in 41s\n";
+
+    /**
+     * @return a recording of asciinema (asciicast version 2), made up so that it is the same on every build: a
+     *         command typed key by key, a progress bar rewritten with {@code \r}, and the result
+     */
+    static String recording() {
+        StringBuilder sb = new StringBuilder("{\"version\": 2, \"width\": 44, \"height\": 5, \"idle_time_limit\": 1.5}\n");
+        double[] t = {0.4};
+        java.util.function.BiConsumer<Double, String> out = (gap, text) -> {
+            t[0] += gap;
+            sb.append(String.format(java.util.Locale.ROOT, "[%.2f, \"o\", \"%s\"]%n", t[0],
+                text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\u001B", "\\u001b")
+                    .replace("\r", "\\r").replace("\n", "\\n")));
+        };
+        out.accept(0.0, ESC + "36m$" + ESC + "0m ");
+        for (char c : "./gradlew test".toCharArray()) {
+            out.accept(0.12, String.valueOf(c));
+        }
+        out.accept(0.6, "\r\n");
+        for (int done = 0; done <= 20; done += 4) {
+            String bar = ESC + "32m" + "#".repeat(done) + ESC + "0m" + " ".repeat(20 - done);
+            out.accept(0.35, "\r> " + ESC + "1m:core-utils:test" + ESC + "0m [" + bar + "] " + (done * 5) + "%");
+        }
+        out.accept(0.3, "\r\n" + ESC + "32m412 tests passed" + ESC + "0m\r\n");
+        out.accept(0.5, ESC + "1;32mBUILD SUCCESSFUL" + ESC + "0m in 41s\r\n");
+        return sb.toString().replace(System.lineSeparator(), "\n");
     }
 
     private static String progress() {
