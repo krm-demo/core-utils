@@ -1,0 +1,10 @@
+{
+  "reflection": [
+    {
+      "type": "org.thymeleaf.standard.expression.OGNLVariableExpressionEvaluator",
+      "fields": [
+        { "name": "MEMBER_ACCESS" }
+      ]
+    }
+  ]
+}

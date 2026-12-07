@@ -1,5 +1,8 @@
 package org.krmdemo.thtool;
 
+import org.krmdemo.core.dump.CuAnsi;
+import org.krmdemo.core.dump.DumpTheme;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,12 +22,31 @@ public final class ThToolDocs {
 
     /** the documents with generated sections, relative to the root of the repository */
     public static final List<Path> DOCS = List.of(Path.of("th-tool/README.md"), Path.of("docs/jbang-installation.md"),
-        Path.of("docs/th-tool-everywhere.md"));
+        Path.of("docs/th-tool-everywhere.md"), AnsiDocs.PAGE);
 
     private static final Pattern SECTION = Pattern.compile(
         "(<!-- generated:(?<name>[\\w-]+) -->\\n)(?<body>.*?)(<!-- /generated:\\k<name> -->)", Pattern.DOTALL);
 
+    /** the beginning of the help in colors, as a picture for the README (made by {@code th-tool ansi}) */
+    public static final Path HELP_SVG = Path.of("th-tool/docs/th-tool-help.svg");
+
     private ThToolDocs() {
+    }
+
+    /**
+     * @return the help of th-tool up to its variables (the description, the commands and the options) in colors,
+     * as an SVG picture of a dark terminal window
+     */
+    static String helpSvg() {
+        StringBuilder head = new StringBuilder();
+        for (String line : ThToolHelp.coloredHelp().split("\n", -1)) {
+            if (CuAnsi.strip(line).startsWith("Variables in expressions")) {
+                break;
+            }
+            head.append(line).append('\n');
+        }
+        return CuAnsi.of(head.toString().stripTrailing()).theme(DumpTheme.DARK).fontSize(13)
+            .terminal("$ th-tool --help").svg();
     }
 
     /**
@@ -36,7 +58,13 @@ public final class ThToolDocs {
             case "help" -> help();
             case "examples" -> examples();
             case "everywhere" -> everywhere();
-            default -> throw new IllegalArgumentException("unknown generated section '" + name + "'");
+            default -> {
+                String ansi = AnsiDocs.section(name);
+                if (ansi == null) {
+                    throw new IllegalArgumentException("unknown generated section '" + name + "'");
+                }
+                yield ansi;
+            }
         };
     }
 
@@ -46,7 +74,7 @@ public final class ThToolDocs {
     static String help() {
         StringBuilder sb = new StringBuilder();
         sb.append(block("th-tool --help", ThToolHelp.plainHelp(), true));
-        for (String command : List.of("eval", "process", "process-dir", "example")) {
+        for (String command : List.of("eval", "process", "process-dir", "diff", "ansi", "example")) {
             sb.append('\n').append(block("th-tool " + command + " --help", ThToolHelp.plainHelp(command), false));
         }
         return sb.toString();
@@ -159,6 +187,8 @@ public final class ThToolDocs {
         for (Path doc : DOCS) {
             docs.put(doc, generate(Files.readString(doc)));
         }
+        docs.put(HELP_SVG, helpSvg());
+        docs.putAll(AnsiDocs.pictures());
         return docs;
     }
 
@@ -170,7 +200,8 @@ public final class ThToolDocs {
      */
     public static void main(String... args) throws IOException {
         for (Map.Entry<Path, String> doc : expected().entrySet()) {
-            if (!Files.readString(doc.getKey()).equals(doc.getValue())) {
+            if (!Files.exists(doc.getKey()) || !Files.readString(doc.getKey()).equals(doc.getValue())) {
+                Files.createDirectories(doc.getKey().toAbsolutePath().getParent());
                 Files.writeString(doc.getKey(), doc.getValue());
                 System.out.println("updated " + doc.getKey());
             } else {

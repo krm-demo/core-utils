@@ -1,0 +1,284 @@
+package org.krmdemo.core.dump;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.krmdemo.core.dump.CuAnsi.Color;
+import org.krmdemo.core.dump.CuAnsi.Span;
+import org.krmdemo.core.dump.CuAnsi.Style;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+class CuAnsiTest {
+
+    static final String RED_FRAGMENT = "This is a \u001B[31mred fragment\u001B[39m of text";
+
+    static Style fg(int index) {
+        return Style.PLAIN.fg(Color.indexed(index));
+    }
+
+    @Test
+    void redFragment_spans() {
+        assertThat(CuAnsi.of(RED_FRAGMENT).lines()).containsExactly(List.of(
+            new Span("This is a ", Style.PLAIN),
+            new Span("red fragment", fg(1)),
+            new Span(" of text", Style.PLAIN)));
+    }
+
+    @Test
+    void redFragment_text() {
+        assertThat(CuAnsi.strip(RED_FRAGMENT)).isEqualTo("This is a red fragment of text");
+        assertThat(CuAnsi.of(RED_FRAGMENT)).hasToString("This is a red fragment of text");
+    }
+
+    @Test
+    void redFragment_html() {
+        assertThat(CuAnsi.of(RED_FRAGMENT).html())
+            .startsWith("<pre class=\"cu-ansi cu-dump-theme-light\" style=\"background:#ffffff;color:#1f2328;")
+            .endsWith(">This is a <span style=\"color:#cd3131\">red fragment</span> of text</pre>");
+    }
+
+    @Test
+    void redFragment_htmlModes() {
+        CuAnsi ansi = CuAnsi.of(RED_FRAGMENT);
+        assertThat(ansi.theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_VARS)).html())
+            .contains("<span style=\"color:var(--cu-ansi-1,#cd3131)\">red fragment</span>")
+            .contains("background:var(--cu-dump-bg,#ffffff)");
+        assertThat(ansi.theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).html())
+            .isEqualTo("<pre class=\"cu-ansi cu-dump-theme-light\">This is a "
+                + "<span class=\"cu-ansi-fg-1\">red fragment</span> of text</pre>");
+    }
+
+    @Test
+    void darkTheme_choosesDarkPalette() {
+        assertThat(CuAnsi.of(RED_FRAGMENT).palette()).isEqualTo(CuAnsi.Palette.LIGHT);
+        CuAnsi dark = CuAnsi.of(RED_FRAGMENT).theme(DumpTheme.DARK);
+        assertThat(dark.palette()).isEqualTo(CuAnsi.Palette.DARK);
+        assertThat(dark.palette(CuAnsi.Palette.LIGHT).palette()).isEqualTo(CuAnsi.Palette.LIGHT);
+        assertThat(dark.html()).contains("<span style=\"color:#cd3131\">red fragment</span>");
+    }
+
+    @Test
+    void attributes_nestedAndReset() {
+        String text = "\u001B[1mbold \u001B[3mand italic\u001B[22m only italic\u001B[0m plain";
+        assertThat(CuAnsi.of(text).lines().getFirst()).containsExactly(
+            new Span("bold ", Style.PLAIN.intensity(true, false)),
+            new Span("and italic", Style.PLAIN.intensity(true, false).italic(true)),
+            new Span(" only italic", Style.PLAIN.italic(true)),
+            new Span(" plain", Style.PLAIN));
+    }
+
+    @Test
+    void attributes_combinedInOneSequence() {
+        Style style = CuAnsi.sgr(Style.PLAIN, "1;2;3;4;7;9;32;44");
+        assertThat(style).isEqualTo(new Style(Color.indexed(2), Color.indexed(4),
+            true, true, true, true, true, true));
+        assertThat(CuAnsi.sgr(style, "22;23;24;27;29;39;49")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(style, "")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(Style.PLAIN, "4:0")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(Style.PLAIN, "4:3").underline()).isTrue();
+        assertThat(CuAnsi.sgr(Style.PLAIN, "21").underline()).isTrue();
+        assertThat(CuAnsi.sgr(Style.PLAIN, "5;8;10;53")).isEqualTo(Style.PLAIN);
+    }
+
+    @Test
+    void brightColors() {
+        assertThat(CuAnsi.sgr(Style.PLAIN, "91;102"))
+            .isEqualTo(Style.PLAIN.fg(Color.indexed(9)).bg(Color.indexed(10)));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "47").background()).isEqualTo(Color.indexed(7));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0, #000000", "1, #cd3131", "15, #a5a5a5",
+        "16, #000000", "21, #0000ff", "196, #ff0000", "208, #ff8700", "231, #ffffff",
+        "232, #080808", "244, #808080", "255, #eeeeee",
+    })
+    void colors256_hex(int index, String hex) {
+        assertThat(Color.indexed(index).hex(CuAnsi.Palette.LIGHT)).isEqualTo(hex);
+    }
+
+    @Test
+    void colors256_parsed() {
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38;5;208;48;5;236"))
+            .isEqualTo(Style.PLAIN.fg(Color.indexed(208)).bg(Color.indexed(236)));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38:5:208")).isEqualTo(Style.PLAIN.fg(Color.indexed(208)));
+        assertThat(CuAnsi.of("\u001B[38;5;208morange").html())
+            .contains("<span style=\"color:#ff8700\">orange</span>");
+    }
+
+    @Test
+    void trueColor_parsed() {
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38;2;255;128;0;1"))
+            .isEqualTo(Style.PLAIN.fg(Color.rgb(255, 128, 0)).intensity(true, false));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "48;2;1;2;3").background()).isEqualTo(Color.rgb(1, 2, 3));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38:2:10:20:30").foreground()).isEqualTo(Color.rgb(10, 20, 30));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38:2::10:20:30").foreground()).isEqualTo(Color.rgb(10, 20, 30));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "58;2;1;2;3;31")).isEqualTo(fg(1));
+        assertThat(Color.rgb(300, -5, 16).hex(CuAnsi.Palette.DARK)).isEqualTo("#ff0010");
+        // in CSS_VARS mode only the 16 colors become variables
+        assertThat(CuAnsi.of("\u001B[38;2;255;128;0mx").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_VARS)).html())
+            .contains("<span style=\"color:#ff8000\">x</span>");
+    }
+
+    @Test
+    void brokenSequences_areSafe() {
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38;5")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38;2;1")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38;7;31")).isEqualTo(fg(1));
+        assertThat(CuAnsi.sgr(Style.PLAIN, "38")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(Style.PLAIN, "x;31")).isEqualTo(fg(1));
+        assertThat(CuAnsi.strip("cut \u001B[3")).isEqualTo("cut ");
+        assertThat(CuAnsi.strip("cut \u001B")).isEqualTo("cut ");
+        assertThat(CuAnsi.strip("osc \u001B]0;title")).isEqualTo("osc ");
+    }
+
+    @Test
+    void otherSequences_areSkipped() {
+        String text = "\u001B[2J\u001B[H\u001B[?25lA\u001B[2KB\u001B[1;31HC"
+            + "\u001B]0;window title\u0007D"
+            + "\u001B]8;;https://example.org\u001B\\link\u001B]8;;\u001B\\"
+            + "\u001B(BE\u001B7F\u001BPdcs\u001B\\G\u009B1mH\u0007";
+        CuAnsi ansi = CuAnsi.of(text);
+        assertThat(ansi.text()).isEqualTo("ABCDlinkEFGH");
+        assertThat(ansi.lines().getFirst().getLast()).isEqualTo(new Span("H", Style.PLAIN.intensity(true, false)));
+        // a private SGR-like sequence (ESC[>4;1m of xterm) does not change the style
+        assertThat(CuAnsi.of("\u001B[>4;1mplain").lines().getFirst())
+            .containsExactly(new Span("plain", Style.PLAIN));
+    }
+
+    @Test
+    void lineEnds() {
+        assertThat(CuAnsi.of("one\r\ntwo\nthree\r\n").text()).isEqualTo("one\ntwo\nthree");
+        assertThat(CuAnsi.of("\u001B[32mone\r\ntwo\u001B[0m\r\n").lines()).containsExactly(
+            List.of(new Span("one", fg(2))),
+            List.of(new Span("two", fg(2))));
+        assertThat(CuAnsi.of("").lines()).containsExactly(List.of());
+        assertThat(CuAnsi.of("\n\n").text()).isEqualTo("\n");
+    }
+
+    @Test
+    void carriageReturn_overwrites() {
+        assertThat(CuAnsi.strip("progress 10%\rprogress 100%\n")).isEqualTo("progress 100%");
+        assertThat(CuAnsi.strip("abcdef\rXY")).isEqualTo("XYcdef");
+        assertThat(CuAnsi.of("abc\r\u001B[31mX").lines().getFirst())
+            .containsExactly(new Span("X", fg(1)), new Span("bc", Style.PLAIN));
+    }
+
+    @Test
+    void tabsAndBackspaces() {
+        assertThat(CuAnsi.strip("a\tb")).isEqualTo("a       b");
+        assertThat(CuAnsi.strip("12345678\tb")).isEqualTo("12345678        b");
+        assertThat(CuAnsi.strip("abc\b\bX")).isEqualTo("aXc");
+        assertThat(CuAnsi.strip("\b\bX")).isEqualTo("X");
+        assertThat(CuAnsi.strip("bell\u0007\u007f")).isEqualTo("bell");
+    }
+
+    @Test
+    void inverse_swapsColors() {
+        assertThat(CuAnsi.of("\u001B[7mx").html()).contains("<span style=\"color:#ffffff;background:#1f2328\">x</span>");
+        assertThat(CuAnsi.of("\u001B[7;31;42mx").html())
+            .contains("<span style=\"color:#00bc00;background:#cd3131\">x</span>");
+        assertThat(CuAnsi.of("\u001B[7mx").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).html())
+            .contains("<span class=\"cu-ansi-fg-bg cu-ansi-bg-fg\">x</span>");
+    }
+
+    @Test
+    void html_attributesAndEscaping() {
+        String html = CuAnsi.of("\u001B[1;2;3;4;9m<a & b>").html();
+        assertThat(html).contains("<span style=\"font-weight:bold;opacity:0.6;font-style:italic;"
+            + "text-decoration:underline line-through\">&lt;a &amp; b&gt;</span>");
+        assertThat(CuAnsi.of("\u001B[4mu\u001B[24;9ms").html())
+            .contains("<span style=\"text-decoration:underline\">u</span>")
+            .contains("<span style=\"text-decoration:line-through\">s</span>");
+        assertThat(CuAnsi.of("\u001B[1;2;3;4;9;41mx").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).html())
+            .contains("<span class=\"cu-ansi-bg-1 cu-ansi-bold cu-ansi-dim cu-ansi-italic cu-ansi-underline "
+                + "cu-ansi-strike\">x</span>");
+    }
+
+    @Test
+    void htmlPage_withStyleSheetForClasses() {
+        assertThat(CuAnsi.of(RED_FRAGMENT).htmlPage("a <page>"))
+            .contains("<title>a &lt;page&gt;</title>").doesNotContain("<style>");
+        CuAnsi classes = CuAnsi.of(RED_FRAGMENT).theme(DumpTheme.DARK.withMode(DumpTheme.Mode.CSS_CLASSES));
+        assertThat(classes.htmlPage("page")).contains("<style>", ".cu-ansi .cu-ansi-fg-1{color:#cd3131;fill:#cd3131}");
+        assertThat(classes.styleSheet())
+            .startsWith(".cu-ansi{background:#0d1117;color:#e6edf3;fill:#e6edf3}")
+            .contains(".cu-ansi span.cu-ansi-bg-9{background:#f14c4c}", ".cu-ansi rect.cu-ansi-bg-9{fill:#f14c4c}");
+    }
+
+    @Test
+    void svg_isWellFormed() throws Exception {
+        String text = "\u001B[1;31mbold red\u001B[0m \u001B[3;4;9;2;44mall\u001B[0m \u001B[7mrev\u001B[0m <&>";
+        for (DumpTheme.Mode mode : DumpTheme.Mode.values()) {
+            String svg = CuAnsi.of(text + "\n" + RED_FRAGMENT).theme(DumpTheme.DARK.withMode(mode))
+                .terminal("$ ./demo.sh").svg();
+            DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+            assertThat(svg).contains("aria-label=\"$ ./demo.sh\"", "<circle",
+                "<desc>bold red all rev &lt;&amp;&gt;\nThis is a red fragment of text</desc>");
+        }
+    }
+
+    @Test
+    void svg_colorsAndAttributes() {
+        String svg = CuAnsi.of("\u001B[1;31mB\u001B[0m\u001B[3mI\u001B[0m\u001B[4mU\u001B[0m\u001B[2mD\u001B[0m\u001B[44m ")
+            .fontSize(10).svg();
+        assertThat(svg)
+            .contains("aria-label=\"terminal output\"", "rx=\"6\"")
+            .contains("style=\"fill:#cd3131;stroke:#cd3131;stroke-width:0.40\"")
+            .contains("transform=\"matrix(1 0 -0.2 1 ")
+            .contains("opacity=\"0.6\"")
+            .contains("style=\"fill:#0451a5\"/>")
+            .doesNotContain("<circle");
+        String classes = CuAnsi.of("\u001B[1;4;31;42mX").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).svg();
+        assertThat(classes)
+            .contains("class=\"cu-ansi-bg-2\"/>")
+            .contains("<g class=\"cu-ansi-fg-1 cu-ansi-bold cu-ansi-underline\"><use href=\"#cu-mono-14-58\"")
+            .contains("<defs><path id=\"cu-mono-14-58\" d=\"M")
+            .doesNotContain("stroke:");
+    }
+
+    @Test
+    void svgDataUri_decodes() {
+        CuAnsi ansi = CuAnsi.of(RED_FRAGMENT);
+        String uri = ansi.svgDataUri();
+        assertThat(uri).startsWith("data:image/svg+xml;base64,");
+        assertThat(new String(Base64.getDecoder().decode(uri.substring(uri.indexOf(',') + 1)), StandardCharsets.UTF_8))
+            .isEqualTo(ansi.svg());
+    }
+
+    @Test
+    void save_byExtension(@TempDir Path dir) throws Exception {
+        CuAnsi ansi = CuAnsi.of(RED_FRAGMENT);
+        assertThat(Files.readString(ansi.save(dir.resolve("a/out.svg")))).isEqualTo(ansi.svg());
+        assertThat(Files.readString(ansi.save(dir.resolve("out.html")))).isEqualTo(ansi.htmlPage("out.html"));
+        assertThat(Files.readString(ansi.save(dir.resolve("out.txt")))).isEqualTo(ansi.text() + "\n");
+    }
+
+    @Test
+    void wrongArguments() {
+        assertThatIllegalArgumentException().isThrownBy(() -> CuAnsi.of("x").fontSize(0));
+        assertThatIllegalArgumentException().isThrownBy(() -> Color.indexed(256));
+        assertThatIllegalArgumentException().isThrownBy(() -> new CuAnsi.Palette("p", List.of("#000000")));
+        assertThat(CuAnsi.of("x").terminal(null).svg()).contains("aria-label=\"terminal output\"", "<circle");
+    }
+
+    @Test
+    void dumpUtils_shortcuts() {
+        assertThat(DumpUtils.ansi(RED_FRAGMENT).text()).isEqualTo("This is a red fragment of text");
+        assertThat(DumpUtils.ansiStrip(RED_FRAGMENT)).isEqualTo("This is a red fragment of text");
+        assertThat(DumpUtils.ansiToHtml(RED_FRAGMENT)).isEqualTo(CuAnsi.of(RED_FRAGMENT).html());
+        assertThat(DumpUtils.ansiToSvg(RED_FRAGMENT)).isEqualTo(CuAnsi.of(RED_FRAGMENT).svg());
+    }
+}
