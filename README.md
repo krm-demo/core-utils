@@ -86,6 +86,8 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 - [th-tool/README.md](th-tool/README.md): the help of every command, examples, errors and the Java API;
   [docs/jbang-installation.md](docs/jbang-installation.md): JBang and th-tool step by step
 - [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, LaTeX in templates
+- [docs/ansi-escape-sequences.md](docs/ansi-escape-sequences.md): colored output of commands (ANSI escape
+  sequences) explained, and turned into SVG pictures and HTML for documentation with `CuAnsi` and `th-tool ansi`
 - [examples/README.md](examples/README.md): what core-utils and th-tool are for, an example of every use;
   [the gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file
 

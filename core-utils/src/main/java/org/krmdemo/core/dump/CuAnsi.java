@@ -1,0 +1,896 @@
+package org.krmdemo.core.dump;
+
+import org.krmdemo.core.plot.SvgText;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Colored output of a command (text with ANSI escape sequences) as plain text, HTML or SVG, for documentation.
+ * <p>
+ * {@cu.dot digraph { rankdir=LR; node [shape=box, fontname="sans-serif", fontsize=11];
+ *   "text with ESC[...m" -> "lines of spans"; "lines of spans" -> text; "lines of spans" -> html;
+ *   "lines of spans" -> svg }}
+ * <p>
+ * The text is read the way a terminal shows it: SGR sequences ({@code ESC[...m}) give the style of the text that
+ * follows (bold, dim, italic, underline, strike-through, inverse, 16 colors and their bright variants, 256 colors and
+ * 24-bit colors, for the text and its background); every other escape sequence (cursor moves, erasing, titles and
+ * links of OSC) is skipped safely. {@code \r\n} and {@code \n} end a line, a lone {@code \r} returns to the start of
+ * the line (what progress bars do), {@code \b} steps back, a tab goes to the next multiple of 8.
+ *
+ * {@snippet :
+ * String out = "This is a \u001B[31mred fragment\u001B[39m of text";
+ * CuAnsi.of(out).text();                                         // This is a red fragment of text
+ * CuAnsi.of(out).html();                                         // <pre class="cu-ansi ..."> with a red span
+ * CuAnsi.of(out).theme(DumpTheme.DARK).terminal("$ ./run.sh").svg(); // a picture of a terminal window
+ * }
+ * <p>
+ * The 16 standard colors come from a {@link Palette}: {@link Palette#LIGHT} on a light theme, {@link Palette#DARK}
+ * on a dark one, unless {@link #palette(Palette)} chooses another. The {@link DumpTheme.Mode} of the theme decides
+ * how they get into HTML and SVG, as in {@link CuDump}: hex colors, CSS variables {@code --cu-ansi-0} ...
+ * {@code --cu-ansi-15} with the hex colors as fallbacks, or CSS classes ({@link #styleSheet()}). Colors out of the
+ * 16 (256 colors and 24-bit) are always written as hex colors.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
+ */
+public final class CuAnsi {
+
+    /**
+     * A color of ANSI text: one of the 256 colors of the palette (0-15 standard and bright, 16-231 the 6x6x6 cube,
+     * 232-255 greys), or a 24-bit color.
+     *
+     * @param index the index in the 256 colors, or {@code -1} for a 24-bit color
+     * @param rgb   the 24-bit color {@code 0xRRGGBB} (only when {@code index == -1})
+     */
+    public record Color(int index, int rgb) {
+        /**
+         * @param index the index in the 256 colors, or {@code -1} for a 24-bit color
+         * @param rgb   the 24-bit color {@code 0xRRGGBB} (only when {@code index == -1})
+         */
+        public Color {
+            if (index < -1 || index > 255) {
+                throw new IllegalArgumentException("color index must be in 0..255: " + index);
+            }
+            rgb = index == -1 ? rgb & 0xFFFFFF : 0;
+        }
+
+        /**
+         * @param index the index in the 256 colors: 0-7 standard, 8-15 bright, 16-231 the cube, 232-255 greys
+         * @return that color of the palette
+         */
+        public static Color indexed(int index) {
+            return new Color(index, 0);
+        }
+
+        /**
+         * @param r red, 0-255
+         * @param g green, 0-255
+         * @param b blue, 0-255
+         * @return a 24-bit color
+         */
+        public static Color rgb(int r, int g, int b) {
+            return new Color(-1, (clamp(r) << 16) | (clamp(g) << 8) | clamp(b));
+        }
+
+        /**
+         * @return {@code true} for one of the 16 colors of a {@link Palette}
+         */
+        public boolean standard() {
+            return index >= 0 && index < 16;
+        }
+
+        /**
+         * @param palette the 16 standard colors
+         * @return the color as {@code #rrggbb}
+         */
+        public String hex(Palette palette) {
+            if (index == -1) {
+                return String.format(Locale.ROOT, "#%06x", rgb);
+            }
+            if (index < 16) {
+                return palette.colors().get(index);
+            }
+            if (index < 232) {
+                int[] levels = {0, 95, 135, 175, 215, 255};
+                int i = index - 16;
+                return String.format(Locale.ROOT, "#%02x%02x%02x", levels[i / 36], levels[i / 6 % 6], levels[i % 6]);
+            }
+            int grey = 8 + 10 * (index - 232);
+            return String.format(Locale.ROOT, "#%02x%02x%02x", grey, grey, grey);
+        }
+
+        private static int clamp(int value) {
+            return Math.max(0, Math.min(255, value));
+        }
+    }
+
+    /**
+     * The style of a piece of ANSI text, as SGR sequences set it.
+     *
+     * @param foreground the color of the text, {@code null} for the default one
+     * @param background the color of the background, {@code null} for the default one
+     * @param bold       bold (SGR 1)
+     * @param dim        dim, faint (SGR 2)
+     * @param italic     italic (SGR 3)
+     * @param underline  underlined (SGR 4, 21)
+     * @param strike     struck through (SGR 9)
+     * @param inverse    the colors of the text and the background swapped (SGR 7)
+     */
+    public record Style(Color foreground, Color background, boolean bold, boolean dim, boolean italic,
+                        boolean underline, boolean strike, boolean inverse) {
+
+        /** no colors, no attributes: what {@code ESC[0m} gives */
+        public static final Style PLAIN = new Style(null, null, false, false, false, false, false, false);
+
+        /**
+         * @return {@code true} if this style shows nothing special
+         */
+        public boolean plain() {
+            return equals(PLAIN);
+        }
+
+        Style fg(Color color) {
+            return new Style(color, background, bold, dim, italic, underline, strike, inverse);
+        }
+
+        Style bg(Color color) {
+            return new Style(foreground, color, bold, dim, italic, underline, strike, inverse);
+        }
+
+        Style intensity(boolean bold, boolean dim) {
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+        }
+
+        Style italic(boolean italic) {
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+        }
+
+        Style underline(boolean underline) {
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+        }
+
+        Style strike(boolean strike) {
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+        }
+
+        Style inverse(boolean inverse) {
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+        }
+    }
+
+    /**
+     * A piece of a line with one style.
+     *
+     * @param text  the text, without escape sequences
+     * @param style its style
+     */
+    public record Span(String text, Style style) {
+        /**
+         * @param text  the text, without escape sequences
+         * @param style its style
+         */
+        public Span {
+            Objects.requireNonNull(text, "text");
+            Objects.requireNonNull(style, "style");
+        }
+
+        /**
+         * @return the width of the text in characters (code points)
+         */
+        public int length() {
+            return text.codePointCount(0, text.length());
+        }
+    }
+
+    /**
+     * The 16 standard colors of a terminal: black, red, green, yellow, blue, magenta, cyan, white, then the bright
+     * ones in the same order.
+     *
+     * @param name   a short name
+     * @param colors 16 colors {@code #rrggbb}
+     */
+    public record Palette(String name, List<String> colors) {
+        /** the light terminal of VS Code */
+        public static final Palette LIGHT = new Palette("light", List.of(
+            "#000000", "#cd3131", "#00bc00", "#949800", "#0451a5", "#bc05bc", "#0598bc", "#555555",
+            "#666666", "#cd3131", "#14ce14", "#b5ba00", "#0451a5", "#bc05bc", "#0598bc", "#a5a5a5"));
+        /** the dark terminal of VS Code */
+        public static final Palette DARK = new Palette("dark", List.of(
+            "#000000", "#cd3131", "#0dbc79", "#e5e510", "#2472c8", "#bc3fbc", "#11a8cd", "#e5e5e5",
+            "#666666", "#f14c4c", "#23d18b", "#f5f543", "#3b8eea", "#d670d6", "#29b8db", "#e5e5e5"));
+
+        /**
+         * @param name   a short name
+         * @param colors 16 colors {@code #rrggbb}
+         */
+        public Palette {
+            Objects.requireNonNull(name, "name");
+            colors = List.copyOf(colors);
+            if (colors.size() != 16) {
+                throw new IllegalArgumentException("a palette has 16 colors, not " + colors.size());
+            }
+        }
+    }
+
+    private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize) {
+        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14);
+    }
+
+    private final List<List<Span>> lines;
+    private final Options options;
+
+    private CuAnsi(List<List<Span>> lines, Options options) {
+        this.lines = lines;
+        this.options = options;
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences, like the output of a command
+     * @return that text, ready to render, with the {@link DumpTheme#LIGHT} theme
+     */
+    public static CuAnsi of(String ansiText) {
+        return new CuAnsi(parse(Objects.requireNonNull(ansiText, "ansiText")), Options.DEFAULT);
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text without them, as a terminal shows it
+     */
+    public static String strip(String ansiText) {
+        return of(ansiText).text();
+    }
+
+    /**
+     * @param theme the background, the default text color and the {@link DumpTheme.Mode}; its marks do not matter
+     * @return the same text with other colors
+     */
+    public CuAnsi theme(DumpTheme theme) {
+        Objects.requireNonNull(theme, "theme");
+        return new CuAnsi(lines, new Options(theme, options.palette(), options.terminalTitle(), options.fontSize()));
+    }
+
+    /**
+     * @param palette the 16 standard colors, or {@code null} to choose by the background of the theme
+     * @return the same text with other standard colors
+     */
+    public CuAnsi palette(Palette palette) {
+        return new CuAnsi(lines, new Options(options.theme(), palette, options.terminalTitle(), options.fontSize()));
+    }
+
+    /**
+     * @param title the title of the window (like the command that printed the text), or {@code null}
+     * @return the same text, whose SVG is drawn inside a terminal window
+     */
+    public CuAnsi terminal(String title) {
+        return new CuAnsi(lines, new Options(options.theme(), options.palette(), title == null ? "" : title,
+            options.fontSize()));
+    }
+
+    /**
+     * @param fontSizePx font size of HTML and SVG output in pixels
+     * @return the same text with another font size
+     */
+    public CuAnsi fontSize(int fontSizePx) {
+        if (fontSizePx <= 0) {
+            throw new IllegalArgumentException("font size must be positive: " + fontSizePx);
+        }
+        return new CuAnsi(lines, new Options(options.theme(), options.palette(), options.terminalTitle(), fontSizePx));
+    }
+
+    /**
+     * @return the 16 standard colors in use: the chosen ones, or those that fit the background of the theme
+     */
+    public Palette palette() {
+        if (options.palette() != null) {
+            return options.palette();
+        }
+        return luminance(options.theme().background()) < 0.5 ? Palette.DARK : Palette.LIGHT;
+    }
+
+    /**
+     * @return the lines of the text as spans of one style (for custom renderers)
+     */
+    public List<List<Span>> lines() {
+        return lines;
+    }
+
+    // ------------------------------------------- parsing -------------------------------------------
+
+    private static final char ESC = '\u001B';
+
+    private static List<List<Span>> parse(String text) {
+        Screen screen = new Screen();
+        int i = 0;
+        int n = text.length();
+        while (i < n) {
+            char c = text.charAt(i);
+            if (c == ESC || c == '\u009B') {
+                i = c == ESC ? escape(text, i + 1, screen) : csi(text, i + 1, screen);
+            } else if (c == '\r') {
+                if (i + 1 < n && text.charAt(i + 1) == '\n') {
+                    i++;
+                    screen.newLine();
+                } else {
+                    screen.column = 0;
+                }
+                i++;
+            } else if (c == '\n') {
+                screen.newLine();
+                i++;
+            } else if (c == '\t') {
+                screen.tab();
+                i++;
+            } else if (c == '\b') {
+                screen.column = Math.max(0, screen.column - 1);
+                i++;
+            } else if (c < 0x20 || c == 0x7F || (c >= 0x80 && c < 0xA0)) {
+                i++; // other control characters (BEL and so on) show nothing
+            } else {
+                int cp = text.codePointAt(i);
+                screen.put(cp);
+                i += Character.charCount(cp);
+            }
+        }
+        return screen.lines();
+    }
+
+    /**
+     * @param text  the text
+     * @param i     the position after ESC
+     * @param screen where the style is kept
+     * @return the position after the escape sequence
+     */
+    private static int escape(String text, int i, Screen screen) {
+        if (i >= text.length()) {
+            return i;
+        }
+        char c = text.charAt(i);
+        return switch (c) {
+            case '[' -> csi(text, i + 1, screen);
+            case ']', 'P', 'X', '^', '_' -> stringEnd(text, i + 1, c == ']');
+            default -> {
+                // ESC with intermediate bytes (like ESC ( B), then one final byte
+                while (i < text.length() && text.charAt(i) >= 0x20 && text.charAt(i) <= 0x2F) {
+                    i++;
+                }
+                yield Math.min(text.length(), i + 1);
+            }
+        };
+    }
+
+    /**
+     * Skips a control sequence ({@code ESC [ params intermediates final}) and applies it, if it is SGR.
+     */
+    private static int csi(String text, int i, Screen screen) {
+        int start = i;
+        while (i < text.length() && text.charAt(i) >= 0x30 && text.charAt(i) <= 0x3F) {
+            i++;
+        }
+        String params = text.substring(start, i);
+        while (i < text.length() && text.charAt(i) >= 0x20 && text.charAt(i) <= 0x2F) {
+            i++;
+        }
+        if (i >= text.length()) {
+            return i; // a sequence cut off at the end
+        }
+        char fin = text.charAt(i);
+        if (fin == 'm' && (params.isEmpty() || Character.isDigit(params.charAt(0)) || params.charAt(0) == ';')) {
+            screen.style = sgr(screen.style, params);
+        }
+        return fin >= 0x40 && fin <= 0x7E ? i + 1 : i;
+    }
+
+    /**
+     * Skips a string of OSC (ended by BEL or ST) or of DCS, SOS, PM, APC (ended by ST, {@code ESC \}).
+     */
+    private static int stringEnd(String text, int i, boolean belEnds) {
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            if (belEnds && c == '\u0007' || c == '\u009C') {
+                return i + 1;
+            }
+            if (c == ESC && i + 1 < text.length() && text.charAt(i + 1) == '\\') {
+                return i + 2;
+            }
+            i++;
+        }
+        return i;
+    }
+
+    /**
+     * @param style  the style before
+     * @param params the parameters of {@code ESC[...m}, like {@code 1;38;5;208} or {@code 38:2::255:0:0}
+     * @return the style after
+     */
+    static Style sgr(Style style, String params) {
+        String[] parts = params.split(";", -1);
+        for (int k = 0; k < parts.length; k++) {
+            String part = parts[k];
+            String[] sub = part.split(":", -1);
+            int code = number(sub[0]);
+            switch (code) {
+                case 0 -> style = Style.PLAIN;
+                case 1 -> style = style.intensity(true, style.dim());
+                case 2 -> style = style.intensity(style.bold(), true);
+                case 3 -> style = style.italic(true);
+                case 4 -> style = style.underline(sub.length < 2 || number(sub[1]) != 0);
+                case 7 -> style = style.inverse(true);
+                case 9 -> style = style.strike(true);
+                case 21 -> style = style.underline(true);
+                case 22 -> style = style.intensity(false, false);
+                case 23 -> style = style.italic(false);
+                case 24 -> style = style.underline(false);
+                case 27 -> style = style.inverse(false);
+                case 29 -> style = style.strike(false);
+                case 39 -> style = style.fg(null);
+                case 49 -> style = style.bg(null);
+                case 38, 48, 58 -> {
+                    ExtColor ext = sub.length > 1 ? extColor(sub, 1, true) : extColor(parts, k + 1, false);
+                    if (sub.length == 1) {
+                        k += ext.used();
+                    }
+                    if (code == 38) {
+                        style = style.fg(ext.color());
+                    } else if (code == 48) {
+                        style = style.bg(ext.color());
+                    } // 58 is the color of an underline: read and ignored
+                }
+                default -> {
+                    if (code >= 30 && code <= 37) {
+                        style = style.fg(Color.indexed(code - 30));
+                    } else if (code >= 40 && code <= 47) {
+                        style = style.bg(Color.indexed(code - 40));
+                    } else if (code >= 90 && code <= 97) {
+                        style = style.fg(Color.indexed(code - 90 + 8));
+                    } else if (code >= 100 && code <= 107) {
+                        style = style.bg(Color.indexed(code - 100 + 8));
+                    } // blinking, hidden, fonts and the rest are ignored
+                }
+            }
+        }
+        return style;
+    }
+
+    private record ExtColor(Color color, int used) {
+    }
+
+    /**
+     * Reads {@code 5;n} or {@code 2;r;g;b} (also {@code 2;colorspace;r;g;b} of the colon form).
+     */
+    private static ExtColor extColor(String[] p, int from, boolean colons) {
+        if (from >= p.length) {
+            return new ExtColor(null, 0);
+        }
+        int kind = number(p[from]);
+        if (kind == 5 && from + 1 < p.length) {
+            int index = number(p[from + 1]);
+            return new ExtColor(index >= 0 && index <= 255 ? Color.indexed(index) : null, 2);
+        }
+        if (kind == 2) {
+            int rest = p.length - from - 1;
+            int skip = colons && rest >= 4 ? 1 : 0; // 38:2:<colorspace>:r:g:b
+            if (rest >= 3 + skip) {
+                int at = from + 1 + skip;
+                return new ExtColor(Color.rgb(number(p[at]), number(p[at + 1]), number(p[at + 2])), 4 + skip);
+            }
+            return new ExtColor(null, 1 + rest);
+        }
+        return new ExtColor(null, 1);
+    }
+
+    private static int number(String s) {
+        if (s.isEmpty()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException nfEx) {
+            return -1;
+        }
+    }
+
+    /**
+     * The lines of characters as a terminal fills them, with the cursor and the current style.
+     */
+    private static final class Screen {
+        private record Cell(int codePoint, Style style) {
+        }
+
+        private static final Cell BLANK = new Cell(' ', Style.PLAIN);
+
+        private final List<List<Cell>> rows = new ArrayList<>(List.of(new ArrayList<>()));
+        private int column;
+        private Style style = Style.PLAIN;
+
+        void put(int codePoint) {
+            List<Cell> row = rows.getLast();
+            while (row.size() < column) {
+                row.add(BLANK);
+            }
+            Cell cell = new Cell(codePoint, style);
+            if (column < row.size()) {
+                row.set(column, cell);
+            } else {
+                row.add(cell);
+            }
+            column++;
+        }
+
+        void tab() {
+            column = (column / 8 + 1) * 8; // the cells it passes stay as they are (blank when new)
+        }
+
+        void newLine() {
+            rows.add(new ArrayList<>());
+            column = 0;
+        }
+
+        List<List<Span>> lines() {
+            List<List<Cell>> all = rows;
+            if (all.size() > 1 && all.getLast().isEmpty()) {
+                all = all.subList(0, all.size() - 1); // the text ended with a line break
+            }
+            List<List<Span>> result = new ArrayList<>(all.size());
+            for (List<Cell> row : all) {
+                List<Span> spans = new ArrayList<>();
+                StringBuilder sb = new StringBuilder();
+                Style current = null;
+                for (Cell cell : row) {
+                    if (current != null && !cell.style().equals(current)) {
+                        spans.add(new Span(sb.toString(), current));
+                        sb.setLength(0);
+                    }
+                    current = cell.style();
+                    sb.appendCodePoint(cell.codePoint());
+                }
+                if (current != null) {
+                    spans.add(new Span(sb.toString(), current));
+                }
+                result.add(List.copyOf(spans));
+            }
+            return List.copyOf(result);
+        }
+    }
+
+    // -------------------------------------------- text ---------------------------------------------
+
+    /**
+     * @return the text without escape sequences, lines separated by {@code '\n'}, without a line break at the end
+     */
+    public String text() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                sb.append('\n');
+            }
+            lines.get(i).forEach(span -> sb.append(span.text()));
+        }
+        return sb.toString();
+    }
+
+    // -------------------------------------------- colors -------------------------------------------
+
+    /**
+     * The colors and the attributes of a span, as CSS values or classes.
+     */
+    private record Look(String fg, String bg, List<String> classes) {
+    }
+
+    private Look look(Style style) {
+        DumpTheme theme = options.theme();
+        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
+        List<String> names = new ArrayList<>();
+        Color fgColor = style.inverse() ? style.background() : style.foreground();
+        Color bgColor = style.inverse() ? style.foreground() : style.background();
+        String fg = null;
+        String bg = null;
+        if (fgColor != null) {
+            if (classes && fgColor.standard()) {
+                names.add("cu-ansi-fg-" + fgColor.index());
+            } else {
+                fg = css(fgColor);
+            }
+        } else if (style.inverse()) {
+            if (classes) {
+                names.add("cu-ansi-fg-bg");
+            } else {
+                fg = theme.cssBackground();
+            }
+        }
+        if (bgColor != null) {
+            if (classes && bgColor.standard()) {
+                names.add("cu-ansi-bg-" + bgColor.index());
+            } else {
+                bg = css(bgColor);
+            }
+        } else if (style.inverse()) {
+            if (classes) {
+                names.add("cu-ansi-bg-fg");
+            } else {
+                bg = theme.cssForeground();
+            }
+        }
+        if (classes) {
+            if (style.bold()) {
+                names.add("cu-ansi-bold");
+            }
+            if (style.dim()) {
+                names.add("cu-ansi-dim");
+            }
+            if (style.italic()) {
+                names.add("cu-ansi-italic");
+            }
+            if (style.underline()) {
+                names.add("cu-ansi-underline");
+            }
+            if (style.strike()) {
+                names.add("cu-ansi-strike");
+            }
+        }
+        return new Look(fg, bg, names);
+    }
+
+    private String css(Color color) {
+        String hex = color.hex(palette());
+        return options.theme().mode() == DumpTheme.Mode.CSS_VARS && color.standard()
+            ? "var(--cu-ansi-" + color.index() + "," + hex + ")" : hex;
+    }
+
+    private static double luminance(String hex) {
+        try {
+            int rgb = Integer.parseInt(hex.substring(1), 16);
+            return (0.2126 * (rgb >> 16 & 0xFF) + 0.7152 * (rgb >> 8 & 0xFF) + 0.0722 * (rgb & 0xFF)) / 255;
+        } catch (RuntimeException rtEx) {
+            return 1;
+        }
+    }
+
+    /**
+     * The style sheet of {@link DumpTheme.Mode#CSS_CLASSES}: the classes {@code cu-ansi-fg-0} ...
+     * {@code cu-ansi-fg-15}, {@code cu-ansi-bg-0} ... {@code cu-ansi-bg-15}, {@code cu-ansi-bold}, {@code cu-ansi-dim},
+     * {@code cu-ansi-italic}, {@code cu-ansi-underline}, {@code cu-ansi-strike} with the colors of this theme and
+     * palette, for HTML and for SVG.
+     *
+     * @return CSS rules
+     */
+    public String styleSheet() {
+        DumpTheme theme = options.theme();
+        StringBuilder sb = new StringBuilder();
+        sb.append(".cu-ansi{background:").append(theme.background()).append(";color:").append(theme.foreground())
+            .append(";fill:").append(theme.foreground()).append("}\n");
+        for (int i = 0; i < 16; i++) {
+            String hex = palette().colors().get(i);
+            sb.append(".cu-ansi .cu-ansi-fg-").append(i).append("{color:").append(hex).append(";fill:").append(hex)
+                .append("}\n");
+            sb.append(".cu-ansi span.cu-ansi-bg-").append(i).append("{background:").append(hex).append("}\n");
+            sb.append(".cu-ansi rect.cu-ansi-bg-").append(i).append("{fill:").append(hex).append("}\n");
+        }
+        sb.append(".cu-ansi .cu-ansi-fg-bg{color:").append(theme.background()).append(";fill:")
+            .append(theme.background()).append("}\n");
+        sb.append(".cu-ansi span.cu-ansi-bg-fg{background:").append(theme.foreground()).append("}\n");
+        sb.append(".cu-ansi rect.cu-ansi-bg-fg{fill:").append(theme.foreground()).append("}\n");
+        sb.append(".cu-ansi span.cu-ansi-bold{font-weight:bold}\n");
+        sb.append(".cu-ansi g.cu-ansi-bold{stroke:currentColor;stroke-width:0.04em}\n");
+        sb.append(".cu-ansi .cu-ansi-dim{opacity:0.6}\n");
+        sb.append(".cu-ansi span.cu-ansi-italic{font-style:italic}\n");
+        sb.append(".cu-ansi span.cu-ansi-underline{text-decoration:underline}\n");
+        sb.append(".cu-ansi span.cu-ansi-strike{text-decoration:line-through}\n");
+        sb.append(".cu-ansi span.cu-ansi-underline.cu-ansi-strike{text-decoration:underline line-through}\n");
+        return sb.toString();
+    }
+
+    // -------------------------------------------- HTML ---------------------------------------------
+
+    /**
+     * @return the text as an HTML fragment: a {@code <pre class="cu-ansi">} element with styled spans
+     */
+    public String html() {
+        DumpTheme theme = options.theme();
+        StringBuilder sb = new StringBuilder();
+        sb.append("<pre class=\"cu-ansi cu-dump-theme-").append(theme.name()).append('"');
+        if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {
+            sb.append(" style=\"background:").append(theme.cssBackground())
+                .append(";color:").append(theme.cssForeground())
+                .append(";font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace")
+                .append(";font-size:").append(options.fontSize()).append("px;padding:0.75em 1em;border-radius:6px\"");
+        }
+        sb.append('>');
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                sb.append('\n');
+            }
+            for (Span span : lines.get(i)) {
+                String text = CuDump.Markup.escape(span.text());
+                Look look = look(span.style());
+                StringBuilder css = new StringBuilder();
+                if (look.fg() != null) {
+                    css.append("color:").append(look.fg());
+                }
+                if (look.bg() != null) {
+                    css.append(css.isEmpty() ? "" : ";").append("background:").append(look.bg());
+                }
+                Style style = span.style();
+                if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {
+                    if (style.bold()) {
+                        css.append(css.isEmpty() ? "" : ";").append("font-weight:bold");
+                    }
+                    if (style.dim()) {
+                        css.append(css.isEmpty() ? "" : ";").append("opacity:0.6");
+                    }
+                    if (style.italic()) {
+                        css.append(css.isEmpty() ? "" : ";").append("font-style:italic");
+                    }
+                    if (style.underline() || style.strike()) {
+                        css.append(css.isEmpty() ? "" : ";").append("text-decoration:")
+                            .append(style.underline() ? "underline" : "")
+                            .append(style.underline() && style.strike() ? " " : "")
+                            .append(style.strike() ? "line-through" : "");
+                    }
+                }
+                StringBuilder attrs = new StringBuilder();
+                if (!look.classes().isEmpty()) {
+                    attrs.append(" class=\"").append(String.join(" ", look.classes())).append('"');
+                }
+                if (!css.isEmpty()) {
+                    attrs.append(" style=\"").append(css).append('"');
+                }
+                sb.append(attrs.isEmpty() ? text : "<span" + attrs + ">" + text + "</span>");
+            }
+        }
+        return sb.append("</pre>").toString();
+    }
+
+    /**
+     * @param title the title of the page
+     * @return a complete HTML page that shows the text (with the {@link #styleSheet()} in
+     * {@link DumpTheme.Mode#CSS_CLASSES})
+     */
+    public String htmlPage(String title) {
+        String style = options.theme().mode() == DumpTheme.Mode.CSS_CLASSES
+            ? "  <style>\n" + styleSheet() + "  </style>\n" : "";
+        return """
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <title>%s</title>
+            %s</head>
+            <body>
+            %s
+            </body>
+            </html>
+            """.formatted(CuDump.Markup.escape(title), style, html());
+    }
+
+    // --------------------------------------------- SVG ---------------------------------------------
+
+    /**
+     * @return the text as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are
+     * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer; each letter is drawn
+     * once and reused ({@link SvgText.MonoGlyphs}), so long output stays small; bold letters get an outline, italic
+     * ones a slant
+     */
+    public String svg() {
+        DumpTheme theme = options.theme();
+        int fontSize = options.fontSize();
+        int columns = lines.stream().mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
+        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns, lines.size());
+        StringBuilder head = frame.open("terminal output", text());
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);
+        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
+        StringBuilder sb = new StringBuilder();
+        sb.append("<g class=\"cu-ansi\" style=\"fill:").append(theme.cssForeground()).append("\">\n");
+        for (int i = 0; i < lines.size(); i++) {
+            double y = frame.baseline(i);
+            int column = 0;
+            for (Span span : lines.get(i)) {
+                Style style = span.style();
+                Look look = look(style);
+                double x = frame.x(column);
+                double w = span.length() * frame.charWidth();
+                List<String> bgClasses = look.classes().stream().filter(c -> c.startsWith("cu-ansi-bg-")).toList();
+                if (look.bg() != null || !bgClasses.isEmpty()) {
+                    // neighbouring backgrounds share their edges exactly, without seams between them
+                    double left = Math.round(x * 10) / 10.0;
+                    double right = Math.round((x + w) * 10) / 10.0;
+                    sb.append(String.format(Locale.ROOT,
+                        "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" shape-rendering=\"crispEdges\"",
+                        left, y - fontSize * 0.95, right - left, frame.lineHeight()));
+                    sb.append(look.bg() != null ? " style=\"fill:" + look.bg() + "\""
+                        : " class=\"" + String.join(" ", bgClasses) + "\"").append("/>");
+                }
+                List<String> textClasses = look.classes().stream().filter(c -> !c.startsWith("cu-ansi-bg-")).toList();
+                String fill = look.fg() != null ? look.fg() : theme.cssForeground();
+                StringBuilder attrs = new StringBuilder();
+                if (!textClasses.isEmpty()) {
+                    attrs.append("class=\"").append(String.join(" ", textClasses)).append("\" ");
+                }
+                StringBuilder css = new StringBuilder();
+                if (look.fg() != null) {
+                    css.append("fill:").append(look.fg());
+                }
+                if (!classes && style.bold()) {
+                    css.append(css.isEmpty() ? "" : ";").append("stroke:").append(fill)
+                        .append(String.format(Locale.ROOT, ";stroke-width:%.2f", fontSize * 0.04));
+                }
+                if (!css.isEmpty()) {
+                    attrs.append("style=\"").append(css).append("\" ");
+                }
+                if (!classes && style.dim()) {
+                    attrs.append("opacity=\"0.6\" ");
+                }
+                if (style.italic()) {
+                    attrs.append(String.format(Locale.ROOT, "transform=\"matrix(1 0 -0.2 1 %.2f 0)\" ", 0.2 * y));
+                }
+                sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));
+                if (style.underline()) {
+                    sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));
+                }
+                if (style.strike()) {
+                    sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));
+                }
+                column += span.length();
+            }
+            sb.append('\n');
+        }
+        String defs = glyphs.defs();
+        return head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n").toString();
+    }
+
+    private static String line(double x, double y, double w, int fontSize, Look look, List<String> textClasses,
+                               boolean classes) {
+        String paint = look.fg() != null ? " style=\"fill:" + look.fg() + "\""
+            : classes && !textClasses.isEmpty() ? " class=\"" + String.join(" ", textClasses) + "\"" : "";
+        return String.format(Locale.ROOT, "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.2f\"%s/>",
+            x, y, w, fontSize * 0.07, paint);
+    }
+
+    /**
+     * @return the {@link #svg()} as a {@code data:} URI, for {@code <img src="...">}
+     */
+    public String svgDataUri() {
+        return "data:image/svg+xml;base64," +
+            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));
+    }
+
+    // -------------------------------------------- files --------------------------------------------
+
+    /**
+     * Saves the text in the format that the file extension asks for:
+     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)},
+     * anything else - {@link #text()}. Missing parent directories are created.
+     *
+     * @param file the file to write
+     * @return the same file
+     */
+    public Path save(Path file) {
+        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        String content;
+        if (name.endsWith(".svg")) {
+            content = svg();
+        } else if (name.endsWith(".html") || name.endsWith(".htm")) {
+            content = htmlPage(file.getFileName().toString());
+        } else {
+            content = text() + "\n";
+        }
+        try {
+            Files.createDirectories(file.toAbsolutePath().getParent());
+            return Files.writeString(file, content, StandardCharsets.UTF_8);
+        } catch (IOException ioEx) {
+            throw new UncheckedIOException("could not save the ANSI text into '" + file + "'", ioEx);
+        }
+    }
+
+    @Override
+    public String toString() {
+        return text();
+    }
+}

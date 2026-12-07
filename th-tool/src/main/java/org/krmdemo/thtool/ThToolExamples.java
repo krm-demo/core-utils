@@ -239,6 +239,17 @@ public final class ThToolExamples {
                 + " && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml",
             "the changes with their JsonPaths, the items of the list matched by their id",
             "~ $[?(@.id == 1)].name: \"Ann\" -> \"Anna\"", null, null, "diff"),
+        ex("printf 'This is a \\033[31mred fragment\\033[39m of text\\n' > out.txt && th-tool ansi out.txt",
+            "colored output (ANSI escape sequences) without the colors",
+            "This is a red fragment of text", null, null, "ansi"),
+        ex("printf 'This is a \\033[31mred fragment\\033[39m of text\\n' > out.txt"
+                + " && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt",
+            "colored output as a picture of a terminal window (SVG)",
+            "", null, "out.svg", MAIN, "ansi"),
+        ex("printf '\\033[1;32mPASS\\033[0m 12  \\033[1;31mFAIL\\033[0m 1  \\033[38;5;208mSKIP\\033[0m 2\\n' > tests.txt"
+                + " && th-tool ansi --theme dark --output tests.html tests.txt",
+            "colored output as an HTML page, on a dark background",
+            "", null, "tests.html", "ansi"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),
