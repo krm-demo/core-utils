@@ -80,13 +80,15 @@ jobs:
           echo '<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> gh-pages/main/index.html
           echo '</ul></body></html>' >> gh-pages/main/index.html
           touch gh-pages/.nojekyll
+          # the index for AI tools (llmstxt.org) at the root of the site, too
+          cp src/llms.txt gh-pages/llms.txt
 
       - name: Commit and push
         working-directory: gh-pages
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add -A main .nojekyll
+          git add -A main .nojekyll llms.txt
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -q -m "Reports of main ${GITHUB_SHA:0:8}"
           git push
