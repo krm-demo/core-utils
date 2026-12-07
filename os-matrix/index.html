@@ -42,18 +42,18 @@
     <p>On every system the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
       (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
-    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/4a6a0354aa51aafadccf816c0c4c8e240089a7a9"><code>4a6a0354</code></a>
-      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47931090779">the run of the workflow os-matrix</a>
-      · 2026-12-07 22:17 UTC</p>
+    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/09bd044e8ff9b02c9b1d53894effd2504272c12a"><code>09bd044e</code></a>
+      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47932112920">the run of the workflow os-matrix</a>
+      · 2026-12-07 22:26 UTC</p>
     <nav>
       <a href="#ubuntu">
-        <span class="skip">–</span>
+        <span class="ok">✔</span>
         Ubuntu</a><a href="#redhat">
-        <span class="skip">–</span>
+        <span class="ok">✔</span>
         Red Hat (UBI 9)</a><a href="#macos">
-        <span class="bad">✘</span>
-        macOS</a><a href="#windows">
         <span class="skip">–</span>
+        macOS</a><a href="#windows">
+        <span class="ok">✔</span>
         Windows</a>
     </nav>
   </div>
@@ -62,7 +62,7 @@
 <main class="wrap">
   <section id="ubuntu">
     
-    <p class="skip">Ubuntu: the job ended with cancelled</p>
+    <p class="ok">Ubuntu: every test passed</p>
     <div><h2 id="th-tool-on-ubuntu">th-tool on ubuntu</h2>
 <table>
 <thead>
@@ -88,11 +88,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-14356425226689889467/env-45031501973776919
+user.dir: /tmp/junit-4917277212003180732/env-3423447436267267819
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-14356425226689889467/env-45031501973776919/.bin
+- /tmp/junit-4917277212003180732/env-3423447436267267819/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -124,11 +124,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-14356425226689889467/env-1549062326387052988
+user.dir: /tmp/junit-4917277212003180732/env-15784669178202715940
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-14356425226689889467/env-1549062326387052988/.bin
+- /tmp/junit-4917277212003180732/env-15784669178202715940/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -154,7 +154,10 @@ PATH:
 <tr><th>tests</th><th align="right">run</th><th align="right">skipped</th><th align="right">failed</th></tr>
 </thead>
 <tbody>
-<tr><td>core-utils (unit)</td><td align="right">374</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">388</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">3</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
@@ -164,7 +167,7 @@ PATH:
   </section>
   <section id="redhat">
     
-    <p class="skip">Red Hat (UBI 9): the job ended with cancelled</p>
+    <p class="ok">Red Hat (UBI 9): every test passed</p>
     <div><h2 id="th-tool-on-redhat">th-tool on redhat</h2>
 <table>
 <thead>
@@ -190,11 +193,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /root
-user.dir: /tmp/junit-17401529960141772485/env-995328485555596317
+user.dir: /tmp/junit-15028528421683662791/env-2019476373928680647
 shell: none
 latex: x² − 1
 PATH:
-- /tmp/junit-17401529960141772485/env-995328485555596317/.bin
+- /tmp/junit-15028528421683662791/env-2019476373928680647/.bin
 - /github/home/.jbang/bin
 - /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
 - /usr/local/sbin
@@ -216,11 +219,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /root
-user.dir: /tmp/junit-17401529960141772485/env-17233580186708269084
+user.dir: /tmp/junit-15028528421683662791/env-8017822611459030363
 shell: none
 latex: x² − 1
 PATH:
-- /tmp/junit-17401529960141772485/env-17233580186708269084/.bin
+- /tmp/junit-15028528421683662791/env-8017822611459030363/.bin
 - /github/home/.jbang/bin
 - /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
 - /usr/local/sbin
@@ -236,7 +239,10 @@ PATH:
 <tr><th>tests</th><th align="right">run</th><th align="right">skipped</th><th align="right">failed</th></tr>
 </thead>
 <tbody>
-<tr><td>core-utils (unit)</td><td align="right">374</td><td align="right">2</td><td align="right">0</td></tr>
+<tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">388</td><td align="right">2</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">3</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
@@ -246,14 +252,14 @@ PATH:
   </section>
   <section id="macos">
     
-    <p class="skip">macOS: the job ended with missing</p>
+    <p class="skip">macOS: skipped, no runner within 10 min</p>
     
     <p>No report: the tests did not run here this time.</p>
     
   </section>
   <section id="windows">
     
-    <p class="skip">Windows: the job ended with cancelled</p>
+    <p class="ok">Windows: every test passed</p>
     <div><h2 id="th-tool-on-windows">th-tool on windows</h2>
 <table>
 <thead>
@@ -278,14 +284,14 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-8135184357154906453\env-8023934001801253348
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-7488442623733167746\env-7991878263081881246
 shell: none
 latex: x² − 1
 PATH:
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-8135184357154906453\env-8023934001801253348\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-7488442623733167746\env-7991878263081881246\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -376,11 +382,11 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-8135184357154906453\env-1555475013500989120
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-7488442623733167746\env-10763208709581089102
 shell: none
 latex: x² − 1
 PATH:
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-8135184357154906453\env-1555475013500989120\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-7488442623733167746\env-10763208709581089102\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -468,7 +474,7 @@ PATH:
 <tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>ThToolExamplesIT (through JBang)</td><td align="right">33</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">374</td><td align="right">2</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">388</td><td align="right">2</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">3</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
