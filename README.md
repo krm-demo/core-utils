@@ -90,6 +90,9 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
   sequences) explained, and turned into SVG pictures and HTML for documentation with `CuAnsi` and `th-tool ansi`
 - [examples/README.md](examples/README.md): what core-utils and th-tool are for, an example of every use;
   [the gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file
+- [docs/how-it-is-built.md](docs/how-it-is-built.md): how core-utils is built with AI coding agents: GitHub issues
+  as tasks, parallel sessions under one set of rules, CI, releases approved by the owner;
+  [llms.txt](llms.txt): an index of these docs for AI tools
 
 ## License
 
