@@ -21,6 +21,22 @@ OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/DumpJson.java build/jbang-it-
 echo "$OUT"
 [ "$OUT" = $'name: core-utils\ntags:\n- json\n- yaml\n"yes": "yes"' ] || { echo "unexpected YAML"; exit 1; }
 
+echo "== core-utils: a recorded workload replayed in time (TimedReplay.java), and the same without core-utils"
+EXPECTED_IDS=$'{"id":1}\n{"id":2}\n{"id":3}\n{"id":2}\n{"id":1}'
+for SCRIPT in TimedReplay TimedReplayPlain; do
+  OUT=$(jbang -Dcu.version="$VERSION" "examples/jbang/$SCRIPT.java" examples/jbang/orders.jsonl 100)
+  echo "$OUT"
+  IDS=$(echo "$OUT" | grep -o '{"id":[0-9]*}')
+  [ "$IDS" = "$EXPECTED_IDS" ] || { echo "unexpected order of events from $SCRIPT"; exit 1; }
+done
+
+echo "== core-utils: a value later (ValueLater.java)"
+OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/ValueLater.java)
+echo "$OUT"
+echo "$OUT" | grep -q 'calls with cache() *1$' || { echo "cache() did not share the value"; exit 1; }
+echo "$OUT" | grep -q 'calls without it *2$' || { echo "the lazy Mono did not run again"; exit 1; }
+echo "$OUT" | grep -q 'blocking call *boundedElastic' || { echo "the blocking call did not run on boundedElastic"; exit 1; }
+
 echo "== th-tool: run the published jar by its coordinates"
 RESULT=$(jbang $FRESH "io.github.krm-demo:th-tool:$VERSION" eval "6 * 7")
 echo "$RESULT"

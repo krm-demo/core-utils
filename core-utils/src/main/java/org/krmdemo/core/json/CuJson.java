@@ -12,6 +12,7 @@ import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -24,8 +25,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -328,6 +335,38 @@ public class CuJson {
     public static List<Object> jsonArrFromFile(File jsonFile) {
         // automatic casting to "java.util.List" looks like a magic
         return jsonValueFromFile(jsonFile, new TypeReference<>(){});
+    }
+
+    /**
+     * Reads a file of many JSON values lazily, one value at a time, without loading the whole file:
+     * either a JSON array ({@code [{...}, {...}]}) or JSON Lines, also known as NDJSON
+     * (one value per line, no surrounding array). The format is recognized by Jackson.
+     * <p>
+     * The file stays open while the stream is read, so close the stream, best with try-with-resources.
+     * {@link org.krmdemo.core.reactive.CuFlux#fluxOf(java.nio.file.Path, Class)} is the same as a {@code Flux}.
+     * {@snippet class=org.krmdemo.core.json.CuJsonTest region=json-stream-from-file}
+     * <p>Tests: {@cu.tested}</p>
+     *
+     * @param jsonFile  the file to read
+     * @param itemClass the type of each value (unknown JSON fields are ignored, {@code java.time} values work)
+     * @param <T>       the type of each value
+     * @return a lazy, ordered stream of the values, which closes the file when it is closed
+     * @throws UncheckedIOException if the file cannot be opened; a malformed value fails while the stream is read
+     */
+    public static <T> Stream<T> jsonStreamFromFile(Path jsonFile, Class<T> itemClass) {
+        try {
+            MappingIterator<T> it = MAPPER.readerFor(itemClass).readValues(jsonFile.toFile());
+            return StreamSupport.stream(Spliterators.spliteratorUnknownSize(it, Spliterator.ORDERED), false)
+                .onClose(() -> {
+                    try {
+                        it.close();
+                    } catch (IOException ex) {
+                        throw new UncheckedIOException(ex);
+                    }
+                });
+        } catch (IOException ex) {
+            throw new UncheckedIOException("could not read JSON values from " + jsonFile, ex);
+        }
     }
 
     private static InputStream resourceStream(String resourcePath) {

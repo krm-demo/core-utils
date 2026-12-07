@@ -44,3 +44,19 @@ Then: an internal release (validated by Central), and `release-public` (approved
 Until then `jbang th-tool@krm-demo/core-utils` and the `th-tool` action, which resolve `RELEASE` from Maven Central,
 do not find th-tool; krm-demo/ai-plans-instr builds what it needs from source or reads GitHub Packages.
 The secrets and the environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
+
+## 3. After the public release: the JBang alias `replay`
+
+`CuFlux` and `CuMono` (line `21.41`) are not on Maven Central yet, so the scripts that use them resolve
+`${cu.version:RELEASE}` to `21.28.001` and fail to compile. After the public release, add to `jbang-catalog.json`:
+
+```json
+"replay": {
+  "script-ref": "examples/jbang/TimedReplay.java",
+  "description": "Replays recorded events (JSON Lines or a JSON array) at the moments they happened, or faster"
+}
+```
+
+and drop the note about `21.41-SNAPSHOT` at the top of [examples/reactive.md](examples/reactive.md).
+Next helpers to consider: `CuMono.flaky` (fails N times, for learning `retryWhen`), load generators of
+`CuFlux` (constant rate, Poisson arrivals, bursts), `CuFlux.record` (the opposite of a replay).
