@@ -21,7 +21,8 @@ class names:
 
 A gallery of what that gives, rendered by th-tool from one JSON file into Markdown, HTML and SVG:
 [examples/th-tool/gallery/rendered](../examples/th-tool/gallery/rendered): matplotlib-like plots of a parabola, sinc, log-normal
-densities and sigmoids (`cu.plotOf(...)`), Euler's identity with each constant in its own color, and multi-color YAML.
+densities and sigmoids (`cu.plotOf(...)`), Euler's identity with each constant in its own color, the Gaussian bell
+in 3D, still and turning (`cu.surface('e^(-(x^2+y^2)/2)').spin()`), and multi-color YAML.
 
 `th-tool eval cu.help` lists everything with signatures, `th-tool eval "cu.which('capitalize')"` shows where a
 name resolves. `cu.name(...)` finds a method in any registered class: your own and core-utils first, then the JDK
@@ -171,3 +172,6 @@ In an expression, a LaTeX backslash is written twice (`cu.latex('e^{i\\pi}')`), 
 
 Plots (`cu.plot()`, `cu.plotOf(spec)`) and the dumps of JSON and YAML (`cu.json(x).svg()`) are drawn the same way:
 paths only, with an `aria-label` (plots) or a `<desc>` (dumps) that keeps the text for search and screen readers.
+Surfaces `z = f(x, y)` (`cu.surface(f)`, `cu.surfaceOf(spec)`, the class `CuSurface`) too: shaded in 12 levels by
+classes `.s0` to `.s11` with a dark palette, and `.spin()` turns them by CSS `@keyframes`, with no script, so the
+picture turns in an `<img>` and on GitHub.
