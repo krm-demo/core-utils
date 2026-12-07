@@ -29,6 +29,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.SortedSet;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.groupingBy;
@@ -50,8 +55,9 @@ import static org.krmdemo.core.io.CuFiles.saveFileContent;
     description = {
         "Renders a directory of templates into another directory, keeping the relative paths:",
         "every file is a template, or only those that match the PATTERNs (the rest are copied as they are).",
-        "The result is the same as @|bold th-tool process|@ of each file. Every broken template is reported,",
-        "not only the first. Without --output-dir, it only lists what it would do."
+        "The result is the same as @|bold th-tool process|@ of each file, and the files are rendered in",
+        "parallel (--threads). Every broken template is reported, not only the first, in the order of the",
+        "files. Without --output-dir, it only lists what it would do."
     },
     parameterListHeading = "%n@|bold Parameters:|@%n",
     optionListHeading = "%n@|bold Options:|@%n"
@@ -80,6 +86,13 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
         description = {"delete everything in --output-dir first", "(only when there is something to write)"})
     boolean cleanOutput;
 
+    @Option(
+        names = {"--threads"},
+        paramLabel = "N",
+        description = {"how many files are rendered at once (default: the number of processors);",
+            "@|yellow 1|@: one after another"})
+    Integer threads;
+
     @Parameters(
         paramLabel = "PATTERN",
         description = {
@@ -107,6 +120,11 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
                     inputLocation.exists() ? "not a directory" : "no such directory"),
                 "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
         }
+        int threadCount = threads == null ? Runtime.getRuntime().availableProcessors() : threads;
+        if (threadCount < 1) {
+            throw ThToolException.usage("--threads " + threads + ": at least 1",
+                "--threads 1 renders one file after another; without --threads, as many as there are processors");
+        }
         tt.initVars();
         tt.templateEngine.addTemplateResolver(ThymeleafToolProc.fileResolver());
         tt.varsCtx.getThToolHelper().setInputDir(inputLocation);
@@ -125,7 +143,7 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
             log.info("- output directory has been cleaned ({} items were removed)", removedCount);
         }
 
-        result.processPairs.forEach(Result.Pair::handle);
+        handleAll(result.processPairs, threadCount);
         log.info("- processing result after ---> {}", DumpUtils.dumpAsJsonTxt(result));
 
         // every broken template is reported (not only the first), like a compiler does
@@ -139,6 +157,55 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
         System.out.printf("rendered %d and copied %d files: %s -> %s%n",
             result.countToProcess(), result.countToCopy(), inputLocation, outputLocation);
         return 0;
+    }
+
+    /**
+     * Renders and copies the files: on the threads of a pool of its own (not the common pool of parallel streams,
+     * which Maven and Gradle share), or in this thread for {@code --threads 1}. The variables are only read while
+     * templates render; the input file and directory of each thread are thread-local.
+     */
+    private void handleAll(List<Result.Pair> pairs, int threadCount) {
+        int poolSize = Math.min(threadCount, pairs.size());
+        if (poolSize <= 1) {
+            pairs.forEach(Result.Pair::handle);
+            return;
+        }
+        log.info("- rendering {} files on {} threads", pairs.size(), poolSize);
+        ThymeleafToolCtx.Helper helper = tt.varsCtx.getThToolHelper();
+        AtomicInteger number = new AtomicInteger();
+        ExecutorService pool = Executors.newFixedThreadPool(poolSize, task -> {
+            Thread thread = new Thread(task, "th-tool-render-" + number.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        });
+        try {
+            List<Future<?>> futures = new ArrayList<>(pairs.size());
+            for (Result.Pair pair : pairs) {
+                futures.add(pool.submit(() -> {
+                    helper.setInputDir(inputLocation);
+                    try {
+                        pair.handle();
+                    } finally {
+                        helper.setInputFile(null);
+                    }
+                }));
+            }
+            for (Future<?> future : futures) {
+                future.get();
+            }
+        } catch (ExecutionException ex) {
+            if (ex.getCause() instanceof RuntimeException runtime) {
+                throw runtime;
+            } else if (ex.getCause() instanceof Error error) {
+                throw error;
+            }
+            throw new IllegalStateException(ex.getCause());
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new ThToolException("interrupted while rendering " + inputLocation, "run it again");
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     private enum HandleStatus {
@@ -292,6 +359,7 @@ public class ThymeleafToolProcDir implements Callable<Integer> {
             try (Stream<Path> walkPathStream = Files.walk(inputLocation.toPath())) {
                 return walkPathStream
                     .filter(walkPath -> walkPath.toFile().isFile())
+                    .sorted()   // the order of the files, and so of the errors, is the same on every system
                     .map(Pair::new)
                     .toList();
             } catch (IOException ioEx) {

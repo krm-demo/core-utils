@@ -95,6 +95,7 @@ of th-tool than the plugin's.
       <configuration>
         <inputDir>src/site</inputDir>
         <outputDir>${project.build.directory}/site</outputDir>
+        <!-- <threads>4</threads>: files rendered at once (default: the number of processors) -->
       </configuration>
     </execution>
   </executions>
@@ -104,7 +105,9 @@ of th-tool than the plugin's.
 With the plugin in `pom.xml`, `mvn th-tool:run@readme` runs one execution, and
 `mvn th-tool:run -Dth-tool.args="eval '1 + 2'"` any command line. Without a `pom.xml`, the full name works anywhere:
 `mvn io.github.krm-demo:th-tool-maven-plugin:<version>:run -Dth-tool.args="eval '1 + 2'"`. The goal `process`
-renders `<templates>` into `<output>`; `-Dth-tool.skip` skips every goal.
+renders `<templates>` into `<output>`; `-Dth-tool.skip` skips every goal. `process-dir` renders the files in parallel,
+on as many threads as there are processors: `<threads>` (or `-Dth-tool.threads=N`) sets another number, and in Gradle
+the property `threads` of the task `ThToolProcessDir` does the same.
 
 ## Examples
 

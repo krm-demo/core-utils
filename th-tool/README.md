@@ -864,8 +864,9 @@ Usage: th-tool process-dir [OPTIONS] [PATTERN...]
 
 Renders a directory of templates into another directory, keeping the relative paths:
 every file is a template, or only those that match the PATTERNs (the rest are copied as they are).
-The result is the same as th-tool process of each file. Every broken template is reported,
-not only the first. Without --output-dir, it only lists what it would do.
+The result is the same as th-tool process of each file, and the files are rendered in
+parallel (--threads). Every broken template is reported, not only the first, in the order of the
+files. Without --output-dir, it only lists what it would do.
 
 Parameters:
       [PATTERN...]           the files to render, like *.html or /docs/*.md (globs relative to
@@ -878,6 +879,9 @@ Options:
   -o, --output-dir=DIR       the directory to write into (created when missing)
       --clean-output         delete everything in --output-dir first
                              (only when there is something to write)
+      --threads=N            how many files are rendered at once (default: the number of
+                               processors);
+                             1: one after another
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):

@@ -3,7 +3,9 @@
 
 Everything on this page (the plots, the formula, the colors) comes from one data file,
 [`vars/var-gallery.json`](../vars/var-gallery.json), and a few small templates in [`src/`](../src).
-th-tool renders them into this Markdown page, an [HTML page](index.html) and standalone SVG images:
+th-tool renders them into this Markdown page, an [HTML page](index.html) and standalone SVG images, with one
+`process-dir` for the whole directory (one start, the templates rendered in parallel; a second for all of them, against
+eight for th-tool once per template):
 
 ```shell
 th-tool --vars-dir examples/th-tool/gallery/vars \
