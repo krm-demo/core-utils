@@ -39,80 +39,81 @@ public final class CuOgnl {
 <span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (!installed) {</span>
 <span class="fc" id="L40">            install(CuScope.class);</span>
 <span class="fc" id="L41">            install(CuNamespace.class);</span>
-<span class="fc" id="L42">            installed = true;</span>
+<span class="fc" id="L42">            CuMemberAccess.install();  // Thymeleaf's check of every call, remembered (see there)</span>
+<span class="fc" id="L43">            installed = true;</span>
         }
-<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (Class&lt;? extends CuScope&gt; scopeClass : scopeClasses) {</span>
-<span class="fc" id="L45">            install(scopeClass);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Class&lt;? extends CuScope&gt; scopeClass : scopeClasses) {</span>
+<span class="fc" id="L46">            install(scopeClass);</span>
         }
-<span class="fc" id="L47">    }</span>
+<span class="fc" id="L48">    }</span>
 
     private static void install(Class&lt;?&gt; scopeClass) {
-<span class="fc" id="L50">        OgnlRuntime.setMethodAccessor(scopeClass, METHODS);</span>
-<span class="fc" id="L51">        OgnlRuntime.setPropertyAccessor(scopeClass, PROPERTIES);</span>
-<span class="fc" id="L52">    }</span>
+<span class="fc" id="L51">        OgnlRuntime.setMethodAccessor(scopeClass, METHODS);</span>
+<span class="fc" id="L52">        OgnlRuntime.setPropertyAccessor(scopeClass, PROPERTIES);</span>
+<span class="fc" id="L53">    }</span>
 
-<span class="fc" id="L54">    private static final Methods METHODS = new Methods();</span>
-<span class="fc" id="L55">    private static final Properties PROPERTIES = new Properties();</span>
+<span class="fc" id="L55">    private static final Methods METHODS = new Methods();</span>
+<span class="fc" id="L56">    private static final Properties PROPERTIES = new Properties();</span>
 
-<span class="fc" id="L57">    static final class Methods implements MethodAccessor {</span>
+<span class="fc" id="L58">    static final class Methods implements MethodAccessor {</span>
 
-<span class="fc" id="L59">        private final ObjectMethodAccessor plain = new ObjectMethodAccessor();</span>
+<span class="fc" id="L60">        private final ObjectMethodAccessor plain = new ObjectMethodAccessor();</span>
 
         @Override
         public Object callStaticMethod(OgnlContext context, Class&lt;?&gt; targetClass, String methodName, Object[] args)
             throws MethodFailedException {
-<span class="nc" id="L64">            return plain.callStaticMethod(context, targetClass, methodName, args);</span>
+<span class="nc" id="L65">            return plain.callStaticMethod(context, targetClass, methodName, args);</span>
         }
 
         @Override
         public Object callMethod(OgnlContext context, Object target, String methodName, Object[] args)
             throws MethodFailedException {
-<span class="fc" id="L70">            CuScope scope = (CuScope) target;</span>
-<span class="fc" id="L71">            List&lt;Method&gt; candidates = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L72">            List&lt;Method&gt; own = OgnlRuntime.getMethods(target.getClass(), methodName, false);</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">            if (own != null) {</span>
-<span class="fc" id="L74">                candidates.addAll(own);</span>
+<span class="fc" id="L71">            CuScope scope = (CuScope) target;</span>
+<span class="fc" id="L72">            List&lt;Method&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L73">            List&lt;Method&gt; own = OgnlRuntime.getMethods(target.getClass(), methodName, false);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (own != null) {</span>
+<span class="fc" id="L75">                candidates.addAll(own);</span>
             }
-<span class="fc" id="L76">            candidates.addAll(scope.cuMethods(methodName));</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (candidates.isEmpty()) {</span>
-<span class="fc" id="L78">                throw new MethodFailedException(target, methodName, CuException.unknownName(scope, methodName, true));</span>
+<span class="fc" id="L77">            candidates.addAll(scope.cuMethods(methodName));</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (candidates.isEmpty()) {</span>
+<span class="fc" id="L79">                throw new MethodFailedException(target, methodName, CuException.unknownName(scope, methodName, true));</span>
             }
             try {
                 // a static method ignores the target, an own method of the scope gets it
-<span class="fc" id="L82">                return OgnlRuntime.callAppropriateMethod(context, target, target, methodName, null, candidates, args);</span>
-<span class="fc" id="L83">            } catch (MethodFailedException ex) {</span>
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                Throwable reason = ex.getReason() == null ? ex : ex.getReason();</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">                if (reason instanceof NoSuchMethodException) {</span>
-<span class="fc" id="L86">                    throw new MethodFailedException(target, methodName,</span>
-<span class="fc" id="L87">                        CuException.badArguments(scope, methodName, args, candidates));</span>
+<span class="fc" id="L83">                return OgnlRuntime.callAppropriateMethod(context, target, target, methodName, null, candidates, args);</span>
+<span class="fc" id="L84">            } catch (MethodFailedException ex) {</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                Throwable reason = ex.getReason() == null ? ex : ex.getReason();</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                if (reason instanceof NoSuchMethodException) {</span>
+<span class="fc" id="L87">                    throw new MethodFailedException(target, methodName,</span>
+<span class="fc" id="L88">                        CuException.badArguments(scope, methodName, args, candidates));</span>
                 }
-<span class="pc bpc" id="L89" title="1 of 2 branches missed.">                throw new MethodFailedException(target, methodName, candidates.size() == 1</span>
-<span class="nc" id="L90">                    ? CuException.failed(candidates.get(0), reason)</span>
-<span class="fc" id="L91">                    : CuException.failed(scope.cuPath() + &quot;.&quot; + methodName + &quot;(...)&quot;, methodName, reason));</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                throw new MethodFailedException(target, methodName, candidates.size() == 1</span>
+<span class="nc" id="L91">                    ? CuException.failed(candidates.get(0), reason)</span>
+<span class="fc" id="L92">                    : CuException.failed(scope.cuPath() + &quot;.&quot; + methodName + &quot;(...)&quot;, methodName, reason));</span>
             }
         }
     }
 
-<span class="fc" id="L96">    static final class Properties extends ObjectPropertyAccessor {</span>
+<span class="fc" id="L97">    static final class Properties extends ObjectPropertyAccessor {</span>
 
         @Override
         public Object getPossibleProperty(OgnlContext context, Object target, String name) throws OgnlException {
-<span class="fc" id="L100">            Object result = super.getPossibleProperty(context, target, name);</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (result != OgnlRuntime.NotFound) {</span>
-<span class="fc" id="L102">                return result;</span>
+<span class="fc" id="L101">            Object result = super.getPossibleProperty(context, target, name);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (result != OgnlRuntime.NotFound) {</span>
+<span class="fc" id="L103">                return result;</span>
             }
-<span class="fc" id="L104">            result = ((CuScope) target).cuProperty(name);</span>
-<span class="fc bfc" id="L105" title="All 2 branches covered.">            return result == CuScope.NOT_FOUND ? OgnlRuntime.NotFound : result;</span>
+<span class="fc" id="L105">            result = ((CuScope) target).cuProperty(name);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            return result == CuScope.NOT_FOUND ? OgnlRuntime.NotFound : result;</span>
         }
 
         @Override
         public Object getProperty(OgnlContext context, Object target, Object name) throws OgnlException {
-<span class="fc" id="L110">            Object result = getPossibleProperty(context, target, name.toString());</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (result == OgnlRuntime.NotFound) {</span>
-<span class="fc" id="L112">                CuException ex = CuException.unknownName((CuScope) target, name.toString(), false);</span>
-<span class="fc" id="L113">                throw new OgnlException(ex.getMessage(), ex);</span>
+<span class="fc" id="L111">            Object result = getPossibleProperty(context, target, name.toString());</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (result == OgnlRuntime.NotFound) {</span>
+<span class="fc" id="L113">                CuException ex = CuException.unknownName((CuScope) target, name.toString(), false);</span>
+<span class="fc" id="L114">                throw new OgnlException(ex.getMessage(), ex);</span>
             }
-<span class="fc" id="L115">            return result;</span>
+<span class="fc" id="L116">            return result;</span>
         }
     }
 }

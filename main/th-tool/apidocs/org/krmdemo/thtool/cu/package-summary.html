@@ -21,7 +21,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/7b890972e335084779565b3ddb6cc160ce816dc2">sources at 7b890972e335</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">core-utils &middot; release catalog</a><a href="https://github.com/krm-demo/core-utils/tree/4c28356bbeab07880d2fe268e8af35242afa063c">sources at 4c28356bbeab</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -99,17 +99,21 @@ loadScripts(document, 'script');</script>
 <div class="block">A mistake in a <code>cu</code> expression, with a message written for the template author and the
 <a href="CuException.html#token()"><code>name</code></a> to point at in the template line (th-tool underlines it).</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuNamespace.html" title="class in org.krmdemo.thtool.cu">CuNamespace</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuMemberAccess.html" title="class in org.krmdemo.thtool.cu">CuMemberAccess</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">Thymeleaf's check of every method call in an expression, with its answer remembered.</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuNamespace.html" title="class in org.krmdemo.thtool.cu">CuNamespace</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">One utility class inside <code>cu</code>: <code>cu.Strings.splitWordsList('a b')</code>.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuOgnl.html" title="class in org.krmdemo.thtool.cu">CuOgnl</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuOgnl.html" title="class in org.krmdemo.thtool.cu">CuOgnl</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Connects <a href="CuScope.html" title="interface in org.krmdemo.thtool.cu"><code>CuScope</code></a> to OGNL, the expression language of plain Thymeleaf (th-tool), so that
 <code>${cu.anyMethod(...)}</code> calls a registered static method and <code>${cu.Namespace}</code> finds a namespace.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuRegistry.html" title="class in org.krmdemo.thtool.cu">CuRegistry</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuRegistry.html" title="class in org.krmdemo.thtool.cu">CuRegistry</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">All utility classes behind the template variable <code>cu</code>, collected from
 
     the index "META-INF/cu/utilities" of every jar on the class path (written by the annotation
@@ -127,13 +131,13 @@ loadScripts(document, 'script');</script>
         (<code>cu.which('name')</code> shows the order, <code>cu.StringUtils.name(...)</code> forces a class).
 </div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuRuntime.html" title="class in org.krmdemo.thtool.cu">CuRuntime</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuRuntime.html" title="class in org.krmdemo.thtool.cu">CuRuntime</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Information about the running th-tool process, available in templates as <code>${cu.rt}</code>:
 <code>${cu.rt.javaVersion}</code>, <code>${cu.rt.hostName}</code>, <code>${cu.rt.ci}</code>, ...</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="CuScope.html" title="interface in org.krmdemo.thtool.cu">CuScope</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="CuScope.html" title="interface in org.krmdemo.thtool.cu">CuScope</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">Something in an expression that has utility methods: the variable <code>cu</code> itself, or one of its
 namespaces (<code>cu.Strings</code>).</div>
 </div>
