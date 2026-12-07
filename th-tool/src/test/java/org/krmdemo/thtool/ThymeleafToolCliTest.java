@@ -538,6 +538,50 @@ class ThymeleafToolCliTest {
         assertThat(out()).isEqualTo("~ $.a: 1 -> 2\n");
     }
 
+    // ------------------------------------------- ansi ---------------------------------------------
+
+    static final String RED_FRAGMENT = "This is a \u001B[31mred fragment\u001B[39m of text\r\n";
+
+    @Test
+    void ansiFormats() throws IOException {
+        Path in = write(tmp.resolve("out.txt"), RED_FRAGMENT);
+        assertThat(run("ansi", in.toString())).as(err()).isZero();
+        assertThat(out()).isEqualTo("This is a red fragment of text\n");
+        assertThat(runWithInput(RED_FRAGMENT, "ansi", "-f", "html")).isZero();
+        assertThat(out()).contains("<title>th-tool ansi</title>", "<span style=\"color:#cd3131\">red fragment</span>");
+        assertThat(runWithInput(RED_FRAGMENT, "ansi", "-", "--format", "SVG", "--theme", "dark", "--font-size", "12",
+            "--title", "$ ./demo.sh")).isZero();
+        assertThat(out()).startsWith("<svg ").contains("aria-label=\"$ ./demo.sh\"", "font-size=\"12\"", "#0d1117");
+        Path svg = tmp.resolve("pics/out.svg");
+        assertThat(run("ansi", "-o", svg.toString(), in.toString())).isZero();
+        assertThat(Files.readString(svg)).startsWith("<svg ").contains("<desc>This is a red fragment of text</desc>");
+        assertThat(err()).isEqualTo("wrote " + svg + "\n");
+        Path html = tmp.resolve("out.html");
+        assertThat(run("ansi", "-o", html.toString(), in.toString())).isZero();
+        assertThat(Files.readString(html)).startsWith("<!DOCTYPE html>").contains("<title>out.html</title>");
+        Path text = tmp.resolve("plain.txt");
+        assertThat(run("ansi", "-f", "text", "-o", text.toString(), in.toString())).isZero();
+        assertThat(Files.readString(text)).isEqualTo("This is a red fragment of text\n");
+        assertThat(run("eval", "cu.ansiStrip('a\u001B[1mb')")).isZero();
+        assertThat(out()).isEqualTo("ab\n");
+    }
+
+    @Test
+    void ansiErrors() throws IOException {
+        Path in = write(tmp.resolve("out.txt"), RED_FRAGMENT);
+        assertThat(run("ansi", "-f", "svgg", in.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: invalid value for option '--format': 'svgg' is not a format of ansi"
+            + " (did you mean 'svg'?); they are: text, html, svg");
+        assertThat(run("ansi", "--theme", "drak", in.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: invalid value for option '--theme': 'drak' is not a theme of ansi"
+            + " (did you mean 'dark'?)");
+        assertThat(run("ansi", "--font-size", "0", in.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: ansi --font-size 0: the size must be positive\n");
+        assertThat(run("ansi", tmp.resolve("nope.txt").toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: ansi: no file '");
+        assertThat(run("ansi", in.toString(), in.toString())).isEqualTo(2);
+    }
+
     private static String[] concat(String[] a, String[] b) {
         String[] all = java.util.Arrays.copyOf(a, a.length + b.length);
         System.arraycopy(b, 0, all, a.length, b.length);

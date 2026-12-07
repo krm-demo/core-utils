@@ -11,6 +11,11 @@ expressions from the command line. Variables come from JSON and `.properties` fi
 git and LaTeX. It is a small Java program: [JBang](https://www.jbang.dev/) runs it with one command, with nothing
 else to install.
 
+![th-tool --help in colors: the commands and the options](docs/th-tool-help.svg)
+
+The picture is the beginning of `th-tool --color always --help`, drawn by `th-tool ansi` (the whole help, as
+text, is [below](#help)). `./gradlew :th-tool:updateDocs` draws it again.
+
 ## Install
 
 **Native binary**: one file, no Java, starts in ~40 ms instead of ~570 ms. It is built from the jars of each release
@@ -399,6 +404,27 @@ $ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, nam
 ~ $[?(@.id == 1)].name: "Ann" -> "Anna"
 ```
 
+Colored output (ANSI escape sequences) without the colors:
+
+```console
+$ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi out.txt
+This is a red fragment of text
+```
+
+Colored output as a picture of a terminal window (SVG):
+
+```console
+$ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
+wrote out.svg
+```
+
+Colored output as an HTML page, on a dark background:
+
+```console
+$ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\033[0m 2\n' > tests.txt && th-tool ansi --theme dark --output tests.html tests.txt
+wrote tests.html
+```
+
 A built-in page: this JVM and its host:
 
 ```console
@@ -440,6 +466,7 @@ Commands:
   process          Render template files to the standard output, a file or a directory
   process-dir      Render a directory of templates into another directory
   diff, reconcile  Reconcile two data files: what was added, removed and changed
+  ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
@@ -548,6 +575,10 @@ Examples:
   + name: Anna
     langs:
   ...
+
+  # colored output as a picture of a terminal window (SVG)
+  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
+  wrote out.svg
 
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
@@ -861,6 +892,161 @@ Examples:
   # render a directory of templates into another one
   $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
   rendered 1 and copied 0 files: site -> public
+
+More: th-tool --help (the variables of templates and all examples)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool diff --help</code></summary>
+
+```text
+$ th-tool diff --help
+Reconcile two data files: what was added, removed and changed
+
+Usage: th-tool diff [OPTIONS] BEFORE AFTER
+
+Compares two data files as data, not as text: the order of the properties, the way of
+writing (JSON or YAML, 1 or 1.0) and the format (a .yaml with a .json) do not matter.
+Prints both as YAML or JSON, lines only in BEFORE with '-', only in AFTER with '+'
+(and on a terminal a summary: 1 added, 0 removed, 2 changed);
+or the list of changes with the JsonPath of each: ~ $.users[?(@.id == 7)].name: "Ann" -> "Anna".
+The items of a list are matched by their positions, or by a key (--match-by),
+or by their values (--unordered).
+
+Parameters:
+      BEFORE                 the first file: .json, .yaml, .yml, .xml or .properties;
+                             - is the standard input
+      AFTER                  the second file, of the same format or another one
+
+Options:
+  -f, --format=FORMAT        yaml (default), json: both, lines marked with - and + (colored on a
+                               terminal);
+                             changes: one change per line; changes-json: the changes as JSON;
+                             yaml-html, json-html: an HTML page
+      --ignore=JSONPATH      do not compare (and do not show) what this JsonPath selects in either
+                               file,
+                             like $..updatedAt; can be repeated
+      --match-by=JSONPATH=KEY
+                             match the items of these lists by a key, not by their positions:
+                             $.users=id, $..items=group,name (several keys); can be repeated
+      --unordered=JSONPATH   the order of the items of these lists does not matter, like $.tags;
+                             can be repeated
+  -C, --context=LINES        show only so many unchanged lines around each change (default: all)
+      --exit-code            exit with 3 when the files differ (like git diff --exit-code), for
+                               scripts
+  -o, --output=FILE          write the result into this file (directories are created)
+                             instead of the standard output
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Examples:
+  # reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
+  $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
+  - name: Ann
+  + name: Anna
+    langs:
+  ...
+
+  # the changes with their JsonPaths, the items of the list matched by their id
+  $ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml
+  ~ $[?(@.id == 1)].name: "Ann" -> "Anna"
+
+Exit codes:
+  0   done (the files may differ, unless --exit-code)
+  1   an error while reading: a file, data
+  2   a wrong command line
+  3   the files differ (only with --exit-code)
+
+More: th-tool --help (the variables of templates and all examples)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool ansi --help</code></summary>
+
+```text
+$ th-tool ansi --help
+Turn colored output of a command into a picture (SVG), HTML or plain text
+
+Usage: th-tool ansi [OPTIONS] [FILE]
+
+Reads text with ANSI escape sequences, like the output of ls --color=always or
+git -c color.ui=always status, the way a terminal shows it: colors (16, 256 and 24-bit),
+bold, dim, italic, underline, inverse; other sequences (cursor moves, titles) are skipped.
+Writes it as plain text, an HTML page or an SVG picture of a terminal window,
+the same in every browser and on GitHub. Many tools print colors only to a terminal:
+ask them for colors (--color=always, FORCE_COLOR=1) when piping.
+
+Parameters:
+      [FILE]                 a file with the colored text; - (the default) is the standard input
+
+Options:
+  -f, --format=FORMAT        svg: a picture; html: an HTML page; text: without the escape sequences
+                             (default: by the extension of --output, else text)
+  -t, --title=TITLE          draw the SVG as a terminal window with this title, like "$ ls -l"
+      --theme=THEME          light (default) or dark: the background and the 16 colors
+      --font-size=PX         the font size of HTML and SVG in pixels (default: 14)
+  -o, --output=FILE          write the result into this file (directories are created)
+                             instead of the standard output
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Examples:
+  # colored output (ANSI escape sequences) without the colors
+  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi out.txt
+  This is a red fragment of text
+
+  # colored output as a picture of a terminal window (SVG)
+  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
+  wrote out.svg
+
+  # colored output as an HTML page, on a dark background
+  $ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\033[0m 2\n' > tests.txt && th-tool ansi --theme dark --output tests.html tests.txt
+  wrote tests.html
+
+Exit codes:
+  0   done
+  1   an error while reading or writing a file
+  2   a wrong command line
 
 More: th-tool --help (the variables of templates and all examples)
       https://github.com/krm-demo/core-utils/tree/main/th-tool

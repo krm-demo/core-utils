@@ -1,5 +1,8 @@
 package org.krmdemo.core.plot;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 /**
  * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a
  * picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.
@@ -27,5 +30,74 @@ public final class SvgText {
      */
     public static String mono(String text, double x, double y, double size, String attrs) {
         return LaTeXLayout.mono(text, x, y, size, attrs);
+    }
+
+    /**
+     * Monospace text for long pictures (a terminal, a log): each character is drawn once, in {@code <defs>}, and
+     * placed with {@code <use>} wherever it occurs, so the picture grows by a short element per character, not by
+     * the outline of its glyph. The ids ({@code cu-mono-<size>-<code point>}) are the same for the same glyph at the
+     * same size, so several such pictures can be put into one HTML page.
+     */
+    public static final class MonoGlyphs {
+        private final double size;
+        private final Map<Integer, String> glyphs = new TreeMap<>();
+
+        /**
+         * @param size the font size, px
+         */
+        public MonoGlyphs(double size) {
+            this.size = size;
+        }
+
+        /**
+         * @param text  one line of monospace text
+         * @param x     the left of the first character
+         * @param y     the baseline
+         * @param attrs attributes of the group of the characters, like {@code style="fill:#c00"} ("" - none)
+         * @return a {@code <g>} with a {@code <use>} per character (characters without a glyph as {@code <text>}),
+         *         or "" for blank text
+         */
+        public String text(String text, double x, double y, String attrs) {
+            StringBuilder sb = new StringBuilder();
+            int[] cps = text.codePoints().toArray();
+            for (int i = 0; i < cps.length; i++) {
+                double cell = x + i * MONO_ADVANCE * size;
+                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : LaTeXLayout.monoGlyph(cps[i], size);
+                if (d == null) {
+                    sb.append("<text x=\"").append(LaTeXLayout.n(cell)).append("\" y=\"").append(LaTeXLayout.n(y))
+                        .append("\" font-size=\"").append(LaTeXLayout.n(size)).append("\" font-family=\"monospace\">")
+                        .append(LaTeXSvg.escape(new String(Character.toChars(cps[i])))).append("</text>");
+                } else if (!d.isEmpty()) {
+                    glyphs.put(cps[i], d);
+                    sb.append("<use href=\"#").append(id(cps[i])).append("\" x=\"").append(LaTeXLayout.n(cell))
+                        .append("\" y=\"").append(LaTeXLayout.n(y)).append("\"/>");
+                }
+            }
+            if (sb.isEmpty()) {
+                return "";
+            }
+            String at = attrs == null || attrs.isBlank() ? "" : " " + attrs.strip();
+            return "<g" + at + ">" + sb + "</g>";
+        }
+
+        /**
+         * @return {@code <defs>} with every glyph used so far (put it anywhere into the same SVG), or ""
+         */
+        public String defs() {
+            if (glyphs.values().stream().allMatch(String::isEmpty)) {
+                return "";
+            }
+            StringBuilder sb = new StringBuilder("<defs>");
+            glyphs.forEach((cp, d) -> {
+                if (!d.isEmpty()) {
+                    sb.append("<path id=\"").append(id(cp)).append("\" d=\"").append(d).append("\"/>");
+                }
+            });
+            return sb.append("</defs>").toString();
+        }
+
+        private String id(int cp) {
+            return "cu-mono-" + LaTeXLayout.n(size).replace('.', '_') + "-" + Integer.toHexString(cp);
+        }
     }
 }

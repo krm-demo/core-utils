@@ -417,41 +417,11 @@ public final class CuDump {
         int maxLen = lines.stream()
             .mapToInt(line -> line.stream().mapToInt(t -> t.text().codePointCount(0, t.text().length())).sum())
             .max().orElse(0);
-        double charWidth = options.fontSize() * SvgText.MONO_ADVANCE;
-        double lineHeight = options.fontSize() * 1.3;
-        double pad = options.fontSize();
-        double barHeight = options.terminalTitle() == null ? 0 : options.fontSize() * 2;
-        long width = Math.round(Math.max(maxLen * charWidth, options.terminalTitle() == null ? 0 : 160) + 2 * pad);
-        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - options.fontSize()));
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width)
-            .append("\" height=\"").append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)
-            .append("\" font-size=\"").append(options.fontSize()).append("\" role=\"img\" aria-label=\"").append(Markup.escape(
-                options.terminalTitle() == null || options.terminalTitle().isEmpty() ? syntax + " dump" : options.terminalTitle()))
-            .append("\">\n");
-        sb.append("<desc>").append(Markup.escape(text())).append("</desc>\n");
-        sb.append("<rect width=\"").append(width).append("\" height=\"").append(height)
-            .append("\" rx=\"").append(options.terminalTitle() == null ? 6 : 10)
-            .append("\" style=\"fill:").append(options.theme().cssBackground()).append("\"/>\n");
-        if (options.terminalTitle() != null) {
-            double r = options.fontSize() * 0.42;
-            double cy = barHeight / 2;
-            sb.append("<g>");
-            String[] dots = {"#ff5f56", "#ffbd2e", "#27c93f"};
-            for (int i = 0; i < dots.length; i++) {
-                sb.append(String.format(Locale.ROOT, "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"%s\"/>",
-                    pad + i * r * 3.2, cy, r, dots[i]));
-            }
-            double titleSize = options.fontSize() * 0.85;
-            double titleW = options.terminalTitle().codePointCount(0, options.terminalTitle().length()) * titleSize * SvgText.MONO_ADVANCE;
-            sb.append(SvgText.mono(options.terminalTitle(), (width - titleW) / 2, cy + options.fontSize() * 0.35, titleSize,
-                "style=\"fill:" + options.theme().cssForeground() + "\" opacity=\"0.7\""));
-            sb.append("</g>\n");
-        }
+        TerminalSvg frame = new TerminalSvg(options.theme(), options.fontSize(), options.terminalTitle(), maxLen, lines.size());
+        StringBuilder sb = frame.open(syntax + " dump", text());
         sb.append("<g style=\"fill:").append(options.theme().cssForeground()).append("\">\n");
         for (int i = 0; i < lines.size(); i++) {
-            double y = barHeight + pad + options.fontSize() * 0.8 + i * lineHeight;
+            double y = frame.baseline(i);
             int column = 0;
             for (DumpToken token : lines.get(i)) {
                 DumpTheme theme = options.theme();
@@ -460,7 +430,7 @@ public final class CuDump {
                 if (background != null) {
                     sb.append(String.format(Locale.ROOT,
                         "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" style=\"fill:%s\"/>",
-                        pad + column * charWidth, y - options.fontSize() * 0.95, length * charWidth, lineHeight,
+                        frame.x(column), y - options.fontSize() * 0.95, length * frame.charWidth(), frame.lineHeight(),
                         background));
                 }
                 String attrs;
@@ -471,7 +441,7 @@ public final class CuDump {
                     String style = theme.cssStyle(token).replace("color:", "fill:");
                     attrs = style.isEmpty() ? "" : "style=\"" + style + "\"";
                 }
-                sb.append(SvgText.mono(token.text(), pad + column * charWidth, y, options.fontSize(), attrs));
+                sb.append(SvgText.mono(token.text(), frame.x(column), y, options.fontSize(), attrs));
                 column += length;
             }
             sb.append('\n');

@@ -1,6 +1,7 @@
 package org.krmdemo.thtool;
 
 import org.junit.jupiter.api.Test;
+import org.krmdemo.core.dump.CuAnsi;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -25,7 +26,9 @@ class ThToolDocsTest {
             assertThat(Files.readString(doc.getKey()))
                 .as("%s is behind the help: run ./gradlew :th-tool:updateDocs", doc.getKey())
                 .isEqualTo(doc.getValue());
-            assertThat(doc.getValue()).as("%s has generated sections", doc.getKey()).contains("<!-- generated:");
+            if (doc.getKey().toString().endsWith(".md")) {
+                assertThat(doc.getValue()).as("%s has generated sections", doc.getKey()).contains("<!-- generated:");
+            }
         }
     }
 
@@ -33,7 +36,7 @@ class ThToolDocsTest {
     void theReadmeHasTheWholeHelpAndEveryExample() throws IOException {
         String readme = ThToolDocs.expected().get(Path.of("th-tool/README.md"));
         assertThat(readme).contains(ThToolHelp.plainHelp().stripTrailing());
-        for (String command : new String[] {"eval", "process", "process-dir", "example"}) {
+        for (String command : new String[] {"eval", "process", "process-dir", "diff", "ansi", "example"}) {
             assertThat(readme).contains(ThToolHelp.plainHelp(command).stripTrailing());
         }
         String guide = ThToolDocs.expected().get(Path.of("docs/jbang-installation.md"));
@@ -56,6 +59,29 @@ class ThToolDocsTest {
             assertThat(tested).as("%s: every th-tool line is an example that ThToolExamplesIT runs", readme)
                 .containsAll(lines);
         }
+    }
+
+    @Test
+    void theHelpPictureShowsTheCommandsInColors() {
+        String svg = ThToolDocs.helpSvg();
+        assertThat(svg).startsWith("<svg ").contains("aria-label=\"$ th-tool --help\"", "<desc>th-tool - ", "ansi ")
+            .doesNotContain("Variables in expressions", "\u001B");
+        assertThat(ThToolHelp.coloredHelp()).contains("\u001B[");
+        assertThat(CuAnsi.strip(ThToolHelp.coloredHelp())).isEqualTo(ThToolHelp.plainHelp().stripTrailing());
+    }
+
+    @Test
+    void theAnsiPageHasTheHexdumpOfItsExample() {
+        assertThat(AnsiDocs.hexdump(AnsiDocs.RED_FRAGMENT.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+            .isEqualTo("""
+                00000000  54 68 69 73 20 69 73 20  61 20 1b 5b 33 31 6d 72  |This is a .[31mr|
+                00000010  65 64 20 66 72 61 67 6d  65 6e 74 1b 5b 33 39 6d  |ed fragment.[39m|
+                00000020  20 6f 66 20 74 65 78 74  0a                       | of text.|
+                00000029
+                """);
+        assertThat(AnsiDocs.section("ansi-html")).contains("<span style=\"color:#cd3131\">red fragment</span>");
+        assertThat(AnsiDocs.section("no-such")).isNull();
+        assertThat(AnsiDocs.pictures()).hasSize(8).allSatisfy((path, svg) -> assertThat(svg).startsWith("<svg "));
     }
 
     @Test

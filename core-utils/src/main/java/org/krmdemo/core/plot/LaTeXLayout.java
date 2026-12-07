@@ -711,6 +711,31 @@ final class LaTeXLayout {
         return (d.isEmpty() ? "" : "<path" + at + " d=\"" + d + "\"/>") + fallbacks;
     }
 
+    /**
+     * @param cp   a code point
+     * @param size the font size, px
+     * @return the path data of that monospace character with its left baseline at (0, 0), or {@code null} when the
+     *         fonts have no glyph for it (an empty string for a blank)
+     */
+    static String monoGlyph(int cp, double size) {
+        if (cp == ' ' || cp == '\t') {
+            return "";
+        }
+        StringBuilder d = new StringBuilder();
+        SvgGlyphs.Glyph g = SvgGlyphs.get("tt", cp);
+        if (g != null) {
+            glyphPath(d, g, 0, 0, size / 1000);
+            return d.toString();
+        }
+        g = SvgGlyphs.get(SvgGlyphs.RM, cp);
+        if (g != null) {
+            double k = Math.min(1, MONO_ADVANCE * 1000 / Math.max(1, g.advance()));
+            glyphPath(d, g, (MONO_ADVANCE * size - g.advance() * k * size / 1000) / 2, 0, k * size / 1000);
+            return d.toString();
+        }
+        return null;
+    }
+
     private static void glyphPath(StringBuilder d, SvgGlyphs.Glyph g, double ox, double oy, double k) {
         int c = 0;
         for (char op : g.ops()) {

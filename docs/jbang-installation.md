@@ -436,6 +436,27 @@ $ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, nam
 ~ $[?(@.id == 1)].name: "Ann" -> "Anna"
 ```
 
+Colored output (ANSI escape sequences) without the colors:
+
+```console
+$ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi out.txt
+This is a red fragment of text
+```
+
+Colored output as a picture of a terminal window (SVG):
+
+```console
+$ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
+wrote out.svg
+```
+
+Colored output as an HTML page, on a dark background:
+
+```console
+$ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\033[0m 2\n' > tests.txt && th-tool ansi --theme dark --output tests.html tests.txt
+wrote tests.html
+```
+
 A built-in page: this JVM and its host:
 
 ```console

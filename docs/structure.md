@@ -33,7 +33,7 @@ The numbers count every test task of a module: for `th-tool` its unit tests and 
 | `org.krmdemo.core.io` | `CuFiles`, `CuResources` (classpath), `CuProperties` |
 | `org.krmdemo.core.json` | `CuJson`: reading JSON with Jackson from strings, files and resources; many values of a file as a lazy `Stream` |
 | `org.krmdemo.core.reactive` | `CuFlux` (a JSON file as a `Flux`, replays of recorded items in time), `CuMono` (a value later, a blocking call): [examples](../examples/reactive.md) |
-| `org.krmdemo.core.dump` | `CuDump`, `DumpTheme`, `DumpToken`: any object as JSON or YAML in text, ANSI, HTML or SVG |
+| `org.krmdemo.core.dump` | `CuDump`, `DumpTheme`, `DumpToken`: any object as JSON or YAML in text, ANSI, HTML or SVG; `CuAnsi`: colored output of commands (ANSI escape sequences) as text, HTML or SVG ([docs](ansi-escape-sequences.md)) |
 | `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
 

@@ -221,14 +221,26 @@ public final class ThToolHelp {
      * @return the help without colors, at the width of the README, exactly as {@code --help} prints it
      */
     public static String plainHelp(String... commandPath) {
-        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), Ansi.OFF);
+        return help(Ansi.OFF, commandPath);
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with ANSI colors, at the width of the README, as {@code --color always --help} prints it
+     */
+    public static String coloredHelp(String... commandPath) {
+        return help(Ansi.ON, commandPath);
+    }
+
+    private static String help(Ansi ansi, String... commandPath) {
+        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), ansi);
         cmd.setUsageHelpAutoWidth(false);
         cmd.setUsageHelpWidth(WIDTH);
         for (String name : commandPath) {
             cmd = cmd.getSubcommands().get(name);
         }
         StringWriter sw = new StringWriter();
-        cmd.usage(new PrintWriter(sw), Ansi.OFF);
+        cmd.usage(new PrintWriter(sw), ansi);
         return sw.toString().replace("\r\n", "\n");  // for the docs: the same on every system
     }
 
