@@ -61,6 +61,14 @@ class ThToolPluginTest {
     // --------------------------------------------------------------------------------------------
 
     @Test
+    void argsFromTheShell() throws IOException {
+        buildScript();
+        assertThat(build("thTool", "--quiet", "--args=eval '1 + 2 * 3'").getOutput().strip()).isEqualTo("7");
+        assertThat(build("thTool", "--quiet", "--args=eval \"'a  b ' + 2\"").getOutput().strip()).isEqualTo("a  b 2");
+        assertThat(build("thTool", "--quiet", "--args=--version").getOutput()).startsWith("th-tool ");
+    }
+
+    @Test
     void eval() throws IOException {
         buildScript(
             "tasks.register<org.krmdemo.thtool.gradle.ThTool>(\"calc\") {",

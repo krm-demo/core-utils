@@ -8,31 +8,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Runs any command line of th-tool: every example of {@code th-tool --help} works here.
- * <p>From the command line, the arguments as typed after {@code th-tool} in a shell:
- * <pre>
+ * Runs any command line of th-tool, so every example of th-tool --help works here.
+ * From the shell, the arguments as typed after th-tool, quotes included:
  * mvn io.github.krm-demo:th-tool-maven-plugin:run -Dth-tool.args="eval '1 + 2 * 3'"
- * </pre>
- * In a POM, one {@code <arg>} per argument (no quotes for a shell are needed):
- * <pre>
- * &lt;configuration&gt;
- *   &lt;args&gt;
- *     &lt;arg&gt;process&lt;/arg&gt;
- *     &lt;arg&gt;README.md.th&lt;/arg&gt;
- *     &lt;arg&gt;--output&lt;/arg&gt;
- *     &lt;arg&gt;README.md&lt;/arg&gt;
- *   &lt;/args&gt;
- * &lt;/configuration&gt;
- * </pre>
+ * In a POM: one arg element per argument inside args, without the quotes of a shell.
+ * Examples: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md#maven
  */
 @Mojo(name = "run", requiresProject = false, threadSafe = true)
 public class RunMojo extends AbstractThToolMojo {
 
-    /** the arguments of th-tool, one per element (wins over {@code th-tool.args}) */
+    /** the arguments of th-tool, one per element (wins over th-tool.args) */
     @Parameter
     protected List<String> args;
 
-    /** the arguments of th-tool as one line, split like a shell does: {@code eval '1 + 2'} */
+    /** the arguments of th-tool as one line, split like a shell does: eval '1 + 2' */
     @Parameter(property = "th-tool.args")
     protected String argsLine;
 

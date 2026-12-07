@@ -29,12 +29,12 @@ public abstract class AbstractThToolMojo extends AbstractMojo {
 
     /**
      * where th-tool runs and relative paths start: the directory of the Maven module, or the current directory
-     * when there is no {@code pom.xml} ({@code mvn io.github.krm-demo:th-tool-maven-plugin:<version>:run ...})
+     * when there is no pom.xml (mvn io.github.krm-demo:th-tool-maven-plugin:<version>:run ...)
      */
     @Parameter(defaultValue = "${project.basedir}")
     protected File workingDirectory;
 
-    /** a directory of variables ({@code var-person.json} is the variable {@code person}) */
+    /** a directory of variables (var-person.json is the variable person) */
     @Parameter(property = "th-tool.varsDir")
     protected File varsDir;
 
@@ -43,7 +43,7 @@ public abstract class AbstractThToolMojo extends AbstractMojo {
     protected boolean skip;
 
     /**
-     * @return the command of th-tool with its arguments, like {@code [eval, 1 + 2]}
+     * @return the command of th-tool with its arguments, like [eval, 1 + 2]
      * @throws MojoExecutionException when the configuration is wrong
      */
     protected abstract List<String> commandArgs() throws MojoExecutionException;

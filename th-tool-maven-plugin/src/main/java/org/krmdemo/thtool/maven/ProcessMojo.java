@@ -10,22 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders templates: {@code th-tool process [--output OUTPUT] TEMPLATE...}.
- * <pre>
- * &lt;execution&gt;
- *   &lt;id&gt;readme&lt;/id&gt;
- *   &lt;goals&gt;&lt;goal&gt;process&lt;/goal&gt;&lt;/goals&gt;
- *   &lt;configuration&gt;
- *     &lt;templates&gt;&lt;template&gt;README.md.th&lt;/template&gt;&lt;/templates&gt;
- *     &lt;output&gt;README.md&lt;/output&gt;
- *   &lt;/configuration&gt;
- * &lt;/execution&gt;
- * </pre>
+ * Renders templates, as th-tool process --output OUTPUT TEMPLATE... does: the parameters templates (one template
+ * element each) and output (a file or a directory). Runs in generate-resources.
+ * Examples: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md#maven
  */
 @Mojo(name = "process", defaultPhase = LifecyclePhase.GENERATE_RESOURCES, threadSafe = true)
 public class ProcessMojo extends AbstractThToolMojo {
 
-    /** the templates ({@code *.th}) */
+    /** the templates (*.th) */
     @Parameter(required = true)
     protected List<File> templates;
 
