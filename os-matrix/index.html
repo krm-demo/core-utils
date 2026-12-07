@@ -42,14 +42,14 @@
     <p>On every system the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
       (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
-    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/8497924a7ec754548e32dab6e21a9679a9d46037"><code>8497924a</code></a>
-      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47835101434">the run of the workflow os-matrix</a>
-      · 2026-12-07 14:36 UTC</p>
+    <p>Commit <a href="https://github.com/krm-demo/core-utils/commit/7b890972e335084779565b3ddb6cc160ce816dc2"><code>7b890972</code></a>
+      · <a href="https://github.com/krm-demo/core-utils/actions/runs/47849807823">the run of the workflow os-matrix</a>
+      · 2026-12-07 15:15 UTC</p>
     <nav>
       <a href="#ubuntu">
         <span class="ok">✔</span>
         Ubuntu</a><a href="#redhat">
-        <span class="bad">✘</span>
+        <span class="ok">✔</span>
         Red Hat (UBI 9)</a><a href="#macos">
         <span class="ok">✔</span>
         macOS</a><a href="#windows">
@@ -87,11 +87,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-17904862714184735040/env-583612299307093734
+user.dir: /tmp/junit-8263205380634055453/env-4972444393699409198
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-17904862714184735040/env-583612299307093734/.bin
+- /tmp/junit-8263205380634055453/env-4972444393699409198/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -123,11 +123,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-17904862714184735040/env-9103899670981385448
+user.dir: /tmp/junit-8263205380634055453/env-3092743228517600359
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-17904862714184735040/env-9103899670981385448/.bin
+- /tmp/junit-8263205380634055453/env-3092743228517600359/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -155,8 +155,8 @@ PATH:
 <tbody>
 <tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">60</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">264</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">301</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
@@ -164,27 +164,82 @@ PATH:
     
   </section>
   <section id="redhat">
-    <p class="bad">Red Hat (UBI 9): the job ended with cancelled</p>
+    <p class="ok">Red Hat (UBI 9): every test passed</p>
     <div><h2 id="th-tool-on-redhat">th-tool on redhat</h2>
 <table>
 <thead>
 <tr><th> </th><th> </th></tr>
 </thead>
 <tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1018-aws / amd64</code></td></tr>
+<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1020-azure / amd64</code></td></tr>
 <tr><td>/etc/os-release</td><td><code>Red Hat Enterprise Linux 9.9 (Plow)</code></td></tr>
 <tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.41-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td>``</td></tr>
+<tr><td>th-tool --version</td><td><code>th-tool 21.41-SNAPSHOT</code></td></tr>
 <tr><td>jbang --version</td><td><code>0.144.0</code></td></tr>
 <tr><td>shells</td><td><code>bash, zsh</code></td></tr>
 </tbody>
 </table>
+<details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
+<pre><code class="language-yaml">os.name: Linux
+os.version: 7.0.0-1020-azure
+os.arch: amd64
+java.version: 25.0.5.1
+java.vendor: Eclipse Adoptium
+file.separator: /
+path.separator: &quot;:&quot;
+line.separator: &quot;\n&quot;
+stdout.encoding: UTF-8
+user.home: /root
+user.dir: /tmp/junit-1946917643870088298/env-9778505732109818536
+shell: none
+latex: x² − 1
+PATH:
+- /tmp/junit-1946917643870088298/env-9778505732109818536/.bin
+- /github/home/.jbang/bin
+- /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
+- /usr/local/sbin
+- /usr/local/bin
+- /usr/sbin
+- /usr/bin
+- /sbin
+- /bin
+</code></pre>
+</details>
+<details><summary>zsh: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
+<pre><code class="language-yaml">os.name: Linux
+os.version: 7.0.0-1020-azure
+os.arch: amd64
+java.version: 25.0.5.1
+java.vendor: Eclipse Adoptium
+file.separator: /
+path.separator: &quot;:&quot;
+line.separator: &quot;\n&quot;
+stdout.encoding: UTF-8
+user.home: /root
+user.dir: /tmp/junit-1946917643870088298/env-17554858157506462396
+shell: none
+latex: x² − 1
+PATH:
+- /tmp/junit-1946917643870088298/env-17554858157506462396/.bin
+- /github/home/.jbang/bin
+- /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
+- /usr/local/sbin
+- /usr/local/bin
+- /usr/sbin
+- /usr/bin
+- /sbin
+- /bin
+</code></pre>
+</details>
 <table>
 <thead>
 <tr><th>tests</th><th align="right">run</th><th align="right">skipped</th><th align="right">failed</th></tr>
 </thead>
 <tbody>
-<tr><td>core-utils (unit)</td><td align="right">264</td><td align="right">2</td><td align="right">0</td></tr>
+<tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">301</td><td align="right">2</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
@@ -217,11 +272,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /Users/runner
-user.dir: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-14292969121508397678/env-13124977971607009546
+user.dir: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-15502860338181036489/env-4016264962698270283
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-14292969121508397678/env-13124977971607009546/.bin
+- /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-15502860338181036489/env-4016264962698270283/.bin
 - /Users/runner/.jbang/bin
 - /Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/aarch64/Contents/Home/bin
 - /opt/homebrew/opt/rustup/bin
@@ -258,11 +313,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /Users/runner
-user.dir: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-14292969121508397678/env-10590414588343711971
+user.dir: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-15502860338181036489/env-6773049338786519078
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-14292969121508397678/env-10590414588343711971/.bin
+- /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-15502860338181036489/env-6773049338786519078/.bin
 - /Users/runner/.jbang/bin
 - /Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/aarch64/Contents/Home/bin
 - /opt/homebrew/opt/rustup/bin
@@ -295,8 +350,8 @@ PATH:
 <tbody>
 <tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">60</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">264</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">66</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">301</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
@@ -329,14 +384,14 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-4204813042328043874\env-16566945510558649080
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-13280630895871974676\env-7075844073307633714
 shell: none
 latex: x² − 1
 PATH:
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-4204813042328043874\env-16566945510558649080\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-13280630895871974676\env-7075844073307633714\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -427,11 +482,11 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-4204813042328043874\env-12820274921900911200
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-13280630895871974676\env-5734965450122572615
 shell: none
 latex: x² − 1
 PATH:
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-4204813042328043874\env-12820274921900911200\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-13280630895871974676\env-5734965450122572615\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -518,8 +573,8 @@ PATH:
 <tbody>
 <tr><td>CoreUtilsJBangIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 <tr><td>ThToolEnvironmentIT (through JBang)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">30</td><td align="right">0</td><td align="right">0</td></tr>
-<tr><td>core-utils (unit)</td><td align="right">264</td><td align="right">2</td><td align="right">0</td></tr>
+<tr><td>ThToolExamplesIT (through JBang)</td><td align="right">33</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>core-utils (unit)</td><td align="right">301</td><td align="right">2</td><td align="right">0</td></tr>
 <tr><td>th-tool (unit)</td><td align="right">2</td><td align="right">0</td><td align="right">0</td></tr>
 </tbody>
 </table>
