@@ -56,7 +56,9 @@ tasks.compileJava {
 // so its tests run from the repository root.
 tasks.test {
     workingDir = rootDir
-    useJUnitPlatform { excludeTags("integration-test", "demo", "cli-examples") }
+    // -Pth-tool.skipTags=race leaves out more tags, like the slow race test of ProcessDirGoldenTest
+    val skipTags = providers.gradleProperty("th-tool.skipTags").orNull?.split(",")?.map { it.trim() } ?: emptyList()
+    useJUnitPlatform { excludeTags("integration-test", "demo", "cli-examples", *skipTags.toTypedArray()) }
 }
 
 // Every example of the help (ThToolExamples), run as written in bash and zsh against the installed launcher.

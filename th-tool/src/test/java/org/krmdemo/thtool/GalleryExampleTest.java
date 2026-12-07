@@ -11,7 +11,6 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -66,18 +65,10 @@ class GalleryExampleTest {
             .doesNotContain("@font-face");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
 
-        Path committed = GALLERY.resolve("rendered");
-        if (Files.isDirectory(committed)) {
-            for (String name : names) {
-                assertThat(Files.readString(committed.resolve(name)))
-                    .as("examples/th-tool/gallery/rendered/%s is out of date: render the gallery again "
-                        + "(the command is in examples/th-tool/gallery/rendered/README.md)", name)
-                    .isEqualTo(Files.readString(RENDERED.resolve(name)));
-            }
-            try (Stream<Path> files = Files.list(committed)) {
-                assertThat(files.map(p -> p.getFileName().toString())).containsExactlyInAnyOrderElementsOf(names);
-            }
-        }
+        // the committed pages are exactly what the templates give today (ProcessDirGoldenTest renders them in parallel too)
+        ProcessDirGolden.Demo gallery = ProcessDirGolden.DEMOS.getFirst();
+        ProcessDirGolden.assertSameFiles(gallery.expected(), RENDERED, gallery.command());
+        assertThat(ProcessDirGolden.files(RENDERED).keySet()).containsExactlyInAnyOrderElementsOf(names);
     }
 
     // --------------------------------------------------------------------------------------------
