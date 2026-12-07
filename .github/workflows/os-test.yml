@@ -1,0 +1,126 @@
+name: os-test
+run-name: os-test ${{ github.ref_name }}
+
+# The tests of one system, called by os-matrix.yml (Ubuntu, Red Hat, Windows) and os-matrix-macos.yml (macOS): the unit
+# tests of core-utils and th-tool, th-tool --clip on the real clipboard, then the jars as users get them, from a Maven
+# repository (here ~/.m2) through JBang, started from JUnit (./gradlew :th-tool:cliExamplesTest). What each test
+# checks: see the comment at the top of os-matrix.yml. The report of the system goes to the summary of the run and
+# into the artifact os-<label>.
+
+on:
+  workflow_call:
+    inputs:
+      label:     { type: string, required: true, description: "ubuntu, redhat, macos or windows" }
+      runner:    { type: string, required: true, description: "the runner, like ubuntu-latest" }
+      os:        { type: string, required: true, description: "linux, macos or windows: what th-tool must see" }
+      distro:    { type: string, required: false, default: "", description: "ubuntu or rhel on Linux" }
+      container: { type: string, required: false, default: "", description: "an image to run in, empty: none" }
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ inputs.runner }}
+    container: ${{ inputs.container }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CU_OS_LABEL: ${{ inputs.label }}
+      CU_EXPECTED_OS: ${{ inputs.os }}
+      CU_EXPECTED_DISTRO: ${{ inputs.distro }}
+      JBANG_NO_VERSION_CHECK: 1
+    steps:
+      # UBI 9 has bash and curl; git, unzip, tar, findutils (xargs of gradlew) come from its repositories, and zsh if they have it
+      - name: Red Hat packages
+        if: inputs.distro == 'rhel'
+        run: |
+          dnf install -y --setopt=install_weak_deps=False git unzip tar gzip findutils which
+          dnf install -y --setopt=install_weak_deps=False zsh || echo "no zsh in the UBI repositories: bash only"
+          cat /etc/os-release
+
+      - name: zsh
+        if: inputs.distro == 'ubuntu'
+        run: sudo apt-get install -y -qq zsh > /dev/null
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # th-tool reads the git history and the release tags
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # the same installer everywhere (on Windows in Git Bash): ~/.jbang/bin gets the launchers of every shell,
+      # jbang for bash and zsh, jbang.cmd for cmd.exe, jbang.ps1 for PowerShell
+      - name: Install JBang
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            curl -fsSL https://sh.jbang.dev | bash -s - app setup && break
+            echo "JBang download failed (attempt $attempt), retrying"; sleep 10
+          done
+          ls "$HOME/.jbang/bin"
+          if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$HOME/.jbang/bin" >> "$GITHUB_PATH"
+          else echo "$HOME/.jbang/bin" >> "$GITHUB_PATH"; fi
+
+      - name: Unit tests of core-utils and th-tool
+        id: unit
+        run: ./gradlew :core-utils:test :th-tool:test --continue
+
+      # th-tool --clip on the real clipboard: put there, read back. Ubuntu gets a virtual display (Xvfb) and xclip;
+      # Red Hat runs in a container without a display, where the test checks the error "no clipboard here".
+      - name: th-tool --clip on the clipboard of the system
+        if: success() || failure()
+        env:
+          TH_TOOL_CLIP_REAL: 1
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.distro }}" = ubuntu ]; then
+            sudo apt-get install -y -qq xvfb xclip > /dev/null
+            Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
+            export DISPLAY=:99
+          fi
+          ./gradlew --no-daemon :th-tool:test --tests 'org.krmdemo.thtool.ThToolClipboardRealTest'
+
+      # the JBang tests run even when a unit test failed: they show whether the jars work on this system
+      - name: The jars into ~/.m2
+        id: jars
+        if: success() || failure()
+        run: ./gradlew publishToMavenLocal -x test
+
+      - name: th-tool and core-utils through JBang, from JUnit
+        if: (success() || failure()) && steps.jars.outcome == 'success'
+        run: |
+          set -euo pipefail
+          jbang --version
+          VERSION=$(./gradlew -q properties --property version | tr -d '\r' | awk '/^version:/ {print $2}')
+          echo "testing $VERSION on $CU_OS_LABEL"
+          ./gradlew :th-tool:cliExamplesTest \
+            "-Pth-tool.cmd=jbang io.github.krm-demo:th-tool:$VERSION" "-Pcu.jbang.version=$VERSION"
+
+      - name: Summary
+        if: always()
+        run: |
+          mkdir -p th-tool/build/reports/th-tool-environment
+          .github/os-matrix-summary.sh "$CU_OS_LABEL" > th-tool/build/reports/th-tool-environment/summary.md
+          cat th-tool/build/reports/th-tool-environment/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: os-${{ inputs.label }}
+          path: |
+            th-tool/build/reports/tests/cliExamplesTest/
+            th-tool/build/test-results/cliExamplesTest/
+            th-tool/build/reports/th-tool-environment/
+            core-utils/build/reports/tests/test/
+            th-tool/build/reports/tests/test/
+          if-no-files-found: ignore
+          retention-days: 14

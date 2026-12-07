@@ -1,0 +1,28 @@
+name: os-matrix-macos
+run-name: os-matrix-macos ${{ github.ref_name }}
+
+# The macOS part of os-matrix (see os-matrix.yml), in a workflow of its own: GitHub's macOS runners are sometimes not
+# available for many minutes, and a run can be cancelled where a single job cannot. The job "macos" of os-matrix
+# (.github/os-matrix-macos-watchdog.sh) watches this run: when no runner starts it within MACOS_QUEUE_LIMIT_MINUTES
+# (a repository variable, default 10), it cancels this run and os-matrix stays green with a warning.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: os-matrix-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    uses: ./.github/workflows/os-test.yml
+    with:
+      label: macos
+      runner: macos-latest
+      os: macos
