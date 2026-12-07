@@ -41,6 +41,18 @@ th-tool --vars-dir examples/th-tool/gallery/vars \
 The order in which files are rendered is not defined, so a template must not read a file rendered in the same run;
 it may read the templates and any other file of the input directory (the gallery `README.md` reads `src/*.svg`).
 
+The demo directories are checked byte for byte, one file after another and in parallel: `ProcessDirGoldenTest` renders
+each of them and compares it with its committed output (for the gallery, `examples/th-tool/gallery/rendered`). After an
+intended change of a template or of th-tool, render the demo again with the command that the failing test prints, for
+the gallery:
+
+```shell
+th-tool --vars-dir examples/th-tool/gallery/vars process-dir \
+        --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered --clean-output
+```
+
+and commit the result with the change. A new demo directory is one line in `ProcessDirGolden.DEMOS`.
+
 A mistake in a template is reported like a compiler does: file, line, column, the line itself with a caret under
 the wrong name, and what to write instead. `process-dir` reports every broken template, not only the first.
 `--debug` (or `TH_TOOL_DEBUG=1`) adds the chain of causes and the stack trace.

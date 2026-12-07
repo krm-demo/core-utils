@@ -357,35 +357,7 @@ class ThymeleafToolCliTest {
 
     // ------------------------------------------ process-dir --threads ---------------------------------
 
-    /** every file under a directory and its bytes, by the relative path */
-    static java.util.SortedMap<String, String> tree(Path dir) throws IOException {
-        java.util.SortedMap<String, String> files = new java.util.TreeMap<>();
-        try (java.util.stream.Stream<Path> walk = Files.walk(dir)) {
-            for (Path file : walk.filter(Files::isRegularFile).toList()) {
-                files.put(dir.relativize(file).toString().replace('\\', '/'),
-                    java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
-                        .digest(Files.readAllBytes(file))));
-            }
-        } catch (java.security.NoSuchAlgorithmException ex) {
-            throw new IllegalStateException(ex);
-        }
-        return files;
-    }
-
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.CsvSource({
-        "examples/th-tool/gallery/vars, examples/th-tool/gallery/src",
-        "site/th-vars,                  site/th-test-site/original",
-    })
-    void processDirInParallelGivesTheSameBytes(String vars, String input) throws IOException {
-        Path one = tmp.resolve("one");
-        Path many = tmp.resolve("many");
-        assertThat(runIn(Path.of(vars), "process-dir", "--threads", "1", "-i", input, "-o", one.toString())).as(err()).isZero();
-        String outOne = out().replace(one.toString(), "OUT");
-        assertThat(runIn(Path.of(vars), "process-dir", "--threads", "8", "-i", input, "-o", many.toString())).as(err()).isZero();
-        assertThat(out().replace(many.toString(), "OUT")).isEqualTo(outOne);
-        assertThat(tree(many)).isNotEmpty().isEqualTo(tree(one));
-    }
+    // the same bytes with --threads 1 and in parallel, for every demo directory: ProcessDirGoldenTest
 
     @Test
     void processDirInParallelReportsEveryErrorInOrder() throws IOException {
