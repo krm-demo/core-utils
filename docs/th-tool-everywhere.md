@@ -14,7 +14,7 @@ prints, as `ThToolExamplesIT` does for the command line.
 | **Command line** | a [native binary](https://github.com/krm-demo/th-tool-native#install) (`brew`, `scoop`, `apt`, `dnf`), or `jbang app install th-tool@krm-demo/core-utils` ([how](../th-tool/README.md#install)) | `th-tool eval '1 + 2'` |
 | **JBang** | [JBang](jbang-installation.md) | `jbang th-tool@krm-demo/core-utils eval '1 + 2'` |
 | **GitHub workflow** | nothing | `uses: krm-demo/core-utils/.github/actions/th-tool@main` with `args: eval '1 + 2'` |
-| **Gradle** | `plugins { id("io.github.krm-demo.th-tool") version "<version>" }` | `gradle thTool --args="eval '1 + 2'"`, or a task `ThTool` with `args("eval", "1 + 2")` |
+| **Gradle** | `plugins { id("io.github.krm-demo.th-tool") version "<version>" }` and `repositories { mavenCentral() }`; for now also `pluginManagement` in `settings.gradle.kts` (below) | `gradle thTool --args="eval '1 + 2'"`, or a task `ThTool` with `args("eval", "1 + 2")` |
 | **Maven** | the plugin `io.github.krm-demo:th-tool-maven-plugin:<version>` in `pom.xml` (below) | `mvn th-tool:run -Dth-tool.args="eval '1 + 2'"`, or an execution with `<args>` |
 
 JBang keeps the newest version it saw for up to a day: right after a release, `jbang --fresh th-tool@krm-demo/core-utils --version`
@@ -30,8 +30,23 @@ of the build, and an error fails the build with the message of th-tool.
 ### Gradle
 
 ```kotlin
+// settings.gradle.kts: needed until the Gradle Plugin Portal approves the plugin (it is on Maven Central already)
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+```
+
+```kotlin
+// build.gradle.kts
 plugins {
     id("io.github.krm-demo.th-tool") version "<version>"
+}
+
+repositories {
+    mavenCentral()                    // where the plugin gets th-tool itself (always needed)
 }
 
 // any command line of th-tool: one string per argument, no quotes for a shell
