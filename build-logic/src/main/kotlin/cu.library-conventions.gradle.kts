@@ -71,8 +71,9 @@ publishing {
                     developer {
                         id = "krm-demo"
                         name = "krm-demo"
-                        email = providers.gradleProperty("pom.developer.email")
-                            .orElse("krm-demo@users.noreply.github.com")
+                        // fixed on purpose: a published POM can never be changed, so no property may put a personal
+                        // address here; only "krm-demo" and "krm-demo.org" are public names
+                        email = "krm-demo@users.noreply.github.com"
                         url = "https://github.com/krm-demo"
                         organization = "krm-demo"
                         organizationUrl = "https://krm-demo.org"

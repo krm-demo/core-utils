@@ -72,6 +72,33 @@ public class CatalogHelper {
                        String nextVersion, List<Commit> unreleased, List<Line> lines,
                        Release latestInternal, Release latestPublic, String generatedAt,
                        String since, int olderReleases) {
+
+        /**
+         * Since every public release is an internal one promoted, the newest release that is internal only is often
+         * older than the latest public release, and showing it as "the latest internal" misleads.
+         *
+         * @return {@code true} when {@link #latestInternal()} was released after {@link #latestPublic()}
+         *         (an internal release not promoted yet), or there is no public release
+         */
+        public boolean internalAhead() {
+            if (latestInternal == null) {
+                return false;
+            }
+            if (latestPublic == null) {
+                return true;
+            }
+            for (Line line : lines) {
+                for (Release release : line.releases()) {   // the newest first
+                    if (release == latestInternal) {
+                        return true;
+                    }
+                    if (release == latestPublic) {
+                        return false;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     private final ThymeleafToolCtx ttCtx;

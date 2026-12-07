@@ -327,6 +327,7 @@ class GitHistoryTest {
         assertThat(releases.get("21.2.1").isPublic()).isFalse();
         assertThat(page.latestInternal().version()).isEqualTo("21.3.1");
         assertThat(page.latestPublic().version()).isEqualTo("21.1");
+        assertThat(page.internalAhead()).as("21.3.1 is not promoted yet").isTrue();
         assertThat(page.unreleased()).map(CatalogHelper.Commit::message).containsExactly("wip");
         assertThat(releases.get("21.1.2").commits()).map(CatalogHelper.Commit::sameDayAsPrevious).containsExactly(false);
         assertThat(releases.get("21.1.1").commits()).map(CatalogHelper.Commit::tagged).containsExactly(true, false);
@@ -361,6 +362,7 @@ class GitHistoryTest {
         CatalogHelper.Page publicLast = CatalogHelper.build(upToPublic, null, Set.of(), null);
         assertThat(publicLast.latestPublic().version()).isEqualTo("21.1");
         assertThat(publicLast.latestInternal().version()).as("an older one").isEqualTo("21.1.2");
+        assertThat(publicLast.internalAhead()).as("21.1.2 < 21.1 as numbers, but released before it").isFalse();
     }
 
     @Test
@@ -374,6 +376,7 @@ class GitHistoryTest {
             .isEqualTo(all.lines().stream().mapToInt(l -> l.releases().size()).sum());
         assertThat(cut.latestPublic()).as("21.1 is cut").isNull();
         assertThat(cut.latestInternal().version()).isEqualTo("21.3.1");
+        assertThat(cut.internalAhead()).as("no public release").isTrue();
         assertThat(CatalogHelper.compareLines("21.9", "21.30")).isNegative();
         assertThat(CatalogHelper.compareLines("22.1", "21.30")).isPositive();
     }

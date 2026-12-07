@@ -325,9 +325,15 @@
       "= \\int_0^{2\\pi} d\\varphi \\int_0^{\\infty} e^{-r^2/2}\\,\\color{C3}{r}\\,dr = 2\\pi \\, [-e^{-r^2/2}]_0^{\\infty} = \\color{C0}{2\\pi}",
       "\\color{C2}{\\frac{1}{\\sqrt{2\\pi}}} \\int_{-\\infty}^{\\infty} e^{-x^2/2}\\,dx = 1"
     ],
+    "bells": {
+      "square": {"f": "e^(-(x^2 + y^2)/2)", "x": [-3, 3], "y": [-3, 3], "grid": [40, 5], "size": [470, 380], "scale": 54},
+      "disc": {"f": "e^(-(x^2 + y^2)/2)", "radius": 3.385, "polar": [7, 8], "size": [470, 380], "scale": 54},
+      "spin": [24, 12]
+    },
     "lang": {
       "en": {
         "title": "The area under the bell curve",
+        "bells": "The bell over a square and over a disc of the same area",
         "polar": "\\text{polar coordinates: } dx\\,dy = \\color{C3}{r}\\,dr\\,d\\varphi \\text{ and } \\color{C3}{r}\\,e^{-r^2/2} = (-e^{-r^2/2})'",
         "volume": "\\text{the volume under the bell } e^{-(x^2+y^2)/2} \\text{ is } I^2 \\text{ by slices and } \\color{C0}{2\\pi} \\text{ by cylindrical shells}"
       }

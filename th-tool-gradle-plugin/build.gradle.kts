@@ -8,7 +8,6 @@ import org.gradle.plugin.compatibility.compatibility   // the declaration of com
 // io.github.krm-demo.th-tool:io.github.krm-demo.th-tool.gradle.plugin), and by release-public to the
 // Gradle Plugin Portal (./gradlew :th-tool-gradle-plugin:publishPlugins), where
 //     plugins { id("io.github.krm-demo.th-tool") version "<version>" }      // + repositories { mavenCentral() }
-//     (and, until the Gradle Plugin Portal approves the plugin, pluginManagement { repositories { mavenCentral() } })
 // finds it with no repository to declare.
 
 plugins {
@@ -28,7 +27,7 @@ gradlePlugin {
             implementationClass = "org.krmdemo.thtool.gradle.ThToolPlugin"
             displayName = "th-tool: Thymeleaf templates and expressions in a Gradle build"
             description = project.description
-            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme")
+            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme", "latex", "svg")
             // every TestKit test runs with --configuration-cache
             compatibility { features { configurationCache = true } }
         }

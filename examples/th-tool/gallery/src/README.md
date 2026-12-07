@@ -113,4 +113,26 @@ th-tool --vars-dir examples/th-tool/gallery/vars process --clip examples/th-tool
 th-tool --vars-dir examples/th-tool/gallery/vars process --output build/gauss.png examples/th-tool/gallery/src/gauss.svg
 th-tool --vars-dir examples/th-tool/gallery/vars eval --clip-as=svg 'cu.latex(gallery.gauss.latex).size(48).svg()'
 ```
+
+### [(${gallery.gauss.lang.en.bells})]
+
+The bell $z = e^{-(x^2+y^2)/2}$ itself, in 3D: over the square $[-3, 3]^2$ the slices $x = \mathrm{const}$ of $I^2$,
+over a disc of the same area the rings of equal height and the radii, the lines of steepest descent. `cu.surfaceOf(...)`
+reads each surface from `gauss.bells` of [`vars/var-gallery.json`](../vars/var-gallery.json) (the function as people
+write it, the base, the grid, the view), and the template [`src/gauss-bells.svg`](../src/gauss-bells.svg) puts the two
+side by side with `.paths(x, y)`. The cells are painted from far to near, shaded by the light in 12 levels (the classes
+`.s0` to `.s11`, with a palette for the dark mode too), and the grid lines on top lose their hidden parts:
+
+![3D: [(${gallery.gauss.lang.en.bells})]](gauss-bells.svg)
+
+And turning ([`src/gauss-bells-spin.svg`](../src/gauss-bells-spin.svg), `.spinPaths(x, y, 24)`): 24 frames shown in
+turn by CSS `@keyframes`, no JavaScript, so it turns in a GitHub README and in an `<img>` (still, when the reader asks
+for reduced motion). The round bell is the same from every side, so only its radii turn:
+
+![3D, turning: [(${gallery.gauss.lang.en.bells})]](gauss-bells-spin.svg)
+
+```shell
+th-tool eval --output build/bell.svg "cu.surface('e^(-(x^2 + y^2)/2)').disc(3.385).spin()"
+th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35).zScale(1.5).svg()"
+```
 </th:block>
