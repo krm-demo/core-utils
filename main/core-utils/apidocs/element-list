@@ -6,6 +6,7 @@ org.krmdemo.core.io
 org.krmdemo.core.json
 org.krmdemo.core.lang
 org.krmdemo.core.plot
+org.krmdemo.core.reactive
 org.krmdemo.core.sysinfo
 org.krmdemo.core.text
 org.krmdemo.core.time
