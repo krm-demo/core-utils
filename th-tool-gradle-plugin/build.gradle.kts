@@ -1,3 +1,5 @@
+import org.gradle.plugin.compatibility.compatibility   // the declaration of compatibility of plugin-publish 2.1+
+
 // The Gradle plugin of th-tool (id "io.github.krm-demo.th-tool"): any command line of th-tool as a task, the example
 // pages of th-tool (runtime-info, build-info, jacoco-coverage) and directories of templates processed in a build.
 // th-tool runs in a separate JVM, so the classpath of the build gets nothing but this small plugin.
@@ -26,6 +28,8 @@ gradlePlugin {
             displayName = "th-tool: Thymeleaf templates and expressions in a Gradle build"
             description = project.description
             tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme")
+            // every TestKit test runs with --configuration-cache
+            compatibility { features { configurationCache = true } }
         }
     }
 }
