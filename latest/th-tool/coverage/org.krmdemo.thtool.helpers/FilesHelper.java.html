@@ -119,17 +119,43 @@ public class FilesHelper {
     }
 
     /**
+     * @param path a YAML file with an object (or a list)
+     * @return its content as nested maps and lists, keys in file order
+     */
+    public Object yaml(String path) {
+<span class="fc" id="L126">        return data(path, org.krmdemo.thtool.ThToolData.Format.YAML);</span>
+    }
+
+    /**
+     * @param path an XML file
+     * @return its root element as nested maps and lists: attributes and child elements are properties,
+     *         repeated elements a list, values strings
+     */
+    public Object xml(String path) {
+<span class="fc" id="L135">        return data(path, org.krmdemo.thtool.ThToolData.Format.XML);</span>
+    }
+
+    private Object data(String path, org.krmdemo.thtool.ThToolData.Format format) {
+<span class="fc" id="L139">        try (java.io.InputStream in = Files.newInputStream(base.resolve(path))) {</span>
+<span class="fc" id="L140">            return org.krmdemo.thtool.ThToolData.read(format, in,</span>
+<span class="fc" id="L141">                &quot;files.&quot; + format.name().toLowerCase() + &quot;(\&quot;&quot; + path + &quot;\&quot;)&quot;);</span>
+<span class="nc" id="L142">        } catch (IOException e) {</span>
+<span class="nc" id="L143">            throw new UncheckedIOException(&quot;cannot read &quot; + format.title + &quot; &quot; + path, e);</span>
+        }
+    }
+
+    /**
      * @param glob a glob of JSON files, each with an object
      * @return the objects, in path order, each with its path under {@value #FILE_KEY}
      */
     public List&lt;Map&lt;String, Object&gt;&gt; jsonAll(String glob) {
-<span class="fc" id="L126">        List&lt;Map&lt;String, Object&gt;&gt; out = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (String path : list(glob)) {</span>
-<span class="fc" id="L128">            Map&lt;String, Object&gt; obj = json(path);</span>
-<span class="fc" id="L129">            obj.put(FILE_KEY, path);</span>
-<span class="fc" id="L130">            out.add(obj);</span>
-<span class="fc" id="L131">        }</span>
-<span class="fc" id="L132">        return out;</span>
+<span class="fc" id="L152">        List&lt;Map&lt;String, Object&gt;&gt; out = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (String path : list(glob)) {</span>
+<span class="fc" id="L154">            Map&lt;String, Object&gt; obj = json(path);</span>
+<span class="fc" id="L155">            obj.put(FILE_KEY, path);</span>
+<span class="fc" id="L156">            out.add(obj);</span>
+<span class="fc" id="L157">        }</span>
+<span class="fc" id="L158">        return out;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DumpUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">DumpUtils.java</span></div><h1>DumpUtils.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
 
+import org.krmdemo.core.json.CuJson;
+
 import org.krmdemo.cu.CU;
 
 /**
@@ -11,8 +13,8 @@ import org.krmdemo.cu.CU;
 @CU
 public final class DumpUtils {
 
-<span class="fc" id="L14">    private DumpUtils() {</span>
-<span class="fc" id="L15">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
+<span class="fc" id="L16">    private DumpUtils() {</span>
+<span class="fc" id="L17">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
     }
 
     /**
@@ -20,7 +22,20 @@ public final class DumpUtils {
      * @return JSON text of the object, ending with a line separator
      */
     public static String dumpAsJsonTxt(Object value) {
-<span class="fc" id="L23">        return CuDump.json(value).text();</span>
+<span class="fc" id="L25">        return CuDump.json(value).text();</span>
+    }
+
+    /**
+     * JSON to store, send or compare, not to read with eyes: one line without spaces, and without the read-only
+     * properties (what Jackson writes but cannot read back, like a derived {@code getDurationText()}), so
+     * {@code CuJson.jsonValueFromString(dumpAsJsonString(x), X.class)} gives {@code x} back.
+     * See {@link org.krmdemo.core.json.JsonReadOnly}.
+     *
+     * @param value object to dump
+     * @return compact JSON of the object, without a line separator
+     */
+    public static String dumpAsJsonString(Object value) {
+<span class="fc" id="L38">        return CuJson.jsonString(value);</span>
     }
 
     /**
@@ -28,7 +43,7 @@ public final class DumpUtils {
      * @return JSON of the object as an HTML fragment ({@code &lt;pre&gt;} with colored spans)
      */
     public static String dumpAsJsonHtml(Object value) {
-<span class="fc" id="L31">        return CuDump.json(value).html();</span>
+<span class="fc" id="L46">        return CuDump.json(value).html();</span>
     }
 
     /**
@@ -36,7 +51,7 @@ public final class DumpUtils {
      * @return JSON of the object as an SVG picture
      */
     public static String dumpAsJsonSvg(Object value) {
-<span class="fc" id="L39">        return CuDump.json(value).svg();</span>
+<span class="fc" id="L54">        return CuDump.json(value).svg();</span>
     }
 
     /**
@@ -44,7 +59,7 @@ public final class DumpUtils {
      * @return YAML text of the object, ending with a line separator
      */
     public static String dumpAsYamlTxt(Object value) {
-<span class="fc" id="L47">        return CuDump.yaml(value).text();</span>
+<span class="fc" id="L62">        return CuDump.yaml(value).text();</span>
     }
 
     /**
@@ -52,7 +67,7 @@ public final class DumpUtils {
      * @return YAML of the object as an HTML fragment ({@code &lt;pre&gt;} with colored spans)
      */
     public static String dumpAsYamlHtml(Object value) {
-<span class="fc" id="L55">        return CuDump.yaml(value).html();</span>
+<span class="fc" id="L70">        return CuDump.yaml(value).html();</span>
     }
 
     /**
@@ -60,7 +75,7 @@ public final class DumpUtils {
      * @return YAML of the object as an SVG picture
      */
     public static String dumpAsYamlSvg(Object value) {
-<span class="fc" id="L63">        return CuDump.yaml(value).svg();</span>
+<span class="fc" id="L78">        return CuDump.yaml(value).svg();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
