@@ -439,6 +439,14 @@ public final class CuPlot {
     // -------------------------------------------------------------------------------- drawing ---
 
     /**
+     * @return the plot as a PNG picture (the {@link #svg()} drawn by {@link SvgRaster}, 2 pixels per unit, the light
+     * theme)
+     */
+    public byte[] png() {
+        return SvgRaster.png(svg());
+    }
+
+    /**
      * @return the plot as a standalone SVG document
      */
     public String svg() {

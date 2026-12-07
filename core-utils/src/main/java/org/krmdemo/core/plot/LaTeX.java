@@ -171,6 +171,14 @@ public final class LaTeX {
     }
 
     /**
+     * @return the formula as a PNG picture (the {@link #svg()} drawn by {@link SvgRaster}, 2 pixels per unit, on
+     * white): for an email or a messenger, which do not show SVG
+     */
+    public byte[] png() {
+        return SvgRaster.png(svg());
+    }
+
+    /**
      * @return the same SVG as {@link #svg()}, for an HTML page (nothing to load: no fonts, no scripts)
      */
     public String html() {

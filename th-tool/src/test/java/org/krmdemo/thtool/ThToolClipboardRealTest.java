@@ -61,6 +61,52 @@ class ThToolClipboardRealTest {
         }
     }
 
+    @Test
+    void png() throws Exception {
+        if (!DISPLAY) {
+            return;
+        }
+        String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"30\"><rect x=\"5\" y=\"5\""
+            + " width=\"30\" height=\"20\" fill=\"#d62728\"/><!-- " + System.nanoTime() + " --></svg>";
+        String note = ThToolClipboard.copy(svg, As.AUTO, "card.svg");
+        if (MAC || WINDOWS) {
+            assertThat(note).startsWith("copied to the clipboard as a PNG image, an SVG image and plain text");
+            assertThat(paste("text")).isEqualTo(svg);
+        } else {
+            assertThat(note).startsWith("copied to the clipboard as a PNG image");
+        }
+        byte[] png = pastePng();
+        java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
+        assertThat(image).as("the clipboard holds a PNG").isNotNull();
+        assertThat(image.getWidth()).isEqualTo(80);
+        assertThat(image.getRGB(40, 30) & 0xFFFFFF).isEqualTo(0xd62728);
+    }
+
+    /** the PNG on the clipboard, read by the tools of the system */
+    static byte[] pastePng() throws IOException, InterruptedException {
+        List<String> cmd = new ArrayList<>();
+        if (MAC) {
+            cmd.addAll(List.of("osascript", "-l", "JavaScript", "-e",
+                "ObjC.import('AppKit'); var d = $.NSPasteboard.generalPasteboard.dataForType('public.png');"
+                    + " d.isNil() ? '' : ObjC.unwrap(d.base64EncodedStringWithOptions(0))"));
+        } else if (WINDOWS) {
+            String script = "Add-Type -AssemblyName System.Windows.Forms; "
+                + "$s = [System.Windows.Forms.Clipboard]::GetData('PNG'); "
+                + "[Console]::Out.Write([Convert]::ToBase64String($s.ToArray()))";
+            cmd.addAll(List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-STA", "-EncodedCommand",
+                java.util.Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE))));
+        } else if (System.getenv("WAYLAND_DISPLAY") != null) {
+            cmd.addAll(List.of("sh", "-c", "wl-paste --type image/png | base64 -w0"));
+        } else {
+            cmd.addAll(List.of("sh", "-c", "xclip -o -selection clipboard -t image/png | base64 -w0"));
+        }
+        Process process = new ProcessBuilder(cmd).redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        byte[] out = process.getInputStream().readAllBytes();
+        assertThat(process.waitFor(30, TimeUnit.SECONDS)).as("%s finishes", cmd.get(0)).isTrue();
+        assertThat(process.exitValue()).as("exit code of %s", cmd.get(0)).isZero();
+        return java.util.Base64.getDecoder().decode(new String(out, StandardCharsets.US_ASCII).strip());
+    }
+
     /** PowerShell: prints the format "HTML Format" of the clipboard, its bytes decoded as UTF-8 */
     static final String WIN32_HTML_READER = """
         Add-Type -Namespace W -Name Clip -MemberDefinition '

@@ -102,11 +102,13 @@ template [`src/gauss.svg`](../src/gauss.svg) draws them with `cu.latex(...).size
 
 ![formula card: [(${gallery.gauss.lang.en.title})]](gauss.svg)
 
-The card or the formula alone, straight to the clipboard (`--clip`), as an SVG image together with its source, ready
-to paste into a document or an editor:
+The card or the formula alone, straight to the clipboard (`--clip`): as a PNG picture, which pastes into Gmail,
+Outlook, Slack, Telegram or WhatsApp, and as an SVG image together with its source, for a document or an SVG editor.
+Or into a PNG file (`--output gauss.png`, 2 pixels per unit, sharp on a retina screen):
 
 ```shell
 th-tool --vars-dir examples/th-tool/gallery/vars process --clip examples/th-tool/gallery/src/gauss.svg
+th-tool --vars-dir examples/th-tool/gallery/vars process --output build/gauss.png examples/th-tool/gallery/src/gauss.svg
 th-tool --vars-dir examples/th-tool/gallery/vars eval --clip-as=svg 'cu.latex(gallery.gauss.latex).size(48).svg()'
 ```
 </th:block>

@@ -38,6 +38,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntConsumer;
@@ -472,17 +473,25 @@ public class ThymeleafTool implements Runnable {
     }
 
     /**
-     * @param file    the file to write (its directories are created)
+     * @param file    the file to write (its directories are created); a {@code .png} file gets the SVG content drawn
+     *                as a picture (2 pixels per unit, on white)
      * @param content what to write
-     * @throws ThToolException when it cannot be written
+     * @throws ThToolException when it cannot be written, or when a {@code .png} is asked for a content that is not
+     *                         SVG or cannot be drawn
      */
     static void writeFile(Path file, String content) {
+        String name = file.getFileName() == null ? "" : file.getFileName().toString().toLowerCase(Locale.ROOT);
+        byte[] png = name.endsWith(".png") ? ThToolClipboard.png(content, "--output " + file) : null;
         try {
             Path parent = file.toAbsolutePath().getParent();
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            Files.writeString(file, content);
+            if (png != null) {
+                Files.write(file, png);
+            } else {
+                Files.writeString(file, content);
+            }
         } catch (IOException ex) {
             throw new ThToolException("cannot write '" + file + "': " + ex.getMessage(),
                 "check that the directory is writable", ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
