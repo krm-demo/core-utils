@@ -317,5 +317,20 @@
         ]
       }
     }
+  },
+  "gauss": {
+    "latex": "\\int_{-\\infty}^{\\infty} e^{-x^2/2}\\,dx = \\sqrt{2\\pi}",
+    "steps": [
+      "I^2 = \\int_{-\\infty}^{\\infty} e^{-x^2/2}\\,dx \\int_{-\\infty}^{\\infty} e^{-y^2/2}\\,dy = \\int_{-\\infty}^{\\infty}\\int_{-\\infty}^{\\infty} e^{-(x^2+y^2)/2}\\,dx\\,dy",
+      "= \\int_0^{2\\pi} d\\varphi \\int_0^{\\infty} e^{-r^2/2}\\,\\color{C3}{r}\\,dr = 2\\pi \\, [-e^{-r^2/2}]_0^{\\infty} = \\color{C0}{2\\pi}",
+      "\\color{C2}{\\frac{1}{\\sqrt{2\\pi}}} \\int_{-\\infty}^{\\infty} e^{-x^2/2}\\,dx = 1"
+    ],
+    "lang": {
+      "en": {
+        "title": "The area under the bell curve",
+        "polar": "\\text{polar coordinates: } dx\\,dy = \\color{C3}{r}\\,dr\\,d\\varphi \\text{ and } \\color{C3}{r}\\,e^{-r^2/2} = (-e^{-r^2/2})'",
+        "volume": "\\text{the volume under the bell } e^{-(x^2+y^2)/2} \\text{ is } I^2 \\text{ by slices and } \\color{C0}{2\\pi} \\text{ by cylindrical shells}"
+      }
+    }
   }
 }

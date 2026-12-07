@@ -33,7 +33,7 @@ class GalleryExampleTest {
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
         List<String> names = List.of("README.md", "index.html", "euler.svg", "euler.ru.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
-            "dampedSinc.svg", "logNormal.svg", "sigmoids.svg");
+            "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
             if (name.endsWith(".svg")) {
@@ -58,6 +58,10 @@ class GalleryExampleTest {
         assertThat(Files.readString(RENDERED.resolve("euler.ru.svg")))     // the same template, the language from the name
             .contains("<title>Тождество Эйлера: ").contains("translate(679,212)");
         assertThat(readme).contains("![карточка: Тождество Эйлера](euler.ru.svg)");
+        assertThat(readme).contains("$$\\int_{-\\infty}^{\\infty} e^{-x^2/2}\\,dx = \\sqrt{2\\pi}$$")
+            .contains("![formula card: The area under the bell curve](gauss.svg)");
+        assertThat(Files.readString(RENDERED.resolve("gauss.svg")))        // Poisson's steps, the factor r in red
+            .contains("<title>The area under the bell curve: ").contains("fill=\"#d62728\"").contains("fill=\"#2ca02c\"");
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
             .doesNotContain("@font-face");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");

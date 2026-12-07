@@ -70,6 +70,12 @@ euler.plain();    // e^(iπ) + 1 = 0
 
 In templates: `cu.latex(f).svg()`, `.html()`, `.md()`, or `cu.latex(f)` for plain text ([how each output is drawn](../docs/th-tool.md#latex-in-templates)).
 
+A derivation, not just one line: the Gaussian integral by Poisson's trick, every step a LaTeX string in a JSON file,
+drawn as one card and put on the clipboard with `--clip`, ready to paste
+([how it is made](th-tool/gallery/rendered/README.md#the-area-under-the-bell-curve)):
+
+<a href="th-tool/gallery/rendered/gauss.svg"><img src="th-tool/gallery/rendered/gauss.svg" width="70%" alt="The area under the bell curve: the Gaussian integral computed in polar coordinates"></a>
+
 **Why not [KaTeX](https://katex.org)?** We used KaTeX for formulas in JavaDoc and don't anymore. KaTeX renders all
 of LaTeX math, but only in a browser page that loads its JavaScript, CSS and fonts. core-utils draws a subset of
 LaTeX math (the formulas of labels, docs and articles: scripts, fractions, roots, Greek, operators, colors) once,

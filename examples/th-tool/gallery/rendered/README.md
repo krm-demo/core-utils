@@ -205,3 +205,22 @@ The same card in Russian, from the same template: the language comes from the fi
 
 ![карточка: Тождество Эйлера](euler.ru.svg)
 
+## The area under the bell curve
+
+$$\int_{-\infty}^{\infty} e^{-x^2/2}\,dx = \sqrt{2\pi}$$
+
+A formula with more in it than one line: Poisson's computation of the Gaussian integral. Square the integral, and it
+becomes the volume under the bell surface $e^{-(x^2+y^2)/2}$; in polar coordinates the factor $r$ of $dx\,dy = r\,dr\,d\varphi$
+makes it easy. Every step is LaTeX in `gauss` of [`vars/var-gallery.json`](../vars/var-gallery.json), and the card
+template [`src/gauss.svg`](../src/gauss.svg) draws them with `cu.latex(...).size(...).paths(...)`:
+
+![formula card: The area under the bell curve](gauss.svg)
+
+The card or the formula alone, straight to the clipboard (`--clip`), as an SVG image together with its source, ready
+to paste into a document or an editor:
+
+```shell
+th-tool --vars-dir examples/th-tool/gallery/vars process --clip examples/th-tool/gallery/src/gauss.svg
+th-tool --vars-dir examples/th-tool/gallery/vars eval --clip-as=svg 'cu.latex(gallery.gauss.latex).size(48).svg()'
+```
+
