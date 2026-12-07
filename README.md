@@ -135,3 +135,18 @@ every example of th-tool in each of these forms: [docs/th-tool-everywhere.md](do
 Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
 [th-tool/README.md, Install](th-tool/README.md#install). Every step, with what each command prints:
 [docs/jbang-installation.md](docs/jbang-installation.md).
+
+## Use th-tool from an AI agent
+
+[skills/th-tool](skills/th-tool/SKILL.md) is an [Agent Skill](https://agentskills.io): it teaches Claude Code,
+Codex, Gemini CLI, Copilot, Cursor and other agents to draw formulas and plots with th-tool and to render templates,
+from the examples of this repository, with a script that checks the result.
+
+| Agent | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add krm-demo/core-utils`, then `/plugin install th-tool@krm-demo` (Claude Code 2.1.275 or later: `/plugin install th-tool --marketplace krm-demo/core-utils`) |
+| any agent that reads skills | `npx skills add krm-demo/core-utils --skill th-tool` |
+| claude.ai | upload `th-tool-<version>.skill` (a zip of the skill) from a [release](https://github.com/krm-demo/core-utils/releases) as a skill in the settings |
+
+Its references (every command, every example with its output, the gallery) are generated from the help and the
+examples, and the tests fail when they are stale: `./gradlew :th-tool:updateDocs`.
