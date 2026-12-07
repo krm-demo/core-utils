@@ -71,9 +71,10 @@ jobs:
           GPG_SIGNING_KEY_ARMORED="$(gpg --batch --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
               --armor --export-secret-keys "$GPG_KEY_ID")"
           export GPG_SIGNING_KEY_ARMORED
-          ./gradlew build docs \
-            publishAllPublicationsToStagingRepository \
-            publishAllPublicationsToGitHubPackagesRepository
+          # Publishing starts only after every test passed: in one Gradle call, a failing test left the modules that
+          # were already published in GitHub Packages (21.38.1), and a version there cannot be published again.
+          ./gradlew build docs
+          ./gradlew publishAllPublicationsToStagingRepository publishAllPublicationsToGitHubPackagesRepository
 
       - name: Maven Central bundle
         env:
