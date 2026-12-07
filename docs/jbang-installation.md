@@ -390,6 +390,20 @@ $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json 
 Ann
 ```
 
+A YAML file as the variable person:
+
+```console
+$ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'
+Kotlin
+```
+
+An XML file: attributes and elements are properties, repeated elements a list:
+
+```console
+$ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
+Ann: Kotlin
+```
+
 A template with a JSON variable, into a directory (without .th):
 
 ```console

@@ -119,6 +119,32 @@ public class FilesHelper {
     }
 
     /**
+     * @param path a YAML file with an object (or a list)
+     * @return its content as nested maps and lists, keys in file order
+     */
+    public Object yaml(String path) {
+        return data(path, org.krmdemo.thtool.ThToolData.Format.YAML);
+    }
+
+    /**
+     * @param path an XML file
+     * @return its root element as nested maps and lists: attributes and child elements are properties,
+     *         repeated elements a list, values strings
+     */
+    public Object xml(String path) {
+        return data(path, org.krmdemo.thtool.ThToolData.Format.XML);
+    }
+
+    private Object data(String path, org.krmdemo.thtool.ThToolData.Format format) {
+        try (java.io.InputStream in = Files.newInputStream(base.resolve(path))) {
+            return org.krmdemo.thtool.ThToolData.read(format, in,
+                "files." + format.name().toLowerCase() + "(\"" + path + "\")");
+        } catch (IOException e) {
+            throw new UncheckedIOException("cannot read " + format.title + " " + path, e);
+        }
+    }
+
+    /**
      * @param glob a glob of JSON files, each with an object
      * @return the objects, in path order, each with its path under {@value #FILE_KEY}
      */

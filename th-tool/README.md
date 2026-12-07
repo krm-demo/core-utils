@@ -350,6 +350,20 @@ $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json 
 Ann
 ```
 
+A YAML file as the variable person:
+
+```console
+$ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'
+Kotlin
+```
+
+An XML file: attributes and elements are properties, repeated elements a list:
+
+```console
+$ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
+Ann: Kotlin
+```
+
 A template with a JSON variable, into a directory (without .th):
 
 ```console
@@ -408,12 +422,15 @@ Commands:
   help         Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
-      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
-                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
       --var-res=NAME=RES     a variable from a resource on the class path, like
                              build=META-INF/build.properties (can be repeated)
-      --vars-dir=DIR         a directory of variables: var-person.json is the variable
-                             person, var-conf.properties is conf (default: site/th-vars,
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
                              read only when it exists)
       --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
                              gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
@@ -429,7 +446,7 @@ Variables in expressions and templates:
   cu     utility methods: cu.capitalize("text"), cu.latex("x^2"), cu.splitWordsList("a b"),
          the environment: cu.env.HOME, system properties: cu.sys["java.version"], the runtime: cu.rt;
          all of it, with signatures: th-tool eval cu.help
-  files  files and globs: files.list("docs/**/*.md"), files.json("data.json"), files.text("a.txt")
+  files  files and globs: files.list("docs/**/*.md"), files.json("data.json"), files.yaml("a.yaml"), files.xml("pom.xml"), files.text("a.txt")
   md     Markdown as HTML: md.file("README.md"), md.html("**bold**")
   git    the history of files in git: git.pathHistory("docs/*.md").last
   tth    the template being rendered: tth.inputFile, tth.inputLang
@@ -499,6 +516,10 @@ Examples:
   $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
   Ann
 
+  # an XML file: attributes and elements are properties, repeated elements a list
+  $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
+  Ann: Kotlin
+
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
   wrote runtime-info.html
@@ -557,12 +578,15 @@ Options:
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
-      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
-                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
       --var-res=NAME=RES     a variable from a resource on the class path, like
                              build=META-INF/build.properties (can be repeated)
-      --vars-dir=DIR         a directory of variables: var-person.json is the variable
-                             person, var-conf.properties is conf (default: site/th-vars,
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
                              read only when it exists)
       --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
                              gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
@@ -679,6 +703,14 @@ Examples:
   $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
   Ann
 
+  # a YAML file as the variable person
+  $ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'
+  Kotlin
+
+  # an XML file: attributes and elements are properties, repeated elements a list
+  $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
+  Ann: Kotlin
+
 More: th-tool --help (the variables of templates and all examples)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
@@ -713,12 +745,15 @@ Options:
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
-      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
-                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
       --var-res=NAME=RES     a variable from a resource on the class path, like
                              build=META-INF/build.properties (can be repeated)
-      --vars-dir=DIR         a directory of variables: var-person.json is the variable
-                             person, var-conf.properties is conf (default: site/th-vars,
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
                              read only when it exists)
       --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
                              gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
@@ -774,12 +809,15 @@ Options:
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
-      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
-                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
       --var-res=NAME=RES     a variable from a resource on the class path, like
                              build=META-INF/build.properties (can be repeated)
-      --vars-dir=DIR         a directory of variables: var-person.json is the variable
-                             person, var-conf.properties is conf (default: site/th-vars,
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
                              read only when it exists)
       --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
                              gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
@@ -830,12 +868,15 @@ Options:
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
-      --var-file=NAME=FILE   a variable from a JSON (object or array) or .properties file:
-                             person=data/person.json, conf=app.properties (can be repeated)
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
       --var-res=NAME=RES     a variable from a resource on the class path, like
                              build=META-INF/build.properties (can be repeated)
-      --vars-dir=DIR         a directory of variables: var-person.json is the variable
-                             person, var-conf.properties is conf (default: site/th-vars,
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
                              read only when it exists)
       --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
                              gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils

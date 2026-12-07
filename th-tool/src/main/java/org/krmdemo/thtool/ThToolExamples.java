@@ -216,6 +216,13 @@ public final class ThToolExamples {
         ex("echo '{\"name\": \"Ann\"}' > person.json && th-tool --var-file person=person.json eval person.name",
             "a JSON file as the variable person",
             "Ann", null, null, MAIN, "eval"),
+        ex("echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'",
+            "a YAML file as the variable person",
+            "Kotlin", null, null, "eval"),
+        ex("echo '<person name=\"Ann\"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml"
+                + " && th-tool --var-file person=person.xml eval 'person.name + \": \" + person.lang[1]'",
+            "an XML file: attributes and elements are properties, repeated elements a list",
+            "Ann: Kotlin", null, null, MAIN, "eval"),
         ex("echo '{\"name\": \"Ann\"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th"
                 + " && th-tool process --var-file person=person.json --output public/ card.html.th",
             "a template with a JSON variable, into a directory (without .th)",

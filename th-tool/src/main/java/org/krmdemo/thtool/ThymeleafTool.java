@@ -103,8 +103,10 @@ public class ThymeleafTool implements Runnable {
         paramLabel = "NAME=FILE",
         scope = ScopeType.INHERIT,
         description = {
-            "a variable from a JSON (object or array) or .properties file:",
-            "@|yellow person=data/person.json|@, @|yellow conf=app.properties|@ (can be repeated)"
+            "a variable from a JSON, YAML or XML file (an object or an array) or a .properties file:",
+            "@|yellow person=data/person.json|@, @|yellow conf=app.yaml|@, @|yellow pom=pom.xml|@,",
+            "@|yellow conf=app.properties|@; @|yellow data=-|@ reads the standard input (XML when it",
+            "starts with <, else YAML or JSON); can be repeated"
         })
     String[] varFilePairs;
 
@@ -124,8 +126,8 @@ public class ThymeleafTool implements Runnable {
         scope = ScopeType.INHERIT,
         defaultValue = DEFAULT_VARS_DIR,
         description = {
-            "a directory of variables: @|yellow var-person.json|@ is the variable",
-            "@|blue person|@, @|yellow var-conf.properties|@ is @|blue conf|@ (default: @|yellow ${DEFAULT-VALUE}|@,",
+            "a directory of variables: @|yellow var-person.json|@ (or .yaml, .yml, .xml) is the",
+            "variable @|blue person|@, @|yellow var-conf.properties|@ is @|blue conf|@ (default: @|yellow ${DEFAULT-VALUE}|@,",
             "read only when it exists)"
         })
     File varsDir;

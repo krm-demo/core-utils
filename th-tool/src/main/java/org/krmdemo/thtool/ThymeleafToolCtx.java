@@ -195,6 +195,24 @@ public class ThymeleafToolCtx extends AbstractContext {
      */
     public void processVarFilePair(String varFilePair) {
         logInfo("- processing the var-file pair '%s' ", varFilePair);
+        Matcher stdin = PATTERN__VAR_STDIN.matcher(varFilePair);
+        if (stdin.matches()) {
+            if (stdinTaken) {
+                throw ThToolException.usage("--var-file " + varFilePair + ": the standard input is read only once",
+                    "one --var-file NAME=- per command");
+            }
+            stdinTaken = true;
+            String content;
+            try {
+                content = new String(System.in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException ex) {
+                throw new ThToolException("--var-file " + varFilePair + ": cannot read the standard input: "
+                    + ex.getMessage(), null);
+            }
+            setVariable(stdin.group("varName"), ThToolData.read(ThToolData.detect(content), content,
+                "--var-file " + varFilePair));
+            return;
+        }
         Matcher matcher = matchPair("--var-file", varFilePair, PATTERN__VAR_FILE_PAIR, "data/person.json");
         String varName = matcher.group("varName");
         String varFilePath = matcher.group("filePath");
@@ -204,13 +222,15 @@ public class ThymeleafToolCtx extends AbstractContext {
                     varFile.isDirectory() ? "'" + varFile + "' is a directory, not a file" : "no file '" + varFile + "'"),
                 "a relative path starts at the current directory '" + new File("").getAbsolutePath() + "'");
         }
-        String varFileExt = matcher.group("fileExt");
-        boolean loaded = EXT_JSON.equalsIgnoreCase(varFileExt)
-            ? putVarFileJson(varName, varFile)
-            : putVarFileProperties(varName, varFile);  // the pattern allows only '.json' and '.properties'
-        if (!loaded && EXT_JSON.equalsIgnoreCase(varFileExt)) {
-            throw new ThToolException(String.format("--var-file %s: the JSON is neither an object nor an array",
-                varFilePair), "a variable is a JSON object {...} or an array [...]");
+        ThToolData.Format format = ThToolData.Format.ofPath(varFilePath);
+        if (format == ThToolData.Format.PROPERTIES) {
+            putVarFileProperties(varName, varFile);
+            return;
+        }
+        try (java.io.InputStream in = new java.io.FileInputStream(varFile)) {
+            setVariable(varName, ThToolData.read(format, in, "--var-file " + varFilePair));
+        } catch (java.io.IOException ex) {
+            throw new ThToolException("--var-file " + varFilePair + ": cannot read: " + ex.getMessage(), null);
         }
     }
 
@@ -237,11 +257,22 @@ public class ThymeleafToolCtx extends AbstractContext {
             throw ThToolException.usage(String.format("--var-res %s: no resource '%s' on the class path",
                 varResPair, varResPath), "the path of a resource has no leading '/', like META-INF/person.json");
         }
-        String varFileExt = matcher.group("fileExt");
-        if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
-            putVarResourceJson(varName, varResPath);
-        } else {  // the pattern allows only '.json' and '.properties'
+        ThToolData.Format format = ThToolData.Format.ofPath(varResPath);
+        if (format == ThToolData.Format.PROPERTIES) {
             putVarResourceProperties(varName, varResPath);
+            return;
+        }
+        java.net.URL url = Thread.currentThread().getContextClassLoader().getResource(varResPath);
+        if (url == null) {
+            url = ThymeleafToolCtx.class.getClassLoader().getResource(varResPath);
+        }
+        try (java.io.InputStream in = url.openStream()) {
+            Object value = ThToolData.readOrNull(format, in, "--var-res " + varResPair);
+            if (value != null) {        // a single value is no variable (as before: no error)
+                setVariable(varName, value);
+            }
+        } catch (java.io.IOException ex) {
+            throw new ThToolException("--var-res " + varResPair + ": cannot read: " + ex.getMessage(), null);
         }
     }
 
@@ -270,9 +301,9 @@ public class ThymeleafToolCtx extends AbstractContext {
             throw ThToolException.usage(String.format("%s %s: '%s' is not a name of a variable", option, pair, name),
                 "a name has no dots, slashes, '<', '>', '!', '$' or '=', " + hint);
         }
-        if (!path.toLowerCase().matches(".+\\.(json|properties)")) {
-            throw ThToolException.usage(String.format("%s %s: '%s' is neither a .json nor a .properties file",
-                option, pair, path), hint);
+        if (ThToolData.Format.ofPath(path) == null) {
+            throw ThToolException.usage(String.format("%s %s: '%s' is not a %s file",
+                option, pair, path, ThToolData.Format.allExtensions()), hint);
         }
         throw ThToolException.usage(String.format("%s %s: the path '%s' has a character that is not allowed",
             option, pair, path), "a path has no '<', '>', '!', '$' or '=', " + hint);
@@ -307,13 +338,24 @@ public class ThymeleafToolCtx extends AbstractContext {
                 continue;
             }
             String varName = matcher.group("varName");
-            String varFileExt = matcher.group("fileExt");
-            if (EXT_JSON.equalsIgnoreCase(varFileExt)) {
-                logInfo("- the var-file '%s' is processing as JSON", varFile);
-                countJson += putVarFileJson(varName, varFile) ? 1 : 0;
-            } else {  // the pattern allows only '.json' and '.properties'
+            ThToolData.Format format = ThToolData.Format.ofPath(varFile.getName());
+            if (format == ThToolData.Format.PROPERTIES) {
                 logInfo("- the var-file '%s' is processing as properties-file", varFile);
                 countProperties += putVarFileProperties(varName, varFile) ? 1 : 0;
+            } else {
+                logInfo("- the var-file '%s' is processing as %s", varFile, format.title);
+                try (java.io.InputStream in = new java.io.FileInputStream(varFile)) {
+                    Object value = ThToolData.readOrNull(format, in, "--vars-dir " + varsDir + ": " + varFile.getName());
+                    if (value == null) {
+                        logInfo("- the var-file '%s' is skipped: neither an object nor an array", varFile);
+                    } else {
+                        setVariable(varName, value);
+                        countJson++;
+                    }
+                } catch (java.io.IOException ex) {
+                    throw new ThToolException("--vars-dir " + varsDir + ": cannot read " + varFile.getName()
+                        + ": " + ex.getMessage(), null);
+                }
             }
         }
         if (countJson > 0) {
@@ -333,25 +375,6 @@ public class ThymeleafToolCtx extends AbstractContext {
 
     // --------------------------------------------------------------------------------------------
 
-    private boolean putVarFileJson(String varName, File jsonFile) {
-        JsonNode jsonNode = jsonTreeFromFile(jsonFile);
-        switch (jsonNode.getNodeType()) {
-            case JsonNodeType.OBJECT:
-                setVariable(varName, jsonObjFromFile(jsonFile));
-                logDebug("(JSON-file is loaded into variable '%s' as Map<String,?>) --> %s",
-                    () -> varName, () -> dumpAsJsonTxt(jsonNode));
-                return true;
-            case JsonNodeType.ARRAY:
-                setVariable(varName, jsonArrFromFile(jsonFile));
-                logDebug("(JSON-file is loaded into variable '%s' as List<?>) --> %s",
-                    () -> varName, () -> dumpAsJsonTxt(jsonNode));
-                return true;
-            default:
-                logDebug("(not recognized neither as JSON-Object nor as JSON-Array)");
-                return false;
-        }
-    }
-
     private boolean putVarFileProperties(String varName, File propsFile) {
         Map<String, String> propsMap = propsMapFromFile(propsFile);
         if (propsMap.isEmpty()) {
@@ -362,24 +385,6 @@ public class ThymeleafToolCtx extends AbstractContext {
             logDebug("(loaded as properties-file into variable '%s') --> %s",
                 () -> varName, () -> dumpAsJsonTxt(propsMap));
             return true;
-        }
-    }
-
-    private void putVarResourceJson(String varName, String jsonResPath) {
-        JsonNode jsonNode = jsonTreeFromResource(jsonResPath);
-        switch (jsonNode.getNodeType()) {
-            case JsonNodeType.OBJECT:
-                setVariable(varName, jsonObjFromResource(jsonResPath));
-                logDebug("(loaded from JSON-resource into variable '%s' as Map<String,?>) --> %s",
-                    () -> varName, () -> dumpAsJsonTxt(jsonNode));
-                break;
-            case JsonNodeType.ARRAY:
-                setVariable(varName, jsonArrFromResource(jsonResPath));
-                logDebug("(loaded as JSON-resource into variable '%s' as List<?>) --> %s",
-                    () -> varName, () -> dumpAsJsonTxt(jsonNode));
-                break;
-            default:
-                logDebug("(not recognized neither as JSON-Object nor as JSON-Array)");
         }
     }
 
@@ -400,17 +405,22 @@ public class ThymeleafToolCtx extends AbstractContext {
     private final static String EXT_PROPS = ".properties";
 
     private final static Pattern PATTERN__VAR_FILE_NAME = Pattern.compile(
-        "^var-(?<varName>[^./\\\\<>!$=]+)(?<fileExt>\\.(?:json|properties))$",
+        "^var-(?<varName>[^./\\\\<>!$=]+)(?<fileExt>\\.(?:" + ThToolData.Format.REGEX + "))$",
         Pattern.CASE_INSENSITIVE
     );
 
+    private final static Pattern PATTERN__VAR_STDIN = Pattern.compile("^(?<varName>[^./\\\\<>!$=]+)=-$");
+
+    /** whether a --var-file NAME=- has read the standard input already */
+    private boolean stdinTaken;
+
     private final static Pattern PATTERN__VAR_FILE_PAIR = Pattern.compile(
-        "^(?<varName>[^./\\\\<>!$=]+)=(?<filePath>[^<>!$=]+(?<fileExt>\\.(?:json|properties)))$",
+        "^(?<varName>[^./\\\\<>!$=]+)=(?<filePath>[^<>!$=]+(?<fileExt>\\.(?:" + ThToolData.Format.REGEX + ")))$",
         Pattern.CASE_INSENSITIVE
     );
 
     private final static Pattern PATTERN__VAR_RES_PAIR = Pattern.compile(
-        "^(?<varName>[^./\\\\<>!$=]+)=(?<resourcePath>[^<>!$=]+(?<fileExt>\\.(?:json|properties)))$",
+        "^(?<varName>[^./\\\\<>!$=]+)=(?<resourcePath>[^<>!$=]+(?<fileExt>\\.(?:" + ThToolData.Format.REGEX + ")))$",
         Pattern.CASE_INSENSITIVE
     );
 
