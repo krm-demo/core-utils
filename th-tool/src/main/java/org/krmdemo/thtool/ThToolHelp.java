@@ -168,7 +168,7 @@ public final class ThToolHelp {
             {"cu", "utility methods: cu.capitalize(\"text\"), cu.latex(\"x^2\"), cu.splitWordsList(\"a b\"),"},
             {"", "the environment: cu.env.HOME, system properties: cu.sys[\"java.version\"], the runtime: cu.rt;"},
             {"", "all of it, with signatures: th-tool eval cu.help"},
-            {"files", "files and globs: files.list(\"docs/**/*.md\"), files.json(\"data.json\"), files.text(\"a.txt\")"},
+            {"files", "files and globs: files.list(\"docs/**/*.md\"), files.json(\"data.json\"), files.yaml(\"a.yaml\"), files.xml(\"pom.xml\"), files.text(\"a.txt\")"},
             {"md", "Markdown as HTML: md.file(\"README.md\"), md.html(\"**bold**\")"},
             {"git", "the history of files in git: git.pathHistory(\"docs/*.md\").last"},
             {"tth", "the template being rendered: tth.inputFile, tth.inputLang"},

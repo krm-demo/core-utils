@@ -23,6 +23,7 @@ import java.util.Objects;
  * @param colors      color of each kind of token, {@code #rrggbb}; kinds without a color use the foreground
  * @param ansi        ANSI SGR code of each kind of token (like {@code "34"} for blue); kinds without one stay plain
  * @param mode        how colors are written into HTML and SVG
+ * @param marks       how the two marks of a token look: {@link MarkStyle#NONE} for no marks
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public record DumpTheme(
@@ -31,8 +32,26 @@ public record DumpTheme(
     String foreground,
     Map<DumpToken.Kind, String> colors,
     Map<DumpToken.Kind, String> ansi,
-    Mode mode
+    Mode mode,
+    MarkStyle marks
 ) {
+    /**
+     * How the marks of a {@link DumpToken} look: a read-only part in its own color and italic, a highlighted part on
+     * a background (a marker pen), in HTML, SVG and ANSI. A {@code null} value leaves that mark invisible.
+     *
+     * @param readOnlyColor       text color of a read-only part, {@code #rrggbb}
+     * @param readOnlyAnsi        ANSI SGR codes of a read-only part, like {@code "3;33"} (italic yellow)
+     * @param highlightBackground background of a highlighted part, {@code #rrggbb}
+     * @param highlightAnsi       ANSI SGR codes added to a highlighted part, like {@code "43"} (yellow background)
+     */
+    public record MarkStyle(String readOnlyColor, String readOnlyAnsi, String highlightBackground, String highlightAnsi) {
+        /** marks are not shown */
+        public static final MarkStyle NONE = new MarkStyle(null, null, null, null);
+        /** amber italic for read-only, a light yellow marker for highlights */
+        public static final MarkStyle LIGHT = new MarkStyle("#9a6700", "3;33", "#fff3a3", "43");
+        /** amber italic for read-only, a dark yellow marker for highlights */
+        public static final MarkStyle DARK = new MarkStyle("#d29922", "3;93", "#5a4a00", "43");
+    }
 
     /**
      * How a theme puts its colors into HTML and SVG.
@@ -61,30 +80,112 @@ public record DumpTheme(
         colors = Map.copyOf(colors);
         ansi = Map.copyOf(ansi);
         Objects.requireNonNull(mode, "mode");
+        Objects.requireNonNull(marks, "marks");
+    }
+
+    /**
+     * A theme with the marks of {@link MarkStyle#LIGHT}.
+     *
+     * @param name        a short name used in CSS class names
+     * @param background  background color
+     * @param foreground  default text color
+     * @param colors      color of each kind of token
+     * @param ansi        ANSI SGR code of each kind of token
+     * @param mode        how colors are written into HTML and SVG
+     */
+    public DumpTheme(String name, String background, String foreground,
+                     Map<DumpToken.Kind, String> colors, Map<DumpToken.Kind, String> ansi, Mode mode) {
+        this(name, background, foreground, colors, ansi, mode, MarkStyle.LIGHT);
     }
 
     /** dark blue keys, green strings, blue numbers, purple keywords, grey punctuation on white */
     public static final DumpTheme LIGHT = new DumpTheme("light", "#ffffff", "#1f2328",
         kinds("#808080", "#000080", "#008000", "#1750eb", "#800080", "#800080"),
         kinds("90", "34", "32", "36", "35", "35"),
-        Mode.INLINE);
+        Mode.INLINE, MarkStyle.LIGHT);
 
     /** the look of a dark terminal (GitHub dark colors) */
     public static final DumpTheme DARK = new DumpTheme("dark", "#0d1117", "#e6edf3",
         kinds("#8b949e", "#79c0ff", "#a5d6ff", "#ffa657", "#ff7b72", "#d2a8ff"),
         kinds("90", "94", "96", "93", "91", "95"),
-        Mode.INLINE);
+        Mode.INLINE, MarkStyle.DARK);
 
     /** no colors at all */
     public static final DumpTheme PLAIN = new DumpTheme("plain", "#ffffff", "#000000",
-        Map.of(), Map.of(), Mode.INLINE);
+        Map.of(), Map.of(), Mode.INLINE, MarkStyle.NONE);
 
     /**
      * @param mode how colors are written into HTML and SVG
      * @return the same colors with another {@link Mode}
      */
     public DumpTheme withMode(Mode mode) {
-        return new DumpTheme(name, background, foreground, colors, ansi, mode);
+        return new DumpTheme(name, background, foreground, colors, ansi, mode, marks);
+    }
+
+    /**
+     * @param marks how the marks look
+     * @return the same colors with other marks ({@link MarkStyle#NONE} hides them)
+     */
+    public DumpTheme withMarks(MarkStyle marks) {
+        return new DumpTheme(name, background, foreground, colors, ansi, mode, marks);
+    }
+
+    /**
+     * @param token a token
+     * @return the ANSI SGR codes of that token with its marks, or {@code null} for plain text
+     */
+    String ansiCodes(DumpToken token) {
+        if (token.kind() == DumpToken.Kind.SPACE) {
+            return null;
+        }
+        String code = token.readOnly() && marks.readOnlyAnsi() != null ? marks.readOnlyAnsi() : ansi.get(token.kind());
+        if (token.highlighted() && marks.highlightAnsi() != null) {
+            code = code == null ? marks.highlightAnsi() : code + ";" + marks.highlightAnsi();
+        }
+        return code;
+    }
+
+    /**
+     * @param token a token
+     * @return the CSS declarations of that token with its marks (without the background), or "" for plain text
+     */
+    String cssStyle(DumpToken token) {
+        StringBuilder css = new StringBuilder();
+        if (token.readOnly() && marks.readOnlyColor() != null) {
+            css.append("color:").append(mode == Mode.CSS_VARS
+                ? "var(--cu-dump-read-only," + marks.readOnlyColor() + ")" : marks.readOnlyColor())
+                .append(";font-style:italic");
+        } else if (colored(token.kind())) {
+            css.append("color:").append(cssColor(token.kind()));
+        }
+        return css.toString();
+    }
+
+    /**
+     * @param token a token
+     * @return the CSS value of the background of a highlighted token, or {@code null}
+     */
+    String cssHighlight(DumpToken token) {
+        if (!token.highlighted() || marks.highlightBackground() == null || token.kind() == DumpToken.Kind.SPACE) {
+            return null;
+        }
+        return mode == Mode.CSS_VARS
+            ? "var(--cu-dump-highlight," + marks.highlightBackground() + ")" : marks.highlightBackground();
+    }
+
+    /**
+     * @param token a token
+     * @return the CSS classes of that token with its marks ({@link Mode#CSS_CLASSES}), or "" for plain text
+     */
+    String cssClasses(DumpToken token) {
+        StringBuilder classes = new StringBuilder(colored(token.kind()) ? cssClass(token.kind()) : "");
+        if (token.readOnly() && token.kind() != DumpToken.Kind.SPACE) {
+            classes.append(classes.isEmpty() ? "" : " ").append("cu-dump-read-only");
+        }
+        if (token.highlighted() && token.kind() != DumpToken.Kind.SPACE) {
+            classes.append(classes.isEmpty() ? "" : " ").append("cu-dump-highlight");
+        }
+        return classes.toString();
     }
 
     /**

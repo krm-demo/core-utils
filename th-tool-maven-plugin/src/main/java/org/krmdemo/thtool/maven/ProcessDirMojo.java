@@ -10,18 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Copies a directory and renders its templates on the way:
- * {@code th-tool process-dir --input-dir INPUT --output-dir OUTPUT --clean-output [PATTERN...]}.
- * <pre>
- * &lt;execution&gt;
- *   &lt;id&gt;site&lt;/id&gt;
- *   &lt;goals&gt;&lt;goal&gt;process-dir&lt;/goal&gt;&lt;/goals&gt;
- *   &lt;configuration&gt;
- *     &lt;inputDir&gt;src/site&lt;/inputDir&gt;
- *     &lt;outputDir&gt;${project.build.directory}/site&lt;/outputDir&gt;
- *   &lt;/configuration&gt;
- * &lt;/execution&gt;
- * </pre>
+ * Copies a directory and renders its templates on the way, as th-tool process-dir --input-dir INPUT --output-dir
+ * OUTPUT --clean-output does: the parameters inputDir, outputDir (default target/th-tool), cleanOutput and patterns.
+ * Runs in generate-resources.
+ * Examples: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md#maven
  */
 @Mojo(name = "process-dir", defaultPhase = LifecyclePhase.GENERATE_RESOURCES, threadSafe = true)
 public class ProcessDirMojo extends AbstractThToolMojo {

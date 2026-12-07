@@ -13,11 +13,17 @@ dependencies {
     api(libs.commons.lang3)
     api(libs.commons.text)
     api(libs.commons.io)
+    // JsonPath for the filters and highlights of CuDump (on Jackson trees)
+    implementation(libs.json.path)
 
     // @CU marks the utility classes for the th-tool variable "cu"; only the generated index
     // META-INF/cu/utilities ends up in the jar, so this is not a dependency of core-utils users
     compileOnly(project(":core-utils-index"))
     annotationProcessor(project(":core-utils-index"))
+
+    // the round trip of a Lombok builder (@Jacksonized) in the tests of JsonReadOnly
+    testCompileOnly(libs.lombok)
+    testAnnotationProcessor(libs.lombok)
 
     testImplementation(libs.slf4j.api)
     testRuntimeOnly(libs.logback.classic)

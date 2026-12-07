@@ -148,13 +148,13 @@ class ThymeleafToolCliTest {
         assertThat(run("eval", "--var-file", "x=" + tmp.resolve("missing.json"), "1")).as("after the command").isEqualTo(2);
         assertThat(err()).contains("no file '" + tmp.resolve("missing.json") + "'");
         assertThat(run("--var-file", "x=data.txt", "eval", "1")).isEqualTo(2);
-        assertThat(err()).contains("'data.txt' is neither a .json nor a .properties file");
+        assertThat(err()).contains("'data.txt' is not a .json, .yaml, .yml, .xml or .properties file");
         assertThat(run("--var-file", "x.y=data.json", "eval", "1")).isEqualTo(2);
         assertThat(err()).contains("'x.y' is not a name of a variable");
         assertThat(run("--var-file", "x=" + varsDir.resolve("var-scalar.json"), "eval", "1")).isEqualTo(1);
         assertThat(err()).contains("the JSON is neither an object nor an array");
         assertThat(run("--var-res", "x=wrong.txt", "eval", "1")).isEqualTo(2);
-        assertThat(err()).contains("--var-res x=wrong.txt: 'wrong.txt' is neither a .json nor a .properties file");
+        assertThat(err()).contains("--var-res x=wrong.txt: 'wrong.txt' is not a .json, .yaml, .yml, .xml or .properties file");
         assertThat(run("--var-res", "x=no/such.json", "eval", "1")).isEqualTo(2);
         assertThat(err()).contains("no resource 'no/such.json' on the class path");
         assertThat(runIn(tmp.resolve("readme-file-not-dir"), "eval", "1")).isEqualTo(2);
@@ -413,6 +413,76 @@ class ThymeleafToolCliTest {
         write(in.resolve("image.bin"), "[(${x})]");
         write(in.resolve("sub/other.md"), "[(${list[0]})]");  // not under /sub/*.md? it is: processed
         return in;
+    }
+
+    // ------------------------------------- YAML, XML, stdin --------------------------------------
+
+    @Test
+    void yamlAndXmlFiles() throws IOException {
+        Path yaml = write(tmp.resolve("conf.yaml"), "name: demo\nport: 8080\ntags: [a, b]\n");
+        Path yml = write(tmp.resolve("list.yml"), "- x\n- y\n");
+        Path xml = write(tmp.resolve("pom.xml"),
+            "<project><name>demo</name><dep id=\"a\"/><dep id=\"b\"/><v unit=\"s\">5</v></project>");
+        assertThat(run("--var-file", "c=" + yaml, "--var-file", "l=" + yml, "--var-file", "p=" + xml, "eval",
+            "c.name + ' ' + c.tags[1] + ' ' + l[0] + ' ' + p.dep[1].id + ' ' + p.v.unit + p.v['']"))
+            .as(err()).isZero();
+        assertThat(out()).isEqualTo("demo b x b s5\n");
+        assertThat(run("--var-file", "c=" + yaml, "eval", "c.port + 1")).isZero();
+        assertThat(out()).as("YAML numbers stay numbers").isEqualTo("8081\n");
+        assertThat(run("eval", "files.yaml('" + yaml.toString().replace("\\", "/") + "').port")).isZero();
+        assertThat(out()).isEqualTo("8080\n");
+        assertThat(run("eval", "files.xml('" + xml.toString().replace("\\", "/") + "').name")).isZero();
+        assertThat(out()).isEqualTo("demo\n");
+    }
+
+    @Test
+    void varsDirReadsYamlAndXml() throws IOException {
+        write(varsDir.resolve("var-conf.yaml"), "mode: slow\n");
+        write(varsDir.resolve("var-pom.xml"), "<project><name>demo</name></project>");
+        write(varsDir.resolve("var-one.yml"), "1\n");                        // a single value: skipped
+        assertThat(run("eval", "conf.mode + ' ' + pom.name + ' ' + person.name")).as(err()).isZero();
+        assertThat(out()).isEqualTo("slow demo Ann\n");
+        assertThat(run("eval", "one")).isEqualTo(1);
+        assertThat(err()).startsWith("error: unknown variable 'one'");
+    }
+
+    @Test
+    void standardInput() {
+        assertThat(runWithInput("{\"a\": [1, 2]}", "--var-file", "d=-", "eval", "d.a[1] * 10")).isZero();
+        assertThat(out()).as("JSON").isEqualTo("20\n");
+        assertThat(runWithInput("name: Ann\ntags: [x, y]\n", "--var-file", "d=-", "eval", "d.tags[1]")).isZero();
+        assertThat(out()).as("YAML").isEqualTo("y\n");
+        assertThat(runWithInput("  <r><k>v</k></r>", "--var-file", "d=-", "eval", "d.k")).isZero();
+        assertThat(out()).as("XML").isEqualTo("v\n");
+        assertThat(runWithInput("{}", "--var-file", "a=-", "--var-file", "b=-", "eval", "1")).isEqualTo(2);
+        assertThat(err()).startsWith("error: --var-file b=-: the standard input is read only once\n");
+    }
+
+    @Test
+    void wrongData() throws IOException {
+        Path yaml = write(tmp.resolve("bad.yaml"), "a: [1,\n");
+        assertThat(run("--var-file", "b=" + yaml, "eval", "b")).isEqualTo(1);
+        assertThat(err()).startsWith("error: --var-file b=" + yaml + ": not YAML: while parsing a flow node; expected"
+            + " the node content, but found '<stream end>' (line 2, column 1)\n  hint: check the file with a YAML validator");
+        Path xml = write(tmp.resolve("bad.xml"), "<a><b></a>");
+        assertThat(run("--var-file", "b=" + xml, "eval", "b")).isEqualTo(1);
+        assertThat(err()).startsWith("error: --var-file b=" + xml + ": not XML: Unexpected close tag </a>; expected </b>."
+            + " (line 1, column 10)\n  hint: check the file with an XML validator");
+        Path scalar = write(tmp.resolve("one.yaml"), "7");
+        assertThat(run("--var-file", "s=" + scalar, "eval", "s")).isEqualTo(1);
+        assertThat(err()).contains("the YAML is neither an object nor an array");
+        assertThat(runWithInput("[1,", "--var-file", "d=-", "eval", "d")).isEqualTo(1);
+        assertThat(err()).startsWith("error: --var-file d=-: not YAML: ");
+    }
+
+    private int runWithInput(String input, String... args) {
+        java.io.InputStream stdin = System.in;
+        System.setIn(new java.io.ByteArrayInputStream(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        try {
+            return run(args);
+        } finally {
+            System.setIn(stdin);
+        }
     }
 
     private int run(String... args) {

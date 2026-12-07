@@ -2,11 +2,9 @@ package org.krmdemo.core.dump;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.databind.node.MissingNode;
+import org.krmdemo.core.json.CuJson;
 import org.krmdemo.core.plot.SvgText;
-import org.krmdemo.core.time.CoreDateTimeUtils;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -15,7 +13,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -60,28 +61,60 @@ public final class CuDump {
     }
 
     /**
-     * The Jackson mapper that turns objects into trees: {@code java.time} values and
-     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed.
+     * The Jackson mapper that turns objects into trees: {@link CuJson#MAPPER}, the one that also reads them back
+     * ({@code java.time} values and {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed).
      */
-    public static final ObjectMapper MAPPER = JsonMapper.builder()
-        .addModule(new JavaTimeModule())
-        .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-        .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-        .build();
+    public static final ObjectMapper MAPPER = CuJson.MAPPER;
+
+    /**
+     * How the read-only properties of a dump look: properties that Jackson writes but cannot read back, like a
+     * derived {@code getDurationText()} or {@code isHasEvents()} (see {@link org.krmdemo.core.json.JsonReadOnly}).
+     * The colors are in {@link DumpTheme.MarkStyle}.
+     */
+    public enum ReadOnly {
+        /** like every other property */
+        PLAIN,
+        /** the name of the property is marked (the default) */
+        KEY,
+        /** the name and the value are marked */
+        KEY_AND_VALUE
+    }
+
+    /**
+     * What a highlight by a JsonPath marks.
+     */
+    public enum Part {
+        /** the name of a selected property */
+        KEY,
+        /** the selected value, everything in it */
+        VALUE,
+        /** both */
+        KEY_AND_VALUE
+    }
+
+    private record Highlight(String jsonPath, Part part) {
+    }
+
+    private record Options(DumpTheme theme, String terminalTitle, int fontSize, ReadOnly readOnly,
+                           List<String> only, List<String> except, List<Highlight> highlights) {
+        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, 14, ReadOnly.KEY,
+            List.of(), List.of(), List.of());
+    }
 
     private final Syntax syntax;
     private final JsonNode root;
-    private final DumpTheme theme;
-    private final String terminalTitle;
-    private final int fontSize;
+    private final Set<String> readOnlyAt;
+    private final Options options;
 
-    private CuDump(Syntax syntax, JsonNode root, DumpTheme theme, String terminalTitle, int fontSize) {
+    private CuDump(Syntax syntax, DumpTree.Marked tree, Options options) {
         this.syntax = syntax;
-        this.root = root;
-        this.theme = theme;
-        this.terminalTitle = terminalTitle;
-        this.fontSize = fontSize;
+        this.root = tree.root();
+        this.readOnlyAt = tree.readOnly();
+        this.options = options;
+    }
+
+    private CuDump with(Options options) {
+        return new CuDump(syntax, new DumpTree.Marked(root, readOnlyAt), options);
     }
 
     /**
@@ -89,7 +122,7 @@ public final class CuDump {
      * @return a JSON dump of that object with the {@link DumpTheme#LIGHT} theme
      */
     public static CuDump json(Object value) {
-        return new CuDump(Syntax.JSON, toTree(value), DumpTheme.LIGHT, null, 14);
+        return of(Syntax.JSON, value);
     }
 
     /**
@@ -97,7 +130,7 @@ public final class CuDump {
      * @return a YAML dump of that object with the {@link DumpTheme#LIGHT} theme
      */
     public static CuDump yaml(Object value) {
-        return new CuDump(Syntax.YAML, toTree(value), DumpTheme.LIGHT, null, 14);
+        return of(Syntax.YAML, value);
     }
 
     /**
@@ -106,7 +139,7 @@ public final class CuDump {
      * @return a dump of that object in the given syntax
      */
     public static CuDump of(Syntax syntax, Object value) {
-        return new CuDump(Objects.requireNonNull(syntax, "syntax"), toTree(value), DumpTheme.LIGHT, null, 14);
+        return new CuDump(Objects.requireNonNull(syntax, "syntax"), DumpTree.of(value), Options.DEFAULT);
     }
 
     /**
@@ -122,7 +155,9 @@ public final class CuDump {
      * @return the same dump with other colors
      */
     public CuDump theme(DumpTheme theme) {
-        return new CuDump(syntax, root, Objects.requireNonNull(theme, "theme"), terminalTitle, fontSize);
+        Objects.requireNonNull(theme, "theme");
+        return with(new Options(theme, options.terminalTitle(), options.fontSize(), options.readOnly(),
+            options.only(), options.except(), options.highlights()));
     }
 
     /**
@@ -130,7 +165,8 @@ public final class CuDump {
      * @return the same dump, whose SVG is drawn inside a terminal window
      */
     public CuDump terminal(String title) {
-        return new CuDump(syntax, root, theme, title == null ? "" : title, fontSize);
+        return with(new Options(options.theme(), title == null ? "" : title, options.fontSize(), options.readOnly(),
+            options.only(), options.except(), options.highlights()));
     }
 
     /**
@@ -141,7 +177,75 @@ public final class CuDump {
         if (fontSizePx <= 0) {
             throw new IllegalArgumentException("font size must be positive: " + fontSizePx);
         }
-        return new CuDump(syntax, root, theme, terminalTitle, fontSizePx);
+        return with(new Options(options.theme(), options.terminalTitle(), fontSizePx, options.readOnly(),
+            options.only(), options.except(), options.highlights()));
+    }
+
+    /**
+     * @param readOnly how the read-only properties look ({@link ReadOnly#KEY} by default)
+     * @return the same dump with read-only properties shown so
+     */
+    public CuDump readOnly(ReadOnly readOnly) {
+        Objects.requireNonNull(readOnly, "readOnly");
+        return with(new Options(options.theme(), options.terminalTitle(), options.fontSize(), readOnly,
+            options.only(), options.except(), options.highlights()));
+    }
+
+    /**
+     * Only what these JsonPaths select is dumped, with everything in it and the way to it from the root.
+     *
+     * @param jsonPaths JsonPaths, like {@code $.name} or {@code $.tasks[?(@.done == false)]}
+     * @return the same dump of less
+     */
+    public CuDump only(String... jsonPaths) {
+        return with(new Options(options.theme(), options.terminalTitle(), options.fontSize(), options.readOnly(),
+            concat(options.only(), List.of(checked(jsonPaths))), options.except(), options.highlights()));
+    }
+
+    /**
+     * What these JsonPaths select is left out.
+     *
+     * @param jsonPaths JsonPaths, like {@code $..password} or {@code $.tasks[*].log}
+     * @return the same dump of less
+     */
+    public CuDump except(String... jsonPaths) {
+        return with(new Options(options.theme(), options.terminalTitle(), options.fontSize(), options.readOnly(),
+            options.only(), concat(options.except(), List.of(checked(jsonPaths))), options.highlights()));
+    }
+
+    /**
+     * Highlights the names and the values that a JsonPath selects.
+     *
+     * @param jsonPath a JsonPath, like {@code $..[?(@.balance < 0)].balance}
+     * @return the same dump with a highlight
+     */
+    public CuDump highlight(String jsonPath) {
+        return highlight(jsonPath, Part.KEY_AND_VALUE);
+    }
+
+    /**
+     * @param jsonPath a JsonPath
+     * @param part     what to highlight: the name of a selected property, the value, both
+     * @return the same dump with a highlight
+     */
+    public CuDump highlight(String jsonPath, Part part) {
+        Objects.requireNonNull(part, "part");
+        Highlight highlight = new Highlight(checked(jsonPath)[0], part);
+        return with(new Options(options.theme(), options.terminalTitle(), options.fontSize(), options.readOnly(),
+            options.only(), options.except(), concat(options.highlights(), List.of(highlight))));
+    }
+
+    private static <T> List<T> concat(List<T> list, List<T> more) {
+        List<T> all = new ArrayList<>(list);
+        all.addAll(more);
+        return List.copyOf(all);
+    }
+
+    private static String[] checked(String... jsonPaths) {
+        for (String jsonPath : jsonPaths) {
+            DumpTree.select(MissingNode.getInstance(), Objects.requireNonNull(jsonPath, "jsonPath"));
+        }
+        return jsonPaths;
     }
 
     /**
@@ -155,7 +259,31 @@ public final class CuDump {
      * @return the lines of the dump as tokens (for custom renderers)
      */
     public List<List<DumpToken>> lines() {
-        return syntax == Syntax.JSON ? Layout.JSON.lines(root) : Layout.YAML.lines(root);
+        JsonNode tree = root;
+        Set<String> readOnly = readOnlyAt;
+        Set<String> keys = new LinkedHashSet<>();
+        Set<String> values = new LinkedHashSet<>();
+        for (Highlight highlight : options.highlights()) {
+            Set<String> selected = DumpTree.select(root, highlight.jsonPath());
+            if (highlight.part() != Part.VALUE) {
+                keys.addAll(selected);
+            }
+            if (highlight.part() != Part.KEY) {
+                values.addAll(selected);
+            }
+        }
+        if (!options.only().isEmpty() || !options.except().isEmpty()) {
+            DumpTree.Filtered filtered = DumpTree.filter(root, options.only(), options.except());
+            tree = filtered.root();
+            readOnly = DumpTree.moved(filtered.moved(), readOnly);
+            keys = DumpTree.moved(filtered.moved(), keys);
+            values = DumpTree.moved(filtered.moved(), values);
+        }
+        Layout.Marks marks = new Layout.Marks(
+            options.readOnly() == ReadOnly.PLAIN ? Set.of() : readOnly,
+            options.readOnly() == ReadOnly.KEY_AND_VALUE ? readOnly : Set.of(),
+            keys, values);
+        return syntax == Syntax.JSON ? Layout.JSON.lines(tree, marks) : Layout.YAML.lines(tree, marks);
     }
 
     // -------------------------------------------- text ---------------------------------------------
@@ -184,7 +312,7 @@ public final class CuDump {
                 sb.append('\n');
             }
             for (DumpToken token : line) {
-                String code = token.kind() == DumpToken.Kind.SPACE ? null : theme.ansi().get(token.kind());
+                String code = options.theme().ansiCodes(token);
                 if (code == null) {
                     sb.append(token.text());
                 } else {
@@ -226,26 +354,29 @@ public final class CuDump {
     public String html() {
         StringBuilder sb = new StringBuilder();
         String syntaxClass = "cu-dump-" + syntax.name().toLowerCase(Locale.ROOT);
-        sb.append("<pre class=\"cu-dump ").append(syntaxClass).append(" cu-dump-theme-").append(theme.name()).append('"');
-        if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {
-            sb.append(" style=\"background:").append(theme.cssBackground())
-                .append(";color:").append(theme.cssForeground())
+        sb.append("<pre class=\"cu-dump ").append(syntaxClass).append(" cu-dump-theme-").append(options.theme().name()).append('"');
+        if (options.theme().mode() != DumpTheme.Mode.CSS_CLASSES) {
+            sb.append(" style=\"background:").append(options.theme().cssBackground())
+                .append(";color:").append(options.theme().cssForeground())
                 .append(";font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace")
-                .append(";font-size:").append(fontSize).append("px;padding:0.75em 1em;border-radius:6px\"");
+                .append(";font-size:").append(options.fontSize()).append("px;padding:0.75em 1em;border-radius:6px\"");
         }
         sb.append('>');
         List<List<DumpToken>> lines = lines();
         for (int i = 0; i < lines.size(); i++) {
             for (DumpToken token : lines.get(i)) {
                 String text = Markup.escape(token.text());
-                if (!theme.colored(token.kind())) {
-                    sb.append(text);
-                } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
-                    sb.append("<span class=\"").append(DumpTheme.cssClass(token.kind())).append("\">")
-                        .append(text).append("</span>");
+                DumpTheme theme = options.theme();
+                if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
+                    String classes = theme.cssClasses(token);
+                    sb.append(classes.isEmpty() ? text : "<span class=\"" + classes + "\">" + text + "</span>");
                 } else {
-                    sb.append("<span style=\"color:").append(theme.cssColor(token.kind())).append("\">")
-                        .append(text).append("</span>");
+                    String style = theme.cssStyle(token);
+                    String background = theme.cssHighlight(token);
+                    if (background != null) {
+                        style += (style.isEmpty() ? "" : ";") + "background:" + background;
+                    }
+                    sb.append(style.isEmpty() ? text : "<span style=\"" + style + "\">" + text + "</span>");
                 }
             }
             if (i < lines.size() - 1) {
@@ -286,25 +417,25 @@ public final class CuDump {
         int maxLen = lines.stream()
             .mapToInt(line -> line.stream().mapToInt(t -> t.text().codePointCount(0, t.text().length())).sum())
             .max().orElse(0);
-        double charWidth = fontSize * SvgText.MONO_ADVANCE;
-        double lineHeight = fontSize * 1.3;
-        double pad = fontSize;
-        double barHeight = terminalTitle == null ? 0 : fontSize * 2;
-        long width = Math.round(Math.max(maxLen * charWidth, terminalTitle == null ? 0 : 160) + 2 * pad);
-        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - fontSize));
+        double charWidth = options.fontSize() * SvgText.MONO_ADVANCE;
+        double lineHeight = options.fontSize() * 1.3;
+        double pad = options.fontSize();
+        double barHeight = options.terminalTitle() == null ? 0 : options.fontSize() * 2;
+        long width = Math.round(Math.max(maxLen * charWidth, options.terminalTitle() == null ? 0 : 160) + 2 * pad);
+        long height = Math.round(barHeight + lines.size() * lineHeight + 2 * pad - (lineHeight - options.fontSize()));
 
         StringBuilder sb = new StringBuilder();
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width)
             .append("\" height=\"").append(height).append("\" viewBox=\"0 0 ").append(width).append(' ').append(height)
-            .append("\" font-size=\"").append(fontSize).append("\" role=\"img\" aria-label=\"").append(Markup.escape(
-                terminalTitle == null || terminalTitle.isEmpty() ? syntax + " dump" : terminalTitle))
+            .append("\" font-size=\"").append(options.fontSize()).append("\" role=\"img\" aria-label=\"").append(Markup.escape(
+                options.terminalTitle() == null || options.terminalTitle().isEmpty() ? syntax + " dump" : options.terminalTitle()))
             .append("\">\n");
         sb.append("<desc>").append(Markup.escape(text())).append("</desc>\n");
         sb.append("<rect width=\"").append(width).append("\" height=\"").append(height)
-            .append("\" rx=\"").append(terminalTitle == null ? 6 : 10)
-            .append("\" style=\"fill:").append(theme.cssBackground()).append("\"/>\n");
-        if (terminalTitle != null) {
-            double r = fontSize * 0.42;
+            .append("\" rx=\"").append(options.terminalTitle() == null ? 6 : 10)
+            .append("\" style=\"fill:").append(options.theme().cssBackground()).append("\"/>\n");
+        if (options.terminalTitle() != null) {
+            double r = options.fontSize() * 0.42;
             double cy = barHeight / 2;
             sb.append("<g>");
             String[] dots = {"#ff5f56", "#ffbd2e", "#27c93f"};
@@ -312,27 +443,36 @@ public final class CuDump {
                 sb.append(String.format(Locale.ROOT, "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"%.1f\" fill=\"%s\"/>",
                     pad + i * r * 3.2, cy, r, dots[i]));
             }
-            double titleSize = fontSize * 0.85;
-            double titleW = terminalTitle.codePointCount(0, terminalTitle.length()) * titleSize * SvgText.MONO_ADVANCE;
-            sb.append(SvgText.mono(terminalTitle, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,
-                "style=\"fill:" + theme.cssForeground() + "\" opacity=\"0.7\""));
+            double titleSize = options.fontSize() * 0.85;
+            double titleW = options.terminalTitle().codePointCount(0, options.terminalTitle().length()) * titleSize * SvgText.MONO_ADVANCE;
+            sb.append(SvgText.mono(options.terminalTitle(), (width - titleW) / 2, cy + options.fontSize() * 0.35, titleSize,
+                "style=\"fill:" + options.theme().cssForeground() + "\" opacity=\"0.7\""));
             sb.append("</g>\n");
         }
-        sb.append("<g style=\"fill:").append(theme.cssForeground()).append("\">\n");
+        sb.append("<g style=\"fill:").append(options.theme().cssForeground()).append("\">\n");
         for (int i = 0; i < lines.size(); i++) {
-            double y = barHeight + pad + fontSize * 0.8 + i * lineHeight;
+            double y = barHeight + pad + options.fontSize() * 0.8 + i * lineHeight;
             int column = 0;
             for (DumpToken token : lines.get(i)) {
-                String attrs;
-                if (!theme.colored(token.kind())) {
-                    attrs = "";
-                } else if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
-                    attrs = "class=\"" + DumpTheme.cssClass(token.kind()) + "\"";
-                } else {
-                    attrs = "style=\"fill:" + theme.cssColor(token.kind()) + "\"";
+                DumpTheme theme = options.theme();
+                int length = token.text().codePointCount(0, token.text().length());
+                String background = theme.cssHighlight(token);
+                if (background != null) {
+                    sb.append(String.format(Locale.ROOT,
+                        "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" style=\"fill:%s\"/>",
+                        pad + column * charWidth, y - options.fontSize() * 0.95, length * charWidth, lineHeight,
+                        background));
                 }
-                sb.append(SvgText.mono(token.text(), pad + column * charWidth, y, fontSize, attrs));
-                column += token.text().codePointCount(0, token.text().length());
+                String attrs;
+                if (theme.mode() == DumpTheme.Mode.CSS_CLASSES) {
+                    String classes = theme.cssClasses(token);
+                    attrs = classes.isEmpty() ? "" : "class=\"" + classes + "\"";
+                } else {
+                    String style = theme.cssStyle(token).replace("color:", "fill:");
+                    attrs = style.isEmpty() ? "" : "style=\"" + style + "\"";
+                }
+                sb.append(SvgText.mono(token.text(), pad + column * charWidth, y, options.fontSize(), attrs));
+                column += length;
             }
             sb.append('\n');
         }

@@ -26,6 +26,7 @@ dependencies {
     implementation(platform(libs.jackson.bom))
     implementation(libs.jackson.databind)
     implementation(libs.jackson.xml)
+    implementation(libs.jackson.yaml)   // --var-file person=person.yaml, files.yaml(...)
     implementation(libs.commons.lang3)
     implementation(libs.commons.text)
     implementation(libs.picocli)

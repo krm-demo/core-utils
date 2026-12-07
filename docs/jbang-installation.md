@@ -331,6 +331,25 @@ $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 
 wrote person.html
 ```
 
+Only what JsonPaths select (--except leaves it out):
+
+```console
+$ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
+{
+  "name": "Ann",
+  "langs": [
+    "Java"
+  ]
+}
+```
+
+A picture with what a JsonPath selects highlighted:
+
+```console
+$ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
+wrote todo.svg
+```
+
 Where a name of cu comes from:
 
 ```console
@@ -369,6 +388,20 @@ A JSON file as the variable person:
 ```console
 $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
 Ann
+```
+
+A YAML file as the variable person:
+
+```console
+$ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'
+Kotlin
+```
+
+An XML file: attributes and elements are properties, repeated elements a list:
+
+```console
+$ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
+Ann: Kotlin
 ```
 
 A template with a JSON variable, into a directory (without .th):

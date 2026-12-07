@@ -44,6 +44,9 @@ public abstract class ThToolPlugin implements Plugin<Project> {
     /** the group of the tasks of this plugin */
     public static final String GROUP = "th-tool";
 
+    /** the task that runs th-tool with the command line of its option {@code --args} */
+    public static final String TH_TOOL_TASK = "thTool";
+
     /** the task that renders {@code runtime-info} */
     public static final String RUNTIME_INFO = "thToolRuntimeInfo";
 
@@ -82,6 +85,11 @@ public abstract class ThToolPlugin implements Plugin<Project> {
             task.setGroup(GROUP);
             task.getThToolClasspath().from(thTool);
             task.getWorkingDir().convention(project.getLayout().getProjectDirectory());
+        });
+
+        tasks.register(TH_TOOL_TASK, ThTool.class, task -> {
+            task.setDescription("Runs th-tool with the command line of --args: gradle thTool --args=\"eval '1 + 2'\"");
+            task.getOutputs().upToDateWhen(itself -> false);   // a command line from the shell runs every time
         });
 
         tasks.register(RUNTIME_INFO, ThToolExample.class, task -> {
