@@ -200,7 +200,7 @@ public class GitHelper {
 <span class="fc" id="L200">            repo.getRefDatabase().getRefsByPrefix(Constants.R_TAGS).forEach(tagRef -&gt; {</span>
 <span class="fc" id="L201">                CommitTagInfo cti = new CommitTagInfo(repo, tagRef);</span>
 <span class="fc" id="L202">                CommitInfo ci = commitsMap.get(cti.commitID);</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">                if (ci != null) {</span>
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">                if (ci != null) {</span>
 <span class="fc" id="L204">                    ci.acceptTagInfo(cti);</span>
                 }
 <span class="fc" id="L206">            });</span>
@@ -226,7 +226,7 @@ public class GitHelper {
      *
      * @return new or previously built instance of {@link ReleaseCatalog release-catalog}
      */
-    public ReleaseCatalog getReleaseCatalog() {
+    public synchronized ReleaseCatalog getReleaseCatalog() {
 <span class="fc bfc" id="L230" title="All 2 branches covered.">        if (this.releaseCatalog == null) {</span>
 <span class="fc" id="L231">            this.releaseCatalog = new ReleaseCatalog(this.getGitLog());</span>
         }

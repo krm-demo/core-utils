@@ -250,10 +250,18 @@ public final class ThToolExamples {
                 + &quot; &amp;&amp; th-tool ansi --theme dark --output tests.html tests.txt&quot;,
             &quot;colored output as an HTML page, on a dark background&quot;,
             &quot;&quot;, null, &quot;tests.html&quot;, &quot;ansi&quot;),
-<span class="fc" id="L253">        ex(&quot;th-tool example runtime-info --output runtime-info.html&quot;,</span>
+<span class="fc" id="L253">        ex(&quot;printf '{\&quot;version\&quot;: 2}\\n[0.5, \&quot;o\&quot;, \&quot;$ make\\\\r\\\\n\&quot;]\\n[1.5, \&quot;o\&quot;, \&quot;\\\\u001b[32mdone\\\\u001b[0m\\\\r\\\\n\&quot;]\\n' &gt; demo.cast&quot;</span>
+                + &quot; &amp;&amp; th-tool ansi --title '$ make' --output demo.svg demo.cast&quot;,
+            &quot;a recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back&quot;,
+            &quot;&quot;, null, &quot;demo.svg&quot;, &quot;ansi&quot;),
+<span class="fc" id="L257">        ex(&quot;printf '\\033[32mPASS\\033[0m 12\\n\\033[31mFAIL\\033[0m 1\\n' &gt; tests.txt&quot;</span>
+                + &quot; &amp;&amp; th-tool ansi --typed 0.5 --output tests.svg tests.txt&quot;,
+            &quot;colored output as an SVG whose lines appear one by one&quot;,
+            &quot;&quot;, null, &quot;tests.svg&quot;, &quot;ansi&quot;),
+<span class="fc" id="L261">        ex(&quot;th-tool example runtime-info --output runtime-info.html&quot;,</span>
             &quot;a built-in page: this JVM and its host&quot;,
             &quot;&quot;, null, &quot;runtime-info.html&quot;, MAIN, &quot;example&quot;),
-<span class="fc" id="L256">        ex(&quot;th-tool --version&quot;,</span>
+<span class="fc" id="L264">        ex(&quot;th-tool --version&quot;,</span>
             &quot;the version of th-tool and of Java&quot;,
             &quot;th-tool 21.31.0\nbuilt at 2026-12-04T10:00:00Z\nJava 25.0.1+8-LTS (Eclipse Adoptium)&quot;,
             &quot;th-tool .+\nbuilt at .+\nJava .+&quot;, null)
@@ -264,7 +272,7 @@ public final class ThToolExamples {
      * @return the examples that the help of that command shows
      */
     public static List&lt;Example&gt; of(String commandName) {
-<span class="fc" id="L267">        return ALL.stream().filter(e -&gt; e.isFor(commandName)).toList();</span>
+<span class="fc" id="L275">        return ALL.stream().filter(e -&gt; e.isFor(commandName)).toList();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

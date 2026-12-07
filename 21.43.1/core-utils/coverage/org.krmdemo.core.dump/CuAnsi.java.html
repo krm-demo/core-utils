@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuAnsi.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">CuAnsi.java</span></div><h1>CuAnsi.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.krmdemo.core.plot.SvgText;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.Stream;
+
+/**
+ * Colored output of a command (text with ANSI escape sequences) as plain text, HTML or SVG, for documentation.
+ * &lt;p&gt;
+ * {@cu.dot digraph { rankdir=LR; node [shape=box, fontname=&quot;sans-serif&quot;, fontsize=11];
+ *   &quot;text with ESC[...m&quot; -&gt; &quot;lines of spans&quot;; &quot;lines of spans&quot; -&gt; text; &quot;lines of spans&quot; -&gt; html;
+ *   &quot;lines of spans&quot; -&gt; svg }}
+ * &lt;p&gt;
+ * The text is read the way a terminal shows it: SGR sequences ({@code ESC[...m}) give the style of the text that
+ * follows (bold, dim, italic, underline, strike-through, inverse, 16 colors and their bright variants, 256 colors and
+ * 24-bit colors, for the text and its background); every other escape sequence (cursor moves, erasing, titles and
+ * links of OSC) is skipped safely. {@code \r\n} and {@code \n} end a line, a lone {@code \r} returns to the start of
+ * the line (what progress bars do), {@code \b} steps back, a tab goes to the next multiple of 8.
+ *
+ * {@snippet :
+ * String out = &quot;This is a \u001B[31mred fragment\u001B[39m of text&quot;;
+ * CuAnsi.of(out).text();                                         // This is a red fragment of text
+ * CuAnsi.of(out).html();                                         // &lt;pre class=&quot;cu-ansi ...&quot;&gt; with a red span
+ * CuAnsi.of(out).theme(DumpTheme.DARK).terminal(&quot;$ ./run.sh&quot;).svg(); // a picture of a terminal window
+ * }
+ * &lt;p&gt;
+ * The 16 standard colors come from a {@link Palette}: {@link Palette#LIGHT} on a light theme, {@link Palette#DARK}
+ * on a dark one, unless {@link #palette(Palette)} chooses another. The {@link DumpTheme.Mode} of the theme decides
+ * how they get into HTML and SVG, as in {@link CuDump}: hex colors, CSS variables {@code --cu-ansi-0} ...
+ * {@code --cu-ansi-15} with the hex colors as fallbacks, or CSS classes ({@link #styleSheet()}). Colors out of the
+ * 16 (256 colors and 24-bit) are always written as hex colors.
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+public final class CuAnsi {
+
+    /**
+     * A color of ANSI text: one of the 256 colors of the palette (0-15 standard and bright, 16-231 the 6x6x6 cube,
+     * 232-255 greys), or a 24-bit color.
+     *
+     * @param index the index in the 256 colors, or {@code -1} for a 24-bit color
+     * @param rgb   the 24-bit color {@code 0xRRGGBB} (only when {@code index == -1})
+     */
+    public record Color(int index, int rgb) {
+        /**
+         * @param index the index in the 256 colors, or {@code -1} for a 24-bit color
+         * @param rgb   the 24-bit color {@code 0xRRGGBB} (only when {@code index == -1})
+         */
+<span class="fc" id="L62">        public Color {</span>
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">            if (index &lt; -1 || index &gt; 255) {</span>
+<span class="fc" id="L64">                throw new IllegalArgumentException(&quot;color index must be in 0..255: &quot; + index);</span>
+            }
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            rgb = index == -1 ? rgb &amp; 0xFFFFFF : 0;</span>
+<span class="fc" id="L67">        }</span>
+
+        /**
+         * @param index the index in the 256 colors: 0-7 standard, 8-15 bright, 16-231 the cube, 232-255 greys
+         * @return that color of the palette
+         */
+        public static Color indexed(int index) {
+<span class="fc" id="L74">            return new Color(index, 0);</span>
+        }
+
+        /**
+         * @param r red, 0-255
+         * @param g green, 0-255
+         * @param b blue, 0-255
+         * @return a 24-bit color
+         */
+        public static Color rgb(int r, int g, int b) {
+<span class="fc" id="L84">            return new Color(-1, (clamp(r) &lt;&lt; 16) | (clamp(g) &lt;&lt; 8) | clamp(b));</span>
+        }
+
+        /**
+         * @return {@code true} for one of the 16 colors of a {@link Palette}
+         */
+        public boolean standard() {
+<span class="pc bpc" id="L91" title="1 of 4 branches missed.">            return index &gt;= 0 &amp;&amp; index &lt; 16;</span>
+        }
+
+        /**
+         * @param palette the 16 standard colors
+         * @return the color as {@code #rrggbb}
+         */
+        public String hex(Palette palette) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (index == -1) {</span>
+<span class="fc" id="L100">                return String.format(Locale.ROOT, &quot;#%06x&quot;, rgb);</span>
+            }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (index &lt; 16) {</span>
+<span class="fc" id="L103">                return palette.colors().get(index);</span>
+            }
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (index &lt; 232) {</span>
+<span class="fc" id="L106">                int[] levels = {0, 95, 135, 175, 215, 255};</span>
+<span class="fc" id="L107">                int i = index - 16;</span>
+<span class="fc" id="L108">                return String.format(Locale.ROOT, &quot;#%02x%02x%02x&quot;, levels[i / 36], levels[i / 6 % 6], levels[i % 6]);</span>
+            }
+<span class="fc" id="L110">            int grey = 8 + 10 * (index - 232);</span>
+<span class="fc" id="L111">            return String.format(Locale.ROOT, &quot;#%02x%02x%02x&quot;, grey, grey, grey);</span>
+        }
+
+        private static int clamp(int value) {
+<span class="fc" id="L115">            return Math.max(0, Math.min(255, value));</span>
+        }
+    }
+
+    /**
+     * The style of a piece of ANSI text, as SGR sequences set it.
+     *
+     * @param foreground the color of the text, {@code null} for the default one
+     * @param background the color of the background, {@code null} for the default one
+     * @param bold       bold (SGR 1)
+     * @param dim        dim, faint (SGR 2)
+     * @param italic     italic (SGR 3)
+     * @param underline  underlined (SGR 4, 21)
+     * @param strike     struck through (SGR 9)
+     * @param inverse    the colors of the text and the background swapped (SGR 7)
+     */
+<span class="fc" id="L131">    public record Style(Color foreground, Color background, boolean bold, boolean dim, boolean italic,</span>
+                        boolean underline, boolean strike, boolean inverse) {
+
+        /** no colors, no attributes: what {@code ESC[0m} gives */
+<span class="fc" id="L135">        public static final Style PLAIN = new Style(null, null, false, false, false, false, false, false);</span>
+
+        /**
+         * @return {@code true} if this style shows nothing special
+         */
+        public boolean plain() {
+<span class="nc" id="L141">            return equals(PLAIN);</span>
+        }
+
+        Style fg(Color color) {
+<span class="fc" id="L145">            return new Style(color, background, bold, dim, italic, underline, strike, inverse);</span>
+        }
+
+        Style bg(Color color) {
+<span class="fc" id="L149">            return new Style(foreground, color, bold, dim, italic, underline, strike, inverse);</span>
+        }
+
+        Style intensity(boolean bold, boolean dim) {
+<span class="fc" id="L153">            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);</span>
+        }
+
+        Style italic(boolean italic) {
+<span class="fc" id="L157">            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);</span>
+        }
+
+        Style underline(boolean underline) {
+<span class="fc" id="L161">            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);</span>
+        }
+
+        Style strike(boolean strike) {
+<span class="fc" id="L165">            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);</span>
+        }
+
+        Style inverse(boolean inverse) {
+<span class="fc" id="L169">            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);</span>
+        }
+    }
+
+    /**
+     * A piece of a line with one style.
+     *
+     * @param text  the text, without escape sequences
+     * @param style its style
+     */
+    public record Span(String text, Style style) {
+        /**
+         * @param text  the text, without escape sequences
+         * @param style its style
+         */
+<span class="fc" id="L184">        public Span {</span>
+<span class="fc" id="L185">            Objects.requireNonNull(text, &quot;text&quot;);</span>
+<span class="fc" id="L186">            Objects.requireNonNull(style, &quot;style&quot;);</span>
+<span class="fc" id="L187">        }</span>
+
+        /**
+         * @return the width of the text in characters (code points)
+         */
+        public int length() {
+<span class="fc" id="L193">            return text.codePointCount(0, text.length());</span>
+        }
+    }
+
+    /**
+     * The 16 standard colors of a terminal: black, red, green, yellow, blue, magenta, cyan, white, then the bright
+     * ones in the same order.
+     *
+     * @param name   a short name
+     * @param colors 16 colors {@code #rrggbb}
+     */
+    public record Palette(String name, List&lt;String&gt; colors) {
+        /** the light terminal of VS Code */
+<span class="fc" id="L206">        public static final Palette LIGHT = new Palette(&quot;light&quot;, List.of(</span>
+            &quot;#000000&quot;, &quot;#cd3131&quot;, &quot;#00bc00&quot;, &quot;#949800&quot;, &quot;#0451a5&quot;, &quot;#bc05bc&quot;, &quot;#0598bc&quot;, &quot;#555555&quot;,
+            &quot;#666666&quot;, &quot;#cd3131&quot;, &quot;#14ce14&quot;, &quot;#b5ba00&quot;, &quot;#0451a5&quot;, &quot;#bc05bc&quot;, &quot;#0598bc&quot;, &quot;#a5a5a5&quot;));
+        /** the dark terminal of VS Code */
+<span class="fc" id="L210">        public static final Palette DARK = new Palette(&quot;dark&quot;, List.of(</span>
+            &quot;#000000&quot;, &quot;#cd3131&quot;, &quot;#0dbc79&quot;, &quot;#e5e510&quot;, &quot;#2472c8&quot;, &quot;#bc3fbc&quot;, &quot;#11a8cd&quot;, &quot;#e5e5e5&quot;,
+            &quot;#666666&quot;, &quot;#f14c4c&quot;, &quot;#23d18b&quot;, &quot;#f5f543&quot;, &quot;#3b8eea&quot;, &quot;#d670d6&quot;, &quot;#29b8db&quot;, &quot;#e5e5e5&quot;));
+
+        /**
+         * @param name   a short name
+         * @param colors 16 colors {@code #rrggbb}
+         */
+<span class="fc" id="L218">        public Palette {</span>
+<span class="fc" id="L219">            Objects.requireNonNull(name, &quot;name&quot;);</span>
+<span class="fc" id="L220">            colors = List.copyOf(colors);</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (colors.size() != 16) {</span>
+<span class="fc" id="L222">                throw new IllegalArgumentException(&quot;a palette has 16 colors, not &quot; + colors.size());</span>
+            }
+<span class="fc" id="L224">        }</span>
+    }
+
+<span class="fc" id="L227">    private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize) {</span>
+<span class="fc" id="L228">        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14);</span>
+    }
+
+    private final List&lt;List&lt;Span&gt;&gt; lines;
+    private final List&lt;Step&gt; steps;
+    private final Options options;
+
+<span class="fc" id="L235">    private CuAnsi(List&lt;List&lt;Span&gt;&gt; lines, List&lt;Step&gt; steps, Options options) {</span>
+<span class="fc" id="L236">        this.lines = lines;</span>
+<span class="fc" id="L237">        this.steps = steps;</span>
+<span class="fc" id="L238">        this.options = options;</span>
+<span class="fc" id="L239">    }</span>
+
+    /**
+     * One moment of a recording: what the screen shows from this time on.
+     *
+     * @param time  seconds from the start
+     * @param lines the lines of the screen at that time
+     */
+<span class="fc" id="L247">    private record Step(double time, List&lt;List&lt;Span&gt;&gt; lines) {</span>
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences, like the output of a command
+     * @return that text, ready to render, with the {@link DumpTheme#LIGHT} theme
+     */
+    public static CuAnsi of(String ansiText) {
+<span class="fc" id="L255">        return new CuAnsi(parse(Objects.requireNonNull(ansiText, &quot;ansiText&quot;)), null, Options.DEFAULT);</span>
+    }
+
+    /**
+     * @param ansiText text with ANSI escape sequences
+     * @return the text without them, as a terminal shows it
+     */
+    public static String strip(String ansiText) {
+<span class="fc" id="L263">        return of(ansiText).text();</span>
+    }
+
+    /**
+     * @param theme the background, the default text color and the {@link DumpTheme.Mode}; its marks do not matter
+     * @return the same text with other colors
+     */
+    public CuAnsi theme(DumpTheme theme) {
+<span class="fc" id="L271">        Objects.requireNonNull(theme, &quot;theme&quot;);</span>
+<span class="fc" id="L272">        return new CuAnsi(lines, steps, new Options(theme, options.palette(), options.terminalTitle(), options.fontSize()));</span>
+    }
+
+    /**
+     * @param palette the 16 standard colors, or {@code null} to choose by the background of the theme
+     * @return the same text with other standard colors
+     */
+    public CuAnsi palette(Palette palette) {
+<span class="fc" id="L280">        return new CuAnsi(lines, steps, new Options(options.theme(), palette, options.terminalTitle(), options.fontSize()));</span>
+    }
+
+    /**
+     * @param title the title of the window (like the command that printed the text), or {@code null}
+     * @return the same text, whose SVG is drawn inside a terminal window
+     */
+    public CuAnsi terminal(String title) {
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        return new CuAnsi(lines, steps, new Options(options.theme(), options.palette(), title == null ? &quot;&quot; : title,</span>
+<span class="fc" id="L289">            options.fontSize()));</span>
+    }
+
+    /**
+     * @param fontSizePx font size of HTML and SVG output in pixels
+     * @return the same text with another font size
+     */
+    public CuAnsi fontSize(int fontSizePx) {
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (fontSizePx &lt;= 0) {</span>
+<span class="fc" id="L298">            throw new IllegalArgumentException(&quot;font size must be positive: &quot; + fontSizePx);</span>
+        }
+<span class="fc" id="L300">        return new CuAnsi(lines, steps, new Options(options.theme(), options.palette(), options.terminalTitle(), fontSizePx));</span>
+    }
+
+    /**
+     * @return the 16 standard colors in use: the chosen ones, or those that fit the background of the theme
+     */
+    public Palette palette() {
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        if (options.palette() != null) {</span>
+<span class="fc" id="L308">            return options.palette();</span>
+        }
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        return luminance(options.theme().background()) &lt; 0.5 ? Palette.DARK : Palette.LIGHT;</span>
+    }
+
+    /**
+     * @return the lines of the text as spans of one style (for custom renderers)
+     */
+    public List&lt;List&lt;Span&gt;&gt; lines() {
+<span class="fc" id="L317">        return lines;</span>
+    }
+
+    // ------------------------------------------- parsing -------------------------------------------
+
+    private static final char ESC = '\u001B';
+
+    private static List&lt;List&lt;Span&gt;&gt; parse(String text) {
+<span class="fc" id="L325">        Screen screen = new Screen();</span>
+<span class="fc" id="L326">        int i = 0;</span>
+<span class="fc" id="L327">        int n = text.length();</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">        while (i &lt; n) {</span>
+<span class="fc" id="L329">            char c = text.charAt(i);</span>
+<span class="fc bfc" id="L330" title="All 4 branches covered.">            if (c == ESC || c == '\u009B') {</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">                i = c == ESC ? escape(text, i + 1, screen) : csi(text, i + 1, screen);</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">            } else if (c == '\r') {</span>
+<span class="pc bpc" id="L333" title="1 of 4 branches missed.">                if (i + 1 &lt; n &amp;&amp; text.charAt(i + 1) == '\n') {</span>
+<span class="fc" id="L334">                    i++;</span>
+<span class="fc" id="L335">                    screen.newLine();</span>
+                } else {
+<span class="fc" id="L337">                    screen.column = 0;</span>
+                }
+<span class="fc" id="L339">                i++;</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            } else if (c == '\n') {</span>
+<span class="fc" id="L341">                screen.newLine();</span>
+<span class="fc" id="L342">                i++;</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">            } else if (c == '\t') {</span>
+<span class="fc" id="L344">                screen.tab();</span>
+<span class="fc" id="L345">                i++;</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">            } else if (c == '\b') {</span>
+<span class="fc" id="L347">                screen.column = Math.max(0, screen.column - 1);</span>
+<span class="fc" id="L348">                i++;</span>
+<span class="pc bpc" id="L349" title="3 of 8 branches missed.">            } else if (c &lt; 0x20 || c == 0x7F || (c &gt;= 0x80 &amp;&amp; c &lt; 0xA0)) {</span>
+<span class="fc" id="L350">                i++; // other control characters (BEL and so on) show nothing</span>
+            } else {
+<span class="fc" id="L352">                int cp = text.codePointAt(i);</span>
+<span class="fc" id="L353">                screen.put(cp);</span>
+<span class="fc" id="L354">                i += Character.charCount(cp);</span>
+            }
+<span class="fc" id="L356">        }</span>
+<span class="fc" id="L357">        return screen.lines();</span>
+    }
+
+    /**
+     * @param text  the text
+     * @param i     the position after ESC
+     * @param screen where the style is kept
+     * @return the position after the escape sequence
+     */
+    private static int escape(String text, int i, Screen screen) {
+<span class="fc bfc" id="L367" title="All 2 branches covered.">        if (i &gt;= text.length()) {</span>
+<span class="fc" id="L368">            return i;</span>
+        }
+<span class="fc" id="L370">        char c = text.charAt(i);</span>
+<span class="fc bfc" id="L371" title="All 3 branches covered.">        return switch (c) {</span>
+<span class="fc" id="L372">            case '[' -&gt; csi(text, i + 1, screen);</span>
+<span class="fc bfc" id="L373" title="All 2 branches covered.">            case ']', 'P', 'X', '^', '_' -&gt; stringEnd(text, i + 1, c == ']');</span>
+            default -&gt; {
+                // ESC with intermediate bytes (like ESC ( B), then one final byte
+<span class="pc bpc" id="L376" title="2 of 6 branches missed.">                while (i &lt; text.length() &amp;&amp; text.charAt(i) &gt;= 0x20 &amp;&amp; text.charAt(i) &lt;= 0x2F) {</span>
+<span class="fc" id="L377">                    i++;</span>
+                }
+<span class="fc" id="L379">                yield Math.min(text.length(), i + 1);</span>
+            }
+        };
+    }
+
+    /**
+     * Skips a control sequence ({@code ESC [ params intermediates final}) and applies it, if it is SGR.
+     */
+    private static int csi(String text, int i, Screen screen) {
+<span class="fc" id="L388">        int start = i;</span>
+<span class="pc bpc" id="L389" title="1 of 6 branches missed.">        while (i &lt; text.length() &amp;&amp; text.charAt(i) &gt;= 0x30 &amp;&amp; text.charAt(i) &lt;= 0x3F) {</span>
+<span class="fc" id="L390">            i++;</span>
+        }
+<span class="fc" id="L392">        String params = text.substring(start, i);</span>
+<span class="pc bpc" id="L393" title="2 of 6 branches missed.">        while (i &lt; text.length() &amp;&amp; text.charAt(i) &gt;= 0x20 &amp;&amp; text.charAt(i) &lt;= 0x2F) {</span>
+<span class="nc" id="L394">            i++;</span>
+        }
+<span class="fc bfc" id="L396" title="All 2 branches covered.">        if (i &gt;= text.length()) {</span>
+<span class="fc" id="L397">            return i; // a sequence cut off at the end</span>
+        }
+<span class="fc" id="L399">        char fin = text.charAt(i);</span>
+<span class="pc bpc" id="L400" title="2 of 8 branches missed.">        if (fin == 'm' &amp;&amp; (params.isEmpty() || Character.isDigit(params.charAt(0)) || params.charAt(0) == ';')) {</span>
+<span class="fc" id="L401">            screen.style = sgr(screen.style, params);</span>
+        }
+<span class="pc bpc" id="L403" title="2 of 4 branches missed.">        return fin &gt;= 0x40 &amp;&amp; fin &lt;= 0x7E ? i + 1 : i;</span>
+    }
+
+    /**
+     * Skips a string of OSC (ended by BEL or ST) or of DCS, SOS, PM, APC (ended by ST, {@code ESC \}).
+     */
+    private static int stringEnd(String text, int i, boolean belEnds) {
+<span class="fc bfc" id="L410" title="All 2 branches covered.">        while (i &lt; text.length()) {</span>
+<span class="fc" id="L411">            char c = text.charAt(i);</span>
+<span class="pc bpc" id="L412" title="1 of 6 branches missed.">            if (belEnds &amp;&amp; c == '\u0007' || c == '\u009C') {</span>
+<span class="fc" id="L413">                return i + 1;</span>
+            }
+<span class="pc bpc" id="L415" title="2 of 6 branches missed.">            if (c == ESC &amp;&amp; i + 1 &lt; text.length() &amp;&amp; text.charAt(i + 1) == '\\') {</span>
+<span class="fc" id="L416">                return i + 2;</span>
+            }
+<span class="fc" id="L418">            i++;</span>
+<span class="fc" id="L419">        }</span>
+<span class="fc" id="L420">        return i;</span>
+    }
+
+    /**
+     * @param style  the style before
+     * @param params the parameters of {@code ESC[...m}, like {@code 1;38;5;208} or {@code 38:2::255:0:0}
+     * @return the style after
+     */
+    static Style sgr(Style style, String params) {
+<span class="fc" id="L429">        String[] parts = params.split(&quot;;&quot;, -1);</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">        for (int k = 0; k &lt; parts.length; k++) {</span>
+<span class="fc" id="L431">            String part = parts[k];</span>
+<span class="fc" id="L432">            String[] sub = part.split(&quot;:&quot;, -1);</span>
+<span class="fc" id="L433">            int code = number(sub[0]);</span>
+<span class="fc bfc" id="L434" title="All 17 branches covered.">            switch (code) {</span>
+<span class="fc" id="L435">                case 0 -&gt; style = Style.PLAIN;</span>
+<span class="fc" id="L436">                case 1 -&gt; style = style.intensity(true, style.dim());</span>
+<span class="fc" id="L437">                case 2 -&gt; style = style.intensity(style.bold(), true);</span>
+<span class="fc" id="L438">                case 3 -&gt; style = style.italic(true);</span>
+<span class="fc bfc" id="L439" title="All 4 branches covered.">                case 4 -&gt; style = style.underline(sub.length &lt; 2 || number(sub[1]) != 0);</span>
+<span class="fc" id="L440">                case 7 -&gt; style = style.inverse(true);</span>
+<span class="fc" id="L441">                case 9 -&gt; style = style.strike(true);</span>
+<span class="fc" id="L442">                case 21 -&gt; style = style.underline(true);</span>
+<span class="fc" id="L443">                case 22 -&gt; style = style.intensity(false, false);</span>
+<span class="fc" id="L444">                case 23 -&gt; style = style.italic(false);</span>
+<span class="fc" id="L445">                case 24 -&gt; style = style.underline(false);</span>
+<span class="fc" id="L446">                case 27 -&gt; style = style.inverse(false);</span>
+<span class="fc" id="L447">                case 29 -&gt; style = style.strike(false);</span>
+<span class="fc" id="L448">                case 39 -&gt; style = style.fg(null);</span>
+<span class="fc" id="L449">                case 49 -&gt; style = style.bg(null);</span>
+                case 38, 48, 58 -&gt; {
+<span class="fc bfc" id="L451" title="All 2 branches covered.">                    ExtColor ext = sub.length &gt; 1 ? extColor(sub, 1, true) : extColor(parts, k + 1, false);</span>
+<span class="fc bfc" id="L452" title="All 2 branches covered.">                    if (sub.length == 1) {</span>
+<span class="fc" id="L453">                        k += ext.used();</span>
+                    }
+<span class="fc bfc" id="L455" title="All 2 branches covered.">                    if (code == 38) {</span>
+<span class="fc" id="L456">                        style = style.fg(ext.color());</span>
+<span class="fc bfc" id="L457" title="All 2 branches covered.">                    } else if (code == 48) {</span>
+<span class="fc" id="L458">                        style = style.bg(ext.color());</span>
+                    } // 58 is the color of an underline: read and ignored
+<span class="fc" id="L460">                }</span>
+                default -&gt; {
+<span class="fc bfc" id="L462" title="All 4 branches covered.">                    if (code &gt;= 30 &amp;&amp; code &lt;= 37) {</span>
+<span class="fc" id="L463">                        style = style.fg(Color.indexed(code - 30));</span>
+<span class="fc bfc" id="L464" title="All 4 branches covered.">                    } else if (code &gt;= 40 &amp;&amp; code &lt;= 47) {</span>
+<span class="fc" id="L465">                        style = style.bg(Color.indexed(code - 40));</span>
+<span class="fc bfc" id="L466" title="All 4 branches covered.">                    } else if (code &gt;= 90 &amp;&amp; code &lt;= 97) {</span>
+<span class="fc" id="L467">                        style = style.fg(Color.indexed(code - 90 + 8));</span>
+<span class="pc bpc" id="L468" title="1 of 4 branches missed.">                    } else if (code &gt;= 100 &amp;&amp; code &lt;= 107) {</span>
+<span class="fc" id="L469">                        style = style.bg(Color.indexed(code - 100 + 8));</span>
+                    } // blinking, hidden, fonts and the rest are ignored
+                }
+            }
+        }
+<span class="fc" id="L474">        return style;</span>
+    }
+
+<span class="fc" id="L477">    private record ExtColor(Color color, int used) {</span>
+    }
+
+    /**
+     * Reads {@code 5;n} or {@code 2;r;g;b} (also {@code 2;colorspace;r;g;b} of the colon form).
+     */
+    private static ExtColor extColor(String[] p, int from, boolean colons) {
+<span class="fc bfc" id="L484" title="All 2 branches covered.">        if (from &gt;= p.length) {</span>
+<span class="fc" id="L485">            return new ExtColor(null, 0);</span>
+        }
+<span class="fc" id="L487">        int kind = number(p[from]);</span>
+<span class="fc bfc" id="L488" title="All 4 branches covered.">        if (kind == 5 &amp;&amp; from + 1 &lt; p.length) {</span>
+<span class="fc" id="L489">            int index = number(p[from + 1]);</span>
+<span class="pc bpc" id="L490" title="2 of 4 branches missed.">            return new ExtColor(index &gt;= 0 &amp;&amp; index &lt;= 255 ? Color.indexed(index) : null, 2);</span>
+        }
+<span class="fc bfc" id="L492" title="All 2 branches covered.">        if (kind == 2) {</span>
+<span class="fc" id="L493">            int rest = p.length - from - 1;</span>
+<span class="fc bfc" id="L494" title="All 4 branches covered.">            int skip = colons &amp;&amp; rest &gt;= 4 ? 1 : 0; // 38:2:&lt;colorspace&gt;:r:g:b</span>
+<span class="fc bfc" id="L495" title="All 2 branches covered.">            if (rest &gt;= 3 + skip) {</span>
+<span class="fc" id="L496">                int at = from + 1 + skip;</span>
+<span class="fc" id="L497">                return new ExtColor(Color.rgb(number(p[at]), number(p[at + 1]), number(p[at + 2])), 4 + skip);</span>
+            }
+<span class="fc" id="L499">            return new ExtColor(null, 1 + rest);</span>
+        }
+<span class="fc" id="L501">        return new ExtColor(null, 1);</span>
+    }
+
+    private static int number(String s) {
+<span class="fc bfc" id="L505" title="All 2 branches covered.">        if (s.isEmpty()) {</span>
+<span class="fc" id="L506">            return 0;</span>
+        }
+        try {
+<span class="fc" id="L509">            return Integer.parseInt(s);</span>
+<span class="fc" id="L510">        } catch (NumberFormatException nfEx) {</span>
+<span class="fc" id="L511">            return -1;</span>
+        }
+    }
+
+    /**
+     * The lines of characters as a terminal fills them, with the cursor and the current style.
+     */
+<span class="fc" id="L518">    private static final class Screen {</span>
+<span class="fc" id="L519">        private record Cell(int codePoint, Style style) {</span>
+        }
+
+<span class="fc" id="L522">        private static final Cell BLANK = new Cell(' ', Style.PLAIN);</span>
+
+<span class="fc" id="L524">        private final List&lt;List&lt;Cell&gt;&gt; rows = new ArrayList&lt;&gt;(List.of(new ArrayList&lt;&gt;()));</span>
+        private int column;
+<span class="fc" id="L526">        private Style style = Style.PLAIN;</span>
+
+        void put(int codePoint) {
+<span class="fc" id="L529">            List&lt;Cell&gt; row = rows.getLast();</span>
+<span class="fc bfc" id="L530" title="All 2 branches covered.">            while (row.size() &lt; column) {</span>
+<span class="fc" id="L531">                row.add(BLANK);</span>
+            }
+<span class="fc" id="L533">            Cell cell = new Cell(codePoint, style);</span>
+<span class="fc bfc" id="L534" title="All 2 branches covered.">            if (column &lt; row.size()) {</span>
+<span class="fc" id="L535">                row.set(column, cell);</span>
+            } else {
+<span class="fc" id="L537">                row.add(cell);</span>
+            }
+<span class="fc" id="L539">            column++;</span>
+<span class="fc" id="L540">        }</span>
+
+        void tab() {
+<span class="fc" id="L543">            column = (column / 8 + 1) * 8; // the cells it passes stay as they are (blank when new)</span>
+<span class="fc" id="L544">        }</span>
+
+        void newLine() {
+<span class="fc" id="L547">            rows.add(new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L548">            column = 0;</span>
+<span class="fc" id="L549">        }</span>
+
+        List&lt;List&lt;Span&gt;&gt; lines() {
+<span class="fc" id="L552">            List&lt;List&lt;Cell&gt;&gt; all = rows;</span>
+<span class="fc bfc" id="L553" title="All 4 branches covered.">            if (all.size() &gt; 1 &amp;&amp; all.getLast().isEmpty()) {</span>
+<span class="fc" id="L554">                all = all.subList(0, all.size() - 1); // the text ended with a line break</span>
+            }
+<span class="fc" id="L556">            List&lt;List&lt;Span&gt;&gt; result = new ArrayList&lt;&gt;(all.size());</span>
+<span class="fc bfc" id="L557" title="All 2 branches covered.">            for (List&lt;Cell&gt; row : all) {</span>
+<span class="fc" id="L558">                List&lt;Span&gt; spans = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L559">                StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L560">                Style current = null;</span>
+<span class="fc bfc" id="L561" title="All 2 branches covered.">                for (Cell cell : row) {</span>
+<span class="fc bfc" id="L562" title="All 4 branches covered.">                    if (current != null &amp;&amp; !cell.style().equals(current)) {</span>
+<span class="fc" id="L563">                        spans.add(new Span(sb.toString(), current));</span>
+<span class="fc" id="L564">                        sb.setLength(0);</span>
+                    }
+<span class="fc" id="L566">                    current = cell.style();</span>
+<span class="fc" id="L567">                    sb.appendCodePoint(cell.codePoint());</span>
+<span class="fc" id="L568">                }</span>
+<span class="fc bfc" id="L569" title="All 2 branches covered.">                if (current != null) {</span>
+<span class="fc" id="L570">                    spans.add(new Span(sb.toString(), current));</span>
+                }
+<span class="fc" id="L572">                result.add(List.copyOf(spans));</span>
+<span class="fc" id="L573">            }</span>
+<span class="fc" id="L574">            return List.copyOf(result);</span>
+        }
+    }
+
+    // -------------------------------------------- text ---------------------------------------------
+
+    /**
+     * @return the text without escape sequences, lines separated by {@code '\n'}, without a line break at the end
+     */
+    public String text() {
+<span class="fc" id="L584">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L585" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc bfc" id="L586" title="All 2 branches covered.">            if (i &gt; 0) {</span>
+<span class="fc" id="L587">                sb.append('\n');</span>
+            }
+<span class="fc" id="L589">            lines.get(i).forEach(span -&gt; sb.append(span.text()));</span>
+        }
+<span class="fc" id="L591">        return sb.toString();</span>
+    }
+
+    // -------------------------------------------- colors -------------------------------------------
+
+    /**
+     * The colors and the attributes of a span, as CSS values or classes.
+     */
+<span class="fc" id="L599">    private record Look(String fg, String bg, List&lt;String&gt; classes) {</span>
+    }
+
+    private Look look(Style style) {
+<span class="fc" id="L603">        DumpTheme theme = options.theme();</span>
+<span class="fc bfc" id="L604" title="All 2 branches covered.">        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;</span>
+<span class="fc" id="L605">        List&lt;String&gt; names = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L606" title="All 2 branches covered.">        Color fgColor = style.inverse() ? style.background() : style.foreground();</span>
+<span class="fc bfc" id="L607" title="All 2 branches covered.">        Color bgColor = style.inverse() ? style.foreground() : style.background();</span>
+<span class="fc" id="L608">        String fg = null;</span>
+<span class="fc" id="L609">        String bg = null;</span>
+<span class="fc bfc" id="L610" title="All 2 branches covered.">        if (fgColor != null) {</span>
+<span class="pc bpc" id="L611" title="1 of 4 branches missed.">            if (classes &amp;&amp; fgColor.standard()) {</span>
+<span class="fc" id="L612">                names.add(&quot;cu-ansi-fg-&quot; + fgColor.index());</span>
+            } else {
+<span class="fc" id="L614">                fg = css(fgColor);</span>
+            }
+<span class="fc bfc" id="L616" title="All 2 branches covered.">        } else if (style.inverse()) {</span>
+<span class="fc bfc" id="L617" title="All 2 branches covered.">            if (classes) {</span>
+<span class="fc" id="L618">                names.add(&quot;cu-ansi-fg-bg&quot;);</span>
+            } else {
+<span class="fc" id="L620">                fg = theme.cssBackground();</span>
+            }
+        }
+<span class="fc bfc" id="L623" title="All 2 branches covered.">        if (bgColor != null) {</span>
+<span class="pc bpc" id="L624" title="1 of 4 branches missed.">            if (classes &amp;&amp; bgColor.standard()) {</span>
+<span class="fc" id="L625">                names.add(&quot;cu-ansi-bg-&quot; + bgColor.index());</span>
+            } else {
+<span class="fc" id="L627">                bg = css(bgColor);</span>
+            }
+<span class="fc bfc" id="L629" title="All 2 branches covered.">        } else if (style.inverse()) {</span>
+<span class="fc bfc" id="L630" title="All 2 branches covered.">            if (classes) {</span>
+<span class="fc" id="L631">                names.add(&quot;cu-ansi-bg-fg&quot;);</span>
+            } else {
+<span class="fc" id="L633">                bg = theme.cssForeground();</span>
+            }
+        }
+<span class="fc bfc" id="L636" title="All 2 branches covered.">        if (classes) {</span>
+<span class="fc bfc" id="L637" title="All 2 branches covered.">            if (style.bold()) {</span>
+<span class="fc" id="L638">                names.add(&quot;cu-ansi-bold&quot;);</span>
+            }
+<span class="fc bfc" id="L640" title="All 2 branches covered.">            if (style.dim()) {</span>
+<span class="fc" id="L641">                names.add(&quot;cu-ansi-dim&quot;);</span>
+            }
+<span class="fc bfc" id="L643" title="All 2 branches covered.">            if (style.italic()) {</span>
+<span class="fc" id="L644">                names.add(&quot;cu-ansi-italic&quot;);</span>
+            }
+<span class="fc bfc" id="L646" title="All 2 branches covered.">            if (style.underline()) {</span>
+<span class="fc" id="L647">                names.add(&quot;cu-ansi-underline&quot;);</span>
+            }
+<span class="fc bfc" id="L649" title="All 2 branches covered.">            if (style.strike()) {</span>
+<span class="fc" id="L650">                names.add(&quot;cu-ansi-strike&quot;);</span>
+            }
+        }
+<span class="fc" id="L653">        return new Look(fg, bg, names);</span>
+    }
+
+    private String css(Color color) {
+<span class="fc" id="L657">        String hex = color.hex(palette());</span>
+<span class="fc bfc" id="L658" title="All 4 branches covered.">        return options.theme().mode() == DumpTheme.Mode.CSS_VARS &amp;&amp; color.standard()</span>
+<span class="fc" id="L659">            ? &quot;var(--cu-ansi-&quot; + color.index() + &quot;,&quot; + hex + &quot;)&quot; : hex;</span>
+    }
+
+    private static double luminance(String hex) {
+        try {
+<span class="fc" id="L664">            int rgb = Integer.parseInt(hex.substring(1), 16);</span>
+<span class="fc" id="L665">            return (0.2126 * (rgb &gt;&gt; 16 &amp; 0xFF) + 0.7152 * (rgb &gt;&gt; 8 &amp; 0xFF) + 0.0722 * (rgb &amp; 0xFF)) / 255;</span>
+<span class="nc" id="L666">        } catch (RuntimeException rtEx) {</span>
+<span class="nc" id="L667">            return 1;</span>
+        }
+    }
+
+    /**
+     * The style sheet of {@link DumpTheme.Mode#CSS_CLASSES}: the classes {@code cu-ansi-fg-0} ...
+     * {@code cu-ansi-fg-15}, {@code cu-ansi-bg-0} ... {@code cu-ansi-bg-15}, {@code cu-ansi-bold}, {@code cu-ansi-dim},
+     * {@code cu-ansi-italic}, {@code cu-ansi-underline}, {@code cu-ansi-strike} with the colors of this theme and
+     * palette, for HTML and for SVG.
+     *
+     * @return CSS rules
+     */
+    public String styleSheet() {
+<span class="fc" id="L680">        DumpTheme theme = options.theme();</span>
+<span class="fc" id="L681">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L682">        sb.append(&quot;.cu-ansi{background:&quot;).append(theme.background()).append(&quot;;color:&quot;).append(theme.foreground())</span>
+<span class="fc" id="L683">            .append(&quot;;fill:&quot;).append(theme.foreground()).append(&quot;}\n&quot;);</span>
+<span class="fc bfc" id="L684" title="All 2 branches covered.">        for (int i = 0; i &lt; 16; i++) {</span>
+<span class="fc" id="L685">            String hex = palette().colors().get(i);</span>
+<span class="fc" id="L686">            sb.append(&quot;.cu-ansi .cu-ansi-fg-&quot;).append(i).append(&quot;{color:&quot;).append(hex).append(&quot;;fill:&quot;).append(hex)</span>
+<span class="fc" id="L687">                .append(&quot;}\n&quot;);</span>
+<span class="fc" id="L688">            sb.append(&quot;.cu-ansi span.cu-ansi-bg-&quot;).append(i).append(&quot;{background:&quot;).append(hex).append(&quot;}\n&quot;);</span>
+<span class="fc" id="L689">            sb.append(&quot;.cu-ansi rect.cu-ansi-bg-&quot;).append(i).append(&quot;{fill:&quot;).append(hex).append(&quot;}\n&quot;);</span>
+        }
+<span class="fc" id="L691">        sb.append(&quot;.cu-ansi .cu-ansi-fg-bg{color:&quot;).append(theme.background()).append(&quot;;fill:&quot;)</span>
+<span class="fc" id="L692">            .append(theme.background()).append(&quot;}\n&quot;);</span>
+<span class="fc" id="L693">        sb.append(&quot;.cu-ansi span.cu-ansi-bg-fg{background:&quot;).append(theme.foreground()).append(&quot;}\n&quot;);</span>
+<span class="fc" id="L694">        sb.append(&quot;.cu-ansi rect.cu-ansi-bg-fg{fill:&quot;).append(theme.foreground()).append(&quot;}\n&quot;);</span>
+<span class="fc" id="L695">        sb.append(&quot;.cu-ansi span.cu-ansi-bold{font-weight:bold}\n&quot;);</span>
+<span class="fc" id="L696">        sb.append(&quot;.cu-ansi g.cu-ansi-bold{stroke:currentColor;stroke-width:0.04em}\n&quot;);</span>
+<span class="fc" id="L697">        sb.append(&quot;.cu-ansi .cu-ansi-dim{opacity:0.6}\n&quot;);</span>
+<span class="fc" id="L698">        sb.append(&quot;.cu-ansi span.cu-ansi-italic{font-style:italic}\n&quot;);</span>
+<span class="fc" id="L699">        sb.append(&quot;.cu-ansi span.cu-ansi-underline{text-decoration:underline}\n&quot;);</span>
+<span class="fc" id="L700">        sb.append(&quot;.cu-ansi span.cu-ansi-strike{text-decoration:line-through}\n&quot;);</span>
+<span class="fc" id="L701">        sb.append(&quot;.cu-ansi span.cu-ansi-underline.cu-ansi-strike{text-decoration:underline line-through}\n&quot;);</span>
+<span class="fc" id="L702">        return sb.toString();</span>
+    }
+
+    // -------------------------------------------- HTML ---------------------------------------------
+
+    /**
+     * @return the text as an HTML fragment: a {@code &lt;pre class=&quot;cu-ansi&quot;&gt;} element with styled spans
+     */
+    public String html() {
+<span class="fc" id="L711">        DumpTheme theme = options.theme();</span>
+<span class="fc" id="L712">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L713">        sb.append(&quot;&lt;pre class=\&quot;cu-ansi cu-dump-theme-&quot;).append(theme.name()).append('&quot;');</span>
+<span class="fc bfc" id="L714" title="All 2 branches covered.">        if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {</span>
+<span class="fc" id="L715">            sb.append(&quot; style=\&quot;background:&quot;).append(theme.cssBackground())</span>
+<span class="fc" id="L716">                .append(&quot;;color:&quot;).append(theme.cssForeground())</span>
+<span class="fc" id="L717">                .append(&quot;;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,&amp;quot;Liberation Mono&amp;quot;,monospace&quot;)</span>
+<span class="fc" id="L718">                .append(&quot;;font-size:&quot;).append(options.fontSize()).append(&quot;px;padding:0.75em 1em;border-radius:6px\&quot;&quot;);</span>
+        }
+<span class="fc" id="L720">        sb.append('&gt;');</span>
+<span class="fc bfc" id="L721" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="pc bpc" id="L722" title="1 of 2 branches missed.">            if (i &gt; 0) {</span>
+<span class="nc" id="L723">                sb.append('\n');</span>
+            }
+<span class="fc bfc" id="L725" title="All 2 branches covered.">            for (Span span : lines.get(i)) {</span>
+<span class="fc" id="L726">                String text = CuDump.Markup.escape(span.text());</span>
+<span class="fc" id="L727">                Look look = look(span.style());</span>
+<span class="fc" id="L728">                StringBuilder css = new StringBuilder();</span>
+<span class="fc bfc" id="L729" title="All 2 branches covered.">                if (look.fg() != null) {</span>
+<span class="fc" id="L730">                    css.append(&quot;color:&quot;).append(look.fg());</span>
+                }
+<span class="fc bfc" id="L732" title="All 2 branches covered.">                if (look.bg() != null) {</span>
+<span class="pc bpc" id="L733" title="1 of 2 branches missed.">                    css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;background:&quot;).append(look.bg());</span>
+                }
+<span class="fc" id="L735">                Style style = span.style();</span>
+<span class="fc bfc" id="L736" title="All 2 branches covered.">                if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {</span>
+<span class="fc bfc" id="L737" title="All 2 branches covered.">                    if (style.bold()) {</span>
+<span class="pc bpc" id="L738" title="1 of 2 branches missed.">                        css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;font-weight:bold&quot;);</span>
+                    }
+<span class="fc bfc" id="L740" title="All 2 branches covered.">                    if (style.dim()) {</span>
+<span class="pc bpc" id="L741" title="1 of 2 branches missed.">                        css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;opacity:0.6&quot;);</span>
+                    }
+<span class="fc bfc" id="L743" title="All 2 branches covered.">                    if (style.italic()) {</span>
+<span class="pc bpc" id="L744" title="1 of 2 branches missed.">                        css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;font-style:italic&quot;);</span>
+                    }
+<span class="fc bfc" id="L746" title="All 4 branches covered.">                    if (style.underline() || style.strike()) {</span>
+<span class="fc bfc" id="L747" title="All 2 branches covered.">                        css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;text-decoration:&quot;)</span>
+<span class="fc bfc" id="L748" title="All 2 branches covered.">                            .append(style.underline() ? &quot;underline&quot; : &quot;&quot;)</span>
+<span class="fc bfc" id="L749" title="All 4 branches covered.">                            .append(style.underline() &amp;&amp; style.strike() ? &quot; &quot; : &quot;&quot;)</span>
+<span class="fc bfc" id="L750" title="All 2 branches covered.">                            .append(style.strike() ? &quot;line-through&quot; : &quot;&quot;);</span>
+                    }
+                }
+<span class="fc" id="L753">                StringBuilder attrs = new StringBuilder();</span>
+<span class="fc bfc" id="L754" title="All 2 branches covered.">                if (!look.classes().isEmpty()) {</span>
+<span class="fc" id="L755">                    attrs.append(&quot; class=\&quot;&quot;).append(String.join(&quot; &quot;, look.classes())).append('&quot;');</span>
+                }
+<span class="fc bfc" id="L757" title="All 2 branches covered.">                if (!css.isEmpty()) {</span>
+<span class="fc" id="L758">                    attrs.append(&quot; style=\&quot;&quot;).append(css).append('&quot;');</span>
+                }
+<span class="fc bfc" id="L760" title="All 2 branches covered.">                sb.append(attrs.isEmpty() ? text : &quot;&lt;span&quot; + attrs + &quot;&gt;&quot; + text + &quot;&lt;/span&gt;&quot;);</span>
+<span class="fc" id="L761">            }</span>
+        }
+<span class="fc" id="L763">        return sb.append(&quot;&lt;/pre&gt;&quot;).toString();</span>
+    }
+
+    /**
+     * @param title the title of the page
+     * @return a complete HTML page that shows the text (with the {@link #styleSheet()} in
+     * {@link DumpTheme.Mode#CSS_CLASSES})
+     */
+    public String htmlPage(String title) {
+<span class="fc bfc" id="L772" title="All 2 branches covered.">        String style = options.theme().mode() == DumpTheme.Mode.CSS_CLASSES</span>
+<span class="fc" id="L773">            ? &quot;  &lt;style&gt;\n&quot; + styleSheet() + &quot;  &lt;/style&gt;\n&quot; : &quot;&quot;;</span>
+<span class="fc" id="L774">        return &quot;&quot;&quot;</span>
+            &lt;!DOCTYPE html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+            &lt;head&gt;
+              &lt;meta charset=&quot;utf-8&quot;&gt;
+              &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+              &lt;title&gt;%s&lt;/title&gt;
+            %s&lt;/head&gt;
+            &lt;body&gt;
+            %s
+            &lt;/body&gt;
+            &lt;/html&gt;
+<span class="fc" id="L786">            &quot;&quot;&quot;.formatted(CuDump.Markup.escape(title), style, html());</span>
+    }
+
+    // --------------------------------------------- SVG ---------------------------------------------
+
+    /**
+     * @return the text as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are
+     * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer; each letter is drawn
+     * once and reused ({@link SvgText.MonoGlyphs}), so long output stays small; bold letters get an outline, italic
+     * ones a slant
+     */
+    public String svg() {
+<span class="fc" id="L798">        DumpTheme theme = options.theme();</span>
+<span class="fc" id="L799">        int fontSize = options.fontSize();</span>
+<span class="fc bfc" id="L800" title="All 2 branches covered.">        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))</span>
+<span class="fc" id="L801">            .flatMap(List::stream).mapToInt(line -&gt; line.stream().mapToInt(Span::length).sum()).max().orElse(0);</span>
+<span class="fc" id="L802">        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns, lines.size());</span>
+<span class="fc" id="L803">        StringBuilder head = frame.open(&quot;terminal output&quot;, text());</span>
+<span class="fc" id="L804">        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);</span>
+<span class="fc" id="L805">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L806">        sb.append(&quot;&lt;g class=\&quot;cu-ansi\&quot; style=\&quot;fill:&quot;).append(theme.cssForeground()).append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L807" title="All 2 branches covered.">        if (steps != null) {</span>
+<span class="fc" id="L808">            return animatedSvg(head, sb, frame, glyphs);</span>
+        }
+<span class="fc bfc" id="L810" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L811">            appendLine(sb, lines.get(i), frame.baseline(i), frame, glyphs);</span>
+<span class="fc" id="L812">            sb.append('\n');</span>
+        }
+<span class="fc" id="L814">        String defs = glyphs.defs();</span>
+<span class="pc bpc" id="L815" title="1 of 2 branches missed.">        return head.append(defs).append(defs.isEmpty() ? &quot;&quot; : &quot;\n&quot;).append(sb).append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;).toString();</span>
+    }
+
+    /** draws one line of spans at the baseline y */
+    private void appendLine(StringBuilder sb, List&lt;Span&gt; line, double y, TerminalSvg frame,
+                            SvgText.MonoGlyphs glyphs) {
+<span class="fc" id="L821">        DumpTheme theme = options.theme();</span>
+<span class="fc" id="L822">        int fontSize = options.fontSize();</span>
+<span class="fc bfc" id="L823" title="All 2 branches covered.">        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;</span>
+<span class="fc" id="L824">        int column = 0;</span>
+<span class="fc bfc" id="L825" title="All 2 branches covered.">        for (Span span : line) {</span>
+<span class="fc" id="L826">            Style style = span.style();</span>
+<span class="fc" id="L827">            Look look = look(style);</span>
+<span class="fc" id="L828">            double x = frame.x(column);</span>
+<span class="fc" id="L829">            double w = span.length() * frame.charWidth();</span>
+<span class="fc" id="L830">            List&lt;String&gt; bgClasses = look.classes().stream().filter(c -&gt; c.startsWith(&quot;cu-ansi-bg-&quot;)).toList();</span>
+<span class="fc bfc" id="L831" title="All 4 branches covered.">            if (look.bg() != null || !bgClasses.isEmpty()) {</span>
+                // neighbouring backgrounds share their edges exactly, without seams between them
+<span class="fc" id="L833">                double left = Math.round(x * 10) / 10.0;</span>
+<span class="fc" id="L834">                double right = Math.round((x + w) * 10) / 10.0;</span>
+<span class="fc" id="L835">                sb.append(String.format(Locale.ROOT,</span>
+                    &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; shape-rendering=\&quot;crispEdges\&quot;&quot;,
+<span class="fc" id="L837">                    left, y - fontSize * 0.95, right - left, frame.lineHeight()));</span>
+<span class="fc bfc" id="L838" title="All 2 branches covered.">                sb.append(look.bg() != null ? &quot; style=\&quot;fill:&quot; + look.bg() + &quot;\&quot;&quot;</span>
+<span class="fc" id="L839">                    : &quot; class=\&quot;&quot; + String.join(&quot; &quot;, bgClasses) + &quot;\&quot;&quot;).append(&quot;/&gt;&quot;);</span>
+            }
+<span class="fc bfc" id="L841" title="All 2 branches covered.">            List&lt;String&gt; textClasses = look.classes().stream().filter(c -&gt; !c.startsWith(&quot;cu-ansi-bg-&quot;)).toList();</span>
+<span class="fc bfc" id="L842" title="All 2 branches covered.">            String fill = look.fg() != null ? look.fg() : theme.cssForeground();</span>
+<span class="fc" id="L843">            StringBuilder attrs = new StringBuilder();</span>
+<span class="fc bfc" id="L844" title="All 2 branches covered.">            if (!textClasses.isEmpty()) {</span>
+<span class="fc" id="L845">                attrs.append(&quot;class=\&quot;&quot;).append(String.join(&quot; &quot;, textClasses)).append(&quot;\&quot; &quot;);</span>
+            }
+<span class="fc" id="L847">            StringBuilder css = new StringBuilder();</span>
+<span class="fc bfc" id="L848" title="All 2 branches covered.">            if (look.fg() != null) {</span>
+<span class="fc" id="L849">                css.append(&quot;fill:&quot;).append(look.fg());</span>
+            }
+<span class="fc bfc" id="L851" title="All 4 branches covered.">            if (!classes &amp;&amp; style.bold()) {</span>
+<span class="pc bpc" id="L852" title="1 of 2 branches missed.">                css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;stroke:&quot;).append(fill)</span>
+<span class="fc" id="L853">                    .append(String.format(Locale.ROOT, &quot;;stroke-width:%.2f&quot;, fontSize * 0.04));</span>
+            }
+<span class="fc bfc" id="L855" title="All 2 branches covered.">            if (!css.isEmpty()) {</span>
+<span class="fc" id="L856">                attrs.append(&quot;style=\&quot;&quot;).append(css).append(&quot;\&quot; &quot;);</span>
+            }
+<span class="fc bfc" id="L858" title="All 4 branches covered.">            if (!classes &amp;&amp; style.dim()) {</span>
+<span class="fc" id="L859">                attrs.append(&quot;opacity=\&quot;0.6\&quot; &quot;);</span>
+            }
+<span class="fc bfc" id="L861" title="All 2 branches covered.">            if (style.italic()) {</span>
+<span class="fc" id="L862">                attrs.append(String.format(Locale.ROOT, &quot;transform=\&quot;matrix(1 0 -0.2 1 %.2f 0)\&quot; &quot;, 0.2 * y));</span>
+            }
+<span class="fc" id="L864">            sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));</span>
+<span class="fc bfc" id="L865" title="All 2 branches covered.">            if (style.underline()) {</span>
+<span class="fc" id="L866">                sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));</span>
+            }
+<span class="fc bfc" id="L868" title="All 2 branches covered.">            if (style.strike()) {</span>
+<span class="fc" id="L869">                sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));</span>
+            }
+<span class="fc" id="L871">            column += span.length();</span>
+<span class="fc" id="L872">        }</span>
+<span class="fc" id="L873">    }</span>
+
+    private static String line(double x, double y, double w, int fontSize, Look look, List&lt;String&gt; textClasses,
+                               boolean classes) {
+<span class="fc bfc" id="L877" title="All 2 branches covered.">        String paint = look.fg() != null ? &quot; style=\&quot;fill:&quot; + look.fg() + &quot;\&quot;&quot;</span>
+<span class="pc bpc" id="L878" title="1 of 4 branches missed.">            : classes &amp;&amp; !textClasses.isEmpty() ? &quot; class=\&quot;&quot; + String.join(&quot; &quot;, textClasses) + &quot;\&quot;&quot; : &quot;&quot;;</span>
+<span class="fc" id="L879">        return String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.2f\&quot;%s/&gt;&quot;,</span>
+<span class="fc" id="L880">            x, y, w, fontSize * 0.07, paint);</span>
+    }
+
+    /**
+     * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src=&quot;...&quot;&gt;}
+     */
+    public String svgDataUri() {
+<span class="fc" id="L887">        return &quot;data:image/svg+xml;base64,&quot; +</span>
+<span class="fc" id="L888">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
+    }
+
+    // ------------------------------------------- playback -------------------------------------------
+
+    /** steps closer than this (in seconds) are shown as one, so that typing does not give a frame per key */
+    static final double STEP = 0.05;
+
+    /** the longest recording, in steps, that is drawn: a longer one would give a picture too big for a page */
+    static final int MAX_STEPS = 2000;
+
+    /** how long the last screen stays before the playback starts again, in seconds */
+    static final double HOLD = 3;
+
+    /**
+     * A terminal recording of &lt;a href=&quot;https://docs.asciinema.org/manual/asciicast/v2/&quot;&gt;asciinema&lt;/a&gt; (asciicast
+     * version 2 or 3: {@code asciinema rec demo.cast}), to be played back as an animated SVG. Only the output
+     * ({@code &quot;o&quot;} events) is used; pauses longer than {@code idle_time_limit} of the header (2 seconds when there is
+     * none) are shortened to it.
+     *
+     * @param asciicast the content of a {@code .cast} file: a JSON header, then one JSON array per event
+     * @return the recording: {@link #svg()} plays it back, {@link #text()} and {@link #html()} show its last screen
+     * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3
+     */
+    public static CuAnsi cast(String asciicast) {
+<span class="fc" id="L913">        Objects.requireNonNull(asciicast, &quot;asciicast&quot;);</span>
+<span class="fc" id="L914">        ObjectMapper mapper = new ObjectMapper();</span>
+<span class="pc bpc" id="L915" title="1 of 2 branches missed.">        List&lt;String&gt; rows = asciicast.lines().filter(line -&gt; !line.isBlank()).toList();</span>
+<span class="pc bpc" id="L916" title="1 of 4 branches missed.">        if (rows.isEmpty() || !isCast(asciicast)) {</span>
+<span class="fc" id="L917">            throw new IllegalArgumentException(&quot;not an asciicast: the first line must be a JSON object with &quot;</span>
+                + &quot;\&quot;version\&quot;: 2 or 3 (asciinema rec demo.cast)&quot;);
+        }
+<span class="fc" id="L920">        JsonNode header = read(mapper, rows.getFirst(), 1);</span>
+<span class="fc" id="L921">        int version = header.path(&quot;version&quot;).asInt();</span>
+<span class="fc bfc" id="L922" title="All 2 branches covered.">        double idle = header.path(&quot;idle_time_limit&quot;).isNumber() ? header.path(&quot;idle_time_limit&quot;).asDouble() : 2;</span>
+<span class="fc" id="L923">        List&lt;Double&gt; at = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L924">        List&lt;String&gt; chunks = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L925">        double time = 0;</span>
+<span class="fc" id="L926">        double last = 0;</span>
+<span class="fc bfc" id="L927" title="All 2 branches covered.">        for (int i = 1; i &lt; rows.size(); i++) {</span>
+<span class="fc" id="L928">            JsonNode event = read(mapper, rows.get(i), i + 1);</span>
+<span class="pc bpc" id="L929" title="2 of 6 branches missed.">            if (!event.isArray() || event.size() &lt; 3 || !event.get(0).isNumber()) {</span>
+<span class="fc" id="L930">                throw new IllegalArgumentException(&quot;asciicast, line &quot; + (i + 1) + &quot;: an event is [time, code, data], not &quot;</span>
+<span class="fc" id="L931">                    + rows.get(i));</span>
+            }
+            // version 2 gives the time since the start, version 3 the time since the previous event
+<span class="fc bfc" id="L934" title="All 2 branches covered.">            double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;</span>
+<span class="fc" id="L935">            last = event.get(0).asDouble();</span>
+<span class="fc" id="L936">            time += Math.max(0, Math.min(gap, idle));</span>
+<span class="fc bfc" id="L937" title="All 2 branches covered.">            if (&quot;o&quot;.equals(event.get(1).asText())) {</span>
+<span class="fc" id="L938">                at.add(time);</span>
+<span class="fc" id="L939">                chunks.add(event.get(2).asText());</span>
+            }
+        }
+<span class="fc" id="L942">        return played(at, chunks);</span>
+    }
+
+    /**
+     * @param text any text
+     * @return whether it looks like an asciinema recording (its first line a JSON object with a {@code version})
+     */
+    public static boolean isCast(String text) {
+<span class="fc" id="L950">        String first = text.strip().lines().findFirst().orElse(&quot;&quot;);</span>
+<span class="fc bfc" id="L951" title="All 4 branches covered.">        return first.startsWith(&quot;{&quot;) &amp;&amp; first.matches(&quot;\\{.*\&quot;version\&quot;\\s*:\\s*[23]\\b.*\\}&quot;);</span>
+    }
+
+    private static JsonNode read(ObjectMapper mapper, String row, int lineNo) {
+        try {
+<span class="fc" id="L956">            return mapper.readTree(row);</span>
+<span class="fc" id="L957">        } catch (IOException ex) {</span>
+<span class="fc" id="L958">            throw new IllegalArgumentException(&quot;asciicast, line &quot; + lineNo + &quot;: not JSON: &quot; + row, ex);</span>
+        }
+    }
+
+    /**
+     * @param secondsPerLine the time between two lines
+     * @return the same text, whose {@link #svg()} shows its lines one after another, like a command that prints
+     *         them, and then the whole text for a while ({@link #HOLD} seconds) before it starts again
+     */
+    public CuAnsi typed(double secondsPerLine) {
+<span class="pc bpc" id="L968" title="1 of 4 branches missed.">        if (!(secondsPerLine &gt; 0) || secondsPerLine &gt; 60) {</span>
+<span class="fc" id="L969">            throw new IllegalArgumentException(&quot;typed: the time per line must be more than 0 and at most 60 seconds, not &quot;</span>
+                + secondsPerLine);
+        }
+<span class="fc bfc" id="L972" title="All 2 branches covered.">        if (lines.stream().allMatch(List::isEmpty)) {</span>
+<span class="fc" id="L973">            return still();   // nothing to play</span>
+        }
+<span class="fc" id="L975">        List&lt;Step&gt; typed = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L976" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L977">            typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));</span>
+        }
+<span class="pc bpc" id="L979" title="1 of 2 branches missed.">        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);</span>
+    }
+
+    /**
+     * @return the same text without its timing: {@link #svg()} draws the last screen only
+     */
+    public CuAnsi still() {
+<span class="fc" id="L986">        return new CuAnsi(lines, null, options);</span>
+    }
+
+    /**
+     * @return whether {@link #svg()} is animated (a recording, or {@link #typed(double)})
+     */
+    public boolean animated() {
+<span class="fc bfc" id="L993" title="All 2 branches covered.">        return steps != null;</span>
+    }
+
+    /**
+     * @return how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text
+     */
+    public double duration() {
+<span class="fc bfc" id="L1000" title="All 2 branches covered.">        return steps == null ? 0 : steps.getLast().time() + HOLD;</span>
+    }
+
+    /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */
+    private static CuAnsi played(List&lt;Double&gt; at, List&lt;String&gt; chunks) {
+<span class="fc" id="L1005">        StringBuilder all = new StringBuilder();</span>
+<span class="fc" id="L1006">        List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L1007" title="All 2 branches covered.">        for (int i = 0; i &lt; chunks.size(); i++) {</span>
+<span class="fc" id="L1008">            all.append(chunks.get(i));</span>
+<span class="fc bfc" id="L1009" title="All 4 branches covered.">            boolean merged = i + 1 &lt; chunks.size() &amp;&amp; at.get(i + 1) - at.get(i) &lt; STEP;</span>
+<span class="fc bfc" id="L1010" title="All 2 branches covered.">            if (!merged) {</span>
+<span class="fc" id="L1011">                List&lt;List&lt;Span&gt;&gt; screen = parse(all.toString());</span>
+<span class="fc" id="L1012">                double t = Math.round(at.get(i) / STEP) * STEP;</span>
+<span class="fc bfc" id="L1013" title="All 4 branches covered.">                if (!steps.isEmpty() &amp;&amp; steps.getLast().lines().equals(screen)) {</span>
+<span class="fc" id="L1014">                    continue;</span>
+                }
+<span class="pc bpc" id="L1016" title="1 of 4 branches missed.">                if (!steps.isEmpty() &amp;&amp; t &lt;= steps.getLast().time()) {</span>
+<span class="nc" id="L1017">                    steps.removeLast();</span>
+                }
+<span class="fc" id="L1019">                steps.add(new Step(t, screen));</span>
+            }
+        }
+<span class="fc bfc" id="L1022" title="All 2 branches covered.">        if (steps.size() &gt; MAX_STEPS) {</span>
+<span class="fc" id="L1023">            throw new IllegalArgumentException(&quot;the recording has &quot; + steps.size() + &quot; changes of the screen; &quot;</span>
+                + MAX_STEPS + &quot; at most are drawn (record a shorter one, or with fewer updates of a progress bar)&quot;);
+        }
+<span class="pc bpc" id="L1026" title="1 of 2 branches missed.">        List&lt;List&lt;Span&gt;&gt; last = steps.isEmpty() ? List.of() : steps.getLast().lines();</span>
+<span class="pc bpc" id="L1027" title="1 of 2 branches missed.">        return new CuAnsi(last, steps.isEmpty() ? null : steps, Options.DEFAULT);</span>
+    }
+
+    /**
+     * Each version of each line is drawn once, as a {@code &lt;g&gt;} that CSS {@code @keyframes} show from the time it
+     * appears to the time it is replaced; the playback repeats. Where CSS animations do not run (a PNG, a viewer
+     * without them) and with {@code prefers-reduced-motion: reduce}, the last screen stands still.
+     */
+    private String animatedSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs) {
+<span class="fc" id="L1036">        double total = duration();</span>
+<span class="fc" id="L1037">        Map&lt;String, String&gt; keyframes = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L1038">        StringBuilder css = new StringBuilder();</span>
+<span class="fc" id="L1039">        int rows = steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0);</span>
+<span class="fc bfc" id="L1040" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) {</span>
+<span class="fc" id="L1041">            List&lt;Span&gt; shown = null;</span>
+<span class="fc" id="L1042">            double from = 0;</span>
+<span class="fc bfc" id="L1043" title="All 2 branches covered.">            for (int k = 0; k &lt;= steps.size(); k++) {</span>
+<span class="fc bfc" id="L1044" title="All 2 branches covered.">                List&lt;Span&gt; now = k == steps.size() ? null</span>
+<span class="fc bfc" id="L1045" title="All 2 branches covered.">                    : row &lt; steps.get(k).lines().size() ? steps.get(k).lines().get(row) : null;</span>
+<span class="fc bfc" id="L1046" title="All 2 branches covered.">                double t = k == steps.size() ? total : steps.get(k).time();</span>
+<span class="fc bfc" id="L1047" title="All 4 branches covered.">                if (k &lt; steps.size() &amp;&amp; Objects.equals(now, shown)) {</span>
+<span class="fc" id="L1048">                    continue;</span>
+                }
+<span class="pc bpc" id="L1050" title="1 of 4 branches missed.">                if (shown != null &amp;&amp; !shown.isEmpty()) {</span>
+<span class="fc bfc" id="L1051" title="All 2 branches covered.">                    boolean last = k == steps.size();</span>
+<span class="fc bfc" id="L1052" title="All 2 branches covered.">                    String name = keyframes.computeIfAbsent(percent(from, total) + &quot;-&quot; + (last ? &quot;&quot; : percent(t, total)),</span>
+<span class="fc" id="L1053">                        key -&gt; &quot;cu-k&quot; + keyframes.size());</span>
+<span class="fc bfc" id="L1054" title="All 2 branches covered.">                    sb.append(&quot;&lt;g class=\&quot;&quot;).append(name).append(last ? &quot;&quot; : &quot; cu-z&quot;).append(&quot;\&quot;&gt;&quot;);</span>
+<span class="fc" id="L1055">                    appendLine(sb, shown, frame.baseline(row), frame, glyphs);</span>
+<span class="fc" id="L1056">                    sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+                }
+<span class="fc" id="L1058">                shown = now;</span>
+<span class="fc" id="L1059">                from = t;</span>
+            }
+        }
+<span class="fc" id="L1062">        css.append(&quot;&lt;style&gt;.cu-z{opacity:0}&quot;);</span>
+<span class="fc bfc" id="L1063" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; kf : keyframes.entrySet()) {</span>
+<span class="fc" id="L1064">            String[] range = kf.getKey().split(&quot;-&quot;, -1);</span>
+<span class="fc" id="L1065">            css.append('.').append(kf.getValue()).append(&quot;{animation:&quot;).append(kf.getValue()).append(' ')</span>
+<span class="fc" id="L1066">                .append(String.format(Locale.ROOT, &quot;%.2f&quot;, total)).append(&quot;s step-end infinite}&quot;);</span>
+<span class="fc" id="L1067">            css.append(&quot;@keyframes &quot;).append(kf.getValue()).append('{')</span>
+<span class="fc bfc" id="L1068" title="All 2 branches covered.">                .append(range[0].equals(&quot;0.00&quot;) ? &quot;&quot; : &quot;0%{opacity:0}&quot;).append(range[0]).append(&quot;%{opacity:1}&quot;);</span>
+<span class="fc bfc" id="L1069" title="All 2 branches covered.">            if (!range[1].isEmpty()) {</span>
+<span class="fc" id="L1070">                css.append(range[1]).append(&quot;%{opacity:0}&quot;);</span>
+            }
+<span class="fc bfc" id="L1072" title="All 2 branches covered.">            css.append(&quot;100%{opacity:&quot;).append(range[1].isEmpty() ? 1 : 0).append(&quot;}}&quot;);</span>
+<span class="fc" id="L1073">        }</span>
+<span class="fc" id="L1074">        css.append(&quot;@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}&lt;/style&gt;\n&quot;);</span>
+<span class="fc" id="L1075">        String defs = glyphs.defs();</span>
+<span class="pc bpc" id="L1076" title="1 of 2 branches missed.">        return head.append(css).append(defs).append(defs.isEmpty() ? &quot;&quot; : &quot;\n&quot;).append(sb).append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;)</span>
+<span class="fc" id="L1077">            .toString();</span>
+    }
+
+    private static String percent(double t, double total) {
+<span class="fc" id="L1081">        return String.format(Locale.ROOT, &quot;%.2f&quot;, 100 * t / total);</span>
+    }
+
+    // -------------------------------------------- files --------------------------------------------
+
+    /**
+     * Saves the text in the format that the file extension asks for:
+     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)},
+     * anything else - {@link #text()}. Missing parent directories are created.
+     *
+     * @param file the file to write
+     * @return the same file
+     */
+    public Path save(Path file) {
+<span class="fc" id="L1095">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+        String content;
+<span class="fc bfc" id="L1097" title="All 2 branches covered.">        if (name.endsWith(&quot;.svg&quot;)) {</span>
+<span class="fc" id="L1098">            content = svg();</span>
+<span class="pc bpc" id="L1099" title="1 of 4 branches missed.">        } else if (name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;)) {</span>
+<span class="fc" id="L1100">            content = htmlPage(file.getFileName().toString());</span>
+        } else {
+<span class="fc" id="L1102">            content = text() + &quot;\n&quot;;</span>
+        }
+        try {
+<span class="fc" id="L1105">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
+<span class="fc" id="L1106">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L1107">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L1108">            throw new UncheckedIOException(&quot;could not save the ANSI text into '&quot; + file + &quot;'&quot;, ioEx);</span>
+        }
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L1114">        return text();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

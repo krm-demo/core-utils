@@ -97,7 +97,7 @@ import java.util.concurrent.Callable;
         }
 <span class="fc bfc" id="L98" title="All 2 branches covered.">        File outputLocation = output == null ? null : new File(output);</span>
 <span class="fc bfc" id="L99" title="All 2 branches covered.">        boolean intoDir = outputLocation != null</span>
-<span class="pc bpc" id="L100" title="2 of 6 branches missed.">            &amp;&amp; (outputLocation.isDirectory() || output.endsWith(&quot;/&quot;) || output.endsWith(File.separator)</span>
+<span class="pc bpc" id="L100" title="1 of 6 branches missed.">            &amp;&amp; (outputLocation.isDirectory() || output.endsWith(&quot;/&quot;) || output.endsWith(File.separator)</span>
 <span class="fc bfc" id="L101" title="All 2 branches covered.">                || inputTemplates.size() &gt; 1);</span>
 <span class="fc bfc" id="L102" title="All 4 branches covered.">        if (intoDir &amp;&amp; outputLocation.isFile()) {</span>
 <span class="fc" id="L103">            throw ThToolException.usage(&quot;--output &quot; + outputLocation + &quot; is a file, but &quot;</span>

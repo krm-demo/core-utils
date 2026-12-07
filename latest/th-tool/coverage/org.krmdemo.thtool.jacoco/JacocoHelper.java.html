@@ -199,7 +199,7 @@ public class JacocoHelper {
      * @return JaCoCo-XML-report as {@link Map Map&amp;lt;String,Object&amp;gt;}
      */
     @SuppressWarnings(&quot;unchecked&quot;)
-    public JacocoCounter getJacocoCounter() {
+    public synchronized JacocoCounter getJacocoCounter() {
 <span class="fc bfc" id="L203" title="All 2 branches covered.">        if (jacocoCounter != null) {</span>
 <span class="fc" id="L204">            return jacocoCounter;</span>
         }

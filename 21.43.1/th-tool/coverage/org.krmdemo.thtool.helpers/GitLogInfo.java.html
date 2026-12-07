@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GitLogInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">GitLogInfo.java</span></div><h1>GitLogInfo.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.krmdemo.core.time.LinkedDateTimePartsMap;
+import org.krmdemo.core.time.LinkedDateTimePartsMap.LinkedParts;
+
+import java.util.Collection;
+import java.util.SequencedMap;
+
+import static org.krmdemo.core.text.CuStrings.multiLine;
+
+/**
+ * This class represents a plain sequence of &lt;b&gt;{@code git}&lt;/b&gt;-commits.
+ */
+public class GitLogInfo {
+
+    private final SequencedMap&lt;String, CommitInfo&gt; commitsMap;
+    private final SequencedMap&lt;String, LinkedParts&gt; linkedPartsMap;
+
+<span class="fc" id="L20">    public GitLogInfo(SequencedMap&lt;String, CommitInfo&gt; commitsMap) {</span>
+<span class="fc" id="L21">        this.commitsMap = commitsMap;</span>
+<span class="fc" id="L22">        this.linkedPartsMap =</span>
+<span class="fc" id="L23">            LinkedDateTimePartsMap.createByEpochSecondsInt(</span>
+                commitsMap, CommitInfo::getCommitTime);
+<span class="fc" id="L25">    }</span>
+
+    /**
+     * CuDump &lt;b&gt;{@code git}&lt;/b&gt;-commits in a way similar to command-line statement:&lt;pre&gt;{code
+     *      ...&gt; git log --oneline}
+     * &lt;/pre&gt;
+     *
+     * @return the output of one-line formatted git-log as {@link String}
+     */
+    public String dumpOneLine() {
+<span class="fc" id="L35">        return commitsMap.entrySet().stream()</span>
+<span class="fc" id="L36">            .map(entry -&gt; String.format(&quot;|%s|%s: %s&quot;,</span>
+<span class="fc" id="L37">                linkedPartsMap.get(entry.getKey()).dumpLinked(),</span>
+<span class="fc" id="L38">                entry.getKey(),</span>
+<span class="fc" id="L39">                entry.getValue().getMessageShort()))</span>
+<span class="fc" id="L40">            .collect(multiLine());</span>
+    }
+
+    /**
+     * @return sequence of &lt;b&gt;{@code git}&lt;/b&gt;-commits as {@link Collection Collection&amp;lt;CommitInfo&amp;gt;}
+     */
+    @JsonIgnore
+    Collection&lt;CommitInfo&gt; commitsList() {
+<span class="fc" id="L48">        return commitsMap.values();</span>
+    }
+
+    /**
+     * @param commitID &lt;b&gt;{@code git}&lt;/b&gt;-commit ID (40-character SHA-1 hash)
+     * @return information about &lt;b&gt;{@code git}&lt;/b&gt;-commit as {@link CommitInfo}
+     */
+    public CommitInfo get(String commitID) {
+<span class="fc" id="L56">        return commitsMap.get(commitID);</span>
+    }
+
+    /**
+     * @param commitID &lt;b&gt;{@code git}&lt;/b&gt;-commit ID (40-character SHA-1 hash)
+     * @return linked data-time-date-time parts as {@link LinkedParts}
+     */
+    public LinkedParts linkedParts(String commitID) {
+<span class="fc" id="L64">        return linkedPartsMap.get(commitID);</span>
+    }
+
+    /**
+     * @param commitInfo an instance of {@link CommitInfo} to get {@link CommitInfo#commitID commitID}
+     * @return linked data-time-date-time parts as {@link LinkedParts}
+     */
+    public LinkedParts linkedParts(CommitInfo commitInfo) {
+<span class="fc" id="L72">        return linkedPartsMap.get(commitInfo.getCommitID());</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L77">        return dumpOneLine();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
