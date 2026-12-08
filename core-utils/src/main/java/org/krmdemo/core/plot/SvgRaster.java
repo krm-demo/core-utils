@@ -335,8 +335,13 @@ public final class SvgRaster {
 
     // ============================================================================================== CSS ===
 
-    /** a rule of a style sheet: one compound selector ({@code rect.a.b}) and its declarations */
-    record Rule(String tag, Set<String> classes, int specificity, int order, Map<String, String> declarations) {
+    /**
+     * a rule of a style sheet: one compound selector ({@code rect.a.b}), maybe under the id of the picture
+     * ({@code #cu-1a2b3c4d .ink}, see {@link SvgScope}: {@code scope} is that id, else {@code null}), and its
+     * declarations
+     */
+    record Rule(String scope, String tag, Set<String> classes, int specificity, int order,
+                Map<String, String> declarations) {
         boolean matches(Node node) {
             if (tag != null && !tag.equals(node.name)) {
                 return false;
@@ -352,6 +357,8 @@ public final class SvgRaster {
             return own.containsAll(classes);
         }
     }
+
+    private static final Pattern SCOPED = Pattern.compile("#([\\w-]+)\\s+(\\S+)");
 
     private static final Pattern SELECTOR = Pattern.compile("(\\*|[a-zA-Z][\\w-]*)?((?:\\.[\\w-]+)*)");
 
@@ -390,15 +397,28 @@ public final class SvgRaster {
             Map<String, String> declarations = declarations(text.substring(open + 1, close));
             for (String selector : text.substring(i, open).split(",")) {
                 String sel = selector.strip();
+                if (sel.startsWith(":root") || sel.startsWith("html")) {
+                    continue;   // for the page around an inlined picture (its light or dark theme): not here
+                }
+                if (sel.matches("#[\\w-]+( \\*)?")) {
+                    continue;   // the defaults of SVG against the rules of a page (SvgScope.BASELINE): nothing to do here
+                }
+                String scope = null;
+                Matcher scoped = SCOPED.matcher(sel);
+                if (scoped.matches()) {
+                    scope = scoped.group(1);
+                    sel = scoped.group(2);
+                }
                 Matcher m = SELECTOR.matcher(sel);
                 if (sel.isEmpty() || !m.matches()) {
-                    throw new UnsupportedSvgException("the CSS selector '" + sel + "' is not supported "
-                        + "(only an element and classes, like .ink, rect.bg or .a.b)");
+                    throw new UnsupportedSvgException("the CSS selector '" + selector.strip() + "' is not supported "
+                        + "(only an element and classes, like .ink, rect.bg or .a.b, maybe under an id: #p .ink)");
                 }
                 String tag = m.group(1) == null || m.group(1).equals("*") ? null : m.group(1);
                 Set<String> classes = m.group(2).isEmpty() ? Set.of()
                     : new HashSet<>(Arrays.asList(m.group(2).substring(1).split("\\.")));
-                rules.add(new Rule(tag, classes, classes.size() * 10 + (tag == null ? 0 : 1), rules.size(),
+                rules.add(new Rule(scope, tag, classes,
+                    (scope == null ? 0 : 100) + classes.size() * 10 + (tag == null ? 0 : 1), rules.size(),
                     declarations));
             }
             i = close + 1;
@@ -1370,7 +1390,7 @@ public final class SvgRaster {
             }
             List<Rule> matching = new ArrayList<>();
             for (Rule rule : rules) {
-                if (rule.matches(node)) {
+                if ((rule.scope() == null || rule.scope().equals(root.attr("id"))) && rule.matches(node)) {
                     matching.add(rule);
                 }
             }

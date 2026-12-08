@@ -77,9 +77,9 @@ class CuSurfaceTest {
         assertThat(levels).hasSizeGreaterThan(6).allMatch(k -> k >= 0 && k < CuSurface.LEVELS);
         String css = CuSurface.surfaceCss();
         for (int k = 0; k < CuSurface.LEVELS; k++) {
-            assertThat(css).contains(".s" + k + "{fill:#");
+            assertThat(css).contains(".cu-s" + k + "{fill:#");
         }
-        assertThat(css).contains("@media (prefers-color-scheme: dark){.s0{fill:#");
+        assertThat(css).contains("@media (prefers-color-scheme: dark){.cu-s0{fill:#");
     }
 
     @Test
@@ -119,14 +119,14 @@ class CuSurfaceTest {
     @Test
     void spinHasFramesAndStandsStillOnRequest() {
         String svg = CuSurface.surface(BELL).spin(12, 6);
-        assertThat(count(svg, "<g class=\"f f")).isEqualTo(12);
-        assertThat(svg).contains(".f{opacity:0;animation:cu-spin 6s step-end infinite}.f0{opacity:1}")
-            .contains(".f11{animation-delay:5.5s}")
-            .contains("@media (prefers-reduced-motion: reduce){.f{animation:none}.f0{opacity:1}}");
+        assertThat(count(svg, "<g class=\"cu-f cu-f")).isEqualTo(12);
+        assertThat(svg).contains(" .cu-f{opacity:0;animation:cu-")
+            .contains("-cu-spin 6s step-end infinite}").contains(" .cu-f0{opacity:1}").contains(" .cu-f11{animation-delay:5.5s}")
+            .containsPattern("@media \\(prefers-reduced-motion: reduce\\)\\{#cu-\\w+ \\.cu-f\\{animation:none\\}#cu-\\w+ \\.cu-f0\\{opacity:1\\}\\}");
         String round = CuSurface.surface(BELL).disc(3).spin(12, 6);
-        assertThat(count(round, "<g class=\"c\">")).as("the round bell is painted once").isEqualTo(1);
+        assertThat(count(round, "<g class=\"cu-c\">")).as("the round bell is painted once").isEqualTo(1);
         String saddle = CuSurface.surface("(x^2 - y^2)/9").disc(3).spin(12, 6);
-        assertThat(count(saddle, "<g class=\"c\">")).as("a saddle is not round: every frame").isEqualTo(12);
+        assertThat(count(saddle, "<g class=\"cu-c\">")).as("a saddle is not round: every frame").isEqualTo(12);
     }
 
     @Test
@@ -165,15 +165,15 @@ class CuSurfaceTest {
     void embeddedPaths() {
         CuSurface s = CuSurface.surface(BELL).size(300, 200);
         assertThat(s.paths(10, 20)).startsWith("<g transform=\"translate(10,20)\">").doesNotContain("<style");
-        assertThat(s.spinPaths(10, 20, 8)).contains("<g class=\"f f7\">");
-        assertThat(CuSurface.surfaceSpinCss(8, 4)).contains(".f7{animation-delay:3.5s}");
+        assertThat(s.spinPaths(10, 20, 8)).contains("<g class=\"cu-f cu-f7\">");
+        assertThat(CuSurface.surfaceSpinCss(8, 4)).contains(".cu-f7{animation-delay:3.5s}");
     }
 
     // --------------------------------------------------------------------------------------------
 
     private static Set<Integer> classes(String svg) {
         Set<Integer> levels = new TreeSet<>();
-        Matcher m = Pattern.compile("<path class=\"s(\\d+)\"").matcher(svg);
+        Matcher m = Pattern.compile("<path class=\"cu-s(\\d+)\"").matcher(svg);
         while (m.find()) {
             levels.add(Integer.parseInt(m.group(1)));
         }
@@ -181,7 +181,7 @@ class CuSurfaceTest {
     }
 
     private static String lines(String svg) {
-        Matcher m = Pattern.compile("<path class=\"ln\" d=\"([^\"]*)\"").matcher(svg);
+        Matcher m = Pattern.compile("<path class=\"cu-ln\" d=\"([^\"]*)\"").matcher(svg);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
             sb.append(m.group(1));

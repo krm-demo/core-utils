@@ -403,8 +403,8 @@ class ThToolDemoTest {
 
             // the same colors everywhere
             for (String color : latex.colors()) {
-                assertThat(latex.svg()).contains("fill=\"" + color + "\"");
-                assertThat(latex.html()).contains("fill=\"" + color + "\"");
+                assertThat(latex.svg()).contains("style=\"fill:" + color + "\"");
+                assertThat(latex.html()).contains("style=\"fill:" + color + "\"");
                 assertThat(latex.md()).contains(color);
             }
             // HTML is the same SVG; both are paths only: no text, no font to get lost

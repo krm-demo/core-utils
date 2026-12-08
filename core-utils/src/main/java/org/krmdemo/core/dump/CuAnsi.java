@@ -1,5 +1,6 @@
 package org.krmdemo.core.dump;
 
+import org.krmdemo.core.plot.SvgScope;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.krmdemo.core.plot.SvgText;
@@ -812,7 +813,8 @@ public final class CuAnsi {
             sb.append('\n');
         }
         String defs = glyphs.defs();
-        return head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n").toString();
+        return SvgScope.svgScope(head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n")
+            .toString());
     }
 
     /** draws one line of spans at the baseline y */
@@ -1073,8 +1075,8 @@ public final class CuAnsi {
         }
         css.append("@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}</style>\n");
         String defs = glyphs.defs();
-        return head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n")
-            .toString();
+        return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb)
+            .append("</g>\n</svg>\n").toString());
     }
 
     private static String percent(double t, double total) {

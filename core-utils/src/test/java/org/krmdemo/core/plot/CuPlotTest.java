@@ -85,7 +85,7 @@ class CuPlotTest {
             + "\\color{#ff7f0e}{1} = \\color{#9467bd}{0}$$");
         assertThat(euler.colors()).containsExactly("#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd");
         for (String color : euler.colors()) {                       // the same colors in the SVG and in Markdown
-            assertThat(euler.svg()).contains("fill=\"" + color + "\"");
+            assertThat(euler.svg()).contains("style=\"fill:" + color + "\"");
             assertThat(euler.md()).contains(color);
         }
         parse(euler.svg());
@@ -136,7 +136,7 @@ class CuPlotTest {
             "marks", List.of(Map.of("x", 4, "y", 16, "label", "here")));
         String svg = CuPlot.plotOf(spec).svg();
         parse(svg);
-        assertThat(svg).contains("stroke=\"#d62728\"").contains("dashed").contains("aria-label=\"measured\"").contains("aria-label=\"here\"");
+        assertThat(svg).contains("stroke:#d62728").contains("dashed").contains("aria-label=\"measured\"").contains("aria-label=\"here\"");
         assertThatThrownBy(() -> CuPlot.plotOf(Map.of("points", List.of(Map.of("data", List.of("oops"))))))
             .hasMessageContaining("point #0 is oops");
         assertThatThrownBy(() -> CuPlot.plot().theme("neon")).hasMessageContaining("use 'auto', 'light' or 'dark'");

@@ -6,7 +6,7 @@
     @media (prefers-color-scheme: dark) { .bg { fill: #0d1117 } }
   </style>
   <rect class="bg" width="100%" height="100%"/>
-  <g class="ink">[(${cu.text(gallery.gauss.lang.en.bells).size(20).paths(480, 36, 'middle')})]</g>
+  <g class="cu-ink">[(${cu.text(gallery.gauss.lang.en.bells).size(20).paths(480, 36, 'middle')})]</g>
   [(${cu.surfaceOf(gallery.gauss.bells.square).paths(5, 45)})]
   [(${cu.surfaceOf(gallery.gauss.bells.disc).paths(485, 45)})]
 </svg>

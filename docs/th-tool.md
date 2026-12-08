@@ -173,5 +173,14 @@ In an expression, a LaTeX backslash is written twice (`cu.latex('e^{i\\pi}')`), 
 Plots (`cu.plot()`, `cu.plotOf(spec)`) and the dumps of JSON and YAML (`cu.json(x).svg()`) are drawn the same way:
 paths only, with an `aria-label` (plots) or a `<desc>` (dumps) that keeps the text for search and screen readers.
 Surfaces `z = f(x, y)` (`cu.surface(f)`, `cu.surfaceOf(spec)`, the class `CuSurface`) too: shaded in 12 levels by
-classes `.s0` to `.s11` with a dark palette, and `.spin()` turns them by CSS `@keyframes`, with no script, so the
+classes `.cu-s0` to `.cu-s11` with a dark palette, and `.spin()` turns them by CSS `@keyframes`, with no script, so the
 picture turns in an `<img>` and on GitHub.
+
+**The same picture in any page.** An SVG of core-utils looks the same as a file, in an `<img>` and pasted into an HTML
+page. Its root gets an id of its own (`cu-` and a hash of the picture, the same on every build), and every rule of its
+`<style>` is written under that id (`#cu-1a2b3c4d .ink`), as are the names of its `@keyframes` and its inner ids
+(`url(#cu-1a2b3c4d-area)`). So its styles never reach the page or another picture, and the usual rules of a page
+(`path {…}`, `.icon path {…}`) lose to it. Light and dark follow the system, or the page when it chooses:
+`<html data-theme="dark">` or `<html class="dark">` (and `light` for light on a dark system). An SVG that a template
+builds from parts (`paths(x, y)`, `cu.surfaceCss()`) is yours: `cu.svgScope(svg)` does the same for it, and the
+names of `cu.surfaceCss()` start with `cu-` so they do not meet the page's own.
