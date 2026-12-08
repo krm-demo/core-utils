@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 04b72570</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">CatalogHelper.java</span></div><h1>CatalogHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · e685b0f9</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">CatalogHelper.java</span></div><h1>CatalogHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
 
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
@@ -130,11 +130,12 @@ public class CatalogHelper {
     // ------------------------------------------------------------------------------------------------
 
     /**
-     * The first release line the catalog shows: 21.30, the re-engineered library (Gradle, promoted releases, the
-     * {@code Cu} names). Older releases stay in git as tags and GitHub releases (nothing is deleted) and are counted
-     * on the page with a link to all tags; the template variable {@code catalogSince} changes it.
+     * The first release line the catalog shows: 21.46, the first one whose pages (JavaDoc, test reports, coverage)
+     * carry the krm-demo.org header (owner, 8 Dec 2026). Older releases stay in git as tags and GitHub releases, and
+     * their documentation stays on GitHub Pages (nothing is deleted), unlinked; the page counts them with a link to
+     * all tags; the template variable {@code catalogSince} changes it.
      */
-    static final String SINCE_LINE = &quot;21.30&quot;;
+    static final String SINCE_LINE = &quot;21.46&quot;;
     static final String VAR_NAME__SINCE = &quot;catalogSince&quot;;
 
     static final String REPO_URL = &quot;https://github.com/krm-demo/core-utils&quot;;
@@ -150,7 +151,7 @@ public class CatalogHelper {
      */
     static Page build(Collection&lt;CommitInfo&gt; gitLogNewestFirst, Set&lt;String&gt; pagesDirs,
                       Set&lt;String&gt; publicTags, Set&lt;String&gt; releaseTags) {
-<span class="fc" id="L153">        return build(gitLogNewestFirst, pagesDirs, publicTags, releaseTags, null);</span>
+<span class="fc" id="L154">        return build(gitLogNewestFirst, pagesDirs, publicTags, releaseTags, null);</span>
     }
 
     /**
@@ -163,84 +164,84 @@ public class CatalogHelper {
      */
     static Page build(Collection&lt;CommitInfo&gt; gitLogNewestFirst, Set&lt;String&gt; pagesDirs,
                       Set&lt;String&gt; publicTags, Set&lt;String&gt; releaseTags, String sinceLine) {
-<span class="fc" id="L166">        List&lt;CommitInfo&gt; oldestFirst = new ArrayList&lt;&gt;(gitLogNewestFirst).reversed();</span>
-<span class="fc" id="L167">        List&lt;CommitInfo&gt; pending = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L168">        List&lt;Release&gt; releasesOldestFirst = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (CommitInfo commit : oldestFirst) {</span>
-<span class="fc" id="L170">            pending.add(commit);</span>
-<span class="fc" id="L171">            VersionTag tag = commit.versionTag;</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">            if (tag != null) {</span>
-<span class="fc" id="L173">                String version = tag.toString();</span>
-<span class="fc bfc" id="L174" title="All 4 branches covered.">                boolean isPublic = tag.isPublicRelease() || publicTags.contains(version);</span>
-<span class="fc" id="L175">                ZonedDateTime at = utc(commit.commitTime);</span>
-<span class="fc" id="L176">                String docs = docsUrl(version, pagesDirs);</span>
-<span class="fc" id="L177">                releasesOldestFirst.add(new Release(</span>
-<span class="fc" id="L178">                    version, isPublic, DATE.format(at), TIME.format(at),</span>
+<span class="fc" id="L167">        List&lt;CommitInfo&gt; oldestFirst = new ArrayList&lt;&gt;(gitLogNewestFirst).reversed();</span>
+<span class="fc" id="L168">        List&lt;CommitInfo&gt; pending = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L169">        List&lt;Release&gt; releasesOldestFirst = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (CommitInfo commit : oldestFirst) {</span>
+<span class="fc" id="L171">            pending.add(commit);</span>
+<span class="fc" id="L172">            VersionTag tag = commit.versionTag;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            if (tag != null) {</span>
+<span class="fc" id="L174">                String version = tag.toString();</span>
+<span class="fc bfc" id="L175" title="All 4 branches covered.">                boolean isPublic = tag.isPublicRelease() || publicTags.contains(version);</span>
+<span class="fc" id="L176">                ZonedDateTime at = utc(commit.commitTime);</span>
+<span class="fc" id="L177">                String docs = docsUrl(version, pagesDirs);</span>
+<span class="fc" id="L178">                releasesOldestFirst.add(new Release(</span>
+<span class="fc" id="L179">                    version, isPublic, DATE.format(at), TIME.format(at),</span>
                     REPO_URL + &quot;/tree/&quot; + version,
-<span class="fc bfc" id="L180" title="All 4 branches covered.">                    releaseTags == null || releaseTags.contains(version) ? REPO_URL + &quot;/releases/tag/&quot; + version : null,</span>
+<span class="fc bfc" id="L181" title="All 4 branches covered.">                    releaseTags == null || releaseTags.contains(version) ? REPO_URL + &quot;/releases/tag/&quot; + version : null,</span>
                     docs,
-<span class="fc bfc" id="L182" title="All 4 branches covered.">                    docs != null &amp;&amp; docs.endsWith(&quot;/core-utils/&quot;) ? docs + &quot;test-report/&quot; : null,</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">                    isPublic ? CENTRAL_URL + &quot;/&quot; + version : null,</span>
-<span class="fc" id="L184">                    commits(pending)));</span>
-<span class="fc" id="L185">                pending = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L183" title="All 4 branches covered.">                    docs != null &amp;&amp; docs.endsWith(&quot;/core-utils/&quot;) ? docs + &quot;test-report/&quot; : null,</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                    isPublic ? CENTRAL_URL + &quot;/&quot; + version : null,</span>
+<span class="fc" id="L185">                    commits(pending)));</span>
+<span class="fc" id="L186">                pending = new ArrayList&lt;&gt;();</span>
             }
-<span class="fc" id="L187">        }</span>
-<span class="fc" id="L188">        int older = 0;</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (sinceLine != null) {</span>
-<span class="fc" id="L190">            int before = releasesOldestFirst.size();</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">            releasesOldestFirst.removeIf(r -&gt; compareLines(Objects.requireNonNull(VersionTag.parse(r.version())).line(), sinceLine) &lt; 0);</span>
-<span class="fc" id="L192">            older = before - releasesOldestFirst.size();</span>
+<span class="fc" id="L188">        }</span>
+<span class="fc" id="L189">        int older = 0;</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (sinceLine != null) {</span>
+<span class="fc" id="L191">            int before = releasesOldestFirst.size();</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            releasesOldestFirst.removeIf(r -&gt; compareLines(Objects.requireNonNull(VersionTag.parse(r.version())).line(), sinceLine) &lt; 0);</span>
+<span class="fc" id="L193">            older = before - releasesOldestFirst.size();</span>
         }
-<span class="fc" id="L194">        Map&lt;String, List&lt;Release&gt;&gt; byLine = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L195" title="All 2 branches covered.">        for (Release release : releasesOldestFirst.reversed()) {</span>
-<span class="fc" id="L196">            String line = Objects.requireNonNull(VersionTag.parse(release.version())).line();</span>
-<span class="fc" id="L197">            byLine.computeIfAbsent(line, k -&gt; new ArrayList&lt;&gt;()).add(release);</span>
-<span class="fc" id="L198">        }</span>
-<span class="fc" id="L199">        List&lt;Line&gt; lines = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L200">        boolean first = true;</span>
-<span class="fc bfc" id="L201" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;Release&gt;&gt; entry : byLine.entrySet()) {</span>
-<span class="fc" id="L202">            List&lt;Release&gt; releases = entry.getValue();</span>
-<span class="fc" id="L203">            Release latestPublic = releases.stream().filter(Release::isPublic).findFirst().orElse(null);</span>
-<span class="fc" id="L204">            lines.add(new Line(entry.getKey(), first, List.copyOf(releases), latestPublic,</span>
-<span class="fc" id="L205">                releases.getLast().date(), releases.getFirst().date()));</span>
-<span class="fc" id="L206">            first = false;</span>
-<span class="fc" id="L207">        }</span>
-<span class="fc" id="L208">        List&lt;Release&gt; newestFirst = releasesOldestFirst.reversed();</span>
-<span class="fc bfc" id="L209" title="All 2 branches covered.">        Release latestInternal = newestFirst.stream().filter(r -&gt; !r.isPublic()).findFirst().orElse(null);</span>
-<span class="fc" id="L210">        Release latestPublic = newestFirst.stream().filter(Release::isPublic).findFirst().orElse(null);</span>
-<span class="fc" id="L211">        return new Page(&quot;core-utils&quot;, REPO_URL, CENTRAL_URL, PAGES_URL, nextVersion(snapshotVersion(), newestFirst),</span>
-<span class="fc" id="L212">            commits(pending), List.copyOf(lines), latestInternal, latestPublic,</span>
-<span class="fc" id="L213">            DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + &quot; &quot; + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + &quot; UTC&quot;,</span>
+<span class="fc" id="L195">        Map&lt;String, List&lt;Release&gt;&gt; byLine = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        for (Release release : releasesOldestFirst.reversed()) {</span>
+<span class="fc" id="L197">            String line = Objects.requireNonNull(VersionTag.parse(release.version())).line();</span>
+<span class="fc" id="L198">            byLine.computeIfAbsent(line, k -&gt; new ArrayList&lt;&gt;()).add(release);</span>
+<span class="fc" id="L199">        }</span>
+<span class="fc" id="L200">        List&lt;Line&gt; lines = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L201">        boolean first = true;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;Release&gt;&gt; entry : byLine.entrySet()) {</span>
+<span class="fc" id="L203">            List&lt;Release&gt; releases = entry.getValue();</span>
+<span class="fc" id="L204">            Release latestPublic = releases.stream().filter(Release::isPublic).findFirst().orElse(null);</span>
+<span class="fc" id="L205">            lines.add(new Line(entry.getKey(), first, List.copyOf(releases), latestPublic,</span>
+<span class="fc" id="L206">                releases.getLast().date(), releases.getFirst().date()));</span>
+<span class="fc" id="L207">            first = false;</span>
+<span class="fc" id="L208">        }</span>
+<span class="fc" id="L209">        List&lt;Release&gt; newestFirst = releasesOldestFirst.reversed();</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        Release latestInternal = newestFirst.stream().filter(r -&gt; !r.isPublic()).findFirst().orElse(null);</span>
+<span class="fc" id="L211">        Release latestPublic = newestFirst.stream().filter(Release::isPublic).findFirst().orElse(null);</span>
+<span class="fc" id="L212">        return new Page(&quot;core-utils&quot;, REPO_URL, CENTRAL_URL, PAGES_URL, nextVersion(snapshotVersion(), newestFirst),</span>
+<span class="fc" id="L213">            commits(pending), List.copyOf(lines), latestInternal, latestPublic,</span>
+<span class="fc" id="L214">            DATE.format(ZonedDateTime.now(ZoneOffset.UTC)) + &quot; &quot; + TIME.format(ZonedDateTime.now(ZoneOffset.UTC)) + &quot; UTC&quot;,</span>
             sinceLine, older);
     }
 
     /** {@code 21.9} before {@code 21.30}: compared as numbers, part by part */
     static int compareLines(String a, String b) {
-<span class="fc" id="L219">        String[] pa = a.split(&quot;\\.&quot;);</span>
-<span class="fc" id="L220">        String[] pb = b.split(&quot;\\.&quot;);</span>
-<span class="fc bfc" id="L221" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.max(pa.length, pb.length); i++) {</span>
-<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            int x = i &lt; pa.length ? Integer.parseInt(pa[i]) : 0;</span>
-<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            int y = i &lt; pb.length ? Integer.parseInt(pb[i]) : 0;</span>
-<span class="fc bfc" id="L224" title="All 2 branches covered.">            if (x != y) {</span>
-<span class="fc" id="L225">                return Integer.compare(x, y);</span>
+<span class="fc" id="L220">        String[] pa = a.split(&quot;\\.&quot;);</span>
+<span class="fc" id="L221">        String[] pb = b.split(&quot;\\.&quot;);</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.max(pa.length, pb.length); i++) {</span>
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            int x = i &lt; pa.length ? Integer.parseInt(pa[i]) : 0;</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">            int y = i &lt; pb.length ? Integer.parseInt(pb[i]) : 0;</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">            if (x != y) {</span>
+<span class="fc" id="L226">                return Integer.compare(x, y);</span>
             }
         }
-<span class="fc" id="L228">        return 0;</span>
+<span class="fc" id="L229">        return 0;</span>
     }
 
     /** the commits of one group, the newest first, with the date shown only when it changes */
     private static List&lt;Commit&gt; commits(List&lt;CommitInfo&gt; oldestFirst) {
-<span class="fc" id="L233">        List&lt;Commit&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L234">        String previousDate = null;</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (CommitInfo c : oldestFirst.reversed()) {</span>
-<span class="fc" id="L236">            ZonedDateTime at = utc(c.commitTime);</span>
-<span class="fc" id="L237">            String date = DATE.format(at);</span>
-<span class="fc" id="L238">            result.add(new Commit(c.commitID, c.getShortCommitHash(), REPO_URL + &quot;/commit/&quot; + c.commitID,</span>
-<span class="fc" id="L239">                date, TIME.format(at), c.messageShort, c.isTechnical(), date.equals(previousDate),</span>
-<span class="fc" id="L240">                c.hasVersionTag()));</span>
-<span class="fc" id="L241">            previousDate = date;</span>
-<span class="fc" id="L242">        }</span>
-<span class="fc" id="L243">        return List.copyOf(result);</span>
+<span class="fc" id="L234">        List&lt;Commit&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L235">        String previousDate = null;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        for (CommitInfo c : oldestFirst.reversed()) {</span>
+<span class="fc" id="L237">            ZonedDateTime at = utc(c.commitTime);</span>
+<span class="fc" id="L238">            String date = DATE.format(at);</span>
+<span class="fc" id="L239">            result.add(new Commit(c.commitID, c.getShortCommitHash(), REPO_URL + &quot;/commit/&quot; + c.commitID,</span>
+<span class="fc" id="L240">                date, TIME.format(at), c.messageShort, c.isTechnical(), date.equals(previousDate),</span>
+<span class="fc" id="L241">                c.hasVersionTag()));</span>
+<span class="fc" id="L242">            previousDate = date;</span>
+<span class="fc" id="L243">        }</span>
+<span class="fc" id="L244">        return List.copyOf(result);</span>
     }
 
     /**
@@ -249,76 +250,76 @@ public class CatalogHelper {
      * @return the version the next internal release will get, like {@code 21.30.3}
      */
     static String nextVersion(String snapshotVersion, List&lt;Release&gt; newestFirst) {
-<span class="fc bfc" id="L252" title="All 2 branches covered.">        String line = snapshotVersion == null ? null : snapshotVersion.replaceFirst(&quot;^(\\d+\\.\\d+).*$&quot;, &quot;$1&quot;);</span>
-<span class="fc bfc" id="L253" title="All 4 branches covered.">        if (line == null || !line.matches(&quot;\\d+\\.\\d+&quot;)) {</span>
-<span class="fc bfc" id="L254" title="All 2 branches covered.">            line = newestFirst.isEmpty() ? &quot;0.0&quot; : Objects.requireNonNull(VersionTag.parse(newestFirst.getFirst().version())).line();</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        String line = snapshotVersion == null ? null : snapshotVersion.replaceFirst(&quot;^(\\d+\\.\\d+).*$&quot;, &quot;$1&quot;);</span>
+<span class="fc bfc" id="L254" title="All 4 branches covered.">        if (line == null || !line.matches(&quot;\\d+\\.\\d+&quot;)) {</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">            line = newestFirst.isEmpty() ? &quot;0.0&quot; : Objects.requireNonNull(VersionTag.parse(newestFirst.getFirst().version())).line();</span>
         }
-<span class="fc" id="L256">        String prefix = line + &quot;.&quot;;</span>
-<span class="fc" id="L257">        int last = newestFirst.stream()</span>
-<span class="fc" id="L258">            .map(Release::version)</span>
-<span class="fc" id="L259">            .filter(v -&gt; v.startsWith(prefix))   // a release is a valid version: digits follow the line</span>
-<span class="fc" id="L260">            .mapToInt(v -&gt; Integer.parseInt(v.substring(prefix.length())))</span>
-<span class="fc" id="L261">            .max().orElse(0);</span>
-<span class="fc" id="L262">        return prefix + (last + 1);</span>
+<span class="fc" id="L257">        String prefix = line + &quot;.&quot;;</span>
+<span class="fc" id="L258">        int last = newestFirst.stream()</span>
+<span class="fc" id="L259">            .map(Release::version)</span>
+<span class="fc" id="L260">            .filter(v -&gt; v.startsWith(prefix))   // a release is a valid version: digits follow the line</span>
+<span class="fc" id="L261">            .mapToInt(v -&gt; Integer.parseInt(v.substring(prefix.length())))</span>
+<span class="fc" id="L262">            .max().orElse(0);</span>
+<span class="fc" id="L263">        return prefix + (last + 1);</span>
     }
 
     private static String docsUrl(String version, Set&lt;String&gt; pagesDirs) {
-<span class="fc bfc" id="L266" title="All 4 branches covered.">        if (pagesDirs == null || pagesDirs.contains(version)) {</span>
-<span class="fc" id="L267">            return version + &quot;/core-utils/&quot;;</span>
+<span class="fc bfc" id="L267" title="All 4 branches covered.">        if (pagesDirs == null || pagesDirs.contains(version)) {</span>
+<span class="fc" id="L268">            return version + &quot;/core-utils/&quot;;</span>
         }
-<span class="fc bfc" id="L269" title="All 2 branches covered.">        if (pagesDirs.contains(&quot;core-utils-&quot; + version)) {</span>
-<span class="fc" id="L270">            return &quot;core-utils-&quot; + version + &quot;/&quot;;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">        if (pagesDirs.contains(&quot;core-utils-&quot; + version)) {</span>
+<span class="fc" id="L271">            return &quot;core-utils-&quot; + version + &quot;/&quot;;</span>
         }
-<span class="fc" id="L272">        return null;</span>
+<span class="fc" id="L273">        return null;</span>
     }
 
     private static ZonedDateTime utc(int epochSeconds) {
-<span class="fc" id="L276">        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneOffset.UTC);</span>
+<span class="fc" id="L277">        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneOffset.UTC);</span>
     }
 
     private static String snapshotVersion() {
-<span class="fc" id="L280">        return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();</span>
+<span class="fc" id="L281">        return org.krmdemo.core.buildinfo.CoreUtilsBuildInfo.getInstance().getProjectVersion();</span>
     }
 
     private Set&lt;String&gt; pagesDirs() {
-<span class="fc" id="L284">        Object dirs = ttCtx.getVariable(&quot;pagesDirs&quot;);</span>
-<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (dirs instanceof Collection&lt;?&gt; collection) {</span>
-<span class="fc" id="L286">            Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L287">            collection.forEach(item -&gt; set.add(String.valueOf(item)));</span>
-<span class="fc" id="L288">            return set;</span>
+<span class="fc" id="L285">        Object dirs = ttCtx.getVariable(&quot;pagesDirs&quot;);</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        if (dirs instanceof Collection&lt;?&gt; collection) {</span>
+<span class="fc" id="L287">            Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L288">            collection.forEach(item -&gt; set.add(String.valueOf(item)));</span>
+<span class="fc" id="L289">            return set;</span>
         }
-<span class="fc" id="L290">        return null;</span>
+<span class="fc" id="L291">        return null;</span>
     }
 
     private List&lt;Map&lt;?, ?&gt;&gt; ghReleases() {
-<span class="fc" id="L294">        Object releases = ttCtx.getVariable(&quot;ghReleases&quot;);</span>
-<span class="fc" id="L295">        List&lt;Map&lt;?, ?&gt;&gt; list = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L296" title="All 2 branches covered.">        if (releases instanceof Collection&lt;?&gt; collection) {</span>
-<span class="fc" id="L297">            collection.forEach(item -&gt; {</span>
-<span class="fc bfc" id="L298" title="All 2 branches covered.">                if (item instanceof Map&lt;?, ?&gt; map) {</span>
-<span class="fc" id="L299">                    list.add(map);</span>
+<span class="fc" id="L295">        Object releases = ttCtx.getVariable(&quot;ghReleases&quot;);</span>
+<span class="fc" id="L296">        List&lt;Map&lt;?, ?&gt;&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (releases instanceof Collection&lt;?&gt; collection) {</span>
+<span class="fc" id="L298">            collection.forEach(item -&gt; {</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                if (item instanceof Map&lt;?, ?&gt; map) {</span>
+<span class="fc" id="L300">                    list.add(map);</span>
                 }
-<span class="fc" id="L301">            });</span>
+<span class="fc" id="L302">            });</span>
         }
-<span class="fc" id="L303">        return list;</span>
+<span class="fc" id="L304">        return list;</span>
     }
 
     private Set&lt;String&gt; publicReleases() {
-<span class="fc" id="L307">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L308">        ghReleases().stream()</span>
-<span class="fc" id="L309">            .filter(map -&gt; Boolean.FALSE.equals(map.get(&quot;isPrerelease&quot;)))</span>
-<span class="fc" id="L310">            .forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
-<span class="fc" id="L311">        return set;</span>
+<span class="fc" id="L308">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L309">        ghReleases().stream()</span>
+<span class="fc" id="L310">            .filter(map -&gt; Boolean.FALSE.equals(map.get(&quot;isPrerelease&quot;)))</span>
+<span class="fc" id="L311">            .forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
+<span class="fc" id="L312">        return set;</span>
     }
 
     private Set&lt;String&gt; existingReleases() {
-<span class="fc" id="L315">        List&lt;Map&lt;?, ?&gt;&gt; releases = ghReleases();</span>
-<span class="fc bfc" id="L316" title="All 2 branches covered.">        if (releases.isEmpty()) {</span>
-<span class="fc" id="L317">            return null;</span>
+<span class="fc" id="L316">        List&lt;Map&lt;?, ?&gt;&gt; releases = ghReleases();</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        if (releases.isEmpty()) {</span>
+<span class="fc" id="L318">            return null;</span>
         }
-<span class="fc" id="L319">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L320">        releases.forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
-<span class="fc" id="L321">        return set;</span>
+<span class="fc" id="L320">        Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L321">        releases.forEach(map -&gt; set.add(String.valueOf(map.get(&quot;tagName&quot;))));</span>
+<span class="fc" id="L322">        return set;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
