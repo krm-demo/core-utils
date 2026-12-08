@@ -43,8 +43,19 @@
     details { margin: 6px 0; } summary { cursor: pointer; }
     footer { color: var(--muted); padding: 16px 0 32px; }
   </style>
+  <!-- the header of krm-demo.org: https://krm-demo.org/kit/v1/ (head.js applies the skin chosen there) -->
+  <link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css">
+  <script src="https://krm-demo.org/kit/v1/head.js"></script>
 </head>
 <body>
+<header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
+  <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
+  <a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a>
+  <span class="krm-sep" aria-hidden="true">/</span>
+  <a class="krm-page" href="./">os-matrix</a>
+  <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
+</span></div></header>
+
 
 <header>
   <div class="wrap">

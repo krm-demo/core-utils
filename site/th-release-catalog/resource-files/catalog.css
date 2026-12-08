@@ -69,6 +69,7 @@ a:hover { text-decoration: underline; }
 .top svg { width: 18px; height: 18px; fill: currentColor; }
 
 .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+.krm-head { --krm-head-width: 64rem; }   /* the krm-demo.org header as wide as the catalog */
 
 /* ---------------------------------------------- summary --------------------------------------------- */
 
