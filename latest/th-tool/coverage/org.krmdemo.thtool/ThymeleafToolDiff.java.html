@@ -160,7 +160,7 @@ import java.util.stream.Collectors;
 <span class="fc" id="L160">        CuReconcile rec = reconciliation(read(before, &quot;BEFORE&quot;), read(after, &quot;AFTER&quot;));</span>
 <span class="fc" id="L161">        String title = &quot;th-tool diff &quot; + before + &quot; &quot; + after;</span>
 <span class="fc bfc" id="L162" title="All 2 branches covered.">        if (output != null) {</span>
-<span class="fc" id="L163">            ThymeleafTool.writeFile(output, render(rec, format, Ansi.OFF, context, title));</span>
+<span class="fc" id="L163">            ThymeleafTool.writeFile(output, render(rec, format, Ansi.OFF, context, title), tt.pngBackground);</span>
 <span class="fc" id="L164">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output + &quot;: &quot; + summary(rec)));</span>
         } else {
 <span class="fc" id="L166">            String text = render(rec, format, tt.ansi, context, title);</span>

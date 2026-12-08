@@ -39,9 +39,9 @@
   <section class="overview">
     <div class="card">
       <div class="label">Next internal release</div>
-      <div class="value">21.45.1</div>
+      <div class="value">21.45.2</div>
       <div class="links">
-        <a href="https://github.com/krm-demo/core-utils/commits/main">3 unreleased commits</a>
+        <a href="https://github.com/krm-demo/core-utils/commits/main">no unreleased commits</a>
         <a href="main/">reports of main</a>
         <a href="main/th-test-site/processed/">test site</a>
         <a href="main/gallery/">gallery</a>
@@ -49,10 +49,14 @@
     </div>
     <div class="card">
       <div class="label">Latest internal release</div>
-      <div class="value"><a href="#v21.44.1">21.44.1</a></div>
+      <div class="value"><a href="#v21.45.1">21.45.1</a></div>
       
-      <div class="links"><span>promoted to public: no newer internal one</span></div>
       
+      <div class="links">
+        <a href="21.45.1/core-utils/">docs</a>
+        <a href="21.45.1/core-utils/test-report/">tests</a>
+        <a href="https://github.com/krm-demo/core-utils/releases/tag/21.45.1">GitHub release</a>
+      </div>
     </div>
     <div class="card">
       <div class="label">Latest public release</div>
@@ -70,45 +74,74 @@
     <button type="button" data-open="false">Collapse all</button>
   </div>
 
-  <details class="line" id="unreleased" open>
+  
+
+  <details class="line" id="line-21.45" open="open">
     <summary>
       <svg class="chev"><use href="#chev"/></svg>
-      <span class="name">Unreleased</span>
-      <span class="pill snapshot">next 21.45.1</span>
-      <span class="meta">3 commits on main after the latest release</span>
+      <span class="name">21.45</span>
+      <span class="pill current">current line</span>
+      
+      <span class="meta">1 release · 2026-12-08 (Tue)</span>
     </summary>
-    <ol class="commits">
-      <li>
-        <time>2026-12-08 (Tue)</time>
-        <time class="hm">04:30</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/c1fab150efe9e1ffa1beba7471a0b39fe83c0a13">c1fab15</a>
-        <span class="msg">Merge pull request #92 from krm-demo/svg-raster-transparent</span>
-      </li>
-      <li class="technical">
-        <time class="same">2026-12-08 (Tue)</time>
-        <time class="hm">02:17</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/8f584a215510514a891ff9a3afa0ee5345fa2e04">8f584a2</a>
-        <span class="msg">Next line after the public release 21.44.1: 21.45-SNAPSHOT</span>
-      </li>
-      <li>
-        <time class="same">2026-12-08 (Tue)</time>
-        <time class="hm">02:00</time>
-        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/f5e745afc7d7922c00b638cff0165e253094bc2c">f5e745a</a>
-        <span class="msg">SvgRaster draws on transparent too; th-tool writes .ico (#91)</span>
-      </li>
-    </ol>
-  </details>
 
-  <details class="line" id="line-21.44" open="open">
+    <details class="release" id="v21.45.1" open="open">
+      <summary>
+        <svg class="chev"><use href="#chev"/></svg>
+        <span class="name">21.45.1</span>
+        <span class="pill internal">internal</span>
+        <span class="meta">2026-12-08 (Tue) 04:30 · 5 commits</span>
+        <span class="links">
+          <a href="21.45.1/core-utils/">docs</a>
+          <a href="21.45.1/core-utils/test-report/">tests</a>
+          <a href="https://github.com/krm-demo/core-utils/tree/21.45.1">sources</a>
+          <a href="https://github.com/krm-demo/core-utils/releases/tag/21.45.1">release</a>
+          
+        </span>
+      </summary>
+      <ol class="commits">
+        <li class="tagged">
+          <time>2026-12-08 (Tue)</time>
+          <time class="hm">04:30</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/b7bcb7c800eb57b1b71b45707b40ea42e5ab22b9">b7bcb7c</a>
+          <span class="msg">Merge pull request #94 from krm-demo/md-links-and-align</span>
+        </li>
+        <li>
+          <time class="same">2026-12-08 (Tue)</time>
+          <time class="hm">04:30</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/c1fab150efe9e1ffa1beba7471a0b39fe83c0a13">c1fab15</a>
+          <span class="msg">Merge pull request #92 from krm-demo/svg-raster-transparent</span>
+        </li>
+        <li class="technical ">
+          <time class="same">2026-12-08 (Tue)</time>
+          <time class="hm">02:17</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/8f584a215510514a891ff9a3afa0ee5345fa2e04">8f584a2</a>
+          <span class="msg">Next line after the public release 21.44.1: 21.45-SNAPSHOT</span>
+        </li>
+        <li>
+          <time class="same">2026-12-08 (Tue)</time>
+          <time class="hm">02:03</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/dd1ff717b69ef480ca39eaea87389459a3fe9ed4">dd1ff71</a>
+          <span class="msg">md helper: links into subfolders stay .md; aligned columns get a style (#93)</span>
+        </li>
+        <li>
+          <time class="same">2026-12-08 (Tue)</time>
+          <time class="hm">02:00</time>
+          <a class="sha" href="https://github.com/krm-demo/core-utils/commit/f5e745afc7d7922c00b638cff0165e253094bc2c">f5e745a</a>
+          <span class="msg">SvgRaster draws on transparent too; th-tool writes .ico (#91)</span>
+        </li>
+      </ol>
+    </details>
+  </details><details class="line" id="line-21.44">
     <summary>
       <svg class="chev"><use href="#chev"/></svg>
       <span class="name">21.44</span>
-      <span class="pill current">current line</span>
+      
       <span class="pill public">public 21.44.1</span>
       <span class="meta">1 release · 2026-12-08 (Tue)</span>
     </summary>
 
-    <details class="release" id="v21.44.1" open="open">
+    <details class="release" id="v21.44.1">
       <summary>
         <svg class="chev"><use href="#chev"/></svg>
         <span class="name">21.44.1</span>
@@ -1943,7 +1976,7 @@
 
   <footer>
     Generated by <a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a> from the git history
-    on 2026-12-08 (Tue) 04:31 UTC. Every release links to its sources at the tag, its GitHub release, its documentation
+    on 2026-12-08 (Tue) 05:09 UTC. Every release links to its sources at the tag, its GitHub release, its documentation
     (JavaDoc with test report and coverage) and, when it is public, Maven Central.
   </footer>
 </main>

@@ -85,7 +85,7 @@ import java.util.stream.Collectors;
     @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;FILE&quot;,
         description = {&quot;write the value into this file (directories are created)&quot;,
             &quot;instead of the standard output; a @|yellow .png|@ file gets an SVG value&quot;,
-            &quot;drawn as a picture&quot;})
+            &quot;drawn as a picture, a @|yellow .ico|@ file an icon (16, 32, 48 px)&quot;})
     Path output;
 
     @Option(names = &quot;--clip&quot;,
@@ -177,7 +177,7 @@ import java.util.stream.Collectors;
 <span class="fc" id="L177">            return 0;</span>
         }
 <span class="fc bfc" id="L179" title="All 2 branches covered.">        if (output != null) {</span>
-<span class="fc" id="L180">            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view));</span>
+<span class="fc" id="L180">            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view), tt.pngBackground);</span>
 <span class="fc" id="L181">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
 <span class="fc" id="L182">            return 0;</span>
         }

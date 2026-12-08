@@ -46,7 +46,7 @@ import java.util.concurrent.Callable;
             &quot;a file for one template; a directory for several, for an existing&quot;,
             &quot;directory or for a PATH that ends with @|yellow /|@: there @|yellow page.html.th|@&quot;,
             &quot;becomes @|yellow page.html|@ (default: the standard output); a @|yellow .png|@ file&quot;,
-            &quot;gets an SVG result drawn as a picture&quot;
+            &quot;gets an SVG result drawn as a picture, a @|yellow .ico|@ file an icon (16, 32, 48 px)&quot;
         })
     String output;
 
@@ -115,7 +115,7 @@ import java.util.concurrent.Callable;
 <span class="fc" id="L115">                System.out.print(content);  // the only output to the standard output</span>
             } else {
 <span class="fc bfc" id="L117" title="All 2 branches covered.">                Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();</span>
-<span class="fc" id="L118">                ThymeleafTool.writeFile(target, content);</span>
+<span class="fc" id="L118">                ThymeleafTool.writeFile(target, content, tt.pngBackground);</span>
 <span class="fc" id="L119">                System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + target));</span>
 <span class="fc" id="L120">                log.info(&quot;- '{}' is rendered into '{}'&quot;, template, target);</span>
             }

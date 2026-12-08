@@ -151,7 +151,7 @@ import java.util.stream.Collectors;
 <span class="fc" id="L151">            System.out.print(html);</span>
 <span class="fc" id="L152">            System.out.flush();</span>
         } else {
-<span class="fc" id="L154">            ThymeleafTool.writeFile(output, html);</span>
+<span class="fc" id="L154">            ThymeleafTool.writeFile(output, html, tt.pngBackground);</span>
 <span class="fc" id="L155">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
 <span class="fc" id="L156">            log.info(&quot;... the example '{}' is written into '{}'&quot;, name, output.toAbsolutePath().normalize());</span>
         }
