@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DumpToken.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.46.1 · 547c6d63</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">DumpToken.java</span></div><h1>DumpToken.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import java.util.Objects;
+
+/**
+ * A piece of a dumped line: its {@link Kind} decides how a {@link DumpTheme} colors it,
+ * the {@link #text()} is the raw, unescaped text (renderers escape it for their target).
+ *
+ * Two marks change how it looks on top of its kind: {@link #readOnly()} (a property that Jackson writes but cannot
+ * read back, see {@link org.krmdemo.core.json.JsonReadOnly}) and {@link #highlighted()} (chosen by a JsonPath).
+ *
+ * @param kind        what this piece is
+ * @param text        raw text of this piece
+ * @param readOnly    a part of a read-only property
+ * @param highlighted a part of something highlighted
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+public record DumpToken(Kind kind, String text, boolean readOnly, boolean highlighted) {
+
+    /**
+     * Kinds of tokens that JSON and YAML layouts produce.
+     */
+<span class="fc" id="L23">    public enum Kind {</span>
+        /** braces, brackets, commas, colons, dashes, quotes */
+<span class="fc" id="L25">        PUNCT,</span>
+        /** the name of an object property (mapping key) */
+<span class="fc" id="L27">        KEY,</span>
+        /** a string value */
+<span class="fc" id="L29">        STRING,</span>
+        /** a number value */
+<span class="fc" id="L31">        NUMBER,</span>
+        /** {@code true} or {@code false} */
+<span class="fc" id="L33">        BOOLEAN,</span>
+        /** {@code null} */
+<span class="fc" id="L35">        NULL,</span>
+        /** spaces of indentation and around punctuation */
+<span class="fc" id="L37">        SPACE</span>
+    }
+
+    /**
+     * @param kind        what this piece is
+     * @param text        raw text of this piece
+     * @param readOnly    a part of a read-only property
+     * @param highlighted a part of something highlighted
+     */
+<span class="fc" id="L46">    public DumpToken {</span>
+<span class="fc" id="L47">        Objects.requireNonNull(kind, &quot;kind&quot;);</span>
+<span class="fc" id="L48">        Objects.requireNonNull(text, &quot;text&quot;);</span>
+<span class="fc" id="L49">    }</span>
+
+    /**
+     * @param kind what this piece is
+     * @param text raw text of this piece
+     */
+    public DumpToken(Kind kind, String text) {
+<span class="fc" id="L56">        this(kind, text, false, false);</span>
+<span class="fc" id="L57">    }</span>
+
+    /**
+     * @param readOnly    a part of a read-only property
+     * @param highlighted a part of something highlighted
+     * @return this piece with these marks (spaces never take marks)
+     */
+    public DumpToken marked(boolean readOnly, boolean highlighted) {
+<span class="fc bfc" id="L65" title="All 6 branches covered.">        return kind == Kind.SPACE || (readOnly == this.readOnly &amp;&amp; highlighted == this.highlighted)</span>
+<span class="fc" id="L66">            ? this : new DumpToken(kind, text, readOnly, highlighted);</span>
+    }
+
+    static DumpToken punct(String text) {
+<span class="fc" id="L70">        return new DumpToken(Kind.PUNCT, text);</span>
+    }
+
+    static DumpToken space(String text) {
+<span class="fc" id="L74">        return new DumpToken(Kind.SPACE, text);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

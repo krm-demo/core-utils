@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeXSvg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.46.1 · 547c6d63</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTeXSvg.java</span></div><h1>LaTeXSvg.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import org.krmdemo.cu.CU;
+
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * LaTeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
+ * {@code &lt;path&gt;} (Latin Modern, the Computer Modern of LaTeX), so it looks like LaTeX and the same everywhere.
+ * &lt;ul&gt;
+ *     &lt;li&gt;runs of one or two letters are math italic (variables: {@code x}, {@code 4ac}); words, digits and
+ *         operators are upright; {@code -} becomes a real minus sign; LaTeX's spacing around {@code +}, {@code =};&lt;/li&gt;
+ *     &lt;li&gt;{@code x^2}, {@code x^{n+1}}, {@code a_1}, {@code a_{ij}}: superscripts and subscripts;&lt;/li&gt;
+ *     &lt;li&gt;{@code \alpha ... \omega}, {@code \Delta}, {@code \pi}: Greek letters;&lt;/li&gt;
+ *     &lt;li&gt;{@code \cdot \times \pm \mp \le \ge \ne \approx \infty \to \in \sum \int \partial \circ}: symbols;&lt;/li&gt;
+ *     &lt;li&gt;{@code \frac{a}{b}} stacked with a rule, {@code \sqrt{x}} with a radical sign and a bar,
+ *         {@code \text{...}}, {@code \mathrm{...}}, {@code \mathbf{...}}; {@code $...$} delimiters are ignored, so
+ *         {@code y = $x^2$} works too; words in any language (Latin, Cyrillic) are upright text.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Colors: {@code \color{red}{i}} or {@code \textcolor{#d62728}{i}}, with CSS names, {@code #hex}, or matplotlib's
+ * {@code C0 ... C9}; GitHub renders the same {@code \color} in Markdown math, so one formula colors all outputs.
+ * &lt;p&gt;
+ * Anything else is shown as written, so a label never disappears.
+ */
+@CU
+public final class LaTeXSvg {
+
+<span class="fc" id="L29">    private static final Pattern COLOR = Pattern.compile(&quot;#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|C[0-9]&quot;);</span>
+
+<span class="fc" id="L31">    private static final Map&lt;String, String&gt; SYMBOLS = Map.ofEntries(</span>
+<span class="fc" id="L32">        Map.entry(&quot;alpha&quot;, &quot;α&quot;), Map.entry(&quot;beta&quot;, &quot;β&quot;), Map.entry(&quot;gamma&quot;, &quot;γ&quot;), Map.entry(&quot;delta&quot;, &quot;δ&quot;),</span>
+<span class="fc" id="L33">        Map.entry(&quot;epsilon&quot;, &quot;ε&quot;), Map.entry(&quot;varepsilon&quot;, &quot;ε&quot;), Map.entry(&quot;zeta&quot;, &quot;ζ&quot;), Map.entry(&quot;eta&quot;, &quot;η&quot;),</span>
+<span class="fc" id="L34">        Map.entry(&quot;theta&quot;, &quot;θ&quot;), Map.entry(&quot;iota&quot;, &quot;ι&quot;), Map.entry(&quot;kappa&quot;, &quot;κ&quot;), Map.entry(&quot;lambda&quot;, &quot;λ&quot;),</span>
+<span class="fc" id="L35">        Map.entry(&quot;mu&quot;, &quot;μ&quot;), Map.entry(&quot;nu&quot;, &quot;ν&quot;), Map.entry(&quot;xi&quot;, &quot;ξ&quot;), Map.entry(&quot;pi&quot;, &quot;π&quot;),</span>
+<span class="fc" id="L36">        Map.entry(&quot;rho&quot;, &quot;ρ&quot;), Map.entry(&quot;sigma&quot;, &quot;σ&quot;), Map.entry(&quot;tau&quot;, &quot;τ&quot;), Map.entry(&quot;upsilon&quot;, &quot;υ&quot;),</span>
+<span class="fc" id="L37">        Map.entry(&quot;phi&quot;, &quot;φ&quot;), Map.entry(&quot;varphi&quot;, &quot;φ&quot;), Map.entry(&quot;chi&quot;, &quot;χ&quot;), Map.entry(&quot;psi&quot;, &quot;ψ&quot;),</span>
+<span class="fc" id="L38">        Map.entry(&quot;omega&quot;, &quot;ω&quot;), Map.entry(&quot;Gamma&quot;, &quot;Γ&quot;), Map.entry(&quot;Delta&quot;, &quot;Δ&quot;), Map.entry(&quot;Theta&quot;, &quot;Θ&quot;),</span>
+<span class="fc" id="L39">        Map.entry(&quot;Lambda&quot;, &quot;Λ&quot;), Map.entry(&quot;Xi&quot;, &quot;Ξ&quot;), Map.entry(&quot;Pi&quot;, &quot;Π&quot;), Map.entry(&quot;Sigma&quot;, &quot;Σ&quot;),</span>
+<span class="fc" id="L40">        Map.entry(&quot;Phi&quot;, &quot;Φ&quot;), Map.entry(&quot;Psi&quot;, &quot;Ψ&quot;), Map.entry(&quot;Omega&quot;, &quot;Ω&quot;),</span>
+<span class="fc" id="L41">        Map.entry(&quot;cdot&quot;, &quot;·&quot;), Map.entry(&quot;times&quot;, &quot;×&quot;), Map.entry(&quot;div&quot;, &quot;÷&quot;), Map.entry(&quot;pm&quot;, &quot;±&quot;),</span>
+<span class="fc" id="L42">        Map.entry(&quot;mp&quot;, &quot;∓&quot;), Map.entry(&quot;le&quot;, &quot;≤&quot;), Map.entry(&quot;leq&quot;, &quot;≤&quot;), Map.entry(&quot;ge&quot;, &quot;≥&quot;),</span>
+<span class="fc" id="L43">        Map.entry(&quot;geq&quot;, &quot;≥&quot;), Map.entry(&quot;ne&quot;, &quot;≠&quot;), Map.entry(&quot;neq&quot;, &quot;≠&quot;), Map.entry(&quot;approx&quot;, &quot;≈&quot;),</span>
+<span class="fc" id="L44">        Map.entry(&quot;equiv&quot;, &quot;≡&quot;), Map.entry(&quot;infty&quot;, &quot;∞&quot;), Map.entry(&quot;to&quot;, &quot;→&quot;), Map.entry(&quot;rightarrow&quot;, &quot;→&quot;),</span>
+<span class="fc" id="L45">        Map.entry(&quot;Rightarrow&quot;, &quot;⇒&quot;), Map.entry(&quot;in&quot;, &quot;∈&quot;), Map.entry(&quot;sum&quot;, &quot;∑&quot;), Map.entry(&quot;prod&quot;, &quot;∏&quot;),</span>
+<span class="fc" id="L46">        Map.entry(&quot;int&quot;, &quot;∫&quot;), Map.entry(&quot;partial&quot;, &quot;∂&quot;), Map.entry(&quot;circ&quot;, &quot;∘&quot;), Map.entry(&quot;degree&quot;, &quot;°&quot;),</span>
+<span class="fc" id="L47">        Map.entry(&quot;ldots&quot;, &quot;…&quot;), Map.entry(&quot;cdots&quot;, &quot;⋯&quot;), Map.entry(&quot;quad&quot;, &quot; &quot;), Map.entry(&quot;,&quot;, &quot; &quot;),</span>
+<span class="fc" id="L48">        Map.entry(&quot; &quot;, &quot; &quot;), Map.entry(&quot;{&quot;, &quot;{&quot;), Map.entry(&quot;}&quot;, &quot;}&quot;), Map.entry(&quot;%&quot;, &quot;%&quot;), Map.entry(&quot;$&quot;, &quot;$&quot;));</span>
+
+    /** two-letter English words, upright in a label; any other run of one or two letters is a product: 4ac */
+<span class="fc" id="L51">    private static final java.util.Set&lt;String&gt; ENGLISH = java.util.Set.of(</span>
+        &quot;of&quot;, &quot;to&quot;, &quot;in&quot;, &quot;is&quot;, &quot;it&quot;, &quot;at&quot;, &quot;by&quot;, &quot;or&quot;, &quot;if&quot;, &quot;on&quot;, &quot;as&quot;, &quot;an&quot;, &quot;be&quot;, &quot;do&quot;, &quot;no&quot;, &quot;so&quot;, &quot;up&quot;, &quot;we&quot;,
+        &quot;vs&quot;, &quot;my&quot;, &quot;me&quot;, &quot;he&quot;, &quot;us&quot;, &quot;go&quot;, &quot;am&quot;);
+
+    /** words that are written upright, like in LaTeX: \sin, \cos, \ln ... */
+<span class="fc" id="L56">    private static final java.util.Set&lt;String&gt; OPERATOR_NAMES = java.util.Set.of(</span>
+        &quot;sin&quot;, &quot;cos&quot;, &quot;tan&quot;, &quot;cot&quot;, &quot;arcsin&quot;, &quot;arccos&quot;, &quot;arctan&quot;, &quot;sinh&quot;, &quot;cosh&quot;, &quot;tanh&quot;,
+        &quot;exp&quot;, &quot;ln&quot;, &quot;log&quot;, &quot;lg&quot;, &quot;min&quot;, &quot;max&quot;, &quot;lim&quot;, &quot;det&quot;, &quot;gcd&quot;);
+
+    private LaTeXSvg() {
+    }
+
+    /**
+     * @param latex    a label with LaTeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}
+     * @param x      where the label starts (its middle, its end: after {@code anchor})
+     * @param y      its baseline
+     * @param size   the font size, px
+     * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}
+     * @return SVG {@code &lt;path&gt;} elements (no text, no font): the fill of the default color comes from the parent
+     */
+    public static String toPaths(String latex, double x, double y, double size, String anchor) {
+<span class="fc" id="L72">        return LaTeXLayout.svg(LaTeXLayout.layout(latex, null), x, y, size, anchor);</span>
+    }
+
+    /**
+     * @param latex  a label with LaTeX math
+     * @param size the font size, px
+     * @return its width, px
+     */
+    public static double width(String latex, double size) {
+<span class="fc" id="L81">        return LaTeXLayout.layout(latex, null).w * size;</span>
+    }
+
+    /**
+     * @param text plain text, in any language: no LaTeX in it
+     * @return it, for every output: {@code cu.text('Euler’s number').size(14).bold().paths(75, 84, 'middle')}
+     */
+    public static LaTeX text(String text) {
+<span class="nc" id="L89">        return LaTeX.text(text);</span>
+    }
+
+    /**
+     * @param latex a label with LaTeX math
+     * @return the same label as plain Unicode text (for a {@code &lt;title&gt;} or a width estimate)
+     */
+    public static String toPlain(String latex) {
+<span class="fc" id="L97">        StringBuilder out = new StringBuilder();</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        Renderer renderer = new Renderer(latex == null ? &quot;&quot; : latex.replace(&quot;$&quot;, &quot;&quot;), out);</span>
+<span class="fc" id="L99">        renderer.group(false, 0);</span>
+<span class="fc" id="L100">        return out.toString().replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;).replace(&quot;\u200B&quot;, &quot;&quot;)</span>
+<span class="fc" id="L101">            .replace(&quot;&amp;lt;&quot;, &quot;&lt;&quot;).replace(&quot;&amp;gt;&quot;, &quot;&gt;&quot;).replace(&quot;&amp;quot;&quot;, &quot;\&quot;&quot;).replace(&quot;&amp;amp;&quot;, &quot;&amp;&quot;);</span>
+    }
+
+    /**
+     * @param texts     labels with LaTeX math, like the lines of a caption
+     * @param separator what goes between them
+     * @return the labels as plain Unicode text, joined
+     */
+    public static String toPlain(java.util.Collection&lt;?&gt; texts, String separator) {
+<span class="nc" id="L110">        return texts.stream().map(t -&gt; toPlain(String.valueOf(t)))</span>
+<span class="nc" id="L111">            .collect(java.util.stream.Collectors.joining(separator));</span>
+    }
+
+    private static final String PLAIN = &quot;0123456789+\u2212=()ni&quot;;
+    private static final String SUPER = &quot;\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207C\u207D\u207E\u207F\u2071&quot;;
+    private static final String SUB = &quot;\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208C\u208D\u208E&quot;;
+
+    /**
+     * @param color a CSS color name, {@code #hex}, or matplotlib's {@code C0 ... C9}
+     * @return the color for SVG and CSS
+     * @throws IllegalArgumentException for anything that is not a color
+     */
+    public static String cssColor(String color) {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        String c = color == null ? &quot;&quot; : color.strip();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (c.matches(&quot;C[0-9]&quot;)) {</span>
+<span class="fc" id="L126">            return CuPlot.COLORS.get(c.charAt(1) - '0');</span>
+        }
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (!COLOR.matcher(c).matches()) {</span>
+<span class="fc" id="L129">            throw new IllegalArgumentException(&quot;'&quot; + color + &quot;' is not a color: use a CSS name, #hex, or C0 ... C9&quot;);</span>
+        }
+<span class="nc" id="L131">        return c;</span>
+    }
+
+    /**
+     * @param latex LaTeX math as this class takes it
+     * @return the same LaTeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}
+     */
+    public static String mathJax(String latex) {
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        return java.util.regex.Pattern.compile(&quot;\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}&quot;).matcher(latex == null ? &quot;&quot; : latex)</span>
+<span class="fc" id="L140">            .replaceAll(m -&gt; java.util.regex.Matcher.quoteReplacement(&quot;\\&quot; + m.group(1) + &quot;{&quot; + cssColor(m.group(2)) + &quot;}&quot;));</span>
+    }
+
+    /**
+     * @param latex a formula in LaTeX
+     * @return the formula for every output: {@code cu.latex(f).svg()}, {@code .md()}, {@code .html()}, plain text
+     */
+    public static LaTeX latex(String latex) {
+<span class="fc" id="L148">        return LaTeX.of(latex);</span>
+    }
+
+    /**
+     * @param color a CSS color, {@code #hex} or {@code C0 ... C9}
+     * @param latex   LaTeX math
+     * @return {@code \color{#hex}{latex}}, for templates (expression strings cannot hold a backslash command)
+     */
+    public static String colored(String color, String latex) {
+<span class="fc" id="L157">        return &quot;\\color{&quot; + cssColor(color) + &quot;}{&quot; + latex + &quot;}&quot;;</span>
+    }
+
+    /**
+     * @param text any text
+     * @return the text escaped for SVG/XML content and attributes
+     */
+    public static String escape(String text) {
+<span class="fc" id="L165">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (char c : text.toCharArray()) {</span>
+<span class="pc bpc" id="L167" title="4 of 5 branches missed.">            switch (c) {</span>
+<span class="nc" id="L168">                case '&lt;' -&gt; sb.append(&quot;&amp;lt;&quot;);</span>
+<span class="nc" id="L169">                case '&gt;' -&gt; sb.append(&quot;&amp;gt;&quot;);</span>
+<span class="nc" id="L170">                case '&amp;' -&gt; sb.append(&quot;&amp;amp;&quot;);</span>
+<span class="nc" id="L171">                case '&quot;' -&gt; sb.append(&quot;&amp;quot;&quot;);</span>
+<span class="fc" id="L172">                default -&gt; sb.append(c);</span>
+            }
+        }
+<span class="fc" id="L175">        return sb.toString();</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /** LaTeX as plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
+    private static final class Renderer {
+        private final String src;
+        private final StringBuilder out;
+        private int pos;
+
+<span class="fc" id="L186">        Renderer(String src, StringBuilder out) {</span>
+<span class="fc" id="L187">            this.src = src;</span>
+<span class="fc" id="L188">            this.out = out;</span>
+<span class="fc" id="L189">        }</span>
+
+        /** appends text (escaped) */
+        private void emit(String text) {
+<span class="fc" id="L193">            out.append(text);</span>
+<span class="fc" id="L194">        }</span>
+
+        /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */
+        void group(boolean inBraces, int level) {
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            while (pos &lt; src.length()) {</span>
+<span class="fc" id="L199">                char c = src.charAt(pos);</span>
+<span class="pc bpc" id="L200" title="1 of 4 branches missed.">                if (c == '}' &amp;&amp; inBraces) {</span>
+<span class="fc" id="L201">                    pos++;</span>
+<span class="fc" id="L202">                    return;</span>
+                }
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">                if (c == '{') {</span>
+<span class="nc" id="L205">                    pos++;</span>
+<span class="nc" id="L206">                    group(true, level);</span>
+<span class="fc bfc" id="L207" title="All 4 branches covered.">                } else if (c == '^' || c == '_') {</span>
+<span class="fc" id="L208">                    pos++;</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                    script(c == '^', level);</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">                } else if (c == '\\') {</span>
+<span class="fc" id="L211">                    command(level);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">                } else if (Character.isLetter(c)) {</span>
+<span class="fc" id="L213">                    int start = pos;</span>
+<span class="fc bfc" id="L214" title="All 4 branches covered.">                    while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L215">                        pos++;</span>
+                    }
+<span class="fc" id="L217">                    String word = src.substring(start, pos);</span>
+<span class="fc bfc" id="L218" title="All 6 branches covered.">                    if (OPERATOR_NAMES.contains(word) || word.length() &gt; 2 || ENGLISH.contains(word.toLowerCase())) {</span>
+<span class="fc" id="L219">                        emit(escape(word));                             // sin, cos, words: upright</span>
+                    } else {
+<span class="fc" id="L221">                        emit(escape(word));                             // x, ac, dx</span>
+                    }
+<span class="fc" id="L223">                } else {</span>
+<span class="fc" id="L224">                    pos++;</span>
+<span class="pc bpc" id="L225" title="2 of 4 branches missed.">                    emit(switch (c) {</span>
+<span class="pc bpc" id="L226" title="1 of 4 branches missed.">                        case '-' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="pc bpc" id="L227" title="2 of 4 branches missed.">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? &quot;-&quot; : &quot;−&quot;;   // log-normal keeps its hyphen</span>
+<span class="nc" id="L228">                        case '*' -&gt; &quot;·&quot;;</span>
+<span class="nc bnc" id="L229" title="All 4 branches missed.">                        case '\'' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="nc bnc" id="L230" title="All 4 branches missed.">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? &quot;’&quot; : &quot;′&quot;;   // Euler's, but f'</span>
+<span class="fc" id="L231">                        default -&gt; escape(String.valueOf(c));</span>
+                    });
+                }
+<span class="fc" id="L234">            }</span>
+<span class="fc" id="L235">        }</span>
+
+        private void plainScript(boolean sup, int level) {
+<span class="fc" id="L238">            int mark = out.length();</span>
+<span class="pc bpc" id="L239" title="1 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L240">                pos++;</span>
+<span class="fc" id="L241">                group(true, level + 1);</span>
+<span class="pc bpc" id="L242" title="2 of 4 branches missed.">            } else if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '\\') {</span>
+<span class="nc" id="L243">                command(level + 1);</span>
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
+<span class="fc" id="L245">                char c = src.charAt(pos++);</span>
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">                out.append(c == '-' ? &quot;\u2212&quot; : escape(String.valueOf(c)));</span>
+            }
+<span class="fc" id="L248">            String inner = out.substring(mark).replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            String table = sup ? SUPER : SUB;</span>
+<span class="fc" id="L250">            StringBuilder mapped = new StringBuilder();</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            for (char c : inner.toCharArray()) {</span>
+<span class="fc" id="L252">                int i = PLAIN.indexOf(c);</span>
+<span class="pc bpc" id="L253" title="1 of 4 branches missed.">                if (i &lt; 0 || i &gt;= table.length()) {</span>
+<span class="fc" id="L254">                    mapped = null;</span>
+<span class="fc" id="L255">                    break;</span>
+                }
+<span class="fc" id="L257">                mapped.append(table.charAt(i));</span>
+            }
+<span class="fc" id="L259">            out.setLength(mark);</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">            if (mapped != null) {</span>
+<span class="fc" id="L261">                out.append(mapped);                                  // x², e⁻ⁿ, a₁</span>
+            } else {
+<span class="fc bfc" id="L263" title="All 4 branches covered.">                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : &quot;(&quot; + inner + &quot;)&quot;);</span>
+            }
+<span class="fc" id="L265">        }</span>
+
+        private void script(boolean sup, int level) {
+<span class="fc" id="L268">            plainScript(sup, level);</span>
+<span class="fc" id="L269">        }</span>
+
+        private void command(int level) {
+<span class="fc" id="L272">            pos++; // backslash</span>
+<span class="fc" id="L273">            int start = pos;</span>
+<span class="pc bpc" id="L274" title="1 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L275">                pos++;                                              // \, \{ \} \% ...</span>
+            } else {
+<span class="pc bpc" id="L277" title="1 of 4 branches missed.">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L278">                    pos++;</span>
+                }
+            }
+<span class="fc" id="L281">            String name = src.substring(start, pos);</span>
+<span class="pc bpc" id="L282" title="2 of 6 branches missed.">            switch (name) {</span>
+                case &quot;frac&quot; -&gt; {
+                    // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)
+<span class="fc" id="L285">                    fracPart(level);</span>
+<span class="fc" id="L286">                    emit(&quot;/&quot;);                                       // the fraction slash is missing in many fonts</span>
+<span class="fc" id="L287">                    fracPart(level);</span>
+<span class="fc" id="L288">                }</span>
+                case &quot;color&quot;, &quot;textcolor&quot; -&gt; {
+<span class="fc" id="L290">                    String color = rawBraced();</span>
+<span class="fc" id="L291">                    cssColor(color);                                // a wrong color is an error in every output</span>
+<span class="fc" id="L292">                    braced(level);</span>
+<span class="fc" id="L293">                }</span>
+                case &quot;sqrt&quot; -&gt; {
+                    // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
+<span class="fc" id="L296">                    emit(&quot;√&quot;);</span>
+<span class="fc" id="L297">                    fracPart(level);</span>
+<span class="fc" id="L298">                }</span>
+                case &quot;text&quot;, &quot;mathrm&quot;, &quot;operatorname&quot; -&gt; {
+<span class="nc bnc" id="L300" title="All 4 branches missed.">                    if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="nc" id="L301">                        int end = src.indexOf('}', pos);</span>
+<span class="nc bnc" id="L302" title="All 2 branches missed.">                        end = end &lt; 0 ? src.length() : end;</span>
+<span class="nc" id="L303">                        emit(escape(src.substring(pos + 1, end)));</span>
+<span class="nc" id="L304">                        pos = Math.min(src.length(), end + 1);</span>
+<span class="nc" id="L305">                    }</span>
+                }
+<span class="nc" id="L307">                case &quot;left&quot;, &quot;right&quot;, &quot;displaystyle&quot;, &quot;big&quot;, &quot;Big&quot; -&gt; { /* sizing: ignored */ }</span>
+                default -&gt; {
+<span class="fc" id="L309">                    String symbol = SYMBOLS.get(name);</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">                    if (symbol != null) {</span>
+<span class="fc" id="L311">                        emit(escape(symbol));</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
+<span class="nc bnc" id="L313" title="All 4 branches missed.">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
+<span class="nc bnc" id="L314" title="All 6 branches missed.">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
+<span class="nc bnc" id="L315" title="All 4 branches missed.">                        emit((before ? &quot; &quot; : &quot;&quot;) + name + (after ? &quot; &quot; : &quot;&quot;));   // i\sin\theta is i sin θ</span>
+
+<span class="nc" id="L317">                    } else {</span>
+<span class="fc" id="L318">                        emit(escape(&quot;\\&quot; + name));                 // unknown: shown as written</span>
+                    }
+                }
+            }
+<span class="fc" id="L322">        }</span>
+
+        private void fracPart(int level) {
+<span class="fc" id="L325">            int mark = out.length();</span>
+<span class="fc" id="L326">            braced(level);</span>
+<span class="fc" id="L327">            String part = out.substring(mark).replaceAll(&quot;&lt;[^&gt;]+&gt;&quot;, &quot;&quot;);</span>
+<span class="fc" id="L328">            int depth = 0;</span>
+<span class="fc" id="L329">            boolean compound = false;</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (c == '(') {</span>
+<span class="fc" id="L332">                    depth++;</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">                } else if (c == ')') {</span>
+<span class="fc" id="L334">                    depth--;</span>
+<span class="fc bfc" id="L335" title="All 4 branches covered.">                } else if (depth == 0 &amp;&amp; &quot;+−=· &quot;.indexOf(c) &gt;= 0) {</span>
+<span class="fc" id="L336">                    compound = true;</span>
+                }
+            }
+<span class="fc bfc" id="L339" title="All 2 branches covered.">            if (compound) {</span>
+<span class="fc" id="L340">                out.insert(mark, '(');</span>
+<span class="fc" id="L341">                emit(&quot;)&quot;);</span>
+            }
+<span class="fc" id="L343">        }</span>
+
+        /** the text of a {...} argument, not rendered */
+        private String rawBraced() {
+<span class="pc bpc" id="L347" title="2 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="nc" id="L348">                pos++;</span>
+            }
+<span class="pc bpc" id="L350" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L351">                int end = src.indexOf('}', pos);</span>
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">                end = end &lt; 0 ? src.length() : end;</span>
+<span class="fc" id="L353">                String text = src.substring(pos + 1, end).strip();</span>
+<span class="fc" id="L354">                pos = Math.min(src.length(), end + 1);</span>
+<span class="fc" id="L355">                return text;</span>
+            }
+<span class="nc" id="L357">            return &quot;&quot;;</span>
+        }
+
+        private void braced(int level) {
+<span class="pc bpc" id="L361" title="2 of 4 branches missed.">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="nc" id="L362">                pos++;</span>
+            }
+<span class="pc bpc" id="L364" title="2 of 4 branches missed.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="fc" id="L365">                pos++;</span>
+<span class="fc" id="L366">                group(true, level);</span>
+<span class="nc bnc" id="L367" title="All 2 branches missed.">            } else if (pos &lt; src.length()) {</span>
+<span class="nc" id="L368">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
+            }
+<span class="fc" id="L370">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

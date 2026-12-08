@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BadgesHelper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.46.1 · 547c6d63</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">BadgesHelper.java</span></div><h1>BadgesHelper.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import org.krmdemo.badges.Badge;
+import org.krmdemo.badges.Badges;
+import org.krmdemo.badges.Coverage;
+import org.krmdemo.badges.TestSummary;
+import org.krmdemo.thtool.ThymeleafToolCtx;
+
+import java.nio.file.Path;
+
+/**
+ * The badges of {@code core-utils-badges} in th-tool templates, as the variable {@code badges}:
+ * {@snippet :
+ * [(${badges.coverage('core-utils/build/reports/jacoco/test/jacocoTestReport.xml').svg()})]
+ * [(${badges.tests('core-utils/build/test-results/test').markdown()})]
+ * [(${badges.mavenCentral('core-utils', '21.30.2').html()})]
+ * [(${badges.badge('build', 'passing', 'brightgreen').svg()})]
+ * }
+ */
+<span class="fc" id="L20">public class BadgesHelper {</span>
+
+    /** the name of the variable in templates */
+    public static final String VAR_NAME__HELPER = &quot;badges&quot;;
+
+    /** the Maven group of this project */
+    public static final String GROUP_ID = &quot;io.github.krm-demo&quot;;
+
+    /**
+     * @param ttCtx th-tool context to register this helper in
+     */
+    public static void register(ThymeleafToolCtx ttCtx) {
+<span class="fc" id="L32">        ttCtx.setVariable(VAR_NAME__HELPER, new BadgesHelper());</span>
+<span class="fc" id="L33">    }</span>
+
+    /**
+     * @param label   the text on the left
+     * @param message the text on the right
+     * @param color   a shields.io color name or hex digits
+     * @return a badge
+     */
+    public Badge badge(String label, String message, String color) {
+<span class="fc" id="L42">        return new Badge(label, message, color);</span>
+    }
+
+    /**
+     * @param jacocoXml path of a JaCoCo XML report
+     * @return its line coverage as a badge
+     */
+    public Badge coverage(String jacocoXml) {
+<span class="fc" id="L50">        return Badges.coverage(Coverage.fromJacocoXml(Path.of(jacocoXml)));</span>
+    }
+
+    /**
+     * @param junitXmlDir a directory with JUnit XML reports
+     * @return their totals as a badge
+     */
+    public Badge tests(String junitXmlDir) {
+<span class="fc" id="L58">        return Badges.tests(TestSummary.fromJunitXml(Path.of(junitXmlDir)));</span>
+    }
+
+    /**
+     * @param label   the text on the left
+     * @param version a version
+     * @return a version badge
+     */
+    public Badge version(String label, String version) {
+<span class="fc" id="L67">        return Badges.version(label, version);</span>
+    }
+
+    /**
+     * @param artifactId an artifact of this project ({@value #GROUP_ID})
+     * @param version    its version
+     * @return a badge that leads to Maven Central
+     */
+    public Badge mavenCentral(String artifactId, String version) {
+<span class="fc" id="L76">        return Badges.mavenCentral(GROUP_ID, artifactId, version);</span>
+    }
+
+    /**
+     * @return the license badge of this project
+     */
+    public Badge license() {
+<span class="fc" id="L83">        return Badges.license(&quot;Apache-2.0&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

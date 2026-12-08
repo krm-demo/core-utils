@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuMemberAccess.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.46.1 · 547c6d63</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.cu</a> &gt; <span class="el_source">CuMemberAccess.java</span></div><h1>CuMemberAccess.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.cu;
+
+import lombok.extern.slf4j.Slf4j;
+import ognl.MemberAccess;
+import ognl.OgnlContext;
+import org.thymeleaf.context.IContext;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Member;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Thymeleaf's check of every method call in an expression, with its answer remembered.
+ * &lt;p&gt;
+ * Before OGNL calls a method, Thymeleaf 3.1 asks whether the method is forbidden for the type of its target
+ * ({@code ExpressionUtils.isMemberForbidden}). The answer depends only on the type (or on the class itself, for a
+ * static call) and on the name of the method, but Thymeleaf works it out again for every call, listing all methods
+ * of the type with {@link Class#getDeclaredMethods()}. In a template that makes thousands of calls this check takes
+ * about half of the time, and even more in a native binary.
+ * &lt;p&gt;
+ * This access remembers only the calls that were &lt;b&gt;allowed&lt;/b&gt;. A forbidden call is never remembered: it goes to
+ * Thymeleaf every time and fails there with Thymeleaf's own message, so the rules stay exactly Thymeleaf's. Calls on
+ * the context object ({@link IContext}) and everything that is not a method are always passed to Thymeleaf.
+ * &lt;p&gt;
+ * {@link #install()} puts it in front of Thymeleaf's own access. If that cannot be done (another version of Thymeleaf,
+ * or a native binary without the field registered), nothing changes: templates work as before, only slower.
+ */
+<span class="fc" id="L31">@Slf4j</span>
+public final class CuMemberAccess implements MemberAccess {
+
+    /** the class of Thymeleaf that keeps its access for OGNL, and the field that keeps it */
+    static final String EVALUATOR = &quot;org.thymeleaf.standard.expression.OGNLVariableExpressionEvaluator&quot;;
+    static final String FIELD = &quot;MEMBER_ACCESS&quot;;
+
+    /** the target of a call: a type and whether the call is static (the target is that class itself) */
+<span class="fc" id="L39">    private record Allowed(Class&lt;?&gt; type, boolean classTarget, String name) {</span>
+    }
+
+    private final MemberAccess thymeleaf;
+<span class="fc" id="L43">    private final Set&lt;Allowed&gt; allowed = ConcurrentHashMap.newKeySet();</span>
+
+<span class="fc" id="L45">    CuMemberAccess(MemberAccess thymeleaf) {</span>
+<span class="fc" id="L46">        this.thymeleaf = thymeleaf;</span>
+<span class="fc" id="L47">    }</span>
+
+    /**
+     * Puts this access in front of Thymeleaf's own one, once per JVM (or native binary).
+     *
+     * @return {@code true} if it is in place (now or before), {@code false} if templates keep Thymeleaf's access as it is
+     */
+    static synchronized boolean install() {
+        try {
+<span class="fc" id="L56">            Field field = Class.forName(EVALUATOR).getDeclaredField(FIELD);</span>
+<span class="fc" id="L57">            field.setAccessible(true);</span>
+<span class="fc" id="L58">            Object current = field.get(null);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (current instanceof CuMemberAccess) {</span>
+<span class="fc" id="L60">                return true;</span>
+            }
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">            if (!(current instanceof MemberAccess thymeleaf)) {</span>
+<span class="nc" id="L63">                log.debug(&quot;{}.{} is {}: the check of calls is not cached&quot;, EVALUATOR, FIELD, current);</span>
+<span class="nc" id="L64">                return false;</span>
+            }
+<span class="fc" id="L66">            field.set(null, new CuMemberAccess(thymeleaf));</span>
+<span class="fc" id="L67">            return true;</span>
+<span class="nc" id="L68">        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {</span>
+<span class="nc" id="L69">            log.debug(&quot;the check of calls is not cached: {}&quot;, ex.toString());</span>
+<span class="nc" id="L70">            return false;</span>
+        }
+    }
+
+    @Override
+    public boolean isAccessible(OgnlContext context, Object target, Member member, String propertyName) {
+<span class="pc bpc" id="L76" title="3 of 6 branches missed.">        if (!(member instanceof Method) || target == null || target instanceof IContext) {</span>
+<span class="nc" id="L77">            return thymeleaf.isAccessible(context, target, member, propertyName);</span>
+        }
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        Allowed key = target instanceof Class&lt;?&gt; type</span>
+<span class="fc" id="L80">            ? new Allowed(type, true, member.getName())</span>
+<span class="fc" id="L81">            : new Allowed(target.getClass(), false, member.getName());</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (allowed.contains(key)) {</span>
+            // what Thymeleaf checks for each member besides the name: only public members
+<span class="fc" id="L84">            return Modifier.isPublic(member.getModifiers());</span>
+        }
+<span class="fc" id="L86">        boolean accessible = thymeleaf.isAccessible(context, target, member, propertyName); // a forbidden call fails here</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (accessible) {</span>
+<span class="fc" id="L88">            allowed.add(key);</span>
+        }
+<span class="fc" id="L90">        return accessible;</span>
+    }
+
+    @Override
+    public Object setup(OgnlContext context, Object target, Member member, String propertyName) {
+<span class="nc" id="L95">        return thymeleaf.setup(context, target, member, propertyName);</span>
+    }
+
+    @Override
+    public void restore(OgnlContext context, Object target, Member member, String propertyName, Object state) {
+<span class="nc" id="L100">        thymeleaf.restore(context, target, member, propertyName, state);</span>
+<span class="nc" id="L101">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
