@@ -27,9 +27,8 @@
     body { margin: 0; color: var(--fg); font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
     a { color: var(--link); }
     .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
-    header { border-bottom: 1px solid var(--line); padding: 20px 0 12px; }
-    header h1 { margin: 0 0 4px; font-size: 24px; }
-    header p { margin: 4px 0; color: var(--muted); }
+    header.intro { border-bottom: 1px solid var(--line); padding: 20px 0 12px; }
+    header.intro p { margin: 4px 0; color: var(--muted); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     nav a { text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; color: var(--fg); }
     .ok { color: var(--ok); } .bad { color: var(--bad); } .skip { color: var(--skip); }
@@ -43,18 +42,29 @@
     details { margin: 6px 0; } summary { cursor: pointer; }
     footer { color: var(--muted); padding: 16px 0 32px; }
   </style>
+  <!-- the header of krm-demo.org: https://krm-demo.org/kit/v1/ (head.js applies the skin chosen there) -->
+  <link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css">
+  <script src="https://krm-demo.org/kit/v1/head.js"></script>
 </head>
 <body>
+<header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
+  <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
+  <a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a>
+  <span class="krm-sep" aria-hidden="true">/</span>
+  <a class="krm-page" href="./">four systems</a>
+  <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
+</span>
+<span class="krm-aside"><a th:href="${repo + '/commit/' + sha}" th:text="${#strings.substring(sha + '        ', 0, 8)}">abcdef12</a><th:block
+  th:if="${!runId.isEmpty()}"> · <a th:href="${repo + '/actions/runs/' + runId}">run</a></th:block>
+  · [[${#temporals.format(cu.now, 'yyyy-MM-dd HH:mm z')}]]</span>
+</div></header>
 
-<header>
+
+<header class="intro">
   <div class="wrap">
-    <h1>core-utils and th-tool on Ubuntu, Red Hat, macOS and Windows</h1>
-    <p>On every system the jars come the way users get them, from a Maven repository through
+    <p>On Ubuntu, Red Hat, macOS and Windows the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
       (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
-    <p>Commit <a th:href="${repo + '/commit/' + sha}"><code th:text="${#strings.substring(sha + '        ', 0, 8)}">abcdef12</code></a>
-      <th:block th:if="${!runId.isEmpty()}">· <a th:href="${repo + '/actions/runs/' + runId}">the run of the workflow os-matrix</a></th:block>
-      · [[${#temporals.format(cu.now, 'yyyy-MM-dd HH:mm z')}]]</p>
     <nav>
       <a th:each="s : ${os}" th:href="${'#' + s.label}">
         <span th:class="${s.conclusion == 'success' ? 'ok' : (s.conclusion == 'skipped' || s.conclusion == 'cancelled' ? 'skip' : 'bad')}"

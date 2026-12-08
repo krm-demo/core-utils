@@ -57,8 +57,11 @@ jobs:
           rm -rf gh-pages/main
           mkdir -p gh-pages/main
           {
-            echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title></head><body>'
-            echo "<h1>core-utils: reports of main</h1><p>commit <a href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\"><code>${GITHUB_SHA:0:8}</code></a></p><ul>"
+            echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title>'
+            echo '<link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css"><script src="https://krm-demo.org/kit/v1/head.js"></script></head><body>'
+            # the header of krm-demo.org (https://krm-demo.org/kit/v1/)
+            echo '<header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./">reports of main</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span>'
+            echo "<a class=\"krm-aside\" href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\">commit ${GITHUB_SHA:0:8}</a></div></header><ul>"
           } > gh-pages/main/index.html
           for pages in src/*/build/pages; do
             module=$(basename "$(dirname "$(dirname "$pages")")")
@@ -73,7 +76,7 @@ jobs:
           # th-tool demos: the test site rendered by the th-tool of this commit, and the gallery (checked by GalleryExampleTest)
           (cd src && ./gradlew -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $GITHUB_WORKSPACE/gh-pages/main/th-test-site/processed --clean-output")
           cp -r src/site/th-test-site/original gh-pages/main/th-test-site/original
-          cp -r src/examples/th-tool/gallery/rendered gh-pages/main/gallery
+          cp -r src/th-tool/build/headed/gallery gh-pages/main/gallery   # the rendered gallery with the krm-demo.org header
           echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
           echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
           echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="gallery/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html

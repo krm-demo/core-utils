@@ -150,9 +150,35 @@ val demoHtml = tasks.register<JavaExec>("demoHtml") {
             xmlFiles.files.map { it.path }.sorted()
     })
 }
-tasks.named<Sync>("pages") {
+val headDemo = tasks.register<AddKrmHead>("headDemo") {
+    description = "The report of the demo tests with the krm-demo.org header, in build/headed/demo"
+    group = "documentation"
     dependsOn(demoHtml)
-    from(demoReportDir) { into("demo") }
+    from = demoReportDir
+    kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
+    projectName = "core-utils"
+    projectHome = "https://krm-demo.github.io/core-utils/"
+    page = "th-tool demo"
+    aside = project.version.toString().let { v ->
+        providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
+    into = layout.buildDirectory.dir("headed/demo")
+}
+// the gallery (examples/th-tool/gallery/rendered, checked by GalleryExampleTest) as GitHub Pages shows it: the example
+// itself stays without the header, a copy gets it (main-pages.yml puts build/headed/gallery on /main/gallery/)
+val headGallery = tasks.register<AddKrmHead>("headGallery") {
+    description = "The rendered gallery with the krm-demo.org header, in build/headed/gallery"
+    group = "documentation"
+    from = rootProject.layout.projectDirectory.dir("examples/th-tool/gallery/rendered")
+    kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
+    projectName = "core-utils"
+    projectHome = "https://krm-demo.github.io/core-utils/"
+    page = "th-tool gallery"
+    dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
+    into = layout.buildDirectory.dir("headed/gallery")
+}
+tasks.named<Sync>("pages") {
+    from(headDemo) { into("demo") }
+    dependsOn(headGallery)
 }
 
 tasks.named<JavaExec>("run") {
