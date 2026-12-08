@@ -161,13 +161,13 @@ public final class LaTeX {
 <span class="fc" id="L161">        double pad = fontSize * 0.3;</span>
 <span class="fc" id="L162">        int width = (int) Math.ceil(box.w * fontSize + 2 * pad);</span>
 <span class="fc" id="L163">        int height = (int) Math.ceil((box.h + box.d) * fontSize + 2 * pad);</span>
-<span class="fc" id="L164">        return String.format(Locale.ROOT, &quot;&quot;&quot;</span>
+<span class="fc" id="L164">        return SvgScope.svgScope(String.format(Locale.ROOT, &quot;&quot;&quot;</span>
             &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;%d&quot; height=&quot;%d&quot; viewBox=&quot;0 0 %d %d&quot; role=&quot;img&quot; aria-label=&quot;%s&quot;&gt;
             &lt;style&gt;.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}&lt;/style&gt;
             &lt;g class=&quot;ink&quot;&gt;%s&lt;/g&gt;
             &lt;/svg&gt;
 <span class="fc" id="L169">            &quot;&quot;&quot;, width, height, width, height, LaTeXSvg.escape(plain()),</span>
-<span class="fc" id="L170">            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, &quot;start&quot;));</span>
+<span class="fc" id="L170">            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, &quot;start&quot;)));</span>
     }
 
     /**

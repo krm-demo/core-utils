@@ -235,7 +235,7 @@ over a disc of the same area the rings of equal height and the radii, the lines 
 reads each surface from `gauss.bells` of [`vars/var-gallery.json`](../vars/var-gallery.json) (the function as people
 write it, the base, the grid, the view), and the template [`src/gauss-bells.svg`](../src/gauss-bells.svg) puts the two
 side by side with `.paths(x, y)`. The cells are painted from far to near, shaded by the light in 12 levels (the classes
-`.s0` to `.s11`, with a palette for the dark mode too), and the grid lines on top lose their hidden parts:
+`.cu-s0` to `.cu-s11`, with a palette for the dark mode too), and the grid lines on top lose their hidden parts:
 
 ![3D: The bell over a square and over a disc of the same area](gauss-bells.svg)
 

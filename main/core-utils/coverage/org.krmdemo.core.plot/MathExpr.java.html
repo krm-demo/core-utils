@@ -113,10 +113,10 @@ public final class MathExpr implements DoubleUnaryOperator {
 <span class="fc" id="L113">            DoubleBinaryOperator left = unary();</span>
             while (true) {
 <span class="fc" id="L115">                skipSpaces();</span>
-<span class="pc bpc" id="L116" title="3 of 6 branches missed.">                if (eat('*') || eat('·') || eat('×')) {</span>
-<span class="nc" id="L117">                    DoubleBinaryOperator a = left, b = unary();</span>
-<span class="nc" id="L118">                    left = (x, y) -&gt; a.applyAsDouble(x, y) * b.applyAsDouble(x, y);</span>
-<span class="pc bfc" id="L119" title="All 2 branches covered.">                } else if (eat('/')) {</span>
+<span class="pc bpc" id="L116" title="2 of 6 branches missed.">                if (eat('*') || eat('·') || eat('×')) {</span>
+<span class="fc" id="L117">                    DoubleBinaryOperator a = left, b = unary();</span>
+<span class="fc" id="L118">                    left = (x, y) -&gt; a.applyAsDouble(x, y) * b.applyAsDouble(x, y);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                } else if (eat('/')) {</span>
 <span class="fc" id="L120">                    DoubleBinaryOperator a = left, b = unary();</span>
 <span class="fc" id="L121">                    left = (x, y) -&gt; a.applyAsDouble(x, y) / b.applyAsDouble(x, y);</span>
 <span class="fc bfc" id="L122" title="All 2 branches covered.">                } else if (startsOperand()) {            // implicit multiplication: 2x, 3(x+1), (x-1)(x+1)</span>
