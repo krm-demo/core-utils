@@ -175,13 +175,13 @@
 <span class="source-line-no">161</span><span id="line-161">        double pad = fontSize * 0.3;</span>
 <span class="source-line-no">162</span><span id="line-162">        int width = (int) Math.ceil(box.w * fontSize + 2 * pad);</span>
 <span class="source-line-no">163</span><span id="line-163">        int height = (int) Math.ceil((box.h + box.d) * fontSize + 2 * pad);</span>
-<span class="source-line-no">164</span><span id="line-164">        return String.format(Locale.ROOT, """</span>
+<span class="source-line-no">164</span><span id="line-164">        return SvgScope.svgScope(String.format(Locale.ROOT, """</span>
 <span class="source-line-no">165</span><span id="line-165">            &lt;svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s"&gt;</span>
 <span class="source-line-no">166</span><span id="line-166">            &lt;style&gt;.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}&lt;/style&gt;</span>
 <span class="source-line-no">167</span><span id="line-167">            &lt;g class="ink"&gt;%s&lt;/g&gt;</span>
 <span class="source-line-no">168</span><span id="line-168">            &lt;/svg&gt;</span>
 <span class="source-line-no">169</span><span id="line-169">            """, width, height, width, height, LaTeXSvg.escape(plain()),</span>
-<span class="source-line-no">170</span><span id="line-170">            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start"));</span>
+<span class="source-line-no">170</span><span id="line-170">            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start")));</span>
 <span class="source-line-no">171</span><span id="line-171">    }</span>
 <span class="source-line-no">172</span><span id="line-172"></span>
 <span class="source-line-no">173</span><span id="line-173">    /**</span>

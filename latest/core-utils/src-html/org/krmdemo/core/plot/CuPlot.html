@@ -577,7 +577,7 @@
 <span class="source-line-no">563</span><span id="line-563">        }</span>
 <span class="source-line-no">564</span><span id="line-564">        legend(svg, fr);</span>
 <span class="source-line-no">565</span><span id="line-565">        svg.append("&lt;/svg&gt;\n");</span>
-<span class="source-line-no">566</span><span id="line-566">        return svg.toString();</span>
+<span class="source-line-no">566</span><span id="line-566">        return SvgScope.svgScope(svg.toString());</span>
 <span class="source-line-no">567</span><span id="line-567">    }</span>
 <span class="source-line-no">568</span><span id="line-568"></span>
 <span class="source-line-no">569</span><span id="line-569">    private void addAutoMarks(List&lt;Mark&gt; allMarks, double[] xr, double[] yr) {</span>

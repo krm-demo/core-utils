@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PathHistory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">PathHistory.java</span></div><h1>PathHistory.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.PersonIdent;
+import org.eclipse.jgit.lib.Ref;
+import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevTag;
+import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.treewalk.TreeWalk;
+import org.eclipse.jgit.treewalk.filter.AndTreeFilter;
+import org.eclipse.jgit.treewalk.filter.TreeFilter;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.time.OffsetDateTime;
+
+/**
+ * When some files first appeared in the history of a git repository, when they last changed, and which release tag
+ * first contained them — for &quot;created / updated / published&quot; dates of pages built from those files.
+ *
+ * @param first    the commit time of the oldest commit that changed a matching file (null: none)
+ * @param last     the commit time of the newest such commit (null: none)
+ * @param tag      the earliest tag (by its own date) whose commit contains the oldest commit (null: none)
+ * @param tagged   when that tag was made: the tagger time of an annotated tag, the commit time of a lightweight one
+ */
+<span class="fc" id="L33">public record PathHistory(OffsetDateTime first, OffsetDateTime last, String tag, OffsetDateTime tagged) {</span>
+
+    /**
+     * @return {@code true} if a commit changed one of the files
+     */
+    public boolean isKnown() {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        return first != null;</span>
+    }
+
+    /**
+     * Reads the history from HEAD. A shallow clone knows only its part of the history.
+     *
+     * @param repoDir   the work tree (or {@code .git}) directory of the repository
+     * @param tagPrefix only tags whose name starts with it count ({@code &quot;v&quot;}; empty: every tag)
+     * @param glob      a path glob relative to the repository root, e.g. {@code docs/fft{.json,.md,.*.md}}
+     * @return the history of the matching files
+     */
+    public static PathHistory of(File repoDir, String tagPrefix, String glob) {
+<span class="fc" id="L51">        try (Git git = Git.open(repoDir); RevWalk walk = new RevWalk(git.getRepository())) {</span>
+<span class="fc" id="L52">            Repository repo = git.getRepository();</span>
+<span class="fc" id="L53">            ObjectId head = repo.resolve(Constants.HEAD);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (head == null) {</span>
+<span class="fc" id="L55">                return new PathHistory(null, null, null, null);</span>
+            }
+<span class="fc" id="L57">            walk.markStart(walk.parseCommit(head));</span>
+<span class="fc" id="L58">            walk.setTreeFilter(AndTreeFilter.create(new GlobFilter(glob), TreeFilter.ANY_DIFF));</span>
+<span class="fc" id="L59">            RevCommit newest = null;</span>
+<span class="fc" id="L60">            RevCommit oldest = null;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (RevCommit c : walk) {</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                if (newest == null) {</span>
+<span class="fc" id="L63">                    newest = c;</span>
+                }
+<span class="fc" id="L65">                oldest = c;</span>
+<span class="fc" id="L66">            }</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (oldest == null) {</span>
+<span class="fc" id="L68">                return new PathHistory(null, null, null, null);</span>
+            }
+<span class="fc" id="L70">            return released(repo, oldest, newest, tagPrefix);</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">        } catch (IOException e) {</span>
+<span class="fc" id="L72">            throw new UncheckedIOException(&quot;cannot read the git history of &quot; + repoDir, e);</span>
+        }
+    }
+
+    /**
+     * The tags are checked with a walk of their own: the path filter above rewrote the parents of the commits it
+     * parsed, so the same walk would see a different history.
+     */
+    private static PathHistory released(Repository repo, RevCommit oldest, RevCommit newest, String tagPrefix)
+            throws IOException {
+<span class="fc" id="L82">        try (RevWalk walk = new RevWalk(repo)) {</span>
+<span class="fc" id="L83">            String tag = null;</span>
+<span class="fc" id="L84">            OffsetDateTime tagged = null;</span>
+<span class="fc" id="L85">            RevCommit base = walk.parseCommit(oldest);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (Ref ref : repo.getRefDatabase().getRefsByPrefix(Constants.R_TAGS + tagPrefix)) {</span>
+<span class="fc" id="L87">                RevCommit tagCommit = walk.parseCommit(ref.getObjectId());   // peels an annotated tag</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                if (!walk.isMergedInto(base, tagCommit)) {</span>
+<span class="fc" id="L89">                    continue;</span>
+                }
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                OffsetDateTime when = walk.parseAny(ref.getObjectId()) instanceof RevTag annotated</span>
+<span class="fc" id="L92">                    ? time(annotated.getTaggerIdent())</span>
+<span class="fc" id="L93">                    : time(tagCommit.getCommitterIdent());</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">                if (tagged == null || when.isBefore(tagged)) {</span>
+<span class="fc" id="L95">                    tag = Repository.shortenRefName(ref.getName());</span>
+<span class="fc" id="L96">                    tagged = when;</span>
+                }
+<span class="fc" id="L98">            }</span>
+<span class="fc" id="L99">            return new PathHistory(time(oldest.getCommitterIdent()), time(newest.getCommitterIdent()), tag, tagged);</span>
+        }
+    }
+
+    private static OffsetDateTime time(PersonIdent who) {
+<span class="fc" id="L104">        return who.getWhenAsInstant().atOffset(who.getZoneOffset());</span>
+    }
+
+    /**
+     * Files whose path matches the glob; directories are always entered.
+     */
+    static final class GlobFilter extends TreeFilter {
+
+        private final String glob;
+        private final PathMatcher matcher;
+
+<span class="fc" id="L115">        GlobFilter(String glob) {</span>
+<span class="fc" id="L116">            this.glob = glob;</span>
+<span class="fc" id="L117">            this.matcher = FileSystems.getDefault().getPathMatcher(&quot;glob:&quot; + glob);</span>
+<span class="fc" id="L118">        }</span>
+
+        @Override
+        public boolean include(TreeWalk walker) {
+<span class="fc bfc" id="L122" title="All 4 branches covered.">            return walker.isSubtree() || matcher.matches(Path.of(walker.getPathString()));</span>
+        }
+
+        @Override
+        public boolean shouldBeRecursive() {
+<span class="fc" id="L127">            return true;</span>
+        }
+
+        @Override
+        public TreeFilter clone() {
+<span class="fc" id="L132">            return new GlobFilter(glob);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
