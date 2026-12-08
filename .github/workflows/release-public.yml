@@ -3,7 +3,8 @@ run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ git
 
 # PRODUCTION. Promotes an internal release (a GitHub pre-release made by release-internal.yml) to Maven Central
 # without building anything: the signed bundle attached to that pre-release is uploaded as it is.
-# Then the GitHub release becomes "latest", main moves to the next line (21.30-SNAPSHOT -> 21.31-SNAPSHOT),
+# Then the GitHub release becomes "latest", the summary names the next line (21.30-SNAPSHOT -> 21.31-SNAPSHOT,
+# moved by a pull request: main is protected),
 # and JBang checks the version as users get it from Maven Central. Then krm-demo-release-bot starts the native
 # binaries in krm-demo/th-tool-native (job "native"), which starts Homebrew, Scoop and apt/dnf in turn.
 #
@@ -81,7 +82,7 @@ jobs:
           gh release edit "$VERSION" --prerelease=false --latest --title "$VERSION"
           echo "- GitHub release $VERSION is now the latest" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Move main to the next line
+      - name: The next line (main is protected, so a pull request moves it)
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -92,14 +93,14 @@ jobs:
           NEXT="$MAJOR.$(( 10#$MINOR + 1 ))-SNAPSHOT"
           CURRENT=$(sed -nE 's/^version=([0-9]+\.[0-9]+)[.-].*$/\1/p' gradle.properties)
           if [ "$CURRENT" != "$MAJOR.$MINOR" ]; then
-            echo "main is already on $CURRENT - not moving it"; exit 0
+            echo "main is already on $CURRENT - nothing to move" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          sed -i -E "s/^version=.*/version=$NEXT/" gradle.properties
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git commit -am "Next line after the public release $VERSION: $NEXT"
-          git push origin main
-          echo "- main moved to $NEXT" >> "$GITHUB_STEP_SUMMARY"
+          # main accepts only green pull requests (the ruleset "protect main"), so this job does not push:
+          # the session that runs the release opens the pull request, merges it when green.
+          { echo "- **next step**: move main to \`$NEXT\` by a pull request:"
+            echo '  `sed -i -E "s/^version=.*/version='"$NEXT"'/" gradle.properties`,'
+            echo "  commit \"Next line after the public release $VERSION: $NEXT\", then gh pr merge --merge"
+            echo "  (until then the next internal release stays on $MAJOR.$MINOR)"; } | tee -a "$GITHUB_STEP_SUMMARY"
 
   verify:
     needs: promote

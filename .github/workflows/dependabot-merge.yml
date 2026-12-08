@@ -35,5 +35,5 @@ jobs:
             echo "no open Dependabot pull request for branch '$BRANCH'"; exit 0
           fi
           echo "merging #$PR at $SHA"
-          gh pr merge -R "$REPO" "$PR" --squash --delete-branch --match-head-commit "$SHA"
+          gh pr merge -R "$REPO" "$PR" --merge --delete-branch --match-head-commit "$SHA"
           echo "Merged Dependabot pull request #$PR ($BRANCH)" >> "$GITHUB_STEP_SUMMARY"
