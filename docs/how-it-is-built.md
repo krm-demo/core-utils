@@ -40,6 +40,9 @@ They all follow the same rules, written in [CLAUDE.md](../CLAUDE.md) at the root
 - [os-matrix](https://github.com/krm-demo/core-utils/actions/workflows/os-matrix.yml): the examples of th-tool run
   through a real shell on Ubuntu, Red Hat, macOS and Windows; [what th-tool sees on each
   system](https://krm-demo.github.io/core-utils/os-matrix/).
+- **`main` is protected** by a ruleset: changes only through a pull request whose `build` is green, merged as a merge
+  commit (no squash, no rebase), no force-push, and no bypass for anyone, sessions or owner. Even the version bump after
+  a release is a pull request.
 - Pictures and documentation are generated and checked by tests: a README section that differs from the help, or a
   gallery picture that differs from its template, fails the build.
 - **Releases are approved by the owner, each time.** An internal release is a tag and a GitHub release; a public
