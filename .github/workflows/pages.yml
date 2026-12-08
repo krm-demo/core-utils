@@ -96,6 +96,10 @@ jobs:
           rm -rf resource-files
           mkdir -p resource-files
           cp ../src/site/th-release-catalog/resource-files/catalog.css resource-files/
+          # the header of krm-demo.org, a copy next to the catalog (site/kit/v1)
+          rm -rf krm-kit
+          mkdir -p krm-kit
+          cp -r ../src/site/kit/v1/head.css ../src/site/kit/v1/fonts krm-kit/
           touch .nojekyll
 
       - name: Commit and push
