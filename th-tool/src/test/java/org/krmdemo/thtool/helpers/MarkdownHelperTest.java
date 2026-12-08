@@ -95,6 +95,24 @@ public class MarkdownHelperTest {
             .contains("href=\"fft.html\"");
         assertThat(md.html("[remote](https://github.com/a/b/blob/main/README.md)"))
             .contains("href=\"https://github.com/a/b/blob/main/README.md\"");
+        assertThat(md.html("[up](../docs/x.md#s1) [here](./y.md)"))
+            .contains("href=\"../docs/x.html#s1\"", "href=\"./y.html\"");
+        assertThat(md.html("[summary](projects/x/summary.md) [too](./projects/y.md)"))
+            .as("a file in a subfolder, not a page")
+            .contains("href=\"projects/x/summary.md\"", "href=\"./projects/y.md\"");
+    }
+
+    @Test
+    void testAlignedColumnsGetAStyle() {
+        String html = md.html("""
+            | Left | Center | Right | None |
+            |:-----|:------:|------:|------|
+            | a    | b      | 1     | x    |
+            """);
+        assertThat(html).contains("<th style=\"text-align: left;\">Left</th>",
+                "<th style=\"text-align: center;\">Center</th>", "<td style=\"text-align: right;\">1</td>",
+                "<th>None</th>", "<td>x</td>")
+            .doesNotContain("align=");
     }
 
     @Test
