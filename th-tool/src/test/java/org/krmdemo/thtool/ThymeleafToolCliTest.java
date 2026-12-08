@@ -674,6 +674,61 @@ class ThymeleafToolCliTest {
         assertThat(run("ansi", in.toString(), in.toString())).isEqualTo(2);
     }
 
+    // ------------------------------------------- record -------------------------------------------
+
+    static final String PASS_FAIL = "\u001B[32mPASS\u001B[0m 12\n\u001B[31mFAIL\u001B[0m 1\n";
+
+    @Test
+    void record_teesRecordsAndRenders() throws IOException {
+        Path dir = tmp.resolve("records");
+        Path png = dir.resolve("t.png");
+        Path html = dir.resolve("t.html");
+        Path txt = dir.resolve("t.txt");
+        Path play = dir.resolve("t-play.svg");
+        assertThat(runWithInput(PASS_FAIL, "record", "--dir", dir.toString(), "--name", "t", "--skin", "macos",
+            "--title", "$ ./test.sh", "--play", "-o", png.toString(), "-o", html.toString(), "-o", txt.toString(),
+            "-o", play.toString())).as(err()).isZero();
+        assertThat(out()).isEqualTo(PASS_FAIL);   // passed on unchanged
+        Path cast = dir.resolve("t.cast");
+        assertThat(err()).startsWith("wrote " + cast + ": recorded 2 lines in ")
+            .endsWith("\nwrote " + png + "\nwrote " + html + "\nwrote " + txt + "\nwrote " + play + "\n");
+        assertThat(Files.readString(cast)).contains("\"title\":\"$ ./test.sh\"", "\"TH_TOOL_SKIN\":\"macos\"",
+            "\"TH_TOOL_THEME\":\"light\"", "\"o\", \"\\u001B[32mPASS");
+        assertThat(Files.readString(txt)).isEqualTo("PASS 12\nFAIL 1\n");
+        assertThat(Files.readAllBytes(png)).startsWith(0x89, 'P', 'N', 'G');
+        assertThat(Files.readString(html)).contains("<title>t.html</title>", "class=\"cu-play\"", "data-skin=\"macos\"");
+        assertThat(Files.readString(play)).contains("data-steps=\"", "@keyframes");
+
+        // the default: the recording and its last screen as a still SVG, next to each other
+        Path other = tmp.resolve("other");
+        assertThat(runWithInput("plain\n", "record", "--dir", other.toString(), "--name", "d", "--no-tee", "--skin", "plain"))
+            .as(err()).isZero();
+        assertThat(out()).isEmpty();
+        assertThat(err()).endsWith("\nwrote " + other.resolve("d.svg") + "\n");
+        assertThat(Files.readString(other.resolve("d.svg"))).contains("data-skin=\"plain\"").doesNotContain("@keyframes");
+        assertThat(other.resolve("d.cast")).isNotEmptyFile();
+
+        // th-tool ansi renders a recording again, in its own window and theme, or in another skin
+        Path again = tmp.resolve("again.svg");
+        assertThat(run("ansi", cast.toString(), "-o", again.toString())).as(err()).isZero();
+        assertThat(Files.readString(again)).contains("data-skin=\"macos\"", "aria-label=\"$ ./test.sh\"");
+        assertThat(run("ansi", cast.toString(), "--skin", "plain", "--theme", "dark", "-o", again.toString())).isZero();
+        assertThat(Files.readString(again)).contains("data-skin=\"plain\"", "#0d1117");
+    }
+
+    @Test
+    void recordErrors() {
+        assertThat(runWithInput("x", "record", "--here", "--dir", tmp.toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: record: --here and --dir both say where to save; give one of them\n");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "-o", tmp.resolve("x.gif").toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --output " + tmp.resolve("x.gif") + ": '.gif' is not a format of record\n");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--name", "a/b")).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --name 'a/b': a name, not a path\n");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--skin", "macso")).isEqualTo(2);
+        assertThat(err()).startsWith("error: invalid value for option '--skin': 'macso' is not a skin (did you mean 'macos'?)");
+        assertThat(runWithInput("x", "ansi", "--skin", "windows")).isEqualTo(2);
+    }
+
     private static String[] concat(String[] a, String[] b) {
         String[] all = java.util.Arrays.copyOf(a, a.length + b.length);
         System.arraycopy(b, 0, all, a.length, b.length);

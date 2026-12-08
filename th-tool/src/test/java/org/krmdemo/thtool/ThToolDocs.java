@@ -125,6 +125,11 @@ public final class ThToolDocs {
             } else if (ex.file() != null) {
                 sb.append("wrote ").append(ex.file()).append('\n');
             }
+            if (ex.piped()) {   // it reads a pipe: a shell only
+                sb.append("```\n\n<details><summary>JBang</summary>\n\n```bash\n").append(ex.setup())
+                    .append(" | jbang th-tool@krm-demo/core-utils ").append(ex.argsLine()).append("\n```\n\n</details>\n");
+                continue;
+            }
             sb.append("```\n\n<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>\n\n");
             if (!ex.setup().isEmpty()) {
                 sb.append("First the files it reads (in a shell, or check them in):\n\n```bash\n")

@@ -1,0 +1,39 @@
+# th-tool record: three recordings of real pipes
+
+Each `.cast` was recorded by `th-tool record` at the end of a real pipe on macOS (2026-12-08); the pictures and pages
+next to it are rendered from the `.cast` alone, and `RecordExampleTest` checks that they are exactly what th-tool
+renders today. The demo tests show them too (group 7 of the [demo report](https://krm-demo.github.io/core-utils/main/th-tool/demo/)).
+
+| Recording | Last screen | Played back (animated SVG) | Player page |
+|---|---|---|---|
+| `git log` with colors | [git-log.svg](git-log.svg) · [png](git-log.png) | [git-log-play.svg](git-log-play.svg) | [git-log.html](git-log.html) |
+| a Gradle build, rich console | [gradle-build.svg](gradle-build.svg) · [png](gradle-build.png) | [gradle-build-play.svg](gradle-build-play.svg) | [gradle-build.html](gradle-build.html) |
+| `ls --color` | [ls-color.svg](ls-color.svg) · [png](ls-color.png) | [ls-color-play.svg](ls-color-play.svg) | [ls-color.html](ls-color.html) |
+
+![git log, played back](git-log-play.svg)
+
+![a Gradle build, played back](gradle-build-play.svg)
+
+How they were made (in the root of this repository):
+
+```bash
+# git prints all at once: perl passes each line on 0.12 s later, byte for byte, so the playback has steps
+git -c color.ui=always log --oneline --graph -14 73b91f373 | perl -pe '$|=1; select(undef,undef,undef,0.12)' \
+  | th-tool record --dir examples/th-tool/record --name git-log --skin macos -t '$ git log --oneline --graph -14'
+
+# Gradle redraws its progress area with cursor moves (ESC[2A, ESC[38D, ESC[0K) and draws the bar with │ █ ▋ ·
+./gradlew --console=rich --no-configuration-cache compileJava compileTestJava --rerun-tasks 2>&1 \
+  | th-tool record --dir examples/th-tool/record --name gradle-build --skin macos --theme dark \
+      -t '$ ./gradlew compileJava compileTestJava'
+
+# all at once: the playback is one step, the last screen is the whole story
+COLUMNS=88 ls --color=always -C | th-tool record --dir examples/th-tool/record --name ls-color --skin macos -t '$ ls --color'
+```
+
+Render them again after a change of the renderer: run `RecordExampleTest`, then
+`cp build/examples/record/* examples/th-tool/record/`. Any `.cast` renders on its own, too:
+`th-tool ansi git-log.cast -o git-log.html` (the window and the theme come from the recording).
+
+The player page: <kbd>space</kbd> play/pause, <kbd>.</kbd> <kbd>,</kbd> next/previous step, <kbd>&gt;</kbd> <kbd>&lt;</kbd>
+faster/slower, <kbd>0</kbd>…<kbd>9</kbd> jump, <kbd>l</kbd> real time or line by line; `page.html#t=4.5` opens it paused
+at 4.5 seconds.

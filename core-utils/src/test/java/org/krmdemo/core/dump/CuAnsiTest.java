@@ -145,7 +145,7 @@ class CuAnsiTest {
 
     @Test
     void otherSequences_areSkipped() {
-        String text = "\u001B[2J\u001B[H\u001B[?25lA\u001B[2KB\u001B[1;31HC"
+        String text = "\u001B[2J\u001B[H\u001B[?25lAB\u001B[?2004hC"
             + "\u001B]0;window title\u0007D"
             + "\u001B]8;;https://example.org\u001B\\link\u001B]8;;\u001B\\"
             + "\u001B(BE\u001B7F\u001BPdcs\u001B\\G\u009B1mH\u0007";
@@ -280,5 +280,86 @@ class CuAnsiTest {
         assertThat(DumpUtils.ansiStrip(RED_FRAGMENT)).isEqualTo("This is a red fragment of text");
         assertThat(DumpUtils.ansiToHtml(RED_FRAGMENT)).isEqualTo(CuAnsi.of(RED_FRAGMENT).html());
         assertThat(DumpUtils.ansiToSvg(RED_FRAGMENT)).isEqualTo(CuAnsi.of(RED_FRAGMENT).svg());
+    }
+
+    // ------------------------------------------- cursor moves -------------------------------------------
+
+    @Test
+    void cursorMoves_redrawLinesLikeProgressBars() {
+        // \r and erase in line: a percentage that counts up
+        assertThat(CuAnsi.of("50%\r\u001B[K100%\n").text()).isEqualTo("100%");
+        // npm/pip style: one line up, erase it, write it again
+        assertThat(CuAnsi.of("a\nprogress 1\n\u001B[1A\u001B[2Kprogress 2\ndone").text()).isEqualTo("a\nprogress 2\ndone");
+        // back, forward, to a column
+        assertThat(CuAnsi.of("abcdef\u001B[3Dxy\u001B[1Gz\u001B[2Cq").text()).isEqualTo("zbcqyf");
+        // a position (row;column), and erase below
+        assertThat(CuAnsi.of("one\ntwo\nthree\u001B[2;1HTWO\u001B[J").text()).isEqualTo("one\nTWO");
+        // Gradle --console=rich: a progress area under the output, redrawn, erased at the end
+        String gradle = "\n\u001B[1A\u001B[1m<===> 50% EXECUTING\u001B[m\u001B[19D\u001B[1B"
+            + "\u001B[1A\u001B[1m<=====> 100% EXECUTING\u001B[m\u001B[0K\u001B[22D\u001B[1B"
+            + "\u001B[1A\u001B[0K\nBUILD SUCCESSFUL\n\u001B[0K\n";
+        assertThat(CuAnsi.of(gradle).text()).isEqualTo("\nBUILD SUCCESSFUL");
+        // the screen of each step of a recording: the progress line changed in place
+        CuAnsi played = CuAnsi.cast("""
+            {"version": 2, "width": 80, "height": 24}
+            [0.1, "o", "\\u001b[1m10%\\u001b[m"]
+            [0.5, "o", "\\r\\u001b[K\\u001b[1m90%\\u001b[m"]
+            [0.9, "o", "\\r\\u001b[Kdone\\n"]
+            """);
+        assertThat(played.stepTimes()).hasSize(3);
+        assertThat(played.text()).isEqualTo("done");
+        assertThat(played.svg()).contains("data-steps=\"0.10 0.50 0.90\" data-duration=\"3.90\"");
+    }
+
+    // ----------------------------------------------- skins -----------------------------------------------
+
+    @Test
+    void skin_macos() {
+        CuAnsi ansi = CuAnsi.of("\u001B[31mred\u001B[0m and \u001B[34mblue\u001B[0m").skin(TerminalSkin.MACOS);
+        assertThat(ansi.palette().name()).isEqualTo("macos");
+        String svg = ansi.svg();
+        // the window is drawn without a title too: three circles, the bar, black on white, its own red
+        assertThat(svg).contains("data-skin=\"macos\"", "style=\"fill:#ff5f57\"", "style=\"fill:#ececec\"",
+            "style=\"fill:#ffffff;stroke:#c9c9c9", "#990000").doesNotContain("<text");
+        assertThat(ansi.theme(DumpTheme.DARK).svg()).contains("style=\"fill:#1e1e1e;stroke:#000000", "style=\"fill:#383838\"");
+        // with a title, drawn as paths; the picture rasterizes
+        assertThat(org.krmdemo.core.plot.SvgRaster.png(ansi.terminal("$ ls").svg(), 1)).isNotEmpty();
+        // the plain skin is today's frame, and no skin keeps the picture without data-skin
+        assertThat(CuAnsi.of("x").skin(TerminalSkin.PLAIN).svg()).contains("data-skin=\"plain\"").doesNotContain("#ff5f57");
+        assertThat(CuAnsi.of("x").svg()).doesNotContain("data-skin");
+        assertThat(TerminalSkin.byId("MacOS")).contains(TerminalSkin.MACOS);
+        assertThat(TerminalSkin.byId("nope")).isEmpty();
+    }
+
+    @Test
+    void cast_keepsTheSkinTheThemeAndTheTitleOfThToolRecord() {
+        CuAnsi ansi = CuAnsi.cast("""
+            {"version": 2, "width": 80, "height": 24, "title": "$ make", "env": {"TH_TOOL_SKIN": "macos", "TH_TOOL_THEME": "dark"}}
+            [0.1, "o", "ok\\n"]
+            """);
+        assertThat(ansi.skin()).isEqualTo(TerminalSkin.MACOS);
+        assertThat(ansi.svg()).contains("aria-label=\"$ make\"", "fill:#1e1e1e");
+        // a recording of asciinema keeps the picture it had
+        assertThat(CuAnsi.cast("{\"version\": 2, \"width\": 80, \"height\": 24, \"title\": \"t\"}\n[0.1, \"o\", \"ok\"]\n").skin())
+            .isNull();
+    }
+
+    // ------------------------------------------------ player ------------------------------------------------
+
+    @Test
+    void htmlPlayer_onePageWithTheAnimatedSvgAndControls() {
+        CuAnsi rec = CuAnsi.cast("""
+            {"version": 2, "width": 80, "height": 24}
+            [0.1, "o", "one\\n"]
+            [0.6, "o", "two\\n"]
+            """);
+        String page = rec.htmlPlayer("demo <rec>");
+        assertThat(page).startsWith("<!DOCTYPE html>").contains("<title>demo &lt;rec&gt;</title>");
+        assertThat(page.split("<svg ", -1)).hasSize(2);
+        assertThat(page).contains("data-steps=\"0.10 0.60\"", "class=\"cu-play\"", "type=\"range\"", "class=\"cu-mode\"",
+            "getAnimations({subtree: true})", "prefers-reduced-motion");
+        assertThat(java.util.regex.Pattern.compile("https?://(?!www\\.w3\\.org/)").matcher(page).find()).isFalse();
+        // a still text has no player: its page
+        assertThat(CuAnsi.of("x").htmlPlayer("t")).isEqualTo(CuAnsi.of("x").htmlPage("t"));
     }
 }

@@ -22,6 +22,7 @@ Commands:
   process-dir      Render a directory of templates into another directory
   diff, reconcile  Reconcile two data files: what was added, removed and changed
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
+  record           Record the output of a pipe and render it as the terminal showed it
   example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
@@ -136,6 +137,10 @@ Examples:
   # colored output as a picture of a terminal window (SVG)
   $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
   wrote out.svg
+
+  # record the output of a pipe: tests.cast, and its last screen as a picture of a terminal
+  $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | th-tool record --here --name tests --no-tee
+  wrote tests.svg
 
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
@@ -583,6 +588,9 @@ Options:
                              (default: by the extension of --output, else text)
   -t, --title=TITLE          draw the SVG as a terminal window with this title, like "$ ls -l"
       --theme=THEME          light (default) or dark: the background and the 16 colors
+                             (a recording of th-tool record keeps its own unless this is given)
+      --skin=SKIN            draw the SVG in a window: macos (a macOS terminal, its colors),
+                             plain (a simple frame), auto (the system th-tool runs on)
       --typed=SECONDS        an animated SVG: the lines appear one after another, SECONDS apart
                              (like 0.4), then the whole text stays for 3 seconds, and again
       --font-size=PX         the font size of HTML and SVG in pixels (default: 14)

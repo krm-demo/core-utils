@@ -2,6 +2,7 @@ package org.krmdemo.thtool;
 
 import org.krmdemo.core.dump.CuAnsi;
 import org.krmdemo.core.dump.DumpTheme;
+import org.krmdemo.core.dump.TerminalSkin;
 import org.krmdemo.thtool.cu.CuRegistry;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -70,10 +71,17 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
         description = {"draw the SVG as a terminal window with this title, like @|yellow \"$ ls -l\"|@"})
     String title;
 
-    @Option(names = "--theme", paramLabel = "THEME", defaultValue = "light",
+    @Option(names = "--theme", paramLabel = "THEME",
         converter = Theme.Converter.class, completionCandidates = Theme.Names.class,
-        description = {"@|yellow light|@ (default) or @|yellow dark|@: the background and the 16 colors"})
+        description = {"@|yellow light|@ (default) or @|yellow dark|@: the background and the 16 colors",
+            "(a recording of th-tool record keeps its own unless this is given)"})
     Theme theme;
+
+    @Option(names = "--skin", paramLabel = "SKIN",
+        converter = SkinConverter.class, completionCandidates = SkinNames.class,
+        description = {"draw the SVG in a window: @|yellow macos|@ (a macOS terminal, its colors),",
+            "@|yellow plain|@ (a simple frame), @|yellow auto|@ (the system th-tool runs on)"})
+    TerminalSkin skin;
 
     @Option(names = "--typed", paramLabel = "SECONDS",
         description = {"an animated SVG: the lines appear one after another, SECONDS apart",
@@ -171,6 +179,27 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
         }
     }
 
+    /** the names of the skins, for the help and the completion */
+    static class SkinNames implements Iterable<String> {
+        @Override
+        public Iterator<String> iterator() {
+            return java.util.stream.Stream.concat(java.util.stream.Stream.of("auto"),
+                Arrays.stream(TerminalSkin.values()).map(s -> s.id)).iterator();
+        }
+    }
+
+    /** reads a skin by its name; {@code auto} is the skin of the system th-tool runs on */
+    static class SkinConverter implements CommandLine.ITypeConverter<TerminalSkin> {
+        @Override
+        public TerminalSkin convert(String value) {
+            if ("auto".equalsIgnoreCase(value)) {
+                return TerminalSkin.auto();
+            }
+            String[] ids = java.util.stream.StreamSupport.stream(new SkinNames().spliterator(), false).toArray(String[]::new);
+            return TerminalSkin.byId(byName(value, ids, id -> id, "a skin")).orElseThrow();
+        }
+    }
+
     private static <T> T byName(String value, T[] values, java.util.function.Function<T, String> id, String what) {
         List<String> ids = Arrays.stream(values).map(id).toList();
         return Arrays.stream(values).filter(v -> id.apply(v).equalsIgnoreCase(value)).findFirst()
@@ -200,12 +229,18 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
             throw new ThToolException("ansi: " + ("-".equals(input) ? "the standard input" : input) + ": "
                 + ex.getMessage(), "a recording of asciinema (asciicast version 2 or 3), or any colored text");
         }
-        ansi = ansi.theme(theme.dumpTheme).fontSize(fontSize);
+        if (theme != null) {
+            ansi = ansi.theme(theme.dumpTheme);
+        }
+        ansi = ansi.fontSize(fontSize);
         if (typed != null) {
             ansi = ansi.typed(typed);
         }
         if (title != null) {
             ansi = ansi.terminal(title);
+        }
+        if (skin != null) {
+            ansi = ansi.skin(skin);
         }
         if (output != null && output.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png")) {
             ansi = ansi.still();   // a picture shows the last screen
@@ -231,7 +266,7 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
     public static String render(CuAnsi ansi, Format format, String title) {
         return switch (format) {
             case TEXT -> ansi.text() + "\n";
-            case HTML -> ansi.htmlPage(title);
+            case HTML -> ansi.htmlPlayer(title);   // a recording gets a player, a still text a page
             case SVG -> ansi.svg();
         };
     }

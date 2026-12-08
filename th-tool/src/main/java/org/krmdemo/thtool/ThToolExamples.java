@@ -52,16 +52,35 @@ public final class ThToolExamples {
          * like {@code echo '...' > hello.txt}; empty when there are none
          */
         public String setup() {
-            int i = command.lastIndexOf(AND_TH_TOOL);
+            int i = joint();
             return i < 0 ? "" : command.substring(0, i);
+        }
+
+        /**
+         * @return whether th-tool reads the output of the commands before it ({@code printf ... | th-tool record}):
+         *         such an example runs in a shell only, not as the arguments of a Gradle task or a Maven goal
+         */
+        public boolean piped() {
+            int i = joint();
+            return i >= 0 && command.startsWith(PIPE_TH_TOOL, i);
+        }
+
+        /** {@code " && "} or {@code " | "}: what joins the setup and th-tool */
+        public String joiner() {
+            return piped() ? " | " : " && ";
+        }
+
+        /** where the setup ends: the last {@code " && th-tool "} or {@code " | th-tool "}, or -1 */
+        private int joint() {
+            return Math.max(command.lastIndexOf(AND_TH_TOOL), command.lastIndexOf(PIPE_TH_TOOL));
         }
 
         /**
          * @return the command line after {@code th-tool}, as typed in a shell: {@code eval '1 + 2 * 3'}
          */
         public String argsLine() {
-            int i = command.lastIndexOf(AND_TH_TOOL);
-            String thTool = i < 0 ? command : command.substring(i + AND_TH_TOOL.length() - MAIN.length() - 1);
+            int i = joint();
+            String thTool = i < 0 ? command : command.substring(command.indexOf(MAIN + " ", i));
             return thTool.substring(MAIN.length()).strip();
         }
 
@@ -74,6 +93,7 @@ public final class ThToolExamples {
     }
 
     private static final String AND_TH_TOOL = " && " + "th-tool" + " ";
+    private static final String PIPE_TH_TOOL = " | " + "th-tool" + " ";
 
     /**
      * Splits a command line into words like a POSIX shell does, without running anything in it: words are separated
@@ -258,6 +278,13 @@ public final class ThToolExamples {
                 + " && th-tool ansi --typed 0.5 --output tests.svg tests.txt",
             "colored output as an SVG whose lines appear one by one",
             "", null, "tests.svg", "ansi"),
+        ex("printf '\\033[32mPASS\\033[0m 12\\n\\033[31mFAIL\\033[0m 1\\n' | th-tool record --here --name tests --no-tee",
+            "record the output of a pipe: tests.cast, and its last screen as a picture of a terminal",
+            "", null, "tests.svg", MAIN, "record"),
+        ex("printf 'step 1\\nstep 2\\n\\033[1;32mdone\\033[0m\\n' | th-tool record --here --name steps --no-tee"
+                + " --skin macos --title '$ ./steps.sh' -o steps.html",
+            "a page that plays the recording back: pause, seek, speed, line by line",
+            "", null, "steps.html", "record"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),
