@@ -150,11 +150,43 @@ val badgeJson = tasks.register<JavaExec>("badgeJson") {
     args(outDir.get().asFile.path, junitXml.get().asFile.path, jacocoXml.get().asFile.path)
 }
 
+// the header of krm-demo.org on every page of the reports: [( core-utils / <module> tests )] (site/kit/v1, AddKrmHead)
+val krmKit = rootProject.layout.projectDirectory.dir("site/kit/v1")
+val krmHome = "https://krm-demo.github.io/core-utils/"
+// what the wordmark cannot hold, at the right end of the header: the version, and the commit when CI builds it
+val krmAside = project.version.toString().let { v ->
+    providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
+val headTests = tasks.register<AddKrmHead>("headTests") {
+    description = "The test report of this module with the krm-demo.org header, in build/headed/tests"
+    group = "documentation"
+    dependsOn(openTestHtml)
+    from = layout.buildDirectory.dir("reports/open-test")
+    kit = krmKit
+    projectName = "core-utils"
+    projectHome = krmHome
+    page = "${project.name} tests"
+    aside = krmAside
+    into = layout.buildDirectory.dir("headed/tests")
+}
+val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
+    description = "The coverage report of this module with the krm-demo.org header, in build/headed/coverage"
+    group = "documentation"
+    dependsOn(tasks.jacocoTestReport)
+    from = layout.buildDirectory.dir("reports/jacoco/test/html")
+    kit = krmKit
+    projectName = "core-utils"
+    projectHome = krmHome
+    page = "${project.name} coverage"
+    aside = krmAside
+    repeatedHeadings = setOf(project.name)   // JaCoCo's start page: <h1>th-tool</h1>
+    into = layout.buildDirectory.dir("headed/coverage")
+}
+
 tasks.register<Sync>("pages") {
     description = "Assembles the reports of this module for the GitHub Pages of main into build/pages"
     group = "documentation"
-    from(openTestHtml) { into("tests") }
-    from(tasks.jacocoTestReport.map { it.reports.html.outputLocation }) { into("coverage") }
+    from(headTests) { into("tests") }
+    from(headCoverage) { into("coverage") }
     from(badgeJson) { into("badges") }
     into(layout.buildDirectory.dir("pages"))
 }

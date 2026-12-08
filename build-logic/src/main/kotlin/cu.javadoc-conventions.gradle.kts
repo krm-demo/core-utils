@@ -28,6 +28,7 @@ val repoRef = providers.gradleProperty("cu.repo.ref")
 val tagletsRoot = rootProject.layout.projectDirectory.dir("core-utils-javadoc/src/main/resources/org/krmdemo/javadoc")
 val testResults = layout.buildDirectory.dir("test-results/test")
 val repoRoot = rootProject.layout.projectDirectory.asFile.path
+val krmKit = rootProject.layout.projectDirectory.dir("site/kit/v1")
 
 tasks.javadoc {
     dependsOn(tasks.test)
@@ -45,13 +46,22 @@ tasks.javadoc {
         "org.krmdemo.javadoc.DotTaglet",
     )
     opts.addStringOption("-add-script", tagletsRoot.file("cu-javadoc.js").asFile.path)
-    opts.addStringOption("-add-stylesheet", tagletsRoot.file("cu-javadoc.css").asFile.path)
-    // navigation on every page: the release catalog, the sources of exactly this version, its test and coverage reports
+    opts.addMultilineStringsOption("-add-stylesheet").value =
+        listOf(tagletsRoot.file("cu-javadoc.css").asFile.path, krmKit.file("head.css").asFile.path)
+    inputs.dir(krmKit)
+    // the header of krm-demo.org with the version and the sources of exactly this version at its right end, then the
+    // navigation: the release catalog, the test and coverage reports. No title on the overview: the header says it.
+    title = null                          // Gradle would make it the -doctitle, an <h1> under the header
+    opts.docTitle = null
+    opts.windowTitle = "${project.name} ${project.version}"
     val ref = repoRef.get()
     opts.addStringOption("top",
+        AddKrmHead.header("core-utils", "https://krm-demo.github.io/core-utils/", "${project.name} API",
+            "{@docRoot}/index.html",
+            "<a class=\"krm-aside\" href=\"https://github.com/krm-demo/core-utils/tree/$ref\">${project.version} &middot; " +
+                "sources at ${ref.take(12)}</a>") +
         "<nav class=\"cu-top\">" +
-        "<a href=\"https://krm-demo.github.io/core-utils/\">core-utils &middot; release catalog</a>" +
-        "<a href=\"https://github.com/krm-demo/core-utils/tree/$ref\">sources at ${ref.take(12)}</a>" +
+        "<a href=\"https://krm-demo.github.io/core-utils/\">release catalog</a>" +
         "<a href=\"{@docRoot}/test-report/index.html\">test report</a>" +
         "<a href=\"{@docRoot}/coverage/index.html\">coverage</a>" +
         "</nav>")
@@ -66,6 +76,26 @@ tasks.javadoc {
     doFirst {
         opts.tagletPath = tagletFiles.files.toList()
     }
+    // the fonts of the header next to head.css, which JavaDoc copies into resource-files/
+    val fonts = krmKit.dir("fonts").asFile
+    val out = destinationDir!!
+    doLast {
+        fonts.copyRecursively(out.resolve("resource-files/fonts"), overwrite = true)
+    }
+}
+
+val headTestReport = tasks.register<AddKrmHead>("headTestReport") {
+    description = "The HTML test report with the krm-demo.org header, in build/headed/test-report"
+    group = "documentation"
+    dependsOn(tasks.test)
+    from = layout.buildDirectory.dir("reports/tests/test")
+    kit = krmKit
+    projectName = "core-utils"
+    projectHome = "https://krm-demo.github.io/core-utils/"
+    page = "${project.name} tests"
+    aside = project.version.toString().let { v ->
+        providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
+    into = layout.buildDirectory.dir("headed/test-report")
 }
 
 // JavaDoc + test report + coverage report in one directory
@@ -73,10 +103,9 @@ val docs = tasks.register<Sync>("docs") {
     description = "Assembles JavaDoc with the test and coverage reports into build/docs-site"
     group = "documentation"
     from(tasks.javadoc)
-    from(layout.buildDirectory.dir("reports/tests/test")) { into("test-report") }
-    from(layout.buildDirectory.dir("reports/jacoco/test/html")) { into("coverage") }
+    from(headTestReport) { into("test-report") }
+    from(tasks.named("headCoverage")) { into("coverage") }
     into(layout.buildDirectory.dir("docs-site"))
-    dependsOn(tasks.test, tasks.jacocoTestReport)
 }
 
 tasks.withType<Jar>().matching { it.name == "javadocJar" }.configureEach {

@@ -7,8 +7,21 @@
   <title>[[${p.project()}]] · release catalog</title>
   <meta name="description" content="All releases of core-utils: internal and public versions, their commits, documentation and test reports">
   <link rel="stylesheet" href="resource-files/catalog.css">
+  <!-- the header of krm-demo.org: https://krm-demo.org/kit/v1/ (head.js applies the skin chosen there) -->
+  <link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css">
+  <script src="https://krm-demo.org/kit/v1/head.js"></script>
 </head>
 <body>
+<header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
+  <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
+  <a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a>
+  <span class="krm-sep" aria-hidden="true">/</span>
+  <a class="krm-page" href="./">releases</a>
+  <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
+</span>
+<span class="krm-aside">generated [[${p.generatedAt()}]]</span>
+</div></header>
+
 
 <!-- the chevron of every collapsible section: points right when closed, down when open (see catalog.css) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -18,7 +31,6 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><code th:text="${p.project()}">core-utils</code><small>release catalog</small></a>
     <nav>
       <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
       <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>
