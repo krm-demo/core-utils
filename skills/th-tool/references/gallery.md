@@ -140,7 +140,7 @@ over a disc of the same area the rings of equal height and the radii, the lines 
 reads each surface from `gauss.bells` of [`vars/var-gallery.json`](../vars/var-gallery.json) (the function as people
 write it, the base, the grid, the view), and the template [`src/gauss-bells.svg`](../src/gauss-bells.svg) puts the two
 side by side with `.paths(x, y)`. The cells are painted from far to near, shaded by the light in 12 levels (the classes
-`.s0` to `.s11`, with a palette for the dark mode too), and the grid lines on top lose their hidden parts:
+`.cu-s0` to `.cu-s11`, with a palette for the dark mode too), and the grid lines on top lose their hidden parts:
 
 ![3D: [(${gallery.gauss.lang.en.bells})]](gauss-bells.svg)
 
@@ -215,7 +215,7 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
     @media (prefers-color-scheme: dark) { .bg { fill: #0d1117 } }
   </style>
   <rect class="bg" width="100%" height="100%"/>
-  <g class="ink">[(${cu.text(gallery.gauss.lang.en.bells).size(20).paths(480, 36, 'middle')})]</g>
+  <g class="cu-ink">[(${cu.text(gallery.gauss.lang.en.bells).size(20).paths(480, 36, 'middle')})]</g>
   [(${cu.surfaceOf(gallery.gauss.bells.square).spinPaths(5, 45, gallery.gauss.bells.spin[0])})]
   [(${cu.surfaceOf(gallery.gauss.bells.disc).spinPaths(485, 45, gallery.gauss.bells.spin[0])})]
 </svg>
@@ -232,7 +232,7 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
     @media (prefers-color-scheme: dark) { .bg { fill: #0d1117 } }
   </style>
   <rect class="bg" width="100%" height="100%"/>
-  <g class="ink">[(${cu.text(gallery.gauss.lang.en.bells).size(20).paths(480, 36, 'middle')})]</g>
+  <g class="cu-ink">[(${cu.text(gallery.gauss.lang.en.bells).size(20).paths(480, 36, 'middle')})]</g>
   [(${cu.surfaceOf(gallery.gauss.bells.square).paths(5, 45)})]
   [(${cu.surfaceOf(gallery.gauss.bells.disc).paths(485, 45)})]
 </svg>

@@ -46,13 +46,13 @@ class CuAnsiPlaybackTest {
         String svg = cast.svg();
         wellFormed(svg);
         assertThat(svg).doesNotContain("<text", "<script", "<animate");
-        assertThat(svg).contains("step-end infinite", "@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}");
+        assertThat(svg).contains("step-end infinite").containsPattern("@media \\(prefers-reduced-motion: reduce\\)\\{#cu-\\w+ \\.cu-ansi g\\{animation:none\\}\\}");
         // the first line: "$ ", "$ m", "$ ma", "$ mak", "$ make"; the second: 10%, 60%, 100%; the third: PASS
         assertThat(count(svg, "<g class=\"cu-k")).isEqualTo(5 + 3 + 1);
         assertThat(count(svg, " cu-z\">")).as("hidden where nothing plays: all but the last versions").isEqualTo(4 + 2);
-        assertThat(svg).contains("@keyframes cu-k0{0%{opacity:0}5.00%{opacity:1}10.00%{opacity:0}100%{opacity:0}}")
+        assertThat(svg).contains("-cu-k0{0%{opacity:0}5.00%{opacity:1}10.00%{opacity:0}100%{opacity:0}}")
             .as("'$ make' from 0.9 s of 6 s to the end").contains("{0%{opacity:0}15.00%{opacity:1}100%{opacity:1}}");
-        assertThat(svg).contains("animation:cu-k0 6.00s");
+        assertThat(svg).containsPattern("animation:cu-\\w+-cu-k0 6.00s");
     }
 
     @Test
@@ -108,7 +108,7 @@ class CuAnsiPlaybackTest {
         wellFormed(svg);
         assertThat(count(svg, "<g class=\"cu-k")).isEqualTo(3);
         assertThat(svg).doesNotContain(" cu-z\"").as("every line stays once it is there")
-            .contains("@keyframes cu-k0{0.00%{opacity:1}100%{opacity:1}}", "{0%{opacity:0}12.50%{opacity:1}100%{opacity:1}}");
+            .contains("-cu-k0{0.00%{opacity:1}100%{opacity:1}}", "{0%{opacity:0}12.50%{opacity:1}100%{opacity:1}}");
         assertThat(typed.text()).isEqualTo("PASS 12\nFAIL 1\nSKIP 2");
         assertThat(CuAnsi.of("").typed(1).animated()).as("nothing to play").isFalse();
         assertThatIllegalArgumentException().isThrownBy(() -> CuAnsi.of("x").typed(0)).withMessageContaining("more than 0 and at most 60");

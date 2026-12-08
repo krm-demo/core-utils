@@ -64,10 +64,10 @@ class GalleryExampleTest {
         assertThat(readme).contains("![3D: The bell over a square and over a disc of the same area](gauss-bells.svg)")
             .contains("(gauss-bells-spin.svg)");
         String bells = Files.readString(RENDERED.resolve("gauss-bells.svg"));       // 3D, shaded by classes
-        assertThat(bells).contains("<path class=\"s0\"").contains("<path class=\"ln\"")
+        assertThat(bells).contains("<path class=\"cu-s0\"").contains("<path class=\"cu-ln\"")
             .contains("@media (prefers-color-scheme: dark)").hasSizeLessThan(250 * 1024);
         String spin = Files.readString(RENDERED.resolve("gauss-bells-spin.svg"));   // 24 frames, by CSS only
-        assertThat(spin).contains("<g class=\"f f23\">").doesNotContain("<g class=\"f f24\">")
+        assertThat(spin).contains("<g class=\"cu-f cu-f23\">").doesNotContain("<g class=\"cu-f cu-f24\">")
             .contains("prefers-reduced-motion").doesNotContain("<script").doesNotContain("<animate");
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
             .doesNotContain("@font-face");

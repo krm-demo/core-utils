@@ -161,13 +161,13 @@ public final class LaTeX {
         double pad = fontSize * 0.3;
         int width = (int) Math.ceil(box.w * fontSize + 2 * pad);
         int height = (int) Math.ceil((box.h + box.d) * fontSize + 2 * pad);
-        return String.format(Locale.ROOT, """
+        return SvgScope.svgScope(String.format(Locale.ROOT, """
             <svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s">
             <style>.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}</style>
             <g class="ink">%s</g>
             </svg>
             """, width, height, width, height, LaTeXSvg.escape(plain()),
-            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start"));
+            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start")));
     }
 
     /**

@@ -1,5 +1,6 @@
 package org.krmdemo.core.dump;
 
+import org.krmdemo.core.plot.SvgScope;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.MissingNode;
@@ -446,7 +447,7 @@ public final class CuDump {
             }
             sb.append('\n');
         }
-        return sb.append("</g>\n</svg>\n").toString();
+        return SvgScope.svgScope(sb.append("</g>\n</svg>\n").toString());
     }
 
     /**

@@ -238,7 +238,7 @@ class CuAnsiTest {
             .contains("aria-label=\"terminal output\"", "rx=\"6\"")
             .contains("style=\"fill:#cd3131;stroke:#cd3131;stroke-width:0.40\"")
             .contains("transform=\"matrix(1 0 -0.2 1 ")
-            .contains("opacity=\"0.6\"")
+            .contains("style=\"opacity:0.6\"")
             .contains("style=\"fill:#0451a5\"/>")
             .doesNotContain("<circle");
         String classes = CuAnsi.of("\u001B[1;4;31;42mX").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).svg();
@@ -246,7 +246,7 @@ class CuAnsiTest {
             .contains("class=\"cu-ansi-bg-2\"/>")
             .contains("<g class=\"cu-ansi-fg-1 cu-ansi-bold cu-ansi-underline\"><use href=\"#cu-mono-14-58\"")
             .contains("<defs><path id=\"cu-mono-14-58\" d=\"M")
-            .doesNotContain("stroke:");
+            .doesNotContainPattern("style=\"[^\"]*stroke:");
     }
 
     @Test

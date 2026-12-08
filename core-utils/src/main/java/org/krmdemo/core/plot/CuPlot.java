@@ -563,7 +563,7 @@ public final class CuPlot {
         }
         legend(svg, fr);
         svg.append("</svg>\n");
-        return svg.toString();
+        return SvgScope.svgScope(svg.toString());
     }
 
     private void addAutoMarks(List<Mark> allMarks, double[] xr, double[] yr) {

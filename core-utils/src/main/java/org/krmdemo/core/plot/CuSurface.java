@@ -26,7 +26,7 @@ import java.util.function.DoubleBinaryOperator;
  * <p>
  * How it is drawn: the cells of the grid are painted from the farthest to the nearest (the painter's algorithm),
  * each shaded by the angle between its normal and the light (Lambert); the shade is one of {@value #LEVELS} levels,
- * the classes {@code .s0 ... .s11} of the {@code <style>} of the SVG, with a palette for the light and one for the dark
+ * the classes {@code .cu-s0 ... .cu-s11} of the {@code <style>} of the SVG, with a palette for the light and one for the dark
  * color scheme. The grid lines are cut where a depth buffer of the surface says that they are hidden.
  * <p>
  * The rotating SVG shows its frames one after another by CSS {@code @keyframes} (no SMIL, no script), so it turns in
@@ -38,7 +38,7 @@ import java.util.function.DoubleBinaryOperator;
 @CU
 public final class CuSurface {
 
-    /** the levels of shading, the classes {@code .s0} (lit) to {@code .s11} (in shadow) */
+    /** the levels of shading, the classes {@code .cu-s0} (lit) to {@code .cu-s11} (in shadow) */
     public static final int LEVELS = 12;
 
     private enum Base { SQUARE, DISC }
@@ -294,7 +294,7 @@ public final class CuSurface {
         sb.append("<style>").append(css()).append("</style>\n");
         sb.append(frame(fit, azimuth, Part.ALL));
         sb.append(titlePaths());
-        return sb.append("</svg>\n").toString();
+        return SvgScope.svgScope(sb.append("</svg>\n").toString());
     }
 
     /**
@@ -321,7 +321,7 @@ public final class CuSurface {
         sb.append("<style>").append(css()).append(spinCss(frames, seconds)).append("</style>\n");
         sb.append(spinPaths(frames));
         sb.append(titlePaths());
-        return sb.append("</svg>\n").toString();
+        return SvgScope.svgScope(sb.append("</svg>\n").toString());
     }
 
     /**
@@ -347,7 +347,9 @@ public final class CuSurface {
     }
 
     /**
-     * @return the CSS of the shading and the grid lines, for the light and the dark color scheme
+     * @return the CSS of the shading and the grid lines, for the light and the dark color scheme; its names start
+     *     with {@code cu-}. A picture of your own that may be inlined into a page: pass it through
+     *     {@link SvgScope#svgScope(String)} ({@code cu.svgScope(...)}), which writes these rules under its id
      */
     public static String surfaceCss() {
         return css();
@@ -356,7 +358,7 @@ public final class CuSurface {
     /**
      * @param frames  the frames of one turn
      * @param seconds how long one turn takes
-     * @return the CSS that shows the frames {@code .f0, .f1, ...} in turn (and the first one only, when the reader
+     * @return the CSS that shows the frames {@code .cu-f0, .cu-f1, ...} in turn (and the first one only, when the reader
      *     asks for reduced motion)
      */
     public static String surfaceSpinCss(int frames, double seconds) {
@@ -386,7 +388,7 @@ public final class CuSurface {
     }
 
     private String titlePaths() {
-        return title == null ? "" : "<g class=\"ink\">" + LaTeX.of(title).size(18).paths(width / 2.0, 26, "middle")
+        return title == null ? "" : "<g class=\"cu-ink\">" + LaTeX.of(title).size(18).paths(width / 2.0, 26, "middle")
             + "</g>\n";
     }
 
@@ -405,7 +407,7 @@ public final class CuSurface {
             sb.append(frame(fit, azimuth, Part.SURFACE));
         }
         for (int i = 0; i < frames; i++) {
-            sb.append("<g class=\"f f").append(i).append("\">\n")
+            sb.append("<g class=\"cu-f cu-f").append(i).append("\">\n")
                 .append(frame(fit, angles[i], symmetric ? Part.MOVING : Part.ALL, spinCells())).append("</g>\n");
         }
         return sb.toString();
@@ -418,12 +420,12 @@ public final class CuSurface {
         }
         StringBuilder sb = new StringBuilder();
         // the first frame is seen where CSS animations are not (a PNG, a viewer without them)
-        sb.append(".f{opacity:0;animation:cu-spin ").append(n(seconds)).append("s step-end infinite}.f0{opacity:1}")
+        sb.append(".cu-f{opacity:0;animation:cu-spin ").append(n(seconds)).append("s step-end infinite}.cu-f0{opacity:1}")
             .append("@keyframes cu-spin{0%{opacity:1}").append(n2(100.0 / frames)).append("%{opacity:0}100%{opacity:0}}");
         for (int i = 1; i < frames; i++) {
-            sb.append(".f").append(i).append("{animation-delay:").append(n2(seconds * i / frames)).append("s}");
+            sb.append(".cu-f").append(i).append("{animation-delay:").append(n2(seconds * i / frames)).append("s}");
         }
-        sb.append("@media (prefers-reduced-motion: reduce){.f{animation:none}.f0{opacity:1}}");
+        sb.append("@media (prefers-reduced-motion: reduce){.cu-f{animation:none}.cu-f0{opacity:1}}");
         return sb.toString();
     }
 
@@ -681,14 +683,14 @@ public final class CuSurface {
                 painted.add(new Painted(depth, level(v, cx, cy), xy));
             }
             painted.sort(Comparator.comparingDouble(Painted::depth));
-            sb.append("<g class=\"c\">");
+            sb.append("<g class=\"cu-c\">");
             int current = -1;
             for (Painted p : painted) {   // neighbours in the order of painting with the same shade: one <path>
                 if (p.level() != current) {
                     if (current >= 0) {
                         sb.append("\"/>");
                     }
-                    sb.append("<path class=\"s").append(p.level()).append("\" d=\"");
+                    sb.append("<path class=\"cu-s").append(p.level()).append("\" d=\"");
                     current = p.level();
                 }
                 double[] xy = p.xy();
@@ -735,7 +737,7 @@ public final class CuSurface {
                 }
             }
             if (!d.isEmpty()) {
-                sb.append("<path class=\"ln\" d=\"").append(d).append("\"/>\n");
+                sb.append("<path class=\"cu-ln\" d=\"").append(d).append("\"/>\n");
             }
         }
         return sb.toString();
@@ -833,13 +835,13 @@ public final class CuSurface {
             double t = (double) k / (LEVELS - 1);
             String l = mix(0xffffff, 0x1456b8, 0.12 + 0.6 * t);
             String d = mix(0xa9c1e2, 0x0f2240, 0.08 + 0.85 * t);
-            light.append(".s").append(k).append("{fill:").append(l).append(";stroke:").append(l)
+            light.append(".cu-s").append(k).append("{fill:").append(l).append(";stroke:").append(l)
                 .append(";stroke-width:.6;stroke-linejoin:round}");
-            dark.append(".s").append(k).append("{fill:").append(d).append(";stroke:").append(d).append('}');
+            dark.append(".cu-s").append(k).append("{fill:").append(d).append(";stroke:").append(d).append('}');
         }
-        light.append(".ln{fill:none;stroke:#1d3a66;stroke-opacity:.85;stroke-width:1;stroke-linejoin:round;"
-            + "stroke-linecap:round}.ink{fill:#262626}");
-        dark.append(".ln{stroke:#0b1628}.ink{fill:#e6e6e6}");
+        light.append(".cu-ln{fill:none;stroke:#1d3a66;stroke-opacity:.85;stroke-width:1;stroke-linejoin:round;"
+            + "stroke-linecap:round}.cu-ink{fill:#262626}");
+        dark.append(".cu-ln{stroke:#0b1628}.cu-ink{fill:#e6e6e6}");
         return light + "@media (prefers-color-scheme: dark){" + dark + "}";
     }
 
