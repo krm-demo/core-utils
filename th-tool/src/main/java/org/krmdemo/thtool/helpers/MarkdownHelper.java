@@ -38,7 +38,11 @@ import java.util.regex.Pattern;
  *     <li><b>math</b>: {@code $...$} and {@code $$...$$} are left untouched by Markdown (no emphasis, no backslash
  *         escapes inside) and come out as {@code <span class="math inline">} / {@code <div class="math display">}
  *         with the LaTeX source (HTML-escaped), ready for KaTeX or MathJax;</li>
- *     <li><b>links to Markdown files</b> ({@code other.md#s2}) become links to pages ({@code other.html#s2}).</li>
+ *     <li><b>links to Markdown pages</b> next to the document or above it ({@code other.md#s2},
+ *         {@code ../docs/x.md}) become links to pages ({@code other.html#s2}); a link into a subfolder
+ *         ({@code projects/x/summary.md}) is a file of its own and stays as it is, and so do absolute URLs;</li>
+ *     <li><b>aligned table columns</b> get {@code style="text-align: right;"} (as Python-Markdown writes it, and
+ *         CSS can select it), not the obsolete {@code align} attribute.</li>
  * </ul>
  * In a template: {@code [(${md.html(text)})]} or {@code [(${md.file('docs/article.md')})]}.
  */
@@ -55,6 +59,7 @@ public class MarkdownHelper {
     static final Pattern KRAMDOWN_ATTRIBUTES = Pattern.compile("\\{:\\s*");
     static final Pattern SECTION = Pattern.compile("^(\\d+(?:\\.\\d+)*)\\.?\\s");
     static final Pattern MD_LINK = Pattern.compile("href=\"([\\w./-]+)\\.md(#[^\"]*)?\"");
+    static final Pattern TABLE_ALIGN = Pattern.compile("(<t[hd]\\b[^>]*?) align=\"(left|right|center)\"");
     static final Pattern PLACEHOLDER = Pattern.compile("MDMATH(\\d+)X");
 
     private final Parser parser;
@@ -96,9 +101,24 @@ public class MarkdownHelper {
         String protectedText = protectMath(markdown, formulas);
         protectedText = KRAMDOWN_ATTRIBUTES.matcher(protectedText).replaceAll("{");
         String html = renderer.render(parser.parse(protectedText));
-        html = MD_LINK.matcher(html).replaceAll(m -> Matcher.quoteReplacement(
-            "href=\"" + m.group(1) + ".html" + (m.group(2) == null ? "" : m.group(2)) + "\""));
+        html = MD_LINK.matcher(html).replaceAll(m -> Matcher.quoteReplacement(intoSubfolder(m.group(1))
+            ? m.group()
+            : "href=\"" + m.group(1) + ".html" + (m.group(2) == null ? "" : m.group(2)) + "\""));
+        html = TABLE_ALIGN.matcher(html).replaceAll("$1 style=\"text-align: $2;\"");
         return restoreMath(html, formulas);
+    }
+
+    /**
+     * @param path the path of a link to a Markdown file, without {@code .md}
+     * @return whether it goes down into a folder ({@code projects/x/summary}), not to a page next to the document or
+     *     above it ({@code other}, {@code ./other}, {@code ../docs/x})
+     */
+    static boolean intoSubfolder(String path) {
+        String p = path;
+        while (p.startsWith("./")) {
+            p = p.substring(2);
+        }
+        return p.contains("/") && !p.startsWith("../");
     }
 
     /**
