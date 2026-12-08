@@ -130,11 +130,12 @@ public class CatalogHelper {
     // ------------------------------------------------------------------------------------------------
 
     /**
-     * The first release line the catalog shows: 21.30, the re-engineered library (Gradle, promoted releases, the
-     * {@code Cu} names). Older releases stay in git as tags and GitHub releases (nothing is deleted) and are counted
-     * on the page with a link to all tags; the template variable {@code catalogSince} changes it.
+     * The first release line the catalog shows: 21.46, the first one whose pages (JavaDoc, test reports, coverage)
+     * carry the krm-demo.org header (owner, 8 Dec 2026). Older releases stay in git as tags and GitHub releases, and
+     * their documentation stays on GitHub Pages (nothing is deleted), unlinked; the page counts them with a link to
+     * all tags; the template variable {@code catalogSince} changes it.
      */
-    static final String SINCE_LINE = "21.30";
+    static final String SINCE_LINE = "21.46";
     static final String VAR_NAME__SINCE = "catalogSince";
 
     static final String REPO_URL = "https://github.com/krm-demo/core-utils";

@@ -139,7 +139,7 @@
   </details>
 
   <p class="older" th:if="${p.olderReleases() > 0}">
-    [[${p.olderReleases()}]] older releases (before [[${p.since()}]], the original Maven build) are not listed here;
+    [[${p.olderReleases()}]] older releases (before [[${p.since()}]], whose pages have no header yet) are not listed here;
     their tags, commits and GitHub releases are kept: <a th:href="${p.repoUrl() + '/tags'}">all tags</a>,
     <a th:href="${p.repoUrl() + '/releases'}">all releases</a>.
   </p>
