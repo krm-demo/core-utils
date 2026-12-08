@@ -153,6 +153,9 @@ val badgeJson = tasks.register<JavaExec>("badgeJson") {
 // the header of krm-demo.org on every page of the reports: [( core-utils / <module> tests )] (site/kit/v1, AddKrmHead)
 val krmKit = rootProject.layout.projectDirectory.dir("site/kit/v1")
 val krmHome = "https://krm-demo.github.io/core-utils/"
+// what the wordmark cannot hold, at the right end of the header: the version, and the commit when CI builds it
+val krmAside = project.version.toString().let { v ->
+    providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
 val headTests = tasks.register<AddKrmHead>("headTests") {
     description = "The test report of this module with the krm-demo.org header, in build/headed/tests"
     group = "documentation"
@@ -162,6 +165,7 @@ val headTests = tasks.register<AddKrmHead>("headTests") {
     projectName = "core-utils"
     projectHome = krmHome
     page = "${project.name} tests"
+    aside = krmAside
     into = layout.buildDirectory.dir("headed/tests")
 }
 val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
@@ -173,6 +177,7 @@ val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
     projectName = "core-utils"
     projectHome = krmHome
     page = "${project.name} coverage"
+    aside = krmAside
     into = layout.buildDirectory.dir("headed/coverage")
 }
 

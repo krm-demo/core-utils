@@ -96,12 +96,22 @@
 .krm-section::before { content: "/"; margin-right: 0.6rem; font-style: normal; opacity: 0.5; }
 .krm-head a.krm-section:hover { text-decoration: underline; }
 
+/* At the right end of the row, lighter: the rest of what identifies the page (a version, a build, a date) or the way
+   back to it. The page itself then does not repeat it under the header. */
+.krm-aside {
+    margin-left: auto; min-width: 0; flex: 0 0 auto; max-width: 45%;   /* the page name in the wordmark gives way first */
+    font-size: 0.85rem; font-weight: 400; font-style: normal; line-height: 1.3; opacity: 0.8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right;
+}
+.krm-head a.krm-aside:hover, .krm-head .krm-aside a:hover { opacity: 1; text-decoration: underline; }
+
 /* ---------- phones ---------- */
 
 @media (max-width: 40rem) {
     .krm-head-row { gap: 0.6rem; padding: 0.5rem 1rem; }
     .krm-brand { font-size: min(1.45rem, 5.6vw); }
     .krm-section { display: none; }
+    .krm-aside { font-size: 0.8rem; }
 }
 @media (max-width: 22.5rem) {
     .krm-brand { font-size: 1.05rem; }

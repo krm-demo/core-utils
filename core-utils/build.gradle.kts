@@ -36,7 +36,6 @@ tasks.javadoc {
     (options as StandardJavadocDocletOptions).apply {
         overview = file("src/main/javadoc/overview.html").path
         windowTitle = "core-utils ${project.version}"
-        docTitle = "core-utils ${project.version}"
         addBooleanOption("linksource", true)
         // {@snippet file=...} examples are taken from the sources and the tests
         addStringOption("-snippet-path", listOf("src/main/java", "src/test/java")

@@ -159,6 +159,8 @@ val headDemo = tasks.register<AddKrmHead>("headDemo") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool demo"
+    aside = project.version.toString().let { v ->
+        providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
     into = layout.buildDirectory.dir("headed/demo")
 }
 // the gallery (examples/th-tool/gallery/rendered, checked by GalleryExampleTest) as GitHub Pages shows it: the example
@@ -171,6 +173,7 @@ val headGallery = tasks.register<AddKrmHead>("headGallery") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool gallery"
+    dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
     into = layout.buildDirectory.dir("headed/gallery")
 }
 tasks.named<Sync>("pages") {

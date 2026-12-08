@@ -49,14 +49,19 @@ tasks.javadoc {
     opts.addMultilineStringsOption("-add-stylesheet").value =
         listOf(tagletsRoot.file("cu-javadoc.css").asFile.path, krmKit.file("head.css").asFile.path)
     inputs.dir(krmKit)
-    // navigation on every page: the release catalog, the sources of exactly this version, its test and coverage reports
+    // the header of krm-demo.org with the version and the sources of exactly this version at its right end, then the
+    // navigation: the release catalog, the test and coverage reports. No title on the overview: the header says it.
+    title = null                          // Gradle would make it the -doctitle, an <h1> under the header
+    opts.docTitle = null
+    opts.windowTitle = "${project.name} ${project.version}"
     val ref = repoRef.get()
     opts.addStringOption("top",
         AddKrmHead.header("core-utils", "https://krm-demo.github.io/core-utils/", "${project.name} API",
-            "{@docRoot}/index.html") +
+            "{@docRoot}/index.html",
+            "<a class=\"krm-aside\" href=\"https://github.com/krm-demo/core-utils/tree/$ref\">${project.version} &middot; " +
+                "sources at ${ref.take(12)}</a>") +
         "<nav class=\"cu-top\">" +
-        "<a href=\"https://krm-demo.github.io/core-utils/\">core-utils &middot; release catalog</a>" +
-        "<a href=\"https://github.com/krm-demo/core-utils/tree/$ref\">sources at ${ref.take(12)}</a>" +
+        "<a href=\"https://krm-demo.github.io/core-utils/\">release catalog</a>" +
         "<a href=\"{@docRoot}/test-report/index.html\">test report</a>" +
         "<a href=\"{@docRoot}/coverage/index.html\">coverage</a>" +
         "</nav>")
@@ -88,6 +93,8 @@ val headTestReport = tasks.register<AddKrmHead>("headTestReport") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "${project.name} tests"
+    aside = project.version.toString().let { v ->
+        providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
     into = layout.buildDirectory.dir("headed/test-report")
 }
 

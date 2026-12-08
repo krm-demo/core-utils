@@ -18,7 +18,9 @@
   <span class="krm-sep" aria-hidden="true">/</span>
   <a class="krm-page" href="./">releases</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
-</span></div></header>
+</span>
+<span class="krm-aside">generated [[${p.generatedAt()}]]</span>
+</div></header>
 
 
 <!-- the chevron of every collapsible section: points right when closed, down when open (see catalog.css) -->
@@ -29,7 +31,6 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><code th:text="${p.project()}">core-utils</code><small>release catalog</small></a>
     <nav>
       <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
       <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>

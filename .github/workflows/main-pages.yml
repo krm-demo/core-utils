@@ -60,8 +60,8 @@ jobs:
             echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title>'
             echo '<link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css"><script src="https://krm-demo.org/kit/v1/head.js"></script></head><body>'
             # the header of krm-demo.org (https://krm-demo.org/kit/v1/)
-            echo '<header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./">main</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span></div></header>'
-            echo "<h1>core-utils: reports of main</h1><p>commit <a href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\"><code>${GITHUB_SHA:0:8}</code></a></p><ul>"
+            echo '<header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./">reports of main</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span>'
+            echo "<a class=\"krm-aside\" href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\">commit ${GITHUB_SHA:0:8}</a></div></header><ul>"
           } > gh-pages/main/index.html
           for pages in src/*/build/pages; do
             module=$(basename "$(dirname "$(dirname "$pages")")")
