@@ -85,7 +85,7 @@ public class ThymeleafToolEval implements Callable<Integer> {
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
         description = {"write the value into this file (directories are created)",
             "instead of the standard output; a @|yellow .png|@ file gets an SVG value",
-            "drawn as a picture"})
+            "drawn as a picture, a @|yellow .ico|@ file an icon (16, 32, 48 px)"})
     Path output;
 
     @Option(names = "--clip",
@@ -177,7 +177,7 @@ public class ThymeleafToolEval implements Callable<Integer> {
             return 0;
         }
         if (output != null) {
-            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view));
+            ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view), tt.pngBackground);
             System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
             return 0;
         }

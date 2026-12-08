@@ -505,6 +505,8 @@ Options (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
   -h, --help                 Show this help message and exit.
@@ -650,7 +652,7 @@ Options:
                              like $.tasks[?(@.done == false)]; can be repeated
   -o, --output=FILE          write the value into this file (directories are created)
                              instead of the standard output; a .png file gets an SVG value
-                             drawn as a picture
+                             drawn as a picture, a .ico file an icon (16, 32, 48 px)
       --clip                 put the value on the clipboard instead of the standard output,
                              ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor
       --clip-as=AS           what the value goes on the clipboard as (implies --clip):
@@ -675,6 +677,8 @@ Options of th-tool (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
@@ -819,7 +823,8 @@ Options:
   -o, --output=PATH          a file for one template; a directory for several, for an existing
                              directory or for a PATH that ends with /: there page.html.th
                              becomes page.html (default: the standard output); a .png file
-                             gets an SVG result drawn as a picture
+                             gets an SVG result drawn as a picture, a .ico file an icon (16, 32, 48
+                               px)
       --clip                 put the result on the clipboard instead of the standard output,
                              ready to paste (Ctrl+V, Cmd+V) into an email, a messenger or an editor
       --clip-as=AS           what the result goes on the clipboard as (implies --clip):
@@ -844,6 +849,8 @@ Options of th-tool (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
@@ -912,6 +919,8 @@ Options of th-tool (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
@@ -983,6 +992,8 @@ Options of th-tool (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
@@ -1060,6 +1071,8 @@ Options of th-tool (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
@@ -1140,6 +1153,8 @@ Options of th-tool (before or after the command):
                              gives only cu.text.slug(...) (classes with @CU need no option)
       --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
                              always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 

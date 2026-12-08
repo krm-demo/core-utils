@@ -365,4 +365,75 @@ class SvgRasterTest {
         assertThat(back.getRGB(1, 1)).isEqualTo(RED);
         assertThat(back.getRGB(2, 2)).isEqualTo(WHITE);
     }
+
+    // ------------------------------------------------------------------------------- transparent (icons) ---
+
+    static final String TILE = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\">"
+        + "<rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#1f77b4\"/></svg>";
+
+    @Test
+    void transparentBackground_cornersAreEmpty_edgesKeepTheColor() {
+        SvgRaster.Image img = SvgRaster.rasterize(TILE, 1, SvgRaster.Background.TRANSPARENT);
+        assertThat(img.pixel(0, 0)).as("outside the rounded corner: nothing").isZero();
+        assertThat(img.pixel(16, 16)).as("inside: the color, opaque").isEqualTo(0xFF1f77b4);
+        int edge = img.pixel(2, 2);     // on the arc of the corner
+        assertThat(edge >>> 24).as("anti-aliased edge: partial alpha").isBetween(1, 254);
+        assertThat(edge & 0xFFFFFF).as("not mixed with white").isEqualTo(0x1f77b4);
+        int[] rgba = rgba(SvgRaster.png(TILE, 1, SvgRaster.Background.TRANSPARENT), 0, 0);
+        assertThat(rgba[3]).as("the PNG keeps the alpha").isZero();
+        assertThat(SvgRaster.rasterize(TILE, 1).pixel(0, 0)).as("the default stays white").isEqualTo(0xFFFFFFFF);
+        assertThat(SvgRaster.png(TILE, 1)).isEqualTo(SvgRaster.png(TILE, 1, SvgRaster.Background.WHITE));
+    }
+
+    @Test
+    void transparentBackground_halfTransparentShapesAddUp() {
+        String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"4\">"
+            + "<rect width=\"4\" height=\"4\" fill=\"#ff0000\" fill-opacity=\"0.5\"/>"
+            + "<rect width=\"4\" height=\"4\" fill=\"#0000ff\" fill-opacity=\"0.5\"/></svg>";
+        int p = SvgRaster.rasterize(svg, 1, SvgRaster.Background.TRANSPARENT).pixel(1, 1);
+        assertThat(p >>> 24).as("0.5 over 0.5 covers 0.75").isEqualTo(191);
+        assertThat(p >> 16 & 0xFF).as("a third red").isBetween(84, 86);
+        assertThat(p & 0xFF).as("two thirds blue").isBetween(169, 171);
+    }
+
+    @Test
+    void anIconOnWholePixelsStaysSharp() {
+        String icon = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" shape-rendering=\"crispEdges\">"
+            + "<rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" fill=\"#000\"/></svg>";
+        SvgRaster.Image img = SvgRaster.rasterize(icon, 1, SvgRaster.Background.TRANSPARENT);
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                boolean inside = x >= 2 && x < 14 && y >= 2 && y < 14;
+                assertThat(img.pixel(x, y)).as("(%d, %d)", x, y).isEqualTo(inside ? 0xFF000000 : 0);
+            }
+        }
+    }
+
+    @Test
+    void ico_holdsThePngsOfTheSizes() {
+        List<byte[]> pngs = List.of(16, 32, 48).stream()
+            .map(n -> SvgRaster.png(TILE, n / 32.0, SvgRaster.Background.TRANSPARENT)).toList();
+        byte[] ico = Png.ico(pngs);
+        assertThat(ico).startsWith(0, 0, 1, 0, 3, 0);
+        assertThat(ico[6]).as("the first entry is 16 wide").isEqualTo((byte) 16);
+        assertThat(ico[6 + 32]).as("the third is 48 wide").isEqualTo((byte) 48);
+        int offset = (ico[6 + 12] & 0xFF) | (ico[6 + 13] & 0xFF) << 8;
+        assertThat(offset).isEqualTo(6 + 3 * 16);
+        assertThat(java.util.Arrays.copyOfRange(ico, offset, offset + pngs.get(0).length)).isEqualTo(pngs.get(0));
+        assertThat(ico).hasSize(6 + 3 * 16 + pngs.stream().mapToInt(b -> b.length).sum());
+        assertThatIllegalArgumentException().isThrownBy(() -> Png.ico(List.of(new byte[]{1, 2, 3})))
+            .withMessageContaining("not a PNG");
+        assertThatIllegalArgumentException().isThrownBy(() -> Png.ico(List.of(SvgRaster.png(TILE, 9))))
+            .withMessageContaining("at most 256x256");
+    }
+
+    private static int[] rgba(byte[] png, int x, int y) {
+        try {
+            BufferedImage img = ImageIO.read(new ByteArrayInputStream(png));
+            int p = img.getRGB(x, y);
+            return new int[]{p >> 16 & 0xFF, p >> 8 & 0xFF, p & 0xFF, p >>> 24};
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
 }

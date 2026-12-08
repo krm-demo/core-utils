@@ -34,8 +34,10 @@ import java.util.regex.Pattern;
  * Anything else ({@code <text>}, {@code <image>}, gradients, filters, arcs in paths, ...) is an
  * {@link UnsupportedSvgException} that names the element, never a silently wrong picture.
  * <p>
- * The picture is drawn on white, anti-aliased (16 sub-rows per pixel, exact coverage along a row), at
- * {@link #DEFAULT_SCALE} times its size by default: sharp on a retina screen.
+ * The picture is drawn on white, or on nothing ({@link Background#TRANSPARENT}: an icon, whose anti-aliased edges
+ * become alpha with the color of the shape), anti-aliased (16 sub-rows per pixel, exact coverage along a row), at
+ * {@link #DEFAULT_SCALE} times its size by default: sharp on a retina screen. {@code shape-rendering} is ignored: the
+ * edges are always anti-aliased, and a shape on whole pixels stays sharp anyway.
  *
  * {@snippet :
  * byte[] png = SvgRaster.png(LaTeX.of("e^{i\\pi} + 1 = 0").svg());   // also LaTeX.png(), CuPlot.png()
@@ -53,6 +55,14 @@ public final class SvgRaster {
     public static final long MAX_PIXELS = 8192L * 8192L;
 
     private SvgRaster() {
+    }
+
+    /** what the picture is drawn on */
+    public enum Background {
+        /** white, as a page shows it (the default) */
+        WHITE,
+        /** nothing: the pixels outside the shapes have alpha 0, as an icon needs them */
+        TRANSPARENT
     }
 
     /**
@@ -109,13 +119,36 @@ public final class SvgRaster {
     }
 
     /**
+     * @param svg        an SVG document
+     * @param scale      pixels per unit of the SVG
+     * @param background white or transparent
+     * @return it as a PNG file
+     * @throws UnsupportedSvgException when the SVG has something this renderer does not draw
+     */
+    public static byte[] png(String svg, double scale, Background background) {
+        return rasterize(svg, scale, background).png();
+    }
+
+    /**
      * @param svg   an SVG document
      * @param scale pixels per unit of the SVG
      * @return its pixels, on white
      * @throws UnsupportedSvgException when the SVG has something this renderer does not draw
      */
     public static Image rasterize(String svg, double scale) {
+        return rasterize(svg, scale, Background.WHITE);
+    }
+
+    /**
+     * @param svg        an SVG document
+     * @param scale      pixels per unit of the SVG
+     * @param background white or transparent
+     * @return its pixels
+     * @throws UnsupportedSvgException when the SVG has something this renderer does not draw
+     */
+    public static Image rasterize(String svg, double scale, Background background) {
         Objects.requireNonNull(svg, "svg");
+        Objects.requireNonNull(background, "background");
         if (!(scale > 0) || scale > 64) {
             throw new IllegalArgumentException("the scale must be in (0, 64], not " + scale);
         }
@@ -123,7 +156,7 @@ public final class SvgRaster {
         if (!root.name.equals("svg")) {
             throw new UnsupportedSvgException("not an SVG document: the root element is <" + root.name + ">");
         }
-        return new Renderer(root, scale).render();
+        return new Renderer(root, scale, background).render();
     }
 
     // ============================================================================================== XML ===
@@ -1292,6 +1325,7 @@ public final class SvgRaster {
     static final class Renderer {
         private final Node root;
         private final double scale;
+        private final Background background;
         private final List<Rule> rules = new ArrayList<>();
         private final Map<String, Node> ids = new HashMap<>();
         private int width;
@@ -1301,11 +1335,14 @@ public final class SvgRaster {
         private float[] red;
         private float[] green;
         private float[] blue;
+        /** the coverage of each pixel; the colors are premultiplied by it */
+        private float[] cover;
         private int depth;
 
-        Renderer(Node root, double scale) {
+        Renderer(Node root, double scale, Background background) {
             this.root = root;
             this.scale = scale;
+            this.background = background;
             collect(root);
         }
 
@@ -1341,9 +1378,13 @@ public final class SvgRaster {
             red = new float[width * height];
             green = new float[width * height];
             blue = new float[width * height];
-            Arrays.fill(red, 1);
-            Arrays.fill(green, 1);
-            Arrays.fill(blue, 1);
+            cover = new float[width * height];
+            if (background == Background.WHITE) {
+                Arrays.fill(red, 1);
+                Arrays.fill(green, 1);
+                Arrays.fill(blue, 1);
+                Arrays.fill(cover, 1);
+            }
             Affine base = new Affine(scale, 0, 0, scale, 0, 0);
             if (viewBox != null) {
                 base = base.then(new Affine(w / viewBox[2], 0, 0, h / viewBox[3], 0, 0))
@@ -1353,7 +1394,10 @@ public final class SvgRaster {
             draw(root, base, computed(root, initial), 1, null);
             int[] argb = new int[width * height];
             for (int k = 0; k < argb.length; k++) {
-                argb[k] = 0xFF000000 | channel(red[k]) << 16 | channel(green[k]) << 8 | channel(blue[k]);
+                float a = cover[k];
+                int a8 = channel(a);
+                argb[k] = a8 == 0 ? 0 : a8 << 24 | channel(red[k] / a) << 16 | channel(green[k] / a) << 8
+                    | channel(blue[k] / a);
             }
             return new Image(width, height, argb);
         }
@@ -1614,9 +1658,10 @@ public final class SvgRaster {
                     }
                     int at = base + k;
                     float s = c * a * (mask == null ? 1 : mask[at]);
-                    red[at] += (r - red[at]) * s;
-                    green[at] += (g - green[at]) * s;
+                    red[at] += (r - red[at]) * s;      // source over, premultiplied: on white the same as
+                    green[at] += (g - green[at]) * s;  // mixing with white, on nothing the color with alpha s
                     blue[at] += (b - blue[at]) * s;
+                    cover[at] += (1 - cover[at]) * s;
                 }
             });
         }

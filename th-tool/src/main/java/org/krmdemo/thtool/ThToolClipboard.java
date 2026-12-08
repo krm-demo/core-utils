@@ -1,6 +1,7 @@
 package org.krmdemo.thtool;
 
 import lombok.extern.slf4j.Slf4j;
+import org.krmdemo.core.plot.Png;
 import org.krmdemo.core.plot.SvgRaster;
 import picocli.CommandLine;
 
@@ -182,6 +183,32 @@ public final class ThToolClipboard {
      * @throws ThToolException when the result is not SVG or has something that cannot be drawn
      */
     public static byte[] png(String content, String what) {
+        return png(content, what, SvgRaster.Background.WHITE);
+    }
+
+    /**
+     * @param content    the result of a command
+     * @param what       the option that asks for an icon, for the messages
+     * @param background what the icon is drawn on
+     * @return the SVG drawn as an {@code .ico} file with the sizes 16, 32 and 48 pixels (of its larger side)
+     * @throws ThToolException when the result is not SVG or has something that cannot be drawn
+     */
+    public static byte[] ico(String content, String what, SvgRaster.Background background) {
+        png(content, what, background);   // the same checks and messages
+        SvgRaster.Image one = SvgRaster.rasterize(content, 1);
+        double side = Math.max(one.width(), one.height());
+        return Png.ico(java.util.stream.IntStream.of(16, 32, 48)
+            .mapToObj(n -> SvgRaster.png(content, n / side, background)).toList());
+    }
+
+    /**
+     * @param content    the result of a command
+     * @param what       the option that asks for a PNG, for the messages
+     * @param background what the picture is drawn on
+     * @return the SVG drawn as PNG (2 pixels per unit)
+     * @throws ThToolException when the result is not SVG or has something that cannot be drawn
+     */
+    public static byte[] png(String content, String what, SvgRaster.Background background) {
         String start = content.stripLeading();
         start = start.substring(0, Math.min(start.length(), 512)).toLowerCase(Locale.ROOT);
         if (!(start.startsWith("<svg") || start.startsWith("<?xml") && start.contains("<svg")
@@ -190,7 +217,7 @@ public final class ThToolClipboard {
                 "a PNG is drawn from an SVG result: a .svg template, --format yaml-svg, cu.latex(\"x^2\").svg()");
         }
         try {
-            return SvgRaster.png(content);
+            return SvgRaster.png(content, SvgRaster.DEFAULT_SCALE, background);
         } catch (IllegalArgumentException ex) {
             throw new ThToolException(what + ": cannot draw the SVG as PNG: " + ex.getMessage(),
                 "keep it as SVG (--output FILE.svg, --clip-as=svg), or open it in a browser and take a screenshot");

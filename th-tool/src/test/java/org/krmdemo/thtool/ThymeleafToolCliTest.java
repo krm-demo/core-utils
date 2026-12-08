@@ -151,6 +151,36 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void transparentPngAndIcon() throws IOException {
+        Path template = write(tmp.resolve("tile.svg.th"), "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" "
+            + "height=\"32\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#1f77b4\"/></svg>");
+        Path white = tmp.resolve("white.png");
+        Path clear = tmp.resolve("clear.png");
+        Path before = tmp.resolve("before.png");
+        assertThat(run("process", "--output", white.toString(), template.toString())).isZero();
+        assertThat(run("process", "--png-background=transparent", "--output", clear.toString(), template.toString()))
+            .isZero();
+        assertThat(run("--png-background", "transparent", "process", "--output", before.toString(), template.toString()))
+            .as("before the command too").isZero();
+        assertThat(javax.imageio.ImageIO.read(white.toFile()).getRGB(0, 0)).as("the default: white").isEqualTo(0xFFFFFFFF);
+        assertThat(javax.imageio.ImageIO.read(clear.toFile()).getRGB(0, 0) >>> 24).as("the corner: nothing").isZero();
+        assertThat(Files.readAllBytes(before)).isEqualTo(Files.readAllBytes(clear));
+
+        Path ico = tmp.resolve("icons/favicon.ico");
+        assertThat(run("process", "--png-background=transparent", "--output", ico.toString(), template.toString()))
+            .isZero();
+        byte[] bytes = Files.readAllBytes(ico);
+        assertThat(bytes).startsWith(0, 0, 1, 0, 3, 0);
+        assertThat(new int[]{bytes[6], bytes[6 + 16], bytes[6 + 32]}).as("16, 32 and 48 pixels").containsExactly(16, 32, 48);
+        assertThat(err()).contains("wrote " + ico);
+
+        assertThat(run("eval", "--output", tmp.resolve("n.ico").toString(), "1 + 2")).isEqualTo(1);
+        assertThat(err()).contains("the result is not SVG");
+        assertThat(run("process", "--png-background=none", template.toString())).isEqualTo(2);
+        assertThat(err()).contains("--png-background").contains("white, transparent");
+    }
+
+    @Test
     void evalWithVarFilesAndResources() throws IOException {
         Path json = write(tmp.resolve("some.json"), "{\"k\":\"from-file\"}");
         Path props = write(tmp.resolve("some.properties"), "p=from-props");
