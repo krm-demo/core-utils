@@ -14,7 +14,11 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
 
 **Branches and pull requests**
 - Work on a branch, never directly on the default branch. Commit as `krm-demo <krm-demo@users.noreply.github.com>`.
-- Merge only with `gh pr merge <N> --merge --delete-branch`. **Never squash or rebase**: the history stays as it is.
+- `main` is protected (the ruleset "protect main"): changes only through a pull request, merged when its check
+  `build` is green, only as a merge commit, no force-push, no deletion, no bypass for anyone. When a rule gets in
+  the way, ask the owner; never weaken the ruleset to get through.
+- Merge only green pull requests, only with `gh pr merge <N> --merge --delete-branch`. **Never squash or rebase**:
+  the history stays as it is.
 - Never force-push.
 - No stale pull requests or branches: when the work ends, everything is merged (and released when that is due) or
   deleted. Do not leave a PR "for later".
@@ -25,7 +29,9 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
 
 **Releases and publishing**
 - **Ask the owner before anything that publishes**: Maven Central, the Gradle Plugin Portal, krm-demo.org (tags `v*`),
-  or a release of this repository that others download. Pushing to the default branch and previews are ordinary work.
+  or a release of this repository that others download. Merging into the default branch and previews are ordinary work.
+- After a public release (`release-public.yml`), main moves to the next line by a pull request: its summary gives
+  the command (`version=21.46-SNAPSHOT` in `gradle.properties`, commit "Next line after the public release ...").
 - The native binaries of th-tool and their channels (th-tool-native, homebrew-native, scoop-native, linux-native) are
   updated by the GitHub App `krm-demo-release-bot`: do not run or edit their release workflows by hand.
 
