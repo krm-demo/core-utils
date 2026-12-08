@@ -42,9 +42,9 @@
     details { margin: 6px 0; } summary { cursor: pointer; }
     footer { color: var(--muted); padding: 16px 0 32px; }
   </style>
-  <!-- the header of krm-demo.org: https://krm-demo.org/kit/v1/ (head.js applies the skin chosen there) -->
-  <link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css">
-  <script src="https://krm-demo.org/kit/v1/head.js"></script>
+  <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page: the fonts of
+       krm-demo.org are not served to other sites; the skin follows the system's light/dark -->
+  <link rel="stylesheet" href="krm-kit/head.css">
 </head>
 <body>
 <header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
