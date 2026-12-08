@@ -178,6 +178,7 @@ val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
     projectHome = krmHome
     page = "${project.name} coverage"
     aside = krmAside
+    repeatedHeadings = setOf(project.name)   // JaCoCo's start page: <h1>th-tool</h1>
     into = layout.buildDirectory.dir("headed/coverage")
 }
 

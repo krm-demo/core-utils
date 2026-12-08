@@ -62,7 +62,7 @@
 
 <header class="intro">
   <div class="wrap">
-    <p>core-utils and th-tool on Ubuntu, Red Hat, macOS and Windows. On every system the jars come the way users get them, from a Maven repository through
+    <p>On Ubuntu, Red Hat, macOS and Windows the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
       (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
     <nav>

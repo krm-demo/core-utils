@@ -56,6 +56,11 @@ abstract class AddKrmHead : DefaultTask() {
     @get:Optional
     abstract val dropFirstHeading: Property<Boolean>
 
+    /** headings (`<h1>`) with exactly this text go: the header says it already (JaCoCo's `th-tool` on its start page) */
+    @get:Input
+    @get:Optional
+    abstract val repeatedHeadings: org.gradle.api.provider.SetProperty<String>
+
     /** the copy with the header */
     @get:OutputDirectory
     abstract val into: DirectoryProperty
@@ -72,9 +77,13 @@ abstract class AddKrmHead : DefaultTask() {
         }
         val asideText = aside.getOrElse("")
         val drop = dropFirstHeading.getOrElse(false)
+        val repeated = repeatedHeadings.getOrElse(emptySet())
         dst.walkTopDown().filter { it.isFile && it.extension == "html" }.forEach { file ->
             val up = "../".repeat(file.relativeTo(dst).invariantSeparatorsPath.count { it == '/' })
-            val text = file.readText().let { if (drop) H1.replaceFirst(it, "") else it }
+            val text = file.readText().let { if (drop) H1.replaceFirst(it, "") else it }.let { page ->
+                if (repeated.isEmpty()) page
+                else H1.replace(page) { h -> if (plain(h.value) in repeated) "" else h.value }
+            }
             file.writeText(withHead(text, up + "krm-kit/head.css",
                 header(projectName.get(), projectHome.get(), page.get(), up + "index.html",
                     if (asideText.isEmpty()) "" else "<span class=\"krm-aside\">${esc(asideText)}</span>")))
@@ -111,6 +120,8 @@ abstract class AddKrmHead : DefaultTask() {
             return if (head != null) withHeader.substring(0, head.range.first) + link + withHeader.substring(head.range.first)
             else withHeader.substring(0, body.range.first) + link + withHeader.substring(body.range.first)
         }
+
+        private fun plain(h1: String) = h1.replace(Regex("<[^>]+>"), "").trim()
 
         private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;")
     }
