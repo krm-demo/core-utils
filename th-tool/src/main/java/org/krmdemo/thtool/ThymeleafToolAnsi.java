@@ -213,7 +213,7 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
         Format fmt = format != null ? format : Format.ofOutput(output);
         String result = render(ansi, fmt, output == null ? "th-tool ansi" : output.getFileName().toString());
         if (output != null) {
-            ThymeleafTool.writeFile(output, result);
+            ThymeleafTool.writeFile(output, result, tt.pngBackground);
             System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
         } else {
             System.out.print(result);

@@ -160,7 +160,7 @@ public class ThymeleafToolDiff implements Callable<Integer> {
         CuReconcile rec = reconciliation(read(before, "BEFORE"), read(after, "AFTER"));
         String title = "th-tool diff " + before + " " + after;
         if (output != null) {
-            ThymeleafTool.writeFile(output, render(rec, format, Ansi.OFF, context, title));
+            ThymeleafTool.writeFile(output, render(rec, format, Ansi.OFF, context, title), tt.pngBackground);
             System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output + ": " + summary(rec)));
         } else {
             String text = render(rec, format, tt.ansi, context, title);

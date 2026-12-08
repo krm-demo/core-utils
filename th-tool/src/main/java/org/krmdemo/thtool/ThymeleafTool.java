@@ -1,5 +1,6 @@
 package org.krmdemo.thtool;
 
+import org.krmdemo.core.plot.SvgRaster;
 import org.apache.commons.io.function.Uncheck;
 import org.apache.commons.io.function.IOSupplier;
 import lombok.extern.slf4j.Slf4j;
@@ -159,6 +160,17 @@ public class ThymeleafTool implements Runnable {
     ColorWhen color;
 
     @Option(
+        names = {"--png-background"},
+        paramLabel = "BG",
+        scope = ScopeType.INHERIT,
+        defaultValue = "white",
+        description = {
+            "what a @|yellow .png|@ or @|yellow .ico|@ output is drawn on: @|yellow white|@ (default) or",
+            "@|yellow transparent|@ (an icon: the edges of the shapes become alpha)"
+        })
+    PngBackground pngBackground;
+
+    @Option(
         names = {"--debug"},
         scope = ScopeType.INHERIT,
         description = {
@@ -172,6 +184,15 @@ public class ThymeleafTool implements Runnable {
 
     /** when to use colors */
     public enum ColorWhen { auto, always, never }
+
+    /** what a picture is drawn on */
+    public enum PngBackground {
+        white, transparent;
+
+        SvgRaster.Background raster() {
+            return this == transparent ? SvgRaster.Background.TRANSPARENT : SvgRaster.Background.WHITE;
+        }
+    }
 
     /**
      * An instance of {@link TemplateEngine Thymeleaf's Template Engine}
@@ -474,14 +495,25 @@ public class ThymeleafTool implements Runnable {
 
     /**
      * @param file    the file to write (its directories are created); a {@code .png} file gets the SVG content drawn
-     *                as a picture (2 pixels per unit, on white)
+     *                as a picture (2 pixels per unit, on white), a {@code .ico} file an icon of 16, 32 and 48 pixels
      * @param content what to write
-     * @throws ThToolException when it cannot be written, or when a {@code .png} is asked for a content that is not
+     * @throws ThToolException when it cannot be written, or when a picture is asked for a content that is not
      *                         SVG or cannot be drawn
      */
     static void writeFile(Path file, String content) {
+        writeFile(file, content, PngBackground.white);
+    }
+
+    /**
+     * @param file       the file to write, as {@link #writeFile(Path, String)}
+     * @param content    what to write
+     * @param background what a {@code .png} or {@code .ico} is drawn on ({@code --png-background})
+     */
+    static void writeFile(Path file, String content, PngBackground background) {
         String name = file.getFileName() == null ? "" : file.getFileName().toString().toLowerCase(Locale.ROOT);
-        byte[] png = name.endsWith(".png") ? ThToolClipboard.png(content, "--output " + file) : null;
+        SvgRaster.Background bg = background == null ? SvgRaster.Background.WHITE : background.raster();
+        byte[] png = name.endsWith(".png") ? ThToolClipboard.png(content, "--output " + file, bg)
+            : name.endsWith(".ico") ? ThToolClipboard.ico(content, "--output " + file, bg) : null;
         try {
             Path parent = file.toAbsolutePath().getParent();
             if (parent != null) {

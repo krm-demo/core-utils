@@ -46,7 +46,7 @@ public class ThymeleafToolProc implements Callable<Integer> {
             "a file for one template; a directory for several, for an existing",
             "directory or for a PATH that ends with @|yellow /|@: there @|yellow page.html.th|@",
             "becomes @|yellow page.html|@ (default: the standard output); a @|yellow .png|@ file",
-            "gets an SVG result drawn as a picture"
+            "gets an SVG result drawn as a picture, a @|yellow .ico|@ file an icon (16, 32, 48 px)"
         })
     String output;
 
@@ -115,7 +115,7 @@ public class ThymeleafToolProc implements Callable<Integer> {
                 System.out.print(content);  // the only output to the standard output
             } else {
                 Path target = intoDir ? outputLocation.toPath().resolve(outputName(template)) : outputLocation.toPath();
-                ThymeleafTool.writeFile(target, content);
+                ThymeleafTool.writeFile(target, content, tt.pngBackground);
                 System.err.println(ThToolHelp.note(tt.ansi, "wrote " + target));
                 log.info("- '{}' is rendered into '{}'", template, target);
             }

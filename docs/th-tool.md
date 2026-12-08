@@ -184,3 +184,9 @@ page. Its root gets an id of its own (`cu-` and a hash of the picture, the same 
 `<html data-theme="dark">` or `<html class="dark">` (and `light` for light on a dark system). An SVG that a template
 builds from parts (`paths(x, y)`, `cu.surfaceCss()`) is yours: `cu.svgScope(svg)` does the same for it, and the
 names of `cu.surfaceCss()` start with `cu-` so they do not meet the page's own.
+
+**Pictures and icons.** `--output FILE.png` draws an SVG result as a picture (2 pixels per unit, on white),
+`--output FILE.ico` as an icon with the sizes 16, 32 and 48 pixels. `--png-background=transparent` draws on nothing:
+the corners of a rounded tile stay empty and the anti-aliased edges become alpha, as a favicon needs them
+(`th-tool process --png-background=transparent --output favicon.ico icon.svg`). In Java:
+`SvgRaster.png(svg, scale, SvgRaster.Background.TRANSPARENT)` and `Png.ico(pngs)`.
