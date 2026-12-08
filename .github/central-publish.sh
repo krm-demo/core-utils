@@ -8,7 +8,7 @@
 # Internal releases use it, so a public release never meets a surprise.
 #
 # Needs MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a user token of https://central.sonatype.com).
-# Exits with 1 when Central rejects the bundle (its errors are printed) or when it takes longer than 30 minutes.
+# Exits with 1 when Central rejects the bundle (its errors are printed) or when it takes longer than 60 minutes.
 # See https://central.sonatype.org/publish/publish-portal-api/
 set -euo pipefail
 BUNDLE="$1"
@@ -27,7 +27,7 @@ ID=$(curl -sS --fail-with-body -X POST -H "$AUTH" \
 echo "deployment id: $ID"
 echo "- Maven Central deployment \`$ID\`" >> "$SUMMARY"
 
-for i in $(seq 1 180); do
+for i in $(seq 1 360); do
   STATUS=$(curl -sS --fail-with-body -X POST -H "$AUTH" "$API/status?id=$ID")
   STATE=$(echo "$STATUS" | jq -r .deploymentState)
   echo "$(date -u +%H:%M:%S) $STATE"
@@ -48,5 +48,9 @@ for i in $(seq 1 180); do
   esac
   sleep 10
 done
-echo "Maven Central did not finish within 30 minutes; the last state was $STATE" | tee -a "$SUMMARY"
+echo "Maven Central did not finish within 60 minutes; the last state was $STATE" | tee -a "$SUMMARY"
+if [ "$STATE" = PUBLISHING ]; then
+  echo "It is still publishing: when the version is on https://repo1.maven.org, run release-public again with the" \
+    "same version; it skips the upload and does the rest." | tee -a "$SUMMARY"
+fi
 exit 1
