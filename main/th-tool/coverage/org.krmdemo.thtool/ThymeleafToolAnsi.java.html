@@ -213,7 +213,7 @@ import java.util.concurrent.Callable;
 <span class="fc bfc" id="L213" title="All 2 branches covered.">        Format fmt = format != null ? format : Format.ofOutput(output);</span>
 <span class="fc bfc" id="L214" title="All 2 branches covered.">        String result = render(ansi, fmt, output == null ? &quot;th-tool ansi&quot; : output.getFileName().toString());</span>
 <span class="fc bfc" id="L215" title="All 2 branches covered.">        if (output != null) {</span>
-<span class="fc" id="L216">            ThymeleafTool.writeFile(output, result);</span>
+<span class="fc" id="L216">            ThymeleafTool.writeFile(output, result, tt.pngBackground);</span>
 <span class="fc" id="L217">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
         } else {
 <span class="fc" id="L219">            System.out.print(result);</span>
