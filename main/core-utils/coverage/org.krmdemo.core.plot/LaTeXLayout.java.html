@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeXLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · d46c54fe</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTeXLayout.java</span></div><h1>LaTeXLayout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeXLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · a299cf43</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTeXLayout.java</span></div><h1>LaTeXLayout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -727,42 +727,47 @@ final class LaTeXLayout {
 <span class="fc" id="L727">            glyphPath(d, g, 0, 0, size / 1000);</span>
 <span class="fc" id="L728">            return d.toString();</span>
         }
-<span class="fc" id="L730">        g = SvgGlyphs.get(SvgGlyphs.RM, cp);</span>
-<span class="pc bpc" id="L731" title="1 of 2 branches missed.">        if (g != null) {</span>
-<span class="nc" id="L732">            double k = Math.min(1, MONO_ADVANCE * 1000 / Math.max(1, g.advance()));</span>
-<span class="nc" id="L733">            glyphPath(d, g, (MONO_ADVANCE * size - g.advance() * k * size / 1000) / 2, 0, k * size / 1000);</span>
-<span class="nc" id="L734">            return d.toString();</span>
+<span class="fc" id="L730">        g = SvgGlyphs.monoSymbol(cp);</span>
+<span class="fc bfc" id="L731" title="All 2 branches covered.">        if (g != null) {</span>
+<span class="fc" id="L732">            glyphPath(d, g, 0, 0, size / 1000);</span>
+<span class="fc" id="L733">            return d.toString();</span>
         }
-<span class="fc" id="L736">        return null;</span>
+<span class="fc" id="L735">        g = SvgGlyphs.get(SvgGlyphs.RM, cp);</span>
+<span class="pc bpc" id="L736" title="1 of 2 branches missed.">        if (g != null) {</span>
+<span class="nc" id="L737">            double k = Math.min(1, MONO_ADVANCE * 1000 / Math.max(1, g.advance()));</span>
+<span class="nc" id="L738">            glyphPath(d, g, (MONO_ADVANCE * size - g.advance() * k * size / 1000) / 2, 0, k * size / 1000);</span>
+<span class="nc" id="L739">            return d.toString();</span>
+        }
+<span class="fc" id="L741">        return null;</span>
     }
 
     private static void glyphPath(StringBuilder d, SvgGlyphs.Glyph g, double ox, double oy, double k) {
-<span class="fc" id="L740">        int c = 0;</span>
-<span class="fc bfc" id="L741" title="All 2 branches covered.">        for (char op : g.ops()) {</span>
-<span class="fc" id="L742">            d.append(op);</span>
-<span class="pc bpc" id="L743" title="1 of 4 branches missed.">            int pairs = switch (op) {</span>
-<span class="fc" id="L744">                case 'M', 'L' -&gt; 1;</span>
-<span class="nc" id="L745">                case 'Q' -&gt; 2;</span>
-<span class="fc" id="L746">                case 'C' -&gt; 3;</span>
-<span class="fc" id="L747">                default -&gt; 0;</span>
-<span class="fc" id="L748">            };</span>
-<span class="fc bfc" id="L749" title="All 2 branches covered.">            for (int p = 0; p &lt; pairs; p++) {</span>
-<span class="fc bfc" id="L750" title="All 2 branches covered.">                if (p &gt; 0) {</span>
-<span class="fc" id="L751">                    d.append(' ');</span>
+<span class="fc" id="L745">        int c = 0;</span>
+<span class="fc bfc" id="L746" title="All 2 branches covered.">        for (char op : g.ops()) {</span>
+<span class="fc" id="L747">            d.append(op);</span>
+<span class="fc bfc" id="L748" title="All 4 branches covered.">            int pairs = switch (op) {</span>
+<span class="fc" id="L749">                case 'M', 'L' -&gt; 1;</span>
+<span class="fc" id="L750">                case 'Q' -&gt; 2;</span>
+<span class="fc" id="L751">                case 'C' -&gt; 3;</span>
+<span class="fc" id="L752">                default -&gt; 0;</span>
+<span class="fc" id="L753">            };</span>
+<span class="fc bfc" id="L754" title="All 2 branches covered.">            for (int p = 0; p &lt; pairs; p++) {</span>
+<span class="fc bfc" id="L755" title="All 2 branches covered.">                if (p &gt; 0) {</span>
+<span class="fc" id="L756">                    d.append(' ');</span>
                 }
-<span class="fc" id="L753">                d.append(n(ox + g.coords()[c++] * k)).append(' ').append(n(oy + g.coords()[c++] * k));</span>
+<span class="fc" id="L758">                d.append(n(ox + g.coords()[c++] * k)).append(' ').append(n(oy + g.coords()[c++] * k));</span>
             }
         }
-<span class="fc" id="L756">    }</span>
+<span class="fc" id="L761">    }</span>
 
     /** 2 decimals at most: enough for any screen */
     static String n(double v) {
-<span class="fc" id="L760">        double r = Math.round(v * 100) / 100.0;</span>
-<span class="fc bfc" id="L761" title="All 2 branches covered.">        if (r == Math.rint(r)) {</span>
-<span class="fc" id="L762">            return String.valueOf((long) r);</span>
+<span class="fc" id="L765">        double r = Math.round(v * 100) / 100.0;</span>
+<span class="fc bfc" id="L766" title="All 2 branches covered.">        if (r == Math.rint(r)) {</span>
+<span class="fc" id="L767">            return String.valueOf((long) r);</span>
         }
-<span class="fc" id="L764">        String s = String.valueOf(r);</span>
-<span class="fc bfc" id="L765" title="All 4 branches covered.">        return s.startsWith(&quot;0.&quot;) ? s.substring(1) : s.startsWith(&quot;-0.&quot;) ? &quot;-&quot; + s.substring(2) : s;</span>
+<span class="fc" id="L769">        String s = String.valueOf(r);</span>
+<span class="fc bfc" id="L770" title="All 4 branches covered.">        return s.startsWith(&quot;0.&quot;) ? s.substring(1) : s.startsWith(&quot;-0.&quot;) ? &quot;-&quot; + s.substring(2) : s;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
