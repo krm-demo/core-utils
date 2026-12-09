@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/9c1039e5758e8670abc6771c969850cab600b505">21.47-SNAPSHOT &middot; sources at 9c1039e5758e</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6548c5975da84ed6e65bf4ec1f4b3f288af789bf">21.47-SNAPSHOT &middot; sources at 6548c5975da8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -62,6 +62,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long)" tabindex="0">CuRecorder(Path, CuRecorder.Header, LongSupplier, long)</a></li>
+<li><a href="#%3Cinit%3E(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long,double,java.util.List)" tabindex="0">CuRecorder(Path, CuRecorder.Header, LongSupplier, long, double, List)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -90,7 +91,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-39">CuRecorder</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-41">CuRecorder</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Closeable.html" title="class or interface in java.io" class="external-link">Closeable</a></span></div>
 <div class="block">Records the output of a command, as it comes, into an
@@ -109,7 +110,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 </code></pre>
 </div>
 
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/9c1039e5758e8670abc6771c969850cab600b505/core-utils/src/main/java/org/krmdemo/core/dump/CuRecorder.java#L39" title="core-utils/src/main/java/org/krmdemo/core/dump/CuRecorder.java on GitHub (9c1039e5758e8670abc6771c969850cab600b505)">CuRecorder.java:39</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ recordsChunksWithTheirTimes_andTees(), ✅ anInterruptedRecording_isComplete_upToItsLastChunk(), ✅ pastTheLimit_theRecordingStops_theTeeGoesOn(), ✅ aCharacterCutBetweenChunks_isJoined()">✅ <a href="../../../../test-report/classes/org.krmdemo.core.dump.CuRecorderTest.html">CuRecorderTest</a>: 4 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/9c1039e5758e8670abc6771c969850cab600b505/core-utils/src/test/java/org/krmdemo/core/dump/CuRecorderTest.java">source</a></span></p></div>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/6548c5975da84ed6e65bf4ec1f4b3f288af789bf/core-utils/src/main/java/org/krmdemo/core/dump/CuRecorder.java#L41" title="core-utils/src/main/java/org/krmdemo/core/dump/CuRecorder.java on GitHub (6548c5975da84ed6e65bf4ec1f4b3f288af789bf)">CuRecorder.java:41</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ recordsChunksWithTheirTimes_andTees(), ✅ marksLimitsAndTheIdleLimit(), ✅ anInterruptedRecording_isComplete_upToItsLastChunk(), ✅ pastTheLimit_theRecordingStops_theTeeGoesOn(), ✅ aCharacterCutBetweenChunks_isJoined()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.dump.CuRecorderTest">CuRecorderTest</a>: 5 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/6548c5975da84ed6e65bf4ec1f4b3f288af789bf/core-utils/src/test/java/org/krmdemo/core/dump/CuRecorderTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -149,6 +150,15 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;nanoTime,
  long&nbsp;maxBytes)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Starts a recording: writes the header.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long,double,java.util.List)" class="member-name-link">CuRecorder</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
+ <a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a>&nbsp;header,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;nanoTime,
+ long&nbsp;maxBytes,
+ double&nbsp;maxSeconds,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html" title="class or interface in java.util.regex" class="external-link">Pattern</a>&gt;&nbsp;marks)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Starts a recording: writes the header.</div>
 </div>
 </div>
@@ -214,7 +224,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <section class="detail" id="&lt;init&gt;(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long)">
 <h3>CuRecorder</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-141">CuRecorder</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-169">CuRecorder</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
  <a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a>&nbsp;header,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;nanoTime,
  long&nbsp;maxBytes)</span></div>
@@ -225,6 +235,30 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <dd><code>header</code> - the header</dd>
 <dd><code>nanoTime</code> - the clock, like <code>System::nanoTime</code> (a fake one in tests)</dd>
 <dd><code>maxBytes</code> - the most bytes recorded; past it the recording stops (<a href="CuRecorder.Summary.html#truncated()"><code>CuRecorder.Summary.truncated()</code></a>)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long,double,java.util.List)">
+<h3>CuRecorder</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-184">CuRecorder</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
+ <a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a>&nbsp;header,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongSupplier.html" title="class or interface in java.util.function" class="external-link">LongSupplier</a>&nbsp;nanoTime,
+ long&nbsp;maxBytes,
+ double&nbsp;maxSeconds,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html" title="class or interface in java.util.regex" class="external-link">Pattern</a>&gt;&nbsp;marks)</span></div>
+<div class="block">Starts a recording: writes the header.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>cast</code> - the file to write (its directories are created)</dd>
+<dd><code>header</code> - the header</dd>
+<dd><code>nanoTime</code> - the clock, like <code>System::nanoTime</code> (a fake one in tests)</dd>
+<dd><code>maxBytes</code> - the most bytes recorded; past it the recording stops (<a href="CuRecorder.Summary.html#truncated()"><code>CuRecorder.Summary.truncated()</code></a>)</dd>
+<dd><code>maxSeconds</code> - the longest time recorded; past it the recording stops as well</dd>
+<dd><code>marks</code> - a line that one of them finds (escape sequences removed) gets a marker: an <code>"m"</code>
+                  event with the line as its label, which players show as a chapter</dd>
 </dl>
 </div>
 </section>
@@ -241,7 +275,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <section class="detail" id="write(byte[],int,int)">
 <h3>write</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-167">write</a></span><wbr><span class="parameters">(byte[]&nbsp;b,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-213">write</a></span><wbr><span class="parameters">(byte[]&nbsp;b,
  int&nbsp;off,
  int&nbsp;len)</span></div>
 <div class="block">Records a chunk, at the time of now.</div>
@@ -258,7 +292,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <section class="detail" id="summary()">
 <h3>summary</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-222">summary</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-303">summary</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>what was recorded so far</dd>
@@ -270,7 +304,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <section class="detail" id="close()">
 <h3>close</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-229">close</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-310">close</a></span>()</div>
 <div class="block">Writes what is left of a cut character and closes the file.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -285,7 +319,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <section class="detail" id="record(java.io.InputStream,java.io.OutputStream,java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header)">
 <h3>record</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-251">record</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html" title="class or interface in java.io" class="external-link">InputStream</a>&nbsp;in,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-332">record</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html" title="class or interface in java.io" class="external-link">InputStream</a>&nbsp;in,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;tee,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
  <a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a>&nbsp;header)</span></div>
@@ -306,7 +340,7 @@ CuAnsi.cast(Files.readString(summary.cast())).svg();   // the last screen of the
 <section class="detail" id="record(java.io.InputStream,java.io.OutputStream,org.krmdemo.core.dump.CuRecorder)">
 <h3>record</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-261">record</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html" title="class or interface in java.io" class="external-link">InputStream</a>&nbsp;in,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-342">record</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html" title="class or interface in java.io" class="external-link">InputStream</a>&nbsp;in,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;tee,
  <a href="CuRecorder.html" title="class in org.krmdemo.core.dump">CuRecorder</a>&nbsp;recorder)</span></div>
 <dl class="notes">

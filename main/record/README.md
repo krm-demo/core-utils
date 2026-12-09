@@ -4,15 +4,19 @@ Each `.cast` was recorded by `th-tool record` at the end of a real pipe on macOS
 next to it are rendered from the `.cast` alone, and `RecordExampleTest` checks that they are exactly what th-tool
 renders today. The demo tests show them too (group 7 of the [demo report](https://krm-demo.github.io/core-utils/main/th-tool/demo/)).
 
-| Recording | Last screen | Played back (animated SVG) | Player page |
-|---|---|---|---|
-| `git log` with colors | [git-log.svg](git-log.svg) · [png](git-log.png) | [git-log-play.svg](git-log-play.svg) | [git-log.html](git-log.html) |
-| a Gradle build, rich console | [gradle-build.svg](gradle-build.svg) · [png](gradle-build.png) | [gradle-build-play.svg](gradle-build-play.svg) | [gradle-build.html](gradle-build.html) |
-| `ls --color` | [ls-color.svg](ls-color.svg) · [png](ls-color.png) | [ls-color-play.svg](ls-color-play.svg) | [ls-color.html](ls-color.html) |
+| Recording | Last screen | Played back (animated SVG) | GIF (for a mail or a chat) | Player page |
+|---|---|---|---|---|
+| `git log` with colors | [git-log.svg](git-log.svg) · [png](git-log.png) | [git-log-play.svg](git-log-play.svg) | [git-log.gif](git-log.gif) | [git-log.html](git-log.html) |
+| a Gradle build, rich console | [gradle-build.svg](gradle-build.svg) · [png](gradle-build.png) | [gradle-build-play.svg](gradle-build-play.svg) | [gradle-build.gif](gradle-build.gif) | [gradle-build.html](gradle-build.html) |
+| `ls --color` | [ls-color.svg](ls-color.svg) · [png](ls-color.png) | [ls-color-play.svg](ls-color-play.svg) | [ls-color.gif](ls-color.gif) | [ls-color.html](ls-color.html) |
 
 ![git log, played back](git-log-play.svg)
 
 ![a Gradle build, played back](gradle-build-play.svg)
+
+The GIF of the same build, its first frame the result (a mail program that shows one frame shows that):
+
+![a Gradle build as a GIF](gradle-build.gif)
 
 How they were made (in the root of this repository):
 
@@ -33,6 +37,11 @@ COLUMNS=88 ls --color=always -C | th-tool record --dir examples/th-tool/record -
 Render them again after a change of the renderer: run `RecordExampleTest`, then
 `cp build/examples/record/* examples/th-tool/record/`. Any `.cast` renders on its own, too:
 `th-tool ansi git-log.cast -o git-log.html` (the window and the theme come from the recording).
+
+Back in the terminal, with the same pauses: `th-tool replay gradle-build.cast` (`--speed 2`, `--typed 0.2` line by
+line, `--last` just the last screen). A recording with markers (`--mark '^> Task :'`) gets chapters in its player.
+More: [Recording a command](../../../docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay), with
+every skin in light and dark.
 
 The player page: <kbd>space</kbd> play/pause, <kbd>.</kbd> <kbd>,</kbd> next/previous step, <kbd>&gt;</kbd> <kbd>&lt;</kbd>
 faster/slower, <kbd>0</kbd>…<kbd>9</kbd> jump, <kbd>l</kbd> real time or line by line; `page.html#t=4.5` opens it paused

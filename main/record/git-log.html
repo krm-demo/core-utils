@@ -21,6 +21,9 @@
   .cu-player button:hover{border-color:currentColor}
   .cu-time{min-width:7.5em;text-align:right}
   .cu-speed{min-width:3em;text-align:center}
+  .cu-ticks span.cu-mark{height:10px;top:-2px;width:2px;opacity:.9;background:#d4a72c}
+  .cu-chapters{margin:12px 0 0;padding:0 0 0 1.6em;font-size:13px}
+  .cu-chapters a{font-variant-numeric:tabular-nums;color:inherit;opacity:.75;margin-right:.6em}
   .cu-keys{margin-top:8px;font-size:12px;opacity:.7}
   .cu-keys kbd{font:inherit;border:1px solid #8c959f;border-radius:3px;padding:0 3px}
   </style>
@@ -127,6 +130,13 @@
     tick.style.left = (100 * t / total) + '%';
     ticks.appendChild(tick);
   });
+  root.querySelectorAll('.cu-chapters a').forEach(a => {   // the markers of the recording: chapters
+    const tick = document.createElement('span');
+    tick.className = 'cu-mark';
+    tick.title = a.parentNode.textContent.trim();
+    tick.style.left = (100 * parseFloat(a.dataset.t) / total) + '%';
+    ticks.appendChild(tick);
+  });
   const running = () => playing && !lines;
   const now = () => running() ? ((anims[0].currentTime || 0) / 1000) % total : pos;
   const show = () => {
@@ -224,6 +234,14 @@
   }
   at(moment ? parseFloat(moment[1]) : 0);
   update();
+  addEventListener('hashchange', () => {   // a chapter link: paused at its moment
+    const t = /[#&]t=([0-9.]+)/.exec(location.hash);
+    if (t) {
+      playing = false;
+      at(parseFloat(t[1]));
+      update();
+    }
+  });
 })();
 </script>
 </body>

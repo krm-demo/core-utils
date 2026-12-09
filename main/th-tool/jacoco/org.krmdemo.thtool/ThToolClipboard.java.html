@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThToolClipboard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThToolClipboard.java</span></div><h1>ThToolClipboard.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import lombok.extern.slf4j.Slf4j;
+import org.krmdemo.core.plot.Png;
+import org.krmdemo.core.plot.SvgRaster;
+import picocli.CommandLine;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * The result of th-tool on the system clipboard ({@code --clip}), ready for Ctrl+V (Cmd+V) in an email, a messenger
+ * or an editor, with no file in between.
+ * &lt;p&gt;
+ * The clipboard can hold one content in several formats at once, and the application that pastes takes the one it
+ * understands. So HTML goes there as HTML &lt;em&gt;and&lt;/em&gt; as its source (plain text), and SVG as a PNG picture (drawn by
+ * {@link SvgRaster}: email clients and messengers do not show SVG), an SVG image &lt;em&gt;and&lt;/em&gt; its source. Linux tools
+ * ({@code wl-copy}, {@code xclip}) keep one format only: there HTML goes as HTML and SVG as PNG;
+ * {@code --clip-as=svg} gives the SVG and {@code --clip-as=text} the source.
+ * &lt;p&gt;
+ * The work is done by the tools of the system, so that the content stays on the clipboard after th-tool exits
+ * (on Linux the clipboard belongs to a running process; {@code wl-copy} and {@code xclip} stay in the background):
+ * &lt;ul&gt;
+ *     &lt;li&gt;macOS: {@code pbcopy} for text, {@code osascript} (AppKit's {@code NSPasteboard}) for several formats;&lt;/li&gt;
+ *     &lt;li&gt;Windows and WSL: {@code powershell.exe} ({@code System.Windows.Forms.Clipboard});&lt;/li&gt;
+ *     &lt;li&gt;Linux: {@code wl-copy} (Wayland) or {@code xclip} (X11).&lt;/li&gt;
+ * &lt;/ul&gt;
+ * No AWT is used, so the same code works in a native binary. Without a clipboard (SSH, a container, CI) or its tool
+ * the error says why and how to write a file instead.
+ */
+<span class="fc" id="L47">@Slf4j</span>
+public final class ThToolClipboard {
+
+    private ThToolClipboard() {
+    }
+
+    /** the largest content th-tool puts on the clipboard: applications choke long before the systems do */
+    public static final int MAX_BYTES = 16 * 1024 * 1024;
+
+    /** what the content is put on the clipboard as ({@code --clip-as=AS}) */
+<span class="fc" id="L57">    public enum As {</span>
+        /** HTML, SVG or text by the name of the output and by the content */
+<span class="fc" id="L59">        AUTO,</span>
+        /** plain text (the source of HTML and SVG) */
+<span class="fc" id="L61">        TEXT,</span>
+        /** HTML, which pastes as formatted content into an email; plus its source as plain text */
+<span class="fc" id="L63">        HTML,</span>
+        /** an SVG image; plus its source as plain text */
+<span class="fc" id="L65">        SVG,</span>
+        /** a PNG picture of an SVG result, only it */
+<span class="fc" id="L67">        PNG;</span>
+
+        /** the name on the command line */
+        public String id() {
+<span class="fc" id="L71">            return name().toLowerCase(Locale.ROOT);</span>
+        }
+
+        /** the names, for the help and the completion */
+<span class="fc" id="L75">        static class Names implements Iterable&lt;String&gt; {</span>
+            @Override
+            public java.util.Iterator&lt;String&gt; iterator() {
+<span class="nc" id="L78">                return Arrays.stream(values()).map(As::id).iterator();</span>
+            }
+        }
+
+        /** reads a value of {@code --clip} by its name */
+<span class="fc" id="L83">        static class Converter implements CommandLine.ITypeConverter&lt;As&gt; {</span>
+            @Override
+            public As convert(String value) {
+<span class="fc" id="L86">                return Arrays.stream(values()).filter(as -&gt; as.id().equalsIgnoreCase(value.strip())).findFirst()</span>
+<span class="fc" id="L87">                    .orElseThrow(() -&gt; new CommandLine.TypeConversionException(&quot;'&quot; + value</span>
+<span class="fc" id="L88">                        + &quot;' is not a kind of clipboard content&quot; + suggestion(value) + &quot;; the kinds are: &quot;</span>
+<span class="fc" id="L89">                        + Arrays.stream(values()).map(As::id).collect(Collectors.joining(&quot;, &quot;))));</span>
+            }
+
+            private static String suggestion(String value) {
+<span class="fc" id="L93">                List&lt;String&gt; similar = org.krmdemo.thtool.cu.CuRegistry.suggest(value,</span>
+<span class="fc" id="L94">                    Arrays.stream(values()).map(As::id).toList());</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">                return similar.isEmpty() ? &quot;&quot; : &quot; (did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?)&quot;;</span>
+            }
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * @param as      what was asked for
+     * @param name    the name of the output (a template without {@code .th}, a format), or {@code null}
+     * @param content the content
+     * @return what the content goes on the clipboard as: by the name ({@code .html}, {@code .svg}), else by its start
+     */
+    static As kindOf(As as, String name, String content) {
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        if (as != null &amp;&amp; as != As.AUTO) {</span>
+<span class="fc" id="L110">            return as;</span>
+        }
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        String lowerName = name == null ? &quot;&quot; : name.toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L113" title="1 of 6 branches missed.">        if (lowerName.endsWith(&quot;.html&quot;) || lowerName.endsWith(&quot;.htm&quot;) || lowerName.endsWith(&quot;-html&quot;)) {</span>
+<span class="fc" id="L114">            return As.HTML;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        } else if (lowerName.endsWith(&quot;.png&quot;)) {</span>
+<span class="fc" id="L116">            return As.PNG;</span>
+<span class="fc bfc" id="L117" title="All 4 branches covered.">        } else if (lowerName.endsWith(&quot;.svg&quot;) || lowerName.endsWith(&quot;-svg&quot;)) {</span>
+<span class="fc" id="L118">            return As.SVG;</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">        } else if (!lowerName.isEmpty() &amp;&amp; lowerName.matches(&quot;.*\\.\\w+$&quot;)) {</span>
+<span class="fc" id="L120">            return As.TEXT;  // .md, .txt, .json, ... as they are</span>
+        }
+<span class="fc" id="L122">        String start = content.stripLeading();</span>
+<span class="fc" id="L123">        start = start.substring(0, Math.min(start.length(), 512)).toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L124" title="1 of 6 branches missed.">        if (start.startsWith(&quot;&lt;svg&quot;) || start.startsWith(&quot;&lt;?xml&quot;) &amp;&amp; start.contains(&quot;&lt;svg&quot;)) {</span>
+<span class="fc" id="L125">            return As.SVG;</span>
+<span class="pc bpc" id="L126" title="1 of 4 branches missed.">        } else if (start.startsWith(&quot;&lt;!doctype html&quot;) || start.startsWith(&quot;&lt;html&quot;)) {</span>
+<span class="fc" id="L127">            return As.HTML;</span>
+        }
+<span class="fc" id="L129">        return As.TEXT;</span>
+    }
+
+    /**
+     * Puts the content on the clipboard.
+     *
+     * @param content the result of th-tool
+     * @param as      what to put it as ({@code null} is {@link As#AUTO})
+     * @param name    the name of the output (for {@link As#AUTO}), or {@code null}
+     * @return a note for the standard error: what is on the clipboard now
+     * @throws ThToolException when there is no clipboard, no tool for it, or the content is too large
+     */
+    public static String copy(String content, As as, String name) {
+<span class="fc" id="L142">        As kind = kindOf(as, name, content);</span>
+<span class="fc" id="L143">        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (bytes.length &gt; MAX_BYTES) {</span>
+<span class="fc" id="L145">            throw new ThToolException(&quot;the result is too large for the clipboard: &quot; + size(bytes.length)</span>
+<span class="fc" id="L146">                + &quot; (at most &quot; + size(MAX_BYTES) + &quot;)&quot;, &quot;write it into a file instead: --output FILE&quot;);</span>
+        }
+<span class="fc" id="L148">        byte[] png = null;</span>
+<span class="fc" id="L149">        String noPng = &quot;&quot;;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (kind == As.PNG) {</span>
+<span class="fc" id="L151">            png = png(content, &quot;--clip-as=png&quot;);</span>
+<span class="pc bpc" id="L152" title="1 of 6 branches missed.">        } else if (kind == As.SVG &amp;&amp; (as == null || as == As.AUTO)) {</span>
+            try {
+<span class="fc" id="L154">                png = SvgRaster.png(content);</span>
+<span class="fc" id="L155">            } catch (SvgRaster.UnsupportedSvgException ex) {</span>
+<span class="fc" id="L156">                noPng = &quot;; no PNG: &quot; + ex.getMessage();  // the SVG and its source still go</span>
+<span class="fc" id="L157">            }</span>
+        }
+<span class="pc bpc" id="L159" title="1 of 4 branches missed.">        if (png != null &amp;&amp; png.length &gt; MAX_BYTES) {</span>
+<span class="nc" id="L160">            throw new ThToolException(&quot;the PNG is too large for the clipboard: &quot; + size(png.length)</span>
+<span class="nc" id="L161">                + &quot; (at most &quot; + size(MAX_BYTES) + &quot;)&quot;, &quot;write it into a file instead: --output FILE.png&quot;);</span>
+        }
+<span class="fc" id="L163">        Backend backend = backendOfThisSystem.get();</span>
+<span class="fc" id="L164">        Path dir = null;</span>
+        try {
+<span class="fc" id="L166">            dir = Files.createTempDirectory(&quot;th-tool-clip-&quot;);</span>
+<span class="fc" id="L167">            backend.copy(dir, content, kind, png);</span>
+<span class="nc" id="L168">        } catch (IOException ex) {</span>
+<span class="nc" id="L169">            throw new ThToolException(&quot;cannot copy to the clipboard: &quot; + ex.getMessage(),</span>
+                &quot;write the result into a file instead: --output FILE&quot;,
+                ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
+        } finally {
+<span class="fc" id="L173">            deleteQuietly(dir);</span>
+        }
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        return &quot;copied to the clipboard &quot; + backend.formats(kind, png != null) + &quot; (&quot;</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">            + size(png != null &amp;&amp; kind == As.PNG ? png.length : bytes.length) + &quot;)&quot; + noPng;</span>
+    }
+
+    /**
+     * @param content a result that should be SVG
+     * @param what    the option that asks for a PNG, for the messages
+     * @return the SVG drawn as PNG (2 pixels per unit)
+     * @throws ThToolException when the result is not SVG or has something that cannot be drawn
+     */
+    public static byte[] png(String content, String what) {
+<span class="fc" id="L186">        return png(content, what, SvgRaster.Background.WHITE);</span>
+    }
+
+    /**
+     * @param content    the result of a command
+     * @param what       the option that asks for an icon, for the messages
+     * @param background what the icon is drawn on
+     * @return the SVG drawn as an {@code .ico} file with the sizes 16, 32 and 48 pixels (of its larger side)
+     * @throws ThToolException when the result is not SVG or has something that cannot be drawn
+     */
+    public static byte[] ico(String content, String what, SvgRaster.Background background) {
+<span class="fc" id="L197">        png(content, what, background);   // the same checks and messages</span>
+<span class="fc" id="L198">        SvgRaster.Image one = SvgRaster.rasterize(content, 1);</span>
+<span class="fc" id="L199">        double side = Math.max(one.width(), one.height());</span>
+<span class="fc" id="L200">        return Png.ico(java.util.stream.IntStream.of(16, 32, 48)</span>
+<span class="fc" id="L201">            .mapToObj(n -&gt; SvgRaster.png(content, n / side, background)).toList());</span>
+    }
+
+    /**
+     * @param content    the result of a command
+     * @param what       the option that asks for a PNG, for the messages
+     * @param background what the picture is drawn on
+     * @return the SVG drawn as PNG (2 pixels per unit)
+     * @throws ThToolException when the result is not SVG or has something that cannot be drawn
+     */
+    public static byte[] png(String content, String what, SvgRaster.Background background) {
+<span class="fc" id="L212">        String start = content.stripLeading();</span>
+<span class="fc" id="L213">        start = start.substring(0, Math.min(start.length(), 512)).toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L214" title="3 of 6 branches missed.">        if (!(start.startsWith(&quot;&lt;svg&quot;) || start.startsWith(&quot;&lt;?xml&quot;) &amp;&amp; start.contains(&quot;&lt;svg&quot;)</span>
+<span class="pc bpc" id="L215" title="3 of 4 branches missed.">                || start.startsWith(&quot;&lt;!--&quot;) &amp;&amp; start.contains(&quot;&lt;svg&quot;))) {</span>
+<span class="fc" id="L216">            throw new ThToolException(what + &quot;: the result is not SVG, so there is no picture to draw&quot;,</span>
+                &quot;a PNG is drawn from an SVG result: a .svg template, --format yaml-svg, cu.latex(\&quot;x^2\&quot;).svg()&quot;);
+        }
+        try {
+<span class="fc" id="L220">            return SvgRaster.png(content, SvgRaster.DEFAULT_SCALE, background);</span>
+<span class="fc" id="L221">        } catch (IllegalArgumentException ex) {</span>
+<span class="fc" id="L222">            throw new ThToolException(what + &quot;: cannot draw the SVG as PNG: &quot; + ex.getMessage(),</span>
+                &quot;keep it as SVG (--output FILE.svg, --clip-as=svg), or open it in a browser and take a screenshot&quot;);
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /**
+     * @param osName    the system property {@code os.name}
+     * @param env       the environment variables
+     * @param onPath    whether a command is on the {@code PATH}
+     * @return the way to the clipboard of this system
+     * @throws ThToolException when there is no clipboard or no tool for it
+     */
+    static Backend backend(String osName, Map&lt;String, String&gt; env, Predicate&lt;String&gt; onPath) {
+<span class="fc" id="L237">        String os = osName.toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        if (os.startsWith(&quot;windows&quot;)) {</span>
+<span class="fc" id="L239">            return new Windows(false);</span>
+<span class="pc bpc" id="L240" title="1 of 4 branches missed.">        } else if (os.startsWith(&quot;mac&quot;) || os.contains(&quot;darwin&quot;)) {</span>
+<span class="fc" id="L241">            return new MacOs();</span>
+<span class="pc bpc" id="L242" title="1 of 4 branches missed.">        } else if (env.containsKey(&quot;WSL_DISTRO_NAME&quot;) &amp;&amp; onPath.test(&quot;powershell.exe&quot;)) {</span>
+<span class="fc" id="L243">            return new Windows(true);  // WSL: the clipboard of Windows, even without a Linux desktop</span>
+        }
+<span class="fc" id="L245">        boolean wayland = notBlank(env.get(&quot;WAYLAND_DISPLAY&quot;));</span>
+<span class="fc" id="L246">        boolean x11 = notBlank(env.get(&quot;DISPLAY&quot;));</span>
+<span class="fc bfc" id="L247" title="All 4 branches covered.">        if (wayland &amp;&amp; onPath.test(&quot;wl-copy&quot;)) {</span>
+<span class="fc" id="L248">            return new Linux(&quot;wl-copy&quot;);</span>
+<span class="fc bfc" id="L249" title="All 4 branches covered.">        } else if (x11 &amp;&amp; onPath.test(&quot;xclip&quot;)) {</span>
+<span class="fc" id="L250">            return new Linux(&quot;xclip&quot;);</span>
+<span class="fc bfc" id="L251" title="All 4 branches covered.">        } else if (!wayland &amp;&amp; !x11) {</span>
+<span class="fc" id="L252">            throw new ThToolException(&quot;no clipboard here: no graphical session (DISPLAY and WAYLAND_DISPLAY are not &quot;</span>
+                + &quot;set), as over SSH, in a container or in CI&quot;,
+                &quot;write the result into a file instead: --output FILE&quot;);
+        }
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        String tool = wayland ? &quot;wl-copy&quot; : &quot;xclip&quot;;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        String pkg = wayland ? &quot;wl-clipboard&quot; : &quot;xclip&quot;;</span>
+<span class="fc" id="L258">        throw new ThToolException(&quot;no clipboard tool: '&quot; + tool + &quot;' is not on the PATH&quot;,</span>
+            &quot;install it (sudo apt install &quot; + pkg + &quot;, sudo dnf install &quot; + pkg
+                + &quot;), or write the result into a file: --output FILE&quot;);
+    }
+
+    /** the way to the clipboard of this system; replaced in tests */
+<span class="fc" id="L264">    static java.util.function.Supplier&lt;Backend&gt; backendOfThisSystem =</span>
+<span class="nc" id="L265">        () -&gt; backend(System.getProperty(&quot;os.name&quot;, &quot;&quot;), System.getenv(), ThToolClipboard::onPath);</span>
+
+    /** a way to the clipboard of one system */
+    interface Backend {
+
+        /**
+         * @param kind what the content is
+         * @param png  whether a PNG picture goes too
+         * @return the formats this way puts it as, for the note: {@code &quot;as HTML and plain text&quot;}
+         */
+        String formats(As kind, boolean png);
+
+        /**
+         * @param dir     a temporary directory for the files of the content
+         * @param content the content
+         * @param kind    what the content is
+         * @param png     the PNG picture of an SVG content, or {@code null}
+         * @throws IOException when the files cannot be written
+         */
+        void copy(Path dir, String content, As kind, byte[] png) throws IOException;
+    }
+
+    /** {@code wl-copy} or {@code xclip}: one format, the tool stays in the background and serves it */
+<span class="fc" id="L288">    record Linux(String tool) implements Backend {</span>
+
+        static String mime(As kind) {
+<span class="fc bfc" id="L291" title="All 4 branches covered.">            return switch (kind) {</span>
+<span class="fc" id="L292">                case HTML -&gt; &quot;text/html&quot;;</span>
+<span class="fc" id="L293">                case SVG -&gt; &quot;image/svg+xml&quot;;</span>
+<span class="fc" id="L294">                case PNG -&gt; &quot;image/png&quot;;</span>
+<span class="fc" id="L295">                default -&gt; &quot;text/plain;charset=utf-8&quot;;</span>
+            };
+        }
+
+        List&lt;String&gt; command(As kind) {
+<span class="fc bfc" id="L300" title="All 2 branches covered.">            return tool.equals(&quot;wl-copy&quot;)</span>
+<span class="fc" id="L301">                ? List.of(&quot;wl-copy&quot;, &quot;--type&quot;, mime(kind))</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">                : List.of(&quot;xclip&quot;, &quot;-selection&quot;, &quot;clipboard&quot;, &quot;-t&quot;, kind == As.TEXT ? &quot;UTF8_STRING&quot; : mime(kind));</span>
+        }
+
+        @Override
+        public String formats(As kind, boolean png) {
+<span class="fc bfc" id="L307" title="All 2 branches covered.">            if (png) {</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">                return kind == As.PNG ? &quot;as a PNG image&quot;</span>
+<span class="fc" id="L309">                    : &quot;as a PNG image (--clip-as=svg for the SVG, --clip-as=text for its source)&quot;;</span>
+            }
+<span class="fc bfc" id="L311" title="All 3 branches covered.">            return switch (kind) {</span>
+<span class="fc" id="L312">                case HTML -&gt; &quot;as HTML (--clip-as=text for its source)&quot;;</span>
+<span class="fc" id="L313">                case SVG -&gt; &quot;as an SVG image (--clip-as=text for its source)&quot;;</span>
+<span class="fc" id="L314">                default -&gt; &quot;as text&quot;;</span>
+            };
+        }
+
+        @Override
+        public void copy(Path dir, String content, As kind, byte[] png) throws IOException {
+<span class="fc bfc" id="L320" title="All 2 branches covered.">            if (png != null) {  // one format only: the picture</span>
+<span class="fc" id="L321">                run(command(As.PNG), Map.of(), write(dir.resolve(&quot;content.png&quot;), png), dir);</span>
+<span class="fc" id="L322">                return;</span>
+            }
+<span class="fc" id="L324">            Path input = write(dir.resolve(&quot;content&quot;), content.getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L325">            run(command(kind), Map.of(), input, dir);</span>
+<span class="fc" id="L326">        }</span>
+    }
+
+    /** {@code pbcopy} for text, {@code osascript} with AppKit for HTML or SVG plus their source */
+<span class="fc" id="L330">    record MacOs() implements Backend {</span>
+
+        /** JavaScript for Automation: the files of the arguments go on the pasteboard, each as its type */
+        static final String JXA = &quot;&quot;&quot;
+            ObjC.import('AppKit');
+            function run(argv) {
+              var pb = $.NSPasteboard.generalPasteboard;
+              pb.clearContents;
+              for (var i = 0; i + 1 &lt; argv.length; i += 2) {
+                var data = $.NSData.dataWithContentsOfFile(argv[i + 1]);
+                if (!pb.setDataForType(data, argv[i])) {
+                  throw new Error('the pasteboard refused ' + argv[i]);
+                }
+              }
+            }
+            &quot;&quot;&quot;;
+
+        @Override
+        public String formats(As kind, boolean png) {
+<span class="fc bfc" id="L349" title="All 2 branches covered.">            if (kind == As.PNG) {</span>
+<span class="fc" id="L350">                return &quot;as a PNG image&quot;;</span>
+            }
+<span class="pc bpc" id="L352" title="1 of 3 branches missed.">            return switch (kind) {</span>
+<span class="nc" id="L353">                case HTML -&gt; &quot;as HTML and plain text&quot;;</span>
+<span class="fc bfc" id="L354" title="All 2 branches covered.">                case SVG -&gt; png ? &quot;as a PNG image, an SVG image and plain text&quot; : &quot;as an SVG image and plain text&quot;;</span>
+<span class="fc" id="L355">                default -&gt; &quot;as text&quot;;</span>
+            };
+        }
+
+        @Override
+        public void copy(Path dir, String content, As kind, byte[] png) throws IOException {
+<span class="fc" id="L361">            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L362">            Path source = write(dir.resolve(&quot;content.txt&quot;), bytes);</span>
+<span class="fc bfc" id="L363" title="All 2 branches covered.">            if (kind == As.TEXT) {</span>
+<span class="fc" id="L364">                run(List.of(&quot;pbcopy&quot;), Map.of(&quot;LANG&quot;, &quot;en_US.UTF-8&quot;, &quot;LC_CTYPE&quot;, &quot;UTF-8&quot;), source, dir);</span>
+<span class="fc" id="L365">                return;</span>
+            }
+<span class="fc" id="L367">            List&lt;String&gt; cmd = new ArrayList&lt;&gt;(List.of(&quot;osascript&quot;, &quot;-l&quot;, &quot;JavaScript&quot;, &quot;-e&quot;, JXA));</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">            if (png != null) {  // first: the pasting application takes the first type it understands</span>
+<span class="fc" id="L369">                cmd.add(&quot;public.png&quot;);</span>
+<span class="fc" id="L370">                cmd.add(write(dir.resolve(&quot;content.png&quot;), png).toString());</span>
+            }
+<span class="fc bfc" id="L372" title="All 2 branches covered.">            if (kind != As.PNG) {</span>
+<span class="pc bpc" id="L373" title="1 of 2 branches missed.">                cmd.add(kind == As.HTML ? &quot;public.html&quot; : &quot;public.svg-image&quot;);</span>
+<span class="fc" id="L374">                cmd.add(source.toString());</span>
+<span class="fc" id="L375">                cmd.add(&quot;public.utf8-plain-text&quot;);</span>
+<span class="fc" id="L376">                cmd.add(source.toString());</span>
+            }
+<span class="fc" id="L378">            run(cmd, Map.of(), null, dir);</span>
+<span class="fc" id="L379">        }</span>
+    }
+
+    /** {@code powershell.exe} with {@code System.Windows.Forms}: several formats in one data object */
+<span class="fc" id="L383">    record Windows(boolean wsl) implements Backend {</span>
+
+        static final String SCRIPT = &quot;&quot;&quot;
+            $ErrorActionPreference = 'Stop'
+            Add-Type -AssemblyName System.Windows.Forms
+            $d = New-Object System.Windows.Forms.DataObject
+            if ($env:TH_TOOL_CLIP_TEXT) {
+              $text = [IO.File]::ReadAllText($env:TH_TOOL_CLIP_TEXT, [Text.Encoding]::UTF8)
+              $d.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $text)
+            }
+            if ($env:TH_TOOL_CLIP_PNG) {
+              Add-Type -AssemblyName System.Drawing
+              $png = [IO.File]::ReadAllBytes($env:TH_TOOL_CLIP_PNG)
+              $d.SetData('PNG', (New-Object IO.MemoryStream(,$png)))
+              $d.SetImage([System.Drawing.Image]::FromStream((New-Object IO.MemoryStream(,$png))))
+            }
+            if ($env:TH_TOOL_CLIP_HTML) {
+              $d.SetData('HTML Format', (New-Object IO.MemoryStream(,[IO.File]::ReadAllBytes($env:TH_TOOL_CLIP_HTML))))
+            }
+            if ($env:TH_TOOL_CLIP_SVG) {
+              $d.SetData('image/svg+xml', (New-Object IO.MemoryStream(,[IO.File]::ReadAllBytes($env:TH_TOOL_CLIP_SVG))))
+            }
+            [System.Windows.Forms.Clipboard]::SetDataObject($d, $true, 10, 100)
+            &quot;&quot;&quot;;
+
+        List&lt;String&gt; command() {
+<span class="fc" id="L409">            String encoded = Base64.getEncoder().encodeToString(SCRIPT.getBytes(StandardCharsets.UTF_16LE));</span>
+<span class="fc" id="L410">            return List.of(&quot;powershell.exe&quot;, &quot;-NoProfile&quot;, &quot;-NonInteractive&quot;, &quot;-STA&quot;, &quot;-EncodedCommand&quot;, encoded);</span>
+        }
+
+        @Override
+        public String formats(As kind, boolean png) {
+<span class="fc bfc" id="L415" title="All 2 branches covered.">            if (kind == As.PNG) {</span>
+<span class="fc" id="L416">                return &quot;as a PNG image&quot;;</span>
+            }
+<span class="fc bfc" id="L418" title="All 3 branches covered.">            return switch (kind) {</span>
+<span class="fc" id="L419">                case HTML -&gt; &quot;as HTML and plain text&quot;;</span>
+<span class="pc bpc" id="L420" title="1 of 2 branches missed.">                case SVG -&gt; png ? &quot;as a PNG image, an SVG image and plain text&quot; : &quot;as an SVG image and plain text&quot;;</span>
+<span class="fc" id="L421">                default -&gt; &quot;as text&quot;;</span>
+            };
+        }
+
+        @Override
+        public void copy(Path dir, String content, As kind, byte[] png) throws IOException {
+<span class="fc" id="L427">            Map&lt;String, String&gt; env = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L428" title="All 2 branches covered.">            if (kind != As.PNG) {</span>
+<span class="fc" id="L429">                env.put(&quot;TH_TOOL_CLIP_TEXT&quot;, write(dir.resolve(&quot;content.txt&quot;),</span>
+<span class="fc" id="L430">                    content.getBytes(StandardCharsets.UTF_8)).toString());</span>
+            }
+<span class="fc bfc" id="L432" title="All 2 branches covered.">            if (png != null) {</span>
+<span class="fc" id="L433">                env.put(&quot;TH_TOOL_CLIP_PNG&quot;, write(dir.resolve(&quot;content.png&quot;), png).toString());</span>
+            }
+<span class="fc bfc" id="L435" title="All 2 branches covered.">            if (kind == As.HTML) {</span>
+<span class="fc" id="L436">                env.put(&quot;TH_TOOL_CLIP_HTML&quot;, write(dir.resolve(&quot;content.cf-html&quot;), cfHtml(content)).toString());</span>
+<span class="fc bfc" id="L437" title="All 2 branches covered.">            } else if (kind == As.SVG) {</span>
+<span class="fc" id="L438">                env.put(&quot;TH_TOOL_CLIP_SVG&quot;, write(dir.resolve(&quot;content.svg&quot;),</span>
+<span class="fc" id="L439">                    content.getBytes(StandardCharsets.UTF_8)).toString());</span>
+            }
+<span class="fc bfc" id="L441" title="All 2 branches covered.">            if (wsl) {  // the variables reach Windows, with their paths translated (/p)</span>
+<span class="fc" id="L442">                env.put(&quot;WSLENV&quot;, env.keySet().stream().map(k -&gt; k + &quot;/p&quot;).collect(Collectors.joining(&quot;:&quot;)));</span>
+            }
+<span class="fc" id="L444">            run(command(), env, null, dir);</span>
+<span class="fc" id="L445">        }</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+<span class="fc" id="L450">    private static final Pattern BODY_OPEN = Pattern.compile(&quot;&lt;body\\b[^&gt;]*&gt;&quot;, Pattern.CASE_INSENSITIVE);</span>
+<span class="fc" id="L451">    private static final Pattern BODY_CLOSE = Pattern.compile(&quot;&lt;/body\\s*&gt;&quot;, Pattern.CASE_INSENSITIVE);</span>
+
+    /**
+     * The format &quot;HTML Format&quot; of the Windows clipboard: a header with the byte offsets of the HTML and of the
+     * fragment to paste (the body of a page), then the HTML in UTF-8.
+     *
+     * @param html a page or a fragment
+     * @return the content in the format &quot;HTML Format&quot; (CF_HTML)
+     */
+    static byte[] cfHtml(String html) {
+        String page;
+<span class="fc" id="L462">        Matcher open = BODY_OPEN.matcher(html);</span>
+<span class="fc" id="L463">        Matcher close = BODY_CLOSE.matcher(html);</span>
+<span class="pc bpc" id="L464" title="1 of 4 branches missed.">        if (open.find() &amp;&amp; close.find(open.end())) {</span>
+<span class="fc" id="L465">            page = html.substring(0, open.end()) + &quot;&lt;!--StartFragment--&gt;&quot;</span>
+<span class="fc" id="L466">                + html.substring(open.end(), close.start()) + &quot;&lt;!--EndFragment--&gt;&quot; + html.substring(close.start());</span>
+        } else {
+<span class="fc" id="L468">            page = &quot;&lt;html&gt;&lt;body&gt;&lt;!--StartFragment--&gt;&quot; + html + &quot;&lt;!--EndFragment--&gt;&lt;/body&gt;&lt;/html&gt;&quot;;</span>
+        }
+<span class="fc" id="L470">        String header = &quot;Version:0.9\r\nStartHTML:%010d\r\nEndHTML:%010d\r\n&quot;</span>
+            + &quot;StartFragment:%010d\r\nEndFragment:%010d\r\n&quot;;
+<span class="fc" id="L472">        int headerLength = String.format(header, 0, 0, 0, 0).length();</span>
+<span class="fc" id="L473">        byte[] body = page.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L474">        int startFragment = headerLength + utf8Length(page.substring(0, page.indexOf(&quot;&lt;!--StartFragment--&gt;&quot;)))</span>
+<span class="fc" id="L475">            + &quot;&lt;!--StartFragment--&gt;&quot;.length();</span>
+<span class="fc" id="L476">        int endFragment = headerLength + utf8Length(page.substring(0, page.indexOf(&quot;&lt;!--EndFragment--&gt;&quot;)));</span>
+<span class="fc" id="L477">        byte[] head = String.format(header, headerLength, headerLength + body.length, startFragment, endFragment)</span>
+<span class="fc" id="L478">            .getBytes(StandardCharsets.US_ASCII);</span>
+<span class="fc" id="L479">        byte[] result = Arrays.copyOf(head, head.length + body.length);</span>
+<span class="fc" id="L480">        System.arraycopy(body, 0, result, head.length, body.length);</span>
+<span class="fc" id="L481">        return result;</span>
+    }
+
+    private static int utf8Length(String text) {
+<span class="fc" id="L485">        return text.getBytes(StandardCharsets.UTF_8).length;</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    /** runs a command of the system; replaced in tests */
+    interface Runner {
+        /**
+         * @param command the command and its arguments
+         * @param env     more environment variables
+         * @param input   a file for the standard input, or {@code null}
+         * @param dir     a temporary directory for the output of the command
+         * @throws IOException when the command cannot be started
+         */
+        void run(List&lt;String&gt; command, Map&lt;String, String&gt; env, Path input, Path dir) throws IOException;
+    }
+
+    /** how commands run: the real one, or a fake one in tests */
+<span class="fc" id="L503">    static Runner runner = ThToolClipboard::runCommand;</span>
+
+    private static void run(List&lt;String&gt; command, Map&lt;String, String&gt; env, Path input, Path dir) throws IOException {
+<span class="fc" id="L506">        runner.run(command, env, input, dir);</span>
+<span class="fc" id="L507">    }</span>
+
+    /**
+     * Runs a command, with its standard output thrown away and its errors in a file: {@code wl-copy} and
+     * {@code xclip} keep running in the background, so their pipes would never close.
+     */
+    private static void runCommand(List&lt;String&gt; command, Map&lt;String, String&gt; env, Path input, Path dir)
+            throws IOException {
+<span class="nc" id="L515">        log.info(&quot;- clipboard: {}&quot;, command.get(0));</span>
+<span class="nc" id="L516">        File errors = dir.resolve(&quot;errors.txt&quot;).toFile();</span>
+<span class="nc" id="L517">        ProcessBuilder pb = new ProcessBuilder(command)</span>
+<span class="nc" id="L518">            .redirectOutput(ProcessBuilder.Redirect.DISCARD)</span>
+<span class="nc" id="L519">            .redirectError(errors)</span>
+<span class="nc bnc" id="L520" title="All 2 branches missed.">            .redirectInput(ProcessBuilder.Redirect.from(input == null ? emptyFile(dir) : input.toFile()));</span>
+<span class="nc" id="L521">        pb.environment().putAll(env);</span>
+        Process process;
+        try {
+<span class="nc" id="L524">            process = pb.start();</span>
+<span class="nc" id="L525">        } catch (IOException ex) {</span>
+<span class="nc" id="L526">            throw new ThToolException(&quot;cannot copy to the clipboard: '&quot; + command.get(0) + &quot;' does not start (&quot;</span>
+<span class="nc" id="L527">                + ex.getMessage() + &quot;)&quot;, &quot;write the result into a file instead: --output FILE&quot;,</span>
+                ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
+<span class="nc" id="L529">        }</span>
+        try {
+<span class="nc bnc" id="L531" title="All 2 branches missed.">            if (!process.waitFor(30, TimeUnit.SECONDS)) {</span>
+<span class="nc" id="L532">                process.destroyForcibly();</span>
+<span class="nc" id="L533">                throw new ThToolException(&quot;cannot copy to the clipboard: '&quot; + command.get(0)</span>
+                    + &quot;' does not finish in 30 seconds&quot;, &quot;write the result into a file instead: --output FILE&quot;);
+            }
+<span class="nc" id="L536">        } catch (InterruptedException ex) {</span>
+<span class="nc" id="L537">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L538">            throw new ThToolException(&quot;copying to the clipboard is interrupted&quot;);</span>
+<span class="nc" id="L539">        }</span>
+<span class="nc bnc" id="L540" title="All 2 branches missed.">        if (process.exitValue() != 0) {</span>
+<span class="nc" id="L541">            String text = Files.readString(errors.toPath(), StandardCharsets.UTF_8).strip();</span>
+<span class="nc" id="L542">            throw new ThToolException(&quot;cannot copy to the clipboard: '&quot; + command.get(0) + &quot;' failed with exit code &quot;</span>
+<span class="nc bnc" id="L543" title="All 2 branches missed.">                + process.exitValue() + (text.isEmpty() ? &quot;&quot; : &quot;: &quot; + firstLines(text)),</span>
+                &quot;write the result into a file instead: --output FILE&quot;);
+        }
+<span class="nc" id="L546">    }</span>
+
+    private static File emptyFile(Path dir) throws IOException {
+<span class="nc" id="L549">        return write(dir.resolve(&quot;empty&quot;), new byte[0]).toFile();</span>
+    }
+
+    private static String firstLines(String text) {
+<span class="nc" id="L553">        return text.lines().limit(3).collect(Collectors.joining(&quot; / &quot;));</span>
+    }
+
+    private static Path write(Path file, byte[] bytes) throws IOException {
+<span class="fc" id="L557">        return Files.write(file, bytes);</span>
+    }
+
+    /**
+     * @param command a command
+     * @return whether it is a file in a directory of the {@code PATH} (with {@code .exe} on Windows)
+     */
+    static boolean onPath(String command) {
+<span class="nc" id="L565">        String path = System.getenv(&quot;PATH&quot;);</span>
+<span class="nc bnc" id="L566" title="All 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L567">            return false;</span>
+        }
+<span class="nc bnc" id="L569" title="All 2 branches missed.">        for (String dir : path.split(File.pathSeparator)) {</span>
+<span class="nc bnc" id="L570" title="All 4 branches missed.">            if (!dir.isBlank() &amp;&amp; (Files.isExecutable(Path.of(dir, command))</span>
+<span class="nc bnc" id="L571" title="All 2 branches missed.">                    || Files.isExecutable(Path.of(dir, command + &quot;.exe&quot;)))) {</span>
+<span class="nc" id="L572">                return true;</span>
+            }
+        }
+<span class="nc" id="L575">        return false;</span>
+    }
+
+    private static boolean notBlank(String value) {
+<span class="pc bpc" id="L579" title="1 of 4 branches missed.">        return value != null &amp;&amp; !value.isBlank();</span>
+    }
+
+    private static String size(long bytes) {
+<span class="fc bfc" id="L583" title="All 2 branches covered.">        if (bytes &lt; 1024) {</span>
+<span class="pc bpc" id="L584" title="1 of 2 branches missed.">            return bytes + (bytes == 1 ? &quot; byte&quot; : &quot; bytes&quot;);</span>
+        }
+<span class="fc" id="L586">        double kb = bytes / 1024.0;</span>
+<span class="pc bpc" id="L587" title="1 of 2 branches missed.">        return kb &lt; 1024 ? String.format(Locale.ROOT, &quot;%.1f KB&quot;, kb) : String.format(Locale.ROOT, &quot;%.1f MB&quot;, kb / 1024);</span>
+    }
+
+    private static void deleteQuietly(Path dir) {
+<span class="pc bpc" id="L591" title="1 of 2 branches missed.">        if (dir == null) {</span>
+<span class="nc" id="L592">            return;</span>
+        }
+<span class="fc" id="L594">        try (var files = Files.list(dir)) {</span>
+<span class="fc bfc" id="L595" title="All 2 branches covered.">            for (Path file : files.toList()) {</span>
+<span class="fc" id="L596">                Files.deleteIfExists(file);</span>
+<span class="fc" id="L597">            }</span>
+<span class="fc" id="L598">            Files.deleteIfExists(dir);</span>
+<span class="nc" id="L599">        } catch (IOException | UncheckedIOException ex) {</span>
+<span class="nc" id="L600">            log.debug(&quot;- cannot delete '{}': {}&quot;, dir, ex.toString());</span>
+<span class="fc" id="L601">        }</span>
+<span class="fc" id="L602">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

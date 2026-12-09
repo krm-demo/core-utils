@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TerminalSvg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">TerminalSvg.java</span></div><h1>TerminalSvg.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import org.krmdemo.core.plot.SvgText;
+
+import java.util.Locale;
+
+/**
+ * The geometry and the frame of a monospace SVG picture, shared by {@link CuDump#svg()} and {@link CuAnsi#svg()}:
+ * a rounded background and, when there is a title, the bar of a terminal window with three dots; or the window of
+ * a {@link TerminalSkin}.
+ *
+ * @param theme      background and foreground colors (of the text area)
+ * @param fontSize   font size in pixels
+ * @param title      title of the terminal window, or {@code null} for no window bar
+ * @param columns    the width of the longest line in characters
+ * @param rows       the number of lines
+ * @param skin       the window ({@code data-skin} on the root), or {@code null} for the frame of
+ *                   {@link TerminalSkin#PLAIN} without a {@code data-skin}
+ * @param darkWindow whether the window around the text is the dark one ({@code --theme dark})
+ */
+record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int rows, TerminalSkin skin,
+                   boolean darkWindow) {
+
+<span class="fc" id="L24">    TerminalSvg {</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (skin == TerminalSkin.NONE) {</span>
+<span class="fc" id="L26">            title = null;</span>
+<span class="fc bfc" id="L27" title="All 6 branches covered.">        } else if (title == null &amp;&amp; skin != null &amp;&amp; skin.alwaysBar()) {</span>
+<span class="fc" id="L28">            title = &quot;&quot;;</span>
+        }
+<span class="fc" id="L30">    }</span>
+
+    TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int rows) {
+<span class="fc" id="L33">        this(theme, fontSize, title, columns, rows, null, false);</span>
+<span class="fc" id="L34">    }</span>
+
+    private TerminalSkin.Frame frame() {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        return skin == null ? TerminalSkin.Frame.PLAIN : skin.frame;</span>
+    }
+
+    double charWidth() {
+<span class="fc" id="L41">        return fontSize * SvgText.MONO_ADVANCE;</span>
+    }
+
+    double lineHeight() {
+<span class="fc" id="L45">        return fontSize * 1.3;</span>
+    }
+
+    double pad() {
+<span class="fc" id="L49">        return fontSize;</span>
+    }
+
+    /** the height of everything above the text: the title bar, the tabs, the address bar */
+    double barHeight() {
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (title == null) {</span>
+<span class="fc" id="L55">            return 0;</span>
+        }
+<span class="fc bfc" id="L57" title="All 3 branches covered.">        return switch (frame()) {</span>
+<span class="fc" id="L58">            case WINDOWS_TERMINAL -&gt; fontSize * 2.6;</span>
+<span class="fc" id="L59">            case BROWSER, BROWSER_NAV -&gt; fontSize * 4.6;</span>
+<span class="fc" id="L60">            default -&gt; fontSize * 2;</span>
+        };
+    }
+
+    /** the width of what is left of the text: the navigation strip of a web console */
+    double leftInset() {
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        return frame() == TerminalSkin.Frame.BROWSER_NAV ? fontSize * 4 : 0;</span>
+    }
+
+    long width() {
+<span class="fc" id="L70">        double content = columns * charWidth();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (title != null) {</span>
+            // the title keeps clear of the buttons: three dots on the left or three buttons on the right
+<span class="fc" id="L73">            double titleW = title.codePointCount(0, title.length()) * fontSize * 0.85 * SvgText.MONO_ADVANCE;</span>
+<span class="fc bfc" id="L74" title="All 3 branches covered.">            double least = switch (frame()) {</span>
+<span class="fc" id="L75">                case BROWSER, BROWSER_NAV -&gt; 420;</span>
+<span class="fc" id="L76">                case WINDOWS_TERMINAL, WINDOWS_CMD -&gt; 300;</span>
+<span class="fc" id="L77">                default -&gt; 160;</span>
+            };
+<span class="fc" id="L79">            content = Math.max(content, Math.max(least - leftInset(), titleW + 2 * fontSize * 4.8 - 2 * pad()));</span>
+        }
+<span class="fc" id="L81">        return Math.round(leftInset() + content + 2 * pad());</span>
+    }
+
+    long height() {
+<span class="fc" id="L85">        return Math.round(barHeight() + rows * lineHeight() + 2 * pad() - (lineHeight() - fontSize));</span>
+    }
+
+    /**
+     * @param column a column, from 0
+     * @return the left of that column
+     */
+    double x(int column) {
+<span class="fc" id="L93">        return leftInset() + pad() + column * charWidth();</span>
+    }
+
+    /**
+     * @param row a line, from 0
+     * @return the baseline of that line
+     */
+    double baseline(int row) {
+<span class="fc" id="L101">        return barHeight() + pad() + fontSize * 0.8 + row * lineHeight();</span>
+    }
+
+    /**
+     * @param defaultLabel the label of the picture when there is no title
+     * @param plainText    the text of the picture, for {@code &lt;desc&gt;}
+     * @return the opening of the SVG: the root element, the description, the background and the window bar
+     */
+    StringBuilder open(String defaultLabel, String plainText) {
+<span class="fc" id="L110">        long width = width();</span>
+<span class="fc" id="L111">        long height = height();</span>
+<span class="fc" id="L112">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L113">        sb.append(&quot;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; width=\&quot;&quot;).append(width)</span>
+<span class="fc" id="L114">            .append(&quot;\&quot; height=\&quot;&quot;).append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            .append(&quot;\&quot; font-size=\&quot;&quot;).append(fontSize).append(skin == null ? &quot;&quot; : &quot;\&quot; data-skin=\&quot;&quot; + skin.id)</span>
+<span class="fc" id="L116">            .append(&quot;\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(CuDump.Markup.escape(</span>
+<span class="fc bfc" id="L117" title="All 4 branches covered.">                title == null || title.isEmpty() ? defaultLabel : title))</span>
+<span class="fc" id="L118">            .append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L119">        sb.append(&quot;&lt;desc&gt;&quot;).append(CuDump.Markup.escape(plainText)).append(&quot;&lt;/desc&gt;\n&quot;);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        String[] window = skin == null ? null : skin.colors(darkWindow);</span>
+<span class="fc bfc" id="L121" title="All 6 branches covered.">        switch (frame()) {</span>
+<span class="fc" id="L122">            case NONE -&gt; sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
+<span class="fc" id="L123">                .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc" id="L124">            case MACOS -&gt; macosFrame(sb, width, height, window);</span>
+<span class="fc" id="L125">            case WINDOWS_CMD -&gt; windowsCmdFrame(sb, width, height, window);</span>
+<span class="fc" id="L126">            case WINDOWS_TERMINAL -&gt; windowsTerminalFrame(sb, width, height, window);</span>
+<span class="fc" id="L127">            case BROWSER, BROWSER_NAV -&gt; browserFrame(sb, width, height, window);</span>
+<span class="fc" id="L128">            default -&gt; plainFrame(sb, width, height);</span>
+        }
+<span class="fc" id="L130">        return sb;</span>
+    }
+
+    /** a rounded background; with a title, a bar with three dots and the title in its middle */
+    private void plainFrame(StringBuilder sb, long width, long height) {
+<span class="fc" id="L135">        sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            .append(&quot;\&quot; rx=\&quot;&quot;).append(title == null ? 6 : 10)</span>
+<span class="fc" id="L137">            .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (title != null) {</span>
+<span class="fc" id="L139">            double r = fontSize * 0.42;</span>
+<span class="fc" id="L140">            double cy = barHeight() / 2;</span>
+<span class="fc" id="L141">            sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L142">            String[] dots = {&quot;#ff5f56&quot;, &quot;#ffbd2e&quot;, &quot;#27c93f&quot;};</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L144">                sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; fill=\&quot;%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L145">                    pad() + i * r * 3.2, cy, r, dots[i]));</span>
+            }
+<span class="fc" id="L147">            centeredTitle(sb, width, cy, theme.cssForeground(), 0.7);</span>
+<span class="fc" id="L148">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L150">    }</span>
+
+    /**
+     * A window of the macOS terminal: rounded corners, a title bar with three circles on the left and the title in
+     * the middle, a thin border.
+     *
+     * @param colors background, text, title bar and border of the window
+     */
+    private void macosFrame(StringBuilder sb, long width, long height, String[] colors) {
+<span class="fc" id="L159">        double r = 10;</span>
+<span class="fc" id="L160">        double bar = barHeight();</span>
+<span class="fc" id="L161">        windowWithBar(sb, width, height, r, bar, colors);</span>
+<span class="fc" id="L162">        double dot = fontSize * 0.42;</span>
+<span class="fc" id="L163">        double cy = bar / 2;</span>
+<span class="fc" id="L164">        sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L165">        String[] dots = {&quot;#ff5f57&quot;, &quot;#febc2e&quot;, &quot;#28c840&quot;};</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L167">            sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; style=\&quot;fill:%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L168">                pad() + i * dot * 3.2, cy, dot, dots[i]));</span>
+        }
+<span class="fc" id="L170">        centeredTitle(sb, width, cy, colors[1], 0.85);</span>
+<span class="fc" id="L171">        sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L172">    }</span>
+
+    /**
+     * A window of the Windows console: square corners, the title on the left of the title bar (after a small square
+     * that stands for the icon), minimize, maximize and close on the right.
+     */
+    private void windowsCmdFrame(StringBuilder sb, long width, long height, String[] colors) {
+<span class="fc" id="L179">        double bar = barHeight();</span>
+<span class="fc" id="L180">        windowWithBar(sb, width, height, 0, bar, colors);</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        String ink = darkWindow ? &quot;#ffffff&quot; : &quot;#000000&quot;;</span>
+<span class="fc" id="L182">        double cy = bar / 2;</span>
+<span class="fc" id="L183">        double icon = fontSize * 0.8;</span>
+<span class="fc" id="L184">        sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L185">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="fc" id="L186">            + &quot;style=\&quot;fill:%s\&quot;/&gt;&quot;, pad() * 0.7, cy - icon / 2, icon, icon, colors[0]));</span>
+<span class="fc" id="L187">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="fc" id="L188">            + &quot;style=\&quot;fill:%s\&quot;/&gt;&quot;, pad() * 0.7 + icon * 0.2, cy - icon * 0.05, icon * 0.35, icon * 0.12, &quot;#cccccc&quot;));</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (!title.isEmpty()) {</span>
+<span class="fc" id="L190">            double titleSize = fontSize * 0.8;</span>
+<span class="fc" id="L191">            sb.append(SvgText.mono(title, pad() * 0.7 + icon + fontSize * 0.6, cy + fontSize * 0.3, titleSize,</span>
+                &quot;style=\&quot;fill:&quot; + ink + &quot;\&quot;&quot;));
+        }
+<span class="fc" id="L194">        windowButtons(sb, width, cy, ink);</span>
+<span class="fc" id="L195">        sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L196">    }</span>
+
+    /**
+     * A window of Windows Terminal: slightly rounded corners, a strip of tabs: the active tab (the color of the
+     * text area) with the title and a close cross, a plus and a down arrow after it; the window buttons on the right.
+     */
+    private void windowsTerminalFrame(StringBuilder sb, long width, long height, String[] colors) {
+<span class="fc" id="L203">        double bar = barHeight();</span>
+<span class="fc" id="L204">        windowWithBar(sb, width, height, 7, bar, colors);</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        String ink = darkWindow ? &quot;#ffffff&quot; : &quot;#000000&quot;;</span>
+<span class="fc" id="L206">        double tabTop = fontSize * 0.6;</span>
+<span class="fc" id="L207">        double tabW = Math.min(width * 0.45, Math.max(fontSize * 10,</span>
+<span class="fc" id="L208">            title.codePointCount(0, title.length()) * fontSize * 0.8 * SvgText.MONO_ADVANCE + fontSize * 4));</span>
+<span class="fc" id="L209">        double left = fontSize * 0.5;</span>
+<span class="fc" id="L210">        double c = 6 * 0.5523;</span>
+        // the active tab joins the text area: the same color, rounded at the top only
+<span class="fc" id="L212">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M%.1f %.1fV%.1fC%.1f %.2f %.2f %.1f %.1f %.1fH%.1f&quot;</span>
+                + &quot;C%.2f %.1f %.1f %.2f %.1f %.1fV%.1fZ\&quot; style=\&quot;fill:%s\&quot;/&gt;\n&quot;,
+<span class="fc" id="L214">            left, bar, tabTop + 6, left, tabTop + 6 - c, left + 6 - c, tabTop, left + 6, tabTop,</span>
+<span class="fc" id="L215">            left + tabW - 6, left + tabW - 6 + c, tabTop, left + tabW, tabTop + 6 - c, left + tabW, tabTop + 6, bar,</span>
+<span class="fc" id="L216">            theme.cssBackground()));</span>
+<span class="fc" id="L217">        double cy = (tabTop + bar) / 2;</span>
+<span class="fc" id="L218">        sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">        if (!title.isEmpty()) {</span>
+<span class="fc" id="L220">            double titleSize = fontSize * 0.8;</span>
+<span class="fc" id="L221">            int fit = (int) ((tabW - fontSize * 3.2) / (titleSize * SvgText.MONO_ADVANCE));</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">            String shown = title.codePointCount(0, title.length()) &lt;= fit ? title</span>
+<span class="pc" id="L223">                : title.substring(0, title.offsetByCodePoints(0, Math.max(1, fit - 1))) + &quot;…&quot;;</span>
+<span class="fc" id="L224">            sb.append(SvgText.mono(shown, left + fontSize * 0.8, cy + fontSize * 0.3, titleSize,</span>
+<span class="fc" id="L225">                &quot;style=\&quot;fill:&quot; + theme.cssForeground() + &quot;\&quot;&quot;));</span>
+        }
+<span class="fc" id="L227">        cross(sb, left + tabW - fontSize * 1.1, cy, fontSize * 0.28, theme.cssForeground());</span>
+        // a plus and a down arrow after the tab
+<span class="fc" id="L229">        double plus = left + tabW + fontSize * 1.1;</span>
+<span class="fc" id="L230">        double s = fontSize * 0.35;</span>
+<span class="fc" id="L231">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M%.1f %.1fH%.1fM%.1f %.1fV%.1f\&quot; style=\&quot;fill:none;&quot;</span>
+<span class="fc" id="L232">            + &quot;stroke:%s;stroke-width:1.2\&quot;/&gt;&quot;, plus - s, cy, plus + s, plus, cy - s, cy + s, ink));</span>
+<span class="fc" id="L233">        double arrow = plus + fontSize * 1.5;</span>
+<span class="fc" id="L234">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M%.1f %.1fL%.1f %.1fL%.1f %.1f\&quot; style=\&quot;fill:none;&quot;</span>
+<span class="fc" id="L235">            + &quot;stroke:%s;stroke-width:1.2\&quot;/&gt;&quot;, arrow - s * 0.8, cy - s * 0.4, arrow, cy + s * 0.4, arrow + s * 0.8,</span>
+<span class="fc" id="L236">            cy - s * 0.4, ink));</span>
+<span class="fc" id="L237">        windowButtons(sb, width, cy, ink);</span>
+<span class="fc" id="L238">        sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L239">    }</span>
+
+    /**
+     * The terminal of a web console in a browser window: a strip with one tab (the title), an address bar with
+     * {@code https://host:9090/system/terminal}, then the page; with a navigation strip on the left of the page
+     * for {@link TerminalSkin#RHEL_WEB} (abstract bars, no words).
+     */
+    private void browserFrame(StringBuilder sb, long width, long height, String[] colors) {
+<span class="fc" id="L247">        double r = 8;</span>
+<span class="fc" id="L248">        double bar = barHeight();</span>
+<span class="fc" id="L249">        windowWithBar(sb, width, height, r, bar, colors);</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        String ink = darkWindow ? &quot;#e8eaed&quot; : &quot;#3c4043&quot;;</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        String field = darkWindow ? &quot;#202124&quot; : &quot;#ffffff&quot;;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        String toolbar = darkWindow ? &quot;#35363a&quot; : &quot;#ffffff&quot;;</span>
+<span class="fc" id="L253">        double strip = fontSize * 2.2;</span>
+        // the toolbar under the tabs, with the address field
+<span class="fc" id="L255">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;1\&quot; y=\&quot;%.1f\&quot; width=\&quot;%d\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="fc" id="L256">            + &quot;style=\&quot;fill:%s\&quot;/&gt;\n&quot;, strip, width - 2, bar - strip - 1, toolbar));</span>
+<span class="fc" id="L257">        sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L258">        double dot = fontSize * 0.36;</span>
+<span class="fc" id="L259">        String[] dots = {&quot;#ff5f57&quot;, &quot;#febc2e&quot;, &quot;#28c840&quot;};</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L261">            sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; style=\&quot;fill:%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L262">                pad() + i * dot * 3.2, strip / 2 + 1, dot, dots[i]));</span>
+        }
+        // the tab: the color of the toolbar, with the title
+<span class="fc" id="L265">        double tabLeft = pad() + dot * 9;</span>
+<span class="fc" id="L266">        double tabW = Math.min(width - tabLeft - pad(), fontSize * 16);</span>
+<span class="fc" id="L267">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; rx=\&quot;6\&quot; &quot;</span>
+<span class="fc" id="L268">            + &quot;style=\&quot;fill:%s\&quot;/&gt;&quot;, tabLeft, strip * 0.22, tabW, strip, toolbar));</span>
+<span class="pc bpc" id="L269" title="1 of 2 branches missed.">        if (!title.isEmpty()) {</span>
+<span class="fc" id="L270">            double titleSize = fontSize * 0.75;</span>
+<span class="fc" id="L271">            int fit = (int) ((tabW - fontSize * 1.6) / (titleSize * SvgText.MONO_ADVANCE));</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            String shown = title.codePointCount(0, title.length()) &lt;= fit ? title</span>
+<span class="pc" id="L273">                : title.substring(0, title.offsetByCodePoints(0, Math.max(1, fit - 1))) + &quot;…&quot;;</span>
+<span class="fc" id="L274">            sb.append(SvgText.mono(shown, tabLeft + fontSize * 0.8, strip * 0.62 + fontSize * 0.3, titleSize,</span>
+                &quot;style=\&quot;fill:&quot; + ink + &quot;\&quot;&quot;));
+        }
+        // back, forward, reload, then the address field
+<span class="fc" id="L278">        double cy = strip + (bar - strip) / 2;</span>
+<span class="fc" id="L279">        double s = fontSize * 0.3;</span>
+<span class="fc" id="L280">        double x = pad();</span>
+<span class="fc" id="L281">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M%.1f %.1fL%.1f %.1fL%.1f %.1fM%.1f %.1fL%.1f %.1fL%.1f %.1f\&quot; &quot;</span>
+                + &quot;style=\&quot;fill:none;stroke:%s;stroke-width:1.2\&quot; opacity=\&quot;0.8\&quot;/&gt;&quot;,
+<span class="fc" id="L283">            x + s, cy - s, x, cy, x + s, cy + s, x + fontSize * 1.6, cy - s, x + fontSize * 1.6 + s, cy,</span>
+<span class="fc" id="L284">            x + fontSize * 1.6, cy + s, ink));</span>
+<span class="fc" id="L285">        double fieldX = x + fontSize * 3.4;</span>
+<span class="fc" id="L286">        double fieldH = (bar - strip) * 0.62;</span>
+<span class="fc" id="L287">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; rx=\&quot;%.1f\&quot; &quot;</span>
+<span class="fc" id="L288">                + &quot;style=\&quot;fill:%s;stroke:%s;stroke-width:1\&quot;/&gt;&quot;, fieldX, cy - fieldH / 2,</span>
+<span class="fc" id="L289">            width - fieldX - pad(), fieldH, fieldH / 2, field, colors[3]));</span>
+<span class="fc" id="L290">        sb.append(SvgText.mono(&quot;https://host:9090/system/terminal&quot;, fieldX + fontSize * 0.9, cy + fontSize * 0.28,</span>
+            fontSize * 0.72, &quot;style=\&quot;fill:&quot; + ink + &quot;\&quot;&quot;));
+<span class="fc" id="L292">        sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        if (frame() == TerminalSkin.Frame.BROWSER_NAV) {</span>
+            // the navigation strip of the console: a dark column with light bars, one of them marked
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            String nav = darkWindow ? &quot;#212427&quot; : &quot;#292e34&quot;;</span>
+<span class="fc" id="L296">            sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M1 %.1fH%.1fV%dH%.1fC%.2f %d 1 %.2f 1 %.1fZ\&quot; &quot;</span>
+<span class="fc" id="L297">                    + &quot;style=\&quot;fill:%s\&quot;/&gt;\n&quot;, bar, leftInset(), height - 1, r, r - (r - 1) * 0.5523, height - 1,</span>
+<span class="fc" id="L298">                height - r + (r - 1) * 0.5523, (double) height - r, nav));</span>
+<span class="fc" id="L299">            sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="pc bpc" id="L300" title="1 of 2 branches missed.">            for (int i = 0; i &lt; 6; i++) {</span>
+<span class="fc" id="L301">                double y = bar + pad() + i * fontSize * 1.4;</span>
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">                if (y + fontSize &gt; height - pad()) {</span>
+<span class="fc" id="L303">                    break;</span>
+                }
+<span class="nc bnc" id="L305" title="All 2 branches missed.">                if (i == 1) {</span>
+<span class="nc" id="L306">                    sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;1\&quot; y=\&quot;%.1f\&quot; width=\&quot;3\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="nc" id="L307">                        + &quot;style=\&quot;fill:#73bcf7\&quot;/&gt;&quot;, y - fontSize * 0.25, fontSize * 0.9));</span>
+                }
+<span class="nc" id="L309">                sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">                        + &quot;rx=\&quot;1.5\&quot; style=\&quot;fill:%s\&quot; opacity=\&quot;%s\&quot;/&gt;&quot;, fontSize * 0.7, y, fontSize * (i % 2 == 0</span>
+<span class="nc bnc" id="L311" title="All 4 branches missed.">                        ? 2.4 : 2.0), fontSize * 0.4, i == 1 ? &quot;#ffffff&quot; : &quot;#d2d2d2&quot;, i == 1 ? &quot;1&quot; : &quot;0.6&quot;));</span>
+            }
+<span class="fc" id="L313">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L315">    }</span>
+
+    /**
+     * The window: its background (the color of the text area), the title bar of the given height in the color of
+     * the bar, a border and a line under the bar.
+     *
+     * @param r      the radius of the corners (0: square)
+     * @param colors background, text, title bar and border of the window
+     */
+    private void windowWithBar(StringBuilder sb, long width, long height, double r, double bar, String[] colors) {
+<span class="fc" id="L325">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;0.5\&quot; y=\&quot;0.5\&quot; width=\&quot;%d\&quot; height=\&quot;%d\&quot;%s &quot;</span>
+<span class="fc" id="L326">                + &quot;style=\&quot;fill:%s;stroke:%s;stroke-width:1\&quot;/&gt;\n&quot;, width - 1, height - 1,</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            r &gt; 0 ? String.format(Locale.ROOT, &quot; rx=\&quot;%.0f\&quot;&quot;, r) : &quot;&quot;, theme.cssBackground(), colors[3]));</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">        if (r &gt; 0) {</span>
+<span class="fc" id="L329">            double c = (r - 1) * 0.5523;   // quarter circles as cubic curves (SvgRaster draws no arcs)</span>
+<span class="fc" id="L330">            sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M1 %.1fV%.1fC1 %.2f %.2f 1 %.1f 1H%.1fC%.2f 1 %.1f %.2f &quot;</span>
+<span class="fc" id="L331">                    + &quot;%.1f %.1fV%.1fZ\&quot; style=\&quot;fill:%s\&quot;/&gt;\n&quot;, bar, r, r - c, r - c, r, width - r,</span>
+<span class="fc" id="L332">                width - r + c, width - 1.0, r - c, width - 1.0, r, bar, colors[2]));</span>
+<span class="fc" id="L333">        } else {</span>
+<span class="fc" id="L334">            sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;1\&quot; y=\&quot;1\&quot; width=\&quot;%d\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="fc" id="L335">                + &quot;style=\&quot;fill:%s\&quot;/&gt;\n&quot;, width - 2, bar - 1, colors[2]));</span>
+        }
+<span class="fc" id="L337">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;1\&quot; y=\&quot;%.1f\&quot; width=\&quot;%d\&quot; height=\&quot;1\&quot; style=\&quot;fill:%s\&quot;/&gt;\n&quot;,</span>
+<span class="fc" id="L338">            bar - 1, width - 2, colors[3]));</span>
+<span class="fc" id="L339">    }</span>
+
+    /** the title in the middle of the bar */
+    private void centeredTitle(StringBuilder sb, long width, double cy, String color, double opacity) {
+<span class="pc bpc" id="L343" title="1 of 4 branches missed.">        if (title == null || title.isEmpty()) {</span>
+<span class="fc" id="L344">            return;</span>
+        }
+<span class="fc" id="L346">        double titleSize = fontSize * 0.85;</span>
+<span class="fc" id="L347">        double titleW = title.codePointCount(0, title.length()) * titleSize * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L348">        sb.append(SvgText.mono(title, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,</span>
+            &quot;style=\&quot;fill:&quot; + color + &quot;\&quot; opacity=\&quot;&quot; + opacity + &quot;\&quot;&quot;));
+<span class="fc" id="L350">    }</span>
+
+    /** minimize, maximize and close on the right of a Windows title bar, as thin lines */
+    private void windowButtons(StringBuilder sb, long width, double cy, String ink) {
+<span class="fc" id="L354">        double s = fontSize * 0.32;</span>
+<span class="fc" id="L355">        double step = fontSize * 3.2;</span>
+<span class="fc" id="L356">        double close = width - step / 2;</span>
+<span class="fc" id="L357">        double max = close - step;</span>
+<span class="fc" id="L358">        double min = max - step;</span>
+<span class="fc" id="L359">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M%.1f %.1fH%.1f\&quot; style=\&quot;fill:none;stroke:%s;&quot;</span>
+<span class="fc" id="L360">            + &quot;stroke-width:1\&quot;/&gt;&quot;, min - s, cy, min + s, ink));</span>
+<span class="fc" id="L361">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; &quot;</span>
+<span class="fc" id="L362">            + &quot;style=\&quot;fill:none;stroke:%s;stroke-width:1\&quot;/&gt;&quot;, max - s, cy - s, 2 * s, 2 * s, ink));</span>
+<span class="fc" id="L363">        cross(sb, close, cy, s, ink);</span>
+<span class="fc" id="L364">    }</span>
+
+    /** a close cross of half-size s around (x, y) */
+    private static void cross(StringBuilder sb, double x, double y, double s, String ink) {
+<span class="fc" id="L368">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M%.1f %.1fL%.1f %.1fM%.1f %.1fL%.1f %.1f\&quot; &quot;</span>
+<span class="fc" id="L369">            + &quot;style=\&quot;fill:none;stroke:%s;stroke-width:1\&quot;/&gt;&quot;, x - s, y - s, x + s, y + s, x + s, y - s, x - s, y + s,</span>
+            ink));
+<span class="fc" id="L371">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

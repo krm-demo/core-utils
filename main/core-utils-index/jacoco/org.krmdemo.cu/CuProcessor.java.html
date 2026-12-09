@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuProcessor.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils-index JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-index</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.cu</a> &gt; <span class="el_source">CuProcessor.java</span></div><h1>CuProcessor.java</h1><pre class="source lang-java linenums">package org.krmdemo.cu;
+
+import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.RoundEnvironment;
+import javax.annotation.processing.SupportedAnnotationTypes;
+import javax.lang.model.SourceVersion;
+import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.AnnotationValue;
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
+import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.element.Modifier;
+import javax.lang.model.element.NestingKind;
+import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.DeclaredType;
+import javax.lang.model.type.TypeMirror;
+import javax.tools.Diagnostic;
+import javax.tools.FileObject;
+import javax.tools.StandardLocation;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * Writes {@value CuIndex#RESOURCE} from the {@link CU @CU} annotations of the sources being compiled.
+ * &lt;p&gt;
+ * Registered in {@code META-INF/services/javax.annotation.processing.Processor}, and declared to Gradle as an
+ * &lt;i&gt;aggregating&lt;/i&gt; processor, so incremental compilation keeps working. Annotated classes come first in the
+ * index, then the {@link CU#include() included} ones; each part is sorted by class name, so the same sources
+ * always give the same bytes. Every mistake is a compile error at the annotation, not a surprise in a template.
+ */
+@SupportedAnnotationTypes(CuProcessor.ANNOTATION)
+<span class="fc" id="L39">public class CuProcessor extends AbstractProcessor {</span>
+
+    static final String ANNOTATION = &quot;org.krmdemo.cu.CU&quot;;
+
+<span class="fc" id="L43">    private final Map&lt;String, String&gt; annotated = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L44">    private final Map&lt;String, String&gt; included = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L45">    private final List&lt;Element&gt; origins = new ArrayList&lt;&gt;();</span>
+
+    @Override
+    public SourceVersion getSupportedSourceVersion() {
+<span class="fc" id="L49">        return SourceVersion.latestSupported();</span>
+    }
+
+    @Override
+    public boolean process(Set&lt;? extends TypeElement&gt; annotations, RoundEnvironment round) {
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (TypeElement annotation : annotations) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (Element element : round.getElementsAnnotatedWith(annotation)) {</span>
+<span class="fc" id="L56">                index(element);</span>
+<span class="fc" id="L57">            }</span>
+<span class="fc" id="L58">        }</span>
+<span class="pc bpc" id="L59" title="3 of 6 branches missed.">        if (round.processingOver() &amp;&amp; !(annotated.isEmpty() &amp;&amp; included.isEmpty())) {</span>
+<span class="fc" id="L60">            write();</span>
+        }
+<span class="fc" id="L62">        return true;</span>
+    }
+
+    private void index(Element element) {
+<span class="fc" id="L66">        CU cu = element.getAnnotation(CU.class);</span>
+<span class="fc" id="L67">        List&lt;TypeElement&gt; includes = includes(element);</span>
+<span class="fc" id="L68">        origins.add(element);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (TypeElement type : includes) {</span>
+<span class="fc" id="L70">            String className = binaryName(type);</span>
+<span class="fc" id="L71">            included.putIfAbsent(className, new CuIndex.Entry(className, CuIndex.namespaceOf(className), false, &quot;&quot;).toLine());</span>
+<span class="fc" id="L72">        }</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (element.getKind() == ElementKind.PACKAGE) {</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (includes.isEmpty()) {</span>
+<span class="fc" id="L75">                error(element, &quot;@CU on a package registers nothing: list the classes in @CU(include = {...})&quot;);</span>
+            }
+<span class="fc" id="L77">            return;</span>
+        }
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (element.getKind() != ElementKind.CLASS) {</span>
+<span class="nc" id="L80">            error(element, &quot;@CU is for classes with public static methods (or a package with @CU(include = ...))&quot;);</span>
+<span class="nc" id="L81">            return;</span>
+        }
+<span class="fc" id="L83">        TypeElement type = (TypeElement) element;</span>
+<span class="fc" id="L84">        boolean hasStatics = type.getEnclosedElements().stream()</span>
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">            .filter(e -&gt; e instanceof ExecutableElement &amp;&amp; e.getKind() == ElementKind.METHOD)</span>
+<span class="fc" id="L86">            .anyMatch(e -&gt; e.getModifiers().containsAll(Set.of(Modifier.PUBLIC, Modifier.STATIC)));</span>
+<span class="pc bpc" id="L87" title="1 of 6 branches missed.">        if (!hasStatics &amp;&amp; !includes.isEmpty() &amp;&amp; cu.value().isEmpty()) {</span>
+<span class="fc" id="L88">            return; // a holder of @CU(include = ...) only</span>
+        }
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (!type.getModifiers().contains(Modifier.PUBLIC)</span>
+<span class="pc bpc" id="L91" title="1 of 4 branches missed.">            || (type.getNestingKind() == NestingKind.MEMBER &amp;&amp; !type.getModifiers().contains(Modifier.STATIC))) {</span>
+<span class="fc" id="L92">            error(element, &quot;a @CU class must be public (and static when nested), otherwise templates cannot call it&quot;);</span>
+<span class="fc" id="L93">            return;</span>
+        }
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        String namespace = cu.value().isEmpty() ? CuIndex.namespaceOf(binaryName(type)) : cu.value();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (!CuIndex.isName(namespace)) {</span>
+<span class="fc" id="L97">            error(element, &quot;@CU(\&quot;&quot; + namespace + &quot;\&quot;): a namespace must be a Java identifier, like \&quot;text\&quot; or \&quot;TextUtils\&quot;&quot;);</span>
+<span class="fc" id="L98">            return;</span>
+        }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (!hasStatics) {</span>
+<span class="fc" id="L101">            processingEnv.getMessager().printMessage(Diagnostic.Kind.WARNING,</span>
+                &quot;@CU class has no public static methods, so cu gets nothing from it&quot;, element);
+        }
+<span class="fc" id="L104">        String className = binaryName(type);</span>
+<span class="fc" id="L105">        annotated.put(className, new CuIndex.Entry(className, namespace, cu.flat(), &quot;&quot;).toLine());</span>
+<span class="fc" id="L106">    }</span>
+
+    private List&lt;TypeElement&gt; includes(Element element) {
+<span class="fc" id="L109">        List&lt;TypeElement&gt; types = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (AnnotationMirror mirror : element.getAnnotationMirrors()) {</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">            if (!((TypeElement) mirror.getAnnotationType().asElement()).getQualifiedName().contentEquals(ANNOTATION)) {</span>
+<span class="nc" id="L112">                continue;</span>
+            }
+<span class="fc" id="L114">            mirror.getElementValues().forEach((key, value) -&gt; {</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                if (key.getSimpleName().contentEquals(&quot;include&quot;)) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                    for (Object item : (List&lt;?&gt;) value.getValue()) {</span>
+<span class="fc" id="L117">                        TypeMirror mirrorType = (TypeMirror) ((AnnotationValue) item).getValue();</span>
+<span class="fc" id="L118">                        types.add((TypeElement) ((DeclaredType) mirrorType).asElement());</span>
+<span class="fc" id="L119">                    }</span>
+                }
+<span class="fc" id="L121">            });</span>
+<span class="fc" id="L122">        }</span>
+<span class="fc" id="L123">        return types;</span>
+    }
+
+    private String binaryName(TypeElement type) {
+<span class="fc" id="L127">        return processingEnv.getElementUtils().getBinaryName(type).toString();</span>
+    }
+
+    private void write() {
+        try {
+<span class="fc" id="L132">            FileObject file = processingEnv.getFiler().createResource(</span>
+<span class="fc" id="L133">                StandardLocation.CLASS_OUTPUT, &quot;&quot;, CuIndex.RESOURCE, origins.toArray(Element[]::new));</span>
+<span class="fc" id="L134">            try (Writer out = new OutputStreamWriter(file.openOutputStream(), StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L135">                out.write(&quot;# utility classes for the template variable 'cu', written by &quot; + getClass().getName() + &quot;\n&quot;);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                for (String line : annotated.values()) {</span>
+<span class="fc" id="L137">                    out.write(line + &quot;\n&quot;);</span>
+<span class="fc" id="L138">                }</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                for (Map.Entry&lt;String, String&gt; entry : included.entrySet()) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                    if (!annotated.containsKey(entry.getKey())) {</span>
+<span class="fc" id="L141">                        out.write(entry.getValue() + &quot;\n&quot;);</span>
+                    }
+<span class="fc" id="L143">                }</span>
+            }
+<span class="nc" id="L145">        } catch (IOException ex) {</span>
+<span class="nc" id="L146">            processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR,</span>
+<span class="nc" id="L147">                &quot;cannot write &quot; + CuIndex.RESOURCE + &quot;: &quot; + ex.getMessage());</span>
+<span class="fc" id="L148">        }</span>
+<span class="fc" id="L149">    }</span>
+
+    private void error(Element element, String message) {
+<span class="fc" id="L152">        processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, message, element);</span>
+<span class="fc" id="L153">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

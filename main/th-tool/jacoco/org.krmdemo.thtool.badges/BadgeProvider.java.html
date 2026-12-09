@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BadgeProvider.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.badges</a> &gt; <span class="el_source">BadgeProvider.java</span></div><h1>BadgeProvider.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.badges;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.annotation.JsonValue;
+import org.krmdemo.thtool.helpers.CommitGroupMajor;
+import org.krmdemo.thtool.helpers.CommitGroupMinor;
+
+/**
+ * An interface to helper-components that provides badges and links
+ * as HTML-elements or as 'GitHub-Markdown'-fragments.
+ * Unlike the interface {@link BadgeVersionProvider} - all getters of this interface could be used as properties.
+ * &lt;hr/&gt;
+ * It's recommended to use factory-methods {@link #of(BadgeVersionProvider, String)},
+ * {@link #of(BadgeVersionProvider, CommitGroupMinor)} and {@link #of(BadgeVersionProvider, CommitGroupMajor)}
+ * that peforms &lt;i&gt;currying&lt;/i&gt; over the instance of {@link BadgeVersionProvider}.
+ *
+ * @see &lt;a href=&quot;https://www.baeldung.com/scala/currying&quot;&gt;
+ *     (Baeldung) Currying in Scala
+ * &lt;/a&gt;
+ * @see &lt;a href=&quot;https://www.scalamatters.io/post/partially-applied-functions-and-currying&quot;&gt;
+ *     (Scala Matters) Partially Applied Functions And Currying
+ * &lt;/a&gt;
+ */
+@JsonPropertyOrder(alphabetic = true)
+public interface BadgeProvider {
+
+    /**
+     * @return the comments for debug/test purposes (to see that in JSON/YAML dumps and at &quot;Test-Site&quot;)
+     */
+    @JsonProperty(&quot;#comments&quot;)
+    default String comments() {
+<span class="fc" id="L34">        return &quot;badge-provider&quot;;</span>
+    }
+
+    /**
+     * HTML-badge that could be inserted at &lt;b&gt;{@code th-tool}&lt;/b&gt;-template in a following way:
+     * {@code [(${ hhh.xxx.badgeHtml })]},
+     * where {@code hhh} is the name of parent helper-variable
+     * and {@code xxx} is a property that corresponds to the type of that badge.
+     *
+     * @return the content of HTML-badge to be rendered
+     */
+    @JsonIgnore
+    String getBadgeHtml();
+
+    /**
+     * 'GitHub-Markdown'-badge that could be inserted at &lt;b&gt;{@code th-tool}&lt;/b&gt;-template in a following way:
+     * {@code [(${ hhh.xxx.badgeHtml })]},
+     * where {@code hhh} is the name of parent helper
+     * and {@code xxx} is a property that corresponds to the type of that badge.
+     *
+     * @return the content of HTML-badge to be rendered
+     */
+    String getBadgeMD();
+
+    /**
+     * A taget URL for rendered badge that could be used to render custom links
+     * that is available at &lt;b&gt;{@code th-tool}&lt;/b&gt;-template via following expression:
+     * {@code [(${ hhh.xxx.targetUrl })]},
+     * where {@code hhh} is the name of parent helper
+     * and {@code xxx} is a property that corresponds to the type of that badge.
+     *
+     * @return a target URL of the badge according to {@code versionStr} parameter
+     */
+    String getTargetUrl();
+
+    /**
+     * This fake-provider is used as a placeholder for cases when the badge is unavailable
+     */
+<span class="fc" id="L72">    BadgeProvider EMPTY = new BadgeProvider() {</span>
+        @Override
+        public String getBadgeHtml() {
+<span class="fc" id="L75">            return &quot;&quot;;</span>
+        }
+        @Override
+        public String getBadgeMD() {
+<span class="fc" id="L79">            return &quot;&quot;;</span>
+        }
+        @Override
+        public String getTargetUrl() {
+<span class="fc" id="L83">            return &quot;!!! no target URL !!!&quot;;</span>
+        }
+        @JsonValue
+        @Override
+        public String comments() {
+<span class="fc" id="L88">            return &quot;EMPTY badge-provider&quot;;</span>
+        }
+    };
+
+    /**
+     * The &lt;i&gt;currying&lt;/i&gt; wrapper over {@link BadgeVersionProvider},
+     * where the first parameter of each method is {@code versionStr}.
+     * &lt;hr/&gt;
+     * This technique is called &lt;i&gt;currying&lt;/i&gt; in such languages as Scala.
+     *
+     * @param badgeVersionProvider underlying instance of {@link BadgeVersionProvider}
+     * @param versionStr he first parameter of each method in returning interface {@link BadgeProvider}
+     * @return the implementation of {@link BadgeProvider} over the passed {@code badgeVersionProvider} and {@code versionStr}
+     */
+    static BadgeProvider of(BadgeVersionProvider badgeVersionProvider, String versionStr) {
+<span class="fc" id="L103">        return new BadgeProvider() {</span>
+            @Override
+            public String getBadgeHtml() {
+<span class="fc" id="L106">                return badgeVersionProvider.badgeHtml(versionStr);</span>
+            }
+            @Override
+            public String getBadgeMD() {
+<span class="fc" id="L110">                return badgeVersionProvider.badgeMD(versionStr);</span>
+            }
+            @Override
+            public String getTargetUrl() {
+<span class="fc" id="L114">                return badgeVersionProvider.targetUrl(versionStr);</span>
+            }
+        };
+    }
+
+    /**
+     * The same as {@link BadgeProvider#of(BadgeVersionProvider, String)},
+     * but {@link CommitGroupMinor} parameter is used to get the value of version.
+     * &lt;hr/&gt;
+     * This technique is called &lt;i&gt;currying&lt;/i&gt; in such languages as Scala.
+     *
+     * @param badgeVersionProvider underlying instance of {@link BadgeVersionProvider}
+     * @param minorGroup a minor commit-group to get the version from
+     * @return the implementation of {@link BadgeProvider} over the passed {@code funcRec} and {@code minorGroup}
+     */
+    static BadgeProvider of(BadgeVersionProvider badgeVersionProvider, CommitGroupMinor minorGroup) {
+<span class="fc" id="L130">        return of(badgeVersionProvider, &quot;&quot; + minorGroup.versionTag());</span>
+    }
+
+    /**
+     * The same as {@link BadgeProvider#of(BadgeVersionProvider, String)},
+     * but {@link CommitGroupMajor} parameter is used to get the value of version.
+     * &lt;hr/&gt;
+     * This technique is called &lt;i&gt;currying&lt;/i&gt; in such languages as Scala.
+     *
+     * @param badgeVersionProvider underlying instance of {@link BadgeVersionProvider}
+     * @param majorGroup a major commit-group to get the version from
+     * @return the implementation of {@link BadgeProvider} over the passed {@code funcRec} and {@code versionStr}
+     */
+    static BadgeProvider of(BadgeVersionProvider badgeVersionProvider, CommitGroupMajor majorGroup) {
+<span class="fc" id="L144">        return of(badgeVersionProvider, &quot;&quot; + majorGroup.versionTag());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

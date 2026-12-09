@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Layout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">Layout.java</span></div><h1>Layout.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import com.fasterxml.jackson.databind.JsonNode;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * Lays a {@link JsonNode} tree out as lines of {@link DumpToken tokens} in JSON or YAML syntax.
+ * Both syntaxes produce valid documents: strings are escaped (JSON) or quoted when needed (YAML),
+ * numbers, booleans and {@code null} keep their types.
+ */
+<span class="fc" id="L17">enum Layout {</span>
+
+    /** Pretty-printed JSON with two spaces of indentation */
+<span class="fc" id="L20">    JSON {</span>
+        @Override
+        List&lt;List&lt;DumpToken&gt;&gt; lines(JsonNode root, Marks marks) {
+<span class="fc" id="L23">            Lines out = new Lines(marks);</span>
+<span class="fc" id="L24">            json(root, out, 0, &quot;&quot;);</span>
+<span class="fc" id="L25">            return out.done();</span>
+        }
+    },
+
+    /** Block-style YAML with two spaces of indentation */
+<span class="fc" id="L30">    YAML {</span>
+        @Override
+        List&lt;List&lt;DumpToken&gt;&gt; lines(JsonNode root, Marks marks) {
+<span class="fc" id="L33">            Lines out = new Lines(marks);</span>
+<span class="fc bfc" id="L34" title="All 4 branches covered.">            if (root.isContainerNode() &amp;&amp; !root.isEmpty()) {</span>
+<span class="fc" id="L35">                yamlBlock(root, out, 0, &quot;&quot;);</span>
+            } else {
+<span class="fc" id="L37">                yamlScalar(root, out);</span>
+            }
+<span class="fc" id="L39">            return out.done();</span>
+        }
+    };
+
+    abstract List&lt;List&lt;DumpToken&gt;&gt; lines(JsonNode root, Marks marks);
+
+    /**
+     * Which properties and values are marked, by their JSON Pointers ({@code /tasks/0/durationText}): the key of a
+     * property is marked by the pointer of its value; a marked value marks everything in it.
+     *
+     * @param readOnlyKeys    the properties whose keys are read-only
+     * @param readOnlyValues  the values that are read-only
+     * @param highlightKeys   the properties whose keys are highlighted
+     * @param highlightValues the values that are highlighted
+     */
+<span class="fc" id="L54">    record Marks(Set&lt;String&gt; readOnlyKeys, Set&lt;String&gt; readOnlyValues,</span>
+                 Set&lt;String&gt; highlightKeys, Set&lt;String&gt; highlightValues) {
+<span class="fc" id="L56">        static final Marks NONE = new Marks(Set.of(), Set.of(), Set.of(), Set.of());</span>
+    }
+
+    /**
+     * @param parent the JSON Pointer of an object
+     * @param name   the name of a property in it
+     * @return the JSON Pointer of that property
+     */
+    static String pointer(String parent, String name) {
+<span class="fc" id="L65">        return parent + &quot;/&quot; + name.replace(&quot;~&quot;, &quot;~0&quot;).replace(&quot;/&quot;, &quot;~1&quot;);</span>
+    }
+
+    private static final String INDENT = &quot;  &quot;;
+
+    // ---------------------------------------------- JSON ----------------------------------------------
+
+    private static void json(JsonNode node, Lines out, int depth, String at) {
+<span class="fc" id="L73">        boolean[] outer = out.enter(at);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (node.isObject()) {</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (node.isEmpty()) {</span>
+<span class="fc" id="L76">                out.add(DumpToken.punct(&quot;{}&quot;));</span>
+<span class="fc" id="L77">                out.leave(outer);</span>
+<span class="fc" id="L78">                return;</span>
+            }
+<span class="fc" id="L80">            out.add(DumpToken.punct(&quot;{&quot;));</span>
+<span class="fc" id="L81">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.properties().iterator();</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            while (it.hasNext()) {</span>
+<span class="fc" id="L83">                Map.Entry&lt;String, JsonNode&gt; field = it.next();</span>
+<span class="fc" id="L84">                String fieldAt = pointer(at, field.getKey());</span>
+<span class="fc" id="L85">                out.newLine(depth + 1);</span>
+<span class="fc" id="L86">                out.key(fieldAt, DumpToken.punct(&quot;\&quot;&quot;), new DumpToken(DumpToken.Kind.KEY, jsonEscape(field.getKey())),</span>
+<span class="fc" id="L87">                    DumpToken.punct(&quot;\&quot;:&quot;));</span>
+<span class="fc" id="L88">                out.add(DumpToken.space(&quot; &quot;));</span>
+<span class="fc" id="L89">                json(field.getValue(), out, depth + 1, fieldAt);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                if (it.hasNext()) {</span>
+<span class="fc" id="L91">                    out.add(DumpToken.punct(&quot;,&quot;));</span>
+                }
+<span class="fc" id="L93">            }</span>
+<span class="fc" id="L94">            out.newLine(depth);</span>
+<span class="fc" id="L95">            out.add(DumpToken.punct(&quot;}&quot;));</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        } else if (node.isArray()) {</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            if (node.isEmpty()) {</span>
+<span class="fc" id="L98">                out.add(DumpToken.punct(&quot;[]&quot;));</span>
+<span class="fc" id="L99">                out.leave(outer);</span>
+<span class="fc" id="L100">                return;</span>
+            }
+<span class="fc" id="L102">            out.add(DumpToken.punct(&quot;[&quot;));</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            for (int i = 0; i &lt; node.size(); i++) {</span>
+<span class="fc" id="L104">                out.newLine(depth + 1);</span>
+<span class="fc" id="L105">                json(node.get(i), out, depth + 1, at + &quot;/&quot; + i);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">                if (i &lt; node.size() - 1) {</span>
+<span class="fc" id="L107">                    out.add(DumpToken.punct(&quot;,&quot;));</span>
+                }
+            }
+<span class="fc" id="L110">            out.newLine(depth);</span>
+<span class="fc" id="L111">            out.add(DumpToken.punct(&quot;]&quot;));</span>
+<span class="fc bfc" id="L112" title="All 4 branches covered.">        } else if (node.isNull() || node.isMissingNode()) {</span>
+<span class="fc" id="L113">            out.add(new DumpToken(DumpToken.Kind.NULL, &quot;null&quot;));</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        } else if (node.isNumber()) {</span>
+<span class="fc" id="L115">            out.add(new DumpToken(DumpToken.Kind.NUMBER, node.asText()));</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        } else if (node.isBoolean()) {</span>
+<span class="fc" id="L117">            out.add(new DumpToken(DumpToken.Kind.BOOLEAN, node.asText()));</span>
+        } else {
+<span class="fc" id="L119">            out.add(DumpToken.punct(&quot;\&quot;&quot;));</span>
+<span class="fc" id="L120">            out.add(new DumpToken(DumpToken.Kind.STRING, jsonEscape(node.asText())));</span>
+<span class="fc" id="L121">            out.add(DumpToken.punct(&quot;\&quot;&quot;));</span>
+        }
+<span class="fc" id="L123">        out.leave(outer);</span>
+<span class="fc" id="L124">    }</span>
+
+    /**
+     * @param str a raw string
+     * @return the content of a JSON string literal (without the surrounding quotes)
+     */
+    static String jsonEscape(String str) {
+<span class="fc" id="L131">        StringBuilder sb = new StringBuilder(str.length() + 8);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="fc" id="L133">            char ch = str.charAt(i);</span>
+<span class="fc bfc" id="L134" title="All 8 branches covered.">            switch (ch) {</span>
+<span class="fc" id="L135">                case '&quot;' -&gt; sb.append(&quot;\\\&quot;&quot;);</span>
+<span class="fc" id="L136">                case '\\' -&gt; sb.append(&quot;\\\\&quot;);</span>
+<span class="fc" id="L137">                case '\n' -&gt; sb.append(&quot;\\n&quot;);</span>
+<span class="fc" id="L138">                case '\r' -&gt; sb.append(&quot;\\r&quot;);</span>
+<span class="fc" id="L139">                case '\t' -&gt; sb.append(&quot;\\t&quot;);</span>
+<span class="fc" id="L140">                case '\b' -&gt; sb.append(&quot;\\b&quot;);</span>
+<span class="fc" id="L141">                case '\f' -&gt; sb.append(&quot;\\f&quot;);</span>
+                default -&gt; {
+<span class="fc bfc" id="L143" title="All 6 branches covered.">                    if (ch &lt; 0x20 || ch == ' ' || ch == ' ') {</span>
+<span class="fc" id="L144">                        sb.append(String.format(&quot;\\u%04x&quot;, (int) ch));</span>
+                    } else {
+<span class="fc" id="L146">                        sb.append(ch);</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L151">        return sb.toString();</span>
+    }
+
+    // ---------------------------------------------- YAML ----------------------------------------------
+
+    /** a non-empty object or array, starting at the current position of the current line */
+    private static void yamlBlock(JsonNode node, Lines out, int depth, String at) {
+<span class="fc" id="L158">        boolean first = true;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (node.isObject()) {</span>
+<span class="fc" id="L160">            Iterator&lt;Map.Entry&lt;String, JsonNode&gt;&gt; it = node.properties().iterator();</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">            while (it.hasNext()) {</span>
+<span class="fc" id="L162">                Map.Entry&lt;String, JsonNode&gt; field = it.next();</span>
+<span class="fc" id="L163">                String fieldAt = pointer(at, field.getKey());</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                if (!first) {</span>
+<span class="fc" id="L165">                    out.newLine(depth);</span>
+                }
+<span class="fc" id="L167">                first = false;</span>
+<span class="fc" id="L168">                Lines keyOut = new Lines(Marks.NONE);</span>
+<span class="fc" id="L169">                yamlString(field.getKey(), DumpToken.Kind.KEY, keyOut);</span>
+<span class="fc" id="L170">                out.key(fieldAt, keyOut.done().getFirst().toArray(DumpToken[]::new));</span>
+<span class="fc" id="L171">                out.add(DumpToken.punct(&quot;:&quot;));</span>
+<span class="fc" id="L172">                boolean[] outer = out.enter(fieldAt);</span>
+<span class="fc" id="L173">                yamlValue(field.getValue(), out, depth, fieldAt);</span>
+<span class="fc" id="L174">                out.leave(outer);</span>
+<span class="fc" id="L175">            }</span>
+<span class="fc" id="L176">        } else {</span>
+<span class="fc" id="L177">            int index = 0;</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            for (JsonNode item : node) {</span>
+<span class="fc" id="L179">                String itemAt = at + &quot;/&quot; + index++;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                if (!first) {</span>
+<span class="fc" id="L181">                    out.newLine(depth);</span>
+                }
+<span class="fc" id="L183">                first = false;</span>
+<span class="fc" id="L184">                boolean[] outer = out.enter(itemAt);</span>
+<span class="fc" id="L185">                out.add(DumpToken.punct(&quot;-&quot;));</span>
+<span class="fc bfc" id="L186" title="All 4 branches covered.">                if (item.isContainerNode() &amp;&amp; !item.isEmpty()) {</span>
+<span class="fc" id="L187">                    out.add(DumpToken.space(&quot; &quot;));</span>
+<span class="fc" id="L188">                    yamlBlock(item, out, depth + 1, itemAt);</span>
+                } else {
+<span class="fc" id="L190">                    out.add(DumpToken.space(&quot; &quot;));</span>
+<span class="fc" id="L191">                    yamlScalar(item, out);</span>
+                }
+<span class="fc" id="L193">                out.leave(outer);</span>
+<span class="fc" id="L194">            }</span>
+        }
+<span class="fc" id="L196">    }</span>
+
+    /** the value after &quot;key:&quot; */
+    private static void yamlValue(JsonNode value, Lines out, int depth, String at) {
+<span class="fc bfc" id="L200" title="All 4 branches covered.">        if (value.isObject() &amp;&amp; !value.isEmpty()) {</span>
+<span class="fc" id="L201">            out.newLine(depth + 1);</span>
+<span class="fc" id="L202">            yamlBlock(value, out, depth + 1, at);</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">        } else if (value.isArray() &amp;&amp; !value.isEmpty()) {</span>
+<span class="fc" id="L204">            out.newLine(depth);</span>
+<span class="fc" id="L205">            yamlBlock(value, out, depth, at);</span>
+        } else {
+<span class="fc" id="L207">            out.add(DumpToken.space(&quot; &quot;));</span>
+<span class="fc" id="L208">            yamlScalar(value, out);</span>
+        }
+<span class="fc" id="L210">    }</span>
+
+    private static void yamlScalar(JsonNode node, Lines out) {
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        if (node.isObject()) {</span>
+<span class="fc" id="L214">            out.add(DumpToken.punct(&quot;{}&quot;));</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        } else if (node.isArray()) {</span>
+<span class="fc" id="L216">            out.add(DumpToken.punct(&quot;[]&quot;));</span>
+<span class="fc bfc" id="L217" title="All 4 branches covered.">        } else if (node.isNull() || node.isMissingNode()) {</span>
+<span class="fc" id="L218">            out.add(new DumpToken(DumpToken.Kind.NULL, &quot;null&quot;));</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        } else if (node.isNumber()) {</span>
+<span class="fc" id="L220">            out.add(new DumpToken(DumpToken.Kind.NUMBER, node.asText()));</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        } else if (node.isBoolean()) {</span>
+<span class="fc" id="L222">            out.add(new DumpToken(DumpToken.Kind.BOOLEAN, node.asText()));</span>
+        } else {
+<span class="fc" id="L224">            yamlString(node.asText(), DumpToken.Kind.STRING, out);</span>
+        }
+<span class="fc" id="L226">    }</span>
+
+    private static void yamlString(String str, DumpToken.Kind kind, Lines out) {
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (yamlNeedsQuotes(str)) {</span>
+<span class="fc" id="L230">            out.add(DumpToken.punct(&quot;\&quot;&quot;));</span>
+<span class="fc" id="L231">            out.add(new DumpToken(kind, jsonEscape(str)));  // YAML double-quoted strings use the same escapes</span>
+<span class="fc" id="L232">            out.add(DumpToken.punct(&quot;\&quot;&quot;));</span>
+        } else {
+<span class="fc" id="L234">            out.add(new DumpToken(kind, str));</span>
+        }
+<span class="fc" id="L236">    }</span>
+
+<span class="fc" id="L238">    private static final Pattern YAML_RESERVED = Pattern.compile(</span>
+        &quot;(?i)true|false|yes|no|on|off|y|n|null|~|[-+]?(\\.inf|\\.nan)|&quot; +
+        &quot;[-+]?(0x[0-9a-f_]+|0o[0-7_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9_]*)?([eE][-+]?[0-9]+)?|\\.[0-9_]+([eE][-+]?[0-9]+)?)|&quot; +
+        &quot;\\d{4}-\\d\\d?-\\d\\d?.*&quot;);
+
+    /**
+     * @param str a raw string
+     * @return {@code true} if a plain (unquoted) YAML scalar would be read back differently or not at all
+     */
+    static boolean yamlNeedsQuotes(String str) {
+<span class="fc bfc" id="L248" title="All 4 branches covered.">        if (str.isEmpty() || YAML_RESERVED.matcher(str).matches()) {</span>
+<span class="fc" id="L249">            return true;</span>
+        }
+<span class="fc bfc" id="L251" title="All 4 branches covered.">        if (Character.isWhitespace(str.charAt(0)) || Character.isWhitespace(str.charAt(str.length() - 1))) {</span>
+<span class="fc" id="L252">            return true;</span>
+        }
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (&quot;-?:,[]{}#&amp;*!|&gt;'\&quot;%@`&quot;.indexOf(str.charAt(0)) &gt;= 0) {</span>
+<span class="fc" id="L255">            return true;</span>
+        }
+<span class="fc bfc" id="L257" title="All 6 branches covered.">        if (str.contains(&quot;: &quot;) || str.contains(&quot; #&quot;) || str.endsWith(&quot;:&quot;)) {</span>
+<span class="fc" id="L258">            return true;</span>
+        }
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="fc" id="L261">            char ch = str.charAt(i);</span>
+<span class="fc bfc" id="L262" title="All 10 branches covered.">            if (ch &lt; 0x20 || ch == 0x7f || ch == ' ' || ch == ' ' || ch == '﻿') {</span>
+<span class="fc" id="L263">                return true;</span>
+            }
+        }
+<span class="fc" id="L266">        return false;</span>
+    }
+
+    // ------------------------------------------- line builder ------------------------------------------
+
+    private static final class Lines {
+        private final Marks marks;
+<span class="fc" id="L273">        private final List&lt;List&lt;DumpToken&gt;&gt; lines = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L274">        private List&lt;DumpToken&gt; current = new ArrayList&lt;&gt;();</span>
+        private boolean readOnly;
+        private boolean highlighted;
+
+<span class="fc" id="L278">        Lines(Marks marks) {</span>
+<span class="fc" id="L279">            this.marks = marks;</span>
+<span class="fc" id="L280">        }</span>
+
+        void add(DumpToken token) {
+<span class="fc" id="L283">            current.add(token.marked(readOnly, highlighted));</span>
+<span class="fc" id="L284">        }</span>
+
+        /** the tokens of the key of the property at that pointer, with the marks of that key */
+        void key(String at, DumpToken... tokens) {
+<span class="pc bpc" id="L288" title="1 of 4 branches missed.">            boolean keyReadOnly = readOnly || marks.readOnlyKeys().contains(at);</span>
+<span class="fc bfc" id="L289" title="All 4 branches covered.">            boolean keyHighlighted = highlighted || marks.highlightKeys().contains(at);</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">            for (DumpToken token : tokens) {</span>
+<span class="fc" id="L291">                current.add(token.marked(keyReadOnly, keyHighlighted));</span>
+            }
+<span class="fc" id="L293">        }</span>
+
+        /** starts the value at that pointer: its marks and the marks around it; gives what to restore */
+        boolean[] enter(String at) {
+<span class="fc" id="L297">            boolean[] outer = {readOnly, highlighted};</span>
+<span class="fc" id="L298">            readOnly |= marks.readOnlyValues().contains(at);</span>
+<span class="fc" id="L299">            highlighted |= marks.highlightValues().contains(at);</span>
+<span class="fc" id="L300">            return outer;</span>
+        }
+
+        void leave(boolean[] outer) {
+<span class="fc" id="L304">            readOnly = outer[0];</span>
+<span class="fc" id="L305">            highlighted = outer[1];</span>
+<span class="fc" id="L306">        }</span>
+
+        void newLine(int depth) {
+<span class="fc" id="L309">            lines.add(current);</span>
+<span class="fc" id="L310">            current = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">            if (depth &gt; 0) {</span>
+<span class="fc" id="L312">                current.add(DumpToken.space(INDENT.repeat(depth)));</span>
+            }
+<span class="fc" id="L314">        }</span>
+
+        List&lt;List&lt;DumpToken&gt;&gt; done() {
+<span class="fc" id="L317">            lines.add(current);</span>
+<span class="fc" id="L318">            return lines.stream().map(List::copyOf).toList();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

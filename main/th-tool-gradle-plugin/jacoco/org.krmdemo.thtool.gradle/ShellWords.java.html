@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShellWords.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool-gradle-plugin JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool-gradle-plugin</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.gradle</a> &gt; <span class="el_source">ShellWords.java</span></div><h1>ShellWords.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.gradle;
+
+import org.gradle.api.InvalidUserDataException;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Splits a command line into words as a POSIX shell does: whitespace separates them, {@code '...'} keeps everything,
+ * {@code &quot;...&quot;} keeps everything except {@code \&quot;} and {@code \\}, a backslash outside quotes escapes the next
+ * character. The same rules as {@code -Dth-tool.args} of the Maven plugin.
+ */
+final class ShellWords {
+
+    private ShellWords() {
+    }
+
+    static List&lt;String&gt; split(String line) {
+<span class="nc" id="L19">        List&lt;String&gt; words = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L20">        StringBuilder word = new StringBuilder();</span>
+<span class="nc" id="L21">        boolean inWord = false;</span>
+<span class="nc" id="L22">        char quote = 0;</span>
+<span class="nc bnc" id="L23" title="All 2 branches missed.">        for (int i = 0; i &lt; line.length(); i++) {</span>
+<span class="nc" id="L24">            char c = line.charAt(i);</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">            if (quote == '\'') {</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">                if (c == '\'') {</span>
+<span class="nc" id="L27">                    quote = 0;</span>
+                } else {
+<span class="nc" id="L29">                    word.append(c);</span>
+                }
+<span class="nc bnc" id="L31" title="All 2 branches missed.">            } else if (quote == '&quot;') {</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">                if (c == '&quot;') {</span>
+<span class="nc" id="L33">                    quote = 0;</span>
+<span class="nc bnc" id="L34" title="All 8 branches missed.">                } else if (c == '\\' &amp;&amp; i + 1 &lt; line.length() &amp;&amp; (line.charAt(i + 1) == '&quot;' || line.charAt(i + 1) == '\\')) {</span>
+<span class="nc" id="L35">                    word.append(line.charAt(++i));</span>
+                } else {
+<span class="nc" id="L37">                    word.append(c);</span>
+                }
+<span class="nc bnc" id="L39" title="All 4 branches missed.">            } else if (c == '\'' || c == '&quot;') {</span>
+<span class="nc" id="L40">                quote = c;</span>
+<span class="nc" id="L41">                inWord = true;</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">            } else if (Character.isWhitespace(c)) {</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">                if (inWord) {</span>
+<span class="nc" id="L44">                    words.add(word.toString());</span>
+<span class="nc" id="L45">                    word.setLength(0);</span>
+<span class="nc" id="L46">                    inWord = false;</span>
+                }
+<span class="nc bnc" id="L48" title="All 4 branches missed.">            } else if (c == '\\' &amp;&amp; i + 1 &lt; line.length()) {</span>
+<span class="nc" id="L49">                word.append(line.charAt(++i));</span>
+<span class="nc" id="L50">                inWord = true;</span>
+            } else {
+<span class="nc" id="L52">                word.append(c);</span>
+<span class="nc" id="L53">                inWord = true;</span>
+            }
+        }
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (quote != 0) {</span>
+<span class="nc" id="L57">            throw new InvalidUserDataException(&quot;the quote &quot; + quote + &quot; is not closed in --args: &quot; + line);</span>
+        }
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (inWord) {</span>
+<span class="nc" id="L60">            words.add(word.toString());</span>
+        }
+<span class="nc" id="L62">        return words;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

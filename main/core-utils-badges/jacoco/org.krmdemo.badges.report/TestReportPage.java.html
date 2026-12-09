@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TestReportPage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils-badges JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-badges</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.badges.report</a> &gt; <span class="el_source">TestReportPage.java</span></div><h1>TestReportPage.java</h1><pre class="source lang-java linenums">package org.krmdemo.badges.report;
+
+import org.krmdemo.badges.report.TestRun.Attachment;
+import org.krmdemo.badges.report.TestRun.Counts;
+import org.krmdemo.badges.report.TestRun.Item;
+import org.krmdemo.badges.report.TestRun.Status;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * The test report of a module as one HTML page, without JavaScript: the runs of JUnit ({@link TestRun}), each class
+ * a section that opens, failures open from the start with their stack traces, and the files the tests published
+ * (pictures shown, text inline, other files linked). Three buttons show all tests, only the failed ones or only the
+ * skipped ones (CSS: radio buttons and {@code :has()}); the search of the browser finds text in closed sections too.
+ * Light and dark follow the system, or the page ({@code data-theme} or the class {@code dark} on {@code &lt;html&gt;}).
+ */
+public final class TestReportPage {
+
+    /** the largest text attachment shown inline; a larger one is linked */
+    static final long INLINE_TEXT_LIMIT = 256 * 1024;
+
+<span class="fc" id="L30">    private final StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L31">    private final java.util.Set&lt;String&gt; ids = new java.util.HashSet&lt;&gt;();</span>
+    private final Path outDir;
+    private final boolean expand;
+
+<span class="fc" id="L35">    private TestReportPage(Path outDir, boolean expand) {</span>
+<span class="fc" id="L36">        this.outDir = outDir.toAbsolutePath();</span>
+<span class="fc" id="L37">        this.expand = expand;</span>
+<span class="fc" id="L38">    }</span>
+
+    /**
+     * @param title  the title of the page
+     * @param runs   the runs of JUnit, like {@code test} and {@code integrationTest}
+     * @param outDir where the page goes: links to attached files are relative to it
+     * @param expand open every class and every test with files (a demo report), not only the failed ones
+     * @return the page
+     */
+    public static String html(String title, List&lt;TestRun&gt; runs, Path outDir, boolean expand) {
+<span class="fc" id="L48">        return new TestReportPage(outDir, expand).page(title, runs);</span>
+    }
+
+    /**
+     * @param title  the title of the page
+     * @param runs   the runs of JUnit
+     * @param file   the page to write; its directory is created
+     * @param expand see {@link #html(String, List, Path, boolean)}
+     */
+    public static void write(String title, List&lt;TestRun&gt; runs, Path file, boolean expand) {
+<span class="fc" id="L58">        Path dir = file.toAbsolutePath().getParent();</span>
+        try {
+<span class="fc" id="L60">            Files.createDirectories(dir);</span>
+<span class="fc" id="L61">            Files.writeString(file, html(title, runs, dir, expand), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L62">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L63">            throw new UncheckedIOException(&quot;could not write &quot; + file, ioEx);</span>
+<span class="fc" id="L64">        }</span>
+<span class="fc" id="L65">    }</span>
+
+    private String page(String title, List&lt;TestRun&gt; runs) {
+<span class="fc" id="L68">        Counts all = runs.stream().map(TestRun::counts).reduce(Counts.ZERO, Counts::plus);</span>
+<span class="fc" id="L69">        Duration time = runs.stream().map(TestRun::duration).reduce(Duration.ZERO, Duration::plus);</span>
+<span class="fc" id="L70">        sb.append(&quot;&lt;!DOCTYPE html&gt;\n&lt;html lang=\&quot;en\&quot;&gt;\n&lt;head&gt;\n&lt;meta charset=\&quot;utf-8\&quot;&gt;\n&quot;)</span>
+<span class="fc" id="L71">            .append(&quot;&lt;meta name=\&quot;viewport\&quot; content=\&quot;width=device-width, initial-scale=1\&quot;&gt;\n&quot;)</span>
+<span class="fc" id="L72">            .append(&quot;&lt;title&gt;&quot;).append(esc(title)).append(&quot;&lt;/title&gt;\n&lt;style&gt;\n&quot;).append(CSS).append(&quot;&lt;/style&gt;\n&lt;/head&gt;\n&lt;body&gt;\n&quot;)</span>
+<span class="fc" id="L73">            .append(&quot;&lt;input type=\&quot;radio\&quot; name=\&quot;cu-show\&quot; id=\&quot;cu-show-all\&quot; checked&gt;&quot;)</span>
+<span class="fc" id="L74">            .append(&quot;&lt;input type=\&quot;radio\&quot; name=\&quot;cu-show\&quot; id=\&quot;cu-show-failed\&quot;&gt;&quot;)</span>
+<span class="fc" id="L75">            .append(&quot;&lt;input type=\&quot;radio\&quot; name=\&quot;cu-show\&quot; id=\&quot;cu-show-skipped\&quot;&gt;\n&quot;)</span>
+<span class="fc" id="L76">            .append(&quot;&lt;main class=\&quot;cu-report\&quot;&gt;\n&lt;h1&gt;&quot;).append(esc(title)).append(&quot;&lt;/h1&gt;\n&quot;);</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        sb.append(&quot;&lt;p class=\&quot;cu-total &quot;).append(all.failed() &gt; 0 ? &quot;bad&quot; : &quot;ok&quot;).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">            .append(all.failed() &gt; 0 ? &quot;✘ &quot; : &quot;✔ &quot;).append(tests(all.total())).append(&quot;: &quot;)</span>
+<span class="fc" id="L79">            .append(all.passed()).append(&quot; passed, &quot;).append(all.failed()).append(&quot; failed, &quot;)</span>
+<span class="fc" id="L80">            .append(all.skipped()).append(&quot; skipped, in &quot;).append(duration(time)).append(&quot;&lt;/p&gt;\n&quot;);</span>
+<span class="fc" id="L81">        bar(all);</span>
+<span class="fc" id="L82">        sb.append(&quot;&lt;nav class=\&quot;cu-show\&quot;&gt;&lt;label for=\&quot;cu-show-all\&quot;&gt;all &quot;).append(all.total()).append(&quot;&lt;/label&gt;&quot;)</span>
+<span class="fc" id="L83">            .append(&quot;&lt;label for=\&quot;cu-show-failed\&quot;&gt;failed &quot;).append(all.failed()).append(&quot;&lt;/label&gt;&quot;)</span>
+<span class="fc" id="L84">            .append(&quot;&lt;label for=\&quot;cu-show-skipped\&quot;&gt;skipped &quot;).append(all.skipped()).append(&quot;&lt;/label&gt;&lt;/nav&gt;\n&quot;);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (runs.size() &gt; 1) {</span>
+<span class="fc" id="L86">            sb.append(&quot;&lt;table class=\&quot;cu-runs\&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;run&lt;/th&gt;&lt;th&gt;tests&lt;/th&gt;&lt;th&gt;passed&lt;/th&gt;&lt;th&gt;failed&lt;/th&gt;&quot;)</span>
+<span class="fc" id="L87">                .append(&quot;&lt;th&gt;skipped&lt;/th&gt;&lt;th&gt;time&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;\n&quot;);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (TestRun run : runs) {</span>
+<span class="fc" id="L89">                Counts c = run.counts();</span>
+<span class="fc" id="L90">                sb.append(&quot;&lt;tr&gt;&lt;td&gt;&lt;a href=\&quot;#&quot;).append(esc(anchor(run.name()))).append(&quot;\&quot;&gt;&quot;).append(esc(run.name()))</span>
+<span class="fc" id="L91">                    .append(&quot;&lt;/a&gt;&lt;/td&gt;&lt;td&gt;&quot;).append(c.total()).append(&quot;&lt;/td&gt;&lt;td&gt;&quot;).append(c.passed())</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">                    .append(&quot;&lt;/td&gt;&lt;td&quot;).append(c.failed() &gt; 0 ? &quot; class=\&quot;bad\&quot;&quot; : &quot;&quot;).append(&quot;&gt;&quot;).append(c.failed())</span>
+<span class="fc" id="L93">                    .append(&quot;&lt;/td&gt;&lt;td&gt;&quot;).append(c.skipped()).append(&quot;&lt;/td&gt;&lt;td&gt;&quot;).append(duration(run.duration()))</span>
+<span class="fc" id="L94">                    .append(&quot;&lt;/td&gt;&lt;/tr&gt;\n&quot;);</span>
+<span class="fc" id="L95">            }</span>
+<span class="fc" id="L96">            sb.append(&quot;&lt;/tbody&gt;&lt;/table&gt;\n&quot;);</span>
+        }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (TestRun run : runs) {</span>
+<span class="fc" id="L99">            Counts c = run.counts();</span>
+<span class="fc" id="L100">            sb.append(&quot;&lt;section id=\&quot;&quot;).append(esc(anchor(run.name()))).append(&quot;\&quot;&gt;\n&lt;h2&gt;&quot;).append(esc(run.name()))</span>
+<span class="fc" id="L101">                .append(&quot; &lt;small&gt;&quot;).append(summary(c)).append(&quot;, &quot;).append(duration(run.duration())).append(&quot;&lt;/small&gt;&lt;/h2&gt;\n&quot;);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (Item engine : run.roots()) {</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                if (run.roots().size() &gt; 1) {</span>
+<span class="nc" id="L104">                    sb.append(&quot;&lt;h3&gt;&quot;).append(esc(engine.name())).append(&quot;&lt;/h3&gt;\n&quot;);</span>
+                }
+<span class="pc bpc" id="L106" title="3 of 4 branches missed.">                if (engine.status().bad() &amp;&amp; !engine.reason().isEmpty()) {</span>
+<span class="nc" id="L107">                    sb.append(&quot;&lt;pre class=\&quot;cu-trace\&quot;&gt;&quot;).append(esc(engine.reason())).append(&quot;&lt;/pre&gt;\n&quot;);</span>
+                }
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                for (Item child : engine.children()) {</span>
+<span class="fc" id="L110">                    item(run, child, 0, List.of());</span>
+<span class="fc" id="L111">                }</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">                if (engine.children().isEmpty()) {</span>
+<span class="nc" id="L113">                    sb.append(&quot;&lt;p class=\&quot;cu-none\&quot;&gt;no tests&lt;/p&gt;\n&quot;);</span>
+                }
+<span class="fc" id="L115">            }</span>
+<span class="fc" id="L116">            sb.append(&quot;&lt;/section&gt;\n&quot;);</span>
+<span class="fc" id="L117">        }</span>
+<span class="pc bpc" id="L118" title="2 of 4 branches missed.">        if (!runs.isEmpty() &amp;&amp; !runs.getFirst().system().isEmpty()) {</span>
+<span class="fc" id="L119">            sb.append(&quot;&lt;footer&gt;&quot;);</span>
+<span class="fc" id="L120">            String sep = &quot;&quot;;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (Map.Entry&lt;String, String&gt; e : runs.getFirst().system().entrySet()) {</span>
+<span class="fc" id="L122">                sb.append(sep).append(esc(e.getKey())).append(&quot; &lt;code&gt;&quot;)</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                    .append(esc(e.getKey().equals(&quot;commit&quot;) ? e.getValue().substring(0, Math.min(12, e.getValue().length())) : e.getValue()))</span>
+<span class="fc" id="L124">                    .append(&quot;&lt;/code&gt;&quot;);</span>
+<span class="fc" id="L125">                sep = &quot; · &quot;;</span>
+<span class="fc" id="L126">            }</span>
+<span class="fc" id="L127">            sb.append(&quot;&lt;/footer&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L129">        sb.append(&quot;&lt;/main&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n&quot;);</span>
+<span class="fc" id="L130">        return sb.toString();</span>
+    }
+
+    private void bar(Counts c) {
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (c.total() == 0) {</span>
+<span class="nc" id="L135">            return;</span>
+        }
+<span class="fc" id="L137">        sb.append(&quot;&lt;div class=\&quot;cu-bar\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(summary(c)).append(&quot;\&quot;&gt;&quot;);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (Object[] part : new Object[][] {{&quot;ok&quot;, c.passed()}, {&quot;bad&quot;, c.failed()}, {&quot;skip&quot;, c.skipped()}}) {</span>
+<span class="fc" id="L139">            long n = (Long) part[1];</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if (n &gt; 0) {</span>
+<span class="fc" id="L141">                sb.append(&quot;&lt;span class=\&quot;&quot;).append(part[0]).append(&quot;\&quot; style=\&quot;flex-grow:&quot;).append(n).append(&quot;\&quot;&gt;&lt;/span&gt;&quot;);</span>
+            }
+        }
+<span class="fc" id="L144">        sb.append(&quot;&lt;/div&gt;\n&quot;);</span>
+<span class="fc" id="L145">    }</span>
+
+    private void item(TestRun run, Item item, int depth, List&lt;String&gt; parentTags) {
+<span class="fc" id="L148">        Counts c = item.counts();</span>
+<span class="pc bpc" id="L149" title="1 of 6 branches missed.">        String classes = (item.test() ? &quot;cu-t &quot; : &quot;cu-c &quot;) + state(item.test() || skipped(item) ? item.status() : null, item)</span>
+<span class="pc bpc" id="L150" title="1 of 4 branches missed.">            + (c.skipped() &gt; 0 || skipped(item) ? &quot; has-skip&quot; : &quot;&quot;);</span>
+<span class="pc bpc" id="L151" title="2 of 8 branches missed.">        boolean folds = !item.test() || !item.attachments().isEmpty() || !item.entries().isEmpty() || !item.reason().isEmpty();</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (!folds) {</span>
+<span class="nc" id="L153">            sb.append(&quot;&lt;div class=\&quot;&quot;).append(classes).append(&quot;\&quot;&gt;&quot;);</span>
+<span class="nc" id="L154">            head(item, c, parentTags);</span>
+<span class="nc" id="L155">            sb.append(&quot;&lt;/div&gt;\n&quot;);</span>
+<span class="nc" id="L156">            return;</span>
+        }
+<span class="pc bpc" id="L158" title="1 of 8 branches missed.">        boolean open = item.bad() || expand || (item.test() &amp;&amp; !item.reason().isEmpty()</span>
+<span class="pc bpc" id="L159" title="3 of 4 branches missed.">            &amp;&amp; item.status() != Status.SKIPPED &amp;&amp; item.status() != Status.ABORTED);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        sb.append(&quot;&lt;details class=\&quot;&quot;).append(classes).append(&quot;\&quot;&quot;).append(open ? &quot; open&quot; : &quot;&quot;).append(&quot;&gt;&lt;summary&gt;&quot;);</span>
+<span class="fc" id="L161">        head(item, c, parentTags);</span>
+<span class="fc" id="L162">        sb.append(&quot;&lt;/summary&gt;\n&lt;div class=\&quot;cu-body\&quot;&quot;);</span>
+<span class="pc bpc" id="L163" title="2 of 8 branches missed.">        if (!item.test() &amp;&amp; item.methodName().isEmpty() &amp;&amp; !item.className().isEmpty() &amp;&amp; ids.add(item.className())) {</span>
+            // the links of {@cu.tested}: a link to something inside a closed &lt;details&gt; opens it
+<span class="fc" id="L165">            sb.append(&quot; id=\&quot;&quot;).append(esc(classAnchor(item.className()))).append('&quot;');</span>
+        }
+<span class="fc" id="L167">        sb.append(&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (!item.reason().isEmpty()) {</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            sb.append(&quot;&lt;pre class=\&quot;cu-trace&quot;).append(item.status().bad() ? &quot; bad&quot; : &quot;&quot;).append(&quot;\&quot;&gt;&quot;)</span>
+<span class="fc" id="L170">                .append(esc(item.reason())).append(&quot;&lt;/pre&gt;\n&quot;);</span>
+        }
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; e : item.entries().entrySet()) {</span>
+<span class="fc" id="L173">            sb.append(&quot;&lt;div class=\&quot;cu-entry\&quot;&gt;&lt;b&gt;&quot;).append(esc(e.getKey())).append(&quot;&lt;/b&gt; &lt;pre&gt;&quot;)</span>
+<span class="fc" id="L174">                .append(esc(e.getValue())).append(&quot;&lt;/pre&gt;&lt;/div&gt;\n&quot;);</span>
+<span class="fc" id="L175">        }</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (!item.attachments().isEmpty()) {</span>
+<span class="fc" id="L177">            sb.append(&quot;&lt;div class=\&quot;cu-files\&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            for (Attachment a : item.attachments()) {</span>
+<span class="fc" id="L179">                attachment(run, a);</span>
+<span class="fc" id="L180">            }</span>
+<span class="fc" id="L181">            sb.append(&quot;&lt;/div&gt;\n&quot;);</span>
+        }
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (Item child : item.children()) {</span>
+<span class="fc" id="L184">            item(run, child, depth + 1, item.tags());</span>
+<span class="fc" id="L185">        }</span>
+<span class="fc" id="L186">        sb.append(&quot;&lt;/div&gt;&lt;/details&gt;\n&quot;);</span>
+<span class="fc" id="L187">    }</span>
+
+    private void head(Item item, Counts c, List&lt;String&gt; parentTags) {
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        Status shown = item.test() ? item.status() : item.bad() ? Status.FAILED</span>
+<span class="pc bnc" id="L191" title="All 6 branches missed.">            : skipped(item) || c.total() &gt; 0 &amp;&amp; c.passed() == 0 ? Status.SKIPPED : Status.SUCCESSFUL;</span>
+<span class="fc" id="L192">        sb.append(&quot;&lt;span class=\&quot;cu-st\&quot;&gt;&quot;).append(icon(shown)).append(&quot;&lt;/span&gt; &lt;span class=\&quot;cu-name\&quot;&quot;)</span>
+<span class="fc bfc" id="L193" title="All 4 branches covered.">            .append(item.className().isEmpty() || !item.methodName().isEmpty() ? &quot;&quot; : &quot; title=\&quot;&quot; + esc(item.className()) + &quot;\&quot;&quot;)</span>
+<span class="fc" id="L194">            .append(&quot;&gt;&quot;).append(esc(item.name())).append(&quot;&lt;/span&gt;&quot;);</span>
+<span class="fc bfc" id="L195" title="All 4 branches covered.">        for (String tag : item.tags().stream().filter(t -&gt; !parentTags.contains(t)).toList()) {</span>
+<span class="fc" id="L196">            sb.append(&quot; &lt;span class=\&quot;cu-tag\&quot;&gt;&quot;).append(esc(tag)).append(&quot;&lt;/span&gt;&quot;);</span>
+<span class="fc" id="L197">        }</span>
+<span class="fc" id="L198">        sb.append(&quot; &lt;span class=\&quot;cu-meta\&quot;&gt;&quot;);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (!item.test()) {</span>
+<span class="fc" id="L200">            sb.append(summary(c)).append(&quot;, &quot;);</span>
+        }
+<span class="fc" id="L202">        sb.append(duration(item.duration())).append(&quot;&lt;/span&gt;&quot;);</span>
+<span class="fc" id="L203">    }</span>
+
+    private void attachment(TestRun run, Attachment a) {
+<span class="fc" id="L206">        Path file = run.dir().resolve(a.path());</span>
+<span class="fc" id="L207">        String href = href(file);</span>
+<span class="fc" id="L208">        String caption = caption(a.fileName());</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        if (a.image()) {</span>
+<span class="fc" id="L210">            sb.append(&quot;&lt;figure&gt;&lt;a href=\&quot;&quot;).append(href).append(&quot;\&quot;&gt;&lt;img src=\&quot;&quot;).append(href)</span>
+<span class="fc" id="L211">                .append(&quot;\&quot; alt=\&quot;&quot;).append(esc(caption)).append(&quot;\&quot; loading=\&quot;lazy\&quot;&gt;&lt;/a&gt;&lt;figcaption&gt;&quot;)</span>
+<span class="fc" id="L212">                .append(esc(caption)).append(&quot;&lt;/figcaption&gt;&lt;/figure&gt;\n&quot;);</span>
+<span class="pc bpc" id="L213" title="3 of 6 branches missed.">        } else if (a.text() &amp;&amp; !a.mediaType().contains(&quot;html&quot;) &amp;&amp; size(file) &lt;= INLINE_TEXT_LIMIT) {</span>
+<span class="fc" id="L214">            sb.append(&quot;&lt;details class=\&quot;cu-text\&quot; open&gt;&lt;summary&gt;&quot;).append(esc(caption)).append(&quot;&lt;/summary&gt;&lt;pre&gt;&quot;)</span>
+<span class="fc" id="L215">                .append(esc(read(file))).append(&quot;&lt;/pre&gt;&lt;/details&gt;\n&quot;);</span>
+        } else {
+<span class="nc" id="L217">            sb.append(&quot;&lt;p class=\&quot;cu-link\&quot;&gt;&lt;a href=\&quot;&quot;).append(href).append(&quot;\&quot;&gt;&quot;).append(esc(caption))</span>
+<span class="nc" id="L218">                .append(&quot;&lt;/a&gt; &lt;span class=\&quot;cu-meta\&quot;&gt;&quot;).append(esc(a.mediaType())).append(&quot;&lt;/span&gt;&lt;/p&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L220">    }</span>
+
+    /** {@code 2-picture--parabola.svg} becomes {@code picture: parabola.svg}; {@code .txt} after a name with a type goes */
+    static String caption(String fileName) {
+<span class="fc" id="L224">        String name = fileName.replaceFirst(&quot;^\\d+-&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (name.matches(&quot;.*\\.[a-z]+\\.txt&quot;)) {</span>
+<span class="fc" id="L226">            name = name.substring(0, name.length() - 4);</span>
+        }
+<span class="fc" id="L228">        int sep = name.indexOf(&quot;--&quot;);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        return sep &lt; 0 ? name : name.substring(0, sep).replace('-', ' ') + &quot;: &quot; + name.substring(sep + 2);</span>
+    }
+
+    private String href(Path file) {
+<span class="fc" id="L233">        String rel = outDir.relativize(file.toAbsolutePath()).toString().replace('\\', '/');</span>
+<span class="fc" id="L234">        StringBuilder url = new StringBuilder();</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (byte b : rel.getBytes(StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L236">            int ch = b &amp; 0xFF;</span>
+<span class="pc bpc" id="L237" title="1 of 6 branches missed.">            if (Character.isLetterOrDigit(ch) &amp;&amp; ch &lt; 0x80 || &quot;-._~/&quot;.indexOf(ch) &gt;= 0) {</span>
+<span class="fc" id="L238">                url.append((char) ch);</span>
+            } else {
+<span class="fc" id="L240">                url.append('%').append(String.format(Locale.ROOT, &quot;%02X&quot;, ch));</span>
+            }
+        }
+<span class="fc" id="L243">        return url.toString();</span>
+    }
+
+    private static long size(Path file) {
+        try {
+<span class="fc" id="L248">            return Files.size(file);</span>
+<span class="nc" id="L249">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L250">            return Long.MAX_VALUE;</span>
+        }
+    }
+
+    private static String read(Path file) {
+        try {
+<span class="fc" id="L256">            return Files.readString(file, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L257">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L258">            return &quot;(could not read &quot; + file.getFileName() + &quot;)&quot;;</span>
+        }
+    }
+
+    /** a container that did not run at all: disabled, or its assumption was not met */
+    private static boolean skipped(Item item) {
+<span class="pc bpc" id="L264" title="2 of 4 branches missed.">        return item.status() == Status.SKIPPED || item.status() == Status.ABORTED;</span>
+    }
+
+    private static String state(Status status, Item item) {
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        if (status == null) {</span>
+<span class="pc bpc" id="L269" title="1 of 2 branches missed.">            return item.bad() ? &quot;bad&quot; : &quot;ok&quot;;</span>
+        }
+<span class="fc bfc" id="L271" title="All 3 branches covered.">        return switch (status) {</span>
+<span class="fc" id="L272">            case SUCCESSFUL -&gt; &quot;ok&quot;;</span>
+<span class="fc" id="L273">            case FAILED, UNKNOWN -&gt; &quot;bad&quot;;</span>
+<span class="fc" id="L274">            case SKIPPED, ABORTED -&gt; &quot;skip&quot;;</span>
+        };
+    }
+
+    private static String icon(Status status) {
+<span class="pc bpc" id="L279" title="1 of 4 branches missed.">        return switch (status) {</span>
+<span class="fc" id="L280">            case SUCCESSFUL -&gt; &quot;✔&quot;;</span>
+<span class="fc" id="L281">            case FAILED -&gt; &quot;✘&quot;;</span>
+<span class="nc" id="L282">            case UNKNOWN -&gt; &quot;?&quot;;</span>
+<span class="fc" id="L283">            case SKIPPED, ABORTED -&gt; &quot;–&quot;;</span>
+        };
+    }
+
+    static String summary(Counts c) {
+<span class="fc" id="L288">        String text = tests(c.total());</span>
+<span class="pc bpc" id="L289" title="1 of 2 branches missed.">        if (c.failed() &gt; 0) {</span>
+<span class="fc" id="L290">            text += &quot;, &quot; + c.failed() + &quot; failed&quot;;</span>
+        }
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">        if (c.skipped() &gt; 0) {</span>
+<span class="fc" id="L293">            text += &quot;, &quot; + c.skipped() + &quot; skipped&quot;;</span>
+        }
+<span class="fc" id="L295">        return text;</span>
+    }
+
+    private static String tests(long n) {
+<span class="pc bpc" id="L299" title="1 of 2 branches missed.">        return n + (n == 1 ? &quot; test&quot; : &quot; tests&quot;);</span>
+    }
+
+    /**
+     * @param d a duration
+     * @return {@code 12 ms}, {@code 1.3 s} or {@code 2 min 5 s}
+     */
+    static String duration(Duration d) {
+<span class="fc" id="L307">        long ms = d.toMillis();</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        if (ms &lt; 1000) {</span>
+<span class="fc" id="L309">            return ms + &quot; ms&quot;;</span>
+        }
+<span class="fc bfc" id="L311" title="All 2 branches covered.">        if (ms &lt; 60_000) {</span>
+<span class="fc" id="L312">            return String.format(Locale.ROOT, &quot;%.1f s&quot;, ms / 1000.0);</span>
+        }
+<span class="fc" id="L314">        return ms / 60_000 + &quot; min &quot; + (ms % 60_000) / 1000 + &quot; s&quot;;</span>
+    }
+
+    /**
+     * @param className a test class, like {@code org.krmdemo.core.StringsTest}
+     * @return the id of its section in the page: {@code index.html#c-org.krmdemo.core.StringsTest} opens on it
+     */
+    public static String classAnchor(String className) {
+<span class="fc" id="L322">        return &quot;c-&quot; + className;</span>
+    }
+
+    private static String anchor(String name) {
+<span class="fc" id="L326">        return &quot;run-&quot; + name.replaceAll(&quot;[^A-Za-z0-9_-]&quot;, &quot;-&quot;);</span>
+    }
+
+    static String esc(String s) {
+<span class="fc" id="L330">        return s.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;).replace(&quot;\&quot;&quot;, &quot;&amp;quot;&quot;);</span>
+    }
+
+    static final String CSS = &quot;&quot;&quot;
+        :root { color-scheme: light dark;
+          --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
+          --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme=&quot;light&quot;]):not(.light) {
+          --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
+          --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; } }
+        :root[data-theme=&quot;dark&quot;], :root.dark {
+          --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
+          --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; }
+        body { margin: 0; background: var(--bg); color: var(--fg);
+          font: 15px/1.45 system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif; }
+        body &gt; input[name=&quot;cu-show&quot;] { position: absolute; opacity: 0; pointer-events: none; }
+        .cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; }
+        h1 { font-size: 1.6em; margin: .4em 0 .2em; } h2 { font-size: 1.25em; margin: 1.4em 0 .5em; }
+        h2 small, .cu-meta { color: var(--mute); font-weight: normal; font-size: .85em; }
+        a { color: var(--link); }
+        .ok &gt; .cu-st, .ok &gt; summary &gt; .cu-st, .cu-total.ok { color: var(--ok); }
+        .bad &gt; .cu-st, .bad &gt; summary &gt; .cu-st, .cu-total.bad, td.bad { color: var(--bad); }
+        .skip &gt; .cu-st, .skip &gt; summary &gt; .cu-st { color: var(--skip); }
+        .cu-total { font-size: 1.1em; font-weight: 600; margin: .3em 0; }
+        .cu-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 12px; background: var(--line); }
+        .cu-bar .ok { background: var(--ok); } .cu-bar .bad { background: var(--bad); } .cu-bar .skip { background: var(--skip); }
+        .cu-show label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+          border-radius: 14px; cursor: pointer; user-select: none; }
+        #cu-show-all:checked ~ main label[for=&quot;cu-show-all&quot;], #cu-show-failed:checked ~ main label[for=&quot;cu-show-failed&quot;],
+        #cu-show-skipped:checked ~ main label[for=&quot;cu-show-skipped&quot;] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+        #cu-show-all:focus-visible ~ main label[for=&quot;cu-show-all&quot;], #cu-show-failed:focus-visible ~ main label[for=&quot;cu-show-failed&quot;],
+        #cu-show-skipped:focus-visible ~ main label[for=&quot;cu-show-skipped&quot;] { outline: 2px solid var(--link); }
+        #cu-show-failed:checked ~ main .cu-t:not(.bad), #cu-show-failed:checked ~ main .cu-c:not(.bad),
+        #cu-show-skipped:checked ~ main .cu-t:not(.skip), #cu-show-skipped:checked ~ main .cu-c:not(.has-skip) { display: none; }
+        .cu-runs { border-collapse: collapse; margin: 14px 0; }
+        .cu-runs th, .cu-runs td { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+        .cu-runs th:first-child, .cu-runs td:first-child { text-align: left; }
+        details { margin: 0; } summary { cursor: pointer; padding: 3px 0; }
+        .cu-c { border-top: 1px solid var(--line); }
+        .cu-c &gt; summary .cu-name { font-weight: 600; }
+        .cu-body { padding-left: 22px; scroll-margin-top: 2.5em; }
+        .cu-t { padding: 2px 0; }
+        .cu-st { display: inline-block; width: 1.1em; text-align: center; font-weight: bold; }
+        .cu-tag { font-size: .75em; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; color: var(--mute); }
+        pre { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow: auto;
+          font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 4px 0 8px; max-height: 32em; }
+        pre.cu-trace.bad { background: var(--bad-bg); }
+        .cu-files { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 6px 0; }
+        .cu-files &gt; details.cu-text { flex: 1 1 100%; }
+        figure { margin: 0; max-width: 100%; } figure img { max-width: 100%; height: auto; display: block; }
+        figcaption, .cu-text &gt; summary { font-size: .8em; color: var(--mute); }
+        .cu-link { margin: 0; }
+        .cu-none { color: var(--mute); }
+        footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
+        &quot;&quot;&quot;;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

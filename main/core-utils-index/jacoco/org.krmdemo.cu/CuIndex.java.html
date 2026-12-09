@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuIndex.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils-index JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-index</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.cu</a> &gt; <span class="el_source">CuIndex.java</span></div><h1>CuIndex.java</h1><pre class="source lang-java linenums">package org.krmdemo.cu;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * The index of utility classes for the template variable {@code cu}: the resource {@value #RESOURCE}
+ * in any jar or directory of the class path. {@link CuProcessor} writes it from {@link CU}
+ * annotations; it can also be written by hand. One class per line:
+ * &lt;pre&gt;
+ * # class name                           namespace   mode
+ * org.krmdemo.core.text.CuStrings      CuStrings flat
+ * org.apache.commons.lang3.StringUtils   StringUtils nested
+ * &lt;/pre&gt;
+ * The namespace and the mode are optional (the simple class name and {@code flat}).
+ * This is the same idea as &lt;a href=&quot;https://github.com/atteo/classindex&quot;&gt;ClassIndex&lt;/a&gt; and
+ * {@link java.util.ServiceLoader}, but for classes with static methods only: nothing is instantiated,
+ * no interface is needed, and the index has no run-time dependency besides the JDK.
+ */
+public final class CuIndex {
+
+    /** The path of the index resource in a jar or a class directory. */
+    public static final String RESOURCE = &quot;META-INF/cu/utilities&quot;;
+
+    /**
+     * One line of the index.
+     *
+     * @param className the binary name of the class ({@code a.b.Outer$Inner} for a nested class)
+     * @param namespace the name of the namespace in {@code cu}
+     * @param flat      whether the methods are also available right on {@code cu}
+     * @param origin    where the line comes from (for messages)
+     */
+<span class="fc" id="L43">    public record Entry(String className, String namespace, boolean flat, String origin) {</span>
+
+        /** @return the line of the index for this entry (without {@link #origin}) */
+        public String toLine() {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            return className + &quot; &quot; + namespace + &quot; &quot; + (flat ? &quot;flat&quot; : &quot;nested&quot;);</span>
+        }
+    }
+
+    private CuIndex() {
+    }
+
+    /**
+     * Reads every {@value #RESOURCE} visible to the class loader, in class path order.
+     *
+     * @param classLoader the class loader to look in
+     * @return all entries (an entry may appear more than once, when two jars list the same class)
+     */
+    public static List&lt;Entry&gt; load(ClassLoader classLoader) {
+<span class="fc" id="L61">        Objects.requireNonNull(classLoader, &quot;classLoader&quot;);</span>
+<span class="fc" id="L62">        List&lt;Entry&gt; entries = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (URL url : Collections.list(resources(classLoader))) {</span>
+<span class="fc" id="L65">                try (InputStream in = url.openStream()) {</span>
+<span class="fc" id="L66">                    entries.addAll(parse(in, url.toString()));</span>
+                }
+<span class="fc" id="L68">            }</span>
+<span class="nc" id="L69">        } catch (IOException ex) {</span>
+<span class="nc" id="L70">            throw new UncheckedIOException(&quot;cannot read &quot; + RESOURCE, ex);</span>
+<span class="fc" id="L71">        }</span>
+<span class="fc" id="L72">        return entries;</span>
+    }
+
+    private static Enumeration&lt;URL&gt; resources(ClassLoader classLoader) throws IOException {
+<span class="fc" id="L76">        return classLoader.getResources(RESOURCE);</span>
+    }
+
+    /**
+     * @param in     the content of an index
+     * @param origin where the content comes from (for messages)
+     * @return the entries of the index, in their order
+     * @throws IOException when the stream cannot be read
+     */
+    public static List&lt;Entry&gt; parse(InputStream in, String origin) throws IOException {
+<span class="fc" id="L86">        List&lt;Entry&gt; entries = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L87">        BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));</span>
+        String line;
+<span class="fc" id="L89">        int lineNumber = 0;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        while ((line = reader.readLine()) != null) {</span>
+<span class="fc" id="L91">            lineNumber++;</span>
+<span class="fc" id="L92">            Entry entry = parseLine(line, origin + &quot;:&quot; + lineNumber);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (entry != null) {</span>
+<span class="fc" id="L94">                entries.add(entry);</span>
+            }
+<span class="fc" id="L96">        }</span>
+<span class="fc" id="L97">        return entries;</span>
+    }
+
+    /**
+     * @param line   one line of an index
+     * @param origin where the line comes from (for messages)
+     * @return the entry, or {@code null} for an empty line or a comment
+     * @throws IllegalArgumentException when the line is malformed
+     */
+    public static Entry parseLine(String line, String origin) {
+<span class="fc" id="L107">        int hash = line.indexOf('#');</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        String content = (hash &gt;= 0 ? line.substring(0, hash) : line).strip();</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (content.isEmpty()) {</span>
+<span class="fc" id="L110">            return null;</span>
+        }
+<span class="fc" id="L112">        String[] parts = content.split(&quot;\\s+&quot;);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (parts.length &gt; 3) {</span>
+<span class="fc" id="L114">            throw new IllegalArgumentException(origin + &quot;: expected '&lt;class&gt; [namespace] [flat|nested]', got '&quot; + content + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L116">        String className = parts[0];</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        String namespace = parts.length &gt; 1 ? parts[1] : namespaceOf(className);</span>
+<span class="fc" id="L118">        boolean flat = true;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (parts.length &gt; 2) {</span>
+<span class="fc bfc" id="L120" title="All 3 branches covered.">            switch (parts[2]) {</span>
+<span class="fc" id="L121">                case &quot;flat&quot; -&gt; flat = true;</span>
+<span class="fc" id="L122">                case &quot;nested&quot; -&gt; flat = false;</span>
+<span class="fc" id="L123">                default -&gt; throw new IllegalArgumentException(</span>
+                    origin + &quot;: the mode must be 'flat' or 'nested', got '&quot; + parts[2] + &quot;'&quot;);
+            }
+        }
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (!isName(namespace)) {</span>
+<span class="fc" id="L128">            throw new IllegalArgumentException(origin + &quot;: '&quot; + namespace + &quot;' is not a valid namespace name&quot;);</span>
+        }
+<span class="fc" id="L130">        return new Entry(className, namespace, flat, origin);</span>
+    }
+
+    /**
+     * @param className a binary class name
+     * @return the simple name ({@code Inner} for {@code a.b.Outer$Inner})
+     */
+    public static String simpleName(String className) {
+<span class="fc" id="L138">        String name = className.substring(className.lastIndexOf('.') + 1);</span>
+<span class="fc" id="L139">        return name.substring(name.lastIndexOf('$') + 1);</span>
+    }
+
+    /**
+     * The default namespace of a class in {@code cu}: its simple name without the {@code Cu} prefix that
+     * core-utils puts on its entry points ({@code CuStrings} is {@code cu.Strings}, {@code CuPlot} is
+     * {@code cu.Plot}), so templates read the same as the domain they work on.
+     *
+     * @param className a binary class name
+     * @return the namespace name
+     */
+    public static String namespaceOf(String className) {
+<span class="fc" id="L151">        String name = simpleName(className);</span>
+<span class="fc bfc" id="L152" title="All 6 branches covered.">        return name.length() &gt; 2 &amp;&amp; name.startsWith(&quot;Cu&quot;) &amp;&amp; Character.isUpperCase(name.charAt(2)) ? name.substring(2) : name;</span>
+    }
+
+    /**
+     * @param name a candidate namespace name
+     * @return whether it can be used as {@code cu.&lt;name&gt;} in an expression
+     */
+    public static boolean isName(String name) {
+<span class="fc bfc" id="L160" title="All 6 branches covered.">        if (name == null || name.isEmpty() || !Character.isJavaIdentifierStart(name.charAt(0))) {</span>
+<span class="fc" id="L161">            return false;</span>
+        }
+<span class="fc" id="L163">        return name.chars().allMatch(Character::isJavaIdentifierPart);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

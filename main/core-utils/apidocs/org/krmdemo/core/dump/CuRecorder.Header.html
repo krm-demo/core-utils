@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/9c1039e5758e8670abc6771c969850cab600b505">21.47-SNAPSHOT &middot; sources at 9c1039e5758e</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6548c5975da84ed6e65bf4ec1f4b3f288af789bf">21.47-SNAPSHOT &middot; sources at 6548c5975da8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -62,12 +62,14 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(int,int,long,java.lang.String,java.lang.String,java.util.Map)" tabindex="0">Header(int, int, long, String, String, Map)</a></li>
+<li><a href="#%3Cinit%3E(int,int,long,java.lang.String,java.lang.String,java.util.Map,double)" tabindex="0">Header(int, int, long, String, String, Map, double)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#of(int,int)" tabindex="0">of(int, int)</a></li>
 <li><a href="#title(java.lang.String)" tabindex="0">title(String)</a></li>
+<li><a href="#idleLimit(double)" tabindex="0">idleLimit(double)</a></li>
 <li><a href="#command(java.lang.String)" tabindex="0">command(String)</a></li>
 <li><a href="#env(java.lang.String,java.lang.String)" tabindex="0">env(String, String)</a></li>
 <li><a href="#toString()" tabindex="0">toString()</a></li>
@@ -79,6 +81,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#title()" tabindex="0">title()</a></li>
 <li><a href="#command()" tabindex="0">command()</a></li>
 <li><a href="#env()" tabindex="0">env()</a></li>
+<li><a href="#idleLimit()" tabindex="0">idleLimit()</a></li>
 </ol>
 </li>
 </ol>
@@ -102,6 +105,8 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-title">title</span></code> - a title, like the command, or <code>null</code></dd>
 <dd><code><span id="param-command">command</span></code> - the command that printed the output, or <code>null</code></dd>
 <dd><code><span id="param-env">env</span></code> - environment of the recording, like <code>SHELL</code>, <code>TERM</code>, <code>TH_TOOL_SKIN</code></dd>
+<dd><code><span id="param-idleLimit">idleLimit</span></code> - pauses longer than this are shortened to it on playback, in seconds (<code>idle_time_limit</code>;
+                 0 - not given: players take their own, <a href="CuAnsi.html#cast(java.lang.String)"><code>CuAnsi.cast(String)</code></a> 2 seconds)</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -109,7 +114,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-51">CuRecorder.Header</a></span>(int&nbsp;width, int&nbsp;height, long&nbsp;timestamp, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;env)
+<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-55">CuRecorder.Header</a></span>(int&nbsp;width, int&nbsp;height, long&nbsp;timestamp, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;env, double&nbsp;idleLimit)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">The header of the recording: only keys of asciicast v2, so asciinema and other players read it.</div>
 </div>
@@ -130,7 +135,15 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;env)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(int,int,long,java.lang.String,java.lang.String,java.util.Map,double)" class="member-name-link">Header</a><wbr>(int&nbsp;width,
+ int&nbsp;height,
+ long&nbsp;timestamp,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;env,
+ double&nbsp;idleLimit)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates an instance of a <code>Header</code> record class.</div>
 </div>
 </div>
@@ -179,6 +192,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-height"><code>height</code></a> record component.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#idleLimit()" class="member-name-link">idleLimit</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-idleLimit"><code>idleLimit</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#idleLimit(double)" class="member-name-link">idleLimit</a><wbr>(double&nbsp;seconds)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(int,int)" class="member-name-link">of</a><wbr>(int&nbsp;width,
  int&nbsp;height)</code></div>
@@ -227,12 +248,26 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(int,int,long,java.lang.String,java.lang.String,java.util.Map)">
 <h3>Header</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">Header</a></span><wbr><span class="parameters">(int&nbsp;width,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-58">Header</a></span><wbr><span class="parameters">(int&nbsp;width,
  int&nbsp;height,
  long&nbsp;timestamp,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;env)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(int,int,long,java.lang.String,java.lang.String,java.util.Map,double)">
+<h3>Header</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">Header</a></span><wbr><span class="parameters">(int&nbsp;width,
+ int&nbsp;height,
+ long&nbsp;timestamp,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;env,
+ double&nbsp;idleLimit)</span></div>
 <div class="block">Creates an instance of a <code>Header</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -242,6 +277,7 @@ loadScripts(document, 'script');</script>
 <dd><code>title</code> - the value for the <a href="#param-title"><code>title</code></a> record component</dd>
 <dd><code>command</code> - the value for the <a href="#param-command"><code>command</code></a> record component</dd>
 <dd><code>env</code> - the value for the <a href="#param-env"><code>env</code></a> record component</dd>
+<dd><code>idleLimit</code> - the value for the <a href="#param-idleLimit"><code>idleLimit</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -258,7 +294,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="of(int,int)">
 <h3>of</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-58">of</a></span><wbr><span class="parameters">(int&nbsp;width,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-67">of</a></span><wbr><span class="parameters">(int&nbsp;width,
  int&nbsp;height)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -274,7 +310,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="title(java.lang.String)">
 <h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-63">title</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-72">title</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;title)</span></div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the same header with a title (<code>null</code> for none)</dd>
@@ -283,10 +319,22 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="idleLimit(double)">
+<h3>idleLimit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-77">idleLimit</a></span><wbr><span class="parameters">(double&nbsp;seconds)</span></div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the same header with <code>idle_time_limit</code> in seconds (0: none)</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="command(java.lang.String)">
 <h3>command</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-68">command</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-82">command</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;command)</span></div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the same header with the command (<code>null</code> for none)</dd>
@@ -298,7 +346,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="env(java.lang.String,java.lang.String)">
 <h3>env</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-73">env</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-87">env</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</span></div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -311,7 +359,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">toString</a></span>()</div>
 <div class="block">Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -326,7 +374,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="hashCode()">
 <h3>hashCode</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">hashCode</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">hashCode</a></span>()</div>
 <div class="block">Returns a hash code value for this object. The value is derived from the hash code of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -341,7 +389,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
 <div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>; primitive components are compared with the <code>compare</code> method from their corresponding wrapper classes.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -358,7 +406,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="width()">
 <h3>width</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">width</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">width</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-width"><code>width</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -371,7 +419,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="height()">
 <h3>height</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">height</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">height</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-height"><code>height</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -384,7 +432,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="timestamp()">
 <h3>timestamp</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">timestamp</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">timestamp</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-timestamp"><code>timestamp</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -397,7 +445,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="title()">
 <h3>title</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">title</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">title</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-title"><code>title</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -410,7 +458,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="command()">
 <h3>command</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">command</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">command</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-command"><code>command</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -423,11 +471,24 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="env()">
 <h3>env</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-51">env</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">env</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-env"><code>env</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-env"><code>env</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="idleLimit()">
+<h3>idleLimit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Header.html#line-55">idleLimit</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-idleLimit"><code>idleLimit</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-idleLimit"><code>idleLimit</code></a> record component</dd>
 </dl>
 </div>
 </section>

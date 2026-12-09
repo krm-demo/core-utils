@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/9c1039e5758e8670abc6771c969850cab600b505">21.47-SNAPSHOT &middot; sources at 9c1039e5758e</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6548c5975da84ed6e65bf4ec1f4b3f288af789bf">21.47-SNAPSHOT &middot; sources at 6548c5975da8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -62,6 +62,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(java.nio.file.Path,long,long,double,boolean)" tabindex="0">Summary(Path, long, long, double, boolean)</a></li>
+<li><a href="#%3Cinit%3E(java.nio.file.Path,long,long,double,boolean,int)" tabindex="0">Summary(Path, long, long, double, boolean, int)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -74,6 +75,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#lines()" tabindex="0">lines()</a></li>
 <li><a href="#seconds()" tabindex="0">seconds()</a></li>
 <li><a href="#truncated()" tabindex="0">truncated()</a></li>
+<li><a href="#marks()" tabindex="0">marks()</a></li>
 </ol>
 </li>
 </ol>
@@ -95,7 +97,8 @@ loadScripts(document, 'script');</script>
 <dd><code><span id="param-bytes">bytes</span></code> - how many bytes came</dd>
 <dd><code><span id="param-lines">lines</span></code> - how many lines (a last line without a line break counts too)</dd>
 <dd><code><span id="param-seconds">seconds</span></code> - from the start to the last chunk</dd>
-<dd><code><span id="param-truncated">truncated</span></code> - whether the recording stopped at its limit of bytes (the tee went on)</dd>
+<dd><code><span id="param-truncated">truncated</span></code> - whether the recording stopped at its limit of bytes or of time (the tee went on)</dd>
+<dd><code><span id="param-marks">marks</span></code> - how many markers (<code>"m"</code> events) were written</dd>
 </dl>
 <dl class="notes">
 <dt>Enclosing class:</dt>
@@ -103,7 +106,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-112">CuRecorder.Summary</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast, long&nbsp;bytes, long&nbsp;lines, double&nbsp;seconds, boolean&nbsp;truncated)
+<div class="type-signature"><span class="modifiers">public static record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.html#line-130">CuRecorder.Summary</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast, long&nbsp;bytes, long&nbsp;lines, double&nbsp;seconds, boolean&nbsp;truncated, int&nbsp;marks)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 <div class="block">What was recorded.</div>
 </div>
@@ -123,7 +126,14 @@ loadScripts(document, 'script');</script>
  long&nbsp;lines,
  double&nbsp;seconds,
  boolean&nbsp;truncated)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,long,long,double,boolean,int)" class="member-name-link">Summary</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
+ long&nbsp;bytes,
+ long&nbsp;lines,
+ double&nbsp;seconds,
+ boolean&nbsp;truncated,
+ int&nbsp;marks)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates an instance of a <code>Summary</code> record class.</div>
 </div>
 </div>
@@ -165,19 +175,24 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-lines"><code>lines</code></a> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#seconds()" class="member-name-link">seconds</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#marks()" class="member-name-link">marks</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <a href="#param-marks"><code>marks</code></a> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#seconds()" class="member-name-link">seconds</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-seconds"><code>seconds</code></a> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#truncated()" class="member-name-link">truncated</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#truncated()" class="member-name-link">truncated</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <a href="#param-truncated"><code>truncated</code></a> record component.</div>
 </div>
 </div>
@@ -201,11 +216,24 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.nio.file.Path,long,long,double,boolean)">
 <h3>Summary</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">Summary</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-132">Summary</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
  long&nbsp;bytes,
  long&nbsp;lines,
  double&nbsp;seconds,
  boolean&nbsp;truncated)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,long,long,double,boolean,int)">
+<h3>Summary</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">Summary</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;cast,
+ long&nbsp;bytes,
+ long&nbsp;lines,
+ double&nbsp;seconds,
+ boolean&nbsp;truncated,
+ int&nbsp;marks)</span></div>
 <div class="block">Creates an instance of a <code>Summary</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -214,6 +242,7 @@ loadScripts(document, 'script');</script>
 <dd><code>lines</code> - the value for the <a href="#param-lines"><code>lines</code></a> record component</dd>
 <dd><code>seconds</code> - the value for the <a href="#param-seconds"><code>seconds</code></a> record component</dd>
 <dd><code>truncated</code> - the value for the <a href="#param-truncated"><code>truncated</code></a> record component</dd>
+<dd><code>marks</code> - the value for the <a href="#param-marks"><code>marks</code></a> record component</dd>
 </dl>
 </div>
 </section>
@@ -230,7 +259,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-113">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-136">toString</a></span>()</div>
 <div class="block">Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -245,7 +274,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="hashCode()">
 <h3>hashCode</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">hashCode</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">hashCode</a></span>()</div>
 <div class="block">Returns a hash code value for this object. The value is derived from the hash code of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -260,7 +289,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
 <div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. Reference components are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>; primitive components are compared with the <code>compare</code> method from their corresponding wrapper classes.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -277,7 +306,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="cast()">
 <h3>cast</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">cast</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">cast</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-cast"><code>cast</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -290,7 +319,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="bytes()">
 <h3>bytes</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">bytes</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">bytes</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-bytes"><code>bytes</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -303,7 +332,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="lines()">
 <h3>lines</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">lines</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">lines</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-lines"><code>lines</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -316,7 +345,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="seconds()">
 <h3>seconds</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">seconds</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">seconds</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-seconds"><code>seconds</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -329,11 +358,24 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="truncated()">
 <h3>truncated</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-112">truncated</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">truncated</a></span>()</div>
 <div class="block">Returns the value of the <a href="#param-truncated"><code>truncated</code></a> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <a href="#param-truncated"><code>truncated</code></a> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="marks()">
+<h3>marks</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuRecorder.Summary.html#line-130">marks</a></span>()</div>
+<div class="block">Returns the value of the <a href="#param-marks"><code>marks</code></a> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <a href="#param-marks"><code>marks</code></a> record component</dd>
 </dl>
 </div>
 </section>

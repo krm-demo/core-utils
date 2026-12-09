@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaTeX.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">LaTeX.java</span></div><h1>LaTeX.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * One formula, written once in LaTeX, for every output, so LaTeX stays transparent: the template or the code says
+ * what the formula is, and each output asks for its own form, with the same colors, symbols and text everywhere.
+ * &lt;pre&gt;
+ *   [(${ cu.latex(f.latex).svg() })]                 an SVG picture: the letters are paths, no font is needed
+ *   [(${ cu.latex(f.latex).html() })]                the same SVG inline in an HTML page
+ *   &amp;lt;g th:utext=&quot;${ cu.latex(f.latex).size(28).paths(430, 132, 'middle') }&quot;/&amp;gt;   inside your own SVG
+ *   [(${ cu.latex(f.latex).md() })]                  $...$ for GitHub Markdown (its MathJax); colors C0..C9 as #hex
+ *   [(${ cu.latex(f.latex).mdBlock() })]             $$...$$ on a line of its own
+ *   [(${ cu.latex(f.latex).katex() })]               the LaTeX for KaTeX or MathJax in your own page
+ *   [(${ cu.latex(f.latex) })]                       plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
+ * &lt;/pre&gt;
+ * SVG and HTML come from one layout ({@link LaTeXLayout}: LaTeX's rules, Latin Modern glyphs as paths) and are identical
+ * in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same LaTeX, in the same
+ * Computer Modern style. {@link #text(String)} is the same for plain text in any language (no LaTeX in it).
+ */
+public final class LaTeX {
+
+<span class="fc" id="L28">    private static final Pattern COLOR = Pattern.compile(&quot;\\\\(?:color|textcolor)\\{\\s*([^}]*)}&quot;);</span>
+
+    private final String source;
+    private final double fontSize;
+    /** {@code null} - LaTeX math; {@link SvgGlyphs#RM}, {@link SvgGlyphs#BF} - plain text */
+    private final String textFont;
+
+<span class="fc" id="L35">    private LaTeX(String source, double fontSize, String textFont) {</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        this.source = source == null ? &quot;&quot; : source;</span>
+<span class="fc" id="L37">        this.fontSize = fontSize;</span>
+<span class="fc" id="L38">        this.textFont = textFont;</span>
+<span class="fc" id="L39">    }</span>
+
+    /**
+     * @param latex a formula in LaTeX (the subset of {@link LaTeXSvg}; colors with {@code \color{C3}{i}})
+     * @return the formula
+     */
+    public static LaTeX of(String latex) {
+<span class="fc" id="L46">        return new LaTeX(latex, 28, null);</span>
+    }
+
+    /**
+     * @param text plain text in any language (English, Russian, Spanish ...): every character as written
+     * @return the text, drawn with the same (Computer Modern) letters as the formulas
+     */
+    public static LaTeX text(String text) {
+<span class="fc" id="L54">        return new LaTeX(text, 16, SvgGlyphs.RM);</span>
+    }
+
+    /**
+     * @param size the font size of {@link #svg()}, {@link #html()} and {@link #paths}, in pixels
+     * @return the same formula at that size
+     */
+    public LaTeX size(double size) {
+<span class="fc" id="L62">        return new LaTeX(source, size, textFont);</span>
+    }
+
+    /**
+     * @param maxWidth the most it may take, px
+     * @return the same at a smaller size when it is wider (a long word of another language in a fixed card)
+     */
+    public LaTeX fit(double maxWidth) {
+<span class="fc" id="L70">        double w = width();</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">        return w &lt;= maxWidth || w == 0 ? this : size(fontSize * maxWidth / w);</span>
+    }
+
+    /** @return the same text in bold (for {@link #text(String)}; a formula uses {@code \mathbf{...}}) */
+    public LaTeX bold() {
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        return new LaTeX(source, fontSize, textFont == null ? null : SvgGlyphs.BF);</span>
+    }
+
+    /** @return the LaTeX (or the text) as written */
+    public String source() {
+<span class="fc" id="L81">        return source;</span>
+    }
+
+    private LaTeXLayout.Box box() {
+<span class="fc" id="L85">        return LaTeXLayout.layout(source, textFont);</span>
+    }
+
+    /**
+     * @param x      where it starts (its middle, its end: after {@code anchor})
+     * @param y      the baseline
+     * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}
+     * @return {@code &lt;path&gt;} elements for an SVG of your own; the default color is the fill of the parent
+     */
+    public String paths(double x, double y, String anchor) {
+<span class="fc" id="L95">        return LaTeXLayout.svg(box(), x, y, fontSize, anchor);</span>
+    }
+
+    /**
+     * @param x where it starts
+     * @param y the baseline
+     * @return {@code &lt;path&gt;} elements, see {@link #paths(double, double, String)}
+     */
+    public String paths(double x, double y) {
+<span class="nc" id="L104">        return paths(x, y, &quot;start&quot;);</span>
+    }
+
+    /** @return the width, in pixels at {@link #size(double)} */
+    public double width() {
+<span class="fc" id="L109">        return box().w * fontSize;</span>
+    }
+
+    /** @return the height above the baseline, in pixels */
+    public double ascent() {
+<span class="fc" id="L114">        return box().h * fontSize;</span>
+    }
+
+    /** @return the depth below the baseline, in pixels */
+    public double descent() {
+<span class="nc" id="L119">        return box().d * fontSize;</span>
+    }
+
+    /** @return plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
+    public String plain() {
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        return textFont != null ? source : LaTeXSvg.toPlain(source);</span>
+    }
+
+    /** @return the LaTeX for MathJax and KaTeX: the same formula, colors C0..C9 as #hex */
+    public String katex() {
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        return textFont != null ? &quot;\\text{&quot; + source.replaceAll(&quot;([{}$%#&amp;_\\\\])&quot;, &quot;\\\\$1&quot;) + &quot;}&quot; : LaTeXSvg.mathJax(source);</span>
+    }
+
+    /** @return {@code $...$}: inline math of GitHub Markdown (the text itself for {@link #text(String)}) */
+    public String md() {
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        return textFont != null ? source : &quot;$&quot; + katex() + &quot;$&quot;;</span>
+    }
+
+    /** @return {@code $$...$$}: display math of GitHub Markdown */
+    public String mdBlock() {
+<span class="fc" id="L139">        return &quot;$$&quot; + katex() + &quot;$$&quot;;</span>
+    }
+
+    /**
+     * @return the colors of the formula as CSS colors (#hex for C0..C9), in order: the same in every output
+     */
+    public Set&lt;String&gt; colors() {
+<span class="fc" id="L146">        Set&lt;String&gt; colors = new LinkedHashSet&lt;&gt;();</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (textFont == null) {</span>
+<span class="fc" id="L148">            Matcher m = COLOR.matcher(source);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            while (m.find()) {</span>
+<span class="fc" id="L150">                colors.add(LaTeXSvg.cssColor(m.group(1)));</span>
+            }
+        }
+<span class="fc" id="L153">        return colors;</span>
+    }
+
+    /**
+     * @return a standalone SVG of the formula: paths only, light or dark after the viewer
+     */
+    public String svg() {
+<span class="fc" id="L160">        LaTeXLayout.Box box = box();</span>
+<span class="fc" id="L161">        double pad = fontSize * 0.3;</span>
+<span class="fc" id="L162">        int width = (int) Math.ceil(box.w * fontSize + 2 * pad);</span>
+<span class="fc" id="L163">        int height = (int) Math.ceil((box.h + box.d) * fontSize + 2 * pad);</span>
+<span class="fc" id="L164">        return SvgScope.svgScope(String.format(Locale.ROOT, &quot;&quot;&quot;</span>
+            &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;%d&quot; height=&quot;%d&quot; viewBox=&quot;0 0 %d %d&quot; role=&quot;img&quot; aria-label=&quot;%s&quot;&gt;
+            &lt;style&gt;.ink{fill:#262626}@media (prefers-color-scheme: dark){.ink{fill:#e6edf3}}&lt;/style&gt;
+            &lt;g class=&quot;ink&quot;&gt;%s&lt;/g&gt;
+            &lt;/svg&gt;
+<span class="fc" id="L169">            &quot;&quot;&quot;, width, height, width, height, LaTeXSvg.escape(plain()),</span>
+<span class="fc" id="L170">            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, &quot;start&quot;)));</span>
+    }
+
+    /**
+     * @return the formula as a PNG picture (the {@link #svg()} drawn by {@link SvgRaster}, 2 pixels per unit, on
+     * white): for an email or a messenger, which do not show SVG
+     */
+    public byte[] png() {
+<span class="fc" id="L178">        return SvgRaster.png(svg());</span>
+    }
+
+    /**
+     * @return the same SVG as {@link #svg()}, for an HTML page (nothing to load: no fonts, no scripts)
+     */
+    public String html() {
+<span class="fc" id="L185">        return svg().strip();</span>
+    }
+
+    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval &quot;cu.latex('x^2')&quot;}) */
+    @Override
+    public String toString() {
+<span class="fc" id="L191">        return plain();</span>
+    }
+
+    /**
+     * @param latex formulas
+     * @return them, for one template loop
+     */
+    public static List&lt;LaTeX&gt; all(List&lt;String&gt; latex) {
+<span class="fc" id="L199">        return latex.stream().map(LaTeX::of).toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

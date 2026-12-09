@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolRecord.java</span></div><h1>ThymeleafToolRecord.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import org.krmdemo.core.dump.CuAnsi;
+import org.krmdemo.core.dump.CuRecorder;
+import org.krmdemo.core.dump.TerminalSkin;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParentCommand;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * Sub-command {@code record} of &lt;b&gt;{@code th-tool}&lt;/b&gt;: the last link of a pipe. It records the standard input with its
+ * timing into a {@code .cast} file (asciicast v2, written as it comes), passes it on to the standard output, and at the
+ * end renders it the way the terminal showed it: the last screen as SVG or PNG, an animated SVG, an HTML page with a
+ * player, or plain text. See {@link CuRecorder} and {@link CuAnsi#cast(String)}.
+ */
+@Command(name = &quot;record&quot;,
+    header = &quot;Record the output of a pipe and render it as the terminal showed it&quot;,
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = &quot;%nUsage: &quot;,
+    descriptionHeading = &quot;%n&quot;,
+    description = {
+        &quot;The last link of a pipe: records what comes on the standard input, with its timing,&quot;,
+        &quot;and passes it on to the standard output at once, so the command is still watched.&quot;,
+        &quot;The recording (a @|bold .cast|@ file of asciinema, written as it comes: Ctrl+C keeps it) is saved in&quot;,
+        &quot;@|bold ~/.th-tool/records|@ (@|bold TH_TOOL_HOME|@ moves @|bold ~/.th-tool|@), and at the end it is rendered&quot;,
+        &quot;the way the terminal showed it, colors, progress bars and all: by default the last&quot;,
+        &quot;screen as an SVG picture next to it; with @|bold -o|@ any of these, by their extension:&quot;,
+        &quot;  @|yellow .svg|@   the last screen (with @|bold --play|@: animated, it plays in an &lt;img&gt; and on GitHub)&quot;,
+        &quot;  @|yellow .png|@   the last screen as a picture&quot;,
+        &quot;  @|yellow .gif|@   the playback as an animated GIF, for mail and chats (the last screen first, 1.5 s)&quot;,
+        &quot;  @|yellow .html|@  one page with a player: pause, seek, speed, real time or line by line&quot;,
+        &quot;  @|yellow .txt|@   the last screen as plain text&quot;,
+        &quot;  @|yellow .ansi|@  the last screen with its colors as escape sequences (cat shows it)&quot;,
+        &quot;  @|yellow .cast|@  the recording itself (any player of asciinema plays it)&quot;,
+        &quot;Many tools print colors only to a terminal: ask them for colors when piping&quot;,
+        &quot;(@|bold --color=always|@, @|bold -c color.ui=always|@ for git, @|bold --console=rich|@ for Gradle).&quot;,
+        &quot;The input passes on unchanged, colors too (@|bold --no-tee|@: not at all); what was written&quot;,
+        &quot;goes to the standard error, one @|bold wrote FILE|@ per file.&quot;
+    },
+    optionListHeading = &quot;%n@|bold Options:|@%n&quot;,
+    exitCodeListHeading = &quot;%n@|bold Exit codes:|@%n&quot;,
+    exitCodeList = {
+        &quot;0:done&quot;,
+        &quot;1:an error while reading, writing or rendering (the path of the .cast is printed)&quot;,
+        &quot;2:a wrong command line&quot;
+    }
+)
+<span class="fc" id="L64">public class ThymeleafToolRecord implements Callable&lt;Integer&gt; {</span>
+
+    @ParentCommand
+    ThymeleafTool tt;
+
+<span class="fc" id="L69">    @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;FILE&quot;,</span>
+        description = {&quot;render the recording into this file too (repeat for several);&quot;,
+            &quot;its extension picks what: @|yellow .svg|@, @|yellow .png|@, @|yellow .gif|@, @|yellow .html|@, @|yellow .txt|@,&quot;,
+            &quot;@|yellow .ansi|@, @|yellow .cast|@&quot;})
+    List&lt;Path&gt; outputs = new ArrayList&lt;&gt;();
+
+    @Option(names = &quot;--here&quot;, description = {&quot;save the recording in the current directory, not in ~/.th-tool/records&quot;})
+    boolean here;
+
+    @Option(names = &quot;--dir&quot;, paramLabel = &quot;DIR&quot;, description = {&quot;save the recording in this directory&quot;})
+    Path dir;
+
+    @Option(names = &quot;--name&quot;, paramLabel = &quot;NAME&quot;,
+        description = {&quot;the name of the recording (default: the time, like @|yellow 2026-12-08_13-58-04|@)&quot;})
+    String name;
+
+    @Option(names = &quot;--play&quot;, description = {&quot;an animated SVG instead of the last screen (.html always plays)&quot;})
+    boolean play;
+
+<span class="fc" id="L88">    @Option(names = &quot;--gif-poster&quot;, paramLabel = &quot;last|none&quot;, defaultValue = &quot;last&quot;,</span>
+        description = {&quot;the first frame of a GIF: @|yellow last|@ (default: the last screen for 1.5 s, so a mail program&quot;,
+            &quot;that shows one frame shows the result) or @|yellow none|@ (the playback from the start)&quot;})
+    GifPoster gifPoster = GifPoster.last;
+
+    /** the first frame of a GIF */
+<span class="fc" id="L94">    public enum GifPoster { last, none }</span>
+
+    @Option(names = &quot;--skin&quot;, paramLabel = &quot;SKIN&quot;, defaultValue = &quot;auto&quot;,
+        converter = ThymeleafToolAnsi.SkinConverter.class, completionCandidates = ThymeleafToolAnsi.SkinNames.class,
+        description = {&quot;the window of a terminal, with its colors: @|yellow macos|@, @|yellow windows-cmd|@,&quot;,
+            &quot;@|yellow windows-terminal|@, @|yellow ubuntu-web|@, @|yellow rhel-web|@ (a web console in a browser);&quot;,
+            &quot;@|yellow plain|@ (a simple frame), @|yellow none|@ (no frame),&quot;,
+            &quot;@|yellow auto|@ (default: the system th-tool runs on)&quot;})
+    TerminalSkin skin;
+
+    @Option(names = &quot;--theme&quot;, paramLabel = &quot;THEME&quot;, defaultValue = &quot;light&quot;,
+        converter = ThymeleafToolAnsi.Theme.Converter.class, completionCandidates = ThymeleafToolAnsi.Theme.Names.class,
+        description = {&quot;@|yellow light|@ (default) or @|yellow dark|@&quot;})
+    ThymeleafToolAnsi.Theme theme;
+
+    @Option(names = {&quot;-t&quot;, &quot;--title&quot;}, paramLabel = &quot;TITLE&quot;,
+        description = {&quot;the title of the window, like @|yellow \&quot;$ ./gradlew build\&quot;|@ (default: --command)&quot;})
+    String title;
+
+    @Option(names = &quot;--command&quot;, paramLabel = &quot;CMD&quot;, description = {&quot;the command that printed the output, kept in the recording&quot;})
+    String command;
+
+    @Option(names = &quot;--cols&quot;, paramLabel = &quot;N&quot;,
+        description = {&quot;the width of the terminal, kept in the recording (default: COLUMNS, else 80)&quot;})
+    Integer cols;
+
+    @Option(names = &quot;--font-size&quot;, paramLabel = &quot;PX&quot;, defaultValue = &quot;14&quot;,
+        description = {&quot;the font size of the pictures in pixels (default: ${DEFAULT-VALUE})&quot;})
+    int fontSize;
+
+    @Option(names = &quot;--rows&quot;, paramLabel = &quot;N&quot;,
+        description = {&quot;the height of the terminal, kept in the recording (default: 40)&quot;})
+    Integer rows;
+
+    @Option(names = &quot;--idle-limit&quot;, paramLabel = &quot;SEC&quot;,
+        description = {&quot;pauses longer than SEC seconds are shortened to it on playback (default: 2);&quot;,
+            &quot;kept in the recording, so players of asciinema do the same&quot;})
+    Double idleLimit;
+
+    @Option(names = &quot;--speed&quot;, paramLabel = &quot;X&quot;,
+        description = {&quot;play the pictures X times faster (@|yellow 2|@) or slower (@|yellow 0.5|@): the animated SVG,&quot;,
+            &quot;the GIF and the player; the recording keeps the real timing&quot;})
+    Double speed;
+
+    @Option(names = &quot;--typed&quot;, paramLabel = &quot;SEC&quot;,
+        description = {&quot;play the pictures line by line, SEC seconds apart (like @|yellow 0.4|@), whatever the real timing&quot;})
+    Double typed;
+
+<span class="fc" id="L142">    @Option(names = &quot;--mark&quot;, paramLabel = &quot;REGEX&quot;,</span>
+        description = {&quot;a line that REGEX finds (like @|yellow '^&gt; Task :'|@) gets a marker: a chapter of the player&quot;,
+            &quot;(repeat for several)&quot;})
+    List&lt;String&gt; marks = new ArrayList&lt;&gt;();
+
+    @Option(names = &quot;--email&quot;, description = {&quot;also write NAME-email.html (the last screen, for a mail: inline styles)&quot;,
+        &quot;and NAME.gif (the playback) next to the recording&quot;})
+    boolean email;
+
+    @Option(names = &quot;--clip&quot;, description = {&quot;put the last screen on the clipboard too, as a picture that pastes into&quot;,
+        &quot;a mail or a chat (and as SVG where the system keeps several formats)&quot;})
+    boolean clip;
+
+    @Option(names = &quot;--clip-as&quot;, paramLabel = &quot;AS&quot;, converter = ThToolClipboard.As.Converter.class,
+        completionCandidates = ThToolClipboard.As.Names.class,
+        description = {&quot;what --clip puts there: @|yellow png|@ (default), @|yellow svg|@, @|yellow html|@ (the last screen&quot;,
+            &quot;with its colors) or @|yellow text|@&quot;})
+    ThToolClipboard.As clipAs;
+
+    @Option(names = &quot;--max-duration&quot;, paramLabel = &quot;SEC&quot;, defaultValue = &quot;3600&quot;,
+        description = {&quot;stop recording after SEC seconds (default: ${DEFAULT-VALUE}); the input still passes on&quot;})
+    double maxDuration;
+
+    @Option(names = &quot;--no-tee&quot;, negatable = false, description = {&quot;do not pass the input on to the standard output&quot;})
+    boolean noTee;
+
+    @Option(names = {&quot;-h&quot;, &quot;--help&quot;}, usageHelp = true, description = &quot;Show this help message and exit.&quot;)
+    boolean usageHelpRequested;
+
+    /** the extensions that -o understands */
+<span class="fc" id="L172">    static final Set&lt;String&gt; FORMATS = Set.of(&quot;svg&quot;, &quot;png&quot;, &quot;gif&quot;, &quot;html&quot;, &quot;htm&quot;, &quot;txt&quot;, &quot;ansi&quot;, &quot;cast&quot;);</span>
+
+    @Override
+    public Integer call() {
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        if (fontSize &lt;= 0) {</span>
+<span class="nc" id="L177">            throw ThToolException.usage(&quot;record --font-size &quot; + fontSize + &quot;: the size must be positive&quot;,</span>
+                &quot;for example: --font-size 14&quot;);
+        }
+<span class="pc bpc" id="L180" title="5 of 6 branches missed.">        if (cols != null &amp;&amp; (cols &lt; 10 || cols &gt; 1000)) {</span>
+<span class="nc" id="L181">            throw ThToolException.usage(&quot;record --cols &quot; + cols + &quot;: the width must be from 10 to 1000 columns&quot;,</span>
+                &quot;for example: --cols 100&quot;);
+        }
+<span class="pc bpc" id="L184" title="1 of 6 branches missed.">        if (rows != null &amp;&amp; (rows &lt; 2 || rows &gt; 1000)) {</span>
+<span class="fc" id="L185">            throw ThToolException.usage(&quot;record --rows &quot; + rows + &quot;: the height must be from 2 to 1000 rows&quot;,</span>
+                &quot;for example: --rows 40&quot;);
+        }
+<span class="pc bpc" id="L188" title="1 of 6 branches missed.">        if (idleLimit != null &amp;&amp; !(idleLimit &gt; 0 &amp;&amp; idleLimit &lt;= 3600)) {</span>
+<span class="fc" id="L189">            throw ThToolException.usage(&quot;record --idle-limit &quot; + idleLimit + &quot;: more than 0 and at most 3600 seconds&quot;,</span>
+                &quot;for example: --idle-limit 1.5&quot;);
+        }
+<span class="pc bpc" id="L192" title="1 of 6 branches missed.">        if (speed != null &amp;&amp; !(speed &gt;= 0.1 &amp;&amp; speed &lt;= 100)) {</span>
+<span class="fc" id="L193">            throw ThToolException.usage(&quot;record --speed &quot; + speed + &quot;: from 0.1 to 100&quot;, &quot;for example: --speed 2&quot;);</span>
+        }
+<span class="pc bpc" id="L195" title="3 of 6 branches missed.">        if (typed != null &amp;&amp; !(typed &gt; 0 &amp;&amp; typed &lt;= 60)) {</span>
+<span class="fc" id="L196">            throw ThToolException.usage(&quot;record --typed &quot; + typed + &quot;: more than 0 and at most 60 seconds&quot;,</span>
+                &quot;for example: --typed 0.4&quot;);
+        }
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (!(maxDuration &gt; 0)) {</span>
+<span class="fc" id="L200">            throw ThToolException.usage(&quot;record --max-duration &quot; + maxDuration + &quot;: the time must be positive&quot;,</span>
+                &quot;for example: --max-duration 600&quot;);
+        }
+<span class="pc bpc" id="L203" title="1 of 4 branches missed.">        if (clipAs != null &amp;&amp; !clip) {</span>
+<span class="fc" id="L204">            throw ThToolException.usage(&quot;record --clip-as needs --clip&quot;, &quot;for example: --clip --clip-as svg&quot;);</span>
+        }
+<span class="fc" id="L206">        List&lt;java.util.regex.Pattern&gt; patterns = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (String mark : marks) {</span>
+            try {
+<span class="fc" id="L209">                patterns.add(java.util.regex.Pattern.compile(mark));</span>
+<span class="fc" id="L210">            } catch (java.util.regex.PatternSyntaxException ex) {</span>
+<span class="fc" id="L211">                throw ThToolException.usage(&quot;record --mark '&quot; + mark + &quot;': not a regular expression: &quot;</span>
+<span class="fc" id="L212">                    + ex.getDescription(), &quot;for example: --mark '^&gt; Task :'&quot;);</span>
+<span class="fc" id="L213">            }</span>
+<span class="fc" id="L214">        }</span>
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">        if (here &amp;&amp; dir != null) {</span>
+<span class="fc" id="L216">            throw ThToolException.usage(&quot;record: --here and --dir both say where to save; give one of them&quot;,</span>
+                &quot;--here for the current directory, --dir DIR for another one&quot;);
+        }
+<span class="pc bpc" id="L219" title="2 of 8 branches missed.">        if (name != null &amp;&amp; (name.isBlank() || name.contains(&quot;/&quot;) || name.contains(&quot;\\&quot;))) {</span>
+<span class="fc" id="L220">            throw ThToolException.usage(&quot;record --name '&quot; + name + &quot;': a name, not a path&quot;,</span>
+                &quot;for example: --name build, or --dir DIR for another directory&quot;);
+        }
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        for (Path out : outputs) {</span>
+<span class="fc" id="L224">            String ext = extension(out);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">            if (!FORMATS.contains(ext)) {</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">                throw ThToolException.usage(&quot;record --output &quot; + out + &quot;: '&quot; + (ext.isEmpty() ? &quot;no extension&quot; : &quot;.&quot; + ext)</span>
+                        + &quot;' is not a format of record&quot;,
+                    &quot;the formats are .svg, .png, .gif, .html, .txt, .ansi and .cast&quot;);
+            }
+<span class="fc" id="L230">        }</span>
+<span class="pc bpc" id="L231" title="2 of 4 branches missed.">        Path folder = here ? Path.of(&quot;&quot;) : dir != null ? dir : home().resolve(&quot;records&quot;);</span>
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">        String base = name != null ? name : LocalDateTime.now().format(DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd_HH-mm-ss&quot;));</span>
+<span class="fc" id="L233">        Path cast = outputs.stream().filter(o -&gt; extension(o).equals(&quot;cast&quot;)).findFirst()</span>
+<span class="fc" id="L234">            .orElse(folder.resolve(base + &quot;.cast&quot;));</span>
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">        List&lt;Path&gt; files = new ArrayList&lt;&gt;(outputs.stream().filter(o -&gt; !extension(o).equals(&quot;cast&quot;)).toList());</span>
+<span class="pc bpc" id="L236" title="1 of 4 branches missed.">        if (outputs.isEmpty() &amp;&amp; !email) {</span>
+<span class="fc" id="L237">            files.add(folder.resolve(base + &quot;.svg&quot;));</span>
+        }
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        if (email) {</span>
+<span class="fc" id="L240">            files.add(folder.resolve(base + &quot;-email.html&quot;));</span>
+<span class="fc" id="L241">            files.add(folder.resolve(base + &quot;.gif&quot;));</span>
+        }
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">        int width = cols != null ? cols : columns();</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        CuRecorder.Header header = CuRecorder.Header.of(width, rows != null ? rows : 40)</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            .idleLimit(idleLimit != null ? idleLimit : 0)</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">            .title(title != null ? title : command)</span>
+<span class="fc" id="L247">            .command(command)</span>
+<span class="fc" id="L248">            .env(&quot;SHELL&quot;, System.getenv(&quot;SHELL&quot;))</span>
+<span class="fc" id="L249">            .env(&quot;TERM&quot;, System.getenv(&quot;TERM&quot;))</span>
+<span class="fc" id="L250">            .env(&quot;TH_TOOL_SKIN&quot;, skin.id)</span>
+<span class="fc" id="L251">            .env(&quot;TH_TOOL_THEME&quot;, theme.id)</span>
+<span class="fc" id="L252">            .env(&quot;TH_TOOL_OS&quot;, System.getProperty(&quot;os.name&quot;));</span>
+
+        CuRecorder recorder;
+        try {
+<span class="fc" id="L256">            recorder = new CuRecorder(cast, header, System::nanoTime, 64L &lt;&lt; 20, maxDuration, patterns);</span>
+<span class="nc" id="L257">        } catch (UncheckedIOException ex) {</span>
+<span class="nc" id="L258">            throw new ThToolException(&quot;record: &quot; + ex.getMessage() + &quot;: &quot; + ex.getCause().getMessage(),</span>
+                &quot;check that the directory is writable, or save elsewhere: --here, --dir DIR&quot;);
+<span class="fc" id="L260">        }</span>
+<span class="fc" id="L261">        AtomicBoolean finished = new AtomicBoolean();</span>
+<span class="fc" id="L262">        Thread onCtrlC = new Thread(() -&gt; {</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">            if (finished.compareAndSet(false, true)) {   // Ctrl+C: render what was recorded</span>
+                try {
+<span class="nc" id="L265">                    recorder.close();</span>
+<span class="nc" id="L266">                    finish(recorder.summary(), files, true);</span>
+<span class="nc" id="L267">                } catch (RuntimeException ex) {</span>
+<span class="nc" id="L268">                    System.err.println(&quot;error: &quot; + ex.getMessage());</span>
+<span class="nc" id="L269">                }</span>
+            }
+<span class="nc" id="L271">        }, &quot;th-tool record: Ctrl+C&quot;);</span>
+<span class="fc" id="L272">        Runtime.getRuntime().addShutdownHook(onCtrlC);</span>
+        CuRecorder.Summary summary;
+        try {
+<span class="fc bfc" id="L275" title="All 2 branches covered.">            summary = CuRecorder.record(System.in, noTee ? null : System.out, recorder);</span>
+<span class="nc" id="L276">        } catch (UncheckedIOException ex) {</span>
+<span class="nc" id="L277">            throw new ThToolException(&quot;record: &quot; + ex.getMessage() + &quot;: &quot; + ex.getCause().getMessage()</span>
+                + &quot; (recorded so far: &quot; + cast + &quot;)&quot;, null);
+        } finally {
+<span class="pc bpc" id="L280" title="1 of 2 branches missed.">            if (finished.compareAndSet(false, true)) {</span>
+                try {
+<span class="fc" id="L282">                    Runtime.getRuntime().removeShutdownHook(onCtrlC);</span>
+<span class="nc" id="L283">                } catch (IllegalStateException ignored) {</span>
+                    // already shutting down
+<span class="fc" id="L285">                }</span>
+            }
+        }
+<span class="fc" id="L288">        finish(summary, files, false);</span>
+<span class="fc" id="L289">        return 0;</span>
+    }
+
+    /** renders the files and prints the summary to the standard error */
+    private void finish(CuRecorder.Summary summary, List&lt;Path&gt; files, boolean interrupted) {
+<span class="fc" id="L294">        List&lt;Path&gt; written = render(summary.cast(), files);</span>
+<span class="fc" id="L295">        System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + summary.cast() + &quot;: recorded &quot; + summary</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">            + (interrupted ? &quot; (interrupted)&quot; : &quot;&quot;)</span>
+<span class="pc bpc" id="L297" title="1 of 4 branches missed.">            + (summary.marks() &gt; 0 ? &quot;, &quot; + summary.marks() + &quot; marker&quot; + (summary.marks() == 1 ? &quot;&quot; : &quot;s&quot;) : &quot;&quot;)</span>
+<span class="pc bpc" id="L298" title="1 of 2 branches missed.">            + (summary.truncated() ? &quot; (stopped at 64 MB or --max-duration; the rest was passed on only)&quot; : &quot;&quot;)));</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        for (Path file : written) {</span>
+<span class="fc" id="L300">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + file));</span>
+<span class="fc" id="L301">        }</span>
+<span class="fc" id="L302">        System.err.flush();</span>
+<span class="fc" id="L303">    }</span>
+
+    private List&lt;Path&gt; render(Path cast, List&lt;Path&gt; files) {
+        CuAnsi ansi;
+        try {
+<span class="fc" id="L308">            ansi = CuAnsi.cast(Files.readString(cast, StandardCharsets.UTF_8));</span>
+<span class="nc" id="L309">        } catch (IOException | IllegalArgumentException ex) {</span>
+<span class="nc" id="L310">            throw new ThToolException(&quot;record: cannot read the recording back: &quot; + ex.getMessage()</span>
+                + &quot; (the recording: &quot; + cast + &quot;)&quot;, null);
+<span class="fc" id="L312">        }</span>
+<span class="fc" id="L313">        ansi = ansi.theme(theme.dumpTheme).fontSize(fontSize).skin(skin);</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">        if (speed != null) {</span>
+<span class="fc" id="L315">            ansi = ansi.speed(speed);</span>
+        }
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">        if (typed != null) {</span>
+<span class="nc" id="L318">            ansi = ansi.typed(typed);</span>
+        }
+<span class="pc bpc" id="L320" title="1 of 4 branches missed.">        if (title != null || command != null) {</span>
+<span class="pc bpc" id="L321" title="1 of 2 branches missed.">            ansi = ansi.terminal(title != null ? title : command);</span>
+        }
+<span class="fc" id="L323">        List&lt;Path&gt; written = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        for (Path file : new LinkedHashSet&lt;&gt;(files)) {</span>
+            try {
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">                writeRendered(ansi, file, play, gifPoster == GifPoster.last, tt.pngBackground);</span>
+<span class="nc" id="L327">            } catch (ThToolException ex) {</span>
+<span class="nc" id="L328">                throw new ThToolException(ex.getMessage() + &quot; (the recording: &quot; + cast + &quot;)&quot;, ex.hint());</span>
+<span class="nc" id="L329">            } catch (IllegalArgumentException | UnsupportedOperationException ex) {</span>
+<span class="nc" id="L330">                throw new ThToolException(&quot;record: cannot render &quot; + file + &quot;: &quot; + ex.getMessage()</span>
+                    + &quot; (the recording: &quot; + cast + &quot;)&quot;, &quot;render it again later: th-tool ansi &quot; + cast + &quot; -o FILE&quot;);
+<span class="fc" id="L332">            }</span>
+<span class="fc" id="L333">            written.add(file);</span>
+<span class="fc" id="L334">        }</span>
+<span class="pc bpc" id="L335" title="1 of 2 branches missed.">        if (clip) {</span>
+<span class="nc bnc" id="L336" title="All 2 branches missed.">            ThToolClipboard.As as = clipAs == null ? ThToolClipboard.As.PNG : clipAs;</span>
+<span class="nc bnc" id="L337" title="All 3 branches missed.">            String content = switch (as) {</span>
+<span class="nc" id="L338">                case HTML -&gt; emailHtml(ansi, cast.getFileName().toString());</span>
+<span class="nc" id="L339">                case TEXT -&gt; ansi.text() + &quot;\n&quot;;</span>
+<span class="nc" id="L340">                default -&gt; ansi.still().svg();</span>
+            };
+<span class="nc" id="L342">            System.err.println(ThToolHelp.note(tt.ansi, ThToolClipboard.copy(content, as, &quot;record.&quot; +</span>
+<span class="nc bnc" id="L343" title="All 4 branches missed.">                (as == ThToolClipboard.As.HTML ? &quot;html&quot; : as == ThToolClipboard.As.TEXT ? &quot;txt&quot; : &quot;svg&quot;))));</span>
+        }
+<span class="fc" id="L345">        return written;</span>
+    }
+
+    /**
+     * @return a page for a mail: the last screen with inline styles (no style sheet, no script, no picture), which
+     *         pastes into a mail program with its colors
+     */
+    static String emailHtml(CuAnsi ansi, String title) {
+<span class="fc" id="L353">        return &quot;&quot;&quot;</span>
+            &lt;!DOCTYPE html&gt;
+            &lt;html lang=&quot;en&quot;&gt;
+            &lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;%s&lt;/title&gt;&lt;/head&gt;
+            &lt;body&gt;
+            %s
+            &lt;/body&gt;
+            &lt;/html&gt;
+<span class="fc" id="L361">            &quot;&quot;&quot;.formatted(title.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;), ansi.still().html());</span>
+    }
+
+    /**
+     * @param ansi       the recording
+     * @param file       the file to write: {@code .svg} (the last screen, or animated with {@code play}), {@code .png}
+     *                   (the last screen), {@code .gif} (the playback), {@code .html} (a player; a page for a mail
+     *                   when the name ends with {@code -email.html}), {@code .txt} (the last screen as text),
+     *                   {@code .ansi} (the last screen with its colors)
+     * @param play       whether an SVG is animated
+     * @param poster     whether a GIF starts with the last screen
+     * @param background what a PNG is drawn on
+     */
+    static void writeRendered(CuAnsi ansi, Path file, boolean play, boolean poster,
+                              ThymeleafTool.PngBackground background) {
+<span class="fc bfc" id="L376" title="All 2 branches covered.">        if (extension(file).equals(&quot;gif&quot;)) {</span>
+<span class="fc" id="L377">            ThymeleafTool.writeBytes(file, ansi.gif(1, poster));</span>
+<span class="fc" id="L378">            return;</span>
+        }
+<span class="fc bfc" id="L380" title="All 5 branches covered.">        String content = switch (extension(file)) {</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">            case &quot;svg&quot; -&gt; play ? ansi.svg() : ansi.still().svg();</span>
+<span class="fc" id="L382">            case &quot;png&quot; -&gt; ansi.still().svg();</span>
+<span class="fc bfc" id="L383" title="All 2 branches covered.">            case &quot;html&quot;, &quot;htm&quot; -&gt; file.getFileName().toString().endsWith(&quot;-email.html&quot;)</span>
+<span class="fc" id="L384">                ? emailHtml(ansi, file.getFileName().toString()) : ansi.htmlPlayer(file.getFileName().toString());</span>
+<span class="fc" id="L385">            case &quot;ansi&quot; -&gt; ansi.ansiText() + &quot;\n&quot;;</span>
+<span class="fc" id="L386">            default -&gt; ansi.text() + &quot;\n&quot;;</span>
+        };
+<span class="fc" id="L388">        ThymeleafTool.writeFile(file, content, background);</span>
+<span class="fc" id="L389">    }</span>
+
+    static String extension(Path file) {
+<span class="pc bpc" id="L392" title="1 of 2 branches missed.">        String n = file.getFileName() == null ? &quot;&quot; : file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L393">        int dot = n.lastIndexOf('.');</span>
+<span class="pc bpc" id="L394" title="1 of 2 branches missed.">        return dot &lt; 0 ? &quot;&quot; : n.substring(dot + 1);</span>
+    }
+
+    /** {@code TH_TOOL_HOME}, else {@code ~/.th-tool} */
+    static Path home() {
+<span class="nc" id="L399">        String env = System.getenv(&quot;TH_TOOL_HOME&quot;);</span>
+<span class="nc bnc" id="L400" title="All 4 branches missed.">        return env != null &amp;&amp; !env.isBlank() ? Path.of(env) : Path.of(System.getProperty(&quot;user.home&quot;), &quot;.th-tool&quot;);</span>
+    }
+
+    private static int columns() {
+        try {
+<span class="nc" id="L405">            int c = Integer.parseInt(System.getenv().getOrDefault(&quot;COLUMNS&quot;, &quot;&quot;).strip());</span>
+<span class="nc bnc" id="L406" title="All 4 branches missed.">            return c &gt;= 10 &amp;&amp; c &lt;= 1000 ? c : 80;</span>
+<span class="fc" id="L407">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L408">            return 80;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

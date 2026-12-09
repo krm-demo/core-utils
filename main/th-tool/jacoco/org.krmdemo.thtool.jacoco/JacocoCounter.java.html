@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JacocoCounter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.jacoco</a> &gt; <span class="el_source">JacocoCounter.java</span></div><h1>JacocoCounter.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.jacoco;
+
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import java.io.Serial;
+import java.util.Collection;
+import java.util.EnumMap;
+import java.util.Map;
+
+import static org.krmdemo.core.dump.DumpUtils.dumpAsYamlTxt;
+
+/**
+ * {@link EnumMap EnumMap&amp;lt;JacocoCounterType,JacocoCounter.Item&amp;gt;} wrapper
+ * over un-typed serialized sequence of {@link String}-values
+ * to represent &lt;b&gt;JaCoCo&lt;/b&gt;-counter per each {@link JacocoCounterType tyoe}.
+ */
+public class JacocoCounter extends EnumMap&lt;JacocoCounterType, JacocoCounter.Item&gt; {
+
+    @Serial
+    private static final long serialVersionUID = 123456789_003L;
+
+    /**
+     * Empty counter (used as null-safe placeholder to display {@value NO_VALUE_STR})
+     */
+<span class="fc" id="L26">    public final static JacocoCounter EMPTY_COUNTER = new JacocoCounter();</span>
+
+    /**
+     * A badge-value to display the absence of information about the test-coverage
+     */
+    public final static String NO_VALUE_STR = &quot;n/a&quot;;
+
+<span class="fc" id="L33">    public record Item(</span>
+        int missed,
+        int covered
+    ) {
+        @JsonGetter
+        public int total() {
+<span class="fc" id="L39">            return missed + covered;</span>
+        }
+        @JsonGetter
+        public double percentage() {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            return total() == 0 ? Double.NaN : 100.0 * covered() / total();</span>
+        }
+        @JsonGetter
+        public String percentageStr() {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            return total() == 0 ? NO_VALUE_STR : String.format(&quot;%.2f&quot;, percentage());</span>
+        }
+    }
+
+    /**
+     * Force using factory-method {@link #fromItems(Collection)}
+     */
+    private JacocoCounter() {
+<span class="fc" id="L55">        super(JacocoCounterType.class);</span>
+<span class="fc" id="L56">    }</span>
+
+    public static JacocoCounter fromItems(Collection&lt;Map&lt;String, Object&gt;&gt; itemValuesList) {
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        if (itemValuesList == null || itemValuesList.isEmpty()) {</span>
+<span class="fc" id="L60">            return EMPTY_COUNTER;</span>
+        }
+<span class="fc" id="L62">        JacocoCounter counter = new JacocoCounter();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (Map&lt;String, Object&gt; itemValues : itemValuesList) {</span>
+<span class="fc" id="L64">            JacocoCounterType counterType = JacocoCounterType.valueOf(itemValues.get(&quot;type&quot;));</span>
+<span class="fc" id="L65">            counter.put(counterType, fromItemValues(itemValues));</span>
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">        return counter;</span>
+    }
+
+    public static Item fromItemValues(Map&lt;String, Object&gt; itemValues) {
+<span class="fc" id="L71">        int missed = Integer.parseInt(&quot;&quot; + itemValues.get(&quot;missed&quot;));</span>
+<span class="fc" id="L72">        int covered = Integer.parseInt(&quot;&quot; + itemValues.get(&quot;covered&quot;));</span>
+<span class="fc" id="L73">        return new Item(missed, covered);</span>
+    }
+
+    /**
+     * At the moment the badge-value corresponds to percentage-value of type {@link JacocoCounterType#LINE}
+     *
+     * @return a coverage percentage to be displayed on the right side of the coverage-badge
+     */
+    public String getBadgeValue() {
+<span class="fc" id="L82">        Item counterForLines = get(JacocoCounterType.LINE);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        return counterForLines == null ? NO_VALUE_STR : counterForLines.percentageStr();</span>
+    }
+
+    /**
+     * @return a tooltip, that explains the value of {@link #getBadgeValue()}
+     */
+    public String getBadgeTooltip() {
+<span class="fc" id="L90">        Item counterForLines = get(JacocoCounterType.LINE);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        return counterForLines == null ? &quot;&quot; : String.format(&quot;JaCoCo %s: 100 * %d / (%d + %d) = %f | %s&quot;,</span>
+            JacocoCounterType.LINE,
+<span class="fc" id="L93">            counterForLines.covered(), counterForLines.covered(), counterForLines.missed(),</span>
+<span class="fc" id="L94">            counterForLines.percentage(),</span>
+<span class="fc" id="L95">            getBadgeValueRange().name());</span>
+    }
+
+    /**
+     * @return a range, that correspond to background-color of badge-value
+     */
+    public JacocoPercentageRange getBadgeValueRange() {
+<span class="fc" id="L102">        Item counterForLines = get(JacocoCounterType.LINE);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        return counterForLines == null ? JacocoPercentageRange.UNKNOWN :</span>
+<span class="fc" id="L104">            JacocoPercentageRange.fromPercentageValue(counterForLines.percentage());</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        return isEmpty() ? NO_VALUE_STR : dumpAsYamlTxt(this);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

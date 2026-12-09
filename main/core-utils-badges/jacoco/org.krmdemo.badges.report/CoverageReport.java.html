@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CoverageReport.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils-badges JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils-badges</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.badges.report</a> &gt; <span class="el_source">CoverageReport.java</span></div><h1>CoverageReport.java</h1><pre class="source lang-java linenums">package org.krmdemo.badges.report;
+
+import org.krmdemo.badges.Coverage;
+import org.krmdemo.badges.Coverage.Count;
+import org.krmdemo.badges.Coverage.Counter;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
+
+/**
+ * A &lt;a href=&quot;https://www.jacoco.org/jacoco/&quot;&gt;JaCoCo&lt;/a&gt; XML report down to its lines: the totals, each package, each
+ * source file with its methods and the coverage of each line (instructions and branches).
+ *
+ * @param name     the name of the report (the module)
+ * @param counters the totals
+ * @param packages the packages, as in the report
+ */
+<span class="fc" id="L30">public record CoverageReport(String name, Coverage counters, List&lt;Pkg&gt; packages) {</span>
+
+    /**
+     * @param name     like {@code org/krmdemo/core}
+     * @param counters the totals of the package
+     * @param files    its source files
+     */
+<span class="fc" id="L37">    public record Pkg(String name, Coverage counters, List&lt;SourceFile&gt; files) {</span>
+
+        /** @return the name with dots */
+        public String dotted() {
+<span class="fc" id="L41">            return name.replace('/', '.');</span>
+        }
+    }
+
+    /**
+     * @param pkg      the package, like {@code org/krmdemo/core}
+     * @param name     like {@code Strings.java}
+     * @param counters the totals of the file
+     * @param methods  its methods, in the order of their lines
+     * @param lines    the lines that have code, by number
+     */
+<span class="fc" id="L52">    public record SourceFile(String pkg, String name, Coverage counters, List&lt;Method&gt; methods,</span>
+                             SortedMap&lt;Integer, Line&gt; lines) {
+
+        /** @return like {@code org/krmdemo/core/Strings.java} */
+        public String path() {
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">            return pkg.isEmpty() ? name : pkg + &quot;/&quot; + name;</span>
+        }
+    }
+
+    /**
+     * @param className the class, like {@code org/krmdemo/core/Strings$Inner}
+     * @param name      the method, {@code &lt;init&gt;} for a constructor
+     * @param desc      its descriptor
+     * @param line      its first line, or 0
+     * @param counters  its totals
+     */
+<span class="fc" id="L68">    public record Method(String className, String name, String desc, int line, Coverage counters) {</span>
+    }
+
+    /**
+     * @param mi missed instructions
+     * @param ci covered instructions
+     * @param mb missed branches
+     * @param cb covered branches
+     */
+<span class="fc" id="L77">    public record Line(int mi, int ci, int mb, int cb) {</span>
+
+        /** @return {@code nc} not covered, {@code pc} partly, {@code fc} fully */
+        public String state() {
+<span class="pc bpc" id="L81" title="1 of 4 branches missed.">            if (ci == 0 &amp;&amp; mi &gt; 0) {</span>
+<span class="fc" id="L82">                return &quot;nc&quot;;</span>
+            }
+<span class="pc bpc" id="L84" title="1 of 4 branches missed.">            return mi &gt; 0 || mb &gt; 0 ? &quot;pc&quot; : &quot;fc&quot;;</span>
+        }
+
+        /** @return like {@code 1 of 4 branches missed}, or empty without branches */
+        public String branches() {
+<span class="fc" id="L89">            int all = mb + cb;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (all == 0) {</span>
+<span class="fc" id="L91">                return &quot;&quot;;</span>
+            }
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            return mb == 0 ? &quot;all &quot; + all + &quot; branches covered&quot; : mb + &quot; of &quot; + all + &quot; branches missed&quot;;</span>
+        }
+    }
+
+    /**
+     * @param jacocoXml the report
+     * @return the report down to its lines
+     */
+    public static CoverageReport read(Path jacocoXml) {
+        Document doc;
+        try {
+<span class="fc" id="L104">            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();</span>
+<span class="fc" id="L105">            factory.setFeature(&quot;http://apache.org/xml/features/nonvalidating/load-external-dtd&quot;, false);</span>
+<span class="fc" id="L106">            factory.setFeature(&quot;http://xml.org/sax/features/external-general-entities&quot;, false);</span>
+<span class="fc" id="L107">            doc = factory.newDocumentBuilder().parse(jacocoXml.toFile());</span>
+<span class="nc" id="L108">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L109">            throw new UncheckedIOException(&quot;could not read the JaCoCo report &quot; + jacocoXml, ioEx);</span>
+<span class="nc" id="L110">        } catch (Exception ex) {</span>
+<span class="nc" id="L111">            throw new IllegalArgumentException(&quot;not a JaCoCo XML report: &quot; + jacocoXml, ex);</span>
+<span class="fc" id="L112">        }</span>
+<span class="fc" id="L113">        Element report = doc.getDocumentElement();</span>
+<span class="fc" id="L114">        List&lt;Pkg&gt; packages = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (Element pkg : children(report, &quot;package&quot;)) {</span>
+<span class="fc" id="L116">            String pkgName = pkg.getAttribute(&quot;name&quot;);</span>
+<span class="fc" id="L117">            Map&lt;String, List&lt;Method&gt;&gt; methods = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (Element cls : children(pkg, &quot;class&quot;)) {</span>
+<span class="fc" id="L119">                String file = cls.getAttribute(&quot;sourcefilename&quot;);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                for (Element m : children(cls, &quot;method&quot;)) {</span>
+<span class="fc" id="L121">                    String line = m.getAttribute(&quot;line&quot;);</span>
+<span class="fc" id="L122">                    methods.computeIfAbsent(file, k -&gt; new ArrayList&lt;&gt;()).add(new Method(cls.getAttribute(&quot;name&quot;),</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                        m.getAttribute(&quot;name&quot;), m.getAttribute(&quot;desc&quot;), line.isEmpty() ? 0 : Integer.parseInt(line),</span>
+<span class="fc" id="L124">                        counters(m)));</span>
+<span class="fc" id="L125">                }</span>
+<span class="fc" id="L126">            }</span>
+<span class="fc" id="L127">            List&lt;SourceFile&gt; files = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            for (Element sf : children(pkg, &quot;sourcefile&quot;)) {</span>
+<span class="fc" id="L129">                SortedMap&lt;Integer, Line&gt; lines = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                for (Element l : children(sf, &quot;line&quot;)) {</span>
+<span class="fc" id="L131">                    lines.put(Integer.parseInt(l.getAttribute(&quot;nr&quot;)), new Line(num(l, &quot;mi&quot;), num(l, &quot;ci&quot;),</span>
+<span class="fc" id="L132">                        num(l, &quot;mb&quot;), num(l, &quot;cb&quot;)));</span>
+<span class="fc" id="L133">                }</span>
+<span class="fc" id="L134">                List&lt;Method&gt; ms = new ArrayList&lt;&gt;(methods.getOrDefault(sf.getAttribute(&quot;name&quot;), List.of()));</span>
+<span class="fc" id="L135">                ms.sort((a, b) -&gt; Integer.compare(a.line(), b.line()));</span>
+<span class="fc" id="L136">                files.add(new SourceFile(pkgName, sf.getAttribute(&quot;name&quot;), counters(sf), List.copyOf(ms),</span>
+<span class="fc" id="L137">                    Collections.unmodifiableSortedMap(lines)));</span>
+<span class="fc" id="L138">            }</span>
+<span class="fc" id="L139">            files.sort((a, b) -&gt; a.name().compareTo(b.name()));</span>
+<span class="fc" id="L140">            packages.add(new Pkg(pkgName, counters(pkg), List.copyOf(files)));</span>
+<span class="fc" id="L141">        }</span>
+<span class="pc" id="L142">        packages.sort((a, b) -&gt; a.name().compareTo(b.name()));</span>
+<span class="fc" id="L143">        return new CoverageReport(report.getAttribute(&quot;name&quot;), counters(report), List.copyOf(packages));</span>
+    }
+
+    private static Coverage counters(Element el) {
+<span class="fc" id="L147">        Map&lt;Counter, Count&gt; map = new EnumMap&lt;&gt;(Counter.class);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (Element c : children(el, &quot;counter&quot;)) {</span>
+<span class="fc" id="L149">            map.put(Counter.valueOf(c.getAttribute(&quot;type&quot;)),</span>
+<span class="fc" id="L150">                new Count(Long.parseLong(c.getAttribute(&quot;missed&quot;)), Long.parseLong(c.getAttribute(&quot;covered&quot;))));</span>
+<span class="fc" id="L151">        }</span>
+<span class="fc" id="L152">        return new Coverage(map);</span>
+    }
+
+    private static int num(Element el, String attr) {
+<span class="fc" id="L156">        String v = el.getAttribute(attr);</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        return v.isEmpty() ? 0 : Integer.parseInt(v);</span>
+    }
+
+    private static List&lt;Element&gt; children(Element parent, String tag) {
+<span class="fc" id="L161">        List&lt;Element&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling()) {</span>
+<span class="fc bfc" id="L163" title="All 4 branches covered.">            if (node instanceof Element el &amp;&amp; el.getTagName().equals(tag)) {</span>
+<span class="fc" id="L164">                list.add(el);</span>
+            }
+        }
+<span class="fc" id="L167">        return list;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

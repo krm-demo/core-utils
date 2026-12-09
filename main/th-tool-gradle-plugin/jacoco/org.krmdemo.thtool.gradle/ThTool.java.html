@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThTool.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool-gradle-plugin JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool-gradle-plugin</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.gradle</a> &gt; <span class="el_source">ThTool.java</span></div><h1>ThTool.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.gradle;
+
+import org.gradle.work.DisableCachingByDefault;
+
+import org.gradle.api.provider.ListProperty;
+import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.Optional;
+import org.gradle.api.tasks.TaskAction;
+import org.gradle.api.tasks.options.Option;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Runs any command line of &lt;b&gt;{@code th-tool}&lt;/b&gt;: the arguments are exactly what follows {@code th-tool} in a shell,
+ * one string per argument (no quotes for a shell are needed). So every example of {@code th-tool --help} works here:
+ * &lt;pre&gt;
+ * // th-tool eval '1 + 2 * 3'
+ * tasks.register&amp;lt;org.krmdemo.thtool.gradle.ThTool&amp;gt;(&quot;calc&quot;) {
+ *     args(&quot;eval&quot;, &quot;1 + 2 * 3&quot;)
+ * }
+ * // th-tool process README.md.th --output README.md
+ * tasks.register&amp;lt;org.krmdemo.thtool.gradle.ThTool&amp;gt;(&quot;readme&quot;) {
+ *     args(&quot;process&quot;, &quot;README.md.th&quot;, &quot;--output&quot;, &quot;README.md&quot;)
+ *     inputs.file(&quot;README.md.th&quot;)
+ *     outputs.file(&quot;README.md&quot;)
+ * }
+ * &lt;/pre&gt;
+ * What th-tool prints goes to the output of the build. Relative paths start in the directory of the project
+ * ({@code workingDir} changes it). Gradle cannot know which files a command line reads and writes: declare them with
+ * {@code inputs} and {@code outputs}, as above, and the task is up to date when they have not changed.
+ * &lt;p&gt;From the shell, without a line in the build: the task {@code thTool} of the plugin takes the command line as
+ * typed after {@code th-tool}, with the quotes of a shell:&lt;/p&gt;
+ * &lt;pre&gt;
+ * gradle -q thTool --args=&quot;eval '1 + 2 * 3'&quot;
+ * gradle -q thTool --args=--version
+ * &lt;/pre&gt;
+ */
+@DisableCachingByDefault(because = &quot;a template may read anything (files, the environment, git), which Gradle cannot see&quot;)
+<span class="nc" id="L42">public abstract class ThTool extends ThToolTask {</span>
+
+    /** @return the command line of th-tool, like {@code [eval, 1 + 2 * 3]} */
+    @Input
+    public abstract ListProperty&lt;String&gt; getArgs();
+
+    /**
+     * @param args more arguments of th-tool
+     * @return this task
+     */
+    public ThTool args(String... args) {
+<span class="nc" id="L53">        getArgs().addAll(Arrays.asList(args));</span>
+<span class="nc" id="L54">        return this;</span>
+    }
+
+    /**
+     * @return a command line as typed after {@code th-tool} in a shell (quotes included), after {@link #getArgs()};
+     *         the option {@code --args} of the task: {@code gradle thTool --args=&quot;eval '1 + 2 * 3'&quot;}
+     */
+    @Input
+    @Optional
+    @Option(option = &quot;args&quot;, description = &quot;the arguments of th-tool, as typed after th-tool in a shell&quot;)
+    public abstract Property&lt;String&gt; getCommandLine();
+
+    @Override
+    protected List&lt;String&gt; commandArgs() {
+<span class="nc" id="L68">        List&lt;String&gt; all = new ArrayList&lt;&gt;(getArgs().get());</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (getCommandLine().isPresent()) {</span>
+<span class="nc" id="L70">            all.addAll(ShellWords.split(getCommandLine().get()));</span>
+        }
+<span class="nc" id="L72">        return all;</span>
+    }
+
+    /** runs th-tool */
+    @TaskAction
+    public void run() {
+<span class="nc" id="L78">        runThTool();</span>
+<span class="nc" id="L79">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

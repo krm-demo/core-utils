@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/9c1039e5758e8670abc6771c969850cab600b505">21.47-SNAPSHOT &middot; sources at 9c1039e5758e</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6548c5975da84ed6e65bf4ec1f4b3f288af789bf">21.47-SNAPSHOT &middot; sources at 6548c5975da8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -90,6 +90,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#ansi(java.lang.String)" class="member-name-link">ansi(String)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#ansiStrip(java.lang.String)" class="member-name-link">ansiStrip(String)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.html#ansiText()" class="member-name-link">ansiText()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#ansiToHtml(java.lang.String)" class="member-name-link">ansiToHtml(String)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
 <dd>&nbsp;</dd>
@@ -164,6 +166,8 @@ loadScripts(document, 'script');</script>
 <div class="block">A terminal recording of <a href="https://docs.asciinema.org/manual/asciicast/v2/">asciinema</a> (asciicast
 version 2 or 3: <code>asciinema rec demo.cast</code>), to be played back as an animated SVG.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.html#cast(java.lang.String,double)" class="member-name-link">cast(String, double)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/SvgText.html#cellWidth(int)" class="member-name-link">cellWidth(int)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/SvgText.html#cellWidth(java.lang.String)" class="member-name-link">cellWidth(String)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></dt>
@@ -308,6 +312,11 @@ but the function that extracts epoch-seconds returns <a href="https://docs.oracl
 <div class="block">A color of ANSI text: one of the 256 colors of the palette (0-15 standard and bright, 16-231 the 6x6x6 cube,
 232-255 greys), or a 24-bit color.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html" class="type-name-link" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a> - Record Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
+<dd>
+<div class="block">A marker of a recording (<code>"m"</code> event of asciicast: <code>th-tool record --mark REGEX</code>), a chapter of the
+player.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.Palette.html" class="type-name-link" title="class in org.krmdemo.core.dump">CuAnsi.Palette</a> - Record Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
 <dd>
 <div class="block">The 16 standard colors of a terminal: black, red, green, yellow, blue, magenta, cyan, white, then the bright
@@ -444,6 +453,10 @@ one <code>[seconds, "o", "text"]</code> event per chunk, written and flushed at 
 everything up to the interruption.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuRecorder.html#%3Cinit%3E(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long)" class="member-name-link">CuRecorder(Path, CuRecorder.Header, LongSupplier, long)</a> - Constructor for class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.html" title="class in org.krmdemo.core.dump">CuRecorder</a></dt>
+<dd>
+<div class="block">Starts a recording: writes the header.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuRecorder.html#%3Cinit%3E(java.nio.file.Path,org.krmdemo.core.dump.CuRecorder.Header,java.util.function.LongSupplier,long,double,java.util.List)" class="member-name-link">CuRecorder(Path, CuRecorder.Header, LongSupplier, long, double, List)</a> - Constructor for class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.html" title="class in org.krmdemo.core.dump">CuRecorder</a></dt>
 <dd>
 <div class="block">Starts a recording: writes the header.</div>
 </dd>
@@ -694,6 +707,10 @@ or its key or value is <code>null</code> (JDK's collectors reject those) or blan
 <div class="block">Comparing on equality of the same property of two objects of the same type.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.Color.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Color.html" title="class in org.krmdemo.core.dump">CuAnsi.Color</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Mark.html" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
@@ -984,6 +1001,10 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Mark.html" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.Palette.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Palette.html" title="class in org.krmdemo.core.dump">CuAnsi.Palette</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
@@ -1052,6 +1073,8 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 because in most cases it's quite impossible to realize that fact visually (unless using different background).</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuRecorder.Header.html#%3Cinit%3E(int,int,long,java.lang.String,java.lang.String,java.util.Map)" class="member-name-link">Header(int, int, long, String, String, Map)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuRecorder.Header.html#%3Cinit%3E(int,int,long,java.lang.String,java.lang.String,java.util.Map,double)" class="member-name-link">Header(int, int, long, String, String, Map, double)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Header</code> record class.</div>
 </dd>
@@ -1118,6 +1141,12 @@ changes) instead of in real time.</div>
 <dd>
 <div class="block">the name on the command line and in <code>data-skin</code> of the SVG</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuRecorder.Header.html#idleLimit()" class="member-name-link">idleLimit()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuRecorder.Header.html#param-idleLimit"><code>idleLimit</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuRecorder.Header.html#idleLimit(double)" class="member-name-link">idleLimit(double)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuReconcile.html#ignore(java.lang.String...)" class="member-name-link">ignore(String...)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#IGNORE" class="member-name-link">IGNORE</a> - Enum constant in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
@@ -1374,6 +1403,10 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 </dl>
 <h2 class="title" id="I:L">L</h2>
 <dl class="index">
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html#label()" class="member-name-link">label()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Mark.html" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuAnsi.Mark.html#param-label"><code>label</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#labels(java.lang.String,java.lang.String)" class="member-name-link">labels(String, String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/sysinfo/JarFileInfo.html#lastModified()" class="member-name-link">lastModified()</a> - Method in record class org.krmdemo.core.sysinfo.<a href="org/krmdemo/core/sysinfo/JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></dt>
@@ -1529,12 +1562,22 @@ black on white (or white on dark grey with <code>--theme dark</code>), the 16 co
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#mark(double,double,java.lang.String)" class="member-name-link">mark(double, double, String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html#%3Cinit%3E(double,java.lang.String)" class="member-name-link">Mark(double, String)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Mark.html" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>Mark</code> record class.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpToken.html#marked(boolean,boolean)" class="member-name-link">marked(boolean, boolean)</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpToken.html" title="class in org.krmdemo.core.dump">DumpToken</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#markExtrema()" class="member-name-link">markExtrema()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#markIntercepts()" class="member-name-link">markIntercepts()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.html#marks()" class="member-name-link">marks()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuRecorder.Summary.html#marks()" class="member-name-link">marks()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuRecorder.Summary.html#param-marks"><code>marks</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#marks()" class="member-name-link">marks()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.html#param-marks"><code>marks</code></a> record component.</div>
@@ -2221,6 +2264,8 @@ with the passed <code>mergeFunction</code>.</div>
 <dd>
 <div class="block">Creates an instance of a <code>Span</code> record class.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.html#speed(double)" class="member-name-link">speed(double)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#spin()" class="member-name-link">spin()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#spin(int,double)" class="member-name-link">spin(int, double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
@@ -2290,6 +2335,8 @@ and it's also used by other classes of the current package.</div>
 <dt><a href="org/krmdemo/core/dump/CuRecorder.html#summary()" class="member-name-link">summary()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.html" title="class in org.krmdemo.core.dump">CuRecorder</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuRecorder.Summary.html#%3Cinit%3E(java.nio.file.Path,long,long,double,boolean)" class="member-name-link">Summary(Path, long, long, double, boolean)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/dump/CuRecorder.Summary.html#%3Cinit%3E(java.nio.file.Path,long,long,double,boolean,int)" class="member-name-link">Summary(Path, long, long, double, boolean, int)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Summary</code> record class.</div>
 </dd>
@@ -2411,6 +2458,10 @@ for a real terminal, that terminal's colors.</div>
 <dd>
 <div class="block">This merging-function guarantees that the source stream does not contain entries with the same keys.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html#time()" class="member-name-link">time()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Mark.html" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuAnsi.Mark.html#param-time"><code>time</code></a> record component.</div>
+</dd>
 <dt><a href="org/krmdemo/core/dump/CuRecorder.Header.html#timestamp()" class="member-name-link">timestamp()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Header.html" title="class in org.krmdemo.core.dump">CuRecorder.Header</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuRecorder.Header.html#param-timestamp"><code>timestamp</code></a> record component.</div>
@@ -2511,6 +2562,10 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <dt><a href="org/krmdemo/core/buildinfo/MavenBuildInfo.html#toString()" class="member-name-link">toString()</a> - Method in class org.krmdemo.core.buildinfo.<a href="org/krmdemo/core/buildinfo/MavenBuildInfo.html" title="class in org.krmdemo.core.buildinfo">MavenBuildInfo</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.Color.html#toString()" class="member-name-link">toString()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Color.html" title="class in org.krmdemo.core.dump">CuAnsi.Color</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Mark.html#toString()" class="member-name-link">toString()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Mark.html" title="class in org.krmdemo.core.dump">CuAnsi.Mark</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>

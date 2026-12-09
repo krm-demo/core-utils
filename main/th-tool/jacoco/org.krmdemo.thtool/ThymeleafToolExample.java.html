@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafToolExample.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafToolExample.java</span></div><h1>ThymeleafToolExample.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import lombok.extern.slf4j.Slf4j;
+import org.krmdemo.core.sysinfo.CuClassInfo;
+import org.krmdemo.core.sysinfo.JarFileInfo;
+import org.krmdemo.core.sysinfo.CuSystemInfo;
+import org.krmdemo.thtool.jacoco.CoverageTree;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.krmdemo.thtool.cu.CuRegistry;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParentCommand;
+import picocli.CommandLine.Parameters;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
+
+/**
+ * Sub-command {@code example} of &lt;b&gt;{@code th-tool}&lt;/b&gt;: renders one of the built-in example pages.
+ * Each example reads something, gives it to its template (packed in the jar of {@code th-tool}) as variables
+ * and writes a single self-contained HTML page: no JavaScript, no files next to it.
+ * &lt;ul&gt;
+ *     &lt;li&gt;{@code runtime-info} - this JVM and its host ({@link CuSystemInfo}, variable {@code info});&lt;/li&gt;
+ *     &lt;li&gt;{@code build-info} - the manifest and the Maven projects of a jar ({@link JarFileInfo},
+ *     variable {@code jar}); without {@code --input} the jar of {@code th-tool} itself;&lt;/li&gt;
+ *     &lt;li&gt;{@code jacoco-coverage} - a JaCoCo XML report as one page with nested packages, sortable by CSS alone
+ *     ({@link CoverageTree}, variable {@code report}); without {@code --input} the report of a Gradle
+ *     or a Maven build in the current directory.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Every helper of {@code th-tool} ({@code cu}, {@code mh}...) is there too, and so are the variables
+ * of {@code --vars-dir}, {@code --var-file} and {@code --var-res}.
+ */
+@Command(name = &quot;example&quot;,
+    header = &quot;Render a built-in example page: runtime-info, build-info, jacoco-coverage&quot;,
+    sortOptions = false,
+    usageHelpWidth = ThToolHelp.WIDTH,
+    synopsisHeading = &quot;%nUsage: &quot;,
+    descriptionHeading = &quot;%n&quot;,
+    description = {
+        &quot;Renders one of the built-in example pages: a single HTML file without JavaScript.&quot;,
+        &quot;The templates are in the jar of th-tool, and every variable and helper of th-tool is there too.&quot;
+    },
+    parameterListHeading = &quot;%n@|bold Parameters:|@%n&quot;,
+    optionListHeading = &quot;%n@|bold Options:|@%n&quot;
+)
+<span class="fc" id="L50">@Slf4j</span>
+<span class="fc" id="L51">public class ThymeleafToolExample implements Callable&lt;Integer&gt; {</span>
+
+    /** The names of the examples */
+<span class="fc" id="L54">    public static final List&lt;String&gt; NAMES = List.of(&quot;runtime-info&quot;, &quot;build-info&quot;, &quot;jacoco-coverage&quot;);</span>
+
+    /** Where the templates of the examples are on the class path */
+    public static final String TEMPLATES = &quot;org/krmdemo/thtool/examples/&quot;;
+
+    /** The JaCoCo XML reports that {@code jacoco-coverage} looks for, when {@code --input} is not given */
+<span class="fc" id="L60">    public static final List&lt;Path&gt; DEFAULT_JACOCO_XML = List.of(</span>
+<span class="fc" id="L61">        Path.of(&quot;build/reports/jacoco/test/jacocoTestReport.xml&quot;),</span>
+<span class="fc" id="L62">        Path.of(&quot;target/site/jacoco/jacoco.xml&quot;));</span>
+
+    @ParentCommand
+    ThymeleafTool tt;
+
+    @Parameters(paramLabel = &quot;NAME&quot;, completionCandidates = Names.class,
+        description = {
+            &quot;@|yellow runtime-info|@: this JVM and its host;&quot;,
+            &quot;@|yellow build-info|@: the manifest and the Maven projects of a jar&quot;,
+            &quot;  (default: the jar of th-tool);&quot;,
+            &quot;@|yellow jacoco-coverage|@: a JaCoCo XML report with nested packages,&quot;,
+            &quot;  sortable without JavaScript (default: the report of a Gradle or&quot;,
+            &quot;  a Maven build in the current directory: build/reports/jacoco/test/&quot;,
+            &quot;  jacocoTestReport.xml or target/site/jacoco/jacoco.xml)&quot;
+        })
+    String name;
+
+    @Option(names = {&quot;-i&quot;, &quot;--input&quot;}, paramLabel = &quot;FILE&quot;,
+        description = {&quot;what to render: a jar for @|yellow build-info|@,&quot;, &quot;a JaCoCo XML report for @|yellow jacoco-coverage|@&quot;})
+    Path input;
+
+    @Option(names = {&quot;-o&quot;, &quot;--output&quot;}, paramLabel = &quot;FILE&quot;,
+        description = {&quot;the HTML file to write (directories are created)&quot;, &quot;(default: the standard output)&quot;})
+    Path output;
+
+    @Option(names = {&quot;--title&quot;}, paramLabel = &quot;TEXT&quot;,
+        description = {&quot;the title of the page&quot;, &quot;(default: the name of the report, the jar or the host)&quot;})
+    String title;
+
+    @Option(names = {&quot;-h&quot;, &quot;--help&quot;}, usageHelp = true, description = &quot;Show this help message and exit.&quot;)
+    boolean usageHelpRequested;
+
+    /** the names of the examples, for the help and the shell completion */
+<span class="fc" id="L95">    static class Names implements Iterable&lt;String&gt; {</span>
+        @Override
+        public java.util.Iterator&lt;String&gt; iterator() {
+<span class="nc" id="L98">            return NAMES.iterator();</span>
+        }
+    }
+
+    @Override
+    public Integer call() {
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (!NAMES.contains(name)) {</span>
+<span class="fc" id="L105">            List&lt;String&gt; similar = CuRegistry.suggest(name, NAMES);</span>
+<span class="fc" id="L106">            throw ThToolException.usage(&quot;unknown example '&quot; + name + &quot;'&quot;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;),</span>
+<span class="fc" id="L108">                &quot;the examples: &quot; + String.join(&quot;, &quot;, NAMES));</span>
+        }
+<span class="pc bpc" id="L110" title="1 of 4 branches missed.">        if (input != null &amp;&amp; !Files.isRegularFile(input)) {</span>
+<span class="nc" id="L111">            throw ThToolException.usage(&quot;--input &quot; + input + &quot;: no such file&quot;,</span>
+<span class="nc" id="L112">                &quot;a relative path starts at the current directory '&quot; + Path.of(&quot;&quot;).toAbsolutePath() + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L114">        tt.initVars();</span>
+        String pageTitle;
+<span class="fc bfc" id="L116" title="All 3 branches covered.">        switch (name) {</span>
+            case &quot;runtime-info&quot; -&gt; {
+<span class="fc" id="L118">                CuSystemInfo info = CuSystemInfo.current();</span>
+<span class="fc" id="L119">                tt.varsCtx.setVariable(&quot;info&quot;, info);</span>
+<span class="fc" id="L120">                pageTitle = &quot;Runtime of &quot; + info.hostName();</span>
+<span class="fc" id="L121">            }</span>
+            case &quot;build-info&quot; -&gt; {
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                JarFileInfo jar = input != null ? JarFileInfo.read(input) : new CuClassInfo(ThymeleafTool.class).getJarFileInfo();</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                if (jar == null) {</span>
+<span class="fc" id="L125">                    throw ThToolException.usage(&quot;th-tool does not run from a jar here&quot;,</span>
+                        &quot;give the jar to show: th-tool example build-info --input some.jar&quot;);
+                }
+<span class="fc" id="L128">                tt.varsCtx.setVariable(&quot;jar&quot;, jar);</span>
+<span class="fc" id="L129">                pageTitle = &quot;Build of &quot; + jar.path().getFileName();</span>
+<span class="fc" id="L130">            }</span>
+            default -&gt; {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                Path xml = input != null ? input : defaultJacocoXml(Path.of(&quot;&quot;));</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                if (xml == null) {</span>
+<span class="fc" id="L134">                    throw ThToolException.usage(&quot;no JaCoCo XML report in &quot; + DEFAULT_JACOCO_XML.stream()</span>
+<span class="fc" id="L135">                            .map(String::valueOf).collect(Collectors.joining(&quot; or &quot;)),</span>
+                        &quot;give one: th-tool example jacoco-coverage --input path/to/jacoco.xml&quot;);
+                }
+<span class="fc" id="L138">                CoverageTree.Node report = CoverageTree.fromXml(xml);</span>
+<span class="fc" id="L139">                tt.varsCtx.setVariable(&quot;report&quot;, report);</span>
+<span class="fc" id="L140">                pageTitle = &quot;Coverage of &quot; + report.getName();</span>
+            }
+        }
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        tt.varsCtx.setVariable(&quot;title&quot;, title != null ? title : pageTitle);</span>
+        String html;
+        try {
+<span class="fc" id="L146">            html = render(tt, name);</span>
+<span class="nc" id="L147">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L148">            throw tt.failure(ex, null);</span>
+<span class="fc" id="L149">        }</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (output == null) {</span>
+<span class="fc" id="L151">            System.out.print(html);</span>
+<span class="fc" id="L152">            System.out.flush();</span>
+        } else {
+<span class="fc" id="L154">            ThymeleafTool.writeFile(output, html, tt.pngBackground);</span>
+<span class="fc" id="L155">            System.err.println(ThToolHelp.note(tt.ansi, &quot;wrote &quot; + output));</span>
+<span class="fc" id="L156">            log.info(&quot;... the example '{}' is written into '{}'&quot;, name, output.toAbsolutePath().normalize());</span>
+        }
+<span class="fc" id="L158">        return 0;</span>
+    }
+
+    /**
+     * @param tt   a {@code th-tool} with its variables set
+     * @param name the name of an example
+     * @return the page of that example
+     */
+    static String render(ThymeleafTool tt, String name) {
+<span class="fc" id="L167">        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver(ThymeleafToolExample.class.getClassLoader());</span>
+<span class="fc" id="L168">        resolver.setPrefix(TEMPLATES);</span>
+<span class="fc" id="L169">        resolver.setSuffix(&quot;.html&quot;);</span>
+<span class="fc" id="L170">        resolver.setTemplateMode(TemplateMode.HTML);</span>
+<span class="fc" id="L171">        resolver.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L172">        resolver.setCheckExistence(true);</span>
+<span class="fc" id="L173">        tt.templateEngine.addTemplateResolver(resolver);</span>
+<span class="fc" id="L174">        return tt.templateEngine.process(name, tt.varsCtx);</span>
+    }
+
+    /**
+     * @param projectDir the directory of a Gradle or Maven project
+     * @return the first JaCoCo XML report of {@link #DEFAULT_JACOCO_XML} that is there, or {@code null}
+     */
+    static Path defaultJacocoXml(Path projectDir) {
+<span class="fc" id="L182">        return DEFAULT_JACOCO_XML.stream().map(projectDir::resolve).filter(Files::isRegularFile).findFirst().orElse(null);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

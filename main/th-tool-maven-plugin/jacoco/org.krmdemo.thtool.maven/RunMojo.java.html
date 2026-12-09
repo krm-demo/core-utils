@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RunMojo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool-maven-plugin JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 6548c597</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool-maven-plugin</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.maven</a> &gt; <span class="el_source">RunMojo.java</span></div><h1>RunMojo.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.maven;
+
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Runs any command line of th-tool, so every example of th-tool --help works here.
+ * From the shell, the arguments as typed after th-tool, quotes included:
+ * mvn io.github.krm-demo:th-tool-maven-plugin:run -Dth-tool.args=&quot;eval '1 + 2 * 3'&quot;
+ * In a POM: one arg element per argument inside args, without the quotes of a shell.
+ * Examples: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md#maven
+ */
+@Mojo(name = &quot;run&quot;, requiresProject = false, threadSafe = true)
+<span class="nc" id="L18">public class RunMojo extends AbstractThToolMojo {</span>
+
+    /** the arguments of th-tool, one per element (wins over th-tool.args) */
+    @Parameter
+    protected List&lt;String&gt; args;
+
+    /** the arguments of th-tool as one line, split like a shell does: eval '1 + 2' */
+    @Parameter(property = &quot;th-tool.args&quot;)
+    protected String argsLine;
+
+    @Override
+    protected List&lt;String&gt; commandArgs() throws MojoExecutionException {
+<span class="nc bnc" id="L30" title="All 4 branches missed.">        if (args != null &amp;&amp; !args.isEmpty()) {</span>
+<span class="nc" id="L31">            return args;</span>
+        }
+<span class="nc bnc" id="L33" title="All 4 branches missed.">        if (argsLine == null || argsLine.isBlank()) {</span>
+<span class="nc" id="L34">            throw new MojoExecutionException(&quot;no command line for th-tool: give -Dth-tool.args=\&quot;eval '1 + 2'\&quot; &quot;</span>
+                + &quot;or &lt;args&gt;&lt;arg&gt;eval&lt;/arg&gt;&lt;arg&gt;1 + 2&lt;/arg&gt;&lt;/args&gt;&quot;);
+        }
+<span class="nc" id="L37">        return split(argsLine);</span>
+    }
+
+    /**
+     * Splits a command line like a POSIX shell does, without running anything in it: words are separated by
+     * white space; 'single quotes' keep everything, &quot;double quotes&quot; keep everything but \&quot; and \\.
+     *
+     * @param line the command line
+     * @return its words
+     * @throws MojoExecutionException when a quote is not closed
+     */
+    static List&lt;String&gt; split(String line) throws MojoExecutionException {
+<span class="fc" id="L49">        List&lt;String&gt; words = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L50">        StringBuilder word = new StringBuilder();</span>
+<span class="fc" id="L51">        boolean inWord = false;</span>
+<span class="fc" id="L52">        char quote = 0;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (int i = 0; i &lt; line.length(); i++) {</span>
+<span class="fc" id="L54">            char c = line.charAt(i);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (quote == '\'') {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                if (c == '\'') {</span>
+<span class="fc" id="L57">                    quote = 0;</span>
+                } else {
+<span class="fc" id="L59">                    word.append(c);</span>
+                }
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            } else if (quote == '&quot;') {</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                if (c == '&quot;') {</span>
+<span class="fc" id="L63">                    quote = 0;</span>
+<span class="pc bpc" id="L64" title="4 of 8 branches missed.">                } else if (c == '\\' &amp;&amp; i + 1 &lt; line.length() &amp;&amp; (line.charAt(i + 1) == '&quot;' || line.charAt(i + 1) == '\\')) {</span>
+<span class="fc" id="L65">                    word.append(line.charAt(++i));</span>
+                } else {
+<span class="fc" id="L67">                    word.append(c);</span>
+                }
+<span class="fc bfc" id="L69" title="All 4 branches covered.">            } else if (c == '\'' || c == '&quot;') {</span>
+<span class="fc" id="L70">                quote = c;</span>
+<span class="fc" id="L71">                inWord = true;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            } else if (Character.isWhitespace(c)) {</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                if (inWord) {</span>
+<span class="fc" id="L74">                    words.add(word.toString());</span>
+<span class="fc" id="L75">                    word.setLength(0);</span>
+<span class="fc" id="L76">                    inWord = false;</span>
+                }
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">            } else if (c == '\\' &amp;&amp; i + 1 &lt; line.length()) {</span>
+<span class="fc" id="L79">                word.append(line.charAt(++i));</span>
+<span class="fc" id="L80">                inWord = true;</span>
+            } else {
+<span class="fc" id="L82">                word.append(c);</span>
+<span class="fc" id="L83">                inWord = true;</span>
+            }
+        }
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (quote != 0) {</span>
+<span class="fc" id="L87">            throw new MojoExecutionException(&quot;the quote &quot; + quote + &quot; is not closed in th-tool.args: &quot; + line);</span>
+        }
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (inWord) {</span>
+<span class="fc" id="L90">            words.add(word.toString());</span>
+        }
+<span class="fc" id="L92">        return words;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
