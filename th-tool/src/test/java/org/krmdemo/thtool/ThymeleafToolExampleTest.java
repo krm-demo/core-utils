@@ -13,6 +13,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -38,6 +39,23 @@ class ThymeleafToolExampleTest {
             .startsWith("<!DOCTYPE html>")
             .contains("<title>Runtime of ", "<td class=\"mono\">" + Runtime.version() + "</td>")
             .doesNotContain("<script");
+    }
+
+    @Test
+    @DisplayName("th-tool example runtime-info --format text  -->  the same content as sections of names and values")
+    void runtimeInfoAsText() {
+        assertThat(run("example", "runtime-info", "--format", "text")).isZero();
+        assertThat(out()).as("no HTML, no colors outside a terminal")
+            .startsWith("Runtime of ").contains("\nJava\n", "\nProcess\n", "\nHost\n", "  version", Runtime.version().toString())
+            .doesNotContain("<", "\u001B[");
+        assertThat(run("--color=always", "example", "runtime-info", "--format", "text", "--title", "The host")).isZero();
+        assertThat(out()).as("colors when asked: a bold title, underlined sections, cyan names")
+            .contains("\u001B[1mThe host\u001B[0m", "\u001B[1;4mJava\u001B[0m", "\u001B[36mversion\u001B[0m");
+        java.util.NavigableMap<String, java.util.NavigableMap<String, String>> projects = new java.util.TreeMap<>(
+            Map.of("g:a", new java.util.TreeMap<>(Map.of("version", "1.0"))));
+        assertThat(ThymeleafToolExample.text("x", new org.krmdemo.core.sysinfo.JarFileInfo(Path.of("a.jar"), 2048, java.time.Instant.EPOCH, 1,
+            new java.util.TreeMap<>(), new java.util.TreeMap<>(), projects), picocli.CommandLine.Help.Ansi.OFF))
+            .contains("a.jar \u00B7 2 KB \u00B7 1 entries", "Maven project g:a\n  version  1.0", "Manifest\n  (none)  this jar has no manifest");
     }
 
     @Test

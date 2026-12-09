@@ -1115,6 +1115,9 @@ Options:
                              (default: the standard output)
       --title=TEXT           the title of the page
                              (default: the name of the report, the jar or the host)
+  -f, --format=FORMAT        text: the same content as sections of names and values, in colors
+                               on a terminal (see --color); html: the page
+                             (default: text on a terminal, html in a pipe, a file and with --output)
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):
