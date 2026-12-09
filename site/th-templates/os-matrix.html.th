@@ -64,7 +64,8 @@
   <div class="wrap">
     <p>On Ubuntu, Red Hat, macOS and Windows the jars come the way users get them, from a Maven repository through
       <a href="https://www.jbang.dev/">JBang</a>, and JUnit runs every example of th-tool in the shells there
-      (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value.</p>
+      (bash and zsh, plus cmd.exe on Windows). th-tool tells what it sees, and the test checks every value; then
+      <code>th-tool record</code> records a pipe in each shell and draws it in the window of that system.</p>
     <nav>
       <a th:each="s : ${os}" th:href="${'#' + s.label}">
         <span th:class="${s.conclusion == 'success' ? 'ok' : (s.conclusion == 'skipped' || s.conclusion == 'cancelled' ? 'skip' : 'bad')}"
