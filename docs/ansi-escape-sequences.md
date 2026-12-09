@@ -283,8 +283,10 @@ plays in an `<img>`, in a GitHub README and on any page. Where animations do not
 animations) and with `prefers-reduced-motion: reduce`, the last screen stands still.
 
 A recording of [asciinema](https://asciinema.org) (`asciinema rec demo.cast`, an asciicast of version 2 or 3) is
-played with its own timing; pauses are cut to its `idle_time_limit` (2 seconds when it has none), and the last screen
-stays for 3 seconds before it starts again:
+played with its own timing; pauses are cut to its `idle_time_limit` (2 seconds when it has none). Like a film, it
+starts with the first output and ends with the last one: it plays once and stops on the last screen, where the command
+ended. `--loop` (`CuAnsi.loop(true)`) starts it again after the last screen, held for 3 seconds, forever: rarely
+wanted, a movie without an end.
 
 ```bash
 th-tool ansi --title '~/project' --output test-run.svg test-run.cast

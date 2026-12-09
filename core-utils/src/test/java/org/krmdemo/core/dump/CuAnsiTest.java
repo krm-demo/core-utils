@@ -340,7 +340,8 @@ class CuAnsiTest {
             """);
         assertThat(played.stepTimes()).hasSize(3);
         assertThat(played.text()).isEqualTo("done");
-        assertThat(played.svg()).contains("data-steps=\"0.10 0.50 0.90\" data-duration=\"3.90\"");
+        assertThat(played.svg()).as("the movie starts with the first output and ends with the last one")
+            .contains("data-steps=\"0.00 0.40 0.80\" data-duration=\"0.80\"");
     }
 
     // ----------------------------------------------- skins -----------------------------------------------
@@ -405,14 +406,14 @@ class CuAnsiTest {
             "[8.5, \"o\", \"\\u001b[38;5;208mtwo\\u001b[0m \\u001b[48;2;1;2;3mthree\\u001b[0m\\r\\n\"]",
             "[8.5, \"m\", \"two\"]", "");
         CuAnsi ansi = CuAnsi.cast(rec);
-        // the long pause is shortened to the idle limit of the header; the markers keep their moments
-        assertThat(ansi.stepTimes()).containsExactly(0.5, 3.5);
-        assertThat(ansi.marks()).containsExactly(new CuAnsi.Mark(0.5, "one"), new CuAnsi.Mark(3.5, "two"));
+        // from the first output; the long pause is shortened to the idle limit of the header; the markers keep their moments
+        assertThat(ansi.stepTimes()).containsExactly(0.0, 3.0);
+        assertThat(ansi.marks()).containsExactly(new CuAnsi.Mark(0.0, "one"), new CuAnsi.Mark(3.0, "two"));
         // another idle limit, and twice as fast
-        assertThat(CuAnsi.cast(rec, 1).stepTimes()).containsExactly(0.5, 1.5);
+        assertThat(CuAnsi.cast(rec, 1).stepTimes()).containsExactly(0.0, 1.0);
         CuAnsi fast = ansi.speed(2);
-        assertThat(fast.stepTimes()).containsExactly(0.25, 1.75);
-        assertThat(fast.marks()).extracting(CuAnsi.Mark::time).containsExactly(0.25, 1.75);
+        assertThat(fast.stepTimes()).containsExactly(0.0, 1.5);
+        assertThat(fast.marks()).extracting(CuAnsi.Mark::time).containsExactly(0.0, 1.5);
         assertThat(ansi.speed(1)).isSameAs(ansi);
         assertThatThrownBy(() -> ansi.speed(0)).hasMessageContaining("from 0.1 to 100");
         assertThatThrownBy(() -> CuAnsi.cast(rec, -1)).hasMessageContaining("idle limit");
@@ -420,7 +421,7 @@ class CuAnsiTest {
         assertThat(ansi.typed(0.4).marks()).isEmpty();
         // the player lists the markers as chapters that jump to their moments
         assertThat(ansi.htmlPlayer("x")).contains("<ol class=\"cu-chapters\">",
-            "<a href=\"#t=0.50\" data-t=\"0.50\">0.5 s</a>one</li>", "<a href=\"#t=3.50\" data-t=\"3.50\">3.5 s</a>two");
+            "<a href=\"#t=0.00\" data-t=\"0.00\">0.0 s</a>one</li>", "<a href=\"#t=3.00\" data-t=\"3.00\">3.0 s</a>two");
         assertThat(CuAnsi.of("x").marks()).isEmpty();
         // the last screen with SGR sequences: bold green, 256 colors, a 24-bit background
         assertThat(ansi.ansiText()).isEqualTo("\u001B[0;1;32mone\u001B[0m\n\u001B[0;38;5;208mtwo\u001B[0m "
@@ -472,7 +473,7 @@ class CuAnsiTest {
         String page = rec.htmlPlayer("demo <rec>");
         assertThat(page).startsWith("<!DOCTYPE html>").contains("<title>demo &lt;rec&gt;</title>");
         assertThat(page.split("<svg ", -1)).hasSize(2);
-        assertThat(page).contains("data-steps=\"0.10 0.60\"", "class=\"cu-play\"", "type=\"range\"", "class=\"cu-mode\"",
+        assertThat(page).contains("data-steps=\"0.00 0.50\"", "onfinish", "class=\"cu-play\"", "type=\"range\"", "class=\"cu-mode\"",
             "getAnimations({subtree: true})", "prefers-reduced-motion");
         assertThat(java.util.regex.Pattern.compile("https?://(?!www\\.w3\\.org/)").matcher(page).find()).isFalse();
         // a still text has no player: its page

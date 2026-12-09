@@ -41,18 +41,35 @@ class CuAnsiPlaybackTest {
         CuAnsi cast = CuAnsi.cast(CAST);
         assertThat(cast.animated()).isTrue();
         assertThat(cast.text()).as("text and HTML show the last screen").isEqualTo("$ make\nbuilding 100%\nPASS 12 tests");
-        assertThat(cast.duration()).isEqualTo(3.0 + CuAnsi.HOLD);
+        assertThat(cast.duration()).as("from the first output (0.3 s) to the last one (3 s): nothing before or after")
+            .isEqualTo(2.7);
 
         String svg = cast.svg();
         wellFormed(svg);
         assertThat(svg).doesNotContain("<text", "<script", "<animate");
-        assertThat(svg).contains("step-end infinite").containsPattern("@media \\(prefers-reduced-motion: reduce\\)\\{#cu-\\w+ \\.cu-ansi g\\{animation:none\\}\\}");
+        assertThat(svg).contains("step-end 1 forwards").doesNotContain("infinite").containsPattern("@media \\(prefers-reduced-motion: reduce\\)\\{#cu-\\w+ \\.cu-ansi g\\{animation:none\\}\\}");
         // the first line: "$ ", "$ m", "$ ma", "$ mak", "$ make"; the second: 10%, 60%, 100%; the third: PASS
         assertThat(count(svg, "<g class=\"cu-k")).isEqualTo(5 + 3 + 1);
         assertThat(count(svg, " cu-z\">")).as("hidden where nothing plays: all but the last versions").isEqualTo(4 + 2);
-        assertThat(svg).contains("-cu-k0{0%{opacity:0}5.00%{opacity:1}10.00%{opacity:0}100%{opacity:0}}")
-            .as("'$ make' from 0.9 s of 6 s to the end").contains("{0%{opacity:0}15.00%{opacity:1}100%{opacity:1}}");
-        assertThat(svg).containsPattern("animation:cu-\\w+-cu-k0 6.00s");
+        assertThat(svg).contains("-cu-k0{0.00%{opacity:1}11.11%{opacity:0}100%{opacity:0}}")
+            .as("'$ make' from 0.6 s of 2.7 s to the end").contains("{0%{opacity:0}22.22%{opacity:1}100%{opacity:1}}");
+        assertThat(svg).containsPattern("animation:cu-\\w+-cu-k0 2.70s step-end 1 forwards");
+    }
+
+    @Test
+    void loopIsAnOption() {
+        CuAnsi once = CuAnsi.cast(CAST);
+        assertThat(once.loops()).as("by default it plays once and stops on the last screen").isFalse();
+        assertThat(once.loop(false)).isSameAs(once);
+        CuAnsi loop = once.loop(true);
+        assertThat(loop.loops()).isTrue();
+        assertThat(loop.duration()).as("the last screen held, then again").isEqualTo(2.7 + CuAnsi.HOLD);
+        assertThat(loop.speed(2).typed(0.5).loops()).as("kept by speed and typed").isTrue();
+        assertThat(loop.svg()).contains("step-end infinite", "data-loop=\"true\"").doesNotContain("forwards");
+        assertThat(once.svg()).doesNotContain("data-loop");
+        assertThat(new String(loop.gif(1, false), java.nio.charset.StandardCharsets.ISO_8859_1)).contains("NETSCAPE2.0");
+        assertThat(new String(once.gif(1, false), java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("NETSCAPE2.0");
+        assertThat(loop.htmlPlayer("x")).contains("svg.dataset.loop");
     }
 
     @Test
@@ -77,14 +94,14 @@ class CuAnsiPlaybackTest {
             """;
         CuAnsi cast = CuAnsi.cast(v3);
         assertThat(cast.text()).isEqualTo("one\ntwo\nthree");
-        assertThat(cast.duration()).as("times since the previous event; the pause of 10 s cut to 1 s, the marker counts")
-            .isEqualTo(0.5 + 1 + 0.75 + CuAnsi.HOLD);
+        assertThat(cast.duration()).as("times since the previous event, from the first output; the pause of 10 s cut to 1 s, the marker counts")
+            .isEqualTo(1 + 0.75);
         String v2 = """
             {"version": 2, "width": 20, "height": 2}
             [0.5, "o", "one\\r\\n"]
             [9.5, "o", "two"]
             """;
-        assertThat(CuAnsi.cast(v2).duration()).as("2 s at most without idle_time_limit").isEqualTo(2.5 + CuAnsi.HOLD);
+        assertThat(CuAnsi.cast(v2).duration()).as("2 s at most without idle_time_limit").isEqualTo(2.0);
     }
 
     @Test
@@ -103,12 +120,12 @@ class CuAnsiPlaybackTest {
     void typed() {
         CuAnsi typed = CuAnsi.of("\u001B[32mPASS\u001B[0m 12\n\u001B[31mFAIL\u001B[0m 1\nSKIP 2").typed(0.5);
         assertThat(typed.animated()).isTrue();
-        assertThat(typed.duration()).isEqualTo(1.0 + CuAnsi.HOLD);
+        assertThat(typed.duration()).as("the last line is the end").isEqualTo(1.0);
         String svg = typed.svg();
         wellFormed(svg);
         assertThat(count(svg, "<g class=\"cu-k")).isEqualTo(3);
         assertThat(svg).doesNotContain(" cu-z\"").as("every line stays once it is there")
-            .contains("-cu-k0{0.00%{opacity:1}100%{opacity:1}}", "{0%{opacity:0}12.50%{opacity:1}100%{opacity:1}}");
+            .contains("-cu-k0{0.00%{opacity:1}100%{opacity:1}}", "{0%{opacity:0}50.00%{opacity:1}100%{opacity:1}}");
         assertThat(typed.text()).isEqualTo("PASS 12\nFAIL 1\nSKIP 2");
         assertThat(CuAnsi.of("").typed(1).animated()).as("nothing to play").isFalse();
         assertThatIllegalArgumentException().isThrownBy(() -> CuAnsi.of("x").typed(0)).withMessageContaining("more than 0 and at most 60");

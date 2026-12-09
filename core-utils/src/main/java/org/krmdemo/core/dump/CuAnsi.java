@@ -228,15 +228,16 @@ public final class CuAnsi {
     }
 
     private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize, TerminalSkin skin,
-                           List<Mark> marks) {
-        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14, null, List.of());
+                           List<Mark> marks, boolean loop) {
+        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14, null, List.of(), false);
 
-        Options withTheme(DumpTheme t) { return new Options(t, palette, terminalTitle, fontSize, skin, marks); }
-        Options withPalette(Palette p) { return new Options(theme, p, terminalTitle, fontSize, skin, marks); }
-        Options withTitle(String t) { return new Options(theme, palette, t, fontSize, skin, marks); }
-        Options withFontSize(int f) { return new Options(theme, palette, terminalTitle, f, skin, marks); }
-        Options withSkin(TerminalSkin s) { return new Options(theme, palette, terminalTitle, fontSize, s, marks); }
-        Options withMarks(List<Mark> m) { return new Options(theme, palette, terminalTitle, fontSize, skin, m); }
+        Options withTheme(DumpTheme t) { return new Options(t, palette, terminalTitle, fontSize, skin, marks, loop); }
+        Options withPalette(Palette p) { return new Options(theme, p, terminalTitle, fontSize, skin, marks, loop); }
+        Options withTitle(String t) { return new Options(theme, palette, t, fontSize, skin, marks, loop); }
+        Options withFontSize(int f) { return new Options(theme, palette, terminalTitle, f, skin, marks, loop); }
+        Options withSkin(TerminalSkin s) { return new Options(theme, palette, terminalTitle, fontSize, s, marks, loop); }
+        Options withMarks(List<Mark> m) { return new Options(theme, palette, terminalTitle, fontSize, skin, m, loop); }
+        Options withLoop(boolean l) { return new Options(theme, palette, terminalTitle, fontSize, skin, marks, l); }
     }
 
     /**
@@ -1090,8 +1091,8 @@ public final class CuAnsi {
 
     /**
      * An animated GIF of the playback (pure Java: {@link CuGif}), for places that show no SVG: mail, chats, slides.
-     * Frame by frame as {@link #svg()} plays it: each step for its time, the last screen for {@link #HOLD} seconds;
-     * it loops forever. A still text gives a GIF of one frame.
+     * Frame by frame as {@link #svg()} plays it: each step for its time; it plays once and stops on the last screen,
+     * like the command it shows. A still text gives a GIF of one frame.
      *
      * @param scale  pixels per SVG unit (1: the size of the SVG; 2: sharp on high density screens, four times
      *               the pixels)
@@ -1117,7 +1118,9 @@ public final class CuAnsi {
                 screenSvg(shown.get(i).lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);
             width = image.width();
             height = image.height();
-            double seconds = i + 1 < shown.size() ? shown.get(i + 1).time() - shown.get(i).time() : HOLD;
+            // the last frame stays: without a loop its time only ends the playback; with one it is held a while
+            double seconds = i + 1 < shown.size() ? shown.get(i + 1).time() - shown.get(i).time()
+                : options.loop() ? HOLD : STEP;
             frames.add(new CuGif.Frame(image.argb(), seconds));
         }
         // the edges of the rounded corners are drawn on the border of the window (or on its background)
@@ -1130,7 +1133,7 @@ public final class CuAnsi {
         } catch (NumberFormatException ex) {
             rgb = 0xFFFFFF;
         }
-        return CuGif.encode(width, height, frames, rgb);
+        return CuGif.encode(width, height, frames, rgb, options.loop());
     }
 
     /** draws one line of spans at the baseline y */
@@ -1211,11 +1214,11 @@ public final class CuAnsi {
     /** steps closer than this (in seconds) are shown as one, so that typing does not give a frame per key */
     static final double STEP = 0.05;
 
+    /** with {@link #loop(boolean)}: how long the last screen stays before the playback starts again, in seconds */
+    static final double HOLD = 3;
+
     /** the longest recording, in steps, that is drawn: a longer one would give a picture too big for a page */
     static final int MAX_STEPS = 2000;
-
-    /** how long the last screen stays before the playback starts again, in seconds */
-    static final double HOLD = 3;
 
     /**
      * A terminal recording of <a href="https://docs.asciinema.org/manual/asciicast/v2/">asciinema</a> (asciicast
@@ -1262,6 +1265,7 @@ public final class CuAnsi {
         List<Mark> marks = new ArrayList<>();
         double time = 0;
         double last = 0;
+        double start = -1;   // the first output: the movie starts there, nothing is shown before it
         for (int i = 1; i < rows.size(); i++) {
             JsonNode event = read(mapper, rows.get(i), i + 1);
             if (!event.isArray() || event.size() < 3 || !event.get(0).isNumber()) {
@@ -1273,10 +1277,13 @@ public final class CuAnsi {
             last = event.get(0).asDouble();
             time += Math.max(0, Math.min(gap, idle));
             if ("o".equals(event.get(1).asText())) {
-                at.add(time);
+                if (start < 0) {
+                    start = time;
+                }
+                at.add(time - start);
                 chunks.add(event.get(2).asText());
             } else if ("m".equals(event.get(1).asText())) {
-                marks.add(new Mark(Math.round(time / STEP) * STEP, event.get(2).asText()));
+                marks.add(new Mark(Math.round(Math.max(0, time - Math.max(start, 0)) / STEP) * STEP, event.get(2).asText()));
             }
         }
         // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a
@@ -1317,7 +1324,7 @@ public final class CuAnsi {
     /**
      * @param secondsPerLine the time between two lines
      * @return the same text, whose {@link #svg()} shows its lines one after another, like a command that prints
-     *         them, and then the whole text for a while ({@link #HOLD} seconds) before it starts again
+     *         them; it plays once and stops on the whole text
      */
     public CuAnsi typed(double secondsPerLine) {
         if (!(secondsPerLine > 0) || secondsPerLine > 60) {
@@ -1333,6 +1340,23 @@ public final class CuAnsi {
         }
         // the markers belong to the real timing: line by line has none
         return new CuAnsi(lines, typed.isEmpty() ? null : typed, options.withMarks(List.of()));
+    }
+
+    /**
+     * By default a playback runs once and stops on its last screen, as the command it shows ended there. A loop
+     * starts it again after the last screen (held {@link #HOLD} seconds), forever: rarely wanted, a movie without
+     * an end, but it may suit a page that shows a recording in a corner.
+     *
+     * @param loop whether the animated SVG, the GIF and the player start again after the last screen
+     * @return the same text, with that playback
+     */
+    public CuAnsi loop(boolean loop) {
+        return loop == options.loop() ? this : new CuAnsi(lines, steps, options.withLoop(loop));
+    }
+
+    /** @return whether the playback starts again after the last screen ({@link #loop(boolean)}) */
+    public boolean loops() {
+        return options.loop();
     }
 
     /**
@@ -1374,10 +1398,11 @@ public final class CuAnsi {
     }
 
     /**
-     * @return how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text
+     * @return how long the playback lasts in seconds: from the first screen to the last one, which then stays (nothing
+     *         is played after it); 0 for a still text
      */
     public double duration() {
-        return steps == null ? 0 : steps.getLast().time() + HOLD;
+        return steps == null ? 0 : Math.max(steps.getLast().time(), STEP) + (options.loop() ? HOLD : 0);
     }
 
     /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */
@@ -1409,7 +1434,7 @@ public final class CuAnsi {
 
     /**
      * Each version of each line is drawn once, as a {@code <g>} that CSS {@code @keyframes} show from the time it
-     * appears to the time it is replaced; the playback repeats. Where CSS animations do not run (a PNG, a viewer
+     * appears to the time it is replaced; the playback runs once and stops on the last screen. Where CSS animations do not run (a PNG, a viewer
      * without them) and with {@code prefers-reduced-motion: reduce}, the last screen stands still.
      */
     private String animatedSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs) {
@@ -1443,7 +1468,7 @@ public final class CuAnsi {
         for (Map.Entry<String, String> kf : keyframes.entrySet()) {
             String[] range = kf.getKey().split("-", -1);
             css.append('.').append(kf.getValue()).append("{animation:").append(kf.getValue()).append(' ')
-                .append(String.format(Locale.ROOT, "%.2f", total)).append("s step-end infinite}");
+                .append(String.format(Locale.ROOT, "%.2f", total)).append(options.loop() ? "s step-end infinite}" : "s step-end 1 forwards}");
             css.append("@keyframes ").append(kf.getValue()).append('{')
                 .append(range[0].equals("0.00") ? "" : "0%{opacity:0}").append(range[0]).append("%{opacity:1}");
             if (!range[1].isEmpty()) {
@@ -1456,7 +1481,7 @@ public final class CuAnsi {
         // for a player (htmlPlayer): when the screen changes, and how long one playback lasts
         head.insert(head.indexOf("<svg ") + 5, "data-steps=\"" + String.join(" ", stepTimes().stream()
             .map(t -> String.format(Locale.ROOT, "%.2f", t)).toList()) + "\" data-duration=\""
-            + String.format(Locale.ROOT, "%.2f", total) + "\" ");
+            + String.format(Locale.ROOT, "%.2f", total) + "\" " + (options.loop() ? "data-loop=\"true\" " : ""));
         return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb)
             .append("</g>\n</svg>\n").toString());
     }

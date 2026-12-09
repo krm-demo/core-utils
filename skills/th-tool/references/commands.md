@@ -388,7 +388,10 @@ Options:
                              in a browser); plain (a simple frame), none (no frame),
                              auto (the system th-tool runs on)
       --typed=SECONDS        an animated SVG: the lines appear one after another, SECONDS apart
-                             (like 0.4), then the whole text stays for 3 seconds, and again
+                             (like 0.4); it stops on the whole text
+      --loop                 start the animation again after its last screen, forever (rarely
+                               wanted: by default it
+                             plays once and stops on the last screen, where the command ended)
       --font-size=PX         the font size of HTML and SVG in pixels (default: 14)
   -o, --output=FILE          write the result into this file (directories are created)
                              instead of the standard output; its extension picks the format:
@@ -487,6 +490,9 @@ Options:
                              the GIF and the player; the recording keeps the real timing
       --typed=SEC            play the pictures line by line, SEC seconds apart (like 0.4), whatever
                                the real timing
+      --loop                 start the animation again after its last screen, forever (rarely
+                               wanted: by default it
+                             plays once and stops on the last screen, where the command ended)
       --mark=REGEX           a line that REGEX finds (like '^> Task :') gets a marker: a chapter of
                                the player
                              (repeat for several)

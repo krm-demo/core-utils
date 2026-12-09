@@ -16,7 +16,7 @@ import java.util.Objects;
  *     else the 40 most frequent ones (39 with a transparent one) and an even 6x6x6 cube, each pixel taking the
  *     nearest;</li>
  *     <li>each frame after the first stores only the rectangle that changed, so a long recording stays small;</li>
- *     <li>the animation loops forever (the extension that every browser and mail program knows).</li>
+ *     <li>the animation plays once and stops on its last frame (no loop extension).</li>
  * </ul>
  * Fully transparent pixels stay transparent (the rounded corners of a window); half-transparent ones are drawn on
  * a matte color (the border of the window), since a GIF knows no partial transparency.
@@ -59,9 +59,22 @@ public final class CuGif {
      * @param height the height of every frame, pixels
      * @param frames the frames, at least one, each of {@code width * height} pixels
      * @param matte  the color ({@code 0xRRGGBB}) that half-transparent pixels are drawn on
-     * @return the GIF file; with one frame a still picture, with more an animation that loops forever
+     * @return the GIF file; with one frame a still picture, with more an animation that plays once and stops on its last frame
      */
     public static byte[] encode(int width, int height, List<Frame> frames, int matte) {
+        return encode(width, height, frames, matte, false);
+    }
+
+    /**
+     * @param width  the width of every frame, pixels
+     * @param height the height of every frame, pixels
+     * @param frames the frames, at least one, each of {@code width * height} pixels
+     * @param matte  the color ({@code 0xRRGGBB}) that half-transparent pixels are drawn on
+     * @param loop   whether an animation starts again after its last frame, forever (rarely wanted: a movie
+     *               without an end); {@code false} - it plays once and stops on its last frame
+     * @return the GIF file
+     */
+    public static byte[] encode(int width, int height, List<Frame> frames, int matte, boolean loop) {
         if (width < 1 || height < 1 || width > 0xFFFF || height > 0xFFFF) {
             throw new IllegalArgumentException("a GIF is 1 to 65535 pixels wide and high, not " + width + "x" + height);
         }
@@ -90,7 +103,7 @@ public final class CuGif {
             out.write(c >> 8 & 0xFF);
             out.write(c & 0xFF);
         }
-        if (frames.size() > 1) {
+        if (loop && frames.size() > 1) {
             // NETSCAPE2.0: loop forever
             out.write(0x21);
             out.write(0xFF);

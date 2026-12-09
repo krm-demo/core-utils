@@ -139,6 +139,11 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         description = {"play the pictures line by line, SEC seconds apart (like @|yellow 0.4|@), whatever the real timing"})
     Double typed;
 
+    @Option(names = "--loop",
+        description = {"start the animation again after its last screen, forever (rarely wanted: by default it",
+            "plays once and stops on the last screen, where the command ended)"})
+    boolean loop;
+
     @Option(names = "--mark", paramLabel = "REGEX",
         description = {"a line that REGEX finds (like @|yellow '^> Task :'|@) gets a marker: a chapter of the player",
             "(repeat for several)"})
@@ -317,6 +322,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         if (typed != null) {
             ansi = ansi.typed(typed);
         }
+        ansi = ansi.loop(loop);
         if (title != null || command != null) {
             ansi = ansi.terminal(title != null ? title : command);
         }

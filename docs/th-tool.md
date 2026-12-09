@@ -223,7 +223,10 @@ What `-o FILE` writes, by its extension (repeat it for several):
 `--email` writes a page for a mail (the last screen with inline styles: it pastes with its colors) and a GIF next to
 the recording; `--clip` puts the last screen on the clipboard as a picture.
 
-**Timing.** Pauses longer than `--idle-limit` (2 seconds by default) are shortened in the pictures and in `replay`;
+**Timing.** Like a film, the pictures start with the first output and end with the last one: the animated SVG, the
+GIF and the player play once and stop on the last screen, where the command ended; nothing is played before or after.
+`--loop` starts them again after the last screen (held 3 seconds), forever: rarely wanted, a movie without an end.
+Pauses longer than `--idle-limit` (2 seconds by default) are shortened in the pictures and in `replay`;
 the limit is kept in the recording, so asciinema does the same. `--speed 2` plays the pictures twice as fast,
 `--typed 0.4` line by line, 0.4 s apart, whatever the real timing. `--mark '^> Task :'` adds a marker for each line
 that the regular expression finds: the player lists them as chapters under it, and a chapter link (`page.html#t=12.5`)
@@ -260,6 +263,6 @@ text without escape sequences (`--color=always` keeps them).
 
 **In Java.** `CuRecorder.record(in, tee, cast, header)` records a stream; `CuAnsi.cast(text)` reads a recording and
 gives the same outputs: `svg()`, `still().svg()`, `gif()`, `htmlPlayer(title)`, `text()`, `ansiText()`, with
-`skin(TerminalSkin)`, `theme(DumpTheme)`, `speed(x)`, `typed(seconds)`. `CuGif.encode(...)` writes an animated GIF
+`skin(TerminalSkin)`, `theme(DumpTheme)`, `speed(x)`, `typed(seconds)`, `loop(boolean)`. `CuGif.encode(...)` writes an animated GIF
 from frames of pixels in pure Java (no AWT), and `SvgRaster` draws any of the pictures as pixels. Three real
 recordings with all their outputs: [examples/th-tool/record](../examples/th-tool/record).
