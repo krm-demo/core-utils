@@ -68,15 +68,20 @@ public final class ThToolDocs {
         };
     }
 
+    /** the commands with a help of their own, in the order of {@code th-tool --help} */
+    static final List<String> COMMANDS = ThymeleafTool.SUBCOMMANDS.stream().filter(c -> !c.equals("help")).toList();
+
     /**
-     * @return the help of th-tool and of every command, as {@code --help} prints it without colors
+     * @return the help of th-tool and of every command, as {@code --help} prints it without colors, then
+     * {@code th-tool --help-ex} (the examples of every command, with their output, are below in the README)
      */
     static String help() {
         StringBuilder sb = new StringBuilder();
         sb.append(block("th-tool --help", ThToolHelp.plainHelp(), true));
-        for (String command : List.of("eval", "process", "process-dir", "diff", "ansi", "example")) {
+        for (String command : COMMANDS) {
             sb.append('\n').append(block("th-tool " + command + " --help", ThToolHelp.plainHelp(command), false));
         }
+        sb.append('\n').append(block("th-tool --help-ex", ThToolHelp.plainHelpEx(), false));
         return sb.toString();
     }
 
