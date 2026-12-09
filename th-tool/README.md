@@ -1067,14 +1067,17 @@ Options:
   -t, --title=TITLE          draw the SVG as a terminal window with this title, like "$ ls -l"
       --theme=THEME          light (default) or dark: the background and the 16 colors
                              (a recording of th-tool record keeps its own unless this is given)
-      --skin=SKIN            draw the SVG in a window: macos (a macOS terminal, its colors),
-                             plain (a simple frame), auto (the system th-tool runs on)
+      --skin=SKIN            draw the SVG in the window of a terminal, with its colors: macos,
+                             windows-cmd, windows-terminal, ubuntu-web, rhel-web (a web console
+                             in a browser); plain (a simple frame), none (no frame),
+                             auto (the system th-tool runs on)
       --typed=SECONDS        an animated SVG: the lines appear one after another, SECONDS apart
                              (like 0.4), then the whole text stays for 3 seconds, and again
       --font-size=PX         the font size of HTML and SVG in pixels (default: 14)
   -o, --output=FILE          write the result into this file (directories are created)
                              instead of the standard output; its extension picks the format:
-                             .svg, .png (the SVG drawn as a picture), .html, else text
+                             .svg, .png (the SVG drawn as a picture), .gif (animated: a recording,
+                             --typed), .html, else text
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):

@@ -345,6 +345,57 @@ class CuAnsiTest {
     // ----------------------------------------------- skins -----------------------------------------------
 
     @Test
+    void skins_everyOneDrawsItsWindowLightAndDark() {
+        CuAnsi ansi = CuAnsi.of("\u001B[31mred\u001B[0m ✓ 中").terminal("~/project");
+        for (TerminalSkin skin : TerminalSkin.values()) {
+            for (DumpTheme theme : List.of(DumpTheme.LIGHT, DumpTheme.DARK)) {
+                String svg = ansi.skin(skin).theme(theme).svg();
+                assertThat(svg).as(skin + " " + theme.name()).contains("data-skin=\"" + skin.id + "\"")
+                    .doesNotContain("<text");
+                // every window rasterizes: no arcs, no fonts
+                assertThat(org.krmdemo.core.plot.SvgRaster.png(svg, 1)).as(skin + " png").isNotEmpty();
+            }
+        }
+        // the consoles of Windows are black in both themes; the title bar follows the theme
+        assertThat(ansi.skin(TerminalSkin.WINDOWS_CMD).svg()).contains("fill:#0c0c0c", "style=\"fill:#ffffff\"",
+            "#c50f1f");
+        assertThat(ansi.skin(TerminalSkin.WINDOWS_CMD).theme(DumpTheme.DARK).svg()).contains("style=\"fill:#202020\"");
+        assertThat(ansi.skin(TerminalSkin.WINDOWS_TERMINAL).palette().name()).isEqualTo("campbell");
+        // the web consoles: an address bar; the Red Hat one has a navigation strip, so its text starts further right
+        assertThat(ansi.skin(TerminalSkin.UBUNTU_WEB).theme(DumpTheme.DARK).svg()).contains("fill:#300a24");
+        assertThat(ansi.skin(TerminalSkin.UBUNTU_WEB).palette().name()).isEqualTo("tango");
+        String ubuntu = ansi.skin(TerminalSkin.UBUNTU_WEB).svg();
+        String rhel = ansi.skin(TerminalSkin.RHEL_WEB).svg();
+        assertThat(firstUseX(rhel)).isGreaterThan(firstUseX(ubuntu));
+        // none: no window, no bar even with a title, square corners
+        String none = ansi.skin(TerminalSkin.NONE).svg();
+        assertThat(none).doesNotContain("rx=", "#ff5f57");
+    }
+
+    /** the x of the first letter of the text (after the window, whose title is drawn as one path) */
+    private static double firstUseX(String svg) {
+        String g = svg.substring(svg.indexOf("<g class=\"cu-ansi\""));
+        return Double.parseDouble(g.replaceFirst("(?s).*?<use [^>]*x=\"([0-9.]+)\".*", "$1"));
+    }
+
+    @Test
+    void skin_auto_bySystem() {
+        java.util.Map<String, String> none = java.util.Map.of();
+        assertThat(TerminalSkin.auto("Mac OS X", none, "")).isEqualTo(TerminalSkin.MACOS);
+        assertThat(TerminalSkin.auto("Windows 11", none, "")).isEqualTo(TerminalSkin.WINDOWS_CMD);
+        assertThat(TerminalSkin.auto("Windows 11", java.util.Map.of("WT_SESSION", "x"), ""))
+            .isEqualTo(TerminalSkin.WINDOWS_TERMINAL);
+        assertThat(TerminalSkin.auto("Linux", none, "NAME=\"Ubuntu\"\nID=ubuntu\nID_LIKE=debian\n"))
+            .isEqualTo(TerminalSkin.UBUNTU_WEB);
+        assertThat(TerminalSkin.auto("Linux", none, "ID=\"rocky\"\nID_LIKE=\"rhel centos fedora\"\n"))
+            .isEqualTo(TerminalSkin.RHEL_WEB);
+        assertThat(TerminalSkin.auto("Linux", none, "ID=\"rhel\"\n")).isEqualTo(TerminalSkin.RHEL_WEB);
+        assertThat(TerminalSkin.auto("Linux", none, "")).isEqualTo(TerminalSkin.UBUNTU_WEB);
+        assertThat(TerminalSkin.auto("FreeBSD", none, "")).isEqualTo(TerminalSkin.PLAIN);
+        assertThat(TerminalSkin.auto()).isNotNull();
+    }
+
+    @Test
     void skin_macos() {
         CuAnsi ansi = CuAnsi.of("\u001B[31mred\u001B[0m and \u001B[34mblue\u001B[0m").skin(TerminalSkin.MACOS);
         assertThat(ansi.palette().name()).isEqualTo("macos");

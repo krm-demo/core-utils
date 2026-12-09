@@ -944,11 +944,7 @@ public final class CuAnsi {
     public String svg() {
         DumpTheme theme = shownTheme();
         int fontSize = options.fontSize();
-        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))
-            .flatMap(List::stream).mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
-        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns,
-            steps == null ? lines.size() : steps.stream().mapToInt(step -> step.lines().size()).max().orElse(0),
-            options.skin());
+        TerminalSvg frame = frame();
         StringBuilder head = frame.open("terminal output", text());
         SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);
         StringBuilder sb = new StringBuilder();
@@ -956,13 +952,95 @@ public final class CuAnsi {
         if (steps != null) {
             return animatedSvg(head, sb, frame, glyphs);
         }
-        for (int i = 0; i < lines.size(); i++) {
-            appendLine(sb, lines.get(i), frame.baseline(i), frame, glyphs);
+        return stillSvg(head, sb, frame, glyphs, lines);
+    }
+
+    /** the picture of one screen, in the frame given */
+    private String stillSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs,
+                            List<List<Span>> screen) {
+        for (int i = 0; i < screen.size(); i++) {
+            appendLine(sb, screen.get(i), frame.baseline(i), frame, glyphs);
             sb.append('\n');
         }
         String defs = glyphs.defs();
         return SvgScope.svgScope(head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("</g>\n</svg>\n")
             .toString());
+    }
+
+    /** the frame of the picture: as wide as the longest line of any step, as high as the most lines of any step */
+    private TerminalSvg frame() {
+        DumpTheme theme = shownTheme();
+        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))
+            .flatMap(List::stream).mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
+        return new TerminalSvg(theme, options.fontSize(), options.terminalTitle(), columns,
+            steps == null ? lines.size() : steps.stream().mapToInt(step -> step.lines().size()).max().orElse(0),
+            options.skin(), luminance(options.theme().background()) < 0.5);
+    }
+
+    /** the still picture of one screen in the frame of the whole recording */
+    private String screenSvg(List<List<Span>> screen) {
+        TerminalSvg frame = frame();
+        StringBuilder head = frame.open("terminal output", text());
+        StringBuilder sb = new StringBuilder();
+        sb.append("<g class=\"cu-ansi\" style=\"fill:").append(shownTheme().cssForeground()).append("\">\n");
+        return stillSvg(head, sb, frame, new SvgText.MonoGlyphs(options.fontSize()), screen);
+    }
+
+    // --------------------------------------------- GIF ---------------------------------------------
+
+    /** how long the poster frame (the last screen) is shown before the playback, in seconds */
+    static final double POSTER = 1.5;
+
+    /**
+     * @return {@link #gif(double, boolean) gif(1, true)}
+     */
+    public byte[] gif() {
+        return gif(1, true);
+    }
+
+    /**
+     * An animated GIF of the playback (pure Java: {@link CuGif}), for places that show no SVG: mail, chats, slides.
+     * Frame by frame as {@link #svg()} plays it: each step for its time, the last screen for {@link #HOLD} seconds;
+     * it loops forever. A still text gives a GIF of one frame.
+     *
+     * @param scale  pixels per SVG unit (1: the size of the SVG; 2: sharp on high density screens, four times
+     *               the pixels)
+     * @param poster whether the first frame is the last screen, for {@link #POSTER} seconds: a mail program that
+     *               shows the first frame only (Outlook on the desktop) shows the result, not an empty window
+     * @return the GIF file
+     */
+    public byte[] gif(double scale, boolean poster) {
+        if (!(scale > 0) || scale > 4) {
+            throw new IllegalArgumentException("gif: the scale must be more than 0 and at most 4, not " + scale);
+        }
+        List<CuGif.Frame> frames = new ArrayList<>();
+        int width = 0;
+        int height = 0;
+        List<Step> shown = steps == null ? List.of(new Step(0, lines)) : steps;
+        if (poster && steps != null) {
+            org.krmdemo.core.plot.SvgRaster.Image last = org.krmdemo.core.plot.SvgRaster.rasterize(
+                screenSvg(shown.getLast().lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);
+            frames.add(new CuGif.Frame(last.argb(), POSTER));
+        }
+        for (int i = 0; i < shown.size(); i++) {
+            org.krmdemo.core.plot.SvgRaster.Image image = org.krmdemo.core.plot.SvgRaster.rasterize(
+                screenSvg(shown.get(i).lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);
+            width = image.width();
+            height = image.height();
+            double seconds = i + 1 < shown.size() ? shown.get(i + 1).time() - shown.get(i).time() : HOLD;
+            frames.add(new CuGif.Frame(image.argb(), seconds));
+        }
+        // the edges of the rounded corners are drawn on the border of the window (or on its background)
+        String[] window = options.skin() == null ? null
+            : options.skin().colors(luminance(options.theme().background()) < 0.5);
+        String matte = window != null ? window[3] : shownTheme().background();
+        int rgb;
+        try {
+            rgb = matte.matches("#[0-9a-fA-F]{6}") ? Integer.parseInt(matte.substring(1), 16) : 0xFFFFFF;
+        } catch (NumberFormatException ex) {
+            rgb = 0xFFFFFF;
+        }
+        return CuGif.encode(width, height, frames, rgb);
     }
 
     /** draws one line of spans at the baseline y */
