@@ -81,7 +81,7 @@ jobs:
           cp -r src/th-tool/build/headed/gallery gh-pages/main/gallery   # the rendered gallery with the krm-demo.org header
           echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
           echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
-          echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="gallery/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
+          echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
           echo '<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> gh-pages/main/index.html
           echo '</ul></body></html>' >> gh-pages/main/index.html
           touch gh-pages/.nojekyll
