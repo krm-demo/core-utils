@@ -1,7 +1,8 @@
 // Self-contained API documentation: JavaDoc with the {@cu.*} taglets of :core-utils-javadoc,
 // plus the HTML test report and the coverage report next to it.
 //
-//   ./gradlew :<module>:docs   -> build/docs-site/ (javadoc + test-report/ + coverage/)
+//   ./gradlew :<module>:docs   -> build/docs-site/ (javadoc + test-report/ + coverage/, and JaCoCo's jacoco/ for a
+//                                 while: not in the JavaDoc jar)
 //
 // The JavaDoc jar that is published contains the same site, so the documentation in any repository
 // (and on javadoc.io) shows sources, test results, formulas and graphs.
@@ -106,11 +107,14 @@ val docs = tasks.register<Sync>("docs") {
     from(tasks.javadoc)
     from(headTestReport) { into("test-report") }
     from(tasks.named("headCoverage")) { into("coverage") }
+    // JaCoCo's own report next to ours, on the GitHub Pages of a release only (#111: compared for one release);
+    // the JavaDoc jar, and so Maven Central, gets ours only
+    from(tasks.named("headJacoco")) { into("jacoco") }
     into(layout.buildDirectory.dir("docs-site"))
 }
 
 tasks.withType<Jar>().matching { it.name == "javadocJar" }.configureEach {
-    from(docs)
+    from(docs) { exclude("jacoco/**") }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
