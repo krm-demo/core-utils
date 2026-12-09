@@ -156,11 +156,17 @@ public final class ThToolExamples {
     /** the name of the main command, as a key of {@link Example#commands()} */
     public static final String MAIN = "th-tool";
 
+    /**
+     * the key of the few examples that {@code th-tool --help} shows as command lines, without their output (the
+     * others are in {@code --help-ex})
+     */
+    public static final String STARTER = "starter";
+
     /** every example, in the order of the help */
     public static final List<Example> ALL = List.of(
         ex("th-tool eval '1 + 2 * 3'",
             "a simple expression",
-            "7", null, null, MAIN, "eval"),
+            "7", null, null, MAIN, "eval", STARTER),
         ex("th-tool eval '\"Hello, \" + cu.env(\"USER\", \"world\") + \".\"'",
             "text with an environment variable (\"world\" when USER is not set)",
             "Hello, ann.", "Hello, .+\\.", null, MAIN, "eval"),
@@ -232,10 +238,10 @@ public final class ThToolExamples {
         ex("echo '<h1>Hello, [(${cu.env(\"USER\", \"world\")})]!</h1>' > page.html.th"
                 + " && th-tool process page.html.th --output page.html",
             "render a template into a file",
-            "", null, "page.html", MAIN, "process"),
+            "", null, "page.html", MAIN, "process", STARTER),
         ex("echo '{\"name\": \"Ann\"}' > person.json && th-tool --var-file person=person.json eval person.name",
             "a JSON file as the variable person",
-            "Ann", null, null, MAIN, "eval"),
+            "Ann", null, null, MAIN, "eval", STARTER),
         ex("echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'",
             "a YAML file as the variable person",
             "Kotlin", null, null, "eval"),

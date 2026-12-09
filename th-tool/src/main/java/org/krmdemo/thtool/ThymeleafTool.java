@@ -171,6 +171,15 @@ public class ThymeleafTool implements Runnable {
     PngBackground pngBackground;
 
     @Option(
+        names = {"--help-ex", "--help-examples"},
+        scope = ScopeType.INHERIT,
+        description = {
+            "the help with its examples and their whole output: @|bold th-tool --help-ex|@,",
+            "@|bold th-tool eval --help-ex|@"
+        })
+    boolean helpEx;
+
+    @Option(
         names = {"--debug"},
         scope = ScopeType.INHERIT,
         description = {
@@ -401,6 +410,16 @@ public class ThymeleafTool implements Runnable {
      */
     public static int executeMain(String... args) {
         ThymeleafTool tt = newWithHelpers();
+        List<String> helpEx = helpExPath(args);
+        if (helpEx != null) {
+            // --help-ex before anything else: "eval --help-ex" needs no EXPRESSION, like "eval --help"
+            CommandLine cmd = commandLine(tt, ThToolHelp.ansi(args), true);
+            for (String name : helpEx) {
+                cmd = cmd.getSubcommands().get(name);
+            }
+            cmd.usage(cmd.getOut());
+            return 0;
+        }
         CommandLine cmd = commandLine(tt, ThToolHelp.ansi(args));
         if (args.length == 0) {
             cmd.usage(cmd.getOut());  // no arguments: the help, like --help
@@ -408,6 +427,39 @@ public class ThymeleafTool implements Runnable {
         }
         return cmd.execute(args);
     }
+
+    /** the names of the option that asks for the help with its examples */
+    static final List<String> HELP_EX = List.of("--help-ex", "--help-examples");
+
+    /**
+     * @param args the command line
+     * @return {@code null} without {@code --help-ex}; else the command whose help it asks for: empty for th-tool,
+     *         {@code [eval]} for {@code eval --help-ex}, {@code help eval --help-ex} or {@code --help-ex help eval}
+     */
+    static List<String> helpExPath(String... args) {
+        boolean asked = false;
+        String command = null;
+        boolean afterHelp = false;
+        for (String arg : args) {
+            if (arg.equals("--")) {
+                break;
+            }
+            if (HELP_EX.contains(arg)) {
+                asked = true;
+            } else if (!arg.startsWith("-") && command == null && SUBCOMMANDS.contains(arg)) {
+                if (arg.equals("help") && !afterHelp) {
+                    afterHelp = true;
+                } else {
+                    command = arg;
+                }
+            }
+        }
+        return !asked ? null : command == null ? List.of() : List.of(command);
+    }
+
+    /** the names of the commands, from the annotation of this class */
+    static final List<String> SUBCOMMANDS = Arrays.stream(ThymeleafTool.class.getAnnotation(Command.class).subcommands())
+        .map(c -> c.getAnnotation(Command.class).name()).toList();
 
     /**
      * @return a th-tool with every helper of the command line
@@ -436,9 +488,19 @@ public class ThymeleafTool implements Runnable {
      * @return the command line of th-tool, with its help sections and its handlers of errors
      */
     static CommandLine commandLine(ThymeleafTool tt, Ansi ansi) {
+        return commandLine(tt, ansi, false);
+    }
+
+    /**
+     * @param tt       the th-tool to run
+     * @param ansi     the colors of the help, the errors and the output
+     * @param examples the help with every example and its output ({@code --help-ex})
+     * @return the command line of th-tool
+     */
+    static CommandLine commandLine(ThymeleafTool tt, Ansi ansi, boolean examples) {
         tt.ansi = ansi;
         CommandLine cmd = new CommandLine(tt);
-        ThToolHelp.configure(cmd, ansi);
+        ThToolHelp.configure(cmd, ansi, examples);
         cmd.setParameterExceptionHandler(ThToolHelp::onWrongCommandLine);
         cmd.setExecutionExceptionHandler((ex, sub, parseResult) -> ThToolHelp.onError(tt, sub, ex));
         return cmd;

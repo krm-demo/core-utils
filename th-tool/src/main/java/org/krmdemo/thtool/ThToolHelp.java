@@ -96,14 +96,23 @@ public final class ThToolHelp {
      * @param ansi its colors
      */
     static void configure(CommandLine cmd, Ansi ansi) {
+        configure(cmd, ansi, false);
+    }
+
+    /**
+     * @param cmd      the command line of th-tool
+     * @param ansi     its colors
+     * @param examples the help with every example and its whole output ({@code --help-ex}), not only a pointer to it
+     */
+    static void configure(CommandLine cmd, Ansi ansi, boolean examples) {
         cmd.setColorScheme(CommandLine.Help.defaultColorScheme(ansi));
         cmd.setUsageHelpWidth(WIDTH);
         cmd.setUsageHelpAutoWidth(true);
-        configureHelp(cmd, true);
-        cmd.getSubcommands().values().forEach(sub -> configureHelp(sub, false));
+        configureHelp(cmd, true, examples);
+        cmd.getSubcommands().values().forEach(sub -> configureHelp(sub, false, examples));
     }
 
-    private static void configureHelp(CommandLine cmd, boolean main) {
+    private static void configureHelp(CommandLine cmd, boolean main, boolean withExamples) {
         String name = main ? ThToolExamples.MAIN : cmd.getCommandName();
         Map<String, CommandLine.IHelpSectionRenderer> sections = cmd.getHelpSectionMap();
         List<String> keys = new ArrayList<>();
@@ -134,13 +143,17 @@ public final class ThToolHelp {
             sections.put(SECTION_VARIABLES, help -> variables(help.colorScheme().ansi()));
             keys.add(SECTION_VARIABLES);
         }
-        if (!ThToolExamples.of(name).isEmpty()) {
-            sections.put(SECTION_EXAMPLES, help -> examples(help.colorScheme().ansi(), name));
+        if (withExamples && !ThToolExamples.of(name).isEmpty()) {
+            sections.put(SECTION_EXAMPLES, help -> examples(help.colorScheme().ansi(), name)
+                + (main ? moreExamples(help.colorScheme().ansi(), help.commandSpec()) : ""));
+            keys.add(SECTION_EXAMPLES);
+        } else if (main) {
+            sections.put(SECTION_EXAMPLES, help -> starters(help.colorScheme().ansi(), help.commandSpec()));
             keys.add(SECTION_EXAMPLES);
         }
         keys.addAll(List.of(SECTION_KEY_EXIT_CODE_LIST_HEADING, SECTION_KEY_EXIT_CODE_LIST,
             SECTION_KEY_FOOTER_HEADING, SECTION_KEY_FOOTER));
-        sections.put(SECTION_LINKS, help -> links(help.colorScheme().ansi(), main));
+        sections.put(SECTION_LINKS, help -> links(help.colorScheme().ansi(), main, withExamples, name));
         keys.add(SECTION_LINKS);
         cmd.setHelpSectionKeys(keys);
     }
@@ -197,9 +210,10 @@ public final class ThToolHelp {
             sep = "\n";
             sb.append("  ").append(style(ansi, "# " + ex.comment(), FAINT)).append('\n');
             sb.append("  ").append(style(ansi, "$ " + ex.command(), BOLD)).append('\n');
-            List<String> lines = ex.output().isEmpty() ? List.of() : List.of(ex.output().split("\n", -1));
-            for (int i = 0; i < Math.min(lines.size(), 4); i++) {
-                sb.append("  ").append(style(ansi, i == 3 && lines.size() > 4 ? "..." : lines.get(i), GREEN)).append('\n');
+            if (!ex.output().isEmpty()) {
+                for (String line : ex.output().split("\n", -1)) {
+                    sb.append("  ").append(style(ansi, line, GREEN)).append('\n');
+                }
             }
             if (ex.file() != null && ex.output().isEmpty()) {
                 sb.append("  ").append(style(ansi, "wrote " + ex.file(), FAINT)).append('\n');
@@ -208,10 +222,70 @@ public final class ThToolHelp {
         return sb.toString();
     }
 
-    private static String links(Ansi ansi, boolean main) {
+    /**
+     * The few examples of {@code th-tool --help}: command lines only, then where the others are.
+     */
+    private static String starters(Ansi ansi, CommandLine.Model.CommandSpec spec) {
+        StringBuilder sb = new StringBuilder(heading(ansi, "Examples:"));
+        for (ThToolExamples.Example ex : ThToolExamples.of(ThToolExamples.STARTER)) {
+            sb.append("  ").append(style(ansi, "$ " + MAIN + " " + ex.argsLine(), BOLD)).append('\n');
+        }
+        String more = MAIN + " --help-ex";
+        String count = " (help with " + ThToolExamples.of(ThToolExamples.MAIN).size() + " examples), ";
+        sb.append("\n  More: ").append(style(ansi, more, BOLD)).append(count);
+        int indent = "  More: ".length();
+        return sb.append(commandCounts(ansi, spec, indent, indent + more.length() + count.length() - 1))
+            .append('\n').toString();
+    }
+
+    /** after the examples of {@code th-tool --help-ex}: how many more each command has */
+    private static String moreExamples(Ansi ansi, CommandLine.Model.CommandSpec spec) {
+        String start = "\nMore in the help of each command: ";
+        return start + commandCounts(ansi, spec, 2, start.length() - 1) + "\n";
+    }
+
+    /**
+     * @return {@code th-tool eval --help-ex (22), process (3), ...}, wrapped at the width of the help
+     */
+    private static String commandCounts(Ansi ansi, CommandLine.Model.CommandSpec spec, int indent, int column) {
+        StringBuilder sb = new StringBuilder();
+        int width = column;
+        boolean first = true;
+        for (String command : commandsWithExamples(spec)) {
+            String item = first ? MAIN + " " + command + " --help-ex" : command;
+            String count = " (" + ThToolExamples.of(command).size() + ")";
+            if (!first) {
+                sb.append(',');
+                width++;
+                if (width + 1 + item.length() + count.length() > WIDTH - 2) {
+                    sb.append('\n').append(" ".repeat(indent));
+                    width = indent;
+                } else {
+                    sb.append(' ');
+                    width++;
+                }
+            }
+            sb.append(style(ansi, item, BOLD)).append(count);
+            width += item.length() + count.length();
+            first = false;
+        }
+        return sb.toString();
+    }
+
+    private static List<String> commandsWithExamples(CommandLine.Model.CommandSpec spec) {
+        return spec.subcommands().keySet().stream().filter(c -> !ThToolExamples.of(c).isEmpty()).toList();
+    }
+
+    private static final String MAIN = ThToolExamples.MAIN;
+
+    private static String links(Ansi ansi, boolean main, boolean withExamples, String name) {
         if (!main) {
-            return "\nMore: " + style(ansi, "th-tool --help", BOLD) + " (the variables of templates and all examples)\n"
-                + "      " + README_URL + "\n";
+            int n = ThToolExamples.of(name).size();
+            String more = withExamples || n == 0
+                ? style(ansi, MAIN + " --help", BOLD) + " (the variables of templates and every command)"
+                : style(ansi, MAIN + " " + name + " --help-ex", BOLD) + " (help with " + n
+                    + (n == 1 ? " example" : " examples") + " and their output)";
+            return "\nMore: " + more + "\n      " + README_URL + "\n";
         }
         return "\nMore: " + README_URL + "\n" + "New to JBang? " + JBANG_URL + "\n";
     }
@@ -221,7 +295,23 @@ public final class ThToolHelp {
      * @return the help without colors, at the width of the README, exactly as {@code --help} prints it
      */
     public static String plainHelp(String... commandPath) {
-        return help(Ansi.OFF, commandPath);
+        return help(Ansi.OFF, false, commandPath);
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with every example and its output, without colors, as {@code --help-ex} prints it
+     */
+    public static String plainHelpEx(String... commandPath) {
+        return help(Ansi.OFF, true, commandPath);
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with every example and its output, with ANSI colors
+     */
+    public static String coloredHelpEx(String... commandPath) {
+        return help(Ansi.ON, true, commandPath);
     }
 
     /**
@@ -229,11 +319,11 @@ public final class ThToolHelp {
      * @return the help with ANSI colors, at the width of the README, as {@code --color always --help} prints it
      */
     public static String coloredHelp(String... commandPath) {
-        return help(Ansi.ON, commandPath);
+        return help(Ansi.ON, false, commandPath);
     }
 
-    private static String help(Ansi ansi, String... commandPath) {
-        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), ansi);
+    private static String help(Ansi ansi, boolean examples, String... commandPath) {
+        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), ansi, examples);
         cmd.setUsageHelpAutoWidth(false);
         cmd.setUsageHelpWidth(WIDTH);
         for (String name : commandPath) {

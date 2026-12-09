@@ -538,6 +538,9 @@ Options (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
   -h, --help                 Show this help message and exit.
@@ -556,94 +559,12 @@ An expression is the inside of ${...} in a template (Thymeleaf, OGNL); strings a
 In a shell, put it in single quotes, with double quotes inside: th-tool eval 'cu.env("HOME")'
 
 Examples:
-  # a simple expression
   $ th-tool eval '1 + 2 * 3'
-  7
+  $ th-tool process page.html.th --output page.html
+  $ th-tool --var-file person=person.json eval person.name
 
-  # text with an environment variable ("world" when USER is not set)
-  $ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
-  Hello, ann.
-
-  # the items of PATH, one per line
-  $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
-  /home/ann/.sdkman/candidates/jbang/current/bin
-  /usr/local/bin
-  /usr/bin
-  /bin
-
-  # the items of PATH as a YAML sequence
-  $ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
-  - /home/ann/.sdkman/candidates/jbang/current/bin
-  - /usr/local/bin
-  - /usr/bin
-  - /bin
-
-  # a few environment variables as YAML
-  $ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
-  home: /home/ann
-  user: ann
-  shell: /bin/bash
-
-  # a LaTeX formula as plain text (a LaTeX backslash is written twice)
-  $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
-  e^(iπ) + 1 = 0
-
-  # a map and a list as JSON (colored on a terminal)
-  $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
-  {
-    "name": "Ann",
-    "langs": [
-  ...
-
-  # a YAML picture: SVG, the same in every browser and on GitHub
-  $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
-  wrote person.svg
-
-  # everything that cu has, with signatures
-  $ th-tool eval cu.help
-  cu: 635 function names from 41 utility classes
-    cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
-  ...
-
-  # render a template to the standard output
-  $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
-  Hello, ann!
-
-  # render a template into a file
-  $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
-  wrote page.html
-
-  # a JSON file as the variable person
-  $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
-  Ann
-
-  # an XML file: attributes and elements are properties, repeated elements a list
-  $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
-  Ann: Kotlin
-
-  # reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
-  $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
-  - name: Ann
-  + name: Anna
-    langs:
-  ...
-
-  # colored output as a picture of a terminal window (SVG)
-  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
-  wrote out.svg
-
-  # record the output of a pipe: tests.cast, and its last screen as a picture of a terminal
-  $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | th-tool record --here --name tests --no-tee
-  wrote tests.svg
-
-  # play a recording back in the terminal, twice as fast (a pipe gets it without colors)
-  $ printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool replay demo.cast --speed 2
-  one
-  two
-
-  # a built-in page: this JVM and its host
-  $ th-tool example runtime-info --output runtime-info.html
-  wrote runtime-info.html
+  More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (22), process (3),
+        process-dir (1), diff (2), ansi (5), record (3), replay (1), example (1)
 
 Exit codes:
   0   success
@@ -719,125 +640,13 @@ Options of th-tool (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-Examples:
-  # a simple expression
-  $ th-tool eval '1 + 2 * 3'
-  7
-
-  # text with an environment variable ("world" when USER is not set)
-  $ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
-  Hello, ann.
-
-  # an environment variable
-  $ th-tool eval cu.env.HOME
-  /home/ann
-
-  # the items of PATH, one per line
-  $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
-  /home/ann/.sdkman/candidates/jbang/current/bin
-  /usr/local/bin
-  /usr/bin
-  /bin
-
-  # the items of PATH as a YAML sequence
-  $ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
-  - /home/ann/.sdkman/candidates/jbang/current/bin
-  - /usr/local/bin
-  - /usr/bin
-  - /bin
-
-  # the items of PATH as a JSON array
-  $ th-tool eval --format json 'cu.env.PATH.split(cu.sys["path.separator"])'
-  [
-    "/home/ann/.sdkman/candidates/jbang/current/bin",
-    "/usr/local/bin",
-  ...
-
-  # a few environment variables as YAML
-  $ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
-  home: /home/ann
-  user: ann
-  shell: /bin/bash
-
-  # system properties of the JVM
-  $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
-  25.0.1 on Linux
-
-  # a LaTeX formula as plain text
-  $ th-tool eval 'cu.latex("x^2 - 1")'
-  x² − 1
-
-  # a LaTeX formula as plain text (a LaTeX backslash is written twice)
-  $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
-  e^(iπ) + 1 = 0
-
-  # a map and a list as JSON (colored on a terminal)
-  $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
-  {
-    "name": "Ann",
-    "langs": [
-  ...
-
-  # the runtime (Java, OS, host, CI) as YAML
-  $ th-tool eval --format yaml cu.rt
-  hostName: my-laptop
-  userName: ann
-  osName: Linux (amd64)
-  ...
-
-  # the same without colors (also when NO_COLOR is set, or the output is not a terminal)
-  $ th-tool --color never eval --format yaml '#{"name": "Ann", "age": 7}'
-  name: Ann
-  age: 7
-
-  # a YAML picture: SVG, the same in every browser and on GitHub
-  $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
-  wrote person.svg
-
-  # colored JSON as an HTML page
-  $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
-  wrote person.html
-
-  # only what JsonPaths select (--except leaves it out)
-  $ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
-  {
-    "name": "Ann",
-    "langs": [
-  ...
-
-  # a picture with what a JsonPath selects highlighted
-  $ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
-  wrote todo.svg
-
-  # where a name of cu comes from
-  $ th-tool eval 'cu.which("capitalize")'
-  cu.capitalize(...) picks by the arguments one of (earlier wins a tie):
-    StringUtils.capitalize(String) : String
-    WordUtils.capitalize(String, char[]) : String
-  ...
-
-  # everything that cu has, with signatures
-  $ th-tool eval cu.help
-  cu: 635 function names from 41 utility classes
-    cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
-  ...
-
-  # a JSON file as the variable person
-  $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
-  Ann
-
-  # a YAML file as the variable person
-  $ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'
-  Kotlin
-
-  # an XML file: attributes and elements are properties, repeated elements a list
-  $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
-  Ann: Kotlin
-
-More: th-tool --help (the variables of templates and all examples)
+More: th-tool eval --help-ex (help with 22 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -891,23 +700,13 @@ Options of th-tool (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-Examples:
-  # render a template to the standard output
-  $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
-  Hello, ann!
-
-  # render a template into a file
-  $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
-  wrote page.html
-
-  # a template with a JSON variable, into a directory (without .th)
-  $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
-  wrote public/card.html
-
-More: th-tool --help (the variables of templates and all examples)
+More: th-tool process --help-ex (help with 3 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -961,15 +760,13 @@ Options of th-tool (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-Examples:
-  # render a directory of templates into another one
-  $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
-  rendered 1 and copied 0 files: site -> public
-
-More: th-tool --help (the variables of templates and all examples)
+More: th-tool process-dir --help-ex (help with 1 example and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -1034,20 +831,11 @@ Options of th-tool (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
-
-Examples:
-  # reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
-  $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
-  - name: Ann
-  + name: Anna
-    langs:
-  ...
-
-  # the changes with their JsonPaths, the items of the list matched by their id
-  $ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml
-  ~ $[?(@.id == 1)].name: "Ann" -> "Anna"
 
 Exit codes:
   0   done (the files may differ, unless --exit-code)
@@ -1055,7 +843,7 @@ Exit codes:
   2   a wrong command line
   3   the files differ (only with --exit-code)
 
-More: th-tool --help (the variables of templates and all examples)
+More: th-tool diff --help-ex (help with 2 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -1119,36 +907,181 @@ Options of th-tool (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
-
-Examples:
-  # colored output (ANSI escape sequences) without the colors
-  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi out.txt
-  This is a red fragment of text
-
-  # colored output as a picture of a terminal window (SVG)
-  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
-  wrote out.svg
-
-  # colored output as an HTML page, on a dark background
-  $ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\033[0m 2\n' > tests.txt && th-tool ansi --theme dark --output tests.html tests.txt
-  wrote tests.html
-
-  # a recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back
-  $ printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdone\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool ansi --title '$ make' --output demo.svg demo.cast
-  wrote demo.svg
-
-  # colored output as an SVG whose lines appear one by one
-  $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-tool ansi --typed 0.5 --output tests.svg tests.txt
-  wrote tests.svg
 
 Exit codes:
   0   done
   1   an error while reading or writing a file
   2   a wrong command line
 
-More: th-tool --help (the variables of templates and all examples)
+More: th-tool ansi --help-ex (help with 5 examples and their output)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool record --help</code></summary>
+
+```text
+$ th-tool record --help
+Record the output of a pipe and render it as the terminal showed it
+
+Usage: th-tool record [OPTIONS]
+
+The last link of a pipe: records what comes on the standard input, with its timing,
+and passes it on to the standard output at once, so the command is still watched.
+The recording (a .cast file of asciinema, written as it comes: Ctrl+C keeps it) is saved in
+~/.th-tool/records (TH_TOOL_HOME moves ~/.th-tool), and at the end it is rendered
+the way the terminal showed it, colors, progress bars and all: by default the last
+screen as an SVG picture next to it; with -o any of these, by their extension:
+  .svg   the last screen (with --play: animated, it plays in an <img> and on GitHub)
+  .png   the last screen as a picture
+  .gif   the playback as an animated GIF, for mail and chats (the last screen first, 1.5 s)
+  .html  one page with a player: pause, seek, speed, real time or line by line
+  .txt   the last screen as plain text
+  .ansi  the last screen with its colors as escape sequences (cat shows it)
+  .cast  the recording itself (any player of asciinema plays it)
+Many tools print colors only to a terminal: ask them for colors when piping
+(--color=always, -c color.ui=always for git, --console=rich for Gradle).
+The input passes on unchanged, colors too (--no-tee: not at all); what was written
+goes to the standard error, one wrote FILE per file.
+
+Options:
+  -o, --output=FILE          render the recording into this file too (repeat for several);
+                             its extension picks what: .svg, .png, .gif, .html, .txt,
+                             .ansi, .cast
+      --here                 save the recording in the current directory, not in ~/.th-tool/records
+      --dir=DIR              save the recording in this directory
+      --name=NAME            the name of the recording (default: the time, like 2026-12-08_13-58-04)
+      --play                 an animated SVG instead of the last screen (.html always plays)
+      --gif-poster=last|none the first frame of a GIF: last (default: the last screen for 1.5 s, so
+                               a mail program
+                             that shows one frame shows the result) or none (the playback from the
+                               start)
+      --skin=SKIN            the window of a terminal, with its colors: macos, windows-cmd,
+                             windows-terminal, ubuntu-web, rhel-web (a web console in a browser);
+                             plain (a simple frame), none (no frame),
+                             auto (default: the system th-tool runs on)
+      --theme=THEME          light (default) or dark
+  -t, --title=TITLE          the title of the window, like "$ ./gradlew build" (default: --command)
+      --command=CMD          the command that printed the output, kept in the recording
+      --cols=N               the width of the terminal, kept in the recording (default: COLUMNS,
+                               else 80)
+      --font-size=PX         the font size of the pictures in pixels (default: 14)
+      --rows=N               the height of the terminal, kept in the recording (default: 40)
+      --idle-limit=SEC       pauses longer than SEC seconds are shortened to it on playback
+                               (default: 2);
+                             kept in the recording, so players of asciinema do the same
+      --speed=X              play the pictures X times faster (2) or slower (0.5): the animated SVG,
+                             the GIF and the player; the recording keeps the real timing
+      --typed=SEC            play the pictures line by line, SEC seconds apart (like 0.4), whatever
+                               the real timing
+      --mark=REGEX           a line that REGEX finds (like '^> Task :') gets a marker: a chapter of
+                               the player
+                             (repeat for several)
+      --email                also write NAME-email.html (the last screen, for a mail: inline styles)
+                             and NAME.gif (the playback) next to the recording
+      --clip                 put the last screen on the clipboard too, as a picture that pastes into
+                             a mail or a chat (and as SVG where the system keeps several formats)
+      --clip-as=AS           what --clip puts there: png (default), svg, html (the last screen
+                             with its colors) or text
+      --max-duration=SEC     stop recording after SEC seconds (default: 3600); the input still
+                               passes on
+      --no-tee               do not pass the input on to the standard output
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Exit codes:
+  0   done
+  1   an error while reading, writing or rendering (the path of the .cast is printed)
+  2   a wrong command line
+
+More: th-tool record --help-ex (help with 3 examples and their output)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool replay --help</code></summary>
+
+```text
+$ th-tool replay --help
+Play a recording back in the terminal, with its timing
+
+Usage: th-tool replay [OPTIONS] REC.cast
+
+Writes the output of a recording (a .cast file of th-tool record or of asciinema) to the standard
+output again, with the pauses it had: colors, progress bars and redrawn lines as the terminal
+showed them. Pauses longer than the idle limit of the recording (2 seconds when it has none)
+are shortened. A terminal gets the colors; a pipe or a file gets the text without escape
+sequences (--color=always keeps them). Ctrl+C stops.
+      REC.cast               the recording
+
+Options:
+      --speed=X              play X times faster (2) or slower (0.5) (default: 1)
+      --idle-limit=SEC       shorten pauses longer than SEC seconds to it (default: the limit of
+                               the recording, else 2)
+      --typed=SEC            line by line, SEC seconds apart (like 0.2), whatever the real timing
+      --last                 only the last screen, at once (as th-tool ansi REC.cast shows it)
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Exit codes:
+  0   done
+  1   the file cannot be read, or it is not a recording
+  2   a wrong command line
+
+More: th-tool replay --help-ex (help with 1 example and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -1201,16 +1134,184 @@ Options of th-tool (before or after the command):
                              always or never
       --png-background=BG    what a .png or .ico output is drawn on: white (default) or
                              transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
+More: th-tool example --help-ex (help with 1 example and their output)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
+<details><summary><code>th-tool --help-ex</code></summary>
+
+```text
+$ th-tool --help-ex
+th-tool - Thymeleaf templates and expressions on the command line
+
+Usage: th-tool [OPTIONS] COMMAND [ARGS]...
+   or: jbang th-tool@krm-demo/core-utils [OPTIONS] COMMAND [ARGS]...
+
+Renders Thymeleaf templates (Markdown, HTML, SVG, any text) and evaluates expressions,
+with variables from JSON and .properties files and helpers for text, files, git and LaTeX.
+
+Commands:
+  eval             Evaluate an expression and print it as text, JSON, YAML, HTML or SVG
+  process          Render template files to the standard output, a file or a directory
+  process-dir      Render a directory of templates into another directory
+  diff, reconcile  Reconcile two data files: what was added, removed and changed
+  ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
+  record           Record the output of a pipe and render it as the terminal showed it
+  replay           Play a recording back in the terminal, with its timing
+  example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
+  help             Show the help of th-tool or of a command, like: th-tool help eval
+
+Options (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+  -h, --help                 Show this help message and exit.
+  -V, --version              Print version information and exit.
+
+Variables in expressions and templates:
+  cu     utility methods: cu.capitalize("text"), cu.latex("x^2"), cu.splitWordsList("a b"),
+         the environment: cu.env.HOME, system properties: cu.sys["java.version"], the runtime: cu.rt;
+         all of it, with signatures: th-tool eval cu.help
+  files  files and globs: files.list("docs/**/*.md"), files.json("data.json"), files.yaml("a.yaml"), files.xml("pom.xml"), files.text("a.txt")
+  md     Markdown as HTML: md.file("README.md"), md.html("**bold**")
+  git    the history of files in git: git.pathHistory("docs/*.md").last
+  tth    the template being rendered: tth.inputFile, tth.inputLang
+  NAME   your own variables: --var-file, --var-res, --vars-dir
+An expression is the inside of ${...} in a template (Thymeleaf, OGNL); strings are "..." or '...'.
+In a shell, put it in single quotes, with double quotes inside: th-tool eval 'cu.env("HOME")'
+
 Examples:
+  # a simple expression
+  $ th-tool eval '1 + 2 * 3'
+  7
+
+  # text with an environment variable ("world" when USER is not set)
+  $ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
+  Hello, ann.
+
+  # the items of PATH, one per line
+  $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
+  /home/ann/.sdkman/candidates/jbang/current/bin
+  /usr/local/bin
+  /usr/bin
+  /bin
+
+  # the items of PATH as a YAML sequence
+  $ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
+  - /home/ann/.sdkman/candidates/jbang/current/bin
+  - /usr/local/bin
+  - /usr/bin
+  - /bin
+
+  # a few environment variables as YAML
+  $ th-tool eval --format yaml '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}'
+  home: /home/ann
+  user: ann
+  shell: /bin/bash
+
+  # a LaTeX formula as plain text (a LaTeX backslash is written twice)
+  $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
+  e^(iπ) + 1 = 0
+
+  # a map and a list as JSON (colored on a terminal)
+  $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
+  {
+    "name": "Ann",
+    "langs": [
+      "Java",
+      "Kotlin"
+    ]
+  }
+
+  # a YAML picture: SVG, the same in every browser and on GitHub
+  $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
+  wrote person.svg
+
+  # everything that cu has, with signatures
+  $ th-tool eval cu.help
+  cu: 635 function names from 41 utility classes
+    cu.name(...) finds a method in any of them; cu.Namespace.name(...) picks one class;
+  ...
+
+  # render a template to the standard output
+  $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
+  Hello, ann!
+
+  # render a template into a file
+  $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
+  wrote page.html
+
+  # a JSON file as the variable person
+  $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
+  Ann
+
+  # an XML file: attributes and elements are properties, repeated elements a list
+  $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
+  Ann: Kotlin
+
+  # reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
+  $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
+  - name: Ann
+  + name: Anna
+    langs:
+    - Java
+  + - Kotlin
+
+  # colored output as a picture of a terminal window (SVG)
+  $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
+  wrote out.svg
+
+  # record the output of a pipe: tests.cast, and its last screen as a picture of a terminal
+  $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | th-tool record --here --name tests --no-tee
+  wrote tests.svg
+
+  # play a recording back in the terminal, twice as fast (a pipe gets it without colors)
+  $ printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool replay demo.cast --speed 2
+  one
+  two
+
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
   wrote runtime-info.html
 
-More: th-tool --help (the variables of templates and all examples)
-      https://github.com/krm-demo/core-utils/tree/main/th-tool
+More in the help of each command: th-tool eval --help-ex (22), process (3), process-dir (1),
+  diff (2), ansi (5), record (3), replay (1), example (1)
+
+Exit codes:
+  0   success
+  1   an error while running: a template, a file, data
+  2   a wrong command line: an unknown command or option, a wrong value
+  3   diff --exit-code: the files differ
+
+More: https://github.com/krm-demo/core-utils/tree/main/th-tool
+New to JBang? https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md
 ```
 
 </details>

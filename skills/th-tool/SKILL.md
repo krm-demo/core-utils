@@ -53,7 +53,8 @@ Below, `th-tool` stands for whichever form you use.
 
 Options of th-tool itself (before or after the command): `--var-file NAME=FILE` (JSON, YAML or XML, repeatable), `--vars-dir DIR`
 (every `var-NAME.json`/`.yaml` in it), `--cu NAME=CLASS` (your own utility class), `--color auto|always|never`.
-`th-tool help COMMAND` prints the full help. Exit codes: `0` success, `1` an error while running, `2` a wrong
+`th-tool COMMAND --help` prints the help of a command, `th-tool COMMAND --help-ex` the same with every example
+of it and its output (use it when you need an example). Exit codes: `0` success, `1` an error while running, `2` a wrong
 command line; errors go to standard error.
 
 The full help of every command: [references/commands.md](references/commands.md). Every example of the help with

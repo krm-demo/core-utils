@@ -3,6 +3,7 @@ package org.krmdemo.thtool;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.krmdemo.core.dump.CuAnsi;
 import org.krmdemo.core.dump.StringBuilderOut;
 import picocli.CommandLine;
 import picocli.CommandLine.Help.Ansi;
@@ -38,16 +39,74 @@ class ThToolHelpTest {
 
     @Test
     void theHelpOfEveryCommand() {
-        for (String command : List.of("eval", "process", "process-dir", "example")) {
+        for (String command : ThToolDocs.COMMANDS) {
             assertThat(run("help", command)).isZero();
             assertThat(out()).as("help " + command).isEqualTo(ThToolHelp.plainHelp(command))
                 .contains("Usage: th-tool " + command + " [OPTIONS]", "\nOptions:\n",
-                    "\nOptions of th-tool (before or after the command):\n", "\nExamples:\n");
+                    "\nOptions of th-tool (before or after the command):\n",
+                    "\nMore: th-tool " + command + " --help-ex (help with ")
+                .doesNotContain("\nExamples:\n");
             assertThat(run(command, "--help")).isZero();
             assertThat(out()).isEqualTo(ThToolHelp.plainHelp(command));
             assertThat(run(command, "-h")).isZero();
             assertThat(out()).isEqualTo(ThToolHelp.plainHelp(command));
         }
+    }
+
+    @Test
+    void threeLevels_theShortHelpPointsToTheExamples() {
+        String help = ThToolHelp.plainHelp();
+        assertThat(help.lines().count()).as("th-tool --help").isLessThan(90);
+        assertThat(ThToolHelp.plainHelp("eval").lines().count()).as("th-tool eval --help").isLessThan(80);
+        // the starters, command lines only, and where the others are, counted
+        assertThat(help).contains("""
+            Examples:
+              $ th-tool eval '1 + 2 * 3'
+              $ th-tool process page.html.th --output page.html
+              $ th-tool --var-file person=person.json eval person.name
+
+              More: th-tool --help-ex (help with %d examples), th-tool eval --help-ex (%d), process (%d),
+            """.formatted(ThToolExamples.of(ThToolExamples.MAIN).size(), ThToolExamples.of("eval").size(),
+                ThToolExamples.of("process").size()))
+            .doesNotContain("\n  7\n");
+    }
+
+    @Test
+    void threeLevels_helpExWithEveryExampleAndItsWholeOutput() {
+        for (String command : ThToolDocs.COMMANDS) {
+            String expected = ThToolHelp.plainHelpEx(command);
+            for (String[] args : List.of(new String[] {command, "--help-ex"}, new String[] {command, "--help-examples"},
+                new String[] {"--help-ex", command}, new String[] {command, "--help", "--help-ex"},
+                new String[] {"help", command, "--help-ex"}, new String[] {"--color", "never", command, "--help-ex"})) {
+                assertThat(run(args)).as(String.join(" ", args)).isZero();
+                assertThat(out()).as(String.join(" ", args)).isEqualTo(expected);
+            }
+            String help = ThToolHelp.plainHelp(command);
+            assertThat(expected).as(command).contains("\nExamples:\n")
+                .startsWith(help.substring(0, help.contains("\nExit codes:") ? help.indexOf("\nExit codes:")
+                    : help.indexOf("\nMore: ")));
+            for (ThToolExamples.Example ex : ThToolExamples.of(command)) {
+                // the whole output, every line of it (--help showed 4 at most)
+                String shown = ex.output().isEmpty() ? "" : "\n" + ex.output().replaceAll("(?m)^", "  ");
+                assertThat(expected).as(command).contains("  $ " + ex.command() + shown + "\n");
+            }
+        }
+        assertThat(run("--help-ex")).isZero();
+        assertThat(out()).isEqualTo(ThToolHelp.plainHelpEx())
+            .contains("\nMore in the help of each command: th-tool eval --help-ex (");
+        // no EXPRESSION is needed, as with --help
+        assertThat(run("eval", "--help-ex")).isZero();
+        assertThat(err()).isEmpty();
+        // every example is in some --help-ex, apart from --version, which is in the README only
+        String all = ThToolHelp.plainHelpEx() + String.join("", ThToolDocs.COMMANDS.stream().map(ThToolHelp::plainHelpEx).toList());
+        assertThat(ThToolExamples.ALL).filteredOn(ex -> !ex.commands().isEmpty())
+            .allSatisfy(ex -> assertThat(all).contains("$ " + ex.command()));
+        // --help-ex after -- is a part of the expression
+        assertThat(ThymeleafTool.helpExPath("eval", "--", "--help-ex")).isNull();
+        assertThat(ThymeleafTool.helpExPath("--var-file", "x=y.json", "eval", "--help-ex")).containsExactly("eval");
+        assertThat(run("--color", "always", "eval", "--help-ex")).isZero();
+        assertThat(out()).contains("\u001B[");
+        assertThat(CuAnsi.strip(out()).stripTrailing()).isEqualTo(ThToolHelp.plainHelpEx("eval").stripTrailing());
     }
 
     @Test
