@@ -45,9 +45,16 @@ class ThToolRecordIT {
     /** the last screen of it, as text */
     static final String LAST_SCREEN = "$ ./build.sh\n✓ äöü ✓ 中文\nprogress 100%\nBUILD SUCCESSFUL";
 
-    static final String COMMAND = "th-tool --color=always replay in.cast --speed 4"
-        + " | th-tool record --here --name rec --skin auto --title \"$ ./build.sh\""
+    static final String RECORD = "th-tool record --here --name rec --skin auto --title \"$ ./build.sh\""
         + " -o rec.svg -o rec.gif -o rec.html -o rec.txt";
+
+    static final String COMMAND = "th-tool --color=always replay in.cast --speed 4 | " + RECORD;
+
+    /**
+     * In cmd.exe the pipe is fed by {@code type}: two JBang launchers started in the same second collide there
+     * ({@code jbang.cmd} names its temporary file by {@code %RANDOM%}, which cmd.exe seeds by the clock).
+     */
+    static final String COMMAND_CMD = "th-tool --color=always replay in.cast > played.txt && type played.txt | " + RECORD;
 
     static final StringBuilder REPORT = new StringBuilder();
 
@@ -96,13 +103,17 @@ class ThToolRecordIT {
     Stream<DynamicTest> recordAtTheEndOfAPipe() {
         List<Shells.Shell> shells = new ArrayList<>(Shells.posix());
         shells.addAll(Shells.cmd());
-        return shells.stream().map(shell -> DynamicTest.dynamicTest(shell.name() + ": " + COMMAND, () -> check(shell)));
+        return shells.stream().map(shell -> DynamicTest.dynamicTest(shell.name() + ": " + command(shell), () -> check(shell)));
+    }
+
+    static String command(Shells.Shell shell) {
+        return shell.isCmd() ? COMMAND_CMD : COMMAND;
     }
 
     private void check(Shells.Shell shell) throws IOException, InterruptedException {
         Path dir = Files.createTempDirectory(root, "rec-");
         Files.writeString(dir.resolve("in.cast"), recording(), StandardCharsets.UTF_8);
-        Shells.Result result = Shells.run(shell, COMMAND, dir);
+        Shells.Result result = Shells.run(shell, command(shell), dir);
         String report = result.report();
         assertThat(result.exitCode()).as("exit code of%n%s", report).isZero();
         // the tee: what came, unchanged (Shells reads \r\n as \n)
@@ -138,7 +149,7 @@ class ThToolRecordIT {
 
         synchronized (REPORT) {
             REPORT.append("<details><summary>").append(shell.name()).append(": <code>")
-                .append(COMMAND.replace("&", "&amp;").replace("<", "&lt;")).append("</code> (skin <code>")
+                .append(command(shell).replace("&", "&amp;").replace("<", "&lt;")).append("</code> (skin <code>")
                 .append(skin.id).append("</code>)</summary>\n\n")
                 .append("![the last screen, recorded in ").append(shell.name()).append("](")
                 .append(ansi.svgDataUri()).append(")\n\n")
