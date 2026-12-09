@@ -466,7 +466,65 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 8. System properties of the JVM
+### 8. System properties as JSON: path lists of cu.sys and cu.env are arrays (--no-split-paths: strings)
+
+```console
+$ th-tool eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
+{
+  "java.class.path": [
+    "/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar"
+  ],
+  "os.name": "Linux"
+}
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example8`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example8") {
+    args("eval", "--only", "\$[\"java.class.path\"]", "--only", "\$[\"os.name\"]", "cu.sys")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example8`:
+
+```xml
+<execution>
+  <id>example8</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>eval</arg>
+      <arg>--only</arg>
+      <arg>$["java.class.path"]</arg>
+      <arg>--only</arg>
+      <arg>$["os.name"]</arg>
+      <arg>cu.sys</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 9. System properties of the JVM
 
 ```console
 $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
@@ -490,19 +548,19 @@ A GitHub workflow:
       eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example8`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example9`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example8") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example9") {
     args("eval", "cu.sys[\"java.version\"] + \" on \" + cu.sys[\"os.name\"]")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example8`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example9`:
 
 ```xml
 <execution>
-  <id>example8</id>
+  <id>example9</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -515,7 +573,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 9. A LaTeX formula as plain text
+### 10. A LaTeX formula as plain text
 
 ```console
 $ th-tool eval 'cu.latex("x^2 - 1")'
@@ -539,19 +597,19 @@ A GitHub workflow:
       eval 'cu.latex("x^2 - 1")'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example9`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example10`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example9") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example10") {
     args("eval", "cu.latex(\"x^2 - 1\")")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example9`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example10`:
 
 ```xml
 <execution>
-  <id>example9</id>
+  <id>example10</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -564,7 +622,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 10. A LaTeX formula as plain text (a LaTeX backslash is written twice)
+### 11. A LaTeX formula as plain text (a LaTeX backslash is written twice)
 
 ```console
 $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
@@ -588,19 +646,19 @@ A GitHub workflow:
       eval 'cu.latex("e^{i\\pi} + 1 = 0")'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example10`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example11`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example10") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example11") {
     args("eval", "cu.latex(\"e^{i\\\\pi} + 1 = 0\")")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example10`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example11`:
 
 ```xml
 <execution>
-  <id>example10</id>
+  <id>example11</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -613,7 +671,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 11. A map and a list as JSON (colored on a terminal)
+### 12. A map and a list as JSON (colored on a terminal)
 
 ```console
 $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
@@ -643,19 +701,19 @@ A GitHub workflow:
       eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example11`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example12`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example11") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example12") {
     args("eval", "--format", "json", "#{\"name\": \"Ann\", \"langs\": {\"Java\", \"Kotlin\"}}")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example11`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example12`:
 
 ```xml
 <execution>
-  <id>example11</id>
+  <id>example12</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -670,7 +728,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 12. The runtime (Java, OS, host, CI) as YAML
+### 13. The runtime (Java, OS, host, CI) as YAML
 
 ```console
 $ th-tool eval --format yaml cu.rt
@@ -698,19 +756,19 @@ A GitHub workflow:
       eval --format yaml cu.rt
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example12`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example13`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example12") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example13") {
     args("eval", "--format", "yaml", "cu.rt")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example12`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example13`:
 
 ```xml
 <execution>
-  <id>example12</id>
+  <id>example13</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -725,7 +783,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 13. The same without colors (also when NO_COLOR is set, or the output is not a terminal)
+### 14. The same without colors (also when NO_COLOR is set, or the output is not a terminal)
 
 ```console
 $ th-tool --color never eval --format yaml '#{"name": "Ann", "age": 7}'
@@ -750,19 +808,19 @@ A GitHub workflow:
       --color never eval --format yaml '#{"name": "Ann", "age": 7}'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example13`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example14`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example13") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example14") {
     args("--color", "never", "eval", "--format", "yaml", "#{\"name\": \"Ann\", \"age\": 7}")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example13`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example14`:
 
 ```xml
 <execution>
-  <id>example13</id>
+  <id>example14</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -779,7 +837,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 14. A YAML picture: SVG, the same in every browser and on GitHub
+### 15. A YAML picture: SVG, the same in every browser and on GitHub
 
 ```console
 $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
@@ -803,19 +861,19 @@ A GitHub workflow:
       eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example14`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example15`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example14") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example15") {
     args("eval", "--format", "yaml-svg", "--output", "person.svg", "#{\"name\": \"Ann\", \"age\": 7}")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example14`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example15`:
 
 ```xml
 <execution>
-  <id>example14</id>
+  <id>example15</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -832,7 +890,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 15. Colored JSON as an HTML page
+### 16. Colored JSON as an HTML page
 
 ```console
 $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
@@ -856,19 +914,19 @@ A GitHub workflow:
       eval --format json-html --output person.html '#{"name": "Ann", "age": 7}'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example15`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example16`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example15") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example16") {
     args("eval", "--format", "json-html", "--output", "person.html", "#{\"name\": \"Ann\", \"age\": 7}")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example15`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example16`:
 
 ```xml
 <execution>
-  <id>example15</id>
+  <id>example16</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -885,7 +943,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 16. Only what JsonPaths select (--except leaves it out)
+### 17. Only what JsonPaths select (--except leaves it out)
 
 ```console
 $ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
@@ -914,19 +972,19 @@ A GitHub workflow:
       eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example16`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example17`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example16") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example17") {
     args("eval", "--format", "json", "--only", "\$.name", "--only", "\$.langs[0]", "#{\"name\": \"Ann\", \"age\": 7, \"langs\": {\"Java\", \"Kotlin\"}}")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example16`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example17`:
 
 ```xml
 <execution>
-  <id>example16</id>
+  <id>example17</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -945,7 +1003,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 17. A picture with what a JsonPath selects highlighted
+### 18. A picture with what a JsonPath selects highlighted
 
 ```console
 $ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
@@ -969,19 +1027,19 @@ A GitHub workflow:
       eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done == false)].task' '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example17`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example18`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example17") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example18") {
     args("eval", "--format", "yaml-svg", "--output", "todo.svg", "--highlight", "\$.todo[?(@.done == false)].task", "#{\"todo\": {#{\"task\": \"build\", \"done\": true}, #{\"task\": \"deploy\", \"done\": false}}}")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example17`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example18`:
 
 ```xml
 <execution>
-  <id>example17</id>
+  <id>example18</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1000,7 +1058,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 18. Where a name of cu comes from
+### 19. Where a name of cu comes from
 
 ```console
 $ th-tool eval 'cu.which("capitalize")'
@@ -1027,19 +1085,19 @@ A GitHub workflow:
       eval 'cu.which("capitalize")'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example18`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example19`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example18") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example19") {
     args("eval", "cu.which(\"capitalize\")")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example18`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example19`:
 
 ```xml
 <execution>
-  <id>example18</id>
+  <id>example19</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1052,7 +1110,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 19. Everything that cu has, with signatures
+### 20. Everything that cu has, with signatures
 
 ```console
 $ th-tool eval cu.help
@@ -1078,19 +1136,19 @@ A GitHub workflow:
       eval cu.help
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example19`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example20`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example19") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example20") {
     args("eval", "cu.help")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example19`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example20`:
 
 ```xml
 <execution>
-  <id>example19</id>
+  <id>example20</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1103,7 +1161,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 20. Render a template to the standard output
+### 21. Render a template to the standard output
 
 ```console
 $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process hello.txt
@@ -1133,19 +1191,19 @@ A GitHub workflow:
       process hello.txt
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example20`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example21`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example20") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example21") {
     args("process", "hello.txt")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example20`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example21`:
 
 ```xml
 <execution>
-  <id>example20</id>
+  <id>example21</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1158,7 +1216,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 21. Render a template into a file
+### 22. Render a template into a file
 
 ```console
 $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-tool process page.html.th --output page.html
@@ -1188,19 +1246,19 @@ A GitHub workflow:
       process page.html.th --output page.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example21`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example22`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example21") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example22") {
     args("process", "page.html.th", "--output", "page.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example21`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example22`:
 
 ```xml
 <execution>
-  <id>example21</id>
+  <id>example22</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1215,7 +1273,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 22. A JSON file as the variable person
+### 23. A JSON file as the variable person
 
 ```console
 $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json eval person.name
@@ -1245,19 +1303,19 @@ A GitHub workflow:
       --var-file person=person.json eval person.name
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example22`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example23`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example22") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example23") {
     args("--var-file", "person=person.json", "eval", "person.name")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example22`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example23`:
 
 ```xml
 <execution>
-  <id>example22</id>
+  <id>example23</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1272,7 +1330,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 23. A YAML file as the variable person
+### 24. A YAML file as the variable person
 
 ```console
 $ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file person=person.yaml eval 'person.langs[1]'
@@ -1302,19 +1360,19 @@ A GitHub workflow:
       --var-file person=person.yaml eval 'person.langs[1]'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example23`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example24`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example23") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example24") {
     args("--var-file", "person=person.yaml", "eval", "person.langs[1]")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example23`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example24`:
 
 ```xml
 <execution>
-  <id>example23</id>
+  <id>example24</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1329,7 +1387,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 24. An XML file: attributes and elements are properties, repeated elements a list
+### 25. An XML file: attributes and elements are properties, repeated elements a list
 
 ```console
 $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > person.xml && th-tool --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
@@ -1359,19 +1417,19 @@ A GitHub workflow:
       --var-file person=person.xml eval 'person.name + ": " + person.lang[1]'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example24`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example25`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example24") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example25") {
     args("--var-file", "person=person.xml", "eval", "person.name + \": \" + person.lang[1]")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example24`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example25`:
 
 ```xml
 <execution>
-  <id>example24</id>
+  <id>example25</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1386,7 +1444,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 25. A template with a JSON variable, into a directory (without .th)
+### 26. A template with a JSON variable, into a directory (without .th)
 
 ```console
 $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > card.html.th && th-tool process --var-file person=person.json --output public/ card.html.th
@@ -1416,19 +1474,19 @@ A GitHub workflow:
       process --var-file person=person.json --output public/ card.html.th
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example25`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example26`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example25") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example26") {
     args("process", "--var-file", "person=person.json", "--output", "public/", "card.html.th")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example25`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example26`:
 
 ```xml
 <execution>
-  <id>example25</id>
+  <id>example26</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1445,7 +1503,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 26. Render a directory of templates into another one
+### 27. Render a directory of templates into another one
 
 ```console
 $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.html && th-tool process-dir --input-dir site --output-dir public
@@ -1475,19 +1533,19 @@ A GitHub workflow:
       process-dir --input-dir site --output-dir public
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example26`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example27`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example26") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example27") {
     args("process-dir", "--input-dir", "site", "--output-dir", "public")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example26`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example27`:
 
 ```xml
 <execution>
-  <id>example26</id>
+  <id>example27</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1503,7 +1561,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 27. Reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
+### 28. Reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
 
 ```console
 $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin"], "name": "Anna"}' > b.json && th-tool diff a.yaml b.json
@@ -1537,19 +1595,19 @@ A GitHub workflow:
       diff a.yaml b.json
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example27`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example28`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example27") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example28") {
     args("diff", "a.yaml", "b.json")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example27`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example28`:
 
 ```xml
 <execution>
-  <id>example27</id>
+  <id>example28</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1563,7 +1621,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 28. The changes with their JsonPaths, the items of the list matched by their id
+### 29. The changes with their JsonPaths, the items of the list matched by their id
 
 ```console
 $ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, name: Bob}, {id: 1, name: Anna}]' > b.yaml && th-tool diff --format changes --match-by '$=id' a.yaml b.yaml
@@ -1593,19 +1651,19 @@ A GitHub workflow:
       diff --format changes --match-by '$=id' a.yaml b.yaml
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example28`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example29`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example28") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example29") {
     args("diff", "--format", "changes", "--match-by", "\$=id", "a.yaml", "b.yaml")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example28`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example29`:
 
 ```xml
 <execution>
-  <id>example28</id>
+  <id>example29</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1623,7 +1681,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 29. Colored output (ANSI escape sequences) without the colors
+### 30. Colored output (ANSI escape sequences) without the colors
 
 ```console
 $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi out.txt
@@ -1653,19 +1711,19 @@ A GitHub workflow:
       ansi out.txt
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example29`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example30`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example29") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example30") {
     args("ansi", "out.txt")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example29`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example30`:
 
 ```xml
 <execution>
-  <id>example29</id>
+  <id>example30</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1678,7 +1736,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 30. Colored output as a picture of a terminal window (SVG)
+### 31. Colored output as a picture of a terminal window (SVG)
 
 ```console
 $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool ansi --title '$ ./demo.sh' --output out.svg out.txt
@@ -1708,19 +1766,19 @@ A GitHub workflow:
       ansi --title '$ ./demo.sh' --output out.svg out.txt
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example30`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example31`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example30") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example31") {
     args("ansi", "--title", "\$ ./demo.sh", "--output", "out.svg", "out.txt")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example30`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example31`:
 
 ```xml
 <execution>
-  <id>example30</id>
+  <id>example31</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1737,7 +1795,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 31. Colored output as an HTML page, on a dark background
+### 32. Colored output as an HTML page, on a dark background
 
 ```console
 $ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\033[0m 2\n' > tests.txt && th-tool ansi --theme dark --output tests.html tests.txt
@@ -1767,19 +1825,19 @@ A GitHub workflow:
       ansi --theme dark --output tests.html tests.txt
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example31`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example32`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example31") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example32") {
     args("ansi", "--theme", "dark", "--output", "tests.html", "tests.txt")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example31`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example32`:
 
 ```xml
 <execution>
-  <id>example31</id>
+  <id>example32</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1796,7 +1854,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 32. A recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back
+### 33. A recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back
 
 ```console
 $ printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdone\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool ansi --title '$ make' --output demo.svg demo.cast
@@ -1826,19 +1884,19 @@ A GitHub workflow:
       ansi --title '$ make' --output demo.svg demo.cast
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example32`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example33`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example32") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example33") {
     args("ansi", "--title", "\$ make", "--output", "demo.svg", "demo.cast")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example32`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example33`:
 
 ```xml
 <execution>
-  <id>example32</id>
+  <id>example33</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1855,7 +1913,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 33. Colored output as an SVG whose lines appear one by one
+### 34. Colored output as an SVG whose lines appear one by one
 
 ```console
 $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-tool ansi --typed 0.5 --output tests.svg tests.txt
@@ -1885,19 +1943,19 @@ A GitHub workflow:
       ansi --typed 0.5 --output tests.svg tests.txt
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example33`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example34`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example33") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example34") {
     args("ansi", "--typed", "0.5", "--output", "tests.svg", "tests.txt")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example33`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example34`:
 
 ```xml
 <execution>
-  <id>example33</id>
+  <id>example34</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1914,7 +1972,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 34. Record the output of a pipe: tests.cast, and its last screen as a picture of a terminal
+### 35. Record the output of a pipe: tests.cast, and its last screen as a picture of a terminal
 
 ```console
 $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | th-tool record --here --name tests --no-tee
@@ -1929,7 +1987,7 @@ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | jbang th-tool@krm-dem
 
 </details>
 
-### 35. A page that plays the recording back: pause, seek, speed, line by line
+### 36. A page that plays the recording back: pause, seek, speed, line by line
 
 ```console
 $ printf 'step 1\nstep 2\n\033[1;32mdone\033[0m\n' | th-tool record --here --name steps --no-tee --skin macos --title '$ ./steps.sh' -o steps.html
@@ -1944,7 +2002,7 @@ printf 'step 1\nstep 2\n\033[1;32mdone\033[0m\n' | jbang th-tool@krm-demo/core-u
 
 </details>
 
-### 36. An animated GIF for a mail or a chat; each line of a task is a marker (a chapter of the player)
+### 37. An animated GIF for a mail or a chat; each line of a task is a marker (a chapter of the player)
 
 ```console
 $ printf '> Task :compile\nok\n> Task :test\n\033[32mPASS\033[0m\n' | th-tool record --here --name build --no-tee --mark '^> Task :' -o build.gif
@@ -1959,7 +2017,7 @@ printf '> Task :compile\nok\n> Task :test\n\033[32mPASS\033[0m\n' | jbang th-too
 
 </details>
 
-### 37. Play a recording back in the terminal, twice as fast (a pipe gets it without colors)
+### 38. Play a recording back in the terminal, twice as fast (a pipe gets it without colors)
 
 ```console
 $ printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool replay demo.cast --speed 2
@@ -1990,19 +2048,19 @@ A GitHub workflow:
       replay demo.cast --speed 2
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example37`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example38`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example37") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example38") {
     args("replay", "demo.cast", "--speed", "2")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example37`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example38`:
 
 ```xml
 <execution>
-  <id>example37</id>
+  <id>example38</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2017,7 +2075,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 38. A built-in page: this JVM and its host
+### 39. A built-in page: this JVM and its host
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
@@ -2041,19 +2099,19 @@ A GitHub workflow:
       example runtime-info --output runtime-info.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example38`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example39`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example38") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example39") {
     args("example", "runtime-info", "--output", "runtime-info.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example38`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example39`:
 
 ```xml
 <execution>
-  <id>example38</id>
+  <id>example39</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2068,7 +2126,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 39. The version of th-tool and of Java
+### 40. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -2094,19 +2152,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example39`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example40`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example39") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example40") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example39`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example40`:
 
 ```xml
 <execution>
-  <id>example39</id>
+  <id>example40</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>

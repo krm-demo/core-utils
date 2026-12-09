@@ -44,7 +44,7 @@ Below, `th-tool` stands for whichever form you use.
 
 | Command | What it does |
 |---|---|
-| `th-tool eval EXPR` | evaluate one expression; `--format text\|json\|yaml\|json-svg\|yaml-svg\|json-html\|yaml-html`, `--output FILE` |
+| `th-tool eval EXPR` | evaluate one expression: simple values and their lists as text, maps as JSON (`cu.env`, `cu.sys` with path lists as arrays, `--no-split-paths`); `--format text\|json\|yaml\|json-svg\|yaml-svg\|json-html\|yaml-html`, `--output FILE` |
 | `th-tool process FILE` | render a template to standard output, or `--output FILE`; into a directory with `--output DIR/`, where `page.html.th` becomes `page.html`; a `.png` output draws an SVG result as a picture |
 | `th-tool process-dir --input-dir IN --output-dir OUT` | render every file of a directory, in parallel; `--clean-output` empties OUT first |
 | `th-tool diff A B` | compare two JSON/YAML files; `--format changes --match-by '$=id'` matches list items by a key |

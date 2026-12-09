@@ -67,6 +67,18 @@ user: ann
 shell: /bin/bash
 ```
 
+System properties as JSON: path lists of cu.sys and cu.env are arrays (--no-split-paths: strings):
+
+```console
+$ th-tool eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
+{
+  "java.class.path": [
+    "/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar"
+  ],
+  "os.name": "Linux"
+}
+```
+
 System properties of the JVM:
 
 ```console

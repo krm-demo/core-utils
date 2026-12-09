@@ -32,8 +32,8 @@ import java.util.stream.Collectors;
     descriptionHeading = "%n",
     description = {
         "Evaluates an expression, the inside of $${...} in a template, and prints its value:",
-        "text, numbers and other values as they are, the items of arrays and lists one per line,",
-        "or the whole value as JSON or YAML (--format).",
+        "text, numbers and other values as they are, the items of arrays and lists one per line;",
+        "maps and objects with fields (like @|bold cu.env|@, @|bold cu.sys|@) as JSON. --format picks another way.",
         "In a shell, put the expression in single quotes and strings inside it in double quotes.",
         "An expression that starts with '-' goes after '--': @|bold th-tool eval -- -1 + 2|@"
     },
@@ -50,14 +50,21 @@ public class ThymeleafToolEval implements Callable<Integer> {
         description = {"the expression; several arguments are joined with spaces:", "@|bold th-tool eval 1 + 2|@"})
     List<String> expressionArgs;
 
-    @Option(names = {"-f", "--format"}, paramLabel = "FORMAT", defaultValue = "text",
+    @Option(names = {"-f", "--format"}, paramLabel = "FORMAT",
         converter = Format.Converter.class, completionCandidates = Format.Names.class,
         description = {
-            "@|yellow text|@ (default), @|yellow json|@, @|yellow yaml|@ (colored on a terminal),",
+            "@|yellow text|@, @|yellow json|@, @|yellow yaml|@ (colored on a terminal); by default text for simple",
+            "values, their lists and objects that print themselves; json for maps,",
             "@|yellow json-html|@, @|yellow yaml-html|@ (an HTML page),",
             "@|yellow json-svg|@, @|yellow yaml-svg|@ (an SVG picture)"
         })
     Format format;
+
+    @Option(names = "--split-paths", negatable = true, defaultValue = "true", fallbackValue = "true",
+        description = {"in @|bold th-tool eval cu.env|@ and @|bold th-tool eval cu.sys|@, path lists (PATH, CLASSPATH,",
+            "java.class.path ...) are arrays of their items (default); @|yellow --no-split-paths|@ keeps them",
+            "as they are; @|bold th-tool eval cu.env.PATH|@ is always the string"})
+    boolean splitPaths = true;
 
     @Option(names = "--read-only", paramLabel = "HOW", defaultValue = "key",
         converter = ReadOnlyConverter.class, completionCandidates = ReadOnlyNames.class,
@@ -168,6 +175,11 @@ public class ThymeleafToolEval implements Callable<Integer> {
         if (value == null) {
             unknownVariable(expression);
         }
+        Format format = this.format != null ? this.format
+            : !only.isEmpty() || !except.isEmpty() || !highlight.isEmpty() ? Format.JSON : auto(value);
+        if (splitPaths && format != Format.TEXT && SPLIT.contains(expression.strip())) {
+            value = splitPaths(value);
+        }
         if (toClipboard() && output != null) {
             throw ThToolException.usage("--clip and --output cannot be used together",
                 "the value goes either to the clipboard or into a file");
@@ -208,6 +220,76 @@ public class ThymeleafToolEval implements Callable<Integer> {
                 + (similar.isEmpty() ? "" : " - did you mean '" + String.join("' or '", similar) + "'?"),
                 "the variables: " + String.join(", ", tt.variableNames().stream().sorted().toList()));
         }
+    }
+
+    /**
+     * @param value the value of an expression
+     * @return the format without {@code --format}: {@link Format#JSON} for maps, objects without their own
+     *         {@code toString()} and lists or arrays with any of them inside; {@link Format#TEXT} for the rest (text,
+     *         numbers, dates, lists of them one per line, objects that print themselves, like {@code cu.help})
+     */
+    static Format auto(Object value) {
+        return structured(value) ? Format.JSON : Format.TEXT;
+    }
+
+    private static boolean structured(Object value) {
+        if (value == null) {
+            return false;
+        } else if (value instanceof java.util.Map<?, ?>) {
+            return true;
+        } else if (value.getClass().isArray()) {
+            for (int i = 0; i < Array.getLength(value); i++) {
+                if (structured(Array.get(value, i))) {
+                    return true;
+                }
+            }
+            return false;
+        } else if (value instanceof Iterable<?> iterable) {
+            for (Object item : iterable) {
+                if (structured(item)) {
+                    return true;
+                }
+            }
+            return false;
+        } else if (value instanceof CharSequence || value instanceof Number || value instanceof Boolean
+            || value instanceof Character || value instanceof Enum<?> || value.getClass().isPrimitive()) {
+            return false;
+        }
+        try {   // an object that prints itself is shown as it prints itself
+            return value.getClass().getMethod("toString").getDeclaringClass() == Object.class;
+        } catch (NoSuchMethodException impossible) {
+            return false;
+        }
+    }
+
+    /** the expressions whose path lists are split by default: the environment and the system properties */
+    static final List<String> SPLIT = List.of("cu.env", "cu.sys");
+
+    /**
+     * @param name the name of an environment variable or a system property
+     * @return whether its value is a list of paths: PATH, a name that ends with PATH ({@code CLASSPATH},
+     *         {@code LD_LIBRARY_PATH}, {@code MANPATH}) or with {@code .path} ({@code java.class.path})
+     */
+    static boolean pathList(String name) {
+        return name.toUpperCase(java.util.Locale.ROOT).endsWith("PATH");
+    }
+
+    /**
+     * @param value the value of an expression
+     * @return the same, where the string values of the {@link #pathList path lists} in maps (at any depth) are lists
+     *         of their items, split by the path separator of this system; empty items are left out
+     */
+    static Object splitPaths(Object value) {
+        if (value instanceof java.util.Map<?, ?> map) {
+            java.util.Map<Object, Object> result = new java.util.LinkedHashMap<>();
+            map.forEach((key, item) -> result.put(key, key instanceof String name && item instanceof String text
+                && pathList(name) ? Arrays.stream(text.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator)))
+                .filter(part -> !part.isEmpty()).toList() : splitPaths(item)));
+            return result;
+        } else if (value instanceof List<?> list) {
+            return list.stream().map(ThymeleafToolEval::splitPaths).toList();
+        }
+        return value;
     }
 
     /**
@@ -265,7 +347,7 @@ public class ThymeleafToolEval implements Callable<Integer> {
      */
     private UnaryOperator<CuDump> view() {
         boolean given = !only.isEmpty() || !except.isEmpty() || !highlight.isEmpty();
-        if (given && format == Format.TEXT) {
+        if (given && format == Format.TEXT) {   // without --format, they mean json
             throw ThToolException.usage("--only, --except and --highlight need --format json or yaml (or their html, svg)",
                 "for example: th-tool eval --format json --only '$.name' '#{\"name\": \"Ann\", \"age\": 7}'");
         }
