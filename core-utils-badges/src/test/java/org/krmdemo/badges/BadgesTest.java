@@ -39,6 +39,11 @@ class BadgesTest {
             .isEqualTo("<img src=\"https://img.shields.io/badge/x-y-e05d44\" alt=\"x: y\">");
     }
 
+    @Test
+    void svg_isWellFormedAndEscaped() throws Exception {
+        assertThat(new Badge("", "only", "red").svg()).doesNotContain("only</text><text x=\"0");
+    }
+
     @ParameterizedTest
     @CsvSource({"100,GOOD", "95,GOOD", "94.99,ACCEPTABLE", "90,ACCEPTABLE", "75,MEDIUM", "74.9,LOW", "0,LOW",
         "-1,UNKNOWN", "101,UNKNOWN", "NaN,UNKNOWN"})
@@ -77,6 +82,23 @@ class BadgesTest {
         assertThat(Badges.tests(summary).message()).isEqualTo("1 failed, 2 passed, 1 skipped");
         assertThat(Badges.tests(new TestSummary(5, 0, 0)).color()).isEqualTo("brightgreen");
         assertThat(Badges.tests(TestSummary.fromJunitXml(dir.resolve("missing"))).message()).isEqualTo("no tests");
+    }
+
+    @Test
+    void version_licenseAndLogo() {
+        assertThat(Badges.version("core-utils", "21.30.2").color()).isEqualTo("blue");
+        assertThat(Badges.version("core-utils", "21.30-SNAPSHOT").color()).isEqualTo("orange");
+        assertThat(Badges.license("Apache-2.0").markdown())
+            .isEqualTo("![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-007ec6)");
+    }
+
+    @Test
+    void withoutLabelOrLink() {
+        Badge badge = new Badge(null, "only a message", "green");
+        assertThat(badge.label()).isEmpty();
+        assertThat(badge.markdown()).startsWith("![").doesNotStartWith("[![");
+        assertThat(badge.html()).startsWith("<img ");
+        assertThat(badge).hasToString(badge.markdown());
     }
 
     @Test
@@ -131,6 +153,12 @@ class BadgesTest {
         } finally {
             Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
         }
+    }
+
+    @Test
+    void endpointJson_isShieldsEndpointFormat() {
+        assertThat(new Badge("JUnit tests", "128 passed", "brightgreen").endpointJson())
+            .isEqualTo("{\"schemaVersion\":1,\"label\":\"JUnit tests\",\"message\":\"128 passed\",\"color\":\"4c1\"}");
     }
 
     @Test

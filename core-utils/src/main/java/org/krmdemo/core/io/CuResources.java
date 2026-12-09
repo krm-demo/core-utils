@@ -48,26 +48,6 @@ public class CuResources {
         }
     }
 
-    /**
-     * Loading the content of classpath-resource by path {@code file} as {@code Optional<String>},
-     * and the returned value is {@link Optional#empty()} if the resource could not be loaded for any reason.
-     *
-     * @param resourcePath the absolute path of classpath-resource (without leading {@code '/'}-slash)
-     * @return the content of classpath-resource by path {@code resourcePath} or {@link Optional#empty()}
-     */
-    public static Optional<String> resourceAsTextOpt(String resourcePath) {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        URL resourceUrl = classLoader.getResource(resourcePath);
-        if (resourceUrl == null) {
-            return Optional.empty();
-        }
-        try (InputStream resourceStream = resourceUrl.openStream()) {
-            return Optional.of(IOUtils.toString(resourceStream, Charset.defaultCharset()));
-        } catch (IOException ignored) {
-            return Optional.empty();
-        }
-    }
-
     private CuResources() {
         // prohibit the creation of utility-class instance
         throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());

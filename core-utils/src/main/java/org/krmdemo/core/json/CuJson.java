@@ -50,43 +50,6 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 @CU
 public class CuJson {
 
-    @JsonInclude(Include.NON_EMPTY)
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class AnyError {
-        private final String exceptionClass;
-        private final String message;
-        private final List<String> stackTrace;
-        public AnyError(Exception ex) {
-            java.util.Objects.requireNonNull(ex, "ex");
-            this.exceptionClass = ex.getClass().getName();
-            this.message = ex.getMessage();
-            this.stackTrace = ExceptionUtils.getRootCauseStackTraceList(ex);
-        }
-        public String getExceptionClass() { return exceptionClass; }
-        public String getMessage() { return message; }
-        public List<String> getStackTrace() { return stackTrace; }
-        @Override public String toString() {
-            return getClass().getSimpleName() + "(exceptionClass=" + exceptionClass + ", message=" + message + ")";
-        }
-    }
-
-    @JsonInclude(Include.NON_EMPTY)
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class JsonError extends AnyError {
-        private final String originalMessage;
-        private final String location;
-        public JsonError(JsonProcessingException jsonEx) {
-            super(jsonEx);
-            this.originalMessage = jsonEx.getOriginalMessage();
-            this.location = jsonEx.getLocation() == null ? "" : jsonEx.getLocation().toString();
-        }
-        public String getOriginalMessage() { return originalMessage; }
-        public String getLocation() { return location; }
-        @Override public String toString() {
-            return super.toString() + "(originalMessage=" + originalMessage + ", location=" + location + ")";
-        }
-    }
-
     /**
      * The one mapper of core-utils, for writing and for reading: {@code java.time} values and
      * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed, unknown properties ignored.

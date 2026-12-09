@@ -11,8 +11,6 @@ import org.krmdemo.thtool.cu.CuRegistry;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 import org.krmdemo.thtool.helpers.FilesHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
-import org.krmdemo.thtool.helpers.GithubHelper;
-import org.krmdemo.thtool.helpers.GithubInputsHelper;
 import org.krmdemo.thtool.helpers.MarkdownHelper;
 import org.krmdemo.thtool.helpers.MavenHelper;
 import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
@@ -468,8 +466,6 @@ public class ThymeleafTool implements Runnable {
             CoreUtilsHelper::register,
             FilesHelper::register,
             GitHelper::register,
-            GithubHelper::register,
-            GithubInputsHelper::register,
             MarkdownHelper::register
         );
     }

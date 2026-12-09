@@ -80,4 +80,32 @@ public class StringBuilderOutTest {
         System.out.println();
     }
 
+    @Test
+    void testStringBuilderOut() {
+        @SuppressWarnings("resource") StringBuilderOut sbOut = StringBuilderOut.create();
+        assertThat(sbOut.isEmpty()).isTrue();
+
+        int count = 0;
+        sbOut.printf("%d. the first line.%n", ++count);
+        sbOut.printf("%d. the second line.%n", ++count);
+        assertThat(sbOut.toString()).isEqualToNormalizingNewlines("""
+            1. the first line.
+            2. the second line.
+            """);
+        sbOut.println();
+        sbOut.println();
+        assertThat(sbOut.isEmpty()).isFalse();
+
+        sbOut.clear();
+        assertThat(sbOut.isEmpty()).isTrue();
+        sbOut.println("la-la-la");
+        sbOut.printf("%d. the first line.%n", ++count);
+        sbOut.printf("%d. the second line.%n", ++count);
+        assertThat(sbOut.isEmpty()).isFalse();
+        assertThat(sbOut.toString()).isEqualToNormalizingNewlines("""
+            la-la-la
+            3. the first line.
+            4. the second line.
+            """);
+    }
 }

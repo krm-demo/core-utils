@@ -36,4 +36,42 @@ public class MavenHelperTest {
             .isEqualTo("test-project-artifact03-21.0");
     }
 
+    @Test
+    void testCurrentVersions() {
+
+        assertThat(mavenHelper.getCurrentProjectVersion())
+            .isEqualTo("21.0.2-SNAPSHOT");
+        assertThat(mavenHelper.getCalculatedProjectVersion())
+            .isEqualTo("21.0.2-SNAPSHOT");
+    }
+
+    @Test
+    void testNextVersions() {
+    }
+
+    @Test
+    void testCurrentVersions_Internal() {
+
+        assertThat(mavenHelperInternal.getCurrentProjectVersion())
+            .isEqualTo("21.0.25");
+        assertThat(mavenHelperInternal.getCalculatedProjectVersion())
+            .isEqualTo("21.0.25-SNAPSHOT");
+    }
+
+    @Test
+    void testNextVersions_Internal() {
+    }
+
+    @Test
+    void testCurrentVersions_Public() {
+
+        assertThat(mavenHelperPublic.getCurrentProjectVersion())
+            .isEqualTo("21.0");
+        assertThat(mavenHelperPublic.getCalculatedProjectVersion())
+            .isEqualTo("21.15.0-SNAPSHOT");
+    }
+
+    @Test
+    void testNextVersions_Public() {
+    }
 }

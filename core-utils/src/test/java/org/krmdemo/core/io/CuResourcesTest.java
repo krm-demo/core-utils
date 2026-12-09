@@ -45,21 +45,30 @@ public class CuResourcesTest {
     void testResourceAsTextOpt() {
         assertThatExceptionOfType(NullPointerException.class).isThrownBy(
             () -> CuResources.resourceAsText(null));
-        assertThat(CuResources.resourceAsTextOpt("some-unknown-resource")).isEmpty();
-        Optional<String> textOpt = CuResources.resourceAsTextOpt("vars/var-bbb.json");
-        assertThat(textOpt.orElseThrow()).isEqualToIgnoringWhitespace("""
-            [
-              {
-                "a": "the value of property '[0].a'",
-                "b": "the value of property '[0].b'"
-              },
-              "the value of element '[1]'",
-              "the value of element '[2]'",
-              [
-                "the value of element '[3][0]'",
-                "the value of element '[3][1]'"
-              ]
-            ]""");
+    }
+
+    @Test
+    void testResourceAsTextList() {
+    }
+
+    @Test
+    void testResourceThatCannotBeRead() {
+        BrokenResources.withBrokenResource(() -> {
+            assertThatIllegalArgumentException().isThrownBy(() -> CuResources.resourceAsText(BrokenResources.BROKEN))
+                .withMessageStartingWith("could not load the resource by path 'broken/resource.txt'")
+                .withRootCauseInstanceOf(IOException.class);
+            return null;
+        });
+    }
+
+    @Test
+    void testCopyResourceToFileErrors(@TempDir Path tempDir) throws IOException {
+        File aFile = Files.writeString(tempDir.resolve("a-file"), "not a directory").toFile();
+    }
+
+    @Test
+    void testCopyResourceToDirErrors(@TempDir Path tempDir) throws IOException {
+        File aFile = Files.writeString(tempDir.resolve("a-file"), "not a directory").toFile();
     }
 
     @Test

@@ -132,27 +132,6 @@ public class CuFiles {
     }
 
     /**
-     * Loading the content of {@code file} as {@code byte[]}  and throws {@link IllegalStateException}
-     * if the content of file could not be loaded for any reason.
-     *
-     * @param fileToLoad file to read the content
-     * @return the content of {@code file} as {@link String} or {@code null} if it's impossible to do
-     */
-    public static byte[] loadFileAsBytes(File fileToLoad) {
-        if (fileToLoad == null || !fileToLoad.isFile()) {
-            throw new IllegalStateException(String.format(
-                "could not load the file %s as bytes, because it does not exist or it's not a normal file",
-                fileToLoad == null ? "<< NULL >>" : "'" + fileToLoad + "'"));
-        }
-        try {
-            return Files.readAllBytes(fileToLoad.toPath());
-        } catch (IOException ioEx) {
-            throw new IllegalStateException(String.format(
-                "could not load the file '%s' as bytes, because of IOException", fileToLoad), ioEx);
-        }
-    }
-
-    /**
      * Saving the content into the file {@code fileToSave} (if the file is not empty - it will be truncated).
      * All missing parent directories will be created if necessary.
      *

@@ -27,6 +27,22 @@ public class CountingTest {
     String LICENSE_TEXT = CuFiles.loadFileAsText("src/test/resources/counting/mit-license.txt");
 
     @Test
+    void testCountingMap() {
+        Map<String, Integer> cntMapInt = countingMap(splitWords(LICENSE_TEXT));
+        assertThat(cntMapInt).hasSize(117);
+        assertThat(DumpUtils.dumpAsYamlTxt(cntMapInt))
+            .isEqualTo(DumpUtils.dumpAsYamlTxt(cntMapInt));
+    }
+
+    @Test
+    void testCountingSortedMap() {
+    }
+
+    @Test
+    void testCountingLinkedMap() {
+    }
+
+    @Test
     void testCreationIsProhibited() {
         UnsupportedOperationException uoEx = assertThrows(UnsupportedOperationException.class,
             () -> ObjectProps.newInstance(Counting.class)

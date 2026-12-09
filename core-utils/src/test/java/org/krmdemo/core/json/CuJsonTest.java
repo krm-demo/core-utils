@@ -69,6 +69,16 @@ public class CuJsonTest {
     }
 
     @Test
+    void testSingleResource_JsonObj() {
+        Map<String, Object> jsonObj = CuJson.jsonObjFromResource(RESOURCE_PATH__SINGE_RECORD);
+        assertThat(jsonObj).containsEntry("degrees", "40");
+        assertThat(jsonObj).containsEntry("radians", "0.6981317007977318");
+        @SuppressWarnings("unchecked") Map<String, Object> resultMap =
+            (Map<String, Object>) jsonObj.get("formulas-result-map");
+        assertThat(resultMap).containsEntry("sin", "0.642787609687");
+    }
+
+    @Test
     void testSingleResource_JsonValue_Class() {
         Angle angle =  CuJson.jsonValueFromResource(RESOURCE_PATH__SINGE_RECORD, Angle.class);
         assertThat(angle.degrees()).isEqualTo(40);
@@ -186,6 +196,10 @@ public class CuJsonTest {
     }
 
     @Test
+    void testFromStringArray() {
+    }
+
+    @Test
     void testMalformedStrings() {
         String malformed = "{ \"unterminated\": [1, 2";
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonTreeFromString(malformed))
@@ -232,6 +246,14 @@ public class CuJsonTest {
             .withMessage("could not load the JSON-Tree from JSON-file '%s'", missing).withCauseInstanceOf(IOException.class);
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonObjFromFile(missing))
             .withMessageStartingWith("could not load <").withMessageEndingWith("from JSON-file '%s'", missing);
+    }
+
+    @Test
+    void testErrorsAsJson() {
+        Exception cause = new IllegalStateException("the cause");
+
+        JsonProcessingException parseEx = catchThrowableOfType(JsonProcessingException.class,
+            () -> new ObjectMapper().readTree("{ oops }"));
     }
 
     @Test

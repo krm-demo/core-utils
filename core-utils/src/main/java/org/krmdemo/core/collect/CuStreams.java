@@ -41,22 +41,6 @@ public class CuStreams {
     // ===========================================================================================
 
     /**
-     * @param intsArr array of primitive {@code int}s
-     * @return a {@link List} of {@link Integer}
-     */
-    public static List<Integer> intsList(int... intsArr) {
-        return intsList(IntStream.of(intsArr));
-    }
-
-    /**
-     * @param ints stream of primitive {@code int}s
-     * @return a {@link List} of {@link Integer}
-     */
-    public static List<Integer> intsList(IntStream ints) {
-        return ints.boxed().toList();
-    }
-
-    /**
      * Un-boxing the stream of {@link Integer}s
      *
      * @param integers the stream of {@link Integer}s to un-box
@@ -119,20 +103,6 @@ public class CuStreams {
     }
 
     // --------------------------------------------------------------------------------------------
-
-    /**
-     * Getting the {@link Stream} of elements in passed {@link Iterable}.
-     * <hr/>
-     * <u><i>Note:</i></u> the returned stream could be used only once, but the construction is very chip
-     * from performance and memory foot-print point of view - so, there's no problem to invoke this method multiple times.
-     *
-     * @param elems elements to get the {@link Stream} of
-     * @return a sequential {@link Stream} of elements in {@code elems}
-     * @param <T> a type of elements in {@code elems}
-     */
-    public static <T> Stream<T> streamOf(Iterable<T> elems) {
-        return StreamSupport.stream(elems.spliterator(), false);
-    }
 
     // --------------------------------------------------------------------------------------------
 

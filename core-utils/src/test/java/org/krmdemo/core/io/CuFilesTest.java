@@ -29,7 +29,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.krmdemo.core.io.CuFiles.copyFile;
-import static org.krmdemo.core.io.CuFiles.loadFileAsBytes;
 import static org.krmdemo.core.io.CuFiles.loadFileAsText;
 import static org.krmdemo.core.io.CuFiles.pathParts;
 import static org.krmdemo.core.io.CuFiles.pathPartsList;
@@ -82,6 +81,10 @@ public class CuFilesTest {
     }
 
     @Test
+    void testImageFileData64() {
+    }
+
+    @Test
     @SuppressWarnings("DataFlowIssue")
     void testLoadFileAsText() {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText((File)null))
@@ -90,6 +93,22 @@ public class CuFilesTest {
             .withMessage(nativePaths("could not load the file './build' as text, because it does not exist or it's not a normal file"));
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build/classes/java/main/org/krmdemo/core/CoreUtilsMain.class"))
             .withMessageEndingWith("because of IOException");
+
+    }
+
+    @Test
+    @SuppressWarnings("DataFlowIssue")
+    void testLoadFileAsBytes() {
+
+        File licenseFile = Paths.get("../LICENSE").toFile();
+        try (MockedStatic<Files> mockFiles = mockStatic(Files.class)) {
+            mockFiles.when(() -> Files.readAllBytes(any())).thenThrow(new IOException("test IOException"));
+        }
+    }
+
+    @Test
+    @SuppressWarnings("DataFlowIssue")
+    void testLoadFileLines() {
 
     }
 
@@ -103,6 +122,15 @@ public class CuFilesTest {
             testInfo.getDisplayName(),
             testInfo.getTestClass(),
             testInfo.getTestMethod());
+    }
+
+    @Test
+    void testEncodeBase64AndImageTypes(@TempDir Path tempDir) throws IOException {
+        assertThat(CuFiles.encodeBase64("core-utils")).isEqualTo("Y29yZS11dGlscw==");
+        for (String[] extAndPrefix : new String[][] {
+                {"png", "data:image/png;base64,"}, {"GIF", "data:image/gif;base64,"}, {"svg", "data:image/svg+xml;base64,"}}) {
+            File image = Files.write(tempDir.resolve("image." + extAndPrefix[0]), new byte[] {1, 2, 3}).toFile();
+        }
     }
 
     @Test

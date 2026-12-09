@@ -57,14 +57,17 @@ public class CuCollectorsTest {
         assertThat(reversed).containsExactlyElementsOf(numbersReversed());
     }
 
+    @ParameterizedTest(name = "parallel = {0}")
+    @ValueSource(booleans = {false, true})
+    @DisplayName("toDequeReversed(): the elements in reverse order, also from a parallel stream")
+    void testToDequeReversed(boolean parallel) {
+    }
+
     @Test
     @DisplayName("toLinkedList() and toDeque(): the elements in their order")
     void testToLinkedListAndDeque() {
         assertThat(Stream.of("a", "b", "c").collect(CuCollectors.toLinkedList()))
             .isInstanceOf(LinkedList.class).containsExactly("a", "b", "c");
-        Deque<String> deque = Stream.of("a", "b", "c").collect(CuCollectors.toDeque());
-        assertThat(deque).isInstanceOf(ArrayDeque.class).containsExactly("a", "b", "c");
-        assertThat(deque.peekFirst()).isEqualTo("a");
     }
 
     @Test

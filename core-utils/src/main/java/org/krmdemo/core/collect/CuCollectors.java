@@ -58,16 +58,6 @@ public class CuCollectors {
     }
 
     /**
-     * The same as {@link Collectors#toCollection JDK's toCollection(...)}, but produces {@link ArrayDeque}.
-     *
-     * @return a {@code Collector} which collects all the input elements into a {@link ArrayDeque}.
-     * @param <T> the type of the elements in stream to collect
-     */
-    public static <T> Collector<T, ?, Deque<T>> toDeque() {
-        return Collectors.toCollection(ArrayDeque::new);
-    }
-
-    /**
      * The same as {@link Collectors#toCollection JDK's toCollection(...)}, but produces {@link LinkedHashSet}.
      *
      * @return a {@code Collector} which collects all the input elements into a {@link LinkedHashSet}.

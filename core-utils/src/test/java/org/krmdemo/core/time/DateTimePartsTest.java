@@ -74,4 +74,15 @@ public class DateTimePartsTest {
         assertThat(partsParsedNoWeek).isEqualTo(partsNow);
     }
 
+    @Test
+    void testParseIsoInstant() {
+    }
+
+    @Test
+    void testParseAny() {
+
+        assertThatIllegalArgumentException().isThrownBy(
+            () -> parseAny("la-la-la")
+        ).withMessage("could not parse the string 'la-la-la' as DateTimeParts with any of supported ways");
+    }
 }

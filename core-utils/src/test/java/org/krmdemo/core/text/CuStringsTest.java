@@ -48,6 +48,10 @@ public class CuStringsTest {
     }
 
     @Test
+    void testCountingCharsMap() {
+    }
+
+    @Test
     void testSplitWords() {
         assertThat(splitWordsList("")).isEmpty();
         assertThat(splitWordsList("A unit-test to verify the utility-class {@link CuStrings}"))

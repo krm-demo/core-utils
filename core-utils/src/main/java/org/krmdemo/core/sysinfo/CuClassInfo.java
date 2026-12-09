@@ -19,14 +19,6 @@ public record CuClassInfo(
     public CuClassInfo {
         Objects.requireNonNull(clazz);
     }
-    Module module() {
-        return clazz.getModule();
-    }
-    Optional<ClassLoader> classLoader() {
-        return Optional.ofNullable(clazz.getClassLoader());
-    }
-
-
     public String getClassName() {
         return clazz.getName();
     }
