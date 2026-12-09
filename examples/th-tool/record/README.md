@@ -10,7 +10,15 @@ renders today. The demo tests show them too (group 7 of the [demo report](https:
 | a Gradle build, rich console | [gradle-build.svg](gradle-build.svg) · [png](gradle-build.png) | [gradle-build-play.svg](gradle-build-play.svg) | [gradle-build.gif](gradle-build.gif) | [gradle-build.html](gradle-build.html) |
 | `ls --color` | [ls-color.svg](ls-color.svg) · [png](ls-color.png) | [ls-color-play.svg](ls-color-play.svg) | [ls-color.gif](ls-color.gif) | [ls-color.html](ls-color.html) |
 
-![git log, played back](git-log-play.svg)
+The same `git log`, as it plays by default and with `--loop`:
+
+| Once, like a film (the default) | `--loop`: again after 3 seconds, forever |
+|---|---|
+| ![git log, played once](git-log-play.svg) | ![git log, played in a loop](git-log-loop.svg) |
+
+The default plays once and stops on the last screen, where the command ended: reload the page to see it again. A loop
+rarely helps a reader (a movie without an end), but it may suit a page that shows a recording in a corner:
+`th-tool record --loop ...` or `th-tool ansi --loop ...`.
 
 ![a Gradle build, played back](gradle-build-play.svg)
 

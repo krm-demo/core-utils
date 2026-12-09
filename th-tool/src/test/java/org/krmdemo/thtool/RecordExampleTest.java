@@ -28,18 +28,27 @@ class RecordExampleTest {
 
     /**
      * @param name the base name of a recording
-     * @return the files rendered from it: the last screen (SVG and PNG), the animated SVG, the GIF, the player page
+     * @return the files rendered from it: the last screen (SVG and PNG), the animated SVG, the GIF, the player page;
+     *         for {@link #LOOPED} also the animated SVG with {@code --loop}
      */
     static List<Path> render(String name) throws Exception {
         CuAnsi ansi = CuAnsi.cast(Files.readString(RECORD.resolve(name + ".cast"), StandardCharsets.UTF_8));
-        List<Path> files = List.of(RENDERED.resolve(name + ".svg"), RENDERED.resolve(name + ".png"),
-            RENDERED.resolve(name + "-play.svg"), RENDERED.resolve(name + ".gif"), RENDERED.resolve(name + ".html"));
+        List<Path> files = new java.util.ArrayList<>(List.of(RENDERED.resolve(name + ".svg"), RENDERED.resolve(name + ".png"),
+            RENDERED.resolve(name + "-play.svg"), RENDERED.resolve(name + ".gif"), RENDERED.resolve(name + ".html")));
         for (Path file : files) {
             ThymeleafToolRecord.writeRendered(ansi, file, file.toString().endsWith("-play.svg"), true,
                 ThymeleafTool.PngBackground.white);
         }
+        if (name.equals(LOOPED)) {   // the same playback with --loop, to show the difference in the docs
+            Path loop = RENDERED.resolve(name + "-loop.svg");
+            ThymeleafToolRecord.writeRendered(ansi.loop(true), loop, true, true, ThymeleafTool.PngBackground.white);
+            files.add(loop);
+        }
         return files;
     }
+
+    /** the recording that is also rendered with {@code --loop} */
+    static final String LOOPED = "git-log";
 
     @ParameterizedTest
     @ValueSource(strings = {"git-log", "gradle-build", "ls-color"})
@@ -52,6 +61,11 @@ class RecordExampleTest {
                 DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile());
                 assertThat(svg).as(file.toString()).contains("data-skin=\"macos\"").doesNotContain("<text")
                     .doesNotContain("<script");
+                if (file.toString().endsWith("-loop.svg")) {
+                    assertThat(svg).contains("step-end infinite", "data-loop=\"true\"");
+                } else if (file.toString().endsWith("-play.svg")) {
+                    assertThat(svg).contains("step-end 1 forwards").doesNotContain("infinite");
+                }
             }
             if (file.toString().endsWith(".gif")) {
                 byte[] gif = Files.readAllBytes(file);
