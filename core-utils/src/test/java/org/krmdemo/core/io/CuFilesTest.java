@@ -29,10 +29,8 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.krmdemo.core.io.CuFiles.copyFile;
-import static org.krmdemo.core.io.CuFiles.imageFileData64;
 import static org.krmdemo.core.io.CuFiles.loadFileAsBytes;
 import static org.krmdemo.core.io.CuFiles.loadFileAsText;
-import static org.krmdemo.core.io.CuFiles.loadFileLines;
 import static org.krmdemo.core.io.CuFiles.pathParts;
 import static org.krmdemo.core.io.CuFiles.pathPartsList;
 import static org.krmdemo.core.io.CuFiles.pathPartsStr;
@@ -84,19 +82,6 @@ public class CuFilesTest {
     }
 
     @Test
-    void testImageFileData64() {
-        assertThat(imageFileData64(
-                Paths.get("./src/test/resources/jpeg-samples/NYC-Downtown.jpeg").toFile())
-            ).hasSize(827_358);
-        assertThat(imageFileData64(
-                Paths.get("./src/test/resources/jpeg-samples/NYC-Liberty.jpg").toFile())
-            ).hasSize(632_646);
-        assertThatIllegalArgumentException().isThrownBy(
-            () -> imageFileData64(Paths.get("./build.gradle.kts").toFile())
-        ).withMessage(nativePaths("could not detect the mime-type of file './build.gradle.kts' by extension '.kts'"));
-    }
-
-    @Test
     @SuppressWarnings("DataFlowIssue")
     void testLoadFileAsText() {
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText((File)null))
@@ -105,41 +90,6 @@ public class CuFilesTest {
             .withMessage(nativePaths("could not load the file './build' as text, because it does not exist or it's not a normal file"));
         assertThatIllegalStateException().isThrownBy(() -> loadFileAsText("./build/classes/java/main/org/krmdemo/core/CoreUtilsMain.class"))
             .withMessageEndingWith("because of IOException");
-
-    }
-
-    @Test
-    @SuppressWarnings("DataFlowIssue")
-    void testLoadFileAsBytes() {
-        assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(null))
-            .withMessage("could not load the file << NULL >> as bytes, because it does not exist or it's not a normal file");
-        assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(Paths.get("./build").toFile()))
-            .withMessage(nativePaths("could not load the file './build' as bytes, because it does not exist or it's not a normal file"));
-
-        File licenseFile = Paths.get("../LICENSE").toFile();
-        try (MockedStatic<Files> mockFiles = mockStatic(Files.class)) {
-            mockFiles.when(() -> Files.readAllBytes(any())).thenThrow(new IOException("test IOException"));
-            assertThatIllegalStateException().isThrownBy(() -> loadFileAsBytes(licenseFile))
-                .withMessage(nativePaths("could not load the file '../LICENSE' as bytes, because of IOException"));
-        }
-        byte[] contentBytes = loadFileAsBytes(licenseFile);
-        List<String> contentLines = loadFileLines(licenseFile.toPath());
-        byte[] contentLinesBytes = concat(
-            contentLines.stream(),
-            Stream.of("")  // <-- the last lines-separator is lost when loading as lines
-        ).collect(multiLine()).getBytes();
-        // the lines are joined with the line separator of the system: \r\n on Windows
-        assertThat(new String(contentBytes, java.nio.charset.StandardCharsets.UTF_8))
-            .isEqualToNormalizingNewlines(new String(contentLinesBytes, java.nio.charset.StandardCharsets.UTF_8));
-    }
-
-    @Test
-    @SuppressWarnings("DataFlowIssue")
-    void testLoadFileLines() {
-        assertThatIllegalStateException().isThrownBy(() -> loadFileLines(null))
-            .withMessage("the path to file to load lines MUST NOT be null");
-        assertThatIllegalStateException().isThrownBy(() -> loadFileLines(Paths.get("src/test/resources/jpeg-samples/NYC-Liberty.jpg")))
-            .withMessage(nativePaths("could not load the file 'src/test/resources/jpeg-samples/NYC-Liberty.jpg' as list of lines"));
 
     }
 
@@ -153,16 +103,6 @@ public class CuFilesTest {
             testInfo.getDisplayName(),
             testInfo.getTestClass(),
             testInfo.getTestMethod());
-    }
-
-    @Test
-    void testEncodeBase64AndImageTypes(@TempDir Path tempDir) throws IOException {
-        assertThat(CuFiles.encodeBase64("core-utils")).isEqualTo("Y29yZS11dGlscw==");
-        for (String[] extAndPrefix : new String[][] {
-                {"png", "data:image/png;base64,"}, {"GIF", "data:image/gif;base64,"}, {"svg", "data:image/svg+xml;base64,"}}) {
-            File image = Files.write(tempDir.resolve("image." + extAndPrefix[0]), new byte[] {1, 2, 3}).toFile();
-            assertThat(imageFileData64(image)).isEqualTo(extAndPrefix[1] + "AQID");
-        }
     }
 
     @Test

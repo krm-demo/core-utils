@@ -15,7 +15,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.krmdemo.core.collect.CuStreams.keyValue;
 import static org.krmdemo.core.collect.CuStreams.sortedMap;
-import static org.krmdemo.core.text.CuStrings.countingCharsMap;
 import static org.krmdemo.core.text.CuStrings.hasNoNewLineAtTheEnd;
 import static org.krmdemo.core.text.CuStrings.joiningReversed;
 import static org.krmdemo.core.text.CuStrings.requiredNonBlank;
@@ -46,28 +45,6 @@ public class CuStringsTest {
         assertThat(requiredNonBlank("xyz", // if no error - the supplier will not be invoked
             () -> { throw new IllegalStateException("never thrown"); })
         ).isEqualTo("xyz");
-    }
-
-    @Test
-    void testCountingCharsMap() {
-        assertThat(countingCharsMap("")).isEmpty();
-        assertThat(sortedMap(countingCharsMap("la-la-la")))
-            .isEqualTo(sortedMap(
-                keyValue('l', 3),
-                keyValue('a', 3),
-                keyValue('-', 2)
-            ));
-        assertThat(sortedMap(countingCharsMap("Hello World")))
-            .isEqualTo(sortedMap(
-                keyValue(' ', 1),
-                keyValue('H', 1),
-                keyValue('W', 1),
-                keyValue('d', 1),
-                keyValue('e', 1),
-                keyValue('l', 3),
-                keyValue('o', 2),
-                keyValue('r', 1)
-            ));
     }
 
     @Test

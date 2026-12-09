@@ -82,27 +82,6 @@ public class GithubHelper {
 
     final static String VAR_PROP_NAME__WORKFLOW = "workflow";
 
-    public String getWorkflowName() {
-        return propValueStr(propsGithub(), VAR_PROP_NAME__WORKFLOW);
-    }
-
-    /**
-     * Getting the name of current GitHub-Repository  {@code "core-utils"},
-     * which is exactly the same as {@link MavenHelper#getProjectArtifact() maven artifact-name}.
-     *
-     * @return the same as {@code ${github.event.repository.name}} in <b>{@code th-tool}</b> expression
-     */
-    public String getRepoName() {
-        return propValueStr(propsGithub(), "event", "repository", "name");
-    }
-
-    /**
-     * @return the same as {@code ${github.event.repository.html_url}} in <b>{@code th-tool}</b> expression
-     */
-    public String getProjectRepoHtmlUrl() {
-        return propValueStr(propsGithub(), "event", "repository", "html_url");
-    }
-
     @Override
     public String toString() {
         return DumpUtils.dumpAsJsonTxt(this);

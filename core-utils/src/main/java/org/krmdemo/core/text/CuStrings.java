@@ -88,16 +88,6 @@ public class CuStrings {
     }
 
     /**
-     * Count the characters in passed string
-     *
-     * @param str a string to count the characters (as {@link CharSequence}
-     * @return a counting-map of characters in passed {@code str}
-     */
-    public static Map<Character, Integer> countingCharsMap(CharSequence str) {
-        return countingMap(streamChars(str));
-    }
-
-    /**
      * Split the passed sentence on alphanumeric words
      *
      * @param sentence a string to sp[lit

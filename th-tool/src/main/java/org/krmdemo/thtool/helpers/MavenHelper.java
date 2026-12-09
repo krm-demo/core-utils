@@ -156,60 +156,6 @@ public class MavenHelper {
     }
 
     /**
-     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4.8}
-     *
-     * @return the same as {@link #getCurrentProjectVersion()}, but without qualifier
-     */
-    public String getInternalReleaseVersion() {
-        return String.format(INTERNAL_RELEASE_VERSION_FORMAT,
-            getMajorVersionAsInt(),
-            getMinorVersionAsInt(),
-            getIncrementalAsInt()
-        );
-    }
-
-    /**
-     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4}
-     *
-     * @return the same as {@link #getCurrentProjectVersion()}, but without qualifier and incremental version
-     */
-    public String getPublicReleaseVersion() {
-        return String.format(PUBLIC_RELEASE_VERSION_FORMAT,
-            getMajorVersionAsInt(),
-            getMinorVersionAsInt()
-        );
-    }
-
-    /**
-     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.5.1-SNAPSHOT}
-     *
-     * @return calculated from {@link #getCurrentProjectVersion()},
-     * by increasing the minor version and reset the incremental version to {@code 1}
-     */
-    public String getPublicNextVersion() {
-        return String.format(SNAPSHOT_VERSION_FORMAT,
-            getMajorVersionAsInt(),
-            getMinorVersionAsInt() + 1,
-            1,
-            getVersionQualifier()
-        );
-    }
-
-    /**
-     * For the project version like {@code 21.4.8-SNAPSHOT} this method returns like {@code 21.4.9-SNAPSHOT}
-     *
-     * @return calculated from {@link #getCurrentProjectVersion()}, by increasing the incremental version
-     */
-    public String getInternalNextVersion() {
-        return String.format(SNAPSHOT_VERSION_FORMAT,
-            getMajorVersionAsInt(),
-            getMinorVersionAsInt(),
-            getIncrementalAsInt() + 1,
-            getVersionQualifier()
-        );
-    }
-
-    /**
      * This property is helpful, when for some reason the value of version in {@code pom.xml} is corrupted.
      *
      * @return in normal scenario exactly the same as {@link #getCurrentProjectVersion}

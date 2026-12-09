@@ -93,10 +93,6 @@ public class GithubInputsHelper {
     final static String VAR_PROP_VALUE__PHASE_MAIN = "call-main";
     final static String VAR_PROP_VALUE__PHASE_NEXT = "call-main-next";
 
-    public boolean isReleasing() {
-        return isReleasingInternal() || isReleasingPublic();
-    }
-
     public boolean isReleasingInternal() {
         return VAR_PROP_VALUE__RELEASE_TYPE_INTERNAL.equals(
             propsGithubInputs().get(VAR_PROP_NAME__RELEASE_TYPE));
@@ -105,16 +101,6 @@ public class GithubInputsHelper {
     public boolean isReleasingPublic() {
         return VAR_PROP_VALUE__RELEASE_TYPE_PUBLIC.equals(
             propsGithubInputs().get(VAR_PROP_NAME__RELEASE_TYPE));
-    }
-
-    public boolean isRenderingMainPhase() {
-        return VAR_PROP_VALUE__PHASE_MAIN.equals(
-            propsGithubInputs().get(VAR_PROP_NAME__RELEASE_PHASE));
-    }
-
-    public boolean isRenderingNextPhase() {
-        return VAR_PROP_VALUE__PHASE_NEXT.equals(
-            propsGithubInputs().get(VAR_PROP_NAME__RELEASE_PHASE));
     }
 
     @Override

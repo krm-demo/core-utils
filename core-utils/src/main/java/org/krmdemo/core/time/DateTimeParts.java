@@ -221,14 +221,6 @@ public class DateTimeParts {
         return String.format("%s-%02d %s", getYearAndMonth(), getDayOfMonth(), getHoursMinutes());
     }
 
-    /**
-     * @return string-representation of corresponding {@link Instant} in format like {@code 2007-12-03T10:15:30.00Z}.
-     * @see DateTimeFormatter#ISO_INSTANT ISO_INSTANT
-     */
-    public String dumpIsoInstant() {
-        return "" + Instant.ofEpochSecond(this.getEpochSeconds());
-    }
-
     @Override
     public boolean equals(Object thatObj) {
         if (thatObj instanceof DateTimeParts that) {

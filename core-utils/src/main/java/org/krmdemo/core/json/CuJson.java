@@ -87,9 +87,6 @@ public class CuJson {
         }
     }
 
-    public static AnyError errorFrom(Exception ex) { return new AnyError(ex); }
-    public static JsonError errorFrom(JsonProcessingException jsonEx) { return new JsonError(jsonEx); }
-
     /**
      * The one mapper of core-utils, for writing and for reading: {@code java.time} values and
      * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed, unknown properties ignored.
@@ -160,16 +157,6 @@ public class CuJson {
             throw new IllegalArgumentException(String.format(
                 "could not read by java-type <%s>:%n---%n'%s'%n---%n", javaType, jsonContent), jsonEx);
         }
-    }
-
-    public static Map<String, Object> jsonObjFromString(String jsonContent) {
-        // automatic casting to "java.util.Map" looks like a magic
-        return jsonValueFromString(jsonContent, new TypeReference<>(){});
-    }
-
-    public static List<Object> jsonArrFromString(String jsonContent) {
-        // automatic casting to "java.util.List" looks like a magic
-        return jsonValueFromString(jsonContent, new TypeReference<>(){});
     }
 
     public static JsonNode jsonTreeFromResource(String resourcePath) {

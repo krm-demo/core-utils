@@ -15,10 +15,7 @@ import java.util.SequencedMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.krmdemo.core.text.CuStrings.splitWords;
-import static org.krmdemo.core.collect.Counting.countingLinkedMap;
 import static org.krmdemo.core.collect.Counting.countingMap;
-import static org.krmdemo.core.collect.Counting.countingMapLong;
-import static org.krmdemo.core.collect.Counting.countingSortedMap;
 
 /**
  * A unit-test to verify the utility-class {@link Counting}
@@ -28,33 +25,6 @@ import static org.krmdemo.core.collect.Counting.countingSortedMap;
 public class CountingTest {
 
     String LICENSE_TEXT = CuFiles.loadFileAsText("src/test/resources/counting/mit-license.txt");
-
-    @Test
-    void testCountingMap() {
-        Map<String, Integer> cntMapInt = countingMap(splitWords(LICENSE_TEXT));
-        Map<String, Long> cntMapLong = countingMapLong(splitWords(LICENSE_TEXT));
-        assertThat(cntMapInt).hasSize(117);
-        assertThat(cntMapLong).hasSize(117);
-        assertThat(DumpUtils.dumpAsYamlTxt(cntMapInt))
-            .isEqualTo(DumpUtils.dumpAsYamlTxt(cntMapInt));
-    }
-
-    @Test
-    void testCountingSortedMap() {
-        NavigableMap<String, Integer> cntMapSorted = countingSortedMap(splitWords(LICENSE_TEXT));
-        assertThat(cntMapSorted.headMap("la-la-la")).hasSize(89);
-        assertThat(cntMapSorted.tailMap("la-la-la")).hasSize(28);
-        List<String> firstFiveWords = cntMapSorted.keySet().stream().limit(5).toList();
-        assertThat(firstFiveWords).containsExactly("2025", "A", "ACTION", "AN", "AND");
-    }
-
-    @Test
-    void testCountingLinkedMap() {
-        SequencedMap<String, Integer> cntMapLinked = countingLinkedMap(splitWords(LICENSE_TEXT));
-        assertThat(cntMapLinked).hasSize(117);
-        List<String> firstFiveWords = cntMapLinked.keySet().stream().limit(5).toList();
-        assertThat(firstFiveWords).containsExactly("MIT", "License", "Copyright", "c", "2025");
-    }
 
     @Test
     void testCreationIsProhibited() {

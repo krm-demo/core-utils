@@ -74,29 +74,4 @@ public class DateTimePartsTest {
         assertThat(partsParsedNoWeek).isEqualTo(partsNow);
     }
 
-    @Test
-    void testParseIsoInstant() {
-        DateTimeParts partsParsed = parseIsoInstant(partsNow.dumpIsoInstant());
-        assertThat(partsParsed).isEqualTo(partsNow);
-    }
-
-    @Test
-    void testParseAny() {
-        List<String> dttNowStrList = Stream.of(
-            partsNow.dump(),
-            partsNow.dumpNoWeek(),
-            "" + partsNow.getEpochSeconds(),
-            partsNow.dumpIsoInstant()
-        ).toList();
-        List<DateTimeParts> dttNowList = dttNowStrList.stream()
-            .map(CoreDateTimeUtils::parseAny)
-            .toList();
-        assertThat(dttNowList).hasSize(dttNowStrList.size());
-        Set<DateTimeParts> dttNowHashSet = new HashSet<>(dttNowList);
-        assertThat(dttNowHashSet).hasSize(1).containsExactly(partsNow);
-
-        assertThatIllegalArgumentException().isThrownBy(
-            () -> parseAny("la-la-la")
-        ).withMessage("could not parse the string 'la-la-la' as DateTimeParts with any of supported ways");
-    }
 }

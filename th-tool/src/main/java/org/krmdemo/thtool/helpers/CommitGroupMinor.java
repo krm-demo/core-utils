@@ -82,11 +82,6 @@ public class CommitGroupMinor {
         }
     }
 
-    @JsonGetter("commits-one-line")
-    public List<String> commitsOneLine() {
-        return commits().stream().map(CommitInfo::dumpOneLine).toList();
-    }
-
     @Override
     public String toString() {
         return DumpUtils.dumpAsYamlTxt(this);

@@ -30,25 +30,6 @@ public class GithubHelperTest {
     }
 
     @Test
-    void testWorkflow() {
-        GithubHelper gh = GithubHelper.fromCtxLazy(ttCtx);
-        assertThat(gh.propsGithub()).isNotEmpty();
-        List<String> expectedWorkflowNames = List.of(
-            "on-main-push",
-            "release-internal",
-            "release-public"
-        );
-        assertThat(expectedWorkflowNames).contains(gh.getWorkflowName());
-    }
-
-    @Test
-    void testProjectRepoHtmlUrl() {
-        GithubHelper gh = GithubHelper.fromCtxLazy(ttCtx);
-        assertThat(gh.propsGithub()).isNotEmpty();
-        assertThat(gh.getProjectRepoHtmlUrl()).isEqualTo("https://github.com/krm-demo/core-utils");
-    }
-
-    @Test
     void testInvalidPropsChain_wrong_first() {
         GithubHelper gh = GithubHelper.fromCtxLazy(ttCtx);
         assertThat(propValueStr(gh.propsGithub(), "wrongPropName")).isNull();

@@ -132,13 +132,6 @@ public class CommitInfo {
             && TECH_COMMITTER_EMAIL.equalsIgnoreCase(committerEmail);
     }
 
-    /**
-     * @return the name of CSS-class if this commit {@link #isTechnical() is technical} or otherwise - empty string
-     */
-    public String getTechnicalCSS() {
-        return isTechnical() ? TECH_CSS_NAME : "";
-    }
-
     @JsonGetter
     public Object getMessage() {
         if (messageLines.size() > 1) {

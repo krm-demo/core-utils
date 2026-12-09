@@ -57,24 +57,6 @@ public class CuStreams {
     }
 
     /**
-     * @param startInclusive the lower bound of the range (inclusive)
-     * @param endExclusive the higher bound of the range (exclusive)
-     * @return the {@link List} of all {@link Integer} in the range {@code [ startInclusive ; endExclusive )}
-     */
-    public static List<Integer> intsListRange(int startInclusive, int endExclusive) {
-        return intsList(IntStream.range(startInclusive, endExclusive));
-    }
-
-    /**
-     * @param startInclusive the lower bound of the range (inclusive)
-     * @param endInclusive the higher bound of the range (inclusive)
-     * @return the {@link List} of all {@link Integer} in the range {@code [ startInclusive ; endInclusive ]}
-     */
-    public static List<Integer> intsListRangeClosed(int startInclusive, int endInclusive) {
-        return intsList(IntStream.rangeClosed(startInclusive, endInclusive));
-    }
-
-    /**
      * Un-boxing the stream of {@link Integer}s
      *
      * @param integers the stream of {@link Integer}s to un-box
@@ -150,18 +132,6 @@ public class CuStreams {
      */
     public static <T> Stream<T> streamOf(Iterable<T> elems) {
         return StreamSupport.stream(elems.spliterator(), false);
-    }
-
-    /**
-     * This method returns the {@link List}, which appears to be two whole copies of {@code elems}.
-     * The order of elements in the first and the second copy remains exactly the same as in original {@link Iterable}.
-     *
-     * @param elems elements to <i>multiply twice</i>
-     * @return the {@link List}, which appears to be two whole copy of {@code elems}
-     * @param <T> a type of elements in {@code elems}
-     */
-    public static <T> List<T> listTwiceOf(Iterable<T> elems) {
-        return Stream.concat(streamOf(elems), streamOf(elems)).toList();
     }
 
     // --------------------------------------------------------------------------------------------

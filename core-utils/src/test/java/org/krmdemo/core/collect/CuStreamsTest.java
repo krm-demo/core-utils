@@ -187,15 +187,6 @@ public class CuStreamsTest {
     }
 
     @Test
-    @DisplayName("ints and IntStream helpers")
-    void testIntsHelpers() {
-        assertThat(CuStreams.intsListRange(3, 6)).containsExactly(3, 4, 5);
-        assertThat(CuStreams.intsListRangeClosed(3, 6)).containsExactly(3, 4, 5, 6);
-        assertThat(CuStreams.intStream(Stream.of(1, 2, 3)).sum()).isEqualTo(6);
-        assertThat(CuStreams.intStream(List.of(4, 5)).toArray()).containsExactly(4, 5);
-    }
-
-    @Test
     @DisplayName("reversed(...), reversedArr(...), reversedList(...) and reversedLinkedList(...) of every input kind")
     void testReversedHelpers() {
         assertThat(CuStreams.reversed(List.of(1, 2, 3)).toArray()).containsExactly(3, 2, 1);
@@ -207,16 +198,6 @@ public class CuStreamsTest {
         assertThat(CuStreams.reversedLinkedList(IntStream.of(1, 2, 3))).containsExactly(3, 2, 1);
         assertThat(CuStreams.reversedLinkedList(List.of("a", "b", "c"))).containsExactly("c", "b", "a");
         assertThat(CuStreams.reversedList(List.of())).isEmpty();
-    }
-
-    @Test
-    @DisplayName("streamOf(Iterable), listTwiceOf(Iterable), sortedSet(Iterable) and linkedSet(Iterable)")
-    void testIterableHelpers() {
-        Iterable<String> letters = List.of("b", "a", "c", "a");
-        assertThat(CuStreams.streamOf(letters)).containsExactly("b", "a", "c", "a");
-        assertThat(CuStreams.listTwiceOf(letters)).containsExactly("b", "a", "c", "a", "b", "a", "c", "a");
-        assertThat(sortedSet(letters)).containsExactly("a", "b", "c");
-        assertThat(linkedSet(letters)).containsExactly("b", "a", "c");
     }
 
     @Test

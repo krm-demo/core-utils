@@ -51,31 +51,6 @@ public class CuFiles {
     }
 
     /**
-     * Load the content of image-file with, encodes its content {@link Base64#getEncoder() Base64-encoder}
-     * and prepend it with corresponding mime-type prefix in order to use that final value
-     * either in HTML-attributes (for HTTP-URL parameter - additional URL-encoding should be applied).
-     * <hr/>
-     * For more advanced detection it's recommended to use <a href="https://tika.apache.org/">Apache Tika</a>
-     *
-     * @param imageFile a file to load the text of binary content
-     * @return a data-string to use in HTML-attributes
-     */
-    public static String imageFileData64(File imageFile) {
-        byte[] imageFileContent = loadFileAsBytes(imageFile);
-        String imageFileExt = FilenameUtils.getExtension(imageFile.getPath());
-        String dataPrefix = switch (imageFileExt.toLowerCase()) {
-            case "jpg", "jpeg" -> "data:image/jpg;base64,";
-            case "png" -> "data:image/png;base64,";
-            case "gif" -> "data:image/gif;base64,";
-            case "svg" -> "data:image/svg+xml;base64,";
-            default -> throw new IllegalArgumentException(String.format(
-                "could not detect the mime-type of file '%s' by extension '.%s'",
-                imageFile, imageFileExt));
-        };
-        return dataPrefix + encodeBase64(imageFileContent);
-    }
-
-    /**
      * Getting the sequence of {@link Path}-components as {@link Stream Stream&lt;String&gt;}.
      * <hr/>
      * This operation is inversion of standard static methods {@link Path#of(String, String...)}
@@ -174,26 +149,6 @@ public class CuFiles {
         } catch (IOException ioEx) {
             throw new IllegalStateException(String.format(
                 "could not load the file '%s' as bytes, because of IOException", fileToLoad), ioEx);
-        }
-    }
-
-    /**
-     * Loading the content of {@code file} as list of lines,
-     * where each line is an element of returning {@link List} of {@link String}.
-     *
-     * @param filePathToLoad path of file to read the content as lines
-     * @return the content of {@code filePathToLoad} as {@link List List&lt;String&gt;}
-     */
-    public static List<String> loadFileLines(Path filePathToLoad) {
-        if (filePathToLoad == null) {
-            throw new IllegalStateException(
-                "the path to file to load lines MUST NOT be null");
-        }
-        try (Stream<String> lines = Files.lines(filePathToLoad)) {
-            return lines.toList();
-        } catch (Exception ex) {
-            throw new IllegalStateException(String.format(
-                "could not load the file '%s' as list of lines", filePathToLoad), ex);
         }
     }
 

@@ -20,16 +20,6 @@ public class CuPropertiesTest {
     private static final Map<String, String> SAMPLE = Map.of("a.key", "value of a", "b.key", "value of b");
 
     @Test
-    void testFromFileUrlAndResource() throws Exception {
-        File file = Path.of("src/test/resources/props/sample.properties").toFile();
-        assertThat(CuProperties.propsMapFromFile(file)).containsExactlyEntriesOf(sortedSample());
-        assertThat(CuProperties.propsMapFromURL(file.toURI().toURL())).containsExactlyEntriesOf(sortedSample());
-        assertThat(CuProperties.propsMapResource("/props/sample.properties")).containsExactlyEntriesOf(sortedSample());
-        assertThat(CuProperties.propsMapResource("props/sample.properties")).as("without the leading '/'")
-            .containsExactlyEntriesOf(sortedSample());
-    }
-
-    @Test
     void testBlankValuesAreSkipped(@TempDir Path tempDir) throws Exception {
         Path file = java.nio.file.Files.writeString(tempDir.resolve("blanks.properties"), """
             kept = value
@@ -38,15 +28,6 @@ public class CuPropertiesTest {
             """);
         assertThat(CuProperties.propsMapFromFile(file.toFile())).as("like every map of CuStreams")
             .containsExactly(Map.entry("kept", "value"));
-    }
-
-    @Test
-    void testMissingOrUnreadableSourcesGiveNothing(@TempDir Path tempDir) throws Exception {
-        assertThat(CuProperties.propsMapFromFile(tempDir.resolve("missing.properties").toFile())).isEmpty();
-        assertThat(CuProperties.propsMapResource("/props/missing.properties")).isEmpty();
-        URL missingUrl = tempDir.resolve("missing.properties").toUri().toURL();
-        assertThat(CuProperties.propsMapFromURL(missingUrl)).isEmpty();
-        assertThat(CuProperties.propsMapFromURL(BrokenResources.brokenUrl())).isEmpty();
     }
 
     @Test

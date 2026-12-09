@@ -36,7 +36,7 @@ class HelpersApiTest {
         ttCtx.setVariable(GithubHelper.VAR_NAME__GITHUB, java.util.Map.of("workflow", "build", "event", java.util.Map.of(
             "repository", java.util.Map.of("name", "my-repo", "html_url", "https://github.com/o/my-repo"))));
         GithubHelper gh = GithubHelper.fromCtxLazy(ttCtx);
-        assertThat(gh.toString()).contains("\"repoName\": \"my-repo\"");
+        assertThat(gh.toString()).contains("\"name\": \"my-repo\"");
     }
 
     @Test
