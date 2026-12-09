@@ -446,10 +446,24 @@ class ThToolDemoTest {
             publishText(reporter, "1-command-line.txt", "$ " + commandLine + "\n");
             publishSvg(reporter, "2-last-screen--" + name + ".svg", Files.readString(files.get(0)));
             publishSvg(reporter, "3-played-back--" + name + "-play.svg", Files.readString(files.get(2)));
-            reporter.publishFile("4-player-page--" + name + ".html", HTML,
+            reporter.publishFile("4-gif--" + name + ".gif", GIF,
                 file -> Files.copy(files.get(3), file, java.nio.file.StandardCopyOption.REPLACE_EXISTING));
-            publishText(reporter, "5-recording--" + name + ".cast.txt",
+            reporter.publishFile("5-player-page--" + name + ".html", HTML,
+                file -> Files.copy(files.get(4), file, java.nio.file.StandardCopyOption.REPLACE_EXISTING));
+            publishText(reporter, "6-recording--" + name + ".cast.txt",
                 Files.readString(RecordExampleTest.RECORD.resolve(name + ".cast")));
+        }
+
+        static final MediaType GIF = MediaType.parse("image/gif");
+
+        @ParameterizedTest(name = "{0}")
+        @org.junit.jupiter.params.provider.EnumSource(org.krmdemo.core.dump.TerminalSkin.class)
+        @DisplayName("Every skin, light and dark: th-tool record --skin SKIN [--theme dark]")
+        void skin(org.krmdemo.core.dump.TerminalSkin skin, TestReporter reporter) throws Exception {
+            org.krmdemo.core.dump.CuAnsi ansi = org.krmdemo.core.dump.CuAnsi.of(SkinPictures.SAMPLE).terminal(SkinPictures.TITLE).skin(skin);
+            publishText(reporter, "1-command-line.txt", "$ ... | th-tool record --skin " + skin.id + " [--theme dark]\n");
+            publishSvg(reporter, "2-light--" + skin.id + ".svg", ansi.svg());
+            publishSvg(reporter, "3-dark--" + skin.id + "-dark.svg", ansi.theme(org.krmdemo.core.dump.DumpTheme.DARK).svg());
         }
     }
 }
