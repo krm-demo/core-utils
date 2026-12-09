@@ -6,7 +6,6 @@ run-name: reports of main ${{ github.sha }}
 #   https://krm-demo.github.io/core-utils/main/                       links to every module
 #   https://krm-demo.github.io/core-utils/main/<module>/tests/        test results: one page, no JavaScript (org.krmdemo.badges.report)
 #   https://krm-demo.github.io/core-utils/main/<module>/coverage/     coverage with every source: one page, no JavaScript
-#   https://krm-demo.github.io/core-utils/main/<module>/jacoco/       JaCoCo's own report, for comparison while ours is new
 #   https://krm-demo.github.io/core-utils/main/<module>/apidocs/      JavaDoc (core-utils, th-tool)
 #   https://krm-demo.github.io/core-utils/main/<module>/badges/tests.json, coverage.json   shields.io endpoints
 #   https://krm-demo.github.io/core-utils/main/th-test-site/processed/  the test site, rendered by th-tool of this commit
@@ -74,7 +73,7 @@ jobs:
             coverage=$(jq -r .message "$pages/badges/coverage.json")
             docs=""
             if [ -d "$pages/apidocs" ]; then docs=" · <a href=\"$module/apidocs/\">JavaDoc</a>"; fi
-            echo "<li><b>$module</b>: <a href=\"$module/tests/\">tests</a> ($tests) · <a href=\"$module/coverage/\">coverage</a> ($coverage; <a href=\"$module/jacoco/\">JaCoCo's report</a>)$docs</li>" >> gh-pages/main/index.html
+            echo "<li><b>$module</b>: <a href=\"$module/tests/\">tests</a> ($tests) · <a href=\"$module/coverage/\">coverage</a> ($coverage)$docs</li>" >> gh-pages/main/index.html
             echo "- **$module**: $tests · coverage $coverage" >> "$GITHUB_STEP_SUMMARY"
           done
           # th-tool demos: the test site rendered by the th-tool of this commit, and the gallery (checked by GalleryExampleTest)

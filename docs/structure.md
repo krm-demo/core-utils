@@ -18,8 +18,7 @@ One repository, five published modules, released together with one version. Java
 
 
 The latest build of `main`: **[https://krm-demo.github.io/core-utils/main/](https://krm-demo.github.io/core-utils/main/)**: per module the test results
-(`<module>/tests/`), the coverage with every source (`<module>/coverage/`; JaCoCo's own report next to it,
-`<module>/jacoco/`, while ours is new). Both are one HTML page each without JavaScript, made by
+(`<module>/tests/`), the coverage with every source (`<module>/coverage/`). Both are one HTML page each without JavaScript, made by
 `org.krmdemo.badges.report` from the XML of JUnit and JaCoCo (Gradle tasks `testReport` and `coverageReport`).
 For `core-utils` and `th-tool` there is the JavaDoc too (`<module>/apidocs/`). The badges in the table above link there.
 The numbers count every test task of a module: for `th-tool` its unit tests and its integration tests
