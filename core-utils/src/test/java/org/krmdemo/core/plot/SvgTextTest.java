@@ -64,4 +64,60 @@ class SvgTextTest {
             + text.replace("<g>", "<g transform=\"translate(0,12)\">") + "</svg>";
         assertThat(SvgRaster.png(svg, 1)).isNotEmpty();
     }
+
+    @Test
+    void cellWidth_likeTerminals() {
+        assertThat(SvgText.cellWidth('a')).isEqualTo(1);
+        assertThat(SvgText.cellWidth('Ж')).isEqualTo(1);
+        assertThat(SvgText.cellWidth('✓')).isEqualTo(1);
+        assertThat(SvgText.cellWidth('中')).isEqualTo(2);
+        assertThat(SvgText.cellWidth('한')).isEqualTo(2);
+        assertThat(SvgText.cellWidth('Ａ')).isEqualTo(2);          // full-width A
+        assertThat(SvgText.cellWidth(0x1F600)).isEqualTo(2);      // 😀
+        assertThat(SvgText.cellWidth(0x0301)).isZero();          // a combining acute accent
+        assertThat(SvgText.cellWidth(0x200B)).isZero();          // zero width space
+        assertThat(SvgText.cellWidth("äöü ✓ 中文")).isEqualTo(10);
+    }
+
+    @Test
+    void monoGlyphs_symbolsGreekCyrillicFromTheSecondFont() {
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(10);
+        String missing = MonoCells.missing(SvgText.MONO_ADVANCE * 10, 10);
+        glyphs.text("✓✗★→⇒≠∞αΩЖя●◆☺", 0, 0, null);
+        String defs = glyphs.defs();
+        // each of them has its outline: none of them is the empty box of a character without a glyph
+        assertThat(count(defs, "<path ")).isEqualTo(14);
+        assertThat(defs).doesNotContain("d=\"" + missing + "\"");
+        // the glyphs keep the cell: every point inside the advance, more or less
+        Matcher paths = Pattern.compile(" d=\"([^\"]*)\"").matcher(defs);
+        while (paths.find()) {
+            Matcher numbers = Pattern.compile("-?[0-9.]+").matcher(paths.group(1));
+            while (numbers.find()) {
+                assertThat(Math.abs(Double.parseDouble(numbers.group()))).isLessThan(15);
+            }
+        }
+    }
+
+    @Test
+    void monoGlyphs_wideCharactersTakeTwoCells() {
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(10);
+        double w = SvgText.MONO_ADVANCE * 10;
+        String text = glyphs.text("中x😀y", 0, 0, null);
+        // x is after the two cells of 中, y after the two cells of the emoji
+        assertThat(text).contains("<use href=\"#cu-mono-10-78\" x=\"" + LaTeXLayout.n(2 * w) + "\"",
+            "<use href=\"#cu-mono-10-79\" x=\"" + LaTeXLayout.n(5 * w) + "\"");
+        // without a glyph, a wide character is a box of two cells
+        assertThat(glyphs.defs()).contains("id=\"cu-mono-10-4e2d\" d=\"" + MonoCells.missing(2 * w, 10) + "\"");
+    }
+
+    @Test
+    void monoGlyphs_brailleAsDots() {
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(10);
+        assertThat(glyphs.text("\u2800", 0, 0, null)).isEmpty();       // the blank pattern
+        glyphs.text("\u2801\u28FF\u2847", 0, 0, null);
+        String defs = glyphs.defs();
+        assertThat(count(defs.split("cu-mono-10-2801")[1].split("/>")[0], "Z")).isEqualTo(1);
+        assertThat(count(defs.split("cu-mono-10-28ff")[1].split("/>")[0], "Z")).isEqualTo(8);
+        assertThat(count(defs.split("cu-mono-10-2847")[1].split("/>")[0], "Z")).isEqualTo(4);   // dots 1, 2, 3 and 7: the left column
+    }
 }

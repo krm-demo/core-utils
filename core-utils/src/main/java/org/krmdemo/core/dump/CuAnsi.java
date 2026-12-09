@@ -189,10 +189,11 @@ public final class CuAnsi {
         }
 
         /**
-         * @return the width of the text in characters (code points)
+         * @return the width of the text in the cells of a terminal: a wide character (CJK, emoji) takes two, a
+         *         combining mark none ({@link SvgText#cellWidth(int)})
          */
         public int length() {
-            return text.codePointCount(0, text.length());
+            return SvgText.cellWidth(text);
         }
     }
 
@@ -353,7 +354,16 @@ public final class CuAnsi {
     private static final char ESC = '\u001B';
 
     private static List<List<Span>> parse(String text) {
-        Screen screen = new Screen();
+        return parse(text, 0, 0);
+    }
+
+    /**
+     * @param cols   the width of the terminal: longer lines wrap (0 - no wrapping)
+     * @param height the height of the terminal: cursor positions count from the top of its window (0 - from the
+     *               first line)
+     */
+    private static List<List<Span>> parse(String text, int cols, int height) {
+        Screen screen = new Screen(cols, height);
         int i = 0;
         int n = text.length();
         while (i < n) {
@@ -550,30 +560,59 @@ public final class CuAnsi {
      * The lines of characters as a terminal fills them, with the cursor and the current style.
      */
     private static final class Screen {
-        private record Cell(int codePoint, Style style) {
+        /** what a cell shows: one character with its combining marks; "" for the right half of a wide character */
+        private record Cell(String text, Style style) {
         }
 
-        private static final Cell BLANK = new Cell(' ', Style.PLAIN);
+        private static final Cell BLANK = new Cell(" ", Style.PLAIN);
 
         private final List<List<Cell>> rows = new ArrayList<>(List.of(new ArrayList<>()));
+        /** the width of the terminal, 0 when unknown (a pipe): then lines never wrap */
+        private final int cols;
+        /** the height of the terminal, 0 when unknown: then a position counts from the first line */
+        private final int height;
         private int row;
         private int column;
         private Style style = Style.PLAIN;
         /** whether the cursor was moved up or a line erased: blank lines at the end are then left-overs */
         private boolean redrawn;
 
+        Screen(int cols, int height) {
+            this.cols = Math.max(0, cols);
+            this.height = Math.max(0, height);
+        }
+
+        /** the first line of the window that cursor positions count from */
+        private int windowTop() {
+            return height == 0 ? 0 : Math.max(0, rows.size() - height);
+        }
+
         void put(int codePoint) {
+            int width = SvgText.cellWidth(codePoint);
+            if (cols > 0 && width > 0 && column + width > cols) {
+                newLine();   // the terminal wraps a line that does not fit
+            }
             List<Cell> row = rows.get(this.row);
-            while (row.size() < column) {
+            if (width == 0) {
+                // a combining mark joins the character before it
+                int last = Math.min(column, row.size()) - 1;
+                while (last > 0 && row.get(last).text().isEmpty()) {
+                    last--;
+                }
+                if (last >= 0) {
+                    Cell before = row.get(last);
+                    row.set(last, new Cell(before.text() + Character.toString(codePoint), before.style()));
+                }
+                return;
+            }
+            while (row.size() < column + width) {
                 row.add(BLANK);
             }
-            Cell cell = new Cell(codePoint, style);
-            if (column < row.size()) {
-                row.set(column, cell);
-            } else {
-                row.add(cell);
+            row.set(column, new Cell(Character.toString(codePoint), style));
+            if (width == 2) {
+                row.set(column + 1, new Cell("", style));   // the right half of a wide character
             }
-            column++;
+            column += width;
         }
 
         void tab() {
@@ -603,15 +642,15 @@ public final class CuAnsi {
             int mode = number(p[0]);
             switch (fin) {
                 case 'A' -> {
-                    row = Math.max(0, row - n);
+                    row = Math.max(windowTop(), row - n);
                     redrawn = true;
                 }
                 case 'B' -> down(n);
-                case 'C' -> column += n;
+                case 'C' -> column = cols > 0 ? Math.min(cols - 1, column + n) : column + n;
                 case 'D' -> column = Math.max(0, column - n);
                 case 'G' -> column = n - 1;
                 case 'H', 'f' -> {
-                    row = 0;
+                    row = windowTop();
                     down(Math.max(1, number(p[0])) - 1);
                     column = p.length > 1 ? Math.max(1, number(p[1])) - 1 : 0;
                     redrawn = true;
@@ -625,10 +664,10 @@ public final class CuAnsi {
                         erase(rows.get(row), 0);
                         rows.subList(row + 1, rows.size()).forEach(List::clear);
                     } else if (mode == 1) {
-                        rows.subList(0, row).forEach(List::clear);
+                        rows.subList(windowTop(), row).forEach(List::clear);
                         erase(rows.get(row), 1);
                     } else {
-                        rows.forEach(List::clear);
+                        rows.subList(windowTop(), rows.size()).forEach(List::clear);
                     }
                     redrawn = true;
                 }
@@ -672,7 +711,7 @@ public final class CuAnsi {
                         sb.setLength(0);
                     }
                     current = cell.style();
-                    sb.appendCodePoint(cell.codePoint());
+                    sb.append(cell.text());
                 }
                 if (current != null) {
                     spans.add(new Span(sb.toString(), current));
@@ -1054,7 +1093,11 @@ public final class CuAnsi {
                 chunks.add(event.get(2).asText());
             }
         }
-        CuAnsi played = played(at, chunks);
+        // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a
+        // recording of th-tool record read a pipe, whose writer knew no width (its lines stay as long as they were)
+        boolean pipe = header.path("env").has("TH_TOOL_SKIN");
+        CuAnsi played = played(at, chunks, pipe ? 0 : header.path("width").asInt(0),
+            pipe ? 0 : header.path("height").asInt(0));
         if (dark) {
             played = played.theme(DumpTheme.DARK);
         }
@@ -1134,14 +1177,14 @@ public final class CuAnsi {
     }
 
     /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */
-    private static CuAnsi played(List<Double> at, List<String> chunks) {
+    private static CuAnsi played(List<Double> at, List<String> chunks, int cols, int height) {
         StringBuilder all = new StringBuilder();
         List<Step> steps = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i++) {
             all.append(chunks.get(i));
             boolean merged = i + 1 < chunks.size() && at.get(i + 1) - at.get(i) < STEP;
             if (!merged) {
-                List<List<Span>> screen = parse(all.toString());
+                List<List<Span>> screen = parse(all.toString(), cols, height);
                 double t = Math.round(at.get(i) / STEP) * STEP;
                 if (!steps.isEmpty() && steps.getLast().lines().equals(screen)) {
                     continue;

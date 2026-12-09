@@ -213,7 +213,7 @@ final class AnsiDocs {
      *         command typed key by key, a progress bar rewritten with {@code \r}, and the result
      */
     static String recording() {
-        StringBuilder sb = new StringBuilder("{\"version\": 2, \"width\": 44, \"height\": 5, \"idle_time_limit\": 1.5}\n");
+        StringBuilder sb = new StringBuilder("{\"version\": 2, \"width\": 60, \"height\": 5, \"idle_time_limit\": 1.5}\n");
         double[] t = {0.4};
         java.util.function.BiConsumer<Double, String> out = (gap, text) -> {
             t[0] += gap;

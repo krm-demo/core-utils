@@ -285,6 +285,37 @@ class CuAnsiTest {
     // ------------------------------------------- cursor moves -------------------------------------------
 
     @Test
+    void wideAndCombiningCharacters_takeTheirCells() {
+        // a wide character takes two cells: going back two columns lands on it
+        assertThat(CuAnsi.of("中文!\u001B[3DX").text()).isEqualTo("中X!");
+        assertThat(CuAnsi.of("中文").lines().getFirst().getFirst().length()).isEqualTo(4);
+        // a combining mark stays with its letter and takes no cell
+        assertThat(CuAnsi.of("e\u0301x\u001B[1DY").text()).isEqualTo("e\u0301Y");
+        // the SVG is as wide as the cells: four columns of 中文, not two
+        CuAnsi wide = CuAnsi.of("中文");
+        CuAnsi narrow = CuAnsi.of("ab");
+        assertThat(svgWidth(wide.svg())).isGreaterThan(svgWidth(narrow.svg()));
+    }
+
+    private static double svgWidth(String svg) {
+        return Double.parseDouble(svg.replaceFirst("(?s).*?<svg[^>]* width=\"([0-9.]+)\".*", "$1"));
+    }
+
+    @Test
+    void cast_ofAsciinemaWrapsAtItsWidthAndPositionsInItsWindow() {
+        String header = "{\"version\": 2, \"width\": 10, \"height\": 3}\n";
+        // a line longer than the terminal wraps, as the terminal showed it
+        assertThat(CuAnsi.cast(header + "[0.1, \"o\", \"0123456789abc\\r\\n\"]\n").text())
+            .isEqualTo("0123456789\nabc");
+        // after 5 lines the window of 3 lines starts at line 3: ESC[1;1H goes there, not to line 1
+        assertThat(CuAnsi.cast(header + "[0.1, \"o\", \"1\\r\\n2\\r\\n3\\r\\n4\\r\\n5\"]\n"
+            + "[0.2, \"o\", \"\\u001b[1;1HX\"]\n").text()).isEqualTo("1\n2\nX\n4\n5");
+        // a recording of th-tool record read a pipe: its lines stay as long as they were
+        String piped = "{\"version\": 2, \"width\": 10, \"height\": 3, \"env\": {\"TH_TOOL_SKIN\": \"plain\"}}\n";
+        assertThat(CuAnsi.cast(piped + "[0.1, \"o\", \"0123456789abc\\n\"]\n").text()).isEqualTo("0123456789abc");
+    }
+
+    @Test
     void cursorMoves_redrawLinesLikeProgressBars() {
         // \r and erase in line: a percentage that counts up
         assertThat(CuAnsi.of("50%\r\u001B[K100%\n").text()).isEqualTo("100%");

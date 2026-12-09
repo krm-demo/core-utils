@@ -101,6 +101,37 @@ final class SvgGlyphs {
         return GLYPHS.get(set + codePoint);
     }
 
+    /**
+     * @param codePoint a character
+     * @return its monospace glyph from DejaVu Sans Mono (Greek, Cyrillic, arrows, symbols, dingbats), scaled to the
+     *         advance of LM Mono 10, or {@code null}; the file is read the first time a terminal picture needs it
+     */
+    static Glyph monoSymbol(int codePoint) {
+        return MonoSymbols.GLYPHS.get(codePoint);
+    }
+
+    /** the glyphs of dejavu-mono.glyphs (made by core-utils/src/fonts/make_mono_symbols.py), read on first use */
+    private static final class MonoSymbols {
+        static final Map<Integer, Glyph> GLYPHS = new HashMap<>();
+
+        static {
+            try (InputStream in = SvgGlyphs.class.getResourceAsStream("glyphs/dejavu-mono.glyphs")) {
+                if (in == null) {
+                    throw new IllegalStateException("glyphs/dejavu-mono.glyphs is not on the class path");
+                }
+                BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+                for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+                    if (!line.isBlank() && !line.startsWith("#")) {
+                        String[] t = line.split(" ");
+                        GLYPHS.put(Integer.parseInt(t[1], 16), parse(t));
+                    }
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+
     /** @return the radical sign, from the text size up (each one taller) */
     static List<Glyph> radicals() {
         return RADICALS;

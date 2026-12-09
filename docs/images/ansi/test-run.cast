@@ -1,4 +1,4 @@
-{"version": 2, "width": 44, "height": 5, "idle_time_limit": 1.5}
+{"version": 2, "width": 60, "height": 5, "idle_time_limit": 1.5}
 [0.40, "o", "\u001b[36m$\u001b[0m "]
 [0.52, "o", "."]
 [0.64, "o", "/"]
