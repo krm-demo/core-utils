@@ -18,21 +18,21 @@ import java.util.List;
 /**
  * Renders an example page of th-tool: {@code th-tool example <example> [--input <input>] [--title <title>] --output <output>}.
  * <pre>
- * tasks.register&lt;org.krmdemo.thtool.gradle.ThToolExample&gt;("coverageOfAll") {
- *     example = "jacoco-coverage"
- *     input = layout.buildDirectory.file("reports/jacoco/all/all.xml")
- *     output = layout.buildDirectory.file("pages/coverage.html")
+ * tasks.register&lt;org.krmdemo.thtool.gradle.ThToolExample&gt;("buildOfApp") {
+ *     example = "build-info"
+ *     input = layout.buildDirectory.file("libs/app.jar")
+ *     output = layout.buildDirectory.file("pages/build.html")
  * }
  * </pre>
  */
 @DisableCachingByDefault(because = "a template may read anything (files, the environment, git), which Gradle cannot see")
 public abstract class ThToolExample extends ThToolTask {
 
-    /** @return the example: {@code runtime-info}, {@code build-info} or {@code jacoco-coverage} */
+    /** @return the example: {@code runtime-info} or {@code build-info} */
     @Input
     public abstract Property<String> getExample();
 
-    /** @return what to render: a jar for {@code build-info}, a JaCoCo XML report for {@code jacoco-coverage} */
+    /** @return what to render: a jar for {@code build-info} */
     @Optional
     @InputFile
     @PathSensitive(PathSensitivity.NONE)

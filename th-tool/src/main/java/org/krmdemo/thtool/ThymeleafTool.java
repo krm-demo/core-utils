@@ -5,8 +5,6 @@ import org.apache.commons.io.function.Uncheck;
 import org.apache.commons.io.function.IOSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.krmdemo.thtool.jacoco.JacocoHelper;
-import org.krmdemo.thtool.opentest4j.OpenTest4jHelper;
 import org.krmdemo.thtool.helpers.ArtifactoryHelper;
 import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
@@ -476,8 +474,6 @@ public class ThymeleafTool implements Runnable {
             GithubHelper::register,
             GithubInputsHelper::register,
             GithubBadgeHelper::register,
-            OpenTest4jHelper::register,
-            JacocoHelper::register,
             MarkdownHelper::register
         );
     }

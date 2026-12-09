@@ -36,7 +36,6 @@ dependencies {
     implementation(libs.flexmark.strikethrough)
     implementation(libs.flexmark.attributes)
     implementation(libs.jgit)
-    implementation(libs.open.test.reporting.tooling)
     implementation(libs.slf4j.api)
     runtimeOnly(libs.logback.classic)
 

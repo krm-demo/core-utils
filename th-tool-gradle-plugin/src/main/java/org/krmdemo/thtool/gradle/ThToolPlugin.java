@@ -10,9 +10,7 @@ import org.gradle.api.attributes.Usage;
 import org.gradle.api.model.ObjectFactory;
 import org.gradle.api.plugins.JavaBasePlugin;
 import org.gradle.api.tasks.TaskContainer;
-import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.bundling.Jar;
-import org.gradle.testing.jacoco.tasks.JacocoReport;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,9 +24,7 @@ import java.util.Properties;
  *     <li>the configuration {@value #CONFIGURATION}: {@code th-tool} with its dependencies, by default
  *     {@code io.github.krm-demo:th-tool} of the version of this plugin ({@code thTool.version} changes it);</li>
  *     <li>the task {@value #RUNTIME_INFO}: the page of {@code th-tool example runtime-info};</li>
- *     <li>with the {@code java} plugin, the task {@value #BUILD_INFO}: the page of the jar of the project;</li>
- *     <li>with the {@code jacoco} plugin too, the task {@value #JACOCO_COVERAGE}: the coverage of
- *     {@code jacocoTestReport} (its XML report is switched on) as one page.</li>
+ *     <li>with the {@code java} plugin, the task {@value #BUILD_INFO}: the page of the jar of the project.</li>
  * </ul>
  * The pages go to {@code build/reports/th-tool/}. More pages or templates: register tasks of the types
  * {@link ThTool}, {@link ThToolExample} and {@link ThToolProcessDir}.
@@ -52,9 +48,6 @@ public abstract class ThToolPlugin implements Plugin<Project> {
 
     /** the task that renders {@code build-info} of the jar of the project */
     public static final String BUILD_INFO = "thToolBuildInfo";
-
-    /** the task that renders {@code jacoco-coverage} of {@code jacocoTestReport} */
-    public static final String JACOCO_COVERAGE = "thToolJacocoCoverage";
 
     /** the Maven coordinates of th-tool, without the version */
     public static final String TH_TOOL = "io.github.krm-demo:th-tool";
@@ -104,17 +97,6 @@ public abstract class ThToolPlugin implements Plugin<Project> {
                 task.getExample().set("build-info");
                 task.getInput().set(tasks.named("jar", Jar.class).flatMap(Jar::getArchiveFile));
                 task.getOutput().set(project.getLayout().getBuildDirectory().file("reports/th-tool/build-info.html"));
-            });
-            project.getPluginManager().withPlugin("jacoco", jacoco -> {
-                TaskProvider<JacocoReport> report = tasks.named("jacocoTestReport", JacocoReport.class);
-                report.configure(jacocoReport -> jacocoReport.getReports().getXml().getRequired().set(true));
-                tasks.register(JACOCO_COVERAGE, ThToolExample.class, task -> {
-                    task.setDescription("Renders the coverage of jacocoTestReport as one page (th-tool example jacoco-coverage)");
-                    task.getExample().set("jacoco-coverage");
-                    task.getTitle().set("Coverage of " + project.getName());
-                    task.getInput().set(report.flatMap(jacocoReport -> jacocoReport.getReports().getXml().getOutputLocation()));
-                    task.getOutput().set(project.getLayout().getBuildDirectory().file("reports/th-tool/jacoco-coverage.html"));
-                });
             });
         });
     }

@@ -29,7 +29,6 @@ class ThymeleafToolExampleTest {
     @TempDir
     Path tmp;
 
-    static final Path SAMPLE_XML = resource("jacoco-sample/jacoco.xml");
 
     @Test
     @DisplayName("th-tool example runtime-info  -->  this JVM and its host, printed to the standard output")
@@ -69,35 +68,11 @@ class ThymeleafToolExampleTest {
     }
 
     @Test
-    @DisplayName("th-tool example jacoco-coverage --input jacoco.xml --title ...  -->  nested packages sortable by CSS")
-    void jacocoCoverage() {
-        assertThat(run("example", "jacoco-coverage", "--input", SAMPLE_XML.toString(), "--title", "Sample coverage")).isZero();
-        assertThat(out())
-            .contains("<title>Sample coverage</title>", "<h1>Sample coverage</h1>")
-            .contains("<b>58%</b> of instructions", "<b>37%</b> of branches")
-            .contains(">org.sample</label>", ">app</label>", ">Main.Inner</label>", ">static {...}</span>")
-            .contains("body:has(#sort-instructions:checked) .node { order: var(--instructions); }")
-            .contains("class=\"node package full\"", "class=\"node class\"")
-            .doesNotContain("<script");
-    }
-
-    @Test
-    @DisplayName("without --input jacoco-coverage looks for the report of Gradle, then of Maven")
-    void defaultJacocoXml(@TempDir Path project) throws IOException {
-        assertThat(ThymeleafToolExample.defaultJacocoXml(project)).isNull();
-        Path maven = write(project.resolve("target/site/jacoco/jacoco.xml"), "<report/>");
-        assertThat(ThymeleafToolExample.defaultJacocoXml(project)).isEqualTo(maven);
-        Path gradle = write(project.resolve("build/reports/jacoco/test/jacocoTestReport.xml"), "<report/>");
-        assertThat(ThymeleafToolExample.defaultJacocoXml(project)).isEqualTo(gradle);
-        assertThat(run("example", "jacoco-coverage")).as("the repository root has no report").isEqualTo(2);
-    }
-
-    @Test
     @DisplayName("an unknown example is an error; --help lists the examples")
     void unknownAndHelp() {
         assertThat(run("example", "no-such-example")).isEqualTo(2);
         assertThat(run("example", "--help")).isZero();
-        assertThat(out()).contains("runtime-info, build-info, jacoco-coverage");
+        assertThat(out()).contains("runtime-info, build-info");
     }
 
     @Test

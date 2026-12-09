@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.krmdemo.core.sysinfo.CuClassInfo;
 import org.krmdemo.core.sysinfo.JarFileInfo;
 import org.krmdemo.core.sysinfo.CuSystemInfo;
-import org.krmdemo.thtool.jacoco.CoverageTree;
 import org.thymeleaf.templatemode.TemplateMode;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.krmdemo.thtool.cu.CuRegistry;
@@ -17,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.stream.Collectors;
 
 /**
  * Sub-command {@code example} of <b>{@code th-tool}</b>: renders one of the built-in example pages.
@@ -26,16 +24,13 @@ import java.util.stream.Collectors;
  * <ul>
  *     <li>{@code runtime-info} - this JVM and its host ({@link CuSystemInfo}, variable {@code info});</li>
  *     <li>{@code build-info} - the manifest and the Maven projects of a jar ({@link JarFileInfo},
- *     variable {@code jar}); without {@code --input} the jar of {@code th-tool} itself;</li>
- *     <li>{@code jacoco-coverage} - a JaCoCo XML report as one page with nested packages, sortable by CSS alone
- *     ({@link CoverageTree}, variable {@code report}); without {@code --input} the report of a Gradle
- *     or a Maven build in the current directory.</li>
+ *     variable {@code jar}); without {@code --input} the jar of {@code th-tool} itself.</li>
  * </ul>
  * Every helper of {@code th-tool} ({@code cu}, {@code mh}...) is there too, and so are the variables
  * of {@code --vars-dir}, {@code --var-file} and {@code --var-res}.
  */
 @Command(name = "example",
-    header = "Render a built-in example page: runtime-info, build-info, jacoco-coverage",
+    header = "Render a built-in example page: runtime-info, build-info",
     sortOptions = false,
     usageHelpWidth = ThToolHelp.WIDTH,
     synopsisHeading = "%nUsage: ",
@@ -51,15 +46,10 @@ import java.util.stream.Collectors;
 public class ThymeleafToolExample implements Callable<Integer> {
 
     /** The names of the examples */
-    public static final List<String> NAMES = List.of("runtime-info", "build-info", "jacoco-coverage");
+    public static final List<String> NAMES = List.of("runtime-info", "build-info");
 
     /** Where the templates of the examples are on the class path */
     public static final String TEMPLATES = "org/krmdemo/thtool/examples/";
-
-    /** The JaCoCo XML reports that {@code jacoco-coverage} looks for, when {@code --input} is not given */
-    public static final List<Path> DEFAULT_JACOCO_XML = List.of(
-        Path.of("build/reports/jacoco/test/jacocoTestReport.xml"),
-        Path.of("target/site/jacoco/jacoco.xml"));
 
     @ParentCommand
     ThymeleafTool tt;
@@ -68,16 +58,12 @@ public class ThymeleafToolExample implements Callable<Integer> {
         description = {
             "@|yellow runtime-info|@: this JVM and its host;",
             "@|yellow build-info|@: the manifest and the Maven projects of a jar",
-            "  (default: the jar of th-tool);",
-            "@|yellow jacoco-coverage|@: a JaCoCo XML report with nested packages,",
-            "  sortable without JavaScript (default: the report of a Gradle or",
-            "  a Maven build in the current directory: build/reports/jacoco/test/",
-            "  jacocoTestReport.xml or target/site/jacoco/jacoco.xml)"
+            "  (default: the jar of th-tool)"
         })
     String name;
 
     @Option(names = {"-i", "--input"}, paramLabel = "FILE",
-        description = {"what to render: a jar for @|yellow build-info|@,", "a JaCoCo XML report for @|yellow jacoco-coverage|@"})
+        description = {"what to render: a jar for @|yellow build-info|@"})
     Path input;
 
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
@@ -119,7 +105,7 @@ public class ThymeleafToolExample implements Callable<Integer> {
                 tt.varsCtx.setVariable("info", info);
                 pageTitle = "Runtime of " + info.hostName();
             }
-            case "build-info" -> {
+            default -> {
                 JarFileInfo jar = input != null ? JarFileInfo.read(input) : new CuClassInfo(ThymeleafTool.class).getJarFileInfo();
                 if (jar == null) {
                     throw ThToolException.usage("th-tool does not run from a jar here",
@@ -127,17 +113,6 @@ public class ThymeleafToolExample implements Callable<Integer> {
                 }
                 tt.varsCtx.setVariable("jar", jar);
                 pageTitle = "Build of " + jar.path().getFileName();
-            }
-            default -> {
-                Path xml = input != null ? input : defaultJacocoXml(Path.of(""));
-                if (xml == null) {
-                    throw ThToolException.usage("no JaCoCo XML report in " + DEFAULT_JACOCO_XML.stream()
-                            .map(String::valueOf).collect(Collectors.joining(" or ")),
-                        "give one: th-tool example jacoco-coverage --input path/to/jacoco.xml");
-                }
-                CoverageTree.Node report = CoverageTree.fromXml(xml);
-                tt.varsCtx.setVariable("report", report);
-                pageTitle = "Coverage of " + report.getName();
             }
         }
         tt.varsCtx.setVariable("title", title != null ? title : pageTitle);
@@ -172,13 +147,5 @@ public class ThymeleafToolExample implements Callable<Integer> {
         resolver.setCheckExistence(true);
         tt.templateEngine.addTemplateResolver(resolver);
         return tt.templateEngine.process(name, tt.varsCtx);
-    }
-
-    /**
-     * @param projectDir the directory of a Gradle or Maven project
-     * @return the first JaCoCo XML report of {@link #DEFAULT_JACOCO_XML} that is there, or {@code null}
-     */
-    static Path defaultJacocoXml(Path projectDir) {
-        return DEFAULT_JACOCO_XML.stream().map(projectDir::resolve).filter(Files::isRegularFile).findFirst().orElse(null);
     }
 }

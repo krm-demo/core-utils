@@ -24,7 +24,7 @@ Commands:
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
   replay           Play a recording back in the terminal, with its timing
-  example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
+  example          Render a built-in example page: runtime-info, build-info
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -598,7 +598,7 @@ More: th-tool replay --help-ex (help with 1 example and their output)
 
 ```text
 $ th-tool example --help
-Render a built-in example page: runtime-info, build-info, jacoco-coverage
+Render a built-in example page: runtime-info, build-info
 
 Usage: th-tool example [OPTIONS] NAME
 
@@ -608,15 +608,10 @@ The templates are in the jar of th-tool, and every variable and helper of th-too
 Parameters:
       NAME                   runtime-info: this JVM and its host;
                              build-info: the manifest and the Maven projects of a jar
-                               (default: the jar of th-tool);
-                             jacoco-coverage: a JaCoCo XML report with nested packages,
-                               sortable without JavaScript (default: the report of a Gradle or
-                               a Maven build in the current directory: build/reports/jacoco/test/
-                               jacocoTestReport.xml or target/site/jacoco/jacoco.xml)
+                               (default: the jar of th-tool)
 
 Options:
-  -i, --input=FILE           what to render: a jar for build-info,
-                             a JaCoCo XML report for jacoco-coverage
+  -i, --input=FILE           what to render: a jar for build-info
   -o, --output=FILE          the HTML file to write (directories are created)
                              (default: the standard output)
       --title=TEXT           the title of the page
@@ -673,7 +668,7 @@ Commands:
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
   replay           Play a recording back in the terminal, with its timing
-  example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
+  example          Render a built-in example page: runtime-info, build-info
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):

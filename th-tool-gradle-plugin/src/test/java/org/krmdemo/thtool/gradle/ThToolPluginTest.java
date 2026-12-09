@@ -133,15 +133,14 @@ class ThToolPluginTest {
     void examplePages() throws IOException {
         buildScript(
             "plugins.apply(\"java\")",
-            "tasks.register<org.krmdemo.thtool.gradle.ThToolExample>(\"coverage\") {",
-            "    example = \"jacoco-coverage\"",
-            "    input = file(\"\"\"" + System.getProperty("jacoco-sample").replace("\\", "/") + "\"\"\")",
-            "    title = \"Coverage of the sample\"",
-            "    output = layout.buildDirectory.file(\"pages/coverage.html\")",
+            "tasks.register<org.krmdemo.thtool.gradle.ThToolExample>(\"runtime\") {",
+            "    example = \"runtime-info\"",
+            "    title = \"The runtime of the build\"",
+            "    output = layout.buildDirectory.file(\"pages/runtime.html\")",
             "}");
-        BuildResult result = build("thToolRuntimeInfo", "coverage", "tasks", "--group", "th-tool");
+        BuildResult result = build("thToolRuntimeInfo", "runtime", "tasks", "--group", "th-tool");
         assertThat(read("build/reports/th-tool/runtime-info.html")).contains("<html");
-        assertThat(read("build/pages/coverage.html")).contains("Coverage of the sample");
+        assertThat(read("build/pages/runtime.html")).contains("The runtime of the build");
         assertThat(result.getOutput()).contains("thToolRuntimeInfo", "thToolBuildInfo");
     }
 

@@ -1,4 +1,4 @@
-[[ ${gbh.badgeBuildPassing} ]]  [( ${gbh.badgeReleaseCatalogMD} )]  [(${ openTest4j.bp.root.badgeMD })] [(${ jacoco.bp.root.badgeMD })]
+[[ ${gbh.badgeBuildPassing} ]]  [( ${gbh.badgeReleaseCatalogMD} )]  [(${ badges.tests('core-utils/build/test-results').markdown() })] [(${ badges.coverage('core-utils/build/reports/jacoco/test/jacocoTestReport.xml').markdown() })]
 
 [( ${gbh.badgeLatestPublicGitHubMD} )] [( ${gbh.badgeLatestInternalGitHubMD} )] [( ${gbh.badgeSnapshotGitHubMD} )]
 
