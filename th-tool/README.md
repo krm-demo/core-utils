@@ -237,6 +237,18 @@ user: ann
 shell: /bin/bash
 ```
 
+System properties as JSON: path lists of cu.sys and cu.env are arrays (--no-split-paths: strings):
+
+```console
+$ th-tool eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
+{
+  "java.class.path": [
+    "/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar"
+  ],
+  "os.name": "Linux"
+}
+```
+
 System properties of the JVM:
 
 ```console
@@ -563,7 +575,7 @@ Examples:
   $ th-tool process page.html.th --output page.html
   $ th-tool --var-file person=person.json eval person.name
 
-  More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (22), process (3),
+  More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (23), process (3),
         process-dir (1), diff (2), ansi (5), record (3), replay (1), example (1)
 
 Exit codes:
@@ -587,8 +599,8 @@ Evaluate an expression and print it as text, JSON, YAML, HTML or SVG
 Usage: th-tool eval [OPTIONS] EXPRESSION...
 
 Evaluates an expression, the inside of ${...} in a template, and prints its value:
-text, numbers and other values as they are, the items of arrays and lists one per line,
-or the whole value as JSON or YAML (--format).
+text, numbers and other values as they are, the items of arrays and lists one per line;
+maps and objects with fields (like cu.env, cu.sys) as JSON. --format picks another way.
 In a shell, put the expression in single quotes and strings inside it in double quotes.
 An expression that starts with '-' goes after '--': th-tool eval -- -1 + 2
 
@@ -597,9 +609,15 @@ Parameters:
                              th-tool eval 1 + 2
 
 Options:
-  -f, --format=FORMAT        text (default), json, yaml (colored on a terminal),
+  -f, --format=FORMAT        text, json, yaml (colored on a terminal); by default text for simple
+                             values, their lists and objects that print themselves; json for maps,
                              json-html, yaml-html (an HTML page),
                              json-svg, yaml-svg (an SVG picture)
+      --[no-]split-paths     in th-tool eval cu.env and th-tool eval cu.sys, path lists (PATH,
+                               CLASSPATH,
+                             java.class.path ...) are arrays of their items (default);
+                               --no-split-paths keeps them
+                             as they are; th-tool eval cu.env.PATH is always the string
       --read-only=HOW        how the read-only properties of objects look in json and yaml (what
                                Jackson writes
                              but cannot read back, like a derived getDurationText()): key (default,
@@ -646,7 +664,7 @@ Options of th-tool (before or after the command):
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-More: th-tool eval --help-ex (help with 22 examples and their output)
+More: th-tool eval --help-ex (help with 23 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -1302,7 +1320,7 @@ Examples:
   $ th-tool example runtime-info --output runtime-info.html
   wrote runtime-info.html
 
-More in the help of each command: th-tool eval --help-ex (22), process (3), process-dir (1),
+More in the help of each command: th-tool eval --help-ex (23), process (3), process-dir (1),
   diff (2), ansi (5), record (3), replay (1), example (1)
 
 Exit codes:

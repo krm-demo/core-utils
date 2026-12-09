@@ -103,6 +103,43 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void evalPicksJsonForMapsAndTextForTheRest() {
+        assertThat(run("eval", "person")).isZero();
+        assertThat(out()).as("a map: JSON without --format").isEqualTo("{\n  \"name\": \"Ann\",\n  \"age\": 7\n}\n");
+        assertThat(run("eval", "-f", "text", "person")).isZero();
+        assertThat(out()).as("text on request").isEqualTo("{name=Ann, age=7}\n");
+        assertThat(run("eval", "{person, person}")).isZero();
+        assertThat(out()).as("a list of maps: JSON").startsWith("[\n  {\n");
+        assertThat(run("eval", "'1 + ' + 2")).isZero();
+        assertThat(out()).isEqualTo("1 + 2\n");
+        assertThat(run("eval", "--only", "$.name", "person")).isZero();
+        assertThat(out()).as("--only means JSON").isEqualTo("{\n  \"name\": \"Ann\"\n}\n");
+        assertThat(ThymeleafToolEval.auto(new java.lang.StringBuilder("x"))).isEqualTo(ThymeleafToolEval.Format.TEXT);
+        assertThat(ThymeleafToolEval.auto(new Object())).as("no toString of its own").isEqualTo(ThymeleafToolEval.Format.JSON);
+        assertThat(ThymeleafToolEval.auto(new Object[] {1, java.util.Map.of()})).isEqualTo(ThymeleafToolEval.Format.JSON);
+        assertThat(ThymeleafToolEval.auto(new int[] {1, 2})).isEqualTo(ThymeleafToolEval.Format.TEXT);
+        assertThat(ThymeleafToolEval.auto(java.time.LocalDate.of(2026, 12, 9))).isEqualTo(ThymeleafToolEval.Format.TEXT);
+        assertThat(ThymeleafToolEval.auto(null)).isEqualTo(ThymeleafToolEval.Format.TEXT);
+    }
+
+    @Test
+    void evalSplitPaths() {
+        String sep = java.io.File.pathSeparator;
+        Object split = ThymeleafToolEval.splitPaths(java.util.Map.of("outer", java.util.List.of(java.util.Map.of(
+            "PATH", "/a" + sep + sep + "/b", "java.class.path", "x.jar", "HOME", "/home/ann", "MANPATH", 3))));
+        assertThat(split).isEqualTo(java.util.Map.of("outer", java.util.List.of(java.util.Map.of(
+            "PATH", java.util.List.of("/a", "/b"), "java.class.path", java.util.List.of("x.jar"),
+            "HOME", "/home/ann", "MANPATH", 3))));
+        assertThat(ThymeleafToolEval.splitPaths("a" + sep + "b")).as("only values in maps").isEqualTo("a" + sep + "b");
+        assertThat(run("eval", "--only", "$['java.class.path']", "cu.sys")).isZero();
+        assertThat(out()).as("split by default").startsWith("{\n  \"java.class.path\": [\n    \"");
+        assertThat(run("eval", "--no-split-paths", "--only", "$['java.class.path']", "cu.sys")).isZero();
+        assertThat(out()).as("as it is on request").startsWith("{\n  \"java.class.path\": \"");
+        assertThat(run("eval", "cu.sys['java.class.path']")).isZero();
+        assertThat(out()).as("one value: the string").doesNotStartWith("[");
+    }
+
+    @Test
     void evalJavaApi() {
         ThymeleafTool tt = new ThymeleafTool(ctx -> ctx.setVariable("n", 7));
         assertThat(tt.evaluate("n * 6")).isEqualTo(42);
