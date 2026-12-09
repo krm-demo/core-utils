@@ -85,14 +85,15 @@ tasks.javadoc {
 }
 
 val headTestReport = tasks.register<AddKrmHead>("headTestReport") {
-    description = "The HTML test report with the krm-demo.org header, in build/headed/test-report"
+    description = "The test report (one page, cu-conventions) with the krm-demo.org header, in build/headed/test-report"
     group = "documentation"
-    dependsOn(tasks.test)
-    from = layout.buildDirectory.dir("reports/tests/test")
+    dependsOn(tasks.named("testReport"))
+    from = layout.buildDirectory.dir("reports/cu-tests")
     kit = krmKit
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "${project.name} tests"
+    repeatedHeadings = setOf("${project.name} tests")
     aside = project.version.toString().let { v ->
         providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
     into = layout.buildDirectory.dir("headed/test-report")

@@ -18,8 +18,10 @@ One repository, five published modules, released together with one version. Java
 
 
 The latest build of `main`: **[https://krm-demo.github.io/core-utils/main/](https://krm-demo.github.io/core-utils/main/)**: per module the test results
-(`<module>/tests/`, JUnit as Open Test Reporting HTML), the coverage (`<module>/coverage/`, JaCoCo)
-and, for `core-utils` and `th-tool`, the JavaDoc (`<module>/apidocs/`). The badges in the table above link there.
+(`<module>/tests/`), the coverage with every source (`<module>/coverage/`; JaCoCo's own report next to it,
+`<module>/jacoco/`, while ours is new). Both are one HTML page each without JavaScript, made by
+`org.krmdemo.badges.report` from the XML of JUnit and JaCoCo (Gradle tasks `testReport` and `coverageReport`).
+For `core-utils` and `th-tool` there is the JavaDoc too (`<module>/apidocs/`). The badges in the table above link there.
 The numbers count every test task of a module: for `th-tool` its unit tests and its integration tests
 (`./gradlew :th-tool:integrationTest`, which work on this repository itself).
 
@@ -66,7 +68,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 | | [picocli](https://picocli.info) | the command line: `eval`, `process`, `process-dir`, help |
 | | [Thymeleaf](https://www.thymeleaf.org) | the template engine |
 | | [JGit](https://www.eclipse.org/jgit/) | git history and tags for the release catalog, without the `git` command |
-| | Jackson (`dataformat-xml`), [Open Test Reporting](https://github.com/ota4j-team/open-test-reporting) | reading JaCoCo and JUnit reports for badges and test-report pages |
+| | Jackson (`dataformat-xml`), [Open Test Reporting](https://github.com/ota4j-team/open-test-reporting) (its XML schema) | reading JaCoCo and JUnit reports for the badges of templates |
 | | Apache Commons (`lang3`, `text`) | core helpers |
 | | SLF4J + Logback | logging into `$TH_TOOL_LOG_DIR` or `th-tool-logs` in the temporary directory (the console is for results and errors only) |
 | | Lombok | compile time only |
