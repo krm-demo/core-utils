@@ -28,6 +28,9 @@ final class AnsiPlayer {
         .cu-player button:hover{border-color:currentColor}
         .cu-time{min-width:7.5em;text-align:right}
         .cu-speed{min-width:3em;text-align:center}
+        .cu-ticks span.cu-mark{height:10px;top:-2px;width:2px;opacity:.9;background:#d4a72c}
+        .cu-chapters{margin:12px 0 0;padding:0 0 0 1.6em;font-size:13px}
+        .cu-chapters a{font-variant-numeric:tabular-nums;color:inherit;opacity:.75;margin-right:.6em}
         .cu-keys{margin-top:8px;font-size:12px;opacity:.7}
         .cu-keys kbd{font:inherit;border:1px solid #8c959f;border-radius:3px;padding:0 3px}
         """;
@@ -53,6 +56,13 @@ final class AnsiPlayer {
           steps.slice(1, 500).forEach(t => {
             const tick = document.createElement('span');
             tick.style.left = (100 * t / total) + '%';
+            ticks.appendChild(tick);
+          });
+          root.querySelectorAll('.cu-chapters a').forEach(a => {   // the markers of the recording: chapters
+            const tick = document.createElement('span');
+            tick.className = 'cu-mark';
+            tick.title = a.parentNode.textContent.trim();
+            tick.style.left = (100 * parseFloat(a.dataset.t) / total) + '%';
             ticks.appendChild(tick);
           });
           const running = () => playing && !lines;
@@ -152,6 +162,14 @@ final class AnsiPlayer {
           }
           at(moment ? parseFloat(moment[1]) : 0);
           update();
+          addEventListener('hashchange', () => {   // a chapter link: paused at its moment
+            const t = /[#&]t=([0-9.]+)/.exec(location.hash);
+            if (t) {
+              playing = false;
+              at(parseFloat(t[1]));
+              update();
+            }
+          });
         })();
         """;
 
@@ -162,6 +180,29 @@ final class AnsiPlayer {
      * @return the whole page
      */
     static String page(String title, String svg, boolean dark) {
+        return page(title, svg, dark, java.util.List.of());
+    }
+
+    /**
+     * @param title the title of the page
+     * @param svg   the animated SVG with {@code data-steps} and {@code data-duration}
+     * @param dark  whether the page around it is dark
+     * @param marks the markers of the recording: a list of chapters under the player (links to their moments) and
+     *              marks on its bar
+     * @return the whole page
+     */
+    static String page(String title, String svg, boolean dark, java.util.List<CuAnsi.Mark> marks) {
+        StringBuilder chapters = new StringBuilder();
+        if (!marks.isEmpty()) {
+            chapters.append("<ol class=\"cu-chapters\">\n");
+            for (CuAnsi.Mark mark : marks) {
+                String t = String.format(java.util.Locale.ROOT, "%.2f", mark.time());
+                chapters.append("  <li><a href=\"#t=").append(t).append("\" data-t=\"").append(t).append("\">")
+                    .append(String.format(java.util.Locale.ROOT, "%.1f s", mark.time())).append("</a>")
+                    .append(CuDump.Markup.escape(mark.label())).append("</li>\n");
+            }
+            chapters.append("</ol>\n");
+        }
         return """
             <!DOCTYPE html>
             <html lang="en">
@@ -187,12 +228,12 @@ final class AnsiPlayer {
             </div>
             <p class="cu-keys" hidden>Keys: <kbd>space</kbd> play/pause &middot; <kbd>.</kbd> <kbd>,</kbd> next/previous step &middot;
               <kbd>&gt;</kbd> <kbd>&lt;</kbd> faster/slower &middot; <kbd>0</kbd>&hellip;<kbd>9</kbd> jump &middot; <kbd>l</kbd> real time / line by line</p>
-            <noscript><p class="cu-keys">The recording plays on its own; the controls need JavaScript.</p></noscript>
+            %s<noscript><p class="cu-keys">The recording plays on its own; the controls need JavaScript.</p></noscript>
             </main>
             <script>
             %s</script>
             </body>
             </html>
-            """.formatted(CuDump.Markup.escape(title), CSS.indent(2), dark ? " class=\"cu-dark\"" : "", svg, JS);
+            """.formatted(CuDump.Markup.escape(title), CSS.indent(2), dark ? " class=\"cu-dark\"" : "", svg, chapters, JS);
     }
 }

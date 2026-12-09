@@ -485,6 +485,21 @@ $ printf 'step 1\nstep 2\n\033[1;32mdone\033[0m\n' | th-tool record --here --nam
 wrote steps.html
 ```
 
+An animated GIF for a mail or a chat; each line of a task is a marker (a chapter of the player):
+
+```console
+$ printf '> Task :compile\nok\n> Task :test\n\033[32mPASS\033[0m\n' | th-tool record --here --name build --no-tee --mark '^> Task :' -o build.gif
+wrote build.gif
+```
+
+Play a recording back in the terminal, twice as fast (a pipe gets it without colors):
+
+```console
+$ printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool replay demo.cast --speed 2
+one
+two
+```
+
 A built-in page: this JVM and its host:
 
 ```console

@@ -14,10 +14,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.LongSupplier;
+import java.util.regex.Pattern;
 
 /**
  * Records the output of a command, as it comes, into an
@@ -47,8 +49,15 @@ public final class CuRecorder implements Closeable {
      * @param title     a title, like the command, or {@code null}
      * @param command   the command that printed the output, or {@code null}
      * @param env       environment of the recording, like {@code SHELL}, {@code TERM}, {@code TH_TOOL_SKIN}
+     * @param idleLimit pauses longer than this are shortened to it on playback, in seconds ({@code idle_time_limit};
+     *                  0 - not given: players take their own, {@link CuAnsi#cast} 2 seconds)
      */
-    public record Header(int width, int height, long timestamp, String title, String command, Map<String, String> env) {
+    public record Header(int width, int height, long timestamp, String title, String command, Map<String, String> env,
+                         double idleLimit) {
+
+        public Header(int width, int height, long timestamp, String title, String command, Map<String, String> env) {
+            this(width, height, timestamp, title, command, env, 0);
+        }
 
         /**
          * @param width  columns
@@ -61,12 +70,17 @@ public final class CuRecorder implements Closeable {
 
         /** @return the same header with a title ({@code null} for none) */
         public Header title(String title) {
-            return new Header(width, height, timestamp, title, command, env);
+            return new Header(width, height, timestamp, title, command, env, idleLimit);
+        }
+
+        /** @return the same header with {@code idle_time_limit} in seconds (0: none) */
+        public Header idleLimit(double seconds) {
+            return new Header(width, height, timestamp, title, command, env, seconds);
         }
 
         /** @return the same header with the command ({@code null} for none) */
         public Header command(String command) {
-            return new Header(width, height, timestamp, title, command, env);
+            return new Header(width, height, timestamp, title, command, env, idleLimit);
         }
 
         /** @return the same header with one more variable of the environment ({@code null} value: none) */
@@ -75,7 +89,7 @@ public final class CuRecorder implements Closeable {
             if (value != null) {
                 more.put(name, value);
             }
-            return new Header(width, height, timestamp, title, command, more);
+            return new Header(width, height, timestamp, title, command, more, idleLimit);
         }
 
         String json(ObjectMapper mapper) throws IOException {
@@ -85,6 +99,9 @@ public final class CuRecorder implements Closeable {
             node.put("height", height);
             if (timestamp > 0) {
                 node.put("timestamp", timestamp);
+            }
+            if (idleLimit > 0) {
+                node.put("idle_time_limit", idleLimit);
             }
             if (title != null) {
                 node.put("title", title);
@@ -107,9 +124,15 @@ public final class CuRecorder implements Closeable {
      * @param bytes     how many bytes came
      * @param lines     how many lines (a last line without a line break counts too)
      * @param seconds   from the start to the last chunk
-     * @param truncated whether the recording stopped at its limit of bytes (the tee went on)
+     * @param truncated whether the recording stopped at its limit of bytes or of time (the tee went on)
+     * @param marks     how many markers ({@code "m"} events) were written
      */
-    public record Summary(Path cast, long bytes, long lines, double seconds, boolean truncated) {
+    public record Summary(Path cast, long bytes, long lines, double seconds, boolean truncated, int marks) {
+
+        public Summary(Path cast, long bytes, long lines, double seconds, boolean truncated) {
+            this(cast, bytes, lines, seconds, truncated, 0);
+        }
+
         @Override
         public String toString() {
             return String.format(Locale.ROOT, "%d line%s in %.1f s", lines, lines == 1 ? "" : "s", seconds);
@@ -123,6 +146,11 @@ public final class CuRecorder implements Closeable {
     private final LongSupplier nanoTime;
     private final long start;
     private final long maxBytes;
+    private final double maxSeconds;
+    private final List<Pattern> marks;
+    /** the text of the line being written, without escape sequences, for the markers */
+    private final StringBuilder lineText = new StringBuilder();
+    private int marked;
     private byte[] carry = new byte[0];
     private long bytes;
     private long lines;
@@ -139,9 +167,27 @@ public final class CuRecorder implements Closeable {
      * @param maxBytes the most bytes recorded; past it the recording stops ({@link Summary#truncated()})
      */
     public CuRecorder(Path cast, Header header, LongSupplier nanoTime, long maxBytes) {
+        this(cast, header, nanoTime, maxBytes, Double.MAX_VALUE, List.of());
+    }
+
+    /**
+     * Starts a recording: writes the header.
+     *
+     * @param cast       the file to write (its directories are created)
+     * @param header     the header
+     * @param nanoTime   the clock, like {@code System::nanoTime} (a fake one in tests)
+     * @param maxBytes   the most bytes recorded; past it the recording stops ({@link Summary#truncated()})
+     * @param maxSeconds the longest time recorded; past it the recording stops as well
+     * @param marks      a line that one of them finds (escape sequences removed) gets a marker: an {@code "m"}
+     *                   event with the line as its label, which players show as a chapter
+     */
+    public CuRecorder(Path cast, Header header, LongSupplier nanoTime, long maxBytes, double maxSeconds,
+                      List<Pattern> marks) {
         this.cast = Objects.requireNonNull(cast, "cast");
         this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime");
         this.maxBytes = maxBytes;
+        this.maxSeconds = maxSeconds;
+        this.marks = List.copyOf(marks);
         try {
             Path parent = cast.toAbsolutePath().getParent();
             if (parent != null) {
@@ -169,7 +215,7 @@ public final class CuRecorder implements Closeable {
             return;
         }
         double t = (nanoTime.getAsLong() - start) / 1e9;
-        if (truncated || bytes + len > maxBytes) {
+        if (truncated || bytes + len > maxBytes || t > maxSeconds) {
             truncated = true;
             return;
         }
@@ -186,7 +232,42 @@ public final class CuRecorder implements Closeable {
         int complete = completeUtf8(all);
         carry = Arrays.copyOfRange(all, complete, all.length);
         if (complete > 0) {
-            event(t, new String(all, 0, complete, StandardCharsets.UTF_8));
+            String text = new String(all, 0, complete, StandardCharsets.UTF_8);
+            event(t, text);
+            mark(t, text);
+        }
+    }
+
+    /** the escape sequences of a terminal: CSI, OSC, and the two-character ones */
+    private static final Pattern ESCAPES = Pattern.compile(
+        "\u001B\\[[0-?]*[ -/]*[@-~]|\u001B\\][^\u0007\u001B]*(?:\u0007|\u001B\\\\)|\u001B[@-_]");
+
+    /** writes a marker for each line that ends in this text and that a pattern finds */
+    private void mark(double t, String text) {
+        if (marks.isEmpty()) {
+            return;
+        }
+        lineText.append(text);
+        int nl;
+        while ((nl = lineText.indexOf("\n")) >= 0) {
+            String line = lineText.substring(0, nl);
+            lineText.delete(0, nl + 1);
+            // what the line shows: no escapes; a \r starts it again (a progress line)
+            String shown = ESCAPES.matcher(line).replaceAll("");
+            int cr = shown.lastIndexOf('\r', shown.length() - 2);
+            String label = (cr >= 0 ? shown.substring(cr + 1) : shown).replace("\r", "").strip();
+            if (!label.isEmpty() && marks.stream().anyMatch(p -> p.matcher(label).find())) {
+                marked++;
+                try {
+                    out.write(String.format(Locale.ROOT, "[%.6f, \"m\", %s]\n", t, MAPPER.writeValueAsString(label)));
+                    out.flush();
+                } catch (IOException ex) {
+                    throw new UncheckedIOException("cannot write the recording '" + cast + "'", ex);
+                }
+            }
+        }
+        if (lineText.length() > 65536) {
+            lineText.setLength(0);   // a line without end: no marker for it
         }
     }
 
@@ -220,7 +301,7 @@ public final class CuRecorder implements Closeable {
      * @return what was recorded so far
      */
     public Summary summary() {
-        return new Summary(cast, bytes, lines + (lineOpen ? 1 : 0), last, truncated);
+        return new Summary(cast, bytes, lines + (lineOpen ? 1 : 0), last, truncated, marked);
     }
 
     /**

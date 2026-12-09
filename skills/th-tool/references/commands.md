@@ -23,6 +23,7 @@ Commands:
   diff, reconcile  Reconcile two data files: what was added, removed and changed
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
+  replay           Play a recording back in the terminal, with its timing
   example          Render a built-in example page: runtime-info, build-info, jacoco-coverage
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
@@ -141,6 +142,11 @@ Examples:
   # record the output of a pipe: tests.cast, and its last screen as a picture of a terminal
   $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | th-tool record --here --name tests --no-tee
   wrote tests.svg
+
+  # play a recording back in the terminal, twice as fast (a pipe gets it without colors)
+  $ printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool replay demo.cast --speed 2
+  one
+  two
 
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html

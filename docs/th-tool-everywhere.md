@@ -1945,7 +1945,80 @@ printf 'step 1\nstep 2\n\033[1;32mdone\033[0m\n' | jbang th-tool@krm-demo/core-u
 
 </details>
 
-### 36. A built-in page: this JVM and its host
+### 36. An animated GIF for a mail or a chat; each line of a task is a marker (a chapter of the player)
+
+```console
+$ printf '> Task :compile\nok\n> Task :test\n\033[32mPASS\033[0m\n' | th-tool record --here --name build --no-tee --mark '^> Task :' -o build.gif
+wrote build.gif
+```
+
+<details><summary>JBang</summary>
+
+```bash
+printf '> Task :compile\nok\n> Task :test\n\033[32mPASS\033[0m\n' | jbang th-tool@krm-demo/core-utils record --here --name build --no-tee --mark '^> Task :' -o build.gif
+```
+
+</details>
+
+### 37. Play a recording back in the terminal, twice as fast (a pipe gets it without colors)
+
+```console
+$ printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast && th-tool replay demo.cast --speed 2
+one
+two
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+First the files it reads (in a shell, or check them in):
+
+```bash
+printf '{"version": 2}\n[0.2, "o", "one\\r\\n"]\n[0.4, "o", "\\u001b[32mtwo\\u001b[0m\\r\\n"]\n' > demo.cast
+```
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils replay demo.cast --speed 2
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      replay demo.cast --speed 2
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example37`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example37") {
+    args("replay", "demo.cast", "--speed", "2")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example37`:
+
+```xml
+<execution>
+  <id>example37</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>replay</arg>
+      <arg>demo.cast</arg>
+      <arg>--speed</arg>
+      <arg>2</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 38. A built-in page: this JVM and its host
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
@@ -1969,19 +2042,19 @@ A GitHub workflow:
       example runtime-info --output runtime-info.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example36`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example38`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example36") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example38") {
     args("example", "runtime-info", "--output", "runtime-info.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example36`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example38`:
 
 ```xml
 <execution>
-  <id>example36</id>
+  <id>example38</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -1996,7 +2069,7 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 37. The version of th-tool and of Java
+### 39. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -2022,19 +2095,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example37`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example39`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example37") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example39") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example37`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example39`:
 
 ```xml
 <execution>
-  <id>example37</id>
+  <id>example39</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>

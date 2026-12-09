@@ -717,6 +717,75 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void record_marksSpeedEmailAnsiGif() throws IOException {
+        Path dir = tmp.resolve("rec");
+        Path ansiFile = dir.resolve("m.ansi");
+        Path html = dir.resolve("m.html");
+        assertThat(runWithInput("> Task :a\nok\n\u001B[32m> Task :b\u001B[0m\ndone\n", "record", "--dir", dir.toString(),
+            "--name", "m", "--skin", "plain", "--mark", "^> Task :", "--speed", "2", "--idle-limit", "1.5",
+            "--rows", "12", "--email", "-o", ansiFile.toString(), "-o", html.toString())).as(err()).isZero();
+        Path cast = dir.resolve("m.cast");
+        // two markers, the header keeps the idle limit and the rows
+        assertThat(err()).startsWith("wrote " + cast + ": recorded 4 lines in ").contains(", 2 markers\n")
+            .contains("wrote " + dir.resolve("m-email.html") + "\n", "wrote " + dir.resolve("m.gif") + "\n");
+        String recording = Files.readString(cast);
+        assertThat(recording).contains("\"height\":12", "\"idle_time_limit\":1.5", "\"m\", \"> Task :a\"",
+            "\"m\", \"> Task :b\"");
+        // the last screen with its colors; the page for a mail has inline styles and no script
+        assertThat(Files.readString(ansiFile)).isEqualTo("> Task :a\nok\n\u001B[0;32m> Task :b\u001B[0m\ndone\n");
+        assertThat(Files.readString(dir.resolve("m-email.html"))).contains("style=\"").doesNotContain("<script", "<svg");
+        assertThat(Files.readAllBytes(dir.resolve("m.gif"))).startsWith('G', 'I', 'F', '8', '9', 'a');
+        // a page with one step only plays nothing: the chapters belong to a played recording
+        assertThat(Files.readString(html)).contains("<title>m.html</title>");
+    }
+
+    @Test
+    void replay_playsWithTheTimingFasterShortenedOrLineByLine() throws IOException {
+        Path cast = tmp.resolve("r.cast");
+        Files.writeString(cast, String.join("\n",
+            "{\"version\": 2, \"width\": 40, \"height\": 5, \"idle_time_limit\": 3}",
+            "[0.5, \"o\", \"\\u001b[32mone\\u001b[0m\\r\\n\"]",
+            "[1.5, \"o\", \"50%\\r\"]",
+            "[9.5, \"o\", \"100%\\r\\n\"]",
+            "[9.6, \"m\", \"done\"]", ""));
+        List<Double> waits = new java.util.ArrayList<>();
+        ThymeleafToolReplay.Sleeper real = ThymeleafToolReplay.sleeper;
+        ThymeleafToolReplay.sleeper = waits::add;
+        try {
+            // to a pipe: no escape sequences; the pauses as recorded, the long one shortened to the limit
+            assertThat(run("replay", cast.toString())).as(err()).isZero();
+            assertThat(out()).isEqualTo("one\n50%\r100%\n");   // out() reads \r\n as \n
+            assertThat(waits).containsExactly(0.5, 1.0, 3.0);
+            waits.clear();
+            assertThat(run("--color", "always", "replay", cast.toString(), "--speed", "2", "--idle-limit", "1")).isZero();
+            assertThat(out()).startsWith("\u001b[32mone\u001b[0m\n");
+            assertThat(waits).containsExactly(0.25, 0.5, 0.5);
+            waits.clear();
+            assertThat(run("replay", cast.toString(), "--typed", "0.2")).isZero();
+            assertThat(waits).containsExactly(0.2);   // two lines: one pause between them
+            waits.clear();
+            // the last screen at once: the progress line redrawn, colors on request
+            assertThat(run("replay", cast.toString(), "--last")).isZero();
+            assertThat(out()).isEqualTo("one\n100%\n");
+            assertThat(run("--color", "always", "replay", cast.toString(), "--last")).isZero();
+            assertThat(out()).startsWith("\u001B[0;32mone\u001B[0m\n");
+            assertThat(waits).isEmpty();
+        } finally {
+            ThymeleafToolReplay.sleeper = real;
+        }
+        // errors: a clear message, exit code 2 for the command line, 1 for a file that is not a recording
+        assertThat(run("replay", tmp.resolve("nope.cast").toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: replay: no file '" + tmp.resolve("nope.cast") + "'\n");
+        Path text = Files.writeString(tmp.resolve("t.txt"), "just text\n");
+        assertThat(run("replay", text.toString())).isEqualTo(1);
+        assertThat(err()).startsWith("error: replay: " + text + " is not a recording\n");
+        assertThat(run("replay", cast.toString(), "--speed", "0")).isEqualTo(2);
+        assertThat(err()).startsWith("error: replay --speed 0.0: from 0.1 to 100\n");
+        assertThat(run("replay", cast.toString(), "--last", "--typed", "1")).isEqualTo(2);
+        assertThat(run("replay")).isEqualTo(2);
+    }
+
+    @Test
     void recordErrors() {
         assertThat(runWithInput("x", "record", "--here", "--dir", tmp.toString())).isEqualTo(2);
         assertThat(err()).startsWith("error: record: --here and --dir both say where to save; give one of them\n");
@@ -727,6 +796,16 @@ class ThymeleafToolCliTest {
         assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--skin", "macso")).isEqualTo(2);
         assertThat(err()).startsWith("error: invalid value for option '--skin': 'macso' is not a skin (did you mean 'macos'?)");
         assertThat(runWithInput("x", "ansi", "--skin", "windows")).isEqualTo(2);
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--mark", "([")).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --mark '([': not a regular expression: ");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--speed", "500")).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --speed 500.0: from 0.1 to 100\n");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--rows", "1")).isEqualTo(2);
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--idle-limit", "0")).isEqualTo(2);
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--typed", "0")).isEqualTo(2);
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--max-duration", "0")).isEqualTo(2);
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--clip-as", "svg")).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --clip-as needs --clip\n");
     }
 
     private static String[] concat(String[] a, String[] b) {

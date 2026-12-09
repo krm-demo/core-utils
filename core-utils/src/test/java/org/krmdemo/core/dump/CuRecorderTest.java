@@ -105,4 +105,32 @@ class CuRecorderTest {
         assertThat(CuRecorder.record(new ByteArrayInputStream(new byte[0]), null,
             new CuRecorder(tmp.resolve("empty.cast"), CuRecorder.Header.of(80, 24), clock(), 1)).lines()).isZero();
     }
+
+    @Test
+    void marksLimitsAndTheIdleLimit() throws Exception {
+        Path cast = tmp.resolve("m.cast");
+        CuRecorder.Header header = CuRecorder.Header.of(80, 24).idleLimit(1.5);
+        // a marker for each whole line that a pattern finds, without its escapes and before its last \r
+        CuRecorder recorder = new CuRecorder(cast, header, clock(), 1 << 20, 100,
+            List.of(java.util.regex.Pattern.compile("^> Task :"), java.util.regex.Pattern.compile("FAILED$")));
+        CuRecorder.Summary summary = CuRecorder.record(chunks(
+            "> Task :a\nskip\n\u001B[1m> Task :b\u001B[0m".getBytes(StandardCharsets.UTF_8),
+            " (cached)\nx 10%\rtest FAILED\n".getBytes(StandardCharsets.UTF_8)), null, recorder);
+        List<String> lines = Files.readAllLines(cast);
+        assertThat(lines.getFirst()).contains("\"idle_time_limit\":1.5");
+        assertThat(lines.stream().filter(l -> l.contains("\"m\"")))
+            .containsExactly("[0.250000, \"m\", \"> Task :a\"]", "[0.500000, \"m\", \"> Task :b (cached)\"]",
+                "[0.500000, \"m\", \"test FAILED\"]");
+        assertThat(summary.marks()).isEqualTo(3);
+        assertThat(summary.truncated()).isFalse();
+
+        // past the time limit the recording stops; what came stays
+        CuRecorder limited = new CuRecorder(tmp.resolve("t.cast"), CuRecorder.Header.of(80, 24), clock(), 1 << 20, 0.6,
+            List.of());
+        CuRecorder.Summary cut = CuRecorder.record(chunks("a\n".getBytes(StandardCharsets.UTF_8),
+            "b\n".getBytes(StandardCharsets.UTF_8), "c\n".getBytes(StandardCharsets.UTF_8)), null, limited);
+        assertThat(cut.truncated()).isTrue();
+        assertThat(cut.lines()).isEqualTo(2);
+        assertThat(Files.readString(tmp.resolve("t.cast"))).contains("\"a\\n\"", "\"b\\n\"").doesNotContain("\"c\\n\"");
+    }
 }
