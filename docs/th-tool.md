@@ -226,6 +226,7 @@ the recording; `--clip` puts the last screen on the clipboard as a picture.
 **Timing.** Like a film, the pictures start with the first output and end with the last one: the animated SVG, the
 GIF and the player play once and stop on the last screen, where the command ended; nothing is played before or after.
 `--loop` starts them again after the last screen (held 3 seconds), forever: rarely wanted, a movie without an end.
+The two side by side: [git log, once and with `--loop`](../examples/th-tool/record/README.md#th-tool-record-three-recordings-of-real-pipes).
 Pauses longer than `--idle-limit` (2 seconds by default) are shortened in the pictures and in `replay`;
 the limit is kept in the recording, so asciinema does the same. `--speed 2` plays the pictures twice as fast,
 `--typed 0.4` line by line, 0.4 s apart, whatever the real timing. `--mark '^> Task :'` adds a marker for each line

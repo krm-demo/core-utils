@@ -14,7 +14,7 @@ import java.util.Optional;
  */
 public enum TerminalSkin {
 
-    /** a rounded background; with a title, a window bar with three dots (the look of {@link CuDump} pictures) */
+    /** a rounded background; with a title, a neutral window bar with three dots (no system, but a window) */
     PLAIN("plain", Frame.PLAIN, null, null, null),
 
     /** no window at all: the background with square corners, no bar even with a title (to put into another frame) */
@@ -69,8 +69,11 @@ public enum TerminalSkin {
         new String[]{"#151515", "#d2d2d2", "#202124", "#3c4043"},
         Palettes.TANGO);
 
-    /** how a skin draws its window ({@link TerminalSvg}) */
-    enum Frame { PLAIN, NONE, MACOS, WINDOWS_CMD, WINDOWS_TERMINAL, BROWSER, BROWSER_NAV }
+    /**
+     * How a skin draws its window ({@link TerminalSvg}): the shapes of frames. {@code CAPTION} belongs to no skin: it is the frame without a skin, a card with a caption
+     * that looks like no system, so a picture of data or of a test's output is not taken for a terminal window.
+     */
+    enum Frame { PLAIN, NONE, MACOS, WINDOWS_CMD, WINDOWS_TERMINAL, BROWSER, BROWSER_NAV, CAPTION }
 
     /** the standard colors of the terminals that more than one skin stands for */
     private static final class Palettes {

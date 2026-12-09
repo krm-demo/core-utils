@@ -18,6 +18,19 @@ text, is [below](#help)). `./gradlew :th-tool:updateDocs` draws it again.
 
 ## Install
 
+Three ways to get the command `th-tool`. Pick one; they can also live side by side:
+
+| Way | What you get | What it needs |
+|---|---|---|
+| [**native binary**](#native-binary) (recommended) | `th-tool` starts in ~40 ms | nothing: no Java, no JBang |
+| [**a JBang alias**](#a-jbang-alias) | `th-tool` runs the newest release through JBang | JBang and one line in the startup file of your shell |
+| [**JBang app install**](#jbang-app-install) | `th-tool` runs through JBang | JBang; `jbang app setup` edits the startup files of your shell |
+
+Each prints what it is: `th-tool --version` says `(native binary, ...)` on its first line for the native binary, and
+nothing like it for the JVM.
+
+### Native binary
+
 **Native binary**: one file, no Java, starts in ~40 ms instead of ~570 ms. It is built from the jars of each release
 on Maven Central by [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native), which also explains how
 and has the archives for unpacking by hand:
@@ -28,6 +41,8 @@ and has the archives for unpacking by hand:
 | Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native`, then `scoop install krm-demo-native/th-tool` ([krm-demo/scoop-native](https://github.com/krm-demo/scoop-native)) |
 | Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023 | `apt` or `dnf` from [krm-demo/linux-native](https://github.com/krm-demo/linux-native) |
 | any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` |
+
+### JBang app install
 
 **On the JVM with JBang**: three steps. Each ends with a check, so you can tell at once whether it worked. Skip a step if its check already
 passes.
@@ -80,6 +95,23 @@ If you see `th-tool: command not found`, `~/.jbang/bin` is not on the `PATH` yet
 
 For scripts and AI agents: do the steps in order and run each check. `jbang version` and `th-tool --version` exit
 with 0 only when the command works, so stop at the first check that fails.
+
+### A JBang alias
+
+Nothing to install but JBang (step 1 above): one line in the startup file of your shell makes `th-tool` mean
+`jbang th-tool@krm-demo/core-utils`. Add the line of your shell, then **open a new terminal**:
+
+| Shell | The line | Where it goes |
+|---|---|---|
+| bash, zsh: Linux, macOS, WSL, Git Bash on Windows | `alias th-tool='jbang th-tool@krm-demo/core-utils'` | `~/.bashrc`, or `~/.zshrc` on macOS |
+| PowerShell: Windows (and `pwsh` on Linux or macOS) | `function th-tool { jbang th-tool@krm-demo/core-utils @args }` | the file that `$PROFILE` names (`notepad $PROFILE`) |
+| cmd.exe | `doskey th-tool=jbang th-tool@krm-demo/core-utils $*` | typed in the window: it lasts until the window closes |
+
+- **Next to the native binary**, give the alias another name, like `th-tool-jvm`: then `th-tool` stays the native
+  binary and both are at hand (to compare them, or to try a release before its native binary is built).
+- **A newer release**: JBang keeps the version it found first; `th-tool --version` after `jbang --fresh
+  th-tool@krm-demo/core-utils --version` shows the newest one. The alias itself never changes.
+- **Remove it**: delete the line, and open a new terminal.
 
 ## Where th-tool comes from
 
@@ -1133,6 +1165,9 @@ Options:
                              (default: the standard output)
       --title=TEXT           the title of the page
                              (default: the name of the report, the jar or the host)
+  -f, --format=FORMAT        text: the same content as sections of names and values, in colors
+                               on a terminal (see --color); html: the page
+                             (default: text on a terminal, html in a pipe, a file and with --output)
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):

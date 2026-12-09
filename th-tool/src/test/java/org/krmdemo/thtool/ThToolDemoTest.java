@@ -98,7 +98,7 @@ class ThToolDemoTest {
             String svg = render(template);
             publishText(reporter, "1-template--src-" + name + ".svg.txt", template);
             publishSvg(reporter, "2-data--plots." + name + ".yaml.svg",
-                CuDump.yaml(spec).terminal("plots." + name + " in vars/var-gallery.json").svg());
+                CuDump.yaml(spec).svg());
             publishSvg(reporter, "3-picture--" + name + ".svg", svg);
             assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/" + name + ".svg")));
         }
@@ -111,7 +111,7 @@ class ThToolDemoTest {
             Map<?, ?> words = (Map<?, ?>) ((Map<?, ?>) ((Map<?, ?>) gallery().get("euler")).get("lang")).get(lang);
             publishText(reporter, "1-template--src-euler.svg.txt", template);
             publishSvg(reporter, "2-data--euler.lang." + lang + ".yaml.svg",
-                CuDump.yaml(words).terminal("euler.lang." + lang + " in vars/var-gallery.json").svg());
+                CuDump.yaml(words).svg());
             publishSvg(reporter, "3-picture--euler." + lang + ".svg", svg);
             assertThat(svg).contains("<title>" + words.get("title") + ": e^(iπ) + 1 = 0</title>")
                 .contains("aria-label=\"" + words.get("title") + "\"").doesNotContain("<text").doesNotContain("font");
@@ -296,17 +296,17 @@ class ThToolDemoTest {
         }
 
         @Test
-        @DisplayName("JSON and YAML of the same object, light and dark")
+        @DisplayName("JSON and YAML of the same object, light and dark, bare and with a caption")
         void jsonAndYaml(TestReporter reporter) throws Exception {
             publishText(reporter, "1-java.txt", """
                 CuDump.json(sample).svg();
-                CuDump.yaml(sample).theme(DumpTheme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg();
+                CuDump.yaml(sample).theme(DumpTheme.DARK).terminal("sample as YAML").svg();   // a caption, no window
                 """);
             publishSvg(reporter, "2-json-light.svg", CuDump.json(SAMPLE).svg());
             publishSvg(reporter, "3-yaml-light.svg", CuDump.yaml(SAMPLE).svg());
-            publishSvg(reporter, "4-json-dark-terminal.svg", CuDump.json(SAMPLE).theme(DumpTheme.DARK).terminal("$ cat parabola.json").svg());
-            publishSvg(reporter, "5-yaml-dark-terminal.svg",
-                CuDump.yaml(SAMPLE).theme(DumpTheme.DARK).terminal("$ th-tool eval 'cu.yaml(sample)'").svg());
+            publishSvg(reporter, "4-json-dark-caption.svg", CuDump.json(SAMPLE).theme(DumpTheme.DARK).terminal("sample as JSON").svg());
+            publishSvg(reporter, "5-yaml-dark-caption.svg",
+                CuDump.yaml(SAMPLE).theme(DumpTheme.DARK).terminal("sample as YAML").svg());
         }
     }
 

@@ -45,7 +45,7 @@ import java.util.Objects;
  * // }
  *
  * CuDump.yaml(Map.of("tags", List.of("a", "b"))).html();             // <pre class="cu-dump ..."> with colored spans
- * CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a picture of a terminal window
+ * CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a picture with a caption
  * }
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
@@ -162,8 +162,8 @@ public final class CuDump {
     }
 
     /**
-     * @param title the title of the window (like the command that printed the dump), or {@code null}
-     * @return the same dump, whose SVG is drawn inside a terminal window
+     * @param title the caption (like where the data comes from), or {@code null}
+     * @return the same dump, whose SVG gets a caption: a card that looks like no system
      */
     public CuDump terminal(String title) {
         return with(new Options(options.theme(), title == null ? "" : title, options.fontSize(), options.readOnly(),
@@ -410,7 +410,7 @@ public final class CuDump {
     // --------------------------------------------- SVG ---------------------------------------------
 
     /**
-     * @return the dump as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are
+     * @return the dump as a standalone SVG picture (with a caption if {@link #terminal} was set): the letters are
      * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer
      */
     public String svg() {

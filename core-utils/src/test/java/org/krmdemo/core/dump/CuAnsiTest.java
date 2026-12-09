@@ -226,8 +226,10 @@ class CuAnsiTest {
                 .terminal("$ ./demo.sh").svg();
             DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
-            assertThat(svg).contains("aria-label=\"$ ./demo.sh\"", "<circle",
+            assertThat(svg).contains("aria-label=\"$ ./demo.sh\"",
                 "<desc>bold red all rev &lt;&amp;&gt;\nThis is a red fragment of text</desc>");
+            // without a skin, a caption: no window of any system (no three dots), but an outline
+            assertThat(svg).doesNotContain("<circle").contains("stroke-opacity:0.3");
         }
     }
 
@@ -272,7 +274,7 @@ class CuAnsiTest {
         assertThatIllegalArgumentException().isThrownBy(() -> CuAnsi.of("x").fontSize(0));
         assertThatIllegalArgumentException().isThrownBy(() -> Color.indexed(256));
         assertThatIllegalArgumentException().isThrownBy(() -> new CuAnsi.Palette("p", List.of("#000000")));
-        assertThat(CuAnsi.of("x").terminal(null).svg()).contains("aria-label=\"terminal output\"", "<circle");
+        assertThat(CuAnsi.of("x").terminal(null).svg()).contains("aria-label=\"terminal output\"").doesNotContain("<circle");
     }
 
     @Test
