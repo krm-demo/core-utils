@@ -126,12 +126,12 @@ record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int
         double r = 10;
         double bar = barHeight();
         sb.append(String.format(Locale.ROOT, "<rect x=\"0.5\" y=\"0.5\" width=\"%d\" height=\"%d\" rx=\"%.0f\" "
-            + "style=\"fill:%s;stroke:%s;stroke-width:1\"/>%n", width - 1, height - 1, r, colors[0], colors[3]));
+            + "style=\"fill:%s;stroke:%s;stroke-width:1\"/>\n", width - 1, height - 1, r, colors[0], colors[3]));
         double c = (r - 1) * 0.5523;   // quarter circles as cubic curves (SvgRaster draws no arcs)
         sb.append(String.format(Locale.ROOT, "<path d=\"M1 %.1fV%.1fC1 %.2f %.2f 1 %.1f 1H%.1fC%.2f 1 %.1f %.2f %.1f %.1fV%.1fZ\" "
-                + "style=\"fill:%s\"/>%n", bar, r, r - c, r - c, r, width - r,
+                + "style=\"fill:%s\"/>\n", bar, r, r - c, r - c, r, width - r,
             width - r + c, width - 1.0, r - c, width - 1.0, r, bar, colors[2]));
-        sb.append(String.format(Locale.ROOT, "<rect x=\"1\" y=\"%.1f\" width=\"%d\" height=\"1\" style=\"fill:%s\"/>%n",
+        sb.append(String.format(Locale.ROOT, "<rect x=\"1\" y=\"%.1f\" width=\"%d\" height=\"1\" style=\"fill:%s\"/>\n",
             bar - 1, width - 2, colors[3]));
         double dot = fontSize * 0.42;
         double cy = bar / 2;
