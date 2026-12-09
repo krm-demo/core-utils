@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafTool.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · a299cf43</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafTool.java</span></div><h1>ThymeleafTool.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThymeleafTool.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 9c1039e5</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThymeleafTool.java</span></div><h1>ThymeleafTool.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
 
 import org.krmdemo.core.plot.SvgRaster;
 import org.apache.commons.io.function.Uncheck;
@@ -505,36 +505,53 @@ public class ThymeleafTool implements Runnable {
 <span class="nc" id="L505">    }</span>
 
     /**
+     * @param file  the file to write (directories are created)
+     * @param bytes what to write, like a GIF
+     */
+    static void writeBytes(Path file, byte[] bytes) {
+        try {
+<span class="fc" id="L513">            Path parent = file.toAbsolutePath().getParent();</span>
+<span class="pc bpc" id="L514" title="1 of 2 branches missed.">            if (parent != null) {</span>
+<span class="fc" id="L515">                Files.createDirectories(parent);</span>
+            }
+<span class="fc" id="L517">            Files.write(file, bytes);</span>
+<span class="nc" id="L518">        } catch (IOException ex) {</span>
+<span class="nc" id="L519">            throw new ThToolException(&quot;cannot write '&quot; + file + &quot;': &quot; + ex.getMessage(),</span>
+                &quot;check that the directory is writable&quot;, ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
+<span class="fc" id="L521">        }</span>
+<span class="fc" id="L522">    }</span>
+
+    /**
      * @param file       the file to write, as {@link #writeFile(Path, String)}
      * @param content    what to write
      * @param background what a {@code .png} or {@code .ico} is drawn on ({@code --png-background})
      */
     static void writeFile(Path file, String content, PngBackground background) {
-<span class="pc bpc" id="L513" title="1 of 2 branches missed.">        String name = file.getFileName() == null ? &quot;&quot; : file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
-<span class="pc bpc" id="L514" title="1 of 2 branches missed.">        SvgRaster.Background bg = background == null ? SvgRaster.Background.WHITE : background.raster();</span>
-<span class="fc bfc" id="L515" title="All 2 branches covered.">        byte[] png = name.endsWith(&quot;.png&quot;) ? ThToolClipboard.png(content, &quot;--output &quot; + file, bg)</span>
-<span class="fc bfc" id="L516" title="All 2 branches covered.">            : name.endsWith(&quot;.ico&quot;) ? ThToolClipboard.ico(content, &quot;--output &quot; + file, bg) : null;</span>
+<span class="pc bpc" id="L530" title="1 of 2 branches missed.">        String name = file.getFileName() == null ? &quot;&quot; : file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L531" title="1 of 2 branches missed.">        SvgRaster.Background bg = background == null ? SvgRaster.Background.WHITE : background.raster();</span>
+<span class="fc bfc" id="L532" title="All 2 branches covered.">        byte[] png = name.endsWith(&quot;.png&quot;) ? ThToolClipboard.png(content, &quot;--output &quot; + file, bg)</span>
+<span class="fc bfc" id="L533" title="All 2 branches covered.">            : name.endsWith(&quot;.ico&quot;) ? ThToolClipboard.ico(content, &quot;--output &quot; + file, bg) : null;</span>
         try {
-<span class="fc" id="L518">            Path parent = file.toAbsolutePath().getParent();</span>
-<span class="pc bpc" id="L519" title="1 of 2 branches missed.">            if (parent != null) {</span>
-<span class="fc" id="L520">                Files.createDirectories(parent);</span>
+<span class="fc" id="L535">            Path parent = file.toAbsolutePath().getParent();</span>
+<span class="pc bpc" id="L536" title="1 of 2 branches missed.">            if (parent != null) {</span>
+<span class="fc" id="L537">                Files.createDirectories(parent);</span>
             }
-<span class="fc bfc" id="L522" title="All 2 branches covered.">            if (png != null) {</span>
-<span class="fc" id="L523">                Files.write(file, png);</span>
+<span class="fc bfc" id="L539" title="All 2 branches covered.">            if (png != null) {</span>
+<span class="fc" id="L540">                Files.write(file, png);</span>
             } else {
-<span class="fc" id="L525">                Files.writeString(file, content);</span>
+<span class="fc" id="L542">                Files.writeString(file, content);</span>
             }
-<span class="nc" id="L527">        } catch (IOException ex) {</span>
-<span class="nc" id="L528">            throw new ThToolException(&quot;cannot write '&quot; + file + &quot;': &quot; + ex.getMessage(),</span>
+<span class="nc" id="L544">        } catch (IOException ex) {</span>
+<span class="nc" id="L545">            throw new ThToolException(&quot;cannot write '&quot; + file + &quot;': &quot; + ex.getMessage(),</span>
                 &quot;check that the directory is writable&quot;, ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
-<span class="fc" id="L530">        }</span>
-<span class="fc" id="L531">    }</span>
+<span class="fc" id="L547">        }</span>
+<span class="fc" id="L548">    }</span>
 
     // --------------------------------------------------------------------------------------------
 
     private static void logInfo(String formatString, IOSupplier&lt;?&gt;... formatArgs) {
-<span class="fc" id="L536">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
-<span class="fc" id="L537">    }</span>
+<span class="fc" id="L553">        log.atInfo().log(() -&gt; String.format(formatString, Arrays.stream(formatArgs).map(Uncheck::get).toArray()));</span>
+<span class="fc" id="L554">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

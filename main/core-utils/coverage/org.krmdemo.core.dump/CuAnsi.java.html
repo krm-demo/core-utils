@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuAnsi.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · a299cf43</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">CuAnsi.java</span></div><h1>CuAnsi.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CuAnsi.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 9c1039e5</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">CuAnsi.java</span></div><h1>CuAnsi.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
 
 import org.krmdemo.core.plot.SvgScope;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -336,7 +336,7 @@ public final class CuAnsi {
 <span class="fc bfc" id="L336" title="All 2 branches covered.">        if (options.palette() != null) {</span>
 <span class="fc" id="L337">            return options.palette();</span>
         }
-<span class="pc bpc" id="L339" title="1 of 4 branches missed.">        if (options.skin() != null &amp;&amp; options.skin().palette() != null) {</span>
+<span class="fc bfc" id="L339" title="All 4 branches covered.">        if (options.skin() != null &amp;&amp; options.skin().palette() != null) {</span>
 <span class="fc" id="L340">            return options.skin().palette();</span>
         }
 <span class="fc bfc" id="L342" title="All 2 branches covered.">        return luminance(shownTheme().background()) &lt; 0.5 ? Palette.DARK : Palette.LIGHT;</span>
@@ -944,98 +944,176 @@ public final class CuAnsi {
     public String svg() {
 <span class="fc" id="L945">        DumpTheme theme = shownTheme();</span>
 <span class="fc" id="L946">        int fontSize = options.fontSize();</span>
-<span class="fc bfc" id="L947" title="All 2 branches covered.">        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))</span>
-<span class="fc" id="L948">            .flatMap(List::stream).mapToInt(line -&gt; line.stream().mapToInt(Span::length).sum()).max().orElse(0);</span>
-<span class="fc" id="L949">        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns,</span>
-<span class="fc bfc" id="L950" title="All 2 branches covered.">            steps == null ? lines.size() : steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0),</span>
-<span class="fc" id="L951">            options.skin());</span>
-<span class="fc" id="L952">        StringBuilder head = frame.open(&quot;terminal output&quot;, text());</span>
-<span class="fc" id="L953">        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);</span>
-<span class="fc" id="L954">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc" id="L955">        sb.append(&quot;&lt;g class=\&quot;cu-ansi\&quot; style=\&quot;fill:&quot;).append(theme.cssForeground()).append(&quot;\&quot;&gt;\n&quot;);</span>
-<span class="fc bfc" id="L956" title="All 2 branches covered.">        if (steps != null) {</span>
-<span class="fc" id="L957">            return animatedSvg(head, sb, frame, glyphs);</span>
+<span class="fc" id="L947">        TerminalSvg frame = frame();</span>
+<span class="fc" id="L948">        StringBuilder head = frame.open(&quot;terminal output&quot;, text());</span>
+<span class="fc" id="L949">        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);</span>
+<span class="fc" id="L950">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L951">        sb.append(&quot;&lt;g class=\&quot;cu-ansi\&quot; style=\&quot;fill:&quot;).append(theme.cssForeground()).append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc bfc" id="L952" title="All 2 branches covered.">        if (steps != null) {</span>
+<span class="fc" id="L953">            return animatedSvg(head, sb, frame, glyphs);</span>
         }
-<span class="fc bfc" id="L959" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="fc" id="L960">            appendLine(sb, lines.get(i), frame.baseline(i), frame, glyphs);</span>
-<span class="fc" id="L961">            sb.append('\n');</span>
+<span class="fc" id="L955">        return stillSvg(head, sb, frame, glyphs, lines);</span>
+    }
+
+    /** the picture of one screen, in the frame given */
+    private String stillSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs,
+                            List&lt;List&lt;Span&gt;&gt; screen) {
+<span class="fc bfc" id="L961" title="All 2 branches covered.">        for (int i = 0; i &lt; screen.size(); i++) {</span>
+<span class="fc" id="L962">            appendLine(sb, screen.get(i), frame.baseline(i), frame, glyphs);</span>
+<span class="fc" id="L963">            sb.append('\n');</span>
         }
-<span class="fc" id="L963">        String defs = glyphs.defs();</span>
-<span class="pc bpc" id="L964" title="1 of 2 branches missed.">        return SvgScope.svgScope(head.append(defs).append(defs.isEmpty() ? &quot;&quot; : &quot;\n&quot;).append(sb).append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;)</span>
-<span class="fc" id="L965">            .toString());</span>
+<span class="fc" id="L965">        String defs = glyphs.defs();</span>
+<span class="pc bpc" id="L966" title="1 of 2 branches missed.">        return SvgScope.svgScope(head.append(defs).append(defs.isEmpty() ? &quot;&quot; : &quot;\n&quot;).append(sb).append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;)</span>
+<span class="fc" id="L967">            .toString());</span>
+    }
+
+    /** the frame of the picture: as wide as the longest line of any step, as high as the most lines of any step */
+    private TerminalSvg frame() {
+<span class="fc" id="L972">        DumpTheme theme = shownTheme();</span>
+<span class="fc bfc" id="L973" title="All 2 branches covered.">        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))</span>
+<span class="fc" id="L974">            .flatMap(List::stream).mapToInt(line -&gt; line.stream().mapToInt(Span::length).sum()).max().orElse(0);</span>
+<span class="fc" id="L975">        return new TerminalSvg(theme, options.fontSize(), options.terminalTitle(), columns,</span>
+<span class="fc bfc" id="L976" title="All 2 branches covered.">            steps == null ? lines.size() : steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0),</span>
+<span class="fc bfc" id="L977" title="All 2 branches covered.">            options.skin(), luminance(options.theme().background()) &lt; 0.5);</span>
+    }
+
+    /** the still picture of one screen in the frame of the whole recording */
+    private String screenSvg(List&lt;List&lt;Span&gt;&gt; screen) {
+<span class="fc" id="L982">        TerminalSvg frame = frame();</span>
+<span class="fc" id="L983">        StringBuilder head = frame.open(&quot;terminal output&quot;, text());</span>
+<span class="fc" id="L984">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L985">        sb.append(&quot;&lt;g class=\&quot;cu-ansi\&quot; style=\&quot;fill:&quot;).append(shownTheme().cssForeground()).append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L986">        return stillSvg(head, sb, frame, new SvgText.MonoGlyphs(options.fontSize()), screen);</span>
+    }
+
+    // --------------------------------------------- GIF ---------------------------------------------
+
+    /** how long the poster frame (the last screen) is shown before the playback, in seconds */
+    static final double POSTER = 1.5;
+
+    /**
+     * @return {@link #gif(double, boolean) gif(1, true)}
+     */
+    public byte[] gif() {
+<span class="fc" id="L998">        return gif(1, true);</span>
+    }
+
+    /**
+     * An animated GIF of the playback (pure Java: {@link CuGif}), for places that show no SVG: mail, chats, slides.
+     * Frame by frame as {@link #svg()} plays it: each step for its time, the last screen for {@link #HOLD} seconds;
+     * it loops forever. A still text gives a GIF of one frame.
+     *
+     * @param scale  pixels per SVG unit (1: the size of the SVG; 2: sharp on high density screens, four times
+     *               the pixels)
+     * @param poster whether the first frame is the last screen, for {@link #POSTER} seconds: a mail program that
+     *               shows the first frame only (Outlook on the desktop) shows the result, not an empty window
+     * @return the GIF file
+     */
+    public byte[] gif(double scale, boolean poster) {
+<span class="pc bpc" id="L1013" title="1 of 4 branches missed.">        if (!(scale &gt; 0) || scale &gt; 4) {</span>
+<span class="fc" id="L1014">            throw new IllegalArgumentException(&quot;gif: the scale must be more than 0 and at most 4, not &quot; + scale);</span>
+        }
+<span class="fc" id="L1016">        List&lt;CuGif.Frame&gt; frames = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L1017">        int width = 0;</span>
+<span class="fc" id="L1018">        int height = 0;</span>
+<span class="fc bfc" id="L1019" title="All 2 branches covered.">        List&lt;Step&gt; shown = steps == null ? List.of(new Step(0, lines)) : steps;</span>
+<span class="fc bfc" id="L1020" title="All 4 branches covered.">        if (poster &amp;&amp; steps != null) {</span>
+<span class="fc" id="L1021">            org.krmdemo.core.plot.SvgRaster.Image last = org.krmdemo.core.plot.SvgRaster.rasterize(</span>
+<span class="fc" id="L1022">                screenSvg(shown.getLast().lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);</span>
+<span class="fc" id="L1023">            frames.add(new CuGif.Frame(last.argb(), POSTER));</span>
+        }
+<span class="fc bfc" id="L1025" title="All 2 branches covered.">        for (int i = 0; i &lt; shown.size(); i++) {</span>
+<span class="fc" id="L1026">            org.krmdemo.core.plot.SvgRaster.Image image = org.krmdemo.core.plot.SvgRaster.rasterize(</span>
+<span class="fc" id="L1027">                screenSvg(shown.get(i).lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);</span>
+<span class="fc" id="L1028">            width = image.width();</span>
+<span class="fc" id="L1029">            height = image.height();</span>
+<span class="fc bfc" id="L1030" title="All 2 branches covered.">            double seconds = i + 1 &lt; shown.size() ? shown.get(i + 1).time() - shown.get(i).time() : HOLD;</span>
+<span class="fc" id="L1031">            frames.add(new CuGif.Frame(image.argb(), seconds));</span>
+        }
+        // the edges of the rounded corners are drawn on the border of the window (or on its background)
+<span class="pc bpc" id="L1034" title="1 of 2 branches missed.">        String[] window = options.skin() == null ? null</span>
+<span class="pc bnc" id="L1035" title="All 2 branches missed.">            : options.skin().colors(luminance(options.theme().background()) &lt; 0.5);</span>
+<span class="pc bpc" id="L1036" title="1 of 2 branches missed.">        String matte = window != null ? window[3] : shownTheme().background();</span>
+        int rgb;
+        try {
+<span class="pc bpc" id="L1039" title="1 of 2 branches missed.">            rgb = matte.matches(&quot;#[0-9a-fA-F]{6}&quot;) ? Integer.parseInt(matte.substring(1), 16) : 0xFFFFFF;</span>
+<span class="nc" id="L1040">        } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L1041">            rgb = 0xFFFFFF;</span>
+<span class="fc" id="L1042">        }</span>
+<span class="fc" id="L1043">        return CuGif.encode(width, height, frames, rgb);</span>
     }
 
     /** draws one line of spans at the baseline y */
     private void appendLine(StringBuilder sb, List&lt;Span&gt; line, double y, TerminalSvg frame,
                             SvgText.MonoGlyphs glyphs) {
-<span class="fc" id="L971">        DumpTheme theme = shownTheme();</span>
-<span class="fc" id="L972">        int fontSize = options.fontSize();</span>
-<span class="fc bfc" id="L973" title="All 2 branches covered.">        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;</span>
-<span class="fc" id="L974">        int column = 0;</span>
-<span class="fc bfc" id="L975" title="All 2 branches covered.">        for (Span span : line) {</span>
-<span class="fc" id="L976">            Style style = span.style();</span>
-<span class="fc" id="L977">            Look look = look(style);</span>
-<span class="fc" id="L978">            double x = frame.x(column);</span>
-<span class="fc" id="L979">            double w = span.length() * frame.charWidth();</span>
-<span class="fc" id="L980">            List&lt;String&gt; bgClasses = look.classes().stream().filter(c -&gt; c.startsWith(&quot;cu-ansi-bg-&quot;)).toList();</span>
-<span class="fc bfc" id="L981" title="All 4 branches covered.">            if (look.bg() != null || !bgClasses.isEmpty()) {</span>
+<span class="fc" id="L1049">        DumpTheme theme = shownTheme();</span>
+<span class="fc" id="L1050">        int fontSize = options.fontSize();</span>
+<span class="fc bfc" id="L1051" title="All 2 branches covered.">        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;</span>
+<span class="fc" id="L1052">        int column = 0;</span>
+<span class="fc bfc" id="L1053" title="All 2 branches covered.">        for (Span span : line) {</span>
+<span class="fc" id="L1054">            Style style = span.style();</span>
+<span class="fc" id="L1055">            Look look = look(style);</span>
+<span class="fc" id="L1056">            double x = frame.x(column);</span>
+<span class="fc" id="L1057">            double w = span.length() * frame.charWidth();</span>
+<span class="fc" id="L1058">            List&lt;String&gt; bgClasses = look.classes().stream().filter(c -&gt; c.startsWith(&quot;cu-ansi-bg-&quot;)).toList();</span>
+<span class="fc bfc" id="L1059" title="All 4 branches covered.">            if (look.bg() != null || !bgClasses.isEmpty()) {</span>
                 // neighbouring backgrounds share their edges exactly, without seams between them
-<span class="fc" id="L983">                double left = Math.round(x * 10) / 10.0;</span>
-<span class="fc" id="L984">                double right = Math.round((x + w) * 10) / 10.0;</span>
-<span class="fc" id="L985">                sb.append(String.format(Locale.ROOT,</span>
+<span class="fc" id="L1061">                double left = Math.round(x * 10) / 10.0;</span>
+<span class="fc" id="L1062">                double right = Math.round((x + w) * 10) / 10.0;</span>
+<span class="fc" id="L1063">                sb.append(String.format(Locale.ROOT,</span>
                     &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.1f\&quot; shape-rendering=\&quot;crispEdges\&quot;&quot;,
-<span class="fc" id="L987">                    left, y - fontSize * 0.95, right - left, frame.lineHeight()));</span>
-<span class="fc bfc" id="L988" title="All 2 branches covered.">                sb.append(look.bg() != null ? &quot; style=\&quot;fill:&quot; + look.bg() + &quot;\&quot;&quot;</span>
-<span class="fc" id="L989">                    : &quot; class=\&quot;&quot; + String.join(&quot; &quot;, bgClasses) + &quot;\&quot;&quot;).append(&quot;/&gt;&quot;);</span>
+<span class="fc" id="L1065">                    left, y - fontSize * 0.95, right - left, frame.lineHeight()));</span>
+<span class="fc bfc" id="L1066" title="All 2 branches covered.">                sb.append(look.bg() != null ? &quot; style=\&quot;fill:&quot; + look.bg() + &quot;\&quot;&quot;</span>
+<span class="fc" id="L1067">                    : &quot; class=\&quot;&quot; + String.join(&quot; &quot;, bgClasses) + &quot;\&quot;&quot;).append(&quot;/&gt;&quot;);</span>
             }
-<span class="fc bfc" id="L991" title="All 2 branches covered.">            List&lt;String&gt; textClasses = look.classes().stream().filter(c -&gt; !c.startsWith(&quot;cu-ansi-bg-&quot;)).toList();</span>
-<span class="fc bfc" id="L992" title="All 2 branches covered.">            String fill = look.fg() != null ? look.fg() : theme.cssForeground();</span>
-<span class="fc" id="L993">            StringBuilder attrs = new StringBuilder();</span>
-<span class="fc bfc" id="L994" title="All 2 branches covered.">            if (!textClasses.isEmpty()) {</span>
-<span class="fc" id="L995">                attrs.append(&quot;class=\&quot;&quot;).append(String.join(&quot; &quot;, textClasses)).append(&quot;\&quot; &quot;);</span>
+<span class="fc bfc" id="L1069" title="All 2 branches covered.">            List&lt;String&gt; textClasses = look.classes().stream().filter(c -&gt; !c.startsWith(&quot;cu-ansi-bg-&quot;)).toList();</span>
+<span class="fc bfc" id="L1070" title="All 2 branches covered.">            String fill = look.fg() != null ? look.fg() : theme.cssForeground();</span>
+<span class="fc" id="L1071">            StringBuilder attrs = new StringBuilder();</span>
+<span class="fc bfc" id="L1072" title="All 2 branches covered.">            if (!textClasses.isEmpty()) {</span>
+<span class="fc" id="L1073">                attrs.append(&quot;class=\&quot;&quot;).append(String.join(&quot; &quot;, textClasses)).append(&quot;\&quot; &quot;);</span>
             }
-<span class="fc" id="L997">            StringBuilder css = new StringBuilder();</span>
-<span class="fc bfc" id="L998" title="All 2 branches covered.">            if (look.fg() != null) {</span>
-<span class="fc" id="L999">                css.append(&quot;fill:&quot;).append(look.fg());</span>
+<span class="fc" id="L1075">            StringBuilder css = new StringBuilder();</span>
+<span class="fc bfc" id="L1076" title="All 2 branches covered.">            if (look.fg() != null) {</span>
+<span class="fc" id="L1077">                css.append(&quot;fill:&quot;).append(look.fg());</span>
             }
-<span class="fc bfc" id="L1001" title="All 4 branches covered.">            if (!classes &amp;&amp; style.bold()) {</span>
-<span class="fc bfc" id="L1002" title="All 2 branches covered.">                css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;stroke:&quot;).append(fill)</span>
-<span class="fc" id="L1003">                    .append(String.format(Locale.ROOT, &quot;;stroke-width:%.2f&quot;, fontSize * 0.04));</span>
+<span class="fc bfc" id="L1079" title="All 4 branches covered.">            if (!classes &amp;&amp; style.bold()) {</span>
+<span class="fc bfc" id="L1080" title="All 2 branches covered.">                css.append(css.isEmpty() ? &quot;&quot; : &quot;;&quot;).append(&quot;stroke:&quot;).append(fill)</span>
+<span class="fc" id="L1081">                    .append(String.format(Locale.ROOT, &quot;;stroke-width:%.2f&quot;, fontSize * 0.04));</span>
             }
-<span class="fc bfc" id="L1005" title="All 2 branches covered.">            if (!css.isEmpty()) {</span>
-<span class="fc" id="L1006">                attrs.append(&quot;style=\&quot;&quot;).append(css).append(&quot;\&quot; &quot;);</span>
+<span class="fc bfc" id="L1083" title="All 2 branches covered.">            if (!css.isEmpty()) {</span>
+<span class="fc" id="L1084">                attrs.append(&quot;style=\&quot;&quot;).append(css).append(&quot;\&quot; &quot;);</span>
             }
-<span class="fc bfc" id="L1008" title="All 4 branches covered.">            if (!classes &amp;&amp; style.dim()) {</span>
-<span class="fc" id="L1009">                attrs.append(&quot;opacity=\&quot;0.6\&quot; &quot;);</span>
+<span class="fc bfc" id="L1086" title="All 4 branches covered.">            if (!classes &amp;&amp; style.dim()) {</span>
+<span class="fc" id="L1087">                attrs.append(&quot;opacity=\&quot;0.6\&quot; &quot;);</span>
             }
-<span class="fc bfc" id="L1011" title="All 2 branches covered.">            if (style.italic()) {</span>
-<span class="fc" id="L1012">                attrs.append(String.format(Locale.ROOT, &quot;transform=\&quot;matrix(1 0 -0.2 1 %.2f 0)\&quot; &quot;, 0.2 * y));</span>
+<span class="fc bfc" id="L1089" title="All 2 branches covered.">            if (style.italic()) {</span>
+<span class="fc" id="L1090">                attrs.append(String.format(Locale.ROOT, &quot;transform=\&quot;matrix(1 0 -0.2 1 %.2f 0)\&quot; &quot;, 0.2 * y));</span>
             }
-<span class="fc" id="L1014">            sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));</span>
-<span class="fc bfc" id="L1015" title="All 2 branches covered.">            if (style.underline()) {</span>
-<span class="fc" id="L1016">                sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));</span>
+<span class="fc" id="L1092">            sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));</span>
+<span class="fc bfc" id="L1093" title="All 2 branches covered.">            if (style.underline()) {</span>
+<span class="fc" id="L1094">                sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));</span>
             }
-<span class="fc bfc" id="L1018" title="All 2 branches covered.">            if (style.strike()) {</span>
-<span class="fc" id="L1019">                sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));</span>
+<span class="fc bfc" id="L1096" title="All 2 branches covered.">            if (style.strike()) {</span>
+<span class="fc" id="L1097">                sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));</span>
             }
-<span class="fc" id="L1021">            column += span.length();</span>
-<span class="fc" id="L1022">        }</span>
-<span class="fc" id="L1023">    }</span>
+<span class="fc" id="L1099">            column += span.length();</span>
+<span class="fc" id="L1100">        }</span>
+<span class="fc" id="L1101">    }</span>
 
     private static String line(double x, double y, double w, int fontSize, Look look, List&lt;String&gt; textClasses,
                                boolean classes) {
-<span class="fc bfc" id="L1027" title="All 2 branches covered.">        String paint = look.fg() != null ? &quot; style=\&quot;fill:&quot; + look.fg() + &quot;\&quot;&quot;</span>
-<span class="pc bpc" id="L1028" title="1 of 4 branches missed.">            : classes &amp;&amp; !textClasses.isEmpty() ? &quot; class=\&quot;&quot; + String.join(&quot; &quot;, textClasses) + &quot;\&quot;&quot; : &quot;&quot;;</span>
-<span class="fc" id="L1029">        return String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.2f\&quot;%s/&gt;&quot;,</span>
-<span class="fc" id="L1030">            x, y, w, fontSize * 0.07, paint);</span>
+<span class="fc bfc" id="L1105" title="All 2 branches covered.">        String paint = look.fg() != null ? &quot; style=\&quot;fill:&quot; + look.fg() + &quot;\&quot;&quot;</span>
+<span class="pc bpc" id="L1106" title="1 of 4 branches missed.">            : classes &amp;&amp; !textClasses.isEmpty() ? &quot; class=\&quot;&quot; + String.join(&quot; &quot;, textClasses) + &quot;\&quot;&quot; : &quot;&quot;;</span>
+<span class="fc" id="L1107">        return String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;%.1f\&quot; y=\&quot;%.1f\&quot; width=\&quot;%.1f\&quot; height=\&quot;%.2f\&quot;%s/&gt;&quot;,</span>
+<span class="fc" id="L1108">            x, y, w, fontSize * 0.07, paint);</span>
     }
 
     /**
      * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src=&quot;...&quot;&gt;}
      */
     public String svgDataUri() {
-<span class="fc" id="L1037">        return &quot;data:image/svg+xml;base64,&quot; +</span>
-<span class="fc" id="L1038">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L1115">        return &quot;data:image/svg+xml;base64,&quot; +</span>
+<span class="fc" id="L1116">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
     }
 
     // ------------------------------------------- playback -------------------------------------------
@@ -1061,53 +1139,53 @@ public final class CuAnsi {
      * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3
      */
     public static CuAnsi cast(String asciicast) {
-<span class="fc" id="L1064">        Objects.requireNonNull(asciicast, &quot;asciicast&quot;);</span>
-<span class="fc" id="L1065">        ObjectMapper mapper = new ObjectMapper();</span>
-<span class="pc bpc" id="L1066" title="1 of 2 branches missed.">        List&lt;String&gt; rows = asciicast.lines().filter(line -&gt; !line.isBlank()).toList();</span>
-<span class="pc bpc" id="L1067" title="1 of 4 branches missed.">        if (rows.isEmpty() || !isCast(asciicast)) {</span>
-<span class="fc" id="L1068">            throw new IllegalArgumentException(&quot;not an asciicast: the first line must be a JSON object with &quot;</span>
+<span class="fc" id="L1142">        Objects.requireNonNull(asciicast, &quot;asciicast&quot;);</span>
+<span class="fc" id="L1143">        ObjectMapper mapper = new ObjectMapper();</span>
+<span class="pc bpc" id="L1144" title="1 of 2 branches missed.">        List&lt;String&gt; rows = asciicast.lines().filter(line -&gt; !line.isBlank()).toList();</span>
+<span class="pc bpc" id="L1145" title="1 of 4 branches missed.">        if (rows.isEmpty() || !isCast(asciicast)) {</span>
+<span class="fc" id="L1146">            throw new IllegalArgumentException(&quot;not an asciicast: the first line must be a JSON object with &quot;</span>
                 + &quot;\&quot;version\&quot;: 2 or 3 (asciinema rec demo.cast)&quot;);
         }
-<span class="fc" id="L1071">        JsonNode header = read(mapper, rows.getFirst(), 1);</span>
-<span class="fc" id="L1072">        int version = header.path(&quot;version&quot;).asInt();</span>
-<span class="fc bfc" id="L1073" title="All 2 branches covered.">        double idle = header.path(&quot;idle_time_limit&quot;).isNumber() ? header.path(&quot;idle_time_limit&quot;).asDouble() : 2;</span>
-<span class="fc" id="L1074">        TerminalSkin skin = TerminalSkin.byId(header.path(&quot;env&quot;).path(&quot;TH_TOOL_SKIN&quot;).asText(&quot;&quot;)).orElse(null);</span>
-<span class="fc bfc" id="L1075" title="All 2 branches covered.">        String title = header.path(&quot;title&quot;).isTextual() ? header.path(&quot;title&quot;).asText() : null;</span>
-<span class="fc" id="L1076">        boolean dark = &quot;dark&quot;.equals(header.path(&quot;env&quot;).path(&quot;TH_TOOL_THEME&quot;).asText(&quot;&quot;));</span>
-<span class="fc" id="L1077">        List&lt;Double&gt; at = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L1078">        List&lt;String&gt; chunks = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L1079">        double time = 0;</span>
-<span class="fc" id="L1080">        double last = 0;</span>
-<span class="fc bfc" id="L1081" title="All 2 branches covered.">        for (int i = 1; i &lt; rows.size(); i++) {</span>
-<span class="fc" id="L1082">            JsonNode event = read(mapper, rows.get(i), i + 1);</span>
-<span class="pc bpc" id="L1083" title="2 of 6 branches missed.">            if (!event.isArray() || event.size() &lt; 3 || !event.get(0).isNumber()) {</span>
-<span class="fc" id="L1084">                throw new IllegalArgumentException(&quot;asciicast, line &quot; + (i + 1) + &quot;: an event is [time, code, data], not &quot;</span>
-<span class="fc" id="L1085">                    + rows.get(i));</span>
+<span class="fc" id="L1149">        JsonNode header = read(mapper, rows.getFirst(), 1);</span>
+<span class="fc" id="L1150">        int version = header.path(&quot;version&quot;).asInt();</span>
+<span class="fc bfc" id="L1151" title="All 2 branches covered.">        double idle = header.path(&quot;idle_time_limit&quot;).isNumber() ? header.path(&quot;idle_time_limit&quot;).asDouble() : 2;</span>
+<span class="fc" id="L1152">        TerminalSkin skin = TerminalSkin.byId(header.path(&quot;env&quot;).path(&quot;TH_TOOL_SKIN&quot;).asText(&quot;&quot;)).orElse(null);</span>
+<span class="fc bfc" id="L1153" title="All 2 branches covered.">        String title = header.path(&quot;title&quot;).isTextual() ? header.path(&quot;title&quot;).asText() : null;</span>
+<span class="fc" id="L1154">        boolean dark = &quot;dark&quot;.equals(header.path(&quot;env&quot;).path(&quot;TH_TOOL_THEME&quot;).asText(&quot;&quot;));</span>
+<span class="fc" id="L1155">        List&lt;Double&gt; at = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L1156">        List&lt;String&gt; chunks = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L1157">        double time = 0;</span>
+<span class="fc" id="L1158">        double last = 0;</span>
+<span class="fc bfc" id="L1159" title="All 2 branches covered.">        for (int i = 1; i &lt; rows.size(); i++) {</span>
+<span class="fc" id="L1160">            JsonNode event = read(mapper, rows.get(i), i + 1);</span>
+<span class="pc bpc" id="L1161" title="2 of 6 branches missed.">            if (!event.isArray() || event.size() &lt; 3 || !event.get(0).isNumber()) {</span>
+<span class="fc" id="L1162">                throw new IllegalArgumentException(&quot;asciicast, line &quot; + (i + 1) + &quot;: an event is [time, code, data], not &quot;</span>
+<span class="fc" id="L1163">                    + rows.get(i));</span>
             }
             // version 2 gives the time since the start, version 3 the time since the previous event
-<span class="fc bfc" id="L1088" title="All 2 branches covered.">            double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;</span>
-<span class="fc" id="L1089">            last = event.get(0).asDouble();</span>
-<span class="fc" id="L1090">            time += Math.max(0, Math.min(gap, idle));</span>
-<span class="fc bfc" id="L1091" title="All 2 branches covered.">            if (&quot;o&quot;.equals(event.get(1).asText())) {</span>
-<span class="fc" id="L1092">                at.add(time);</span>
-<span class="fc" id="L1093">                chunks.add(event.get(2).asText());</span>
+<span class="fc bfc" id="L1166" title="All 2 branches covered.">            double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;</span>
+<span class="fc" id="L1167">            last = event.get(0).asDouble();</span>
+<span class="fc" id="L1168">            time += Math.max(0, Math.min(gap, idle));</span>
+<span class="fc bfc" id="L1169" title="All 2 branches covered.">            if (&quot;o&quot;.equals(event.get(1).asText())) {</span>
+<span class="fc" id="L1170">                at.add(time);</span>
+<span class="fc" id="L1171">                chunks.add(event.get(2).asText());</span>
             }
         }
         // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a
         // recording of th-tool record read a pipe, whose writer knew no width (its lines stay as long as they were)
-<span class="fc" id="L1098">        boolean pipe = header.path(&quot;env&quot;).has(&quot;TH_TOOL_SKIN&quot;);</span>
-<span class="fc bfc" id="L1099" title="All 2 branches covered.">        CuAnsi played = played(at, chunks, pipe ? 0 : header.path(&quot;width&quot;).asInt(0),</span>
-<span class="fc bfc" id="L1100" title="All 2 branches covered.">            pipe ? 0 : header.path(&quot;height&quot;).asInt(0));</span>
-<span class="fc bfc" id="L1101" title="All 2 branches covered.">        if (dark) {</span>
-<span class="fc" id="L1102">            played = played.theme(DumpTheme.DARK);</span>
+<span class="fc" id="L1176">        boolean pipe = header.path(&quot;env&quot;).has(&quot;TH_TOOL_SKIN&quot;);</span>
+<span class="fc bfc" id="L1177" title="All 2 branches covered.">        CuAnsi played = played(at, chunks, pipe ? 0 : header.path(&quot;width&quot;).asInt(0),</span>
+<span class="fc bfc" id="L1178" title="All 2 branches covered.">            pipe ? 0 : header.path(&quot;height&quot;).asInt(0));</span>
+<span class="fc bfc" id="L1179" title="All 2 branches covered.">        if (dark) {</span>
+<span class="fc" id="L1180">            played = played.theme(DumpTheme.DARK);</span>
         }
-<span class="fc bfc" id="L1104" title="All 2 branches covered.">        if (skin != null) {</span>
-<span class="fc" id="L1105">            played = played.skin(skin);   // a recording of th-tool record keeps its window, its theme and its title</span>
-<span class="fc bfc" id="L1106" title="All 2 branches covered.">            if (title != null) {</span>
-<span class="fc" id="L1107">                played = played.terminal(title);</span>
+<span class="fc bfc" id="L1182" title="All 2 branches covered.">        if (skin != null) {</span>
+<span class="fc" id="L1183">            played = played.skin(skin);   // a recording of th-tool record keeps its window, its theme and its title</span>
+<span class="fc bfc" id="L1184" title="All 2 branches covered.">            if (title != null) {</span>
+<span class="fc" id="L1185">                played = played.terminal(title);</span>
             }
         }
-<span class="fc" id="L1110">        return played;</span>
+<span class="fc" id="L1188">        return played;</span>
     }
 
     /**
@@ -1115,15 +1193,15 @@ public final class CuAnsi {
      * @return whether it looks like an asciinema recording (its first line a JSON object with a {@code version})
      */
     public static boolean isCast(String text) {
-<span class="fc" id="L1118">        String first = text.strip().lines().findFirst().orElse(&quot;&quot;);</span>
-<span class="fc bfc" id="L1119" title="All 4 branches covered.">        return first.startsWith(&quot;{&quot;) &amp;&amp; first.matches(&quot;\\{.*\&quot;version\&quot;\\s*:\\s*[23]\\b.*\\}&quot;);</span>
+<span class="fc" id="L1196">        String first = text.strip().lines().findFirst().orElse(&quot;&quot;);</span>
+<span class="fc bfc" id="L1197" title="All 4 branches covered.">        return first.startsWith(&quot;{&quot;) &amp;&amp; first.matches(&quot;\\{.*\&quot;version\&quot;\\s*:\\s*[23]\\b.*\\}&quot;);</span>
     }
 
     private static JsonNode read(ObjectMapper mapper, String row, int lineNo) {
         try {
-<span class="fc" id="L1124">            return mapper.readTree(row);</span>
-<span class="fc" id="L1125">        } catch (IOException ex) {</span>
-<span class="fc" id="L1126">            throw new IllegalArgumentException(&quot;asciicast, line &quot; + lineNo + &quot;: not JSON: &quot; + row, ex);</span>
+<span class="fc" id="L1202">            return mapper.readTree(row);</span>
+<span class="fc" id="L1203">        } catch (IOException ex) {</span>
+<span class="fc" id="L1204">            throw new IllegalArgumentException(&quot;asciicast, line &quot; + lineNo + &quot;: not JSON: &quot; + row, ex);</span>
         }
     }
 
@@ -1133,32 +1211,32 @@ public final class CuAnsi {
      *         them, and then the whole text for a while ({@link #HOLD} seconds) before it starts again
      */
     public CuAnsi typed(double secondsPerLine) {
-<span class="pc bpc" id="L1136" title="1 of 4 branches missed.">        if (!(secondsPerLine &gt; 0) || secondsPerLine &gt; 60) {</span>
-<span class="fc" id="L1137">            throw new IllegalArgumentException(&quot;typed: the time per line must be more than 0 and at most 60 seconds, not &quot;</span>
+<span class="pc bpc" id="L1214" title="1 of 4 branches missed.">        if (!(secondsPerLine &gt; 0) || secondsPerLine &gt; 60) {</span>
+<span class="fc" id="L1215">            throw new IllegalArgumentException(&quot;typed: the time per line must be more than 0 and at most 60 seconds, not &quot;</span>
                 + secondsPerLine);
         }
-<span class="fc bfc" id="L1140" title="All 2 branches covered.">        if (lines.stream().allMatch(List::isEmpty)) {</span>
-<span class="fc" id="L1141">            return still();   // nothing to play</span>
+<span class="fc bfc" id="L1218" title="All 2 branches covered.">        if (lines.stream().allMatch(List::isEmpty)) {</span>
+<span class="fc" id="L1219">            return still();   // nothing to play</span>
         }
-<span class="fc" id="L1143">        List&lt;Step&gt; typed = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L1144" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="fc" id="L1145">            typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));</span>
+<span class="fc" id="L1221">        List&lt;Step&gt; typed = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L1222" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L1223">            typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));</span>
         }
-<span class="pc bpc" id="L1147" title="1 of 2 branches missed.">        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);</span>
+<span class="pc bpc" id="L1225" title="1 of 2 branches missed.">        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);</span>
     }
 
     /**
      * @return the same text without its timing: {@link #svg()} draws the last screen only
      */
     public CuAnsi still() {
-<span class="fc" id="L1154">        return new CuAnsi(lines, null, options);</span>
+<span class="fc" id="L1232">        return new CuAnsi(lines, null, options);</span>
     }
 
     /**
      * @return whether {@link #svg()} is animated (a recording, or {@link #typed(double)})
      */
     public boolean animated() {
-<span class="fc bfc" id="L1161" title="All 2 branches covered.">        return steps != null;</span>
+<span class="fc bfc" id="L1239" title="All 2 branches covered.">        return steps != null;</span>
     }
 
     /**
@@ -1166,41 +1244,41 @@ public final class CuAnsi {
      *         empty for a still text
      */
     public List&lt;Double&gt; stepTimes() {
-<span class="pc bpc" id="L1169" title="1 of 2 branches missed.">        return steps == null ? List.of() : steps.stream().map(Step::time).toList();</span>
+<span class="pc bpc" id="L1247" title="1 of 2 branches missed.">        return steps == null ? List.of() : steps.stream().map(Step::time).toList();</span>
     }
 
     /**
      * @return how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text
      */
     public double duration() {
-<span class="fc bfc" id="L1176" title="All 2 branches covered.">        return steps == null ? 0 : steps.getLast().time() + HOLD;</span>
+<span class="fc bfc" id="L1254" title="All 2 branches covered.">        return steps == null ? 0 : steps.getLast().time() + HOLD;</span>
     }
 
     /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */
     private static CuAnsi played(List&lt;Double&gt; at, List&lt;String&gt; chunks, int cols, int height) {
-<span class="fc" id="L1181">        StringBuilder all = new StringBuilder();</span>
-<span class="fc" id="L1182">        List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L1183" title="All 2 branches covered.">        for (int i = 0; i &lt; chunks.size(); i++) {</span>
-<span class="fc" id="L1184">            all.append(chunks.get(i));</span>
-<span class="fc bfc" id="L1185" title="All 4 branches covered.">            boolean merged = i + 1 &lt; chunks.size() &amp;&amp; at.get(i + 1) - at.get(i) &lt; STEP;</span>
-<span class="fc bfc" id="L1186" title="All 2 branches covered.">            if (!merged) {</span>
-<span class="fc" id="L1187">                List&lt;List&lt;Span&gt;&gt; screen = parse(all.toString(), cols, height);</span>
-<span class="fc" id="L1188">                double t = Math.round(at.get(i) / STEP) * STEP;</span>
-<span class="fc bfc" id="L1189" title="All 4 branches covered.">                if (!steps.isEmpty() &amp;&amp; steps.getLast().lines().equals(screen)) {</span>
-<span class="fc" id="L1190">                    continue;</span>
+<span class="fc" id="L1259">        StringBuilder all = new StringBuilder();</span>
+<span class="fc" id="L1260">        List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L1261" title="All 2 branches covered.">        for (int i = 0; i &lt; chunks.size(); i++) {</span>
+<span class="fc" id="L1262">            all.append(chunks.get(i));</span>
+<span class="fc bfc" id="L1263" title="All 4 branches covered.">            boolean merged = i + 1 &lt; chunks.size() &amp;&amp; at.get(i + 1) - at.get(i) &lt; STEP;</span>
+<span class="fc bfc" id="L1264" title="All 2 branches covered.">            if (!merged) {</span>
+<span class="fc" id="L1265">                List&lt;List&lt;Span&gt;&gt; screen = parse(all.toString(), cols, height);</span>
+<span class="fc" id="L1266">                double t = Math.round(at.get(i) / STEP) * STEP;</span>
+<span class="fc bfc" id="L1267" title="All 4 branches covered.">                if (!steps.isEmpty() &amp;&amp; steps.getLast().lines().equals(screen)) {</span>
+<span class="fc" id="L1268">                    continue;</span>
                 }
-<span class="pc bpc" id="L1192" title="1 of 4 branches missed.">                if (!steps.isEmpty() &amp;&amp; t &lt;= steps.getLast().time()) {</span>
-<span class="nc" id="L1193">                    steps.removeLast();</span>
+<span class="pc bpc" id="L1270" title="1 of 4 branches missed.">                if (!steps.isEmpty() &amp;&amp; t &lt;= steps.getLast().time()) {</span>
+<span class="nc" id="L1271">                    steps.removeLast();</span>
                 }
-<span class="fc" id="L1195">                steps.add(new Step(t, screen));</span>
+<span class="fc" id="L1273">                steps.add(new Step(t, screen));</span>
             }
         }
-<span class="fc bfc" id="L1198" title="All 2 branches covered.">        if (steps.size() &gt; MAX_STEPS) {</span>
-<span class="fc" id="L1199">            throw new IllegalArgumentException(&quot;the recording has &quot; + steps.size() + &quot; changes of the screen; &quot;</span>
+<span class="fc bfc" id="L1276" title="All 2 branches covered.">        if (steps.size() &gt; MAX_STEPS) {</span>
+<span class="fc" id="L1277">            throw new IllegalArgumentException(&quot;the recording has &quot; + steps.size() + &quot; changes of the screen; &quot;</span>
                 + MAX_STEPS + &quot; at most are drawn (record a shorter one, or with fewer updates of a progress bar)&quot;);
         }
-<span class="pc bpc" id="L1202" title="1 of 2 branches missed.">        List&lt;List&lt;Span&gt;&gt; last = steps.isEmpty() ? List.of() : steps.getLast().lines();</span>
-<span class="pc bpc" id="L1203" title="1 of 2 branches missed.">        return new CuAnsi(last, steps.isEmpty() ? null : steps, Options.DEFAULT);</span>
+<span class="pc bpc" id="L1280" title="1 of 2 branches missed.">        List&lt;List&lt;Span&gt;&gt; last = steps.isEmpty() ? List.of() : steps.getLast().lines();</span>
+<span class="pc bpc" id="L1281" title="1 of 2 branches missed.">        return new CuAnsi(last, steps.isEmpty() ? null : steps, Options.DEFAULT);</span>
     }
 
     /**
@@ -1209,56 +1287,56 @@ public final class CuAnsi {
      * without them) and with {@code prefers-reduced-motion: reduce}, the last screen stands still.
      */
     private String animatedSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs) {
-<span class="fc" id="L1212">        double total = duration();</span>
-<span class="fc" id="L1213">        Map&lt;String, String&gt; keyframes = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L1214">        StringBuilder css = new StringBuilder();</span>
-<span class="fc" id="L1215">        int rows = steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0);</span>
-<span class="fc bfc" id="L1216" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) {</span>
-<span class="fc" id="L1217">            List&lt;Span&gt; shown = null;</span>
-<span class="fc" id="L1218">            double from = 0;</span>
-<span class="fc bfc" id="L1219" title="All 2 branches covered.">            for (int k = 0; k &lt;= steps.size(); k++) {</span>
-<span class="fc bfc" id="L1220" title="All 2 branches covered.">                List&lt;Span&gt; now = k == steps.size() ? null</span>
-<span class="fc bfc" id="L1221" title="All 2 branches covered.">                    : row &lt; steps.get(k).lines().size() ? steps.get(k).lines().get(row) : null;</span>
-<span class="fc bfc" id="L1222" title="All 2 branches covered.">                double t = k == steps.size() ? total : steps.get(k).time();</span>
-<span class="fc bfc" id="L1223" title="All 4 branches covered.">                if (k &lt; steps.size() &amp;&amp; Objects.equals(now, shown)) {</span>
-<span class="fc" id="L1224">                    continue;</span>
+<span class="fc" id="L1290">        double total = duration();</span>
+<span class="fc" id="L1291">        Map&lt;String, String&gt; keyframes = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L1292">        StringBuilder css = new StringBuilder();</span>
+<span class="fc" id="L1293">        int rows = steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0);</span>
+<span class="fc bfc" id="L1294" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) {</span>
+<span class="fc" id="L1295">            List&lt;Span&gt; shown = null;</span>
+<span class="fc" id="L1296">            double from = 0;</span>
+<span class="fc bfc" id="L1297" title="All 2 branches covered.">            for (int k = 0; k &lt;= steps.size(); k++) {</span>
+<span class="fc bfc" id="L1298" title="All 2 branches covered.">                List&lt;Span&gt; now = k == steps.size() ? null</span>
+<span class="fc bfc" id="L1299" title="All 2 branches covered.">                    : row &lt; steps.get(k).lines().size() ? steps.get(k).lines().get(row) : null;</span>
+<span class="fc bfc" id="L1300" title="All 2 branches covered.">                double t = k == steps.size() ? total : steps.get(k).time();</span>
+<span class="fc bfc" id="L1301" title="All 4 branches covered.">                if (k &lt; steps.size() &amp;&amp; Objects.equals(now, shown)) {</span>
+<span class="fc" id="L1302">                    continue;</span>
                 }
-<span class="pc bpc" id="L1226" title="1 of 4 branches missed.">                if (shown != null &amp;&amp; !shown.isEmpty()) {</span>
-<span class="fc bfc" id="L1227" title="All 2 branches covered.">                    boolean last = k == steps.size();</span>
-<span class="fc bfc" id="L1228" title="All 2 branches covered.">                    String name = keyframes.computeIfAbsent(percent(from, total) + &quot;-&quot; + (last ? &quot;&quot; : percent(t, total)),</span>
-<span class="fc" id="L1229">                        key -&gt; &quot;cu-k&quot; + keyframes.size());</span>
-<span class="fc bfc" id="L1230" title="All 2 branches covered.">                    sb.append(&quot;&lt;g class=\&quot;&quot;).append(name).append(last ? &quot;&quot; : &quot; cu-z&quot;).append(&quot;\&quot;&gt;&quot;);</span>
-<span class="fc" id="L1231">                    appendLine(sb, shown, frame.baseline(row), frame, glyphs);</span>
-<span class="fc" id="L1232">                    sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="pc bpc" id="L1304" title="1 of 4 branches missed.">                if (shown != null &amp;&amp; !shown.isEmpty()) {</span>
+<span class="fc bfc" id="L1305" title="All 2 branches covered.">                    boolean last = k == steps.size();</span>
+<span class="fc bfc" id="L1306" title="All 2 branches covered.">                    String name = keyframes.computeIfAbsent(percent(from, total) + &quot;-&quot; + (last ? &quot;&quot; : percent(t, total)),</span>
+<span class="fc" id="L1307">                        key -&gt; &quot;cu-k&quot; + keyframes.size());</span>
+<span class="fc bfc" id="L1308" title="All 2 branches covered.">                    sb.append(&quot;&lt;g class=\&quot;&quot;).append(name).append(last ? &quot;&quot; : &quot; cu-z&quot;).append(&quot;\&quot;&gt;&quot;);</span>
+<span class="fc" id="L1309">                    appendLine(sb, shown, frame.baseline(row), frame, glyphs);</span>
+<span class="fc" id="L1310">                    sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
                 }
-<span class="fc" id="L1234">                shown = now;</span>
-<span class="fc" id="L1235">                from = t;</span>
+<span class="fc" id="L1312">                shown = now;</span>
+<span class="fc" id="L1313">                from = t;</span>
             }
         }
-<span class="fc" id="L1238">        css.append(&quot;&lt;style&gt;.cu-z{opacity:0}&quot;);</span>
-<span class="fc bfc" id="L1239" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; kf : keyframes.entrySet()) {</span>
-<span class="fc" id="L1240">            String[] range = kf.getKey().split(&quot;-&quot;, -1);</span>
-<span class="fc" id="L1241">            css.append('.').append(kf.getValue()).append(&quot;{animation:&quot;).append(kf.getValue()).append(' ')</span>
-<span class="fc" id="L1242">                .append(String.format(Locale.ROOT, &quot;%.2f&quot;, total)).append(&quot;s step-end infinite}&quot;);</span>
-<span class="fc" id="L1243">            css.append(&quot;@keyframes &quot;).append(kf.getValue()).append('{')</span>
-<span class="fc bfc" id="L1244" title="All 2 branches covered.">                .append(range[0].equals(&quot;0.00&quot;) ? &quot;&quot; : &quot;0%{opacity:0}&quot;).append(range[0]).append(&quot;%{opacity:1}&quot;);</span>
-<span class="fc bfc" id="L1245" title="All 2 branches covered.">            if (!range[1].isEmpty()) {</span>
-<span class="fc" id="L1246">                css.append(range[1]).append(&quot;%{opacity:0}&quot;);</span>
+<span class="fc" id="L1316">        css.append(&quot;&lt;style&gt;.cu-z{opacity:0}&quot;);</span>
+<span class="fc bfc" id="L1317" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; kf : keyframes.entrySet()) {</span>
+<span class="fc" id="L1318">            String[] range = kf.getKey().split(&quot;-&quot;, -1);</span>
+<span class="fc" id="L1319">            css.append('.').append(kf.getValue()).append(&quot;{animation:&quot;).append(kf.getValue()).append(' ')</span>
+<span class="fc" id="L1320">                .append(String.format(Locale.ROOT, &quot;%.2f&quot;, total)).append(&quot;s step-end infinite}&quot;);</span>
+<span class="fc" id="L1321">            css.append(&quot;@keyframes &quot;).append(kf.getValue()).append('{')</span>
+<span class="fc bfc" id="L1322" title="All 2 branches covered.">                .append(range[0].equals(&quot;0.00&quot;) ? &quot;&quot; : &quot;0%{opacity:0}&quot;).append(range[0]).append(&quot;%{opacity:1}&quot;);</span>
+<span class="fc bfc" id="L1323" title="All 2 branches covered.">            if (!range[1].isEmpty()) {</span>
+<span class="fc" id="L1324">                css.append(range[1]).append(&quot;%{opacity:0}&quot;);</span>
             }
-<span class="fc bfc" id="L1248" title="All 2 branches covered.">            css.append(&quot;100%{opacity:&quot;).append(range[1].isEmpty() ? 1 : 0).append(&quot;}}&quot;);</span>
-<span class="fc" id="L1249">        }</span>
-<span class="fc" id="L1250">        css.append(&quot;@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}&lt;/style&gt;\n&quot;);</span>
-<span class="fc" id="L1251">        String defs = glyphs.defs();</span>
+<span class="fc bfc" id="L1326" title="All 2 branches covered.">            css.append(&quot;100%{opacity:&quot;).append(range[1].isEmpty() ? 1 : 0).append(&quot;}}&quot;);</span>
+<span class="fc" id="L1327">        }</span>
+<span class="fc" id="L1328">        css.append(&quot;@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}&lt;/style&gt;\n&quot;);</span>
+<span class="fc" id="L1329">        String defs = glyphs.defs();</span>
         // for a player (htmlPlayer): when the screen changes, and how long one playback lasts
-<span class="fc" id="L1253">        head.insert(head.indexOf(&quot;&lt;svg &quot;) + 5, &quot;data-steps=\&quot;&quot; + String.join(&quot; &quot;, stepTimes().stream()</span>
-<span class="fc" id="L1254">            .map(t -&gt; String.format(Locale.ROOT, &quot;%.2f&quot;, t)).toList()) + &quot;\&quot; data-duration=\&quot;&quot;</span>
-<span class="fc" id="L1255">            + String.format(Locale.ROOT, &quot;%.2f&quot;, total) + &quot;\&quot; &quot;);</span>
-<span class="pc bpc" id="L1256" title="1 of 2 branches missed.">        return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? &quot;&quot; : &quot;\n&quot;).append(sb)</span>
-<span class="fc" id="L1257">            .append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;).toString());</span>
+<span class="fc" id="L1331">        head.insert(head.indexOf(&quot;&lt;svg &quot;) + 5, &quot;data-steps=\&quot;&quot; + String.join(&quot; &quot;, stepTimes().stream()</span>
+<span class="fc" id="L1332">            .map(t -&gt; String.format(Locale.ROOT, &quot;%.2f&quot;, t)).toList()) + &quot;\&quot; data-duration=\&quot;&quot;</span>
+<span class="fc" id="L1333">            + String.format(Locale.ROOT, &quot;%.2f&quot;, total) + &quot;\&quot; &quot;);</span>
+<span class="pc bpc" id="L1334" title="1 of 2 branches missed.">        return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? &quot;&quot; : &quot;\n&quot;).append(sb)</span>
+<span class="fc" id="L1335">            .append(&quot;&lt;/g&gt;\n&lt;/svg&gt;\n&quot;).toString());</span>
     }
 
     private static String percent(double t, double total) {
-<span class="fc" id="L1261">        return String.format(Locale.ROOT, &quot;%.2f&quot;, 100 * t / total);</span>
+<span class="fc" id="L1339">        return String.format(Locale.ROOT, &quot;%.2f&quot;, 100 * t / total);</span>
     }
 
     /**
@@ -1273,10 +1351,10 @@ public final class CuAnsi {
      * @return the page; for a still text, the {@link #htmlPage(String)}
      */
     public String htmlPlayer(String title) {
-<span class="fc bfc" id="L1276" title="All 2 branches covered.">        if (!animated()) {</span>
-<span class="fc" id="L1277">            return htmlPage(title);</span>
+<span class="fc bfc" id="L1354" title="All 2 branches covered.">        if (!animated()) {</span>
+<span class="fc" id="L1355">            return htmlPage(title);</span>
         }
-<span class="pc bpc" id="L1279" title="1 of 2 branches missed.">        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) &lt; 0.5);</span>
+<span class="pc bpc" id="L1357" title="1 of 2 branches missed.">        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) &lt; 0.5);</span>
     }
 
     // -------------------------------------------- files --------------------------------------------
@@ -1291,26 +1369,26 @@ public final class CuAnsi {
      * @return the same file
      */
     public Path save(Path file) {
-<span class="fc" id="L1294">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L1372">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
         String content;
-<span class="fc bfc" id="L1296" title="All 2 branches covered.">        if (name.endsWith(&quot;.svg&quot;)) {</span>
-<span class="fc" id="L1297">            content = svg();</span>
-<span class="pc bpc" id="L1298" title="1 of 4 branches missed.">        } else if (name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;)) {</span>
-<span class="pc bpc" id="L1299" title="1 of 2 branches missed.">            content = animated() ? htmlPlayer(file.getFileName().toString()) : htmlPage(file.getFileName().toString());</span>
+<span class="fc bfc" id="L1374" title="All 2 branches covered.">        if (name.endsWith(&quot;.svg&quot;)) {</span>
+<span class="fc" id="L1375">            content = svg();</span>
+<span class="pc bpc" id="L1376" title="1 of 4 branches missed.">        } else if (name.endsWith(&quot;.html&quot;) || name.endsWith(&quot;.htm&quot;)) {</span>
+<span class="pc bpc" id="L1377" title="1 of 2 branches missed.">            content = animated() ? htmlPlayer(file.getFileName().toString()) : htmlPage(file.getFileName().toString());</span>
         } else {
-<span class="fc" id="L1301">            content = text() + &quot;\n&quot;;</span>
+<span class="fc" id="L1379">            content = text() + &quot;\n&quot;;</span>
         }
         try {
-<span class="fc" id="L1304">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
-<span class="fc" id="L1305">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
-<span class="nc" id="L1306">        } catch (IOException ioEx) {</span>
-<span class="nc" id="L1307">            throw new UncheckedIOException(&quot;could not save the ANSI text into '&quot; + file + &quot;'&quot;, ioEx);</span>
+<span class="fc" id="L1382">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
+<span class="fc" id="L1383">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L1384">        } catch (IOException ioEx) {</span>
+<span class="nc" id="L1385">            throw new UncheckedIOException(&quot;could not save the ANSI text into '&quot; + file + &quot;'&quot;, ioEx);</span>
         }
     }
 
     @Override
     public String toString() {
-<span class="fc" id="L1313">        return text();</span>
+<span class="fc" id="L1391">        return text();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

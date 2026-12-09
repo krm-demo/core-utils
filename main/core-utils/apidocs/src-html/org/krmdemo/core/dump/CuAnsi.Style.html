@@ -959,375 +959,453 @@
 <span class="source-line-no">944</span><span id="line-944">    public String svg() {</span>
 <span class="source-line-no">945</span><span id="line-945">        DumpTheme theme = shownTheme();</span>
 <span class="source-line-no">946</span><span id="line-946">        int fontSize = options.fontSize();</span>
-<span class="source-line-no">947</span><span id="line-947">        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))</span>
-<span class="source-line-no">948</span><span id="line-948">            .flatMap(List::stream).mapToInt(line -&gt; line.stream().mapToInt(Span::length).sum()).max().orElse(0);</span>
-<span class="source-line-no">949</span><span id="line-949">        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns,</span>
-<span class="source-line-no">950</span><span id="line-950">            steps == null ? lines.size() : steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0),</span>
-<span class="source-line-no">951</span><span id="line-951">            options.skin());</span>
-<span class="source-line-no">952</span><span id="line-952">        StringBuilder head = frame.open("terminal output", text());</span>
-<span class="source-line-no">953</span><span id="line-953">        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);</span>
-<span class="source-line-no">954</span><span id="line-954">        StringBuilder sb = new StringBuilder();</span>
-<span class="source-line-no">955</span><span id="line-955">        sb.append("&lt;g class=\"cu-ansi\" style=\"fill:").append(theme.cssForeground()).append("\"&gt;\n");</span>
-<span class="source-line-no">956</span><span id="line-956">        if (steps != null) {</span>
-<span class="source-line-no">957</span><span id="line-957">            return animatedSvg(head, sb, frame, glyphs);</span>
-<span class="source-line-no">958</span><span id="line-958">        }</span>
-<span class="source-line-no">959</span><span id="line-959">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="source-line-no">960</span><span id="line-960">            appendLine(sb, lines.get(i), frame.baseline(i), frame, glyphs);</span>
-<span class="source-line-no">961</span><span id="line-961">            sb.append('\n');</span>
-<span class="source-line-no">962</span><span id="line-962">        }</span>
-<span class="source-line-no">963</span><span id="line-963">        String defs = glyphs.defs();</span>
-<span class="source-line-no">964</span><span id="line-964">        return SvgScope.svgScope(head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("&lt;/g&gt;\n&lt;/svg&gt;\n")</span>
-<span class="source-line-no">965</span><span id="line-965">            .toString());</span>
-<span class="source-line-no">966</span><span id="line-966">    }</span>
-<span class="source-line-no">967</span><span id="line-967"></span>
-<span class="source-line-no">968</span><span id="line-968">    /** draws one line of spans at the baseline y */</span>
-<span class="source-line-no">969</span><span id="line-969">    private void appendLine(StringBuilder sb, List&lt;Span&gt; line, double y, TerminalSvg frame,</span>
-<span class="source-line-no">970</span><span id="line-970">                            SvgText.MonoGlyphs glyphs) {</span>
-<span class="source-line-no">971</span><span id="line-971">        DumpTheme theme = shownTheme();</span>
-<span class="source-line-no">972</span><span id="line-972">        int fontSize = options.fontSize();</span>
-<span class="source-line-no">973</span><span id="line-973">        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;</span>
-<span class="source-line-no">974</span><span id="line-974">        int column = 0;</span>
-<span class="source-line-no">975</span><span id="line-975">        for (Span span : line) {</span>
-<span class="source-line-no">976</span><span id="line-976">            Style style = span.style();</span>
-<span class="source-line-no">977</span><span id="line-977">            Look look = look(style);</span>
-<span class="source-line-no">978</span><span id="line-978">            double x = frame.x(column);</span>
-<span class="source-line-no">979</span><span id="line-979">            double w = span.length() * frame.charWidth();</span>
-<span class="source-line-no">980</span><span id="line-980">            List&lt;String&gt; bgClasses = look.classes().stream().filter(c -&gt; c.startsWith("cu-ansi-bg-")).toList();</span>
-<span class="source-line-no">981</span><span id="line-981">            if (look.bg() != null || !bgClasses.isEmpty()) {</span>
-<span class="source-line-no">982</span><span id="line-982">                // neighbouring backgrounds share their edges exactly, without seams between them</span>
-<span class="source-line-no">983</span><span id="line-983">                double left = Math.round(x * 10) / 10.0;</span>
-<span class="source-line-no">984</span><span id="line-984">                double right = Math.round((x + w) * 10) / 10.0;</span>
-<span class="source-line-no">985</span><span id="line-985">                sb.append(String.format(Locale.ROOT,</span>
-<span class="source-line-no">986</span><span id="line-986">                    "&lt;rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" shape-rendering=\"crispEdges\"",</span>
-<span class="source-line-no">987</span><span id="line-987">                    left, y - fontSize * 0.95, right - left, frame.lineHeight()));</span>
-<span class="source-line-no">988</span><span id="line-988">                sb.append(look.bg() != null ? " style=\"fill:" + look.bg() + "\""</span>
-<span class="source-line-no">989</span><span id="line-989">                    : " class=\"" + String.join(" ", bgClasses) + "\"").append("/&gt;");</span>
-<span class="source-line-no">990</span><span id="line-990">            }</span>
-<span class="source-line-no">991</span><span id="line-991">            List&lt;String&gt; textClasses = look.classes().stream().filter(c -&gt; !c.startsWith("cu-ansi-bg-")).toList();</span>
-<span class="source-line-no">992</span><span id="line-992">            String fill = look.fg() != null ? look.fg() : theme.cssForeground();</span>
-<span class="source-line-no">993</span><span id="line-993">            StringBuilder attrs = new StringBuilder();</span>
-<span class="source-line-no">994</span><span id="line-994">            if (!textClasses.isEmpty()) {</span>
-<span class="source-line-no">995</span><span id="line-995">                attrs.append("class=\"").append(String.join(" ", textClasses)).append("\" ");</span>
-<span class="source-line-no">996</span><span id="line-996">            }</span>
-<span class="source-line-no">997</span><span id="line-997">            StringBuilder css = new StringBuilder();</span>
-<span class="source-line-no">998</span><span id="line-998">            if (look.fg() != null) {</span>
-<span class="source-line-no">999</span><span id="line-999">                css.append("fill:").append(look.fg());</span>
-<span class="source-line-no">1000</span><span id="line-1000">            }</span>
-<span class="source-line-no">1001</span><span id="line-1001">            if (!classes &amp;&amp; style.bold()) {</span>
-<span class="source-line-no">1002</span><span id="line-1002">                css.append(css.isEmpty() ? "" : ";").append("stroke:").append(fill)</span>
-<span class="source-line-no">1003</span><span id="line-1003">                    .append(String.format(Locale.ROOT, ";stroke-width:%.2f", fontSize * 0.04));</span>
-<span class="source-line-no">1004</span><span id="line-1004">            }</span>
-<span class="source-line-no">1005</span><span id="line-1005">            if (!css.isEmpty()) {</span>
-<span class="source-line-no">1006</span><span id="line-1006">                attrs.append("style=\"").append(css).append("\" ");</span>
-<span class="source-line-no">1007</span><span id="line-1007">            }</span>
-<span class="source-line-no">1008</span><span id="line-1008">            if (!classes &amp;&amp; style.dim()) {</span>
-<span class="source-line-no">1009</span><span id="line-1009">                attrs.append("opacity=\"0.6\" ");</span>
-<span class="source-line-no">1010</span><span id="line-1010">            }</span>
-<span class="source-line-no">1011</span><span id="line-1011">            if (style.italic()) {</span>
-<span class="source-line-no">1012</span><span id="line-1012">                attrs.append(String.format(Locale.ROOT, "transform=\"matrix(1 0 -0.2 1 %.2f 0)\" ", 0.2 * y));</span>
-<span class="source-line-no">1013</span><span id="line-1013">            }</span>
-<span class="source-line-no">1014</span><span id="line-1014">            sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));</span>
-<span class="source-line-no">1015</span><span id="line-1015">            if (style.underline()) {</span>
-<span class="source-line-no">1016</span><span id="line-1016">                sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));</span>
-<span class="source-line-no">1017</span><span id="line-1017">            }</span>
-<span class="source-line-no">1018</span><span id="line-1018">            if (style.strike()) {</span>
-<span class="source-line-no">1019</span><span id="line-1019">                sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));</span>
-<span class="source-line-no">1020</span><span id="line-1020">            }</span>
-<span class="source-line-no">1021</span><span id="line-1021">            column += span.length();</span>
-<span class="source-line-no">1022</span><span id="line-1022">        }</span>
-<span class="source-line-no">1023</span><span id="line-1023">    }</span>
-<span class="source-line-no">1024</span><span id="line-1024"></span>
-<span class="source-line-no">1025</span><span id="line-1025">    private static String line(double x, double y, double w, int fontSize, Look look, List&lt;String&gt; textClasses,</span>
-<span class="source-line-no">1026</span><span id="line-1026">                               boolean classes) {</span>
-<span class="source-line-no">1027</span><span id="line-1027">        String paint = look.fg() != null ? " style=\"fill:" + look.fg() + "\""</span>
-<span class="source-line-no">1028</span><span id="line-1028">            : classes &amp;&amp; !textClasses.isEmpty() ? " class=\"" + String.join(" ", textClasses) + "\"" : "";</span>
-<span class="source-line-no">1029</span><span id="line-1029">        return String.format(Locale.ROOT, "&lt;rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.2f\"%s/&gt;",</span>
-<span class="source-line-no">1030</span><span id="line-1030">            x, y, w, fontSize * 0.07, paint);</span>
-<span class="source-line-no">1031</span><span id="line-1031">    }</span>
-<span class="source-line-no">1032</span><span id="line-1032"></span>
-<span class="source-line-no">1033</span><span id="line-1033">    /**</span>
-<span class="source-line-no">1034</span><span id="line-1034">     * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src="..."&gt;}</span>
-<span class="source-line-no">1035</span><span id="line-1035">     */</span>
-<span class="source-line-no">1036</span><span id="line-1036">    public String svgDataUri() {</span>
-<span class="source-line-no">1037</span><span id="line-1037">        return "data:image/svg+xml;base64," +</span>
-<span class="source-line-no">1038</span><span id="line-1038">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
-<span class="source-line-no">1039</span><span id="line-1039">    }</span>
-<span class="source-line-no">1040</span><span id="line-1040"></span>
-<span class="source-line-no">1041</span><span id="line-1041">    // ------------------------------------------- playback -------------------------------------------</span>
-<span class="source-line-no">1042</span><span id="line-1042"></span>
-<span class="source-line-no">1043</span><span id="line-1043">    /** steps closer than this (in seconds) are shown as one, so that typing does not give a frame per key */</span>
-<span class="source-line-no">1044</span><span id="line-1044">    static final double STEP = 0.05;</span>
+<span class="source-line-no">947</span><span id="line-947">        TerminalSvg frame = frame();</span>
+<span class="source-line-no">948</span><span id="line-948">        StringBuilder head = frame.open("terminal output", text());</span>
+<span class="source-line-no">949</span><span id="line-949">        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);</span>
+<span class="source-line-no">950</span><span id="line-950">        StringBuilder sb = new StringBuilder();</span>
+<span class="source-line-no">951</span><span id="line-951">        sb.append("&lt;g class=\"cu-ansi\" style=\"fill:").append(theme.cssForeground()).append("\"&gt;\n");</span>
+<span class="source-line-no">952</span><span id="line-952">        if (steps != null) {</span>
+<span class="source-line-no">953</span><span id="line-953">            return animatedSvg(head, sb, frame, glyphs);</span>
+<span class="source-line-no">954</span><span id="line-954">        }</span>
+<span class="source-line-no">955</span><span id="line-955">        return stillSvg(head, sb, frame, glyphs, lines);</span>
+<span class="source-line-no">956</span><span id="line-956">    }</span>
+<span class="source-line-no">957</span><span id="line-957"></span>
+<span class="source-line-no">958</span><span id="line-958">    /** the picture of one screen, in the frame given */</span>
+<span class="source-line-no">959</span><span id="line-959">    private String stillSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs,</span>
+<span class="source-line-no">960</span><span id="line-960">                            List&lt;List&lt;Span&gt;&gt; screen) {</span>
+<span class="source-line-no">961</span><span id="line-961">        for (int i = 0; i &lt; screen.size(); i++) {</span>
+<span class="source-line-no">962</span><span id="line-962">            appendLine(sb, screen.get(i), frame.baseline(i), frame, glyphs);</span>
+<span class="source-line-no">963</span><span id="line-963">            sb.append('\n');</span>
+<span class="source-line-no">964</span><span id="line-964">        }</span>
+<span class="source-line-no">965</span><span id="line-965">        String defs = glyphs.defs();</span>
+<span class="source-line-no">966</span><span id="line-966">        return SvgScope.svgScope(head.append(defs).append(defs.isEmpty() ? "" : "\n").append(sb).append("&lt;/g&gt;\n&lt;/svg&gt;\n")</span>
+<span class="source-line-no">967</span><span id="line-967">            .toString());</span>
+<span class="source-line-no">968</span><span id="line-968">    }</span>
+<span class="source-line-no">969</span><span id="line-969"></span>
+<span class="source-line-no">970</span><span id="line-970">    /** the frame of the picture: as wide as the longest line of any step, as high as the most lines of any step */</span>
+<span class="source-line-no">971</span><span id="line-971">    private TerminalSvg frame() {</span>
+<span class="source-line-no">972</span><span id="line-972">        DumpTheme theme = shownTheme();</span>
+<span class="source-line-no">973</span><span id="line-973">        int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))</span>
+<span class="source-line-no">974</span><span id="line-974">            .flatMap(List::stream).mapToInt(line -&gt; line.stream().mapToInt(Span::length).sum()).max().orElse(0);</span>
+<span class="source-line-no">975</span><span id="line-975">        return new TerminalSvg(theme, options.fontSize(), options.terminalTitle(), columns,</span>
+<span class="source-line-no">976</span><span id="line-976">            steps == null ? lines.size() : steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0),</span>
+<span class="source-line-no">977</span><span id="line-977">            options.skin(), luminance(options.theme().background()) &lt; 0.5);</span>
+<span class="source-line-no">978</span><span id="line-978">    }</span>
+<span class="source-line-no">979</span><span id="line-979"></span>
+<span class="source-line-no">980</span><span id="line-980">    /** the still picture of one screen in the frame of the whole recording */</span>
+<span class="source-line-no">981</span><span id="line-981">    private String screenSvg(List&lt;List&lt;Span&gt;&gt; screen) {</span>
+<span class="source-line-no">982</span><span id="line-982">        TerminalSvg frame = frame();</span>
+<span class="source-line-no">983</span><span id="line-983">        StringBuilder head = frame.open("terminal output", text());</span>
+<span class="source-line-no">984</span><span id="line-984">        StringBuilder sb = new StringBuilder();</span>
+<span class="source-line-no">985</span><span id="line-985">        sb.append("&lt;g class=\"cu-ansi\" style=\"fill:").append(shownTheme().cssForeground()).append("\"&gt;\n");</span>
+<span class="source-line-no">986</span><span id="line-986">        return stillSvg(head, sb, frame, new SvgText.MonoGlyphs(options.fontSize()), screen);</span>
+<span class="source-line-no">987</span><span id="line-987">    }</span>
+<span class="source-line-no">988</span><span id="line-988"></span>
+<span class="source-line-no">989</span><span id="line-989">    // --------------------------------------------- GIF ---------------------------------------------</span>
+<span class="source-line-no">990</span><span id="line-990"></span>
+<span class="source-line-no">991</span><span id="line-991">    /** how long the poster frame (the last screen) is shown before the playback, in seconds */</span>
+<span class="source-line-no">992</span><span id="line-992">    static final double POSTER = 1.5;</span>
+<span class="source-line-no">993</span><span id="line-993"></span>
+<span class="source-line-no">994</span><span id="line-994">    /**</span>
+<span class="source-line-no">995</span><span id="line-995">     * @return {@link #gif(double, boolean) gif(1, true)}</span>
+<span class="source-line-no">996</span><span id="line-996">     */</span>
+<span class="source-line-no">997</span><span id="line-997">    public byte[] gif() {</span>
+<span class="source-line-no">998</span><span id="line-998">        return gif(1, true);</span>
+<span class="source-line-no">999</span><span id="line-999">    }</span>
+<span class="source-line-no">1000</span><span id="line-1000"></span>
+<span class="source-line-no">1001</span><span id="line-1001">    /**</span>
+<span class="source-line-no">1002</span><span id="line-1002">     * An animated GIF of the playback (pure Java: {@link CuGif}), for places that show no SVG: mail, chats, slides.</span>
+<span class="source-line-no">1003</span><span id="line-1003">     * Frame by frame as {@link #svg()} plays it: each step for its time, the last screen for {@link #HOLD} seconds;</span>
+<span class="source-line-no">1004</span><span id="line-1004">     * it loops forever. A still text gives a GIF of one frame.</span>
+<span class="source-line-no">1005</span><span id="line-1005">     *</span>
+<span class="source-line-no">1006</span><span id="line-1006">     * @param scale  pixels per SVG unit (1: the size of the SVG; 2: sharp on high density screens, four times</span>
+<span class="source-line-no">1007</span><span id="line-1007">     *               the pixels)</span>
+<span class="source-line-no">1008</span><span id="line-1008">     * @param poster whether the first frame is the last screen, for {@link #POSTER} seconds: a mail program that</span>
+<span class="source-line-no">1009</span><span id="line-1009">     *               shows the first frame only (Outlook on the desktop) shows the result, not an empty window</span>
+<span class="source-line-no">1010</span><span id="line-1010">     * @return the GIF file</span>
+<span class="source-line-no">1011</span><span id="line-1011">     */</span>
+<span class="source-line-no">1012</span><span id="line-1012">    public byte[] gif(double scale, boolean poster) {</span>
+<span class="source-line-no">1013</span><span id="line-1013">        if (!(scale &gt; 0) || scale &gt; 4) {</span>
+<span class="source-line-no">1014</span><span id="line-1014">            throw new IllegalArgumentException("gif: the scale must be more than 0 and at most 4, not " + scale);</span>
+<span class="source-line-no">1015</span><span id="line-1015">        }</span>
+<span class="source-line-no">1016</span><span id="line-1016">        List&lt;CuGif.Frame&gt; frames = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1017</span><span id="line-1017">        int width = 0;</span>
+<span class="source-line-no">1018</span><span id="line-1018">        int height = 0;</span>
+<span class="source-line-no">1019</span><span id="line-1019">        List&lt;Step&gt; shown = steps == null ? List.of(new Step(0, lines)) : steps;</span>
+<span class="source-line-no">1020</span><span id="line-1020">        if (poster &amp;&amp; steps != null) {</span>
+<span class="source-line-no">1021</span><span id="line-1021">            org.krmdemo.core.plot.SvgRaster.Image last = org.krmdemo.core.plot.SvgRaster.rasterize(</span>
+<span class="source-line-no">1022</span><span id="line-1022">                screenSvg(shown.getLast().lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);</span>
+<span class="source-line-no">1023</span><span id="line-1023">            frames.add(new CuGif.Frame(last.argb(), POSTER));</span>
+<span class="source-line-no">1024</span><span id="line-1024">        }</span>
+<span class="source-line-no">1025</span><span id="line-1025">        for (int i = 0; i &lt; shown.size(); i++) {</span>
+<span class="source-line-no">1026</span><span id="line-1026">            org.krmdemo.core.plot.SvgRaster.Image image = org.krmdemo.core.plot.SvgRaster.rasterize(</span>
+<span class="source-line-no">1027</span><span id="line-1027">                screenSvg(shown.get(i).lines()), scale, org.krmdemo.core.plot.SvgRaster.Background.TRANSPARENT);</span>
+<span class="source-line-no">1028</span><span id="line-1028">            width = image.width();</span>
+<span class="source-line-no">1029</span><span id="line-1029">            height = image.height();</span>
+<span class="source-line-no">1030</span><span id="line-1030">            double seconds = i + 1 &lt; shown.size() ? shown.get(i + 1).time() - shown.get(i).time() : HOLD;</span>
+<span class="source-line-no">1031</span><span id="line-1031">            frames.add(new CuGif.Frame(image.argb(), seconds));</span>
+<span class="source-line-no">1032</span><span id="line-1032">        }</span>
+<span class="source-line-no">1033</span><span id="line-1033">        // the edges of the rounded corners are drawn on the border of the window (or on its background)</span>
+<span class="source-line-no">1034</span><span id="line-1034">        String[] window = options.skin() == null ? null</span>
+<span class="source-line-no">1035</span><span id="line-1035">            : options.skin().colors(luminance(options.theme().background()) &lt; 0.5);</span>
+<span class="source-line-no">1036</span><span id="line-1036">        String matte = window != null ? window[3] : shownTheme().background();</span>
+<span class="source-line-no">1037</span><span id="line-1037">        int rgb;</span>
+<span class="source-line-no">1038</span><span id="line-1038">        try {</span>
+<span class="source-line-no">1039</span><span id="line-1039">            rgb = matte.matches("#[0-9a-fA-F]{6}") ? Integer.parseInt(matte.substring(1), 16) : 0xFFFFFF;</span>
+<span class="source-line-no">1040</span><span id="line-1040">        } catch (NumberFormatException ex) {</span>
+<span class="source-line-no">1041</span><span id="line-1041">            rgb = 0xFFFFFF;</span>
+<span class="source-line-no">1042</span><span id="line-1042">        }</span>
+<span class="source-line-no">1043</span><span id="line-1043">        return CuGif.encode(width, height, frames, rgb);</span>
+<span class="source-line-no">1044</span><span id="line-1044">    }</span>
 <span class="source-line-no">1045</span><span id="line-1045"></span>
-<span class="source-line-no">1046</span><span id="line-1046">    /** the longest recording, in steps, that is drawn: a longer one would give a picture too big for a page */</span>
-<span class="source-line-no">1047</span><span id="line-1047">    static final int MAX_STEPS = 2000;</span>
-<span class="source-line-no">1048</span><span id="line-1048"></span>
-<span class="source-line-no">1049</span><span id="line-1049">    /** how long the last screen stays before the playback starts again, in seconds */</span>
-<span class="source-line-no">1050</span><span id="line-1050">    static final double HOLD = 3;</span>
-<span class="source-line-no">1051</span><span id="line-1051"></span>
-<span class="source-line-no">1052</span><span id="line-1052">    /**</span>
-<span class="source-line-no">1053</span><span id="line-1053">     * A terminal recording of &lt;a href="https://docs.asciinema.org/manual/asciicast/v2/"&gt;asciinema&lt;/a&gt; (asciicast</span>
-<span class="source-line-no">1054</span><span id="line-1054">     * version 2 or 3: {@code asciinema rec demo.cast}), to be played back as an animated SVG. Only the output</span>
-<span class="source-line-no">1055</span><span id="line-1055">     * ({@code "o"} events) is used; pauses longer than {@code idle_time_limit} of the header (2 seconds when there is</span>
-<span class="source-line-no">1056</span><span id="line-1056">     * none) are shortened to it. A recording of {@code th-tool record} keeps its window ({@code env.TH_TOOL_SKIN}, with the</span>
-<span class="source-line-no">1057</span><span id="line-1057">     * {@code title}) and its theme ({@code env.TH_TOOL_THEME}: {@code light} or {@code dark}).</span>
-<span class="source-line-no">1058</span><span id="line-1058">     *</span>
-<span class="source-line-no">1059</span><span id="line-1059">     * @param asciicast the content of a {@code .cast} file: a JSON header, then one JSON array per event</span>
-<span class="source-line-no">1060</span><span id="line-1060">     * @return the recording: {@link #svg()} plays it back, {@link #text()} and {@link #html()} show its last screen</span>
-<span class="source-line-no">1061</span><span id="line-1061">     * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3</span>
-<span class="source-line-no">1062</span><span id="line-1062">     */</span>
-<span class="source-line-no">1063</span><span id="line-1063">    public static CuAnsi cast(String asciicast) {</span>
-<span class="source-line-no">1064</span><span id="line-1064">        Objects.requireNonNull(asciicast, "asciicast");</span>
-<span class="source-line-no">1065</span><span id="line-1065">        ObjectMapper mapper = new ObjectMapper();</span>
-<span class="source-line-no">1066</span><span id="line-1066">        List&lt;String&gt; rows = asciicast.lines().filter(line -&gt; !line.isBlank()).toList();</span>
-<span class="source-line-no">1067</span><span id="line-1067">        if (rows.isEmpty() || !isCast(asciicast)) {</span>
-<span class="source-line-no">1068</span><span id="line-1068">            throw new IllegalArgumentException("not an asciicast: the first line must be a JSON object with "</span>
-<span class="source-line-no">1069</span><span id="line-1069">                + "\"version\": 2 or 3 (asciinema rec demo.cast)");</span>
-<span class="source-line-no">1070</span><span id="line-1070">        }</span>
-<span class="source-line-no">1071</span><span id="line-1071">        JsonNode header = read(mapper, rows.getFirst(), 1);</span>
-<span class="source-line-no">1072</span><span id="line-1072">        int version = header.path("version").asInt();</span>
-<span class="source-line-no">1073</span><span id="line-1073">        double idle = header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;</span>
-<span class="source-line-no">1074</span><span id="line-1074">        TerminalSkin skin = TerminalSkin.byId(header.path("env").path("TH_TOOL_SKIN").asText("")).orElse(null);</span>
-<span class="source-line-no">1075</span><span id="line-1075">        String title = header.path("title").isTextual() ? header.path("title").asText() : null;</span>
-<span class="source-line-no">1076</span><span id="line-1076">        boolean dark = "dark".equals(header.path("env").path("TH_TOOL_THEME").asText(""));</span>
-<span class="source-line-no">1077</span><span id="line-1077">        List&lt;Double&gt; at = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">1078</span><span id="line-1078">        List&lt;String&gt; chunks = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">1079</span><span id="line-1079">        double time = 0;</span>
-<span class="source-line-no">1080</span><span id="line-1080">        double last = 0;</span>
-<span class="source-line-no">1081</span><span id="line-1081">        for (int i = 1; i &lt; rows.size(); i++) {</span>
-<span class="source-line-no">1082</span><span id="line-1082">            JsonNode event = read(mapper, rows.get(i), i + 1);</span>
-<span class="source-line-no">1083</span><span id="line-1083">            if (!event.isArray() || event.size() &lt; 3 || !event.get(0).isNumber()) {</span>
-<span class="source-line-no">1084</span><span id="line-1084">                throw new IllegalArgumentException("asciicast, line " + (i + 1) + ": an event is [time, code, data], not "</span>
-<span class="source-line-no">1085</span><span id="line-1085">                    + rows.get(i));</span>
-<span class="source-line-no">1086</span><span id="line-1086">            }</span>
-<span class="source-line-no">1087</span><span id="line-1087">            // version 2 gives the time since the start, version 3 the time since the previous event</span>
-<span class="source-line-no">1088</span><span id="line-1088">            double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;</span>
-<span class="source-line-no">1089</span><span id="line-1089">            last = event.get(0).asDouble();</span>
-<span class="source-line-no">1090</span><span id="line-1090">            time += Math.max(0, Math.min(gap, idle));</span>
-<span class="source-line-no">1091</span><span id="line-1091">            if ("o".equals(event.get(1).asText())) {</span>
-<span class="source-line-no">1092</span><span id="line-1092">                at.add(time);</span>
-<span class="source-line-no">1093</span><span id="line-1093">                chunks.add(event.get(2).asText());</span>
-<span class="source-line-no">1094</span><span id="line-1094">            }</span>
-<span class="source-line-no">1095</span><span id="line-1095">        }</span>
-<span class="source-line-no">1096</span><span id="line-1096">        // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a</span>
-<span class="source-line-no">1097</span><span id="line-1097">        // recording of th-tool record read a pipe, whose writer knew no width (its lines stay as long as they were)</span>
-<span class="source-line-no">1098</span><span id="line-1098">        boolean pipe = header.path("env").has("TH_TOOL_SKIN");</span>
-<span class="source-line-no">1099</span><span id="line-1099">        CuAnsi played = played(at, chunks, pipe ? 0 : header.path("width").asInt(0),</span>
-<span class="source-line-no">1100</span><span id="line-1100">            pipe ? 0 : header.path("height").asInt(0));</span>
-<span class="source-line-no">1101</span><span id="line-1101">        if (dark) {</span>
-<span class="source-line-no">1102</span><span id="line-1102">            played = played.theme(DumpTheme.DARK);</span>
-<span class="source-line-no">1103</span><span id="line-1103">        }</span>
-<span class="source-line-no">1104</span><span id="line-1104">        if (skin != null) {</span>
-<span class="source-line-no">1105</span><span id="line-1105">            played = played.skin(skin);   // a recording of th-tool record keeps its window, its theme and its title</span>
-<span class="source-line-no">1106</span><span id="line-1106">            if (title != null) {</span>
-<span class="source-line-no">1107</span><span id="line-1107">                played = played.terminal(title);</span>
-<span class="source-line-no">1108</span><span id="line-1108">            }</span>
-<span class="source-line-no">1109</span><span id="line-1109">        }</span>
-<span class="source-line-no">1110</span><span id="line-1110">        return played;</span>
-<span class="source-line-no">1111</span><span id="line-1111">    }</span>
-<span class="source-line-no">1112</span><span id="line-1112"></span>
-<span class="source-line-no">1113</span><span id="line-1113">    /**</span>
-<span class="source-line-no">1114</span><span id="line-1114">     * @param text any text</span>
-<span class="source-line-no">1115</span><span id="line-1115">     * @return whether it looks like an asciinema recording (its first line a JSON object with a {@code version})</span>
-<span class="source-line-no">1116</span><span id="line-1116">     */</span>
-<span class="source-line-no">1117</span><span id="line-1117">    public static boolean isCast(String text) {</span>
-<span class="source-line-no">1118</span><span id="line-1118">        String first = text.strip().lines().findFirst().orElse("");</span>
-<span class="source-line-no">1119</span><span id="line-1119">        return first.startsWith("{") &amp;&amp; first.matches("\\{.*\"version\"\\s*:\\s*[23]\\b.*\\}");</span>
-<span class="source-line-no">1120</span><span id="line-1120">    }</span>
-<span class="source-line-no">1121</span><span id="line-1121"></span>
-<span class="source-line-no">1122</span><span id="line-1122">    private static JsonNode read(ObjectMapper mapper, String row, int lineNo) {</span>
-<span class="source-line-no">1123</span><span id="line-1123">        try {</span>
-<span class="source-line-no">1124</span><span id="line-1124">            return mapper.readTree(row);</span>
-<span class="source-line-no">1125</span><span id="line-1125">        } catch (IOException ex) {</span>
-<span class="source-line-no">1126</span><span id="line-1126">            throw new IllegalArgumentException("asciicast, line " + lineNo + ": not JSON: " + row, ex);</span>
-<span class="source-line-no">1127</span><span id="line-1127">        }</span>
-<span class="source-line-no">1128</span><span id="line-1128">    }</span>
+<span class="source-line-no">1046</span><span id="line-1046">    /** draws one line of spans at the baseline y */</span>
+<span class="source-line-no">1047</span><span id="line-1047">    private void appendLine(StringBuilder sb, List&lt;Span&gt; line, double y, TerminalSvg frame,</span>
+<span class="source-line-no">1048</span><span id="line-1048">                            SvgText.MonoGlyphs glyphs) {</span>
+<span class="source-line-no">1049</span><span id="line-1049">        DumpTheme theme = shownTheme();</span>
+<span class="source-line-no">1050</span><span id="line-1050">        int fontSize = options.fontSize();</span>
+<span class="source-line-no">1051</span><span id="line-1051">        boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;</span>
+<span class="source-line-no">1052</span><span id="line-1052">        int column = 0;</span>
+<span class="source-line-no">1053</span><span id="line-1053">        for (Span span : line) {</span>
+<span class="source-line-no">1054</span><span id="line-1054">            Style style = span.style();</span>
+<span class="source-line-no">1055</span><span id="line-1055">            Look look = look(style);</span>
+<span class="source-line-no">1056</span><span id="line-1056">            double x = frame.x(column);</span>
+<span class="source-line-no">1057</span><span id="line-1057">            double w = span.length() * frame.charWidth();</span>
+<span class="source-line-no">1058</span><span id="line-1058">            List&lt;String&gt; bgClasses = look.classes().stream().filter(c -&gt; c.startsWith("cu-ansi-bg-")).toList();</span>
+<span class="source-line-no">1059</span><span id="line-1059">            if (look.bg() != null || !bgClasses.isEmpty()) {</span>
+<span class="source-line-no">1060</span><span id="line-1060">                // neighbouring backgrounds share their edges exactly, without seams between them</span>
+<span class="source-line-no">1061</span><span id="line-1061">                double left = Math.round(x * 10) / 10.0;</span>
+<span class="source-line-no">1062</span><span id="line-1062">                double right = Math.round((x + w) * 10) / 10.0;</span>
+<span class="source-line-no">1063</span><span id="line-1063">                sb.append(String.format(Locale.ROOT,</span>
+<span class="source-line-no">1064</span><span id="line-1064">                    "&lt;rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" shape-rendering=\"crispEdges\"",</span>
+<span class="source-line-no">1065</span><span id="line-1065">                    left, y - fontSize * 0.95, right - left, frame.lineHeight()));</span>
+<span class="source-line-no">1066</span><span id="line-1066">                sb.append(look.bg() != null ? " style=\"fill:" + look.bg() + "\""</span>
+<span class="source-line-no">1067</span><span id="line-1067">                    : " class=\"" + String.join(" ", bgClasses) + "\"").append("/&gt;");</span>
+<span class="source-line-no">1068</span><span id="line-1068">            }</span>
+<span class="source-line-no">1069</span><span id="line-1069">            List&lt;String&gt; textClasses = look.classes().stream().filter(c -&gt; !c.startsWith("cu-ansi-bg-")).toList();</span>
+<span class="source-line-no">1070</span><span id="line-1070">            String fill = look.fg() != null ? look.fg() : theme.cssForeground();</span>
+<span class="source-line-no">1071</span><span id="line-1071">            StringBuilder attrs = new StringBuilder();</span>
+<span class="source-line-no">1072</span><span id="line-1072">            if (!textClasses.isEmpty()) {</span>
+<span class="source-line-no">1073</span><span id="line-1073">                attrs.append("class=\"").append(String.join(" ", textClasses)).append("\" ");</span>
+<span class="source-line-no">1074</span><span id="line-1074">            }</span>
+<span class="source-line-no">1075</span><span id="line-1075">            StringBuilder css = new StringBuilder();</span>
+<span class="source-line-no">1076</span><span id="line-1076">            if (look.fg() != null) {</span>
+<span class="source-line-no">1077</span><span id="line-1077">                css.append("fill:").append(look.fg());</span>
+<span class="source-line-no">1078</span><span id="line-1078">            }</span>
+<span class="source-line-no">1079</span><span id="line-1079">            if (!classes &amp;&amp; style.bold()) {</span>
+<span class="source-line-no">1080</span><span id="line-1080">                css.append(css.isEmpty() ? "" : ";").append("stroke:").append(fill)</span>
+<span class="source-line-no">1081</span><span id="line-1081">                    .append(String.format(Locale.ROOT, ";stroke-width:%.2f", fontSize * 0.04));</span>
+<span class="source-line-no">1082</span><span id="line-1082">            }</span>
+<span class="source-line-no">1083</span><span id="line-1083">            if (!css.isEmpty()) {</span>
+<span class="source-line-no">1084</span><span id="line-1084">                attrs.append("style=\"").append(css).append("\" ");</span>
+<span class="source-line-no">1085</span><span id="line-1085">            }</span>
+<span class="source-line-no">1086</span><span id="line-1086">            if (!classes &amp;&amp; style.dim()) {</span>
+<span class="source-line-no">1087</span><span id="line-1087">                attrs.append("opacity=\"0.6\" ");</span>
+<span class="source-line-no">1088</span><span id="line-1088">            }</span>
+<span class="source-line-no">1089</span><span id="line-1089">            if (style.italic()) {</span>
+<span class="source-line-no">1090</span><span id="line-1090">                attrs.append(String.format(Locale.ROOT, "transform=\"matrix(1 0 -0.2 1 %.2f 0)\" ", 0.2 * y));</span>
+<span class="source-line-no">1091</span><span id="line-1091">            }</span>
+<span class="source-line-no">1092</span><span id="line-1092">            sb.append(glyphs.text(span.text(), x, y, attrs.toString().strip()));</span>
+<span class="source-line-no">1093</span><span id="line-1093">            if (style.underline()) {</span>
+<span class="source-line-no">1094</span><span id="line-1094">                sb.append(line(x, y + fontSize * 0.15, w, fontSize, look, textClasses, classes));</span>
+<span class="source-line-no">1095</span><span id="line-1095">            }</span>
+<span class="source-line-no">1096</span><span id="line-1096">            if (style.strike()) {</span>
+<span class="source-line-no">1097</span><span id="line-1097">                sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));</span>
+<span class="source-line-no">1098</span><span id="line-1098">            }</span>
+<span class="source-line-no">1099</span><span id="line-1099">            column += span.length();</span>
+<span class="source-line-no">1100</span><span id="line-1100">        }</span>
+<span class="source-line-no">1101</span><span id="line-1101">    }</span>
+<span class="source-line-no">1102</span><span id="line-1102"></span>
+<span class="source-line-no">1103</span><span id="line-1103">    private static String line(double x, double y, double w, int fontSize, Look look, List&lt;String&gt; textClasses,</span>
+<span class="source-line-no">1104</span><span id="line-1104">                               boolean classes) {</span>
+<span class="source-line-no">1105</span><span id="line-1105">        String paint = look.fg() != null ? " style=\"fill:" + look.fg() + "\""</span>
+<span class="source-line-no">1106</span><span id="line-1106">            : classes &amp;&amp; !textClasses.isEmpty() ? " class=\"" + String.join(" ", textClasses) + "\"" : "";</span>
+<span class="source-line-no">1107</span><span id="line-1107">        return String.format(Locale.ROOT, "&lt;rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.2f\"%s/&gt;",</span>
+<span class="source-line-no">1108</span><span id="line-1108">            x, y, w, fontSize * 0.07, paint);</span>
+<span class="source-line-no">1109</span><span id="line-1109">    }</span>
+<span class="source-line-no">1110</span><span id="line-1110"></span>
+<span class="source-line-no">1111</span><span id="line-1111">    /**</span>
+<span class="source-line-no">1112</span><span id="line-1112">     * @return the {@link #svg()} as a {@code data:} URI, for {@code &lt;img src="..."&gt;}</span>
+<span class="source-line-no">1113</span><span id="line-1113">     */</span>
+<span class="source-line-no">1114</span><span id="line-1114">    public String svgDataUri() {</span>
+<span class="source-line-no">1115</span><span id="line-1115">        return "data:image/svg+xml;base64," +</span>
+<span class="source-line-no">1116</span><span id="line-1116">            Base64.getEncoder().encodeToString(svg().getBytes(StandardCharsets.UTF_8));</span>
+<span class="source-line-no">1117</span><span id="line-1117">    }</span>
+<span class="source-line-no">1118</span><span id="line-1118"></span>
+<span class="source-line-no">1119</span><span id="line-1119">    // ------------------------------------------- playback -------------------------------------------</span>
+<span class="source-line-no">1120</span><span id="line-1120"></span>
+<span class="source-line-no">1121</span><span id="line-1121">    /** steps closer than this (in seconds) are shown as one, so that typing does not give a frame per key */</span>
+<span class="source-line-no">1122</span><span id="line-1122">    static final double STEP = 0.05;</span>
+<span class="source-line-no">1123</span><span id="line-1123"></span>
+<span class="source-line-no">1124</span><span id="line-1124">    /** the longest recording, in steps, that is drawn: a longer one would give a picture too big for a page */</span>
+<span class="source-line-no">1125</span><span id="line-1125">    static final int MAX_STEPS = 2000;</span>
+<span class="source-line-no">1126</span><span id="line-1126"></span>
+<span class="source-line-no">1127</span><span id="line-1127">    /** how long the last screen stays before the playback starts again, in seconds */</span>
+<span class="source-line-no">1128</span><span id="line-1128">    static final double HOLD = 3;</span>
 <span class="source-line-no">1129</span><span id="line-1129"></span>
 <span class="source-line-no">1130</span><span id="line-1130">    /**</span>
-<span class="source-line-no">1131</span><span id="line-1131">     * @param secondsPerLine the time between two lines</span>
-<span class="source-line-no">1132</span><span id="line-1132">     * @return the same text, whose {@link #svg()} shows its lines one after another, like a command that prints</span>
-<span class="source-line-no">1133</span><span id="line-1133">     *         them, and then the whole text for a while ({@link #HOLD} seconds) before it starts again</span>
-<span class="source-line-no">1134</span><span id="line-1134">     */</span>
-<span class="source-line-no">1135</span><span id="line-1135">    public CuAnsi typed(double secondsPerLine) {</span>
-<span class="source-line-no">1136</span><span id="line-1136">        if (!(secondsPerLine &gt; 0) || secondsPerLine &gt; 60) {</span>
-<span class="source-line-no">1137</span><span id="line-1137">            throw new IllegalArgumentException("typed: the time per line must be more than 0 and at most 60 seconds, not "</span>
-<span class="source-line-no">1138</span><span id="line-1138">                + secondsPerLine);</span>
-<span class="source-line-no">1139</span><span id="line-1139">        }</span>
-<span class="source-line-no">1140</span><span id="line-1140">        if (lines.stream().allMatch(List::isEmpty)) {</span>
-<span class="source-line-no">1141</span><span id="line-1141">            return still();   // nothing to play</span>
-<span class="source-line-no">1142</span><span id="line-1142">        }</span>
-<span class="source-line-no">1143</span><span id="line-1143">        List&lt;Step&gt; typed = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">1144</span><span id="line-1144">        for (int i = 0; i &lt; lines.size(); i++) {</span>
-<span class="source-line-no">1145</span><span id="line-1145">            typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));</span>
-<span class="source-line-no">1146</span><span id="line-1146">        }</span>
-<span class="source-line-no">1147</span><span id="line-1147">        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);</span>
-<span class="source-line-no">1148</span><span id="line-1148">    }</span>
-<span class="source-line-no">1149</span><span id="line-1149"></span>
-<span class="source-line-no">1150</span><span id="line-1150">    /**</span>
-<span class="source-line-no">1151</span><span id="line-1151">     * @return the same text without its timing: {@link #svg()} draws the last screen only</span>
-<span class="source-line-no">1152</span><span id="line-1152">     */</span>
-<span class="source-line-no">1153</span><span id="line-1153">    public CuAnsi still() {</span>
-<span class="source-line-no">1154</span><span id="line-1154">        return new CuAnsi(lines, null, options);</span>
-<span class="source-line-no">1155</span><span id="line-1155">    }</span>
-<span class="source-line-no">1156</span><span id="line-1156"></span>
-<span class="source-line-no">1157</span><span id="line-1157">    /**</span>
-<span class="source-line-no">1158</span><span id="line-1158">     * @return whether {@link #svg()} is animated (a recording, or {@link #typed(double)})</span>
-<span class="source-line-no">1159</span><span id="line-1159">     */</span>
-<span class="source-line-no">1160</span><span id="line-1160">    public boolean animated() {</span>
-<span class="source-line-no">1161</span><span id="line-1161">        return steps != null;</span>
-<span class="source-line-no">1162</span><span id="line-1162">    }</span>
-<span class="source-line-no">1163</span><span id="line-1163"></span>
-<span class="source-line-no">1164</span><span id="line-1164">    /**</span>
-<span class="source-line-no">1165</span><span id="line-1165">     * @return the times (seconds from the start) when the screen changes: the start of each step of the playback;</span>
-<span class="source-line-no">1166</span><span id="line-1166">     *         empty for a still text</span>
-<span class="source-line-no">1167</span><span id="line-1167">     */</span>
-<span class="source-line-no">1168</span><span id="line-1168">    public List&lt;Double&gt; stepTimes() {</span>
-<span class="source-line-no">1169</span><span id="line-1169">        return steps == null ? List.of() : steps.stream().map(Step::time).toList();</span>
-<span class="source-line-no">1170</span><span id="line-1170">    }</span>
-<span class="source-line-no">1171</span><span id="line-1171"></span>
-<span class="source-line-no">1172</span><span id="line-1172">    /**</span>
-<span class="source-line-no">1173</span><span id="line-1173">     * @return how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text</span>
-<span class="source-line-no">1174</span><span id="line-1174">     */</span>
-<span class="source-line-no">1175</span><span id="line-1175">    public double duration() {</span>
-<span class="source-line-no">1176</span><span id="line-1176">        return steps == null ? 0 : steps.getLast().time() + HOLD;</span>
-<span class="source-line-no">1177</span><span id="line-1177">    }</span>
-<span class="source-line-no">1178</span><span id="line-1178"></span>
-<span class="source-line-no">1179</span><span id="line-1179">    /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */</span>
-<span class="source-line-no">1180</span><span id="line-1180">    private static CuAnsi played(List&lt;Double&gt; at, List&lt;String&gt; chunks, int cols, int height) {</span>
-<span class="source-line-no">1181</span><span id="line-1181">        StringBuilder all = new StringBuilder();</span>
-<span class="source-line-no">1182</span><span id="line-1182">        List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">1183</span><span id="line-1183">        for (int i = 0; i &lt; chunks.size(); i++) {</span>
-<span class="source-line-no">1184</span><span id="line-1184">            all.append(chunks.get(i));</span>
-<span class="source-line-no">1185</span><span id="line-1185">            boolean merged = i + 1 &lt; chunks.size() &amp;&amp; at.get(i + 1) - at.get(i) &lt; STEP;</span>
-<span class="source-line-no">1186</span><span id="line-1186">            if (!merged) {</span>
-<span class="source-line-no">1187</span><span id="line-1187">                List&lt;List&lt;Span&gt;&gt; screen = parse(all.toString(), cols, height);</span>
-<span class="source-line-no">1188</span><span id="line-1188">                double t = Math.round(at.get(i) / STEP) * STEP;</span>
-<span class="source-line-no">1189</span><span id="line-1189">                if (!steps.isEmpty() &amp;&amp; steps.getLast().lines().equals(screen)) {</span>
-<span class="source-line-no">1190</span><span id="line-1190">                    continue;</span>
-<span class="source-line-no">1191</span><span id="line-1191">                }</span>
-<span class="source-line-no">1192</span><span id="line-1192">                if (!steps.isEmpty() &amp;&amp; t &lt;= steps.getLast().time()) {</span>
-<span class="source-line-no">1193</span><span id="line-1193">                    steps.removeLast();</span>
-<span class="source-line-no">1194</span><span id="line-1194">                }</span>
-<span class="source-line-no">1195</span><span id="line-1195">                steps.add(new Step(t, screen));</span>
-<span class="source-line-no">1196</span><span id="line-1196">            }</span>
-<span class="source-line-no">1197</span><span id="line-1197">        }</span>
-<span class="source-line-no">1198</span><span id="line-1198">        if (steps.size() &gt; MAX_STEPS) {</span>
-<span class="source-line-no">1199</span><span id="line-1199">            throw new IllegalArgumentException("the recording has " + steps.size() + " changes of the screen; "</span>
-<span class="source-line-no">1200</span><span id="line-1200">                + MAX_STEPS + " at most are drawn (record a shorter one, or with fewer updates of a progress bar)");</span>
-<span class="source-line-no">1201</span><span id="line-1201">        }</span>
-<span class="source-line-no">1202</span><span id="line-1202">        List&lt;List&lt;Span&gt;&gt; last = steps.isEmpty() ? List.of() : steps.getLast().lines();</span>
-<span class="source-line-no">1203</span><span id="line-1203">        return new CuAnsi(last, steps.isEmpty() ? null : steps, Options.DEFAULT);</span>
-<span class="source-line-no">1204</span><span id="line-1204">    }</span>
-<span class="source-line-no">1205</span><span id="line-1205"></span>
-<span class="source-line-no">1206</span><span id="line-1206">    /**</span>
-<span class="source-line-no">1207</span><span id="line-1207">     * Each version of each line is drawn once, as a {@code &lt;g&gt;} that CSS {@code @keyframes} show from the time it</span>
-<span class="source-line-no">1208</span><span id="line-1208">     * appears to the time it is replaced; the playback repeats. Where CSS animations do not run (a PNG, a viewer</span>
-<span class="source-line-no">1209</span><span id="line-1209">     * without them) and with {@code prefers-reduced-motion: reduce}, the last screen stands still.</span>
-<span class="source-line-no">1210</span><span id="line-1210">     */</span>
-<span class="source-line-no">1211</span><span id="line-1211">    private String animatedSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs) {</span>
-<span class="source-line-no">1212</span><span id="line-1212">        double total = duration();</span>
-<span class="source-line-no">1213</span><span id="line-1213">        Map&lt;String, String&gt; keyframes = new LinkedHashMap&lt;&gt;();</span>
-<span class="source-line-no">1214</span><span id="line-1214">        StringBuilder css = new StringBuilder();</span>
-<span class="source-line-no">1215</span><span id="line-1215">        int rows = steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0);</span>
-<span class="source-line-no">1216</span><span id="line-1216">        for (int row = 0; row &lt; rows; row++) {</span>
-<span class="source-line-no">1217</span><span id="line-1217">            List&lt;Span&gt; shown = null;</span>
-<span class="source-line-no">1218</span><span id="line-1218">            double from = 0;</span>
-<span class="source-line-no">1219</span><span id="line-1219">            for (int k = 0; k &lt;= steps.size(); k++) {</span>
-<span class="source-line-no">1220</span><span id="line-1220">                List&lt;Span&gt; now = k == steps.size() ? null</span>
-<span class="source-line-no">1221</span><span id="line-1221">                    : row &lt; steps.get(k).lines().size() ? steps.get(k).lines().get(row) : null;</span>
-<span class="source-line-no">1222</span><span id="line-1222">                double t = k == steps.size() ? total : steps.get(k).time();</span>
-<span class="source-line-no">1223</span><span id="line-1223">                if (k &lt; steps.size() &amp;&amp; Objects.equals(now, shown)) {</span>
-<span class="source-line-no">1224</span><span id="line-1224">                    continue;</span>
-<span class="source-line-no">1225</span><span id="line-1225">                }</span>
-<span class="source-line-no">1226</span><span id="line-1226">                if (shown != null &amp;&amp; !shown.isEmpty()) {</span>
-<span class="source-line-no">1227</span><span id="line-1227">                    boolean last = k == steps.size();</span>
-<span class="source-line-no">1228</span><span id="line-1228">                    String name = keyframes.computeIfAbsent(percent(from, total) + "-" + (last ? "" : percent(t, total)),</span>
-<span class="source-line-no">1229</span><span id="line-1229">                        key -&gt; "cu-k" + keyframes.size());</span>
-<span class="source-line-no">1230</span><span id="line-1230">                    sb.append("&lt;g class=\"").append(name).append(last ? "" : " cu-z").append("\"&gt;");</span>
-<span class="source-line-no">1231</span><span id="line-1231">                    appendLine(sb, shown, frame.baseline(row), frame, glyphs);</span>
-<span class="source-line-no">1232</span><span id="line-1232">                    sb.append("&lt;/g&gt;\n");</span>
-<span class="source-line-no">1233</span><span id="line-1233">                }</span>
-<span class="source-line-no">1234</span><span id="line-1234">                shown = now;</span>
-<span class="source-line-no">1235</span><span id="line-1235">                from = t;</span>
-<span class="source-line-no">1236</span><span id="line-1236">            }</span>
-<span class="source-line-no">1237</span><span id="line-1237">        }</span>
-<span class="source-line-no">1238</span><span id="line-1238">        css.append("&lt;style&gt;.cu-z{opacity:0}");</span>
-<span class="source-line-no">1239</span><span id="line-1239">        for (Map.Entry&lt;String, String&gt; kf : keyframes.entrySet()) {</span>
-<span class="source-line-no">1240</span><span id="line-1240">            String[] range = kf.getKey().split("-", -1);</span>
-<span class="source-line-no">1241</span><span id="line-1241">            css.append('.').append(kf.getValue()).append("{animation:").append(kf.getValue()).append(' ')</span>
-<span class="source-line-no">1242</span><span id="line-1242">                .append(String.format(Locale.ROOT, "%.2f", total)).append("s step-end infinite}");</span>
-<span class="source-line-no">1243</span><span id="line-1243">            css.append("@keyframes ").append(kf.getValue()).append('{')</span>
-<span class="source-line-no">1244</span><span id="line-1244">                .append(range[0].equals("0.00") ? "" : "0%{opacity:0}").append(range[0]).append("%{opacity:1}");</span>
-<span class="source-line-no">1245</span><span id="line-1245">            if (!range[1].isEmpty()) {</span>
-<span class="source-line-no">1246</span><span id="line-1246">                css.append(range[1]).append("%{opacity:0}");</span>
-<span class="source-line-no">1247</span><span id="line-1247">            }</span>
-<span class="source-line-no">1248</span><span id="line-1248">            css.append("100%{opacity:").append(range[1].isEmpty() ? 1 : 0).append("}}");</span>
-<span class="source-line-no">1249</span><span id="line-1249">        }</span>
-<span class="source-line-no">1250</span><span id="line-1250">        css.append("@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}&lt;/style&gt;\n");</span>
-<span class="source-line-no">1251</span><span id="line-1251">        String defs = glyphs.defs();</span>
-<span class="source-line-no">1252</span><span id="line-1252">        // for a player (htmlPlayer): when the screen changes, and how long one playback lasts</span>
-<span class="source-line-no">1253</span><span id="line-1253">        head.insert(head.indexOf("&lt;svg ") + 5, "data-steps=\"" + String.join(" ", stepTimes().stream()</span>
-<span class="source-line-no">1254</span><span id="line-1254">            .map(t -&gt; String.format(Locale.ROOT, "%.2f", t)).toList()) + "\" data-duration=\""</span>
-<span class="source-line-no">1255</span><span id="line-1255">            + String.format(Locale.ROOT, "%.2f", total) + "\" ");</span>
-<span class="source-line-no">1256</span><span id="line-1256">        return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb)</span>
-<span class="source-line-no">1257</span><span id="line-1257">            .append("&lt;/g&gt;\n&lt;/svg&gt;\n").toString());</span>
-<span class="source-line-no">1258</span><span id="line-1258">    }</span>
-<span class="source-line-no">1259</span><span id="line-1259"></span>
-<span class="source-line-no">1260</span><span id="line-1260">    private static String percent(double t, double total) {</span>
-<span class="source-line-no">1261</span><span id="line-1261">        return String.format(Locale.ROOT, "%.2f", 100 * t / total);</span>
-<span class="source-line-no">1262</span><span id="line-1262">    }</span>
-<span class="source-line-no">1263</span><span id="line-1263"></span>
-<span class="source-line-no">1264</span><span id="line-1264">    /**</span>
-<span class="source-line-no">1265</span><span id="line-1265">     * One HTML page that plays the recording back with controls: the animated {@link #svg()} inline, and a few lines</span>
-<span class="source-line-no">1266</span><span id="line-1266">     * of script that pause it, seek, change the speed, and step through it line by line (the moments when the screen</span>
-<span class="source-line-no">1267</span><span id="line-1267">     * changes) instead of in real time. Keys: space (play/pause), {@code .} and {@code ,} (next and previous step),</span>
-<span class="source-line-no">1268</span><span id="line-1268">     * {@code &gt;} and {@code &lt;} (faster, slower), {@code 0}...{@code 9} (jump to 0%...90%), {@code l} (real time or</span>
-<span class="source-line-no">1269</span><span id="line-1269">     * line by line); {@code page.html#t=4.5} opens it paused at 4.5 seconds. No other file and no network: it works from {@code file://} and as an attachment. Without</span>
-<span class="source-line-no">1270</span><span id="line-1270">     * scripts the recording plays on its own; with {@code prefers-reduced-motion} it shows the last screen.</span>
-<span class="source-line-no">1271</span><span id="line-1271">     *</span>
-<span class="source-line-no">1272</span><span id="line-1272">     * @param title the title of the page</span>
-<span class="source-line-no">1273</span><span id="line-1273">     * @return the page; for a still text, the {@link #htmlPage(String)}</span>
-<span class="source-line-no">1274</span><span id="line-1274">     */</span>
-<span class="source-line-no">1275</span><span id="line-1275">    public String htmlPlayer(String title) {</span>
-<span class="source-line-no">1276</span><span id="line-1276">        if (!animated()) {</span>
-<span class="source-line-no">1277</span><span id="line-1277">            return htmlPage(title);</span>
-<span class="source-line-no">1278</span><span id="line-1278">        }</span>
-<span class="source-line-no">1279</span><span id="line-1279">        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) &lt; 0.5);</span>
-<span class="source-line-no">1280</span><span id="line-1280">    }</span>
-<span class="source-line-no">1281</span><span id="line-1281"></span>
-<span class="source-line-no">1282</span><span id="line-1282">    // -------------------------------------------- files --------------------------------------------</span>
+<span class="source-line-no">1131</span><span id="line-1131">     * A terminal recording of &lt;a href="https://docs.asciinema.org/manual/asciicast/v2/"&gt;asciinema&lt;/a&gt; (asciicast</span>
+<span class="source-line-no">1132</span><span id="line-1132">     * version 2 or 3: {@code asciinema rec demo.cast}), to be played back as an animated SVG. Only the output</span>
+<span class="source-line-no">1133</span><span id="line-1133">     * ({@code "o"} events) is used; pauses longer than {@code idle_time_limit} of the header (2 seconds when there is</span>
+<span class="source-line-no">1134</span><span id="line-1134">     * none) are shortened to it. A recording of {@code th-tool record} keeps its window ({@code env.TH_TOOL_SKIN}, with the</span>
+<span class="source-line-no">1135</span><span id="line-1135">     * {@code title}) and its theme ({@code env.TH_TOOL_THEME}: {@code light} or {@code dark}).</span>
+<span class="source-line-no">1136</span><span id="line-1136">     *</span>
+<span class="source-line-no">1137</span><span id="line-1137">     * @param asciicast the content of a {@code .cast} file: a JSON header, then one JSON array per event</span>
+<span class="source-line-no">1138</span><span id="line-1138">     * @return the recording: {@link #svg()} plays it back, {@link #text()} and {@link #html()} show its last screen</span>
+<span class="source-line-no">1139</span><span id="line-1139">     * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3</span>
+<span class="source-line-no">1140</span><span id="line-1140">     */</span>
+<span class="source-line-no">1141</span><span id="line-1141">    public static CuAnsi cast(String asciicast) {</span>
+<span class="source-line-no">1142</span><span id="line-1142">        Objects.requireNonNull(asciicast, "asciicast");</span>
+<span class="source-line-no">1143</span><span id="line-1143">        ObjectMapper mapper = new ObjectMapper();</span>
+<span class="source-line-no">1144</span><span id="line-1144">        List&lt;String&gt; rows = asciicast.lines().filter(line -&gt; !line.isBlank()).toList();</span>
+<span class="source-line-no">1145</span><span id="line-1145">        if (rows.isEmpty() || !isCast(asciicast)) {</span>
+<span class="source-line-no">1146</span><span id="line-1146">            throw new IllegalArgumentException("not an asciicast: the first line must be a JSON object with "</span>
+<span class="source-line-no">1147</span><span id="line-1147">                + "\"version\": 2 or 3 (asciinema rec demo.cast)");</span>
+<span class="source-line-no">1148</span><span id="line-1148">        }</span>
+<span class="source-line-no">1149</span><span id="line-1149">        JsonNode header = read(mapper, rows.getFirst(), 1);</span>
+<span class="source-line-no">1150</span><span id="line-1150">        int version = header.path("version").asInt();</span>
+<span class="source-line-no">1151</span><span id="line-1151">        double idle = header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;</span>
+<span class="source-line-no">1152</span><span id="line-1152">        TerminalSkin skin = TerminalSkin.byId(header.path("env").path("TH_TOOL_SKIN").asText("")).orElse(null);</span>
+<span class="source-line-no">1153</span><span id="line-1153">        String title = header.path("title").isTextual() ? header.path("title").asText() : null;</span>
+<span class="source-line-no">1154</span><span id="line-1154">        boolean dark = "dark".equals(header.path("env").path("TH_TOOL_THEME").asText(""));</span>
+<span class="source-line-no">1155</span><span id="line-1155">        List&lt;Double&gt; at = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1156</span><span id="line-1156">        List&lt;String&gt; chunks = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1157</span><span id="line-1157">        double time = 0;</span>
+<span class="source-line-no">1158</span><span id="line-1158">        double last = 0;</span>
+<span class="source-line-no">1159</span><span id="line-1159">        for (int i = 1; i &lt; rows.size(); i++) {</span>
+<span class="source-line-no">1160</span><span id="line-1160">            JsonNode event = read(mapper, rows.get(i), i + 1);</span>
+<span class="source-line-no">1161</span><span id="line-1161">            if (!event.isArray() || event.size() &lt; 3 || !event.get(0).isNumber()) {</span>
+<span class="source-line-no">1162</span><span id="line-1162">                throw new IllegalArgumentException("asciicast, line " + (i + 1) + ": an event is [time, code, data], not "</span>
+<span class="source-line-no">1163</span><span id="line-1163">                    + rows.get(i));</span>
+<span class="source-line-no">1164</span><span id="line-1164">            }</span>
+<span class="source-line-no">1165</span><span id="line-1165">            // version 2 gives the time since the start, version 3 the time since the previous event</span>
+<span class="source-line-no">1166</span><span id="line-1166">            double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;</span>
+<span class="source-line-no">1167</span><span id="line-1167">            last = event.get(0).asDouble();</span>
+<span class="source-line-no">1168</span><span id="line-1168">            time += Math.max(0, Math.min(gap, idle));</span>
+<span class="source-line-no">1169</span><span id="line-1169">            if ("o".equals(event.get(1).asText())) {</span>
+<span class="source-line-no">1170</span><span id="line-1170">                at.add(time);</span>
+<span class="source-line-no">1171</span><span id="line-1171">                chunks.add(event.get(2).asText());</span>
+<span class="source-line-no">1172</span><span id="line-1172">            }</span>
+<span class="source-line-no">1173</span><span id="line-1173">        }</span>
+<span class="source-line-no">1174</span><span id="line-1174">        // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a</span>
+<span class="source-line-no">1175</span><span id="line-1175">        // recording of th-tool record read a pipe, whose writer knew no width (its lines stay as long as they were)</span>
+<span class="source-line-no">1176</span><span id="line-1176">        boolean pipe = header.path("env").has("TH_TOOL_SKIN");</span>
+<span class="source-line-no">1177</span><span id="line-1177">        CuAnsi played = played(at, chunks, pipe ? 0 : header.path("width").asInt(0),</span>
+<span class="source-line-no">1178</span><span id="line-1178">            pipe ? 0 : header.path("height").asInt(0));</span>
+<span class="source-line-no">1179</span><span id="line-1179">        if (dark) {</span>
+<span class="source-line-no">1180</span><span id="line-1180">            played = played.theme(DumpTheme.DARK);</span>
+<span class="source-line-no">1181</span><span id="line-1181">        }</span>
+<span class="source-line-no">1182</span><span id="line-1182">        if (skin != null) {</span>
+<span class="source-line-no">1183</span><span id="line-1183">            played = played.skin(skin);   // a recording of th-tool record keeps its window, its theme and its title</span>
+<span class="source-line-no">1184</span><span id="line-1184">            if (title != null) {</span>
+<span class="source-line-no">1185</span><span id="line-1185">                played = played.terminal(title);</span>
+<span class="source-line-no">1186</span><span id="line-1186">            }</span>
+<span class="source-line-no">1187</span><span id="line-1187">        }</span>
+<span class="source-line-no">1188</span><span id="line-1188">        return played;</span>
+<span class="source-line-no">1189</span><span id="line-1189">    }</span>
+<span class="source-line-no">1190</span><span id="line-1190"></span>
+<span class="source-line-no">1191</span><span id="line-1191">    /**</span>
+<span class="source-line-no">1192</span><span id="line-1192">     * @param text any text</span>
+<span class="source-line-no">1193</span><span id="line-1193">     * @return whether it looks like an asciinema recording (its first line a JSON object with a {@code version})</span>
+<span class="source-line-no">1194</span><span id="line-1194">     */</span>
+<span class="source-line-no">1195</span><span id="line-1195">    public static boolean isCast(String text) {</span>
+<span class="source-line-no">1196</span><span id="line-1196">        String first = text.strip().lines().findFirst().orElse("");</span>
+<span class="source-line-no">1197</span><span id="line-1197">        return first.startsWith("{") &amp;&amp; first.matches("\\{.*\"version\"\\s*:\\s*[23]\\b.*\\}");</span>
+<span class="source-line-no">1198</span><span id="line-1198">    }</span>
+<span class="source-line-no">1199</span><span id="line-1199"></span>
+<span class="source-line-no">1200</span><span id="line-1200">    private static JsonNode read(ObjectMapper mapper, String row, int lineNo) {</span>
+<span class="source-line-no">1201</span><span id="line-1201">        try {</span>
+<span class="source-line-no">1202</span><span id="line-1202">            return mapper.readTree(row);</span>
+<span class="source-line-no">1203</span><span id="line-1203">        } catch (IOException ex) {</span>
+<span class="source-line-no">1204</span><span id="line-1204">            throw new IllegalArgumentException("asciicast, line " + lineNo + ": not JSON: " + row, ex);</span>
+<span class="source-line-no">1205</span><span id="line-1205">        }</span>
+<span class="source-line-no">1206</span><span id="line-1206">    }</span>
+<span class="source-line-no">1207</span><span id="line-1207"></span>
+<span class="source-line-no">1208</span><span id="line-1208">    /**</span>
+<span class="source-line-no">1209</span><span id="line-1209">     * @param secondsPerLine the time between two lines</span>
+<span class="source-line-no">1210</span><span id="line-1210">     * @return the same text, whose {@link #svg()} shows its lines one after another, like a command that prints</span>
+<span class="source-line-no">1211</span><span id="line-1211">     *         them, and then the whole text for a while ({@link #HOLD} seconds) before it starts again</span>
+<span class="source-line-no">1212</span><span id="line-1212">     */</span>
+<span class="source-line-no">1213</span><span id="line-1213">    public CuAnsi typed(double secondsPerLine) {</span>
+<span class="source-line-no">1214</span><span id="line-1214">        if (!(secondsPerLine &gt; 0) || secondsPerLine &gt; 60) {</span>
+<span class="source-line-no">1215</span><span id="line-1215">            throw new IllegalArgumentException("typed: the time per line must be more than 0 and at most 60 seconds, not "</span>
+<span class="source-line-no">1216</span><span id="line-1216">                + secondsPerLine);</span>
+<span class="source-line-no">1217</span><span id="line-1217">        }</span>
+<span class="source-line-no">1218</span><span id="line-1218">        if (lines.stream().allMatch(List::isEmpty)) {</span>
+<span class="source-line-no">1219</span><span id="line-1219">            return still();   // nothing to play</span>
+<span class="source-line-no">1220</span><span id="line-1220">        }</span>
+<span class="source-line-no">1221</span><span id="line-1221">        List&lt;Step&gt; typed = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1222</span><span id="line-1222">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="source-line-no">1223</span><span id="line-1223">            typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));</span>
+<span class="source-line-no">1224</span><span id="line-1224">        }</span>
+<span class="source-line-no">1225</span><span id="line-1225">        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);</span>
+<span class="source-line-no">1226</span><span id="line-1226">    }</span>
+<span class="source-line-no">1227</span><span id="line-1227"></span>
+<span class="source-line-no">1228</span><span id="line-1228">    /**</span>
+<span class="source-line-no">1229</span><span id="line-1229">     * @return the same text without its timing: {@link #svg()} draws the last screen only</span>
+<span class="source-line-no">1230</span><span id="line-1230">     */</span>
+<span class="source-line-no">1231</span><span id="line-1231">    public CuAnsi still() {</span>
+<span class="source-line-no">1232</span><span id="line-1232">        return new CuAnsi(lines, null, options);</span>
+<span class="source-line-no">1233</span><span id="line-1233">    }</span>
+<span class="source-line-no">1234</span><span id="line-1234"></span>
+<span class="source-line-no">1235</span><span id="line-1235">    /**</span>
+<span class="source-line-no">1236</span><span id="line-1236">     * @return whether {@link #svg()} is animated (a recording, or {@link #typed(double)})</span>
+<span class="source-line-no">1237</span><span id="line-1237">     */</span>
+<span class="source-line-no">1238</span><span id="line-1238">    public boolean animated() {</span>
+<span class="source-line-no">1239</span><span id="line-1239">        return steps != null;</span>
+<span class="source-line-no">1240</span><span id="line-1240">    }</span>
+<span class="source-line-no">1241</span><span id="line-1241"></span>
+<span class="source-line-no">1242</span><span id="line-1242">    /**</span>
+<span class="source-line-no">1243</span><span id="line-1243">     * @return the times (seconds from the start) when the screen changes: the start of each step of the playback;</span>
+<span class="source-line-no">1244</span><span id="line-1244">     *         empty for a still text</span>
+<span class="source-line-no">1245</span><span id="line-1245">     */</span>
+<span class="source-line-no">1246</span><span id="line-1246">    public List&lt;Double&gt; stepTimes() {</span>
+<span class="source-line-no">1247</span><span id="line-1247">        return steps == null ? List.of() : steps.stream().map(Step::time).toList();</span>
+<span class="source-line-no">1248</span><span id="line-1248">    }</span>
+<span class="source-line-no">1249</span><span id="line-1249"></span>
+<span class="source-line-no">1250</span><span id="line-1250">    /**</span>
+<span class="source-line-no">1251</span><span id="line-1251">     * @return how long one playback lasts in seconds, with the last screen held at the end; 0 for a still text</span>
+<span class="source-line-no">1252</span><span id="line-1252">     */</span>
+<span class="source-line-no">1253</span><span id="line-1253">    public double duration() {</span>
+<span class="source-line-no">1254</span><span id="line-1254">        return steps == null ? 0 : steps.getLast().time() + HOLD;</span>
+<span class="source-line-no">1255</span><span id="line-1255">    }</span>
+<span class="source-line-no">1256</span><span id="line-1256"></span>
+<span class="source-line-no">1257</span><span id="line-1257">    /** the screens after each chunk of output, steps closer than {@link #STEP} merged into one */</span>
+<span class="source-line-no">1258</span><span id="line-1258">    private static CuAnsi played(List&lt;Double&gt; at, List&lt;String&gt; chunks, int cols, int height) {</span>
+<span class="source-line-no">1259</span><span id="line-1259">        StringBuilder all = new StringBuilder();</span>
+<span class="source-line-no">1260</span><span id="line-1260">        List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1261</span><span id="line-1261">        for (int i = 0; i &lt; chunks.size(); i++) {</span>
+<span class="source-line-no">1262</span><span id="line-1262">            all.append(chunks.get(i));</span>
+<span class="source-line-no">1263</span><span id="line-1263">            boolean merged = i + 1 &lt; chunks.size() &amp;&amp; at.get(i + 1) - at.get(i) &lt; STEP;</span>
+<span class="source-line-no">1264</span><span id="line-1264">            if (!merged) {</span>
+<span class="source-line-no">1265</span><span id="line-1265">                List&lt;List&lt;Span&gt;&gt; screen = parse(all.toString(), cols, height);</span>
+<span class="source-line-no">1266</span><span id="line-1266">                double t = Math.round(at.get(i) / STEP) * STEP;</span>
+<span class="source-line-no">1267</span><span id="line-1267">                if (!steps.isEmpty() &amp;&amp; steps.getLast().lines().equals(screen)) {</span>
+<span class="source-line-no">1268</span><span id="line-1268">                    continue;</span>
+<span class="source-line-no">1269</span><span id="line-1269">                }</span>
+<span class="source-line-no">1270</span><span id="line-1270">                if (!steps.isEmpty() &amp;&amp; t &lt;= steps.getLast().time()) {</span>
+<span class="source-line-no">1271</span><span id="line-1271">                    steps.removeLast();</span>
+<span class="source-line-no">1272</span><span id="line-1272">                }</span>
+<span class="source-line-no">1273</span><span id="line-1273">                steps.add(new Step(t, screen));</span>
+<span class="source-line-no">1274</span><span id="line-1274">            }</span>
+<span class="source-line-no">1275</span><span id="line-1275">        }</span>
+<span class="source-line-no">1276</span><span id="line-1276">        if (steps.size() &gt; MAX_STEPS) {</span>
+<span class="source-line-no">1277</span><span id="line-1277">            throw new IllegalArgumentException("the recording has " + steps.size() + " changes of the screen; "</span>
+<span class="source-line-no">1278</span><span id="line-1278">                + MAX_STEPS + " at most are drawn (record a shorter one, or with fewer updates of a progress bar)");</span>
+<span class="source-line-no">1279</span><span id="line-1279">        }</span>
+<span class="source-line-no">1280</span><span id="line-1280">        List&lt;List&lt;Span&gt;&gt; last = steps.isEmpty() ? List.of() : steps.getLast().lines();</span>
+<span class="source-line-no">1281</span><span id="line-1281">        return new CuAnsi(last, steps.isEmpty() ? null : steps, Options.DEFAULT);</span>
+<span class="source-line-no">1282</span><span id="line-1282">    }</span>
 <span class="source-line-no">1283</span><span id="line-1283"></span>
 <span class="source-line-no">1284</span><span id="line-1284">    /**</span>
-<span class="source-line-no">1285</span><span id="line-1285">     * Saves the text in the format that the file extension asks for:</span>
-<span class="source-line-no">1286</span><span id="line-1286">     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)} (a recording:</span>
-<span class="source-line-no">1287</span><span id="line-1287">     * {@link #htmlPlayer(String)}),</span>
-<span class="source-line-no">1288</span><span id="line-1288">     * anything else - {@link #text()}. Missing parent directories are created.</span>
-<span class="source-line-no">1289</span><span id="line-1289">     *</span>
-<span class="source-line-no">1290</span><span id="line-1290">     * @param file the file to write</span>
-<span class="source-line-no">1291</span><span id="line-1291">     * @return the same file</span>
-<span class="source-line-no">1292</span><span id="line-1292">     */</span>
-<span class="source-line-no">1293</span><span id="line-1293">    public Path save(Path file) {</span>
-<span class="source-line-no">1294</span><span id="line-1294">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
-<span class="source-line-no">1295</span><span id="line-1295">        String content;</span>
-<span class="source-line-no">1296</span><span id="line-1296">        if (name.endsWith(".svg")) {</span>
-<span class="source-line-no">1297</span><span id="line-1297">            content = svg();</span>
-<span class="source-line-no">1298</span><span id="line-1298">        } else if (name.endsWith(".html") || name.endsWith(".htm")) {</span>
-<span class="source-line-no">1299</span><span id="line-1299">            content = animated() ? htmlPlayer(file.getFileName().toString()) : htmlPage(file.getFileName().toString());</span>
-<span class="source-line-no">1300</span><span id="line-1300">        } else {</span>
-<span class="source-line-no">1301</span><span id="line-1301">            content = text() + "\n";</span>
-<span class="source-line-no">1302</span><span id="line-1302">        }</span>
-<span class="source-line-no">1303</span><span id="line-1303">        try {</span>
-<span class="source-line-no">1304</span><span id="line-1304">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
-<span class="source-line-no">1305</span><span id="line-1305">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
-<span class="source-line-no">1306</span><span id="line-1306">        } catch (IOException ioEx) {</span>
-<span class="source-line-no">1307</span><span id="line-1307">            throw new UncheckedIOException("could not save the ANSI text into '" + file + "'", ioEx);</span>
-<span class="source-line-no">1308</span><span id="line-1308">        }</span>
-<span class="source-line-no">1309</span><span id="line-1309">    }</span>
-<span class="source-line-no">1310</span><span id="line-1310"></span>
-<span class="source-line-no">1311</span><span id="line-1311">    @Override</span>
-<span class="source-line-no">1312</span><span id="line-1312">    public String toString() {</span>
-<span class="source-line-no">1313</span><span id="line-1313">        return text();</span>
-<span class="source-line-no">1314</span><span id="line-1314">    }</span>
-<span class="source-line-no">1315</span><span id="line-1315">}</span>
+<span class="source-line-no">1285</span><span id="line-1285">     * Each version of each line is drawn once, as a {@code &lt;g&gt;} that CSS {@code @keyframes} show from the time it</span>
+<span class="source-line-no">1286</span><span id="line-1286">     * appears to the time it is replaced; the playback repeats. Where CSS animations do not run (a PNG, a viewer</span>
+<span class="source-line-no">1287</span><span id="line-1287">     * without them) and with {@code prefers-reduced-motion: reduce}, the last screen stands still.</span>
+<span class="source-line-no">1288</span><span id="line-1288">     */</span>
+<span class="source-line-no">1289</span><span id="line-1289">    private String animatedSvg(StringBuilder head, StringBuilder sb, TerminalSvg frame, SvgText.MonoGlyphs glyphs) {</span>
+<span class="source-line-no">1290</span><span id="line-1290">        double total = duration();</span>
+<span class="source-line-no">1291</span><span id="line-1291">        Map&lt;String, String&gt; keyframes = new LinkedHashMap&lt;&gt;();</span>
+<span class="source-line-no">1292</span><span id="line-1292">        StringBuilder css = new StringBuilder();</span>
+<span class="source-line-no">1293</span><span id="line-1293">        int rows = steps.stream().mapToInt(step -&gt; step.lines().size()).max().orElse(0);</span>
+<span class="source-line-no">1294</span><span id="line-1294">        for (int row = 0; row &lt; rows; row++) {</span>
+<span class="source-line-no">1295</span><span id="line-1295">            List&lt;Span&gt; shown = null;</span>
+<span class="source-line-no">1296</span><span id="line-1296">            double from = 0;</span>
+<span class="source-line-no">1297</span><span id="line-1297">            for (int k = 0; k &lt;= steps.size(); k++) {</span>
+<span class="source-line-no">1298</span><span id="line-1298">                List&lt;Span&gt; now = k == steps.size() ? null</span>
+<span class="source-line-no">1299</span><span id="line-1299">                    : row &lt; steps.get(k).lines().size() ? steps.get(k).lines().get(row) : null;</span>
+<span class="source-line-no">1300</span><span id="line-1300">                double t = k == steps.size() ? total : steps.get(k).time();</span>
+<span class="source-line-no">1301</span><span id="line-1301">                if (k &lt; steps.size() &amp;&amp; Objects.equals(now, shown)) {</span>
+<span class="source-line-no">1302</span><span id="line-1302">                    continue;</span>
+<span class="source-line-no">1303</span><span id="line-1303">                }</span>
+<span class="source-line-no">1304</span><span id="line-1304">                if (shown != null &amp;&amp; !shown.isEmpty()) {</span>
+<span class="source-line-no">1305</span><span id="line-1305">                    boolean last = k == steps.size();</span>
+<span class="source-line-no">1306</span><span id="line-1306">                    String name = keyframes.computeIfAbsent(percent(from, total) + "-" + (last ? "" : percent(t, total)),</span>
+<span class="source-line-no">1307</span><span id="line-1307">                        key -&gt; "cu-k" + keyframes.size());</span>
+<span class="source-line-no">1308</span><span id="line-1308">                    sb.append("&lt;g class=\"").append(name).append(last ? "" : " cu-z").append("\"&gt;");</span>
+<span class="source-line-no">1309</span><span id="line-1309">                    appendLine(sb, shown, frame.baseline(row), frame, glyphs);</span>
+<span class="source-line-no">1310</span><span id="line-1310">                    sb.append("&lt;/g&gt;\n");</span>
+<span class="source-line-no">1311</span><span id="line-1311">                }</span>
+<span class="source-line-no">1312</span><span id="line-1312">                shown = now;</span>
+<span class="source-line-no">1313</span><span id="line-1313">                from = t;</span>
+<span class="source-line-no">1314</span><span id="line-1314">            }</span>
+<span class="source-line-no">1315</span><span id="line-1315">        }</span>
+<span class="source-line-no">1316</span><span id="line-1316">        css.append("&lt;style&gt;.cu-z{opacity:0}");</span>
+<span class="source-line-no">1317</span><span id="line-1317">        for (Map.Entry&lt;String, String&gt; kf : keyframes.entrySet()) {</span>
+<span class="source-line-no">1318</span><span id="line-1318">            String[] range = kf.getKey().split("-", -1);</span>
+<span class="source-line-no">1319</span><span id="line-1319">            css.append('.').append(kf.getValue()).append("{animation:").append(kf.getValue()).append(' ')</span>
+<span class="source-line-no">1320</span><span id="line-1320">                .append(String.format(Locale.ROOT, "%.2f", total)).append("s step-end infinite}");</span>
+<span class="source-line-no">1321</span><span id="line-1321">            css.append("@keyframes ").append(kf.getValue()).append('{')</span>
+<span class="source-line-no">1322</span><span id="line-1322">                .append(range[0].equals("0.00") ? "" : "0%{opacity:0}").append(range[0]).append("%{opacity:1}");</span>
+<span class="source-line-no">1323</span><span id="line-1323">            if (!range[1].isEmpty()) {</span>
+<span class="source-line-no">1324</span><span id="line-1324">                css.append(range[1]).append("%{opacity:0}");</span>
+<span class="source-line-no">1325</span><span id="line-1325">            }</span>
+<span class="source-line-no">1326</span><span id="line-1326">            css.append("100%{opacity:").append(range[1].isEmpty() ? 1 : 0).append("}}");</span>
+<span class="source-line-no">1327</span><span id="line-1327">        }</span>
+<span class="source-line-no">1328</span><span id="line-1328">        css.append("@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}&lt;/style&gt;\n");</span>
+<span class="source-line-no">1329</span><span id="line-1329">        String defs = glyphs.defs();</span>
+<span class="source-line-no">1330</span><span id="line-1330">        // for a player (htmlPlayer): when the screen changes, and how long one playback lasts</span>
+<span class="source-line-no">1331</span><span id="line-1331">        head.insert(head.indexOf("&lt;svg ") + 5, "data-steps=\"" + String.join(" ", stepTimes().stream()</span>
+<span class="source-line-no">1332</span><span id="line-1332">            .map(t -&gt; String.format(Locale.ROOT, "%.2f", t)).toList()) + "\" data-duration=\""</span>
+<span class="source-line-no">1333</span><span id="line-1333">            + String.format(Locale.ROOT, "%.2f", total) + "\" ");</span>
+<span class="source-line-no">1334</span><span id="line-1334">        return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb)</span>
+<span class="source-line-no">1335</span><span id="line-1335">            .append("&lt;/g&gt;\n&lt;/svg&gt;\n").toString());</span>
+<span class="source-line-no">1336</span><span id="line-1336">    }</span>
+<span class="source-line-no">1337</span><span id="line-1337"></span>
+<span class="source-line-no">1338</span><span id="line-1338">    private static String percent(double t, double total) {</span>
+<span class="source-line-no">1339</span><span id="line-1339">        return String.format(Locale.ROOT, "%.2f", 100 * t / total);</span>
+<span class="source-line-no">1340</span><span id="line-1340">    }</span>
+<span class="source-line-no">1341</span><span id="line-1341"></span>
+<span class="source-line-no">1342</span><span id="line-1342">    /**</span>
+<span class="source-line-no">1343</span><span id="line-1343">     * One HTML page that plays the recording back with controls: the animated {@link #svg()} inline, and a few lines</span>
+<span class="source-line-no">1344</span><span id="line-1344">     * of script that pause it, seek, change the speed, and step through it line by line (the moments when the screen</span>
+<span class="source-line-no">1345</span><span id="line-1345">     * changes) instead of in real time. Keys: space (play/pause), {@code .} and {@code ,} (next and previous step),</span>
+<span class="source-line-no">1346</span><span id="line-1346">     * {@code &gt;} and {@code &lt;} (faster, slower), {@code 0}...{@code 9} (jump to 0%...90%), {@code l} (real time or</span>
+<span class="source-line-no">1347</span><span id="line-1347">     * line by line); {@code page.html#t=4.5} opens it paused at 4.5 seconds. No other file and no network: it works from {@code file://} and as an attachment. Without</span>
+<span class="source-line-no">1348</span><span id="line-1348">     * scripts the recording plays on its own; with {@code prefers-reduced-motion} it shows the last screen.</span>
+<span class="source-line-no">1349</span><span id="line-1349">     *</span>
+<span class="source-line-no">1350</span><span id="line-1350">     * @param title the title of the page</span>
+<span class="source-line-no">1351</span><span id="line-1351">     * @return the page; for a still text, the {@link #htmlPage(String)}</span>
+<span class="source-line-no">1352</span><span id="line-1352">     */</span>
+<span class="source-line-no">1353</span><span id="line-1353">    public String htmlPlayer(String title) {</span>
+<span class="source-line-no">1354</span><span id="line-1354">        if (!animated()) {</span>
+<span class="source-line-no">1355</span><span id="line-1355">            return htmlPage(title);</span>
+<span class="source-line-no">1356</span><span id="line-1356">        }</span>
+<span class="source-line-no">1357</span><span id="line-1357">        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) &lt; 0.5);</span>
+<span class="source-line-no">1358</span><span id="line-1358">    }</span>
+<span class="source-line-no">1359</span><span id="line-1359"></span>
+<span class="source-line-no">1360</span><span id="line-1360">    // -------------------------------------------- files --------------------------------------------</span>
+<span class="source-line-no">1361</span><span id="line-1361"></span>
+<span class="source-line-no">1362</span><span id="line-1362">    /**</span>
+<span class="source-line-no">1363</span><span id="line-1363">     * Saves the text in the format that the file extension asks for:</span>
+<span class="source-line-no">1364</span><span id="line-1364">     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)} (a recording:</span>
+<span class="source-line-no">1365</span><span id="line-1365">     * {@link #htmlPlayer(String)}),</span>
+<span class="source-line-no">1366</span><span id="line-1366">     * anything else - {@link #text()}. Missing parent directories are created.</span>
+<span class="source-line-no">1367</span><span id="line-1367">     *</span>
+<span class="source-line-no">1368</span><span id="line-1368">     * @param file the file to write</span>
+<span class="source-line-no">1369</span><span id="line-1369">     * @return the same file</span>
+<span class="source-line-no">1370</span><span id="line-1370">     */</span>
+<span class="source-line-no">1371</span><span id="line-1371">    public Path save(Path file) {</span>
+<span class="source-line-no">1372</span><span id="line-1372">        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="source-line-no">1373</span><span id="line-1373">        String content;</span>
+<span class="source-line-no">1374</span><span id="line-1374">        if (name.endsWith(".svg")) {</span>
+<span class="source-line-no">1375</span><span id="line-1375">            content = svg();</span>
+<span class="source-line-no">1376</span><span id="line-1376">        } else if (name.endsWith(".html") || name.endsWith(".htm")) {</span>
+<span class="source-line-no">1377</span><span id="line-1377">            content = animated() ? htmlPlayer(file.getFileName().toString()) : htmlPage(file.getFileName().toString());</span>
+<span class="source-line-no">1378</span><span id="line-1378">        } else {</span>
+<span class="source-line-no">1379</span><span id="line-1379">            content = text() + "\n";</span>
+<span class="source-line-no">1380</span><span id="line-1380">        }</span>
+<span class="source-line-no">1381</span><span id="line-1381">        try {</span>
+<span class="source-line-no">1382</span><span id="line-1382">            Files.createDirectories(file.toAbsolutePath().getParent());</span>
+<span class="source-line-no">1383</span><span id="line-1383">            return Files.writeString(file, content, StandardCharsets.UTF_8);</span>
+<span class="source-line-no">1384</span><span id="line-1384">        } catch (IOException ioEx) {</span>
+<span class="source-line-no">1385</span><span id="line-1385">            throw new UncheckedIOException("could not save the ANSI text into '" + file + "'", ioEx);</span>
+<span class="source-line-no">1386</span><span id="line-1386">        }</span>
+<span class="source-line-no">1387</span><span id="line-1387">    }</span>
+<span class="source-line-no">1388</span><span id="line-1388"></span>
+<span class="source-line-no">1389</span><span id="line-1389">    @Override</span>
+<span class="source-line-no">1390</span><span id="line-1390">    public String toString() {</span>
+<span class="source-line-no">1391</span><span id="line-1391">        return text();</span>
+<span class="source-line-no">1392</span><span id="line-1392">    }</span>
+<span class="source-line-no">1393</span><span id="line-1393">}</span>
 
 
 
