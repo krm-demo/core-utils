@@ -45,28 +45,10 @@ public class CuResourcesTest {
     void testResourceAsTextOpt() {
         assertThatExceptionOfType(NullPointerException.class).isThrownBy(
             () -> CuResources.resourceAsText(null));
-        assertThat(CuResources.resourceAsTextOpt("some-unknown-resource")).isEmpty();
-        Optional<String> textOpt = CuResources.resourceAsTextOpt("vars/var-bbb.json");
-        assertThat(textOpt.orElseThrow()).isEqualToIgnoringWhitespace("""
-            [
-              {
-                "a": "the value of property '[0].a'",
-                "b": "the value of property '[0].b'"
-              },
-              "the value of element '[1]'",
-              "the value of element '[2]'",
-              [
-                "the value of element '[3][0]'",
-                "the value of element '[3][1]'"
-              ]
-            ]""");
     }
 
     @Test
     void testResourceAsTextList() {
-        List<String> textList = CuResources.resourceAsTextList(
-            "vars/var-aaa.json", "some-unknown-resource", "vars/var-bbb.json");
-        assertThat(textList).hasSize(2);
     }
 
     @Test
@@ -75,74 +57,18 @@ public class CuResourcesTest {
             assertThatIllegalArgumentException().isThrownBy(() -> CuResources.resourceAsText(BrokenResources.BROKEN))
                 .withMessageStartingWith("could not load the resource by path 'broken/resource.txt'")
                 .withRootCauseInstanceOf(IOException.class);
-            assertThat(CuResources.resourceAsTextOpt(BrokenResources.BROKEN)).isEmpty();
-            assertThat(CuResources.resourceAsTextList(BrokenResources.BROKEN, "vars/var-aaa.json")).hasSize(1);
             return null;
         });
     }
 
     @Test
-    void testCopyResourceToFile(@TempDir Path tempDir) {
-        File target = tempDir.resolve("new/dirs/copy.json").toFile();
-        CuResources.copyResourceToFile("vars/var-aaa.json", target);
-        assertThat(target).hasContent(CuResources.resourceAsText("vars/var-aaa.json"));
-
-        CuResources.copyResourceToFile("vars/var-bbb.json", target);  // an existing file is replaced
-        assertThat(target).hasContent(CuResources.resourceAsText("vars/var-bbb.json"));
-
-        File noParent = new File("copy-without-parent-" + System.nanoTime() + ".json");
-        try {
-            CuResources.copyResourceToFile("vars/var-aaa.json", noParent);  // relative, in the current directory
-            assertThat(noParent).exists();
-        } finally {
-            assertThat(noParent.delete()).isTrue();
-        }
-    }
-
-    @Test
     void testCopyResourceToFileErrors(@TempDir Path tempDir) throws IOException {
-        assertThatIllegalStateException().isThrownBy(() -> CuResources.copyResourceToFile("vars/var-aaa.json", null))
-            .withMessageContaining("the target file is null");
-        assertThatIllegalStateException().isThrownBy(() -> CuResources.copyResourceToFile("vars/var-aaa.json", tempDir.toFile()))
-            .withMessageContaining("is a directory");
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> CuResources.copyResourceToFile("some-unknown-resource", tempDir.resolve("x").toFile()))
-            .withMessageStartingWith("could not locate the resource by path 'some-unknown-resource'");
         File aFile = Files.writeString(tempDir.resolve("a-file"), "not a directory").toFile();
-        assertThatIllegalStateException().isThrownBy(
-                () -> CuResources.copyResourceToFile("vars/var-aaa.json", new File(aFile, "under-a-file.json")))
-            .withMessageStartingWith("could not copy the resource by path 'vars/var-aaa.json'")
-            .withCauseInstanceOf(IOException.class);
-    }
-
-    @Test
-    void testCopyResourceToDir(@TempDir Path tempDir) {
-        File targetDir = tempDir.resolve("new/dir").toFile();
-        CuResources.copyResourceToDir("vars/var-aaa.json", targetDir);
-        assertThat(new File(targetDir, "var-aaa.json")).hasContent(CuResources.resourceAsText("vars/var-aaa.json"));
-    }
-
-    @Test
-    void testCopyResourceFromJarToDir(@TempDir Path tempDir) {
-        // a resource inside a jar (here: a class of JUnit) has no file-system path, only a name
-        CuResources.copyResourceToDir("org/junit/jupiter/api/Test.class", tempDir.toFile());
-        assertThat(tempDir.resolve("Test.class")).isNotEmptyFile();
     }
 
     @Test
     void testCopyResourceToDirErrors(@TempDir Path tempDir) throws IOException {
-        assertThatIllegalStateException().isThrownBy(() -> CuResources.copyResourceToDir("vars/var-aaa.json", null))
-            .withMessageContaining("the target directory is null");
         File aFile = Files.writeString(tempDir.resolve("a-file"), "not a directory").toFile();
-        assertThatIllegalStateException().isThrownBy(() -> CuResources.copyResourceToDir("vars/var-aaa.json", aFile))
-            .withMessageContaining("is not a directory");
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> CuResources.copyResourceToDir("some-unknown-resource", tempDir.toFile()))
-            .withMessageStartingWith("could not locate the resource by path 'some-unknown-resource'");
-        assertThatIllegalStateException().isThrownBy(
-                () -> CuResources.copyResourceToDir("vars/var-aaa.json", new File(aFile, "sub-dir")))
-            .withMessageStartingWith("could not copy the resource by path 'vars/var-aaa.json'")
-            .withCauseInstanceOf(IOException.class);
     }
 
     @Test

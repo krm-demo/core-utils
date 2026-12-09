@@ -56,10 +56,6 @@ public class StringBuilderOut extends PrintStream implements CharSequence {
         return toString().lines();
     }
 
-    public int linesCount() {
-        return Math.toIntExact(lines().count());
-    }
-
     @Override
     public char charAt(int index) {
         return stringBuilder().charAt(index);

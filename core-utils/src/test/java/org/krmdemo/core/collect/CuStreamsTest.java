@@ -189,8 +189,6 @@ public class CuStreamsTest {
     @Test
     @DisplayName("ints and IntStream helpers")
     void testIntsHelpers() {
-        assertThat(CuStreams.intsListRange(3, 6)).containsExactly(3, 4, 5);
-        assertThat(CuStreams.intsListRangeClosed(3, 6)).containsExactly(3, 4, 5, 6);
         assertThat(CuStreams.intStream(Stream.of(1, 2, 3)).sum()).isEqualTo(6);
         assertThat(CuStreams.intStream(List.of(4, 5)).toArray()).containsExactly(4, 5);
     }
@@ -213,8 +211,6 @@ public class CuStreamsTest {
     @DisplayName("streamOf(Iterable), listTwiceOf(Iterable), sortedSet(Iterable) and linkedSet(Iterable)")
     void testIterableHelpers() {
         Iterable<String> letters = List.of("b", "a", "c", "a");
-        assertThat(CuStreams.streamOf(letters)).containsExactly("b", "a", "c", "a");
-        assertThat(CuStreams.listTwiceOf(letters)).containsExactly("b", "a", "c", "a", "b", "a", "c", "a");
         assertThat(sortedSet(letters)).containsExactly("a", "b", "c");
         assertThat(linkedSet(letters)).containsExactly("b", "a", "c");
     }

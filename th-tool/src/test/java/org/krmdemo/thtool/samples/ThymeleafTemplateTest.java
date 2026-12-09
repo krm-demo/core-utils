@@ -3,7 +3,6 @@ package org.krmdemo.thtool.samples;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.krmdemo.core.sysinfo.SysDump;
 import org.krmdemo.thtool.helpers.MavenHelper;
 import org.krmdemo.thtool.helpers.ZeroSpaceHelper;
 import org.thymeleaf.TemplateEngine;
@@ -34,7 +33,7 @@ public class ThymeleafTemplateTest {
         envVarsContext.setVariable("this", this);
         envVarsContext.setVariable(
             "envVarsMap",
-            SysDump.dumpEnvVarsEx()
+            new java.util.TreeMap<>(System.getenv())
         );
         String envVarsHTML = templateEngine.process("""
             <table>

@@ -130,19 +130,6 @@ public class ThymeleafToolCtx extends AbstractContext {
     // --------------------------------------------------------------------------------------------
 
     /**
-     * The same as {@link #typedVar(String, Class, Object)}, but casting to {@link Map Map&lt;String,Object&gt;}
-     * and returning {@link Collections#emptyMap() empty map}, if such variable does not exist.
-     *
-     * @param varName the name of <b>{@code th-tool}</b>-variable
-     * @return the value of variable {@code varName} as {@link Map Map&lt;String,Object&gt;} or
-     * {@link Collections#emptyMap() empty map} if such variable does not exist
-     */
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> propsVar(String varName) {
-        return (Map<String, Object>)typedVar(varName, Map.class, Collections.emptyMap());
-    }
-
-    /**
      * The same as {@link #typedVar(String, Class)}, but returning {@code defaultValue}
      * if the variable withh name {@code varName} does not exist in this context.
      *

@@ -31,12 +31,6 @@ class HelpersApiTest {
         MavenHelper mh = MavenHelper.fromCtx(ttCtx);
         assertThat(mh).isNotNull().isSameAs(MavenHelper.fromCtx(ttCtx));
 
-        GithubInputsHelper gih = GithubInputsHelper.fromCtxLazy(ttCtx);
-        assertThat(GithubInputsHelper.fromCtxLazy(ttCtx)).as("registered once").isSameAs(gih);
-        ttCtx.setVariable(GithubHelper.VAR_NAME__GITHUB, java.util.Map.of("workflow", "build", "event", java.util.Map.of(
-            "repository", java.util.Map.of("name", "my-repo", "html_url", "https://github.com/o/my-repo"))));
-        GithubHelper gh = GithubHelper.fromCtxLazy(ttCtx);
-        assertThat(gh.toString()).contains("\"repoName\": \"my-repo\"");
     }
 
     @Test

@@ -42,14 +42,6 @@ public class CuProperties {
         return sortedMap(propEntriesResource(propsResourcePath));
     }
 
-    /**
-     * @param propsURL {@link URL} to properties-file
-     * @return the loaded properties as {@link NavigableMap sorted-map}
-     */
-    public static NavigableMap<String, String> propsMapFromURL(URL propsURL) {
-        return sortedMap(propEntriesFromURL(propsURL));
-    }
-
     // --------------------------------------------------------------------------------------------
 
     public static Stream<Map.Entry<String, String>> propEntriesFromFile(File propsFile) {

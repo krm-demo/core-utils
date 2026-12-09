@@ -19,14 +19,6 @@ public record CuClassInfo(
     public CuClassInfo {
         Objects.requireNonNull(clazz);
     }
-    Module module() {
-        return clazz.getModule();
-    }
-    Optional<ClassLoader> classLoader() {
-        return Optional.ofNullable(clazz.getClassLoader());
-    }
-
-
     public String getClassName() {
         return clazz.getName();
     }
@@ -36,13 +28,6 @@ public record CuClassInfo(
     public URL getClassLocation() {
         return clazz.getResource(getSimpleName() + ".class");
     }
-    public String getClassLoaderName() {
-        return classLoader().map(ClassLoader::getName).orElse("<< bootstrap >>");
-    }
-    public String getModuleName() {
-        return module().isNamed() ? module().getName() : "<< ALL-UNNAMED >>";
-    }
-
 
     /**
      * @return the jar file this class was loaded from, or {@code null} if it was not loaded from a jar

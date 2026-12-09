@@ -41,40 +41,6 @@ public class CuStreams {
     // ===========================================================================================
 
     /**
-     * @param intsArr array of primitive {@code int}s
-     * @return a {@link List} of {@link Integer}
-     */
-    public static List<Integer> intsList(int... intsArr) {
-        return intsList(IntStream.of(intsArr));
-    }
-
-    /**
-     * @param ints stream of primitive {@code int}s
-     * @return a {@link List} of {@link Integer}
-     */
-    public static List<Integer> intsList(IntStream ints) {
-        return ints.boxed().toList();
-    }
-
-    /**
-     * @param startInclusive the lower bound of the range (inclusive)
-     * @param endExclusive the higher bound of the range (exclusive)
-     * @return the {@link List} of all {@link Integer} in the range {@code [ startInclusive ; endExclusive )}
-     */
-    public static List<Integer> intsListRange(int startInclusive, int endExclusive) {
-        return intsList(IntStream.range(startInclusive, endExclusive));
-    }
-
-    /**
-     * @param startInclusive the lower bound of the range (inclusive)
-     * @param endInclusive the higher bound of the range (inclusive)
-     * @return the {@link List} of all {@link Integer} in the range {@code [ startInclusive ; endInclusive ]}
-     */
-    public static List<Integer> intsListRangeClosed(int startInclusive, int endInclusive) {
-        return intsList(IntStream.rangeClosed(startInclusive, endInclusive));
-    }
-
-    /**
      * Un-boxing the stream of {@link Integer}s
      *
      * @param integers the stream of {@link Integer}s to un-box
@@ -137,32 +103,6 @@ public class CuStreams {
     }
 
     // --------------------------------------------------------------------------------------------
-
-    /**
-     * Getting the {@link Stream} of elements in passed {@link Iterable}.
-     * <hr/>
-     * <u><i>Note:</i></u> the returned stream could be used only once, but the construction is very chip
-     * from performance and memory foot-print point of view - so, there's no problem to invoke this method multiple times.
-     *
-     * @param elems elements to get the {@link Stream} of
-     * @return a sequential {@link Stream} of elements in {@code elems}
-     * @param <T> a type of elements in {@code elems}
-     */
-    public static <T> Stream<T> streamOf(Iterable<T> elems) {
-        return StreamSupport.stream(elems.spliterator(), false);
-    }
-
-    /**
-     * This method returns the {@link List}, which appears to be two whole copies of {@code elems}.
-     * The order of elements in the first and the second copy remains exactly the same as in original {@link Iterable}.
-     *
-     * @param elems elements to <i>multiply twice</i>
-     * @return the {@link List}, which appears to be two whole copy of {@code elems}
-     * @param <T> a type of elements in {@code elems}
-     */
-    public static <T> List<T> listTwiceOf(Iterable<T> elems) {
-        return Stream.concat(streamOf(elems), streamOf(elems)).toList();
-    }
 
     // --------------------------------------------------------------------------------------------
 

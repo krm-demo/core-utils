@@ -57,22 +57,6 @@ public record Badge(String label, String message, String color, String logo, Str
     }
 
     /**
-     * @param link the address the badge leads to
-     * @return the same badge with a link
-     */
-    public Badge withLink(String link) {
-        return new Badge(label, message, color, logo, link);
-    }
-
-    /**
-     * @param logo a Simple Icons name, like {@code github}
-     * @return the same badge with a logo (shown by shields.io only)
-     */
-    public Badge withLogo(String logo) {
-        return new Badge(label, message, color, logo, link);
-    }
-
-    /**
      * @return the color as {@code #rrggbb} (or {@code #rgb})
      */
     public String hexColor() {

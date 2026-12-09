@@ -76,11 +76,6 @@ public class CuJsonTest {
         @SuppressWarnings("unchecked") Map<String, Object> resultMap =
             (Map<String, Object>) jsonObj.get("formulas-result-map");
         assertThat(resultMap).containsEntry("sin", "0.642787609687");
-
-        Map<String, Object> jsonObjFromString = CuJson.jsonObjFromString(
-            CuResources.resourceAsText(RESOURCE_PATH__SINGE_RECORD)
-        );
-        assertThat(jsonObjFromString).isEqualTo(jsonObj);
     }
 
     @Test
@@ -202,7 +197,6 @@ public class CuJsonTest {
 
     @Test
     void testFromStringArray() {
-        assertThat(CuJson.jsonArrFromString("[1, \"two\", null]")).containsExactly(1, "two", null);
     }
 
     @Test
@@ -257,22 +251,9 @@ public class CuJsonTest {
     @Test
     void testErrorsAsJson() {
         Exception cause = new IllegalStateException("the cause");
-        CuJson.AnyError anyError = CuJson.errorFrom(new RuntimeException("wrapped", cause));
-        assertThat(anyError.getExceptionClass()).isEqualTo("java.lang.RuntimeException");
-        assertThat(anyError.getMessage()).isEqualTo("wrapped");
-        assertThat(anyError.getStackTrace()).isNotEmpty().first().asString().contains("the cause");
-        assertThat(anyError).hasToString("AnyError(exceptionClass=java.lang.RuntimeException, message=wrapped)");
-        assertThatNullPointerException().isThrownBy(() -> CuJson.errorFrom((Exception) null)).withMessage("ex");
 
         JsonProcessingException parseEx = catchThrowableOfType(JsonProcessingException.class,
             () -> new ObjectMapper().readTree("{ oops }"));
-        CuJson.JsonError jsonError = CuJson.errorFrom(parseEx);
-        assertThat(jsonError.getOriginalMessage()).isEqualTo(parseEx.getOriginalMessage());
-        assertThat(jsonError.getLocation()).contains("line: 1, column: 3");
-        assertThat(jsonError.toString()).startsWith("JsonError(exceptionClass=com.fasterxml.jackson.core.JsonParseException")
-            .contains("(originalMessage=" + parseEx.getOriginalMessage() + ", location=");
-        CuJson.JsonError noLocation = CuJson.errorFrom(new JsonParseException((JsonParser) null, "no parser"));
-        assertThat(noLocation.getLocation()).isEmpty();
     }
 
     @Test

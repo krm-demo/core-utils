@@ -80,24 +80,6 @@ public class CuStrings {
     }
 
     /**
-     * @param str a string (eventually {@link CharSequence} to get the stream of chars
-     * @return the stream of chars as {@link Stream Stream&lt;Character&gt;}
-     */
-    public static Stream<Character> streamChars(CharSequence str) {
-        return str.chars().mapToObj(ch -> (char)ch);
-    }
-
-    /**
-     * Count the characters in passed string
-     *
-     * @param str a string to count the characters (as {@link CharSequence}
-     * @return a counting-map of characters in passed {@code str}
-     */
-    public static Map<Character, Integer> countingCharsMap(CharSequence str) {
-        return countingMap(streamChars(str));
-    }
-
-    /**
      * Split the passed sentence on alphanumeric words
      *
      * @param sentence a string to sp[lit

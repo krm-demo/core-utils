@@ -23,7 +23,6 @@ public class CuPropertiesTest {
     void testFromFileUrlAndResource() throws Exception {
         File file = Path.of("src/test/resources/props/sample.properties").toFile();
         assertThat(CuProperties.propsMapFromFile(file)).containsExactlyEntriesOf(sortedSample());
-        assertThat(CuProperties.propsMapFromURL(file.toURI().toURL())).containsExactlyEntriesOf(sortedSample());
         assertThat(CuProperties.propsMapResource("/props/sample.properties")).containsExactlyEntriesOf(sortedSample());
         assertThat(CuProperties.propsMapResource("props/sample.properties")).as("without the leading '/'")
             .containsExactlyEntriesOf(sortedSample());
@@ -45,8 +44,6 @@ public class CuPropertiesTest {
         assertThat(CuProperties.propsMapFromFile(tempDir.resolve("missing.properties").toFile())).isEmpty();
         assertThat(CuProperties.propsMapResource("/props/missing.properties")).isEmpty();
         URL missingUrl = tempDir.resolve("missing.properties").toUri().toURL();
-        assertThat(CuProperties.propsMapFromURL(missingUrl)).isEmpty();
-        assertThat(CuProperties.propsMapFromURL(BrokenResources.brokenUrl())).isEmpty();
     }
 
     @Test

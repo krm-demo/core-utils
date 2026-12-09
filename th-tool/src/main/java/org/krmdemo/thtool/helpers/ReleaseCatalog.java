@@ -98,11 +98,6 @@ public class ReleaseCatalog extends GitLogInfo {
         return currentMajor.getMinorGroups();
     }
 
-    @JsonGetter("major-groups")
-    public Collection<CommitGroupMajor> getMajorGroups() {
-        return majorGroupsMap.values();
-    }
-
     @Override
     public String toString() {
         return DumpUtils.dumpAsYamlTxt(this);
