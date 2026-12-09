@@ -948,7 +948,7 @@ public final class CuAnsi {
             .flatMap(List::stream).mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
         TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns,
             steps == null ? lines.size() : steps.stream().mapToInt(step -> step.lines().size()).max().orElse(0),
-            options.skin());
+            options.skin(), luminance(options.theme().background()) < 0.5);
         StringBuilder head = frame.open("terminal output", text());
         SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);
         StringBuilder sb = new StringBuilder();

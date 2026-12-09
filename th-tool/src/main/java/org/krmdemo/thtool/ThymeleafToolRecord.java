@@ -84,7 +84,9 @@ public class ThymeleafToolRecord implements Callable<Integer> {
 
     @Option(names = "--skin", paramLabel = "SKIN", defaultValue = "auto",
         converter = ThymeleafToolAnsi.SkinConverter.class, completionCandidates = ThymeleafToolAnsi.SkinNames.class,
-        description = {"the window: @|yellow macos|@ (a macOS terminal), @|yellow plain|@ (a simple frame),",
+        description = {"the window of a terminal, with its colors: @|yellow macos|@, @|yellow windows-cmd|@,",
+            "@|yellow windows-terminal|@, @|yellow ubuntu-web|@, @|yellow rhel-web|@ (a web console in a browser);",
+            "@|yellow plain|@ (a simple frame), @|yellow none|@ (no frame),",
             "@|yellow auto|@ (default: the system th-tool runs on)"})
     TerminalSkin skin;
 

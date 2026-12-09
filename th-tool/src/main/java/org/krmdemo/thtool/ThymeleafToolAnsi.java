@@ -79,8 +79,10 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
 
     @Option(names = "--skin", paramLabel = "SKIN",
         converter = SkinConverter.class, completionCandidates = SkinNames.class,
-        description = {"draw the SVG in a window: @|yellow macos|@ (a macOS terminal, its colors),",
-            "@|yellow plain|@ (a simple frame), @|yellow auto|@ (the system th-tool runs on)"})
+        description = {"draw the SVG in the window of a terminal, with its colors: @|yellow macos|@,",
+            "@|yellow windows-cmd|@, @|yellow windows-terminal|@, @|yellow ubuntu-web|@, @|yellow rhel-web|@ (a web console",
+            "in a browser); @|yellow plain|@ (a simple frame), @|yellow none|@ (no frame),",
+            "@|yellow auto|@ (the system th-tool runs on)"})
     TerminalSkin skin;
 
     @Option(names = "--typed", paramLabel = "SECONDS",
