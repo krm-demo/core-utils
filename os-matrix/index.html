@@ -44,8 +44,8 @@
   <a class="krm-page" href="./">four systems</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/e685b0f9e5a04b90880b06b596c853e99e7ee994">e685b0f9</a> · <a href="https://github.com/krm-demo/core-utils/actions/runs/48173699738">run</a>
-  · 2026-12-08 22:25 UTC</span>
+<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/2e08f70328967b060d4d56fc7b6262a7d17326ea">2e08f703</a> · <a href="https://github.com/krm-demo/core-utils/actions/runs/48316862669">run</a>
+  · 2026-12-09 14:01 UTC</span>
 </div></header>
 
 
@@ -60,7 +60,7 @@
         Ubuntu</a><a href="#redhat">
         <span class="ok">✔</span>
         Red Hat (UBI 9)</a><a href="#macos">
-        <span class="ok">✔</span>
+        <span class="skip">–</span>
         macOS</a><a href="#windows">
         <span class="ok">✔</span>
         Windows</a>
@@ -78,7 +78,7 @@
 <tr><th> </th><th> </th></tr>
 </thead>
 <tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1020-azure / amd64</code></td></tr>
+<tr><td>os.name / os.version / os.arch</td><td><code>Linux / 7.0.0-1018-aws / amd64</code></td></tr>
 <tr><td>/etc/os-release</td><td><code>Ubuntu 26.04.1 LTS</code></td></tr>
 <tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.47-SNAPSHOT</code></td></tr>
 <tr><td>th-tool --version</td><td><code>th-tool 21.47-SNAPSHOT</code></td></tr>
@@ -88,7 +88,7 @@
 </table>
 <details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
 <pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
+os.version: 7.0.0-1018-aws
 os.arch: amd64
 java.version: 25.0.5.1
 java.vendor: Eclipse Adoptium
@@ -97,11 +97,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-7110719071837453905/env-9586656333388735978
+user.dir: /tmp/junit-11998378147972293796/env-15454161447521035349
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-7110719071837453905/env-9586656333388735978/.bin
+- /tmp/junit-11998378147972293796/env-15454161447521035349/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -124,7 +124,7 @@ PATH:
 </details>
 <details><summary>zsh: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
 <pre><code class="language-yaml">os.name: Linux
-os.version: 7.0.0-1020-azure
+os.version: 7.0.0-1018-aws
 os.arch: amd64
 java.version: 25.0.5.1
 java.vendor: Eclipse Adoptium
@@ -133,11 +133,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /home/runner
-user.dir: /tmp/junit-7110719071837453905/env-8492415688632991121
+user.dir: /tmp/junit-11998378147972293796/env-7870269802164947432
 shell: /bin/bash
 latex: x² − 1
 PATH:
-- /tmp/junit-7110719071837453905/env-8492415688632991121/.bin
+- /tmp/junit-11998378147972293796/env-7870269802164947432/.bin
 - /home/runner/.jbang/bin
 - /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin
 - /snap/bin
@@ -202,11 +202,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /root
-user.dir: /tmp/junit-15011193380935624869/env-12090699380163768204
+user.dir: /tmp/junit-3523687087320610652/env-1180414362143090471
 shell: none
 latex: x² − 1
 PATH:
-- /tmp/junit-15011193380935624869/env-12090699380163768204/.bin
+- /tmp/junit-3523687087320610652/env-1180414362143090471/.bin
 - /github/home/.jbang/bin
 - /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
 - /usr/local/sbin
@@ -228,11 +228,11 @@ path.separator: &quot;:&quot;
 line.separator: &quot;\n&quot;
 stdout.encoding: UTF-8
 user.home: /root
-user.dir: /tmp/junit-15011193380935624869/env-9619167562218219545
+user.dir: /tmp/junit-3523687087320610652/env-8189945488206387522
 shell: none
 latex: x² − 1
 PATH:
-- /tmp/junit-15011193380935624869/env-9619167562218219545/.bin
+- /tmp/junit-3523687087320610652/env-8189945488206387522/.bin
 - /github/home/.jbang/bin
 - /__t/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/x64/bin
 - /usr/local/sbin
@@ -261,116 +261,9 @@ PATH:
   </section>
   <section id="macos">
     
-    <p class="ok">macOS: every test passed</p>
-    <div><h2 id="th-tool-on-macos">th-tool on macos</h2>
-<table>
-<thead>
-<tr><th> </th><th> </th></tr>
-</thead>
-<tbody>
-<tr><td>os.name / os.version / os.arch</td><td><code>Mac OS X / 26.7.2 / aarch64</code></td></tr>
-<tr><td>th-tool</td><td><code>jbang io.github.krm-demo:th-tool:21.47-SNAPSHOT</code></td></tr>
-<tr><td>th-tool --version</td><td><code>th-tool 21.47-SNAPSHOT</code></td></tr>
-<tr><td>jbang --version</td><td><code>0.145.0</code></td></tr>
-<tr><td>shells</td><td><code>bash, zsh</code></td></tr>
-</tbody>
-</table>
-<details><summary>bash: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Mac OS X
-os.version: 26.7.2
-os.arch: aarch64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: /
-path.separator: &quot;:&quot;
-line.separator: &quot;\n&quot;
-stdout.encoding: UTF-8
-user.home: /Users/runner
-user.dir: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-12851502335511212610/env-651690246451726742
-shell: /bin/bash
-latex: x² − 1
-PATH:
-- /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-12851502335511212610/env-651690246451726742/.bin
-- /Users/runner/.jbang/bin
-- /Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/aarch64/Contents/Home/bin
-- /opt/homebrew/opt/rustup/bin
-- /opt/homebrew/lib/ruby/gems/3.4.0/bin
-- /opt/homebrew/opt/ruby@3.4/bin
-- /Users/runner/.local/bin
-- /opt/homebrew/bin
-- /opt/homebrew/sbin
-- /Users/runner/.cargo/bin
-- /usr/local/opt/curl/bin
-- /usr/local/bin
-- /usr/local/sbin
-- /Users/runner/bin
-- /Users/runner/.yarn/bin
-- /Users/runner/Library/Android/sdk/tools
-- /Users/runner/Library/Android/sdk/platform-tools
-- /Library/Frameworks/Python.framework/Versions/Current/bin
-- /Library/Frameworks/Mono.framework/Versions/Current/Commands
-- /usr/bin
-- /bin
-- /usr/sbin
-- /sbin
-- /Users/runner/.dotnet/tools
-</code></pre>
-</details>
-<details><summary>zsh: <code>th-tool eval --format yaml "#{'os.name': cu.sys['os.name'], ... 'PATH': ...}"</code></summary>
-<pre><code class="language-yaml">os.name: Mac OS X
-os.version: 26.7.2
-os.arch: aarch64
-java.version: 25.0.5.1
-java.vendor: Eclipse Adoptium
-file.separator: /
-path.separator: &quot;:&quot;
-line.separator: &quot;\n&quot;
-stdout.encoding: UTF-8
-user.home: /Users/runner
-user.dir: /private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-12851502335511212610/env-7278222846136129733
-shell: /bin/bash
-latex: x² − 1
-PATH:
-- /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/junit-12851502335511212610/env-7278222846136129733/.bin
-- /Users/runner/.jbang/bin
-- /Users/runner/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-100000002.0.LTS/aarch64/Contents/Home/bin
-- /opt/homebrew/opt/rustup/bin
-- /opt/homebrew/lib/ruby/gems/3.4.0/bin
-- /opt/homebrew/opt/ruby@3.4/bin
-- /Users/runner/.local/bin
-- /opt/homebrew/bin
-- /opt/homebrew/sbin
-- /Users/runner/.cargo/bin
-- /usr/local/opt/curl/bin
-- /usr/local/bin
-- /usr/local/sbin
-- /Users/runner/bin
-- /Users/runner/.yarn/bin
-- /Users/runner/Library/Android/sdk/tools
-- /Users/runner/Library/Android/sdk/platform-tools
-- /Library/Frameworks/Python.framework/Versions/Current/bin
-- /Library/Frameworks/Mono.framework/Versions/Current/Commands
-- /usr/bin
-- /bin
-- /usr/sbin
-- /sbin
-- /Users/runner/.dotnet/tools
-</code></pre>
-</details>
-<table>
-<thead>
-<tr><th>tests</th><th style="text-align: right;">run</th><th style="text-align: right;">skipped</th><th style="text-align: right;">failed</th></tr>
-</thead>
-<tbody>
-<tr><td>CoreUtilsJBangIT (through JBang)</td><td style="text-align: right;">2</td><td style="text-align: right;">0</td><td style="text-align: right;">0</td></tr>
-<tr><td>ThToolEnvironmentIT (through JBang)</td><td style="text-align: right;">2</td><td style="text-align: right;">0</td><td style="text-align: right;">0</td></tr>
-<tr><td>ThToolExamplesIT (through JBang)</td><td style="text-align: right;">70</td><td style="text-align: right;">0</td><td style="text-align: right;">0</td></tr>
-<tr><td>core-utils (unit)</td><td style="text-align: right;">408</td><td style="text-align: right;">0</td><td style="text-align: right;">0</td></tr>
-<tr><td>th-tool (unit)</td><td style="text-align: right;">3</td><td style="text-align: right;">0</td><td style="text-align: right;">0</td></tr>
-</tbody>
-</table>
-</div>
+    <p class="skip">macOS: skipped, no runner within 10 min</p>
     
+    <p>No report: the tests did not run here this time.</p>
     
   </section>
   <section id="windows">
@@ -400,14 +293,14 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-16002719124136338147\env-13927638011532760516
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-11302384984289955962\env-2027666447339581528
 shell: none
 latex: x² − 1
 PATH:
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-16002719124136338147\env-13927638011532760516\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-11302384984289955962\env-2027666447339581528\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
@@ -498,11 +391,11 @@ path.separator: ;
 line.separator: &quot;\r\n&quot;
 stdout.encoding: UTF-8
 user.home: C:\Users\runneradmin
-user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-16002719124136338147\env-4518265921235158147
+user.dir: C:\Users\RUNNER~1\AppData\Local\Temp\junit-11302384984289955962\env-9332899534037703708
 shell: none
 latex: x² − 1
 PATH:
-- C:\Users\RUNNER~1\AppData\Local\Temp\junit-16002719124136338147\env-4518265921235158147\.bin
+- C:\Users\RUNNER~1\AppData\Local\Temp\junit-11302384984289955962\env-9332899534037703708\.bin
 - C:\Program Files\Git\ucrt64\bin
 - C:\Program Files\Git\usr\bin
 - C:\Users\runneradmin\bin
