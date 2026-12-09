@@ -25,7 +25,7 @@ class ThToolExamplesTest {
     void everyExampleHasArguments() {
         for (ThToolExamples.Example ex : ThToolExamples.ALL) {
             assertThat(ex.args()).as(ex.command()).isNotEmpty();
-            assertThat(ex.setup() + (ex.setup().isEmpty() ? "" : " && ") + "th-tool " + ex.argsLine())
+            assertThat(ex.setup() + (ex.setup().isEmpty() ? "" : ex.joiner()) + "th-tool " + ex.argsLine())
                 .isEqualTo(ex.command());
         }
     }

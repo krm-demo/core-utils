@@ -54,20 +54,17 @@ public final class SvgText {
          * @param x     the left of the first character
          * @param y     the baseline
          * @param attrs attributes of the group of the characters, like {@code style="fill:#c00"} ("" - none)
-         * @return a {@code <g>} with a {@code <use>} per character (characters without a glyph as {@code <text>}),
-         *         or "" for blank text
+         * @return a {@code <g>} with a {@code <use>} per character, or "" for blank text; box drawing and block
+         *         characters are drawn as lines and rectangles that fill the cell, any other character without a
+         *         glyph as an empty box, so the picture never needs a font ({@link SvgRaster} draws it)
          */
         public String text(String text, double x, double y, String attrs) {
             StringBuilder sb = new StringBuilder();
             int[] cps = text.codePoints().toArray();
             for (int i = 0; i < cps.length; i++) {
                 double cell = x + i * MONO_ADVANCE * size;
-                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : LaTeXLayout.monoGlyph(cps[i], size);
-                if (d == null) {
-                    sb.append("<text x=\"").append(LaTeXLayout.n(cell)).append("\" y=\"").append(LaTeXLayout.n(y))
-                        .append("\" font-size=\"").append(LaTeXLayout.n(size)).append("\" font-family=\"monospace\">")
-                        .append(LaTeXSvg.escape(new String(Character.toChars(cps[i])))).append("</text>");
-                } else if (!d.isEmpty()) {
+                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : glyph(cps[i]);
+                if (!d.isEmpty()) {
                     glyphs.put(cps[i], d);
                     sb.append("<use href=\"#").append(id(cps[i])).append("\" x=\"").append(LaTeXLayout.n(cell))
                         .append("\" y=\"").append(LaTeXLayout.n(y)).append("\"/>");
@@ -94,6 +91,14 @@ public final class SvgText {
                 }
             });
             return sb.append("</defs>").toString();
+        }
+
+        private String glyph(int cp) {
+            String d = MonoCells.box(cp, MONO_ADVANCE * size, size);   // cells that join up, before any font
+            if (d == null) {
+                d = LaTeXLayout.monoGlyph(cp, size);
+            }
+            return d != null ? d : MonoCells.missing(MONO_ADVANCE * size, size);
         }
 
         private String id(int cp) {

@@ -41,7 +41,27 @@ class SvgTextTest {
         assertThat(glyphs.text("  \t", 0, 0, "class=\"x\"")).isEmpty();
         assertThat(glyphs.defs()).isEmpty();
         String text = glyphs.text("x😀<", 0, 0, null);
-        assertThat(text).contains("<use href=\"#cu-mono-12_5-78\"", "font-family=\"monospace\">😀</text>");
-        assertThat(glyphs.defs()).contains("id=\"cu-mono-12_5-78\"");
+        // a character without a glyph is an empty box, never <text>: SvgRaster can draw every picture
+        assertThat(text).contains("<use href=\"#cu-mono-12_5-78\"", "<use href=\"#cu-mono-12_5-1f600\"")
+            .doesNotContain("<text");
+        assertThat(glyphs.defs()).contains("id=\"cu-mono-12_5-78\"", "id=\"cu-mono-12_5-1f600\" d=\"M");
+    }
+
+    @Test
+    void monoGlyphs_boxDrawingAndBlocks() {
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(10);
+        // the progress bar of Gradle: lines and blocks that fill the cell, so they join up
+        String text = glyphs.text("│█▋·│ ┌─┐ ░▒▓ ▚", 0, 0, null);
+        assertThat(text).doesNotContain("<text");
+        String defs = glyphs.defs();
+        double w = SvgText.MONO_ADVANCE * 10;
+        // a full block reaches the edges of the cell: from 0 to the advance, from -9.5 to 3.5
+        assertThat(defs).contains("id=\"cu-mono-10-2588\" d=\"M0 -9.5H" + LaTeXLayout.n(w) + "V3.5H0Z\"");
+        assertThat(defs).contains("id=\"cu-mono-10-2502\"", "id=\"cu-mono-10-250c\"", "id=\"cu-mono-10-2591\"",
+            "id=\"cu-mono-10-259a\"");
+        // and the picture of it can be drawn as PNG
+        String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"20\">" + defs
+            + text.replace("<g>", "<g transform=\"translate(0,12)\">") + "</svg>";
+        assertThat(SvgRaster.png(svg, 1)).isNotEmpty();
     }
 }

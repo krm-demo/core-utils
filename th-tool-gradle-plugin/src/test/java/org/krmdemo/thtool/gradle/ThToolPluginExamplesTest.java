@@ -46,6 +46,9 @@ class ThToolPluginExamplesTest {
             """.formatted(classpath, File.pathSeparator));
         List<Example> all = ThToolExamples.ALL;
         for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).piped()) {
+                continue;   // it reads a pipe (... | th-tool record): a shell only
+            }
             script.append("tasks.register<org.krmdemo.thtool.gradle.ThTool>(\"example").append(i + 1)
                 .append("\") {\n    args(").append(all.get(i).args().stream().map(ThToolPluginExamplesTest::kotlinString)
                     .collect(Collectors.joining(", "))).append(")\n}\n");
@@ -64,6 +67,7 @@ class ThToolPluginExamplesTest {
             Example ex = ThToolExamples.ALL.get(i);
             String task = "example" + (i + 1);
             return DynamicTest.dynamicTest(task + ": " + ex.command(), () -> {
+                org.junit.jupiter.api.Assumptions.assumeFalse(ex.piped(), "it reads a pipe: a shell only");
                 if (!ex.setup().isEmpty()) {
                     shell(ex.setup());
                 }

@@ -425,4 +425,31 @@ class ThToolDemoTest {
             assertThat(out.toString().strip()).isEqualTo(latex.plain());
         }
     }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Nested
+    @Order(7)
+    @DisplayName("7 · A pipe recorded (th-tool record): the last screen, the playback, a player page (examples/th-tool/record)")
+    class Record {
+
+        static final MediaType HTML = MediaType.parse("text/html; charset=UTF-8");
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource({
+            "git-log,      'git -c color.ui=always log --oneline --graph -14 | th-tool record --skin macos -o git-log.html'",
+            "gradle-build, './gradlew --console=rich compileJava compileTestJava 2>&1 | th-tool record --skin macos --theme dark'",
+            "ls-color,     'ls --color=always -C | th-tool record --skin macos -o ls-color.png'"
+        })
+        void recording(String name, String commandLine, TestReporter reporter) throws Exception {
+            List<Path> files = RecordExampleTest.render(name);
+            publishText(reporter, "1-command-line.txt", "$ " + commandLine + "\n");
+            publishSvg(reporter, "2-last-screen--" + name + ".svg", Files.readString(files.get(0)));
+            publishSvg(reporter, "3-played-back--" + name + "-play.svg", Files.readString(files.get(2)));
+            reporter.publishFile("4-player-page--" + name + ".html", HTML,
+                file -> Files.copy(files.get(3), file, java.nio.file.StandardCopyOption.REPLACE_EXISTING));
+            publishText(reporter, "5-recording--" + name + ".cast.txt",
+                Files.readString(RecordExampleTest.RECORD.resolve(name + ".cast")));
+        }
+    }
 }

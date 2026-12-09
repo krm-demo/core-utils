@@ -471,6 +471,20 @@ $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-too
 wrote tests.svg
 ```
 
+Record the output of a pipe: tests.cast, and its last screen as a picture of a terminal:
+
+```console
+$ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' | th-tool record --here --name tests --no-tee
+wrote tests.svg
+```
+
+A page that plays the recording back: pause, seek, speed, line by line:
+
+```console
+$ printf 'step 1\nstep 2\n\033[1;32mdone\033[0m\n' | th-tool record --here --name steps --no-tee --skin macos --title '$ ./steps.sh' -o steps.html
+wrote steps.html
+```
+
 A built-in page: this JVM and its host:
 
 ```console

@@ -10,6 +10,7 @@ run-name: reports of main ${{ github.sha }}
 #   https://krm-demo.github.io/core-utils/main/<module>/badges/tests.json, coverage.json   shields.io endpoints
 #   https://krm-demo.github.io/core-utils/main/th-test-site/processed/  the test site, rendered by th-tool of this commit
 #   https://krm-demo.github.io/core-utils/main/gallery/                 examples/th-tool/gallery/rendered (plots, formulas)
+#   https://krm-demo.github.io/core-utils/main/record/                  examples/th-tool/record (th-tool record: pipes recorded)
 # Built by ./gradlew pages (see build-logic: cu.java-conventions). With failing tests the reports and red badges are
 # published all the same, and then this workflow fails.
 
@@ -79,9 +80,11 @@ jobs:
           (cd src && ./gradlew -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $GITHUB_WORKSPACE/gh-pages/main/th-test-site/processed --clean-output")
           cp -r src/site/th-test-site/original gh-pages/main/th-test-site/original
           cp -r src/th-tool/build/headed/gallery gh-pages/main/gallery   # the rendered gallery with the krm-demo.org header
+          cp -r src/th-tool/build/headed/record gh-pages/main/record     # recordings of th-tool record, with the header
           echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
           echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
           echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
+          echo '<li><b>th-tool record</b>: pipes recorded and played back: <a href="record/git-log.html">git log</a> · <a href="record/gradle-build.html">a Gradle build</a> · <a href="record/ls-color.html">ls --color</a> (<a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/record">all files</a>)</li>' >> gh-pages/main/index.html
           echo '<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> gh-pages/main/index.html
           echo '</ul></body></html>' >> gh-pages/main/index.html
           touch gh-pages/.nojekyll

@@ -36,6 +36,9 @@ class ThToolMavenPluginExamplesTest {
         StringBuilder executions = new StringBuilder();
         List<Example> all = ThToolExamples.ALL;
         for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).piped()) {
+                continue;   // it reads a pipe (... | th-tool record): a shell only
+            }
             executions.append("<execution><id>example").append(i + 1).append("</id><goals><goal>run</goal></goals>")
                 .append("<configuration><args>");
             for (String arg : all.get(i).args()) {
@@ -78,6 +81,7 @@ class ThToolMavenPluginExamplesTest {
             String id = "example" + (i + 1);
             return DynamicTest.dynamicTest(id + ": " + ex.command(), () -> {
                 assumeTrue(ThToolMavenPluginTest.mvn != null, "no mvn on the PATH");
+                org.junit.jupiter.api.Assumptions.assumeFalse(ex.piped(), "it reads a pipe: a shell only");
                 if (!ex.setup().isEmpty()) {
                     run(List.of("bash", "-c", ex.setup()));
                 }
@@ -101,6 +105,7 @@ class ThToolMavenPluginExamplesTest {
     /** runs a command in the project, its standard output and error together; it must succeed */
     static String run(List<String> command) throws IOException, InterruptedException {
         Process process = new ProcessBuilder(command).directory(projectDir.toFile()).redirectErrorStream(true).start();
+        process.getOutputStream().close();   // no input: a command that reads it ends instead of waiting forever
         String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(process.waitFor(5, TimeUnit.MINUTES)).isTrue();
         assertThat(process.exitValue()).as(command + "\n" + out).isZero();

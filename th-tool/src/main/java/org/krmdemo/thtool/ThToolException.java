@@ -53,6 +53,13 @@ public class ThToolException extends RuntimeException {
     }
 
     /**
+     * @return how to fix it, or {@code null}
+     */
+    public String hint() {
+        return hint;
+    }
+
+    /**
      * @param message what is wrong, one line
      * @param hint    how to fix it, or {@code null}
      * @return an error of the command line (exit code {@value #EXIT_USAGE})

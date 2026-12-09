@@ -28,8 +28,9 @@ import java.util.stream.Stream;
  * <p>
  * The text is read the way a terminal shows it: SGR sequences ({@code ESC[...m}) give the style of the text that
  * follows (bold, dim, italic, underline, strike-through, inverse, 16 colors and their bright variants, 256 colors and
- * 24-bit colors, for the text and its background); every other escape sequence (cursor moves, erasing, titles and
- * links of OSC) is skipped safely. {@code \r\n} and {@code \n} end a line, a lone {@code \r} returns to the start of
+ * 24-bit colors, for the text and its background); cursor moves ({@code ESC[nA}, {@code B}, {@code C}, {@code D},
+ * {@code G}, {@code H}) and erasing ({@code ESC[K}, {@code ESC[J}) redraw lines the way progress bars need; every other
+ * escape sequence (titles and links of OSC, modes) is skipped safely. {@code \r\n} and {@code \n} end a line, a lone {@code \r} returns to the start of
  * the line (what progress bars do), {@code \b} steps back, a tab goes to the next multiple of 8.
  *
  * {@snippet :
@@ -225,8 +226,14 @@ public final class CuAnsi {
         }
     }
 
-    private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize) {
-        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14);
+    private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize, TerminalSkin skin) {
+        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14, null);
+
+        Options withTheme(DumpTheme t) { return new Options(t, palette, terminalTitle, fontSize, skin); }
+        Options withPalette(Palette p) { return new Options(theme, p, terminalTitle, fontSize, skin); }
+        Options withTitle(String t) { return new Options(theme, palette, t, fontSize, skin); }
+        Options withFontSize(int f) { return new Options(theme, palette, terminalTitle, f, skin); }
+        Options withSkin(TerminalSkin s) { return new Options(theme, palette, terminalTitle, fontSize, s); }
     }
 
     private final List<List<Span>> lines;
@@ -270,7 +277,7 @@ public final class CuAnsi {
      */
     public CuAnsi theme(DumpTheme theme) {
         Objects.requireNonNull(theme, "theme");
-        return new CuAnsi(lines, steps, new Options(theme, options.palette(), options.terminalTitle(), options.fontSize()));
+        return new CuAnsi(lines, steps, options.withTheme(theme));
     }
 
     /**
@@ -278,7 +285,7 @@ public final class CuAnsi {
      * @return the same text with other standard colors
      */
     public CuAnsi palette(Palette palette) {
-        return new CuAnsi(lines, steps, new Options(options.theme(), palette, options.terminalTitle(), options.fontSize()));
+        return new CuAnsi(lines, steps, options.withPalette(palette));
     }
 
     /**
@@ -286,8 +293,7 @@ public final class CuAnsi {
      * @return the same text, whose SVG is drawn inside a terminal window
      */
     public CuAnsi terminal(String title) {
-        return new CuAnsi(lines, steps, new Options(options.theme(), options.palette(), title == null ? "" : title,
-            options.fontSize()));
+        return new CuAnsi(lines, steps, options.withTitle(title == null ? "" : title));
     }
 
     /**
@@ -298,7 +304,28 @@ public final class CuAnsi {
         if (fontSizePx <= 0) {
             throw new IllegalArgumentException("font size must be positive: " + fontSizePx);
         }
-        return new CuAnsi(lines, steps, new Options(options.theme(), options.palette(), options.terminalTitle(), fontSizePx));
+        return new CuAnsi(lines, steps, options.withFontSize(fontSizePx));
+    }
+
+    /**
+     * @param skin the window around the SVG and, for the skin of a real terminal, its background, text color and 16
+     *             colors (a {@link #palette(Palette)} chosen explicitly still wins); {@code null} for none
+     * @return the same text in that window
+     */
+    public CuAnsi skin(TerminalSkin skin) {
+        return new CuAnsi(lines, steps, options.withSkin(skin));
+    }
+
+    /**
+     * @return the window chosen by {@link #skin(TerminalSkin)} (or by the recording), or {@code null}
+     */
+    public TerminalSkin skin() {
+        return options.skin();
+    }
+
+    /** the theme with the colors of the skin */
+    private DumpTheme shownTheme() {
+        return options.skin() == null ? options.theme() : options.skin().theme(options.theme());
     }
 
     /**
@@ -308,7 +335,10 @@ public final class CuAnsi {
         if (options.palette() != null) {
             return options.palette();
         }
-        return luminance(options.theme().background()) < 0.5 ? Palette.DARK : Palette.LIGHT;
+        if (options.skin() != null && options.skin().palette() != null) {
+            return options.skin().palette();
+        }
+        return luminance(shownTheme().background()) < 0.5 ? Palette.DARK : Palette.LIGHT;
     }
 
     /**
@@ -398,8 +428,11 @@ public final class CuAnsi {
             return i; // a sequence cut off at the end
         }
         char fin = text.charAt(i);
-        if (fin == 'm' && (params.isEmpty() || Character.isDigit(params.charAt(0)) || params.charAt(0) == ';')) {
+        boolean plain = params.isEmpty() || Character.isDigit(params.charAt(0)) || params.charAt(0) == ';';
+        if (fin == 'm' && plain) {
             screen.style = sgr(screen.style, params);
+        } else if (plain) {
+            screen.control(fin, params);
         }
         return fin >= 0x40 && fin <= 0x7E ? i + 1 : i;
     }
@@ -523,11 +556,14 @@ public final class CuAnsi {
         private static final Cell BLANK = new Cell(' ', Style.PLAIN);
 
         private final List<List<Cell>> rows = new ArrayList<>(List.of(new ArrayList<>()));
+        private int row;
         private int column;
         private Style style = Style.PLAIN;
+        /** whether the cursor was moved up or a line erased: blank lines at the end are then left-overs */
+        private boolean redrawn;
 
         void put(int codePoint) {
-            List<Cell> row = rows.getLast();
+            List<Cell> row = rows.get(this.row);
             while (row.size() < column) {
                 row.add(BLANK);
             }
@@ -545,14 +581,85 @@ public final class CuAnsi {
         }
 
         void newLine() {
-            rows.add(new ArrayList<>());
+            down(1);
             column = 0;
+        }
+
+        private void down(int n) {
+            row += n;
+            while (rows.size() <= row) {
+                rows.add(new ArrayList<>());
+            }
+        }
+
+        /**
+         * Cursor moves and erasing, the way progress lines redraw themselves (Gradle, npm, pip): up, down, forward,
+         * back, to a column, to a position, erase in the line and in the display. The screen has no height yet: a
+         * position counts from its first line.
+         */
+        void control(char fin, String params) {
+            String[] p = params.split(";", -1);
+            int n = Math.max(1, number(p[0]));
+            int mode = number(p[0]);
+            switch (fin) {
+                case 'A' -> {
+                    row = Math.max(0, row - n);
+                    redrawn = true;
+                }
+                case 'B' -> down(n);
+                case 'C' -> column += n;
+                case 'D' -> column = Math.max(0, column - n);
+                case 'G' -> column = n - 1;
+                case 'H', 'f' -> {
+                    row = 0;
+                    down(Math.max(1, number(p[0])) - 1);
+                    column = p.length > 1 ? Math.max(1, number(p[1])) - 1 : 0;
+                    redrawn = true;
+                }
+                case 'K' -> {
+                    erase(rows.get(row), mode);
+                    redrawn = true;
+                }
+                case 'J' -> {
+                    if (mode == 0) {
+                        erase(rows.get(row), 0);
+                        rows.subList(row + 1, rows.size()).forEach(List::clear);
+                    } else if (mode == 1) {
+                        rows.subList(0, row).forEach(List::clear);
+                        erase(rows.get(row), 1);
+                    } else {
+                        rows.forEach(List::clear);
+                    }
+                    redrawn = true;
+                }
+                default -> {
+                    // other controls (scroll regions, modes, reports) change nothing that a picture shows
+                }
+            }
+        }
+
+        /** erase in a line: 0 from the cursor to the end, 1 from the start to the cursor, 2 all of it */
+        private void erase(List<Cell> cells, int mode) {
+            if (mode == 0) {
+                if (column < cells.size()) {
+                    cells.subList(column, cells.size()).clear();
+                }
+            } else if (mode == 1) {
+                for (int i = 0; i <= column && i < cells.size(); i++) {
+                    cells.set(i, BLANK);
+                }
+            } else {
+                cells.clear();
+            }
         }
 
         List<List<Span>> lines() {
             List<List<Cell>> all = rows;
             if (all.size() > 1 && all.getLast().isEmpty()) {
                 all = all.subList(0, all.size() - 1); // the text ended with a line break
+            }
+            while (redrawn && all.size() > 1 && all.getLast().stream().allMatch(BLANK::equals)) {
+                all = all.subList(0, all.size() - 1); // a progress area erased at the end
             }
             List<List<Span>> result = new ArrayList<>(all.size());
             for (List<Cell> row : all) {
@@ -601,7 +708,7 @@ public final class CuAnsi {
     }
 
     private Look look(Style style) {
-        DumpTheme theme = options.theme();
+        DumpTheme theme = shownTheme();
         boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
         List<String> names = new ArrayList<>();
         Color fgColor = style.inverse() ? style.background() : style.foreground();
@@ -656,11 +763,11 @@ public final class CuAnsi {
 
     private String css(Color color) {
         String hex = color.hex(palette());
-        return options.theme().mode() == DumpTheme.Mode.CSS_VARS && color.standard()
+        return shownTheme().mode() == DumpTheme.Mode.CSS_VARS && color.standard()
             ? "var(--cu-ansi-" + color.index() + "," + hex + ")" : hex;
     }
 
-    private static double luminance(String hex) {
+    static double luminance(String hex) {
         try {
             int rgb = Integer.parseInt(hex.substring(1), 16);
             return (0.2126 * (rgb >> 16 & 0xFF) + 0.7152 * (rgb >> 8 & 0xFF) + 0.0722 * (rgb & 0xFF)) / 255;
@@ -678,7 +785,7 @@ public final class CuAnsi {
      * @return CSS rules
      */
     public String styleSheet() {
-        DumpTheme theme = options.theme();
+        DumpTheme theme = shownTheme();
         StringBuilder sb = new StringBuilder();
         sb.append(".cu-ansi{background:").append(theme.background()).append(";color:").append(theme.foreground())
             .append(";fill:").append(theme.foreground()).append("}\n");
@@ -709,7 +816,7 @@ public final class CuAnsi {
      * @return the text as an HTML fragment: a {@code <pre class="cu-ansi">} element with styled spans
      */
     public String html() {
-        DumpTheme theme = options.theme();
+        DumpTheme theme = shownTheme();
         StringBuilder sb = new StringBuilder();
         sb.append("<pre class=\"cu-ansi cu-dump-theme-").append(theme.name()).append('"');
         if (theme.mode() != DumpTheme.Mode.CSS_CLASSES) {
@@ -770,7 +877,7 @@ public final class CuAnsi {
      * {@link DumpTheme.Mode#CSS_CLASSES})
      */
     public String htmlPage(String title) {
-        String style = options.theme().mode() == DumpTheme.Mode.CSS_CLASSES
+        String style = shownTheme().mode() == DumpTheme.Mode.CSS_CLASSES
             ? "  <style>\n" + styleSheet() + "  </style>\n" : "";
         return """
             <!DOCTYPE html>
@@ -796,11 +903,13 @@ public final class CuAnsi {
      * ones a slant
      */
     public String svg() {
-        DumpTheme theme = options.theme();
+        DumpTheme theme = shownTheme();
         int fontSize = options.fontSize();
         int columns = (steps == null ? Stream.of(lines) : steps.stream().map(Step::lines))
             .flatMap(List::stream).mapToInt(line -> line.stream().mapToInt(Span::length).sum()).max().orElse(0);
-        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns, lines.size());
+        TerminalSvg frame = new TerminalSvg(theme, fontSize, options.terminalTitle(), columns,
+            steps == null ? lines.size() : steps.stream().mapToInt(step -> step.lines().size()).max().orElse(0),
+            options.skin());
         StringBuilder head = frame.open("terminal output", text());
         SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(fontSize);
         StringBuilder sb = new StringBuilder();
@@ -820,7 +929,7 @@ public final class CuAnsi {
     /** draws one line of spans at the baseline y */
     private void appendLine(StringBuilder sb, List<Span> line, double y, TerminalSvg frame,
                             SvgText.MonoGlyphs glyphs) {
-        DumpTheme theme = options.theme();
+        DumpTheme theme = shownTheme();
         int fontSize = options.fontSize();
         boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
         int column = 0;
@@ -905,7 +1014,8 @@ public final class CuAnsi {
      * A terminal recording of <a href="https://docs.asciinema.org/manual/asciicast/v2/">asciinema</a> (asciicast
      * version 2 or 3: {@code asciinema rec demo.cast}), to be played back as an animated SVG. Only the output
      * ({@code "o"} events) is used; pauses longer than {@code idle_time_limit} of the header (2 seconds when there is
-     * none) are shortened to it.
+     * none) are shortened to it. A recording of {@code th-tool record} keeps its window ({@code env.TH_TOOL_SKIN}, with the
+     * {@code title}) and its theme ({@code env.TH_TOOL_THEME}: {@code light} or {@code dark}).
      *
      * @param asciicast the content of a {@code .cast} file: a JSON header, then one JSON array per event
      * @return the recording: {@link #svg()} plays it back, {@link #text()} and {@link #html()} show its last screen
@@ -922,6 +1032,9 @@ public final class CuAnsi {
         JsonNode header = read(mapper, rows.getFirst(), 1);
         int version = header.path("version").asInt();
         double idle = header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;
+        TerminalSkin skin = TerminalSkin.byId(header.path("env").path("TH_TOOL_SKIN").asText("")).orElse(null);
+        String title = header.path("title").isTextual() ? header.path("title").asText() : null;
+        boolean dark = "dark".equals(header.path("env").path("TH_TOOL_THEME").asText(""));
         List<Double> at = new ArrayList<>();
         List<String> chunks = new ArrayList<>();
         double time = 0;
@@ -941,7 +1054,17 @@ public final class CuAnsi {
                 chunks.add(event.get(2).asText());
             }
         }
-        return played(at, chunks);
+        CuAnsi played = played(at, chunks);
+        if (dark) {
+            played = played.theme(DumpTheme.DARK);
+        }
+        if (skin != null) {
+            played = played.skin(skin);   // a recording of th-tool record keeps its window, its theme and its title
+            if (title != null) {
+                played = played.terminal(title);
+            }
+        }
+        return played;
     }
 
     /**
@@ -993,6 +1116,14 @@ public final class CuAnsi {
      */
     public boolean animated() {
         return steps != null;
+    }
+
+    /**
+     * @return the times (seconds from the start) when the screen changes: the start of each step of the playback;
+     *         empty for a still text
+     */
+    public List<Double> stepTimes() {
+        return steps == null ? List.of() : steps.stream().map(Step::time).toList();
     }
 
     /**
@@ -1075,6 +1206,10 @@ public final class CuAnsi {
         }
         css.append("@media (prefers-reduced-motion: reduce){.cu-ansi g{animation:none}}</style>\n");
         String defs = glyphs.defs();
+        // for a player (htmlPlayer): when the screen changes, and how long one playback lasts
+        head.insert(head.indexOf("<svg ") + 5, "data-steps=\"" + String.join(" ", stepTimes().stream()
+            .map(t -> String.format(Locale.ROOT, "%.2f", t)).toList()) + "\" data-duration=\""
+            + String.format(Locale.ROOT, "%.2f", total) + "\" ");
         return SvgScope.svgScope(head.append(css).append(defs).append(defs.isEmpty() ? "" : "\n").append(sb)
             .append("</g>\n</svg>\n").toString());
     }
@@ -1083,11 +1218,30 @@ public final class CuAnsi {
         return String.format(Locale.ROOT, "%.2f", 100 * t / total);
     }
 
+    /**
+     * One HTML page that plays the recording back with controls: the animated {@link #svg()} inline, and a few lines
+     * of script that pause it, seek, change the speed, and step through it line by line (the moments when the screen
+     * changes) instead of in real time. Keys: space (play/pause), {@code .} and {@code ,} (next and previous step),
+     * {@code >} and {@code <} (faster, slower), {@code 0}...{@code 9} (jump to 0%...90%), {@code l} (real time or
+     * line by line); {@code page.html#t=4.5} opens it paused at 4.5 seconds. No other file and no network: it works from {@code file://} and as an attachment. Without
+     * scripts the recording plays on its own; with {@code prefers-reduced-motion} it shows the last screen.
+     *
+     * @param title the title of the page
+     * @return the page; for a still text, the {@link #htmlPage(String)}
+     */
+    public String htmlPlayer(String title) {
+        if (!animated()) {
+            return htmlPage(title);
+        }
+        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) < 0.5);
+    }
+
     // -------------------------------------------- files --------------------------------------------
 
     /**
      * Saves the text in the format that the file extension asks for:
-     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)},
+     * {@code .svg} - {@link #svg()}, {@code .html}/{@code .htm} - {@link #htmlPage(String)} (a recording:
+     * {@link #htmlPlayer(String)}),
      * anything else - {@link #text()}. Missing parent directories are created.
      *
      * @param file the file to write
@@ -1099,7 +1253,7 @@ public final class CuAnsi {
         if (name.endsWith(".svg")) {
             content = svg();
         } else if (name.endsWith(".html") || name.endsWith(".htm")) {
-            content = htmlPage(file.getFileName().toString());
+            content = animated() ? htmlPlayer(file.getFileName().toString()) : htmlPage(file.getFileName().toString());
         } else {
             content = text() + "\n";
         }
