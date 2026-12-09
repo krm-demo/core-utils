@@ -89,7 +89,7 @@ jobs:
       contents: write       # push to gh-pages
       actions: read         # the result of every job of this run
     concurrency:
-      group: gh-pages       # the same as pages.yml and main-pages.yml: one writer of gh-pages at a time
+      group: gh-pages-os-matrix   # /os-matrix/ only; pages.yml and main-pages.yml write their parts meanwhile (#108)
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
@@ -155,10 +155,6 @@ jobs:
           mkdir -p os-matrix/krm-kit   # the header of krm-demo.org, a copy next to the page (site/kit/v1)
           cp -r "$GITHUB_WORKSPACE/src/site/kit/v1/head.css" "$GITHUB_WORKSPACE/src/site/kit/v1/fonts" os-matrix/krm-kit/
           touch .nojekyll
-          git config user.name github-actions
-          git config user.email github-actions@github.com
           git add -A os-matrix .nojekyll
-          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -q -m "os-matrix of ${GITHUB_SHA:0:8}"
-          git push
+          "$GITHUB_WORKSPACE/src/.github/gh-pages-push.sh" "os-matrix of ${GITHUB_SHA:0:8}"
           echo "https://krm-demo.github.io/core-utils/os-matrix/" >> "$GITHUB_STEP_SUMMARY"
