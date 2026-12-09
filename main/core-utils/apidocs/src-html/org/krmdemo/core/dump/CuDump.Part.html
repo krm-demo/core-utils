@@ -60,7 +60,7 @@
 <span class="source-line-no">045</span><span id="line-45"> * // }</span>
 <span class="source-line-no">046</span><span id="line-46"> *</span>
 <span class="source-line-no">047</span><span id="line-47"> * CuDump.yaml(Map.of("tags", List.of("a", "b"))).html();             // &lt;pre class="cu-dump ..."&gt; with colored spans</span>
-<span class="source-line-no">048</span><span id="line-48"> * CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a picture of a terminal window</span>
+<span class="source-line-no">048</span><span id="line-48"> * CuDump.json(data).theme(DumpTheme.DARK).terminal("$ cat data.json").svg(); // a picture with a caption</span>
 <span class="source-line-no">049</span><span id="line-49"> * }</span>
 <span class="source-line-no">050</span><span id="line-50"> * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;</span>
 <span class="source-line-no">051</span><span id="line-51"> */</span>
@@ -177,8 +177,8 @@
 <span class="source-line-no">162</span><span id="line-162">    }</span>
 <span class="source-line-no">163</span><span id="line-163"></span>
 <span class="source-line-no">164</span><span id="line-164">    /**</span>
-<span class="source-line-no">165</span><span id="line-165">     * @param title the title of the window (like the command that printed the dump), or {@code null}</span>
-<span class="source-line-no">166</span><span id="line-166">     * @return the same dump, whose SVG is drawn inside a terminal window</span>
+<span class="source-line-no">165</span><span id="line-165">     * @param title the caption (like where the data comes from), or {@code null}</span>
+<span class="source-line-no">166</span><span id="line-166">     * @return the same dump, whose SVG gets a caption: a card that looks like no system</span>
 <span class="source-line-no">167</span><span id="line-167">     */</span>
 <span class="source-line-no">168</span><span id="line-168">    public CuDump terminal(String title) {</span>
 <span class="source-line-no">169</span><span id="line-169">        return with(new Options(options.theme(), title == null ? "" : title, options.fontSize(), options.readOnly(),</span>
@@ -425,7 +425,7 @@
 <span class="source-line-no">410</span><span id="line-410">    // --------------------------------------------- SVG ---------------------------------------------</span>
 <span class="source-line-no">411</span><span id="line-411"></span>
 <span class="source-line-no">412</span><span id="line-412">    /**</span>
-<span class="source-line-no">413</span><span id="line-413">     * @return the dump as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are</span>
+<span class="source-line-no">413</span><span id="line-413">     * @return the dump as a standalone SVG picture (with a caption if {@link #terminal} was set): the letters are</span>
 <span class="source-line-no">414</span><span id="line-414">     * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer</span>
 <span class="source-line-no">415</span><span id="line-415">     */</span>
 <span class="source-line-no">416</span><span id="line-416">    public String svg() {</span>

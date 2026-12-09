@@ -52,7 +52,7 @@
 <span class="source-line-no">037</span><span id="line-37"> * String out = "This is a \u001B[31mred fragment\u001B[39m of text";</span>
 <span class="source-line-no">038</span><span id="line-38"> * CuAnsi.of(out).text();                                         // This is a red fragment of text</span>
 <span class="source-line-no">039</span><span id="line-39"> * CuAnsi.of(out).html();                                         // &lt;pre class="cu-ansi ..."&gt; with a red span</span>
-<span class="source-line-no">040</span><span id="line-40"> * CuAnsi.of(out).theme(DumpTheme.DARK).terminal("$ ./run.sh").svg(); // a picture of a terminal window</span>
+<span class="source-line-no">040</span><span id="line-40"> * CuAnsi.of(out).theme(DumpTheme.DARK).terminal("$ ./run.sh").svg(); // a picture with a caption</span>
 <span class="source-line-no">041</span><span id="line-41"> * }</span>
 <span class="source-line-no">042</span><span id="line-42"> * &lt;p&gt;</span>
 <span class="source-line-no">043</span><span id="line-43"> * The 16 standard colors come from a {@link Palette}: {@link Palette#LIGHT} on a light theme, {@link Palette#DARK}</span>
@@ -325,8 +325,8 @@
 <span class="source-line-no">310</span><span id="line-310">    }</span>
 <span class="source-line-no">311</span><span id="line-311"></span>
 <span class="source-line-no">312</span><span id="line-312">    /**</span>
-<span class="source-line-no">313</span><span id="line-313">     * @param title the title of the window (like the command that printed the text), or {@code null}</span>
-<span class="source-line-no">314</span><span id="line-314">     * @return the same text, whose SVG is drawn inside a terminal window</span>
+<span class="source-line-no">313</span><span id="line-313">     * @param title the caption (like the command that printed the text, or where the text comes from), or {@code null}</span>
+<span class="source-line-no">314</span><span id="line-314">     * @return the same text, whose SVG gets a caption (no window of any system; {@link #skin} draws one)</span>
 <span class="source-line-no">315</span><span id="line-315">     */</span>
 <span class="source-line-no">316</span><span id="line-316">    public CuAnsi terminal(String title) {</span>
 <span class="source-line-no">317</span><span id="line-317">        return new CuAnsi(lines, steps, options.withTitle(title == null ? "" : title));</span>
@@ -1042,7 +1042,7 @@
 <span class="source-line-no">1027</span><span id="line-1027">    // --------------------------------------------- SVG ---------------------------------------------</span>
 <span class="source-line-no">1028</span><span id="line-1028"></span>
 <span class="source-line-no">1029</span><span id="line-1029">    /**</span>
-<span class="source-line-no">1030</span><span id="line-1030">     * @return the text as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are</span>
+<span class="source-line-no">1030</span><span id="line-1030">     * @return the text as a standalone SVG picture (with a caption if {@link #terminal} was set, in the window of a terminal with {@link #skin}): the letters are</span>
 <span class="source-line-no">1031</span><span id="line-1031">     * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer; each letter is drawn</span>
 <span class="source-line-no">1032</span><span id="line-1032">     * once and reused ({@link SvgText.MonoGlyphs}), so long output stays small; bold letters get an outline, italic</span>
 <span class="source-line-no">1033</span><span id="line-1033">     * ones a slant</span>
