@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../index.html">th-tool API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/a773ac2d36bb9619b26ac8fd7be308f2e1078c0f">21.47-SNAPSHOT &middot; sources at a773ac2d36bb</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../index.html">th-tool API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/7d91e083be6b9cb75af75ae92bb87b01d96e6a10">21.47-SNAPSHOT &middot; sources at 7d91e083be6b</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../test-report/index.html">test report</a><a href="../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -63,7 +63,6 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#NAMES" tabindex="0">NAMES</a></li>
 <li><a href="#TEMPLATES" tabindex="0">TEMPLATES</a></li>
-<li><a href="#DEFAULT_JACOCO_XML" tabindex="0">DEFAULT_JACOCO_XML</a></li>
 </ol>
 </li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
@@ -102,10 +101,7 @@ and writes a single self-contained HTML page: no JavaScript, no files next to it
 <ul>
     <li><code>runtime-info</code> - this JVM and its host (<code>CuSystemInfo</code>, variable <code>info</code>);</li>
     <li><code>build-info</code> - the manifest and the Maven projects of a jar (<code>JarFileInfo</code>,
-    variable <code>jar</code>); without <code>--input</code> the jar of <code>th-tool</code> itself;</li>
-    <li><code>jacoco-coverage</code> - a JaCoCo XML report as one page with nested packages, sortable by CSS alone
-    (<a href="jacoco/CoverageTree.html" title="class in org.krmdemo.thtool.jacoco"><code>CoverageTree</code></a>, variable <code>report</code>); without <code>--input</code> the report of a Gradle
-    or a Maven build in the current directory.</li>
+    variable <code>jar</code>); without <code>--input</code> the jar of <code>th-tool</code> itself.</li>
 </ul>
 Every helper of <code>th-tool</code> (<code>cu</code>, <code>mh</code>...) is there too, and so are the variables
 of <code>--vars-dir</code>, <code>--var-file</code> and <code>--var-res</code>.</div>
@@ -122,19 +118,14 @@ of <code>--vars-dir</code>, <code>--var-file</code> and <code>--var-res</code>.<
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;</code></div>
-<div class="col-second even-row-color"><code><a href="#DEFAULT_JACOCO_XML" class="member-name-link">DEFAULT_JACOCO_XML</a></code></div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#NAMES" class="member-name-link">NAMES</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The JaCoCo XML reports that <code>jacoco-coverage</code> looks for, when <code>--input</code> is not given</div>
-</div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#NAMES" class="member-name-link">NAMES</a></code></div>
-<div class="col-last odd-row-color">
 <div class="block">The names of the examples</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#TEMPLATES" class="member-name-link">TEMPLATES</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#TEMPLATES" class="member-name-link">TEMPLATES</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Where the templates of the examples are on the class path</div>
 </div>
 </div>
@@ -207,15 +198,6 @@ of <code>--vars-dir</code>, <code>--var-file</code> and <code>--var-res</code>.<
 </ul>
 </dd>
 </dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="DEFAULT_JACOCO_XML">
-<h3>DEFAULT_JACOCO_XML</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;</span>&nbsp;<span class="element-name">DEFAULT_JACOCO_XML</span></div>
-<div class="block">The JaCoCo XML reports that <code>jacoco-coverage</code> looks for, when <code>--input</code> is not given</div>
 </div>
 </section>
 </li>
