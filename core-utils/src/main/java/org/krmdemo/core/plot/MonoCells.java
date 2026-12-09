@@ -26,6 +26,9 @@ final class MonoCells {
         if (cp >= 0x2580 && cp <= 0x259F) {
             return block(cp, w, size);
         }
+        if (cp >= 0x2800 && cp <= 0x28FF) {
+            return braille(cp, w, size);
+        }
         int[] arms = arms(cp);   // up, right, down, left: 0 none, 1 light, 2 heavy, 3 double
         if (arms == null) {
             return null;
@@ -54,6 +57,27 @@ final class MonoCells {
                     case 2 -> rect(d, cx + o - t / 2, cy - center / 2, cx + o + t / 2, bottom);
                     default -> rect(d, 0, cy + o - t / 2, cx + center / 2, cy + o + t / 2);
                 }
+            }
+        }
+        return d.toString();
+    }
+
+    /**
+     * A braille pattern: up to eight square dots in two columns and four rows of the cell, so that braille plots
+     * (drawille, plotext, btop) read as dots on a grid. Dots 1-2-3-7 are the left column, 4-5-6-8 the right one.
+     */
+    private static String braille(int cp, double w, double size) {
+        int bits = cp - 0x2800;
+        int[][] dots = {{0, 0}, {0, 1}, {0, 2}, {1, 0}, {1, 1}, {1, 2}, {0, 3}, {1, 3}};   // bit -> column, row
+        double top = TOP * size;
+        double rowHeight = (BOTTOM - TOP) * size / 4;
+        double dot = Math.min(w / 2, rowHeight) * 0.55;
+        StringBuilder d = new StringBuilder();
+        for (int bit = 0; bit < 8; bit++) {
+            if ((bits & (1 << bit)) != 0) {
+                double cx = w * (dots[bit][0] == 0 ? 0.25 : 0.75);
+                double cy = top + rowHeight * (dots[bit][1] + 0.5);
+                rect(d, cx - dot / 2, cy - dot / 2, cx + dot / 2, cy + dot / 2);
             }
         }
         return d.toString();

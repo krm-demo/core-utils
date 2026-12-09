@@ -727,6 +727,11 @@ final class LaTeXLayout {
             glyphPath(d, g, 0, 0, size / 1000);
             return d.toString();
         }
+        g = SvgGlyphs.monoSymbol(cp);
+        if (g != null) {
+            glyphPath(d, g, 0, 0, size / 1000);
+            return d.toString();
+        }
         g = SvgGlyphs.get(SvgGlyphs.RM, cp);
         if (g != null) {
             double k = Math.min(1, MONO_ADVANCE * 1000 / Math.max(1, g.advance()));

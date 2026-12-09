@@ -17,6 +17,45 @@ public final class SvgText {
     /** the width of a character of LM Mono 10, in em */
     public static final double MONO_ADVANCE = LaTeXLayout.MONO_ADVANCE;
 
+    /**
+     * @param cp a code point
+     * @return how many cells of a terminal it takes: 2 for East Asian wide and full-width characters and emoji
+     *         (CJK, Hangul, kana, full-width forms, the emoji blocks), 0 for combining marks and zero-width
+     *         characters, 1 for every other one (the approximation of {@code wcwidth} that terminals use)
+     */
+    public static int cellWidth(int cp) {
+        int type = Character.getType(cp);
+        if (type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK || type == Character.FORMAT
+            || cp == 0x200B) {
+            return 0;
+        }
+        boolean wide = cp >= 0x1100 && cp <= 0x115F          // Hangul Jamo
+            || cp >= 0x2E80 && cp <= 0x303E                  // CJK radicals, punctuation
+            || cp >= 0x3041 && cp <= 0x33FF                  // kana, CJK compatibility
+            || cp >= 0x3400 && cp <= 0x4DBF                  // CJK extension A
+            || cp >= 0x4E00 && cp <= 0x9FFF                  // CJK unified ideographs
+            || cp >= 0xA000 && cp <= 0xA4CF                  // Yi
+            || cp >= 0xAC00 && cp <= 0xD7A3                  // Hangul syllables
+            || cp >= 0xF900 && cp <= 0xFAFF                  // CJK compatibility ideographs
+            || cp >= 0xFE30 && cp <= 0xFE4F                  // CJK compatibility forms
+            || cp >= 0xFF00 && cp <= 0xFF60                  // full-width forms
+            || cp >= 0xFFE0 && cp <= 0xFFE6
+            || cp >= 0x1F300 && cp <= 0x1F64F                // emoji: pictographs, emoticons
+            || cp >= 0x1F680 && cp <= 0x1F6FF                // transport and map
+            || cp >= 0x1F900 && cp <= 0x1F9FF                // supplemental symbols and pictographs
+            || cp >= 0x1FA70 && cp <= 0x1FAFF
+            || cp >= 0x20000 && cp <= 0x3FFFD;               // CJK extensions B and later
+        return wide ? 2 : 1;
+    }
+
+    /**
+     * @param text a line of text
+     * @return how many cells of a terminal it takes ({@link #cellWidth} of each character)
+     */
+    public static int cellWidth(String text) {
+        return text.codePoints().map(SvgText::cellWidth).sum();
+    }
+
     private SvgText() {
     }
 
@@ -61,8 +100,10 @@ public final class SvgText {
         public String text(String text, double x, double y, String attrs) {
             StringBuilder sb = new StringBuilder();
             int[] cps = text.codePoints().toArray();
+            int column = 0;
             for (int i = 0; i < cps.length; i++) {
-                double cell = x + i * MONO_ADVANCE * size;
+                double cell = x + column * MONO_ADVANCE * size;
+                column += cellWidth(cps[i]);
                 String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : glyph(cps[i]);
                 if (!d.isEmpty()) {
                     glyphs.put(cps[i], d);
@@ -98,7 +139,7 @@ public final class SvgText {
             if (d == null) {
                 d = LaTeXLayout.monoGlyph(cp, size);
             }
-            return d != null ? d : MonoCells.missing(MONO_ADVANCE * size, size);
+            return d != null ? d : cellWidth(cp) == 0 ? "" : MonoCells.missing(cellWidth(cp) * MONO_ADVANCE * size, size);
         }
 
         private String id(int cp) {
