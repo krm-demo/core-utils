@@ -69,53 +69,58 @@
 <span class="source-line-no">054</span><span id="line-54">         * @param x     the left of the first character</span>
 <span class="source-line-no">055</span><span id="line-55">         * @param y     the baseline</span>
 <span class="source-line-no">056</span><span id="line-56">         * @param attrs attributes of the group of the characters, like {@code style="fill:#c00"} ("" - none)</span>
-<span class="source-line-no">057</span><span id="line-57">         * @return a {@code &lt;g&gt;} with a {@code &lt;use&gt;} per character (characters without a glyph as {@code &lt;text&gt;}),</span>
-<span class="source-line-no">058</span><span id="line-58">         *         or "" for blank text</span>
-<span class="source-line-no">059</span><span id="line-59">         */</span>
-<span class="source-line-no">060</span><span id="line-60">        public String text(String text, double x, double y, String attrs) {</span>
-<span class="source-line-no">061</span><span id="line-61">            StringBuilder sb = new StringBuilder();</span>
-<span class="source-line-no">062</span><span id="line-62">            int[] cps = text.codePoints().toArray();</span>
-<span class="source-line-no">063</span><span id="line-63">            for (int i = 0; i &lt; cps.length; i++) {</span>
-<span class="source-line-no">064</span><span id="line-64">                double cell = x + i * MONO_ADVANCE * size;</span>
-<span class="source-line-no">065</span><span id="line-65">                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : LaTeXLayout.monoGlyph(cps[i], size);</span>
-<span class="source-line-no">066</span><span id="line-66">                if (d == null) {</span>
-<span class="source-line-no">067</span><span id="line-67">                    sb.append("&lt;text x=\"").append(LaTeXLayout.n(cell)).append("\" y=\"").append(LaTeXLayout.n(y))</span>
-<span class="source-line-no">068</span><span id="line-68">                        .append("\" font-size=\"").append(LaTeXLayout.n(size)).append("\" font-family=\"monospace\"&gt;")</span>
-<span class="source-line-no">069</span><span id="line-69">                        .append(LaTeXSvg.escape(new String(Character.toChars(cps[i])))).append("&lt;/text&gt;");</span>
-<span class="source-line-no">070</span><span id="line-70">                } else if (!d.isEmpty()) {</span>
-<span class="source-line-no">071</span><span id="line-71">                    glyphs.put(cps[i], d);</span>
-<span class="source-line-no">072</span><span id="line-72">                    sb.append("&lt;use href=\"#").append(id(cps[i])).append("\" x=\"").append(LaTeXLayout.n(cell))</span>
-<span class="source-line-no">073</span><span id="line-73">                        .append("\" y=\"").append(LaTeXLayout.n(y)).append("\"/&gt;");</span>
-<span class="source-line-no">074</span><span id="line-74">                }</span>
+<span class="source-line-no">057</span><span id="line-57">         * @return a {@code &lt;g&gt;} with a {@code &lt;use&gt;} per character, or "" for blank text; box drawing and block</span>
+<span class="source-line-no">058</span><span id="line-58">         *         characters are drawn as lines and rectangles that fill the cell, any other character without a</span>
+<span class="source-line-no">059</span><span id="line-59">         *         glyph as an empty box, so the picture never needs a font ({@link SvgRaster} draws it)</span>
+<span class="source-line-no">060</span><span id="line-60">         */</span>
+<span class="source-line-no">061</span><span id="line-61">        public String text(String text, double x, double y, String attrs) {</span>
+<span class="source-line-no">062</span><span id="line-62">            StringBuilder sb = new StringBuilder();</span>
+<span class="source-line-no">063</span><span id="line-63">            int[] cps = text.codePoints().toArray();</span>
+<span class="source-line-no">064</span><span id="line-64">            for (int i = 0; i &lt; cps.length; i++) {</span>
+<span class="source-line-no">065</span><span id="line-65">                double cell = x + i * MONO_ADVANCE * size;</span>
+<span class="source-line-no">066</span><span id="line-66">                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : glyph(cps[i]);</span>
+<span class="source-line-no">067</span><span id="line-67">                if (!d.isEmpty()) {</span>
+<span class="source-line-no">068</span><span id="line-68">                    glyphs.put(cps[i], d);</span>
+<span class="source-line-no">069</span><span id="line-69">                    sb.append("&lt;use href=\"#").append(id(cps[i])).append("\" x=\"").append(LaTeXLayout.n(cell))</span>
+<span class="source-line-no">070</span><span id="line-70">                        .append("\" y=\"").append(LaTeXLayout.n(y)).append("\"/&gt;");</span>
+<span class="source-line-no">071</span><span id="line-71">                }</span>
+<span class="source-line-no">072</span><span id="line-72">            }</span>
+<span class="source-line-no">073</span><span id="line-73">            if (sb.isEmpty()) {</span>
+<span class="source-line-no">074</span><span id="line-74">                return "";</span>
 <span class="source-line-no">075</span><span id="line-75">            }</span>
-<span class="source-line-no">076</span><span id="line-76">            if (sb.isEmpty()) {</span>
-<span class="source-line-no">077</span><span id="line-77">                return "";</span>
-<span class="source-line-no">078</span><span id="line-78">            }</span>
-<span class="source-line-no">079</span><span id="line-79">            String at = attrs == null || attrs.isBlank() ? "" : " " + attrs.strip();</span>
-<span class="source-line-no">080</span><span id="line-80">            return "&lt;g" + at + "&gt;" + sb + "&lt;/g&gt;";</span>
-<span class="source-line-no">081</span><span id="line-81">        }</span>
-<span class="source-line-no">082</span><span id="line-82"></span>
-<span class="source-line-no">083</span><span id="line-83">        /**</span>
-<span class="source-line-no">084</span><span id="line-84">         * @return {@code &lt;defs&gt;} with every glyph used so far (put it anywhere into the same SVG), or ""</span>
-<span class="source-line-no">085</span><span id="line-85">         */</span>
-<span class="source-line-no">086</span><span id="line-86">        public String defs() {</span>
-<span class="source-line-no">087</span><span id="line-87">            if (glyphs.values().stream().allMatch(String::isEmpty)) {</span>
-<span class="source-line-no">088</span><span id="line-88">                return "";</span>
-<span class="source-line-no">089</span><span id="line-89">            }</span>
-<span class="source-line-no">090</span><span id="line-90">            StringBuilder sb = new StringBuilder("&lt;defs&gt;");</span>
-<span class="source-line-no">091</span><span id="line-91">            glyphs.forEach((cp, d) -&gt; {</span>
-<span class="source-line-no">092</span><span id="line-92">                if (!d.isEmpty()) {</span>
-<span class="source-line-no">093</span><span id="line-93">                    sb.append("&lt;path id=\"").append(id(cp)).append("\" d=\"").append(d).append("\"/&gt;");</span>
-<span class="source-line-no">094</span><span id="line-94">                }</span>
-<span class="source-line-no">095</span><span id="line-95">            });</span>
-<span class="source-line-no">096</span><span id="line-96">            return sb.append("&lt;/defs&gt;").toString();</span>
-<span class="source-line-no">097</span><span id="line-97">        }</span>
-<span class="source-line-no">098</span><span id="line-98"></span>
-<span class="source-line-no">099</span><span id="line-99">        private String id(int cp) {</span>
-<span class="source-line-no">100</span><span id="line-100">            return "cu-mono-" + LaTeXLayout.n(size).replace('.', '_') + "-" + Integer.toHexString(cp);</span>
-<span class="source-line-no">101</span><span id="line-101">        }</span>
-<span class="source-line-no">102</span><span id="line-102">    }</span>
-<span class="source-line-no">103</span><span id="line-103">}</span>
+<span class="source-line-no">076</span><span id="line-76">            String at = attrs == null || attrs.isBlank() ? "" : " " + attrs.strip();</span>
+<span class="source-line-no">077</span><span id="line-77">            return "&lt;g" + at + "&gt;" + sb + "&lt;/g&gt;";</span>
+<span class="source-line-no">078</span><span id="line-78">        }</span>
+<span class="source-line-no">079</span><span id="line-79"></span>
+<span class="source-line-no">080</span><span id="line-80">        /**</span>
+<span class="source-line-no">081</span><span id="line-81">         * @return {@code &lt;defs&gt;} with every glyph used so far (put it anywhere into the same SVG), or ""</span>
+<span class="source-line-no">082</span><span id="line-82">         */</span>
+<span class="source-line-no">083</span><span id="line-83">        public String defs() {</span>
+<span class="source-line-no">084</span><span id="line-84">            if (glyphs.values().stream().allMatch(String::isEmpty)) {</span>
+<span class="source-line-no">085</span><span id="line-85">                return "";</span>
+<span class="source-line-no">086</span><span id="line-86">            }</span>
+<span class="source-line-no">087</span><span id="line-87">            StringBuilder sb = new StringBuilder("&lt;defs&gt;");</span>
+<span class="source-line-no">088</span><span id="line-88">            glyphs.forEach((cp, d) -&gt; {</span>
+<span class="source-line-no">089</span><span id="line-89">                if (!d.isEmpty()) {</span>
+<span class="source-line-no">090</span><span id="line-90">                    sb.append("&lt;path id=\"").append(id(cp)).append("\" d=\"").append(d).append("\"/&gt;");</span>
+<span class="source-line-no">091</span><span id="line-91">                }</span>
+<span class="source-line-no">092</span><span id="line-92">            });</span>
+<span class="source-line-no">093</span><span id="line-93">            return sb.append("&lt;/defs&gt;").toString();</span>
+<span class="source-line-no">094</span><span id="line-94">        }</span>
+<span class="source-line-no">095</span><span id="line-95"></span>
+<span class="source-line-no">096</span><span id="line-96">        private String glyph(int cp) {</span>
+<span class="source-line-no">097</span><span id="line-97">            String d = MonoCells.box(cp, MONO_ADVANCE * size, size);   // cells that join up, before any font</span>
+<span class="source-line-no">098</span><span id="line-98">            if (d == null) {</span>
+<span class="source-line-no">099</span><span id="line-99">                d = LaTeXLayout.monoGlyph(cp, size);</span>
+<span class="source-line-no">100</span><span id="line-100">            }</span>
+<span class="source-line-no">101</span><span id="line-101">            return d != null ? d : MonoCells.missing(MONO_ADVANCE * size, size);</span>
+<span class="source-line-no">102</span><span id="line-102">        }</span>
+<span class="source-line-no">103</span><span id="line-103"></span>
+<span class="source-line-no">104</span><span id="line-104">        private String id(int cp) {</span>
+<span class="source-line-no">105</span><span id="line-105">            return "cu-mono-" + LaTeXLayout.n(size).replace('.', '_') + "-" + Integer.toHexString(cp);</span>
+<span class="source-line-no">106</span><span id="line-106">        }</span>
+<span class="source-line-no">107</span><span id="line-107">    }</span>
+<span class="source-line-no">108</span><span id="line-108">}</span>
 
 
 

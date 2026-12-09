@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TerminalSkin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · d46c54fe</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">TerminalSkin.java</span></div><h1>TerminalSkin.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * The window that {@link CuAnsi#svg()} draws around the output of a command: its frame and, for a skin that stands
+ * for a real terminal, that terminal's colors. The skins are generic look-alikes: shapes and colors only, no logos
+ * and no product names in the picture.
+ * &lt;p&gt;Source: {@cu.src} &amp;middot; tests: {@cu.tested}&lt;/p&gt;
+ */
+<span class="fc" id="L14">public enum TerminalSkin {</span>
+
+    /** a rounded background; with a title, a window bar with three dots (the look of {@link CuDump} pictures) */
+<span class="fc" id="L17">    PLAIN(&quot;plain&quot;, null, null, null),</span>
+
+    /**
+     * a window of the macOS terminal: a grey title bar with three colored circles and the title in its middle,
+     * black on white (or white on dark grey with {@code --theme dark}), the 16 colors of its basic profile
+     */
+<span class="fc" id="L23">    MACOS(&quot;macos&quot;, new String[]{&quot;#ffffff&quot;, &quot;#000000&quot;, &quot;#ececec&quot;, &quot;#c9c9c9&quot;},</span>
+        new String[]{&quot;#1e1e1e&quot;, &quot;#ffffff&quot;, &quot;#383838&quot;, &quot;#000000&quot;},
+<span class="fc" id="L25">        new CuAnsi.Palette(&quot;macos&quot;, List.of(</span>
+            &quot;#000000&quot;, &quot;#990000&quot;, &quot;#00a600&quot;, &quot;#999900&quot;, &quot;#0000b2&quot;, &quot;#b200b2&quot;, &quot;#00a6b2&quot;, &quot;#bfbfbf&quot;,
+            &quot;#666666&quot;, &quot;#e50000&quot;, &quot;#00d900&quot;, &quot;#e5e500&quot;, &quot;#0000ff&quot;, &quot;#e500e5&quot;, &quot;#00e5e5&quot;, &quot;#e5e5e5&quot;)));
+
+    /** the name on the command line and in {@code data-skin} of the SVG */
+    public final String id;
+    private final String[] light;
+    private final String[] dark;
+    private final CuAnsi.Palette palette;
+
+    /**
+     * @param light   background, text, title bar and border of the light window
+     * @param dark    the same for the dark one
+     */
+<span class="fc" id="L39">    TerminalSkin(String id, String[] light, String[] dark, CuAnsi.Palette palette) {</span>
+<span class="fc" id="L40">        this.id = id;</span>
+<span class="fc" id="L41">        this.light = light;</span>
+<span class="fc" id="L42">        this.dark = dark;</span>
+<span class="fc" id="L43">        this.palette = palette;</span>
+<span class="fc" id="L44">    }</span>
+
+    /**
+     * @param id a name like {@code macos} (any case)
+     * @return the skin of that name
+     */
+    public static Optional&lt;TerminalSkin&gt; byId(String id) {
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        return Arrays.stream(values()).filter(s -&gt; s.id.equalsIgnoreCase(id == null ? &quot;&quot; : id.strip())).findFirst();</span>
+    }
+
+    /**
+     * @return the skin of the system th-tool runs on: {@link #MACOS} on macOS, else {@link #PLAIN} (the skins of the
+     *         other systems come later)
+     */
+    public static TerminalSkin auto() {
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        return System.getProperty(&quot;os.name&quot;, &quot;&quot;).toLowerCase(Locale.ROOT).startsWith(&quot;mac&quot;) ? MACOS : PLAIN;</span>
+    }
+
+    /**
+     * @param theme the theme asked for (light or dark by its background)
+     * @return that theme with the background and the text color of this terminal
+     */
+    DumpTheme theme(DumpTheme theme) {
+<span class="fc" id="L67">        String[] c = colors(theme);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (c == null) {</span>
+<span class="fc" id="L69">            return theme;</span>
+        }
+<span class="fc" id="L71">        return new DumpTheme(theme.name(), c[0], c[1], theme.colors(), theme.ansi(), theme.mode(), theme.marks());</span>
+    }
+
+    /**
+     * @return the 16 standard colors of this terminal, or {@code null} to choose them by the background
+     */
+    CuAnsi.Palette palette() {
+<span class="fc" id="L78">        return palette;</span>
+    }
+
+    /** background, text, title bar, border, or {@code null} for the colors of the theme */
+    String[] colors(DumpTheme theme) {
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (light == null) {</span>
+<span class="fc" id="L84">            return null;</span>
+        }
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        return CuAnsi.luminance(theme.background()) &lt; 0.5 ? dark : light;</span>
+    }
+
+    /** whether the window bar is drawn even without a title */
+    boolean alwaysBar() {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        return this != PLAIN;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L96">        return id;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

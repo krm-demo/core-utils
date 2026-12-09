@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThToolException.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 2e08f703</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThToolException.java</span></div><h1>ThToolException.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThToolException.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · d46c54fe</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThToolException.java</span></div><h1>ThToolException.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
 
 /**
  * The one exception of th-tool: what the command line prints as an error is what the Java API throws.
@@ -53,33 +53,40 @@ public class ThToolException extends RuntimeException {
 <span class="fc" id="L53">    }</span>
 
     /**
+     * @return how to fix it, or {@code null}
+     */
+    public String hint() {
+<span class="nc" id="L59">        return hint;</span>
+    }
+
+    /**
      * @param message what is wrong, one line
      * @param hint    how to fix it, or {@code null}
      * @return an error of the command line (exit code {@value #EXIT_USAGE})
      */
     public static ThToolException usage(String message, String hint) {
-<span class="fc" id="L61">        return new ThToolException(message, hint, EXIT_USAGE, null, null);</span>
+<span class="fc" id="L68">        return new ThToolException(message, hint, EXIT_USAGE, null, null);</span>
     }
 
     /**
      * @return how to fix it, or {@code null}
      */
     public String getHint() {
-<span class="fc" id="L68">        return hint;</span>
+<span class="fc" id="L75">        return hint;</span>
     }
 
     /**
      * @return {@value #EXIT_ERROR} for an error while running, {@value #EXIT_USAGE} for a wrong command line
      */
     public int getExitCode() {
-<span class="fc" id="L75">        return exitCode;</span>
+<span class="fc" id="L82">        return exitCode;</span>
     }
 
     /**
      * @return the whole report as the command line prints it, ending with a new line
      */
     public String report() {
-<span class="fc" id="L82">        return report;</span>
+<span class="fc" id="L89">        return report;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

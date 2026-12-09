@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TerminalSvg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · 2e08f703</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">TerminalSvg.java</span></div><h1>TerminalSvg.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TerminalSvg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47-SNAPSHOT · d46c54fe</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.dump</a> &gt; <span class="el_source">TerminalSvg.java</span></div><h1>TerminalSvg.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.dump;
 
 import org.krmdemo.core.plot.SvgText;
 
@@ -13,37 +13,49 @@ import java.util.Locale;
  * @param title    title of the terminal window, or {@code null} for no window bar
  * @param columns  the width of the longest line in characters
  * @param rows     the number of lines
+ * @param skin     the window ({@code data-skin} on the root), or {@code null} for the frame of {@link TerminalSkin#PLAIN}
+ *                 without a {@code data-skin}
  */
-<span class="fc" id="L17">record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int rows) {</span>
+record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int rows, TerminalSkin skin) {
+
+<span class="fc" id="L21">    TerminalSvg {</span>
+<span class="fc bfc" id="L22" title="All 6 branches covered.">        if (title == null &amp;&amp; skin != null &amp;&amp; skin.alwaysBar()) {</span>
+<span class="fc" id="L23">            title = &quot;&quot;;</span>
+        }
+<span class="fc" id="L25">    }</span>
+
+    TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int rows) {
+<span class="fc" id="L28">        this(theme, fontSize, title, columns, rows, null);</span>
+<span class="fc" id="L29">    }</span>
 
     double charWidth() {
-<span class="fc" id="L20">        return fontSize * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L32">        return fontSize * SvgText.MONO_ADVANCE;</span>
     }
 
     double lineHeight() {
-<span class="fc" id="L24">        return fontSize * 1.3;</span>
+<span class="fc" id="L36">        return fontSize * 1.3;</span>
     }
 
     double pad() {
-<span class="fc" id="L28">        return fontSize;</span>
+<span class="fc" id="L40">        return fontSize;</span>
     }
 
     double barHeight() {
-<span class="fc bfc" id="L32" title="All 2 branches covered.">        return title == null ? 0 : fontSize * 2;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        return title == null ? 0 : fontSize * 2;</span>
     }
 
     long width() {
-<span class="fc" id="L36">        double content = columns * charWidth();</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (title != null) {</span>
+<span class="fc" id="L48">        double content = columns * charWidth();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (title != null) {</span>
             // the title is centered and keeps clear of the three dots on the left
-<span class="fc" id="L39">            double titleW = title.codePointCount(0, title.length()) * fontSize * 0.85 * SvgText.MONO_ADVANCE;</span>
-<span class="fc" id="L40">            content = Math.max(content, Math.max(160, titleW + 2 * fontSize * 4.8 - 2 * pad()));</span>
+<span class="fc" id="L51">            double titleW = title.codePointCount(0, title.length()) * fontSize * 0.85 * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L52">            content = Math.max(content, Math.max(160, titleW + 2 * fontSize * 4.8 - 2 * pad()));</span>
         }
-<span class="fc" id="L42">        return Math.round(content + 2 * pad());</span>
+<span class="fc" id="L54">        return Math.round(content + 2 * pad());</span>
     }
 
     long height() {
-<span class="fc" id="L46">        return Math.round(barHeight() + rows * lineHeight() + 2 * pad() - (lineHeight() - fontSize));</span>
+<span class="fc" id="L58">        return Math.round(barHeight() + rows * lineHeight() + 2 * pad() - (lineHeight() - fontSize));</span>
     }
 
     /**
@@ -51,7 +63,7 @@ import java.util.Locale;
      * @return the left of that column
      */
     double x(int column) {
-<span class="fc" id="L54">        return pad() + column * charWidth();</span>
+<span class="fc" id="L66">        return pad() + column * charWidth();</span>
     }
 
     /**
@@ -59,7 +71,7 @@ import java.util.Locale;
      * @return the baseline of that line
      */
     double baseline(int row) {
-<span class="fc" id="L62">        return barHeight() + pad() + fontSize * 0.8 + row * lineHeight();</span>
+<span class="fc" id="L74">        return barHeight() + pad() + fontSize * 0.8 + row * lineHeight();</span>
     }
 
     /**
@@ -68,34 +80,74 @@ import java.util.Locale;
      * @return the opening of the SVG: the root element, the description, the background and the window bar
      */
     StringBuilder open(String defaultLabel, String plainText) {
-<span class="fc" id="L71">        long width = width();</span>
-<span class="fc" id="L72">        long height = height();</span>
-<span class="fc" id="L73">        StringBuilder sb = new StringBuilder();</span>
-<span class="fc" id="L74">        sb.append(&quot;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; width=\&quot;&quot;).append(width)</span>
-<span class="fc" id="L75">            .append(&quot;\&quot; height=\&quot;&quot;).append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
-<span class="fc" id="L76">            .append(&quot;\&quot; font-size=\&quot;&quot;).append(fontSize).append(&quot;\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(CuDump.Markup.escape(</span>
-<span class="fc bfc" id="L77" title="All 4 branches covered.">                title == null || title.isEmpty() ? defaultLabel : title))</span>
-<span class="fc" id="L78">            .append(&quot;\&quot;&gt;\n&quot;);</span>
-<span class="fc" id="L79">        sb.append(&quot;&lt;desc&gt;&quot;).append(CuDump.Markup.escape(plainText)).append(&quot;&lt;/desc&gt;\n&quot;);</span>
-<span class="fc" id="L80">        sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
-<span class="fc bfc" id="L81" title="All 2 branches covered.">            .append(&quot;\&quot; rx=\&quot;&quot;).append(title == null ? 6 : 10)</span>
-<span class="fc" id="L82">            .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (title != null) {</span>
-<span class="fc" id="L84">            double r = fontSize * 0.42;</span>
-<span class="fc" id="L85">            double cy = barHeight() / 2;</span>
-<span class="fc" id="L86">            sb.append(&quot;&lt;g&gt;&quot;);</span>
-<span class="fc" id="L87">            String[] dots = {&quot;#ff5f56&quot;, &quot;#ffbd2e&quot;, &quot;#27c93f&quot;};</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int i = 0; i &lt; dots.length; i++) {</span>
-<span class="fc" id="L89">                sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; fill=\&quot;%s\&quot;/&gt;&quot;,</span>
-<span class="fc" id="L90">                    pad() + i * r * 3.2, cy, r, dots[i]));</span>
-            }
-<span class="fc" id="L92">            double titleSize = fontSize * 0.85;</span>
-<span class="fc" id="L93">            double titleW = title.codePointCount(0, title.length()) * titleSize * SvgText.MONO_ADVANCE;</span>
-<span class="fc" id="L94">            sb.append(SvgText.mono(title, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,</span>
-<span class="fc" id="L95">                &quot;style=\&quot;fill:&quot; + theme.cssForeground() + &quot;\&quot; opacity=\&quot;0.7\&quot;&quot;));</span>
-<span class="fc" id="L96">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L83">        long width = width();</span>
+<span class="fc" id="L84">        long height = height();</span>
+<span class="fc" id="L85">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L86">        sb.append(&quot;&lt;svg xmlns=\&quot;http://www.w3.org/2000/svg\&quot; width=\&quot;&quot;).append(width)</span>
+<span class="fc" id="L87">            .append(&quot;\&quot; height=\&quot;&quot;).append(height).append(&quot;\&quot; viewBox=\&quot;0 0 &quot;).append(width).append(' ').append(height)</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            .append(&quot;\&quot; font-size=\&quot;&quot;).append(fontSize).append(skin == null ? &quot;&quot; : &quot;\&quot; data-skin=\&quot;&quot; + skin.id)</span>
+<span class="fc" id="L89">            .append(&quot;\&quot; role=\&quot;img\&quot; aria-label=\&quot;&quot;).append(CuDump.Markup.escape(</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">                title == null || title.isEmpty() ? defaultLabel : title))</span>
+<span class="fc" id="L91">            .append(&quot;\&quot;&gt;\n&quot;);</span>
+<span class="fc" id="L92">        sb.append(&quot;&lt;desc&gt;&quot;).append(CuDump.Markup.escape(plainText)).append(&quot;&lt;/desc&gt;\n&quot;);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        String[] window = skin == null ? null : skin.colors(theme);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (window != null) {</span>
+<span class="fc" id="L95">            windowFrame(sb, width, height, window);</span>
+<span class="fc" id="L96">            return sb;</span>
         }
-<span class="fc" id="L98">        return sb;</span>
+<span class="fc" id="L98">        sb.append(&quot;&lt;rect width=\&quot;&quot;).append(width).append(&quot;\&quot; height=\&quot;&quot;).append(height)</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            .append(&quot;\&quot; rx=\&quot;&quot;).append(title == null ? 6 : 10)</span>
+<span class="fc" id="L100">            .append(&quot;\&quot; style=\&quot;fill:&quot;).append(theme.cssBackground()).append(&quot;\&quot;/&gt;\n&quot;);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (title != null) {</span>
+<span class="fc" id="L102">            double r = fontSize * 0.42;</span>
+<span class="fc" id="L103">            double cy = barHeight() / 2;</span>
+<span class="fc" id="L104">            sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L105">            String[] dots = {&quot;#ff5f56&quot;, &quot;#ffbd2e&quot;, &quot;#27c93f&quot;};</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L107">                sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; fill=\&quot;%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L108">                    pad() + i * r * 3.2, cy, r, dots[i]));</span>
+            }
+<span class="fc" id="L110">            double titleSize = fontSize * 0.85;</span>
+<span class="fc" id="L111">            double titleW = title.codePointCount(0, title.length()) * titleSize * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L112">            sb.append(SvgText.mono(title, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,</span>
+<span class="fc" id="L113">                &quot;style=\&quot;fill:&quot; + theme.cssForeground() + &quot;\&quot; opacity=\&quot;0.7\&quot;&quot;));</span>
+<span class="fc" id="L114">            sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+        }
+<span class="fc" id="L116">        return sb;</span>
     }
+
+    /**
+     * A window of a terminal application: rounded corners, a title bar with three circles on the left and the title
+     * in the middle, a thin border.
+     *
+     * @param colors background, text, title bar and border of the window
+     */
+    private void windowFrame(StringBuilder sb, long width, long height, String[] colors) {
+<span class="fc" id="L126">        double r = 10;</span>
+<span class="fc" id="L127">        double bar = barHeight();</span>
+<span class="fc" id="L128">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;0.5\&quot; y=\&quot;0.5\&quot; width=\&quot;%d\&quot; height=\&quot;%d\&quot; rx=\&quot;%.0f\&quot; &quot;</span>
+<span class="fc" id="L129">            + &quot;style=\&quot;fill:%s;stroke:%s;stroke-width:1\&quot;/&gt;\n&quot;, width - 1, height - 1, r, colors[0], colors[3]));</span>
+<span class="fc" id="L130">        double c = (r - 1) * 0.5523;   // quarter circles as cubic curves (SvgRaster draws no arcs)</span>
+<span class="fc" id="L131">        sb.append(String.format(Locale.ROOT, &quot;&lt;path d=\&quot;M1 %.1fV%.1fC1 %.2f %.2f 1 %.1f 1H%.1fC%.2f 1 %.1f %.2f %.1f %.1fV%.1fZ\&quot; &quot;</span>
+<span class="fc" id="L132">                + &quot;style=\&quot;fill:%s\&quot;/&gt;\n&quot;, bar, r, r - c, r - c, r, width - r,</span>
+<span class="fc" id="L133">            width - r + c, width - 1.0, r - c, width - 1.0, r, bar, colors[2]));</span>
+<span class="fc" id="L134">        sb.append(String.format(Locale.ROOT, &quot;&lt;rect x=\&quot;1\&quot; y=\&quot;%.1f\&quot; width=\&quot;%d\&quot; height=\&quot;1\&quot; style=\&quot;fill:%s\&quot;/&gt;\n&quot;,</span>
+<span class="fc" id="L135">            bar - 1, width - 2, colors[3]));</span>
+<span class="fc" id="L136">        double dot = fontSize * 0.42;</span>
+<span class="fc" id="L137">        double cy = bar / 2;</span>
+<span class="fc" id="L138">        sb.append(&quot;&lt;g&gt;&quot;);</span>
+<span class="fc" id="L139">        String[] dots = {&quot;#ff5f57&quot;, &quot;#febc2e&quot;, &quot;#28c840&quot;};</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int i = 0; i &lt; dots.length; i++) {</span>
+<span class="fc" id="L141">            sb.append(String.format(Locale.ROOT, &quot;&lt;circle cx=\&quot;%.1f\&quot; cy=\&quot;%.1f\&quot; r=\&quot;%.1f\&quot; style=\&quot;fill:%s\&quot;/&gt;&quot;,</span>
+<span class="fc" id="L142">                pad() + i * dot * 3.2, cy, dot, dots[i]));</span>
+        }
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (!title.isEmpty()) {</span>
+<span class="fc" id="L145">            double titleSize = fontSize * 0.85;</span>
+<span class="fc" id="L146">            double titleW = title.codePointCount(0, title.length()) * titleSize * SvgText.MONO_ADVANCE;</span>
+<span class="fc" id="L147">            sb.append(SvgText.mono(title, (width - titleW) / 2, cy + fontSize * 0.35, titleSize,</span>
+                &quot;style=\&quot;fill:&quot; + colors[1] + &quot;\&quot; opacity=\&quot;0.85\&quot;&quot;));
+        }
+<span class="fc" id="L150">        sb.append(&quot;&lt;/g&gt;\n&quot;);</span>
+<span class="fc" id="L151">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

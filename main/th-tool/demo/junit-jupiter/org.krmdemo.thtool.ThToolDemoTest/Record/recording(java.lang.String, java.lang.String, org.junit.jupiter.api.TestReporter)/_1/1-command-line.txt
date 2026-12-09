@@ -1,0 +1,1 @@
+$ git -c color.ui=always log --oneline --graph -14 | th-tool record --skin macos -o git-log.html
