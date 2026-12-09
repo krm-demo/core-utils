@@ -5,14 +5,12 @@ import org.apache.commons.io.function.Uncheck;
 import org.apache.commons.io.function.IOSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.krmdemo.thtool.helpers.ArtifactoryHelper;
 import org.krmdemo.thtool.helpers.BadgesHelper;
 import org.krmdemo.thtool.helpers.CatalogHelper;
 import org.krmdemo.thtool.cu.CuRegistry;
 import org.krmdemo.thtool.helpers.CoreUtilsHelper;
 import org.krmdemo.thtool.helpers.FilesHelper;
 import org.krmdemo.thtool.helpers.GitHelper;
-import org.krmdemo.thtool.helpers.GithubBadgeHelper;
 import org.krmdemo.thtool.helpers.GithubHelper;
 import org.krmdemo.thtool.helpers.GithubInputsHelper;
 import org.krmdemo.thtool.helpers.MarkdownHelper;
@@ -465,7 +463,6 @@ public class ThymeleafTool implements Runnable {
     static ThymeleafTool newWithHelpers() {
         // TODO: the way to register th-tool-helper must be re-engineered with usage of ClassIndex-annotations and SPI
         return new ThymeleafTool(
-            ArtifactoryHelper::register,
             BadgesHelper::register,
             CatalogHelper::register,
             CoreUtilsHelper::register,
@@ -473,7 +470,6 @@ public class ThymeleafTool implements Runnable {
             GitHelper::register,
             GithubHelper::register,
             GithubInputsHelper::register,
-            GithubBadgeHelper::register,
             MarkdownHelper::register
         );
     }

@@ -289,20 +289,6 @@ public class MavenHelper {
         return getIncrementalAsInt() > 0;
     }
 
-    public String getUsageFragmentPath() {
-        return String.format("site/th-templates/Usage-%s.md.th", getUsageFragmentSuffix());
-    }
-
-    public String getUsageFragmentSuffix() {
-        if (versionHasQualifierPart()) {
-            return "SNAPSHOT";
-        } else if (versionHasIncrementalPart()) {
-            return "INTERNAL";
-        } else {
-            return "PUBLIC";
-        }
-    }
-
     @Override
     public String toString() {
         return DumpUtils.dumpAsJsonTxt(this);
