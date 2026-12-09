@@ -4,7 +4,7 @@ package org.krmdemo.core.dump;
  * The page of {@link CuAnsi#htmlPlayer(String)}: the animated SVG inline, controls under it, a few lines of plain
  * script. The script drives the CSS animations of the SVG ({@code svg.getAnimations({subtree: true})}): it pauses
  * them, sets their {@code currentTime} and {@code playbackRate}. The SVG root carries {@code data-steps} (the moments
- * when the screen changes) and {@code data-duration} (one playback with the last screen held).
+ * when the screen changes) and {@code data-duration} (the playback, which stops on the last screen).
  */
 final class AnsiPlayer {
 
@@ -40,6 +40,7 @@ final class AnsiPlayer {
           const root = document.querySelector('.cu-player');
           const svg = root.querySelector('svg');
           const total = parseFloat(svg.dataset.duration) || 0;
+          const loop = svg.dataset.loop === 'true';   // CuAnsi.loop: it starts again after the last screen
           const steps = (svg.dataset.steps || '0').split(' ').filter(Boolean).map(Number);
           const anims = svg.getAnimations ? svg.getAnimations({subtree: true}) : [];
           if (!anims.length || !total) {
@@ -66,14 +67,15 @@ final class AnsiPlayer {
             ticks.appendChild(tick);
           });
           const running = () => playing && !lines;
-          const now = () => running() ? ((anims[0].currentTime || 0) / 1000) % total : pos;
+          const now = () => !running() ? pos
+            : loop ? ((anims[0].currentTime || 0) / 1000) % total : Math.min(total, (anims[0].currentTime || 0) / 1000);
           const show = () => {
             const t = now();
             seek.value = t.toFixed(2);
             time.textContent = t.toFixed(1) + ' / ' + total.toFixed(1) + ' s';
           };
           const at = t => {
-            pos = Math.max(0, Math.min(total - 0.001, t));
+            pos = Math.max(0, Math.min(total, t));
             anims.forEach(a => { a.currentTime = pos * 1000; });
             show();
           };
@@ -88,11 +90,19 @@ final class AnsiPlayer {
             clearTimeout(timer);
             if (playing && lines) {
               const i = stepOf(pos);
-              const wait = i + 1 < steps.length ? LINE : total - steps[steps.length - 1];
+              if (i + 1 >= steps.length && loop) {   // the last screen, held, then from the start
+                timer = setTimeout(() => { at(0); schedule(); }, (total - steps[i]) * 1000 / speeds[speed]);
+                return;
+              }
+              if (i + 1 >= steps.length) {   // the last screen: the playback is over
+                playing = false;
+                update();
+                return;
+              }
               timer = setTimeout(() => {
-                at(i + 1 < steps.length ? steps[i + 1] : 0);
+                at(steps[i + 1]);
                 schedule();
-              }, wait * 1000 / speeds[speed]);
+              }, LINE * 1000 / speeds[speed]);
             }
           };
           const update = () => {
@@ -111,7 +121,21 @@ final class AnsiPlayer {
             pos = now();
             at(pos);
           };
-          const toggle = () => { stop(); playing = !playing; update(); };
+          const toggle = () => {
+            stop();
+            if (!playing && pos >= total - 1e-3) {
+              at(0);   // over: play from the start again
+            }
+            playing = !playing;
+            update();
+          };
+          anims[0].onfinish = () => {   // the command ended: the last screen stays, the player stops
+            if (running()) {
+              playing = false;
+              at(total);
+              update();
+            }
+          };
           const step = d => {
             stop();
             playing = false;

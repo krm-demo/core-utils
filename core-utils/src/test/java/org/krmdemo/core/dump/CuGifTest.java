@@ -91,7 +91,8 @@ class CuGifTest {
         byte[] gif = CuGif.encode(w, h, List.of(new CuGif.Frame(first, 0.5), new CuGif.Frame(second, 1.25),
             new CuGif.Frame(second, 0.001)));
         assertThat(new String(gif, 0, 6, StandardCharsets.US_ASCII)).isEqualTo("GIF89a");
-        assertThat(new String(gif, StandardCharsets.ISO_8859_1)).contains("NETSCAPE2.0");
+        assertThat(new String(gif, StandardCharsets.ISO_8859_1)).as("no loop: it plays once and stops on its last frame")
+            .doesNotContain("NETSCAPE2.0");
         List<Decoded> frames = decode(gif, w, h);
         assertThat(frames).hasSize(3);
         assertThat(frames.get(0).rgb()).isEqualTo(rgb(first));
@@ -150,10 +151,10 @@ class CuGifTest {
         byte[] gif = rec.gif();
         org.krmdemo.core.plot.SvgRaster.Image still = org.krmdemo.core.plot.SvgRaster.rasterize(rec.still().svg(), 1);
         List<Decoded> frames = decode(gif, still.width(), still.height());
-        // the poster (the last screen), then each step, the last one held
+        // the poster (the last screen), then each step; no loop: the last one stays
         assertThat(frames).hasSize(1 + rec.stepTimes().size());
         assertThat(frames.getFirst().delay()).isEqualTo(150);
-        assertThat(frames.getLast().delay()).isEqualTo(300);
+        assertThat(frames.getLast().delay()).isEqualTo(5);
         assertThat(frames.getFirst().rgb()).isEqualTo(frames.getLast().rgb());
         assertThat(frames.get(1).rgb()).isNotEqualTo(frames.getLast().rgb());
         // without the poster, and a still text: one frame

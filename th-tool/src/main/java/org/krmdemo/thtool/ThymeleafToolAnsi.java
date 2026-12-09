@@ -87,8 +87,13 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
 
     @Option(names = "--typed", paramLabel = "SECONDS",
         description = {"an animated SVG: the lines appear one after another, SECONDS apart",
-            "(like @|yellow 0.4|@), then the whole text stays for 3 seconds, and again"})
+            "(like @|yellow 0.4|@); it stops on the whole text"})
     Double typed;
+
+    @Option(names = "--loop",
+        description = {"start the animation again after its last screen, forever (rarely wanted: by default it",
+            "plays once and stops on the last screen, where the command ended)"})
+    boolean loop;
 
     @Option(names = "--font-size", paramLabel = "PX", defaultValue = "14",
         description = {"the font size of HTML and SVG in pixels (default: ${DEFAULT-VALUE})"})
@@ -239,6 +244,7 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
         if (typed != null) {
             ansi = ansi.typed(typed);
         }
+        ansi = ansi.loop(loop);
         if (title != null) {
             ansi = ansi.terminal(title);
         }
