@@ -598,7 +598,8 @@ Options:
       --font-size=PX         the font size of HTML and SVG in pixels (default: 14)
   -o, --output=FILE          write the result into this file (directories are created)
                              instead of the standard output; its extension picks the format:
-                             .svg, .png (the SVG drawn as a picture), .html, else text
+                             .svg, .png (the SVG drawn as a picture), .gif (animated: a recording,
+                             --typed), .html, else text
   -h, --help                 Show this help message and exit.
 
 Options of th-tool (before or after the command):

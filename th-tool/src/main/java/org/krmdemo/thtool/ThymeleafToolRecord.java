@@ -43,6 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
         "screen as an SVG picture next to it; with @|bold -o|@ any of these, by their extension:",
         "  @|yellow .svg|@   the last screen (with @|bold --play|@: animated, it plays in an <img> and on GitHub)",
         "  @|yellow .png|@   the last screen as a picture",
+        "  @|yellow .gif|@   the playback as an animated GIF, for mail and chats (the last screen first, 1.5 s)",
         "  @|yellow .html|@  one page with a player: pause, seek, speed, real time or line by line",
         "  @|yellow .txt|@   the last screen as plain text",
         "  @|yellow .cast|@  the recording itself (any player of asciinema plays it)",
@@ -66,7 +67,8 @@ public class ThymeleafToolRecord implements Callable<Integer> {
 
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
         description = {"render the recording into this file too (repeat for several);",
-            "its extension picks what: @|yellow .svg|@, @|yellow .png|@, @|yellow .html|@, @|yellow .txt|@, @|yellow .cast|@"})
+            "its extension picks what: @|yellow .svg|@, @|yellow .png|@, @|yellow .gif|@, @|yellow .html|@, @|yellow .txt|@,",
+            "@|yellow .cast|@"})
     List<Path> outputs = new ArrayList<>();
 
     @Option(names = "--here", description = {"save the recording in the current directory, not in ~/.th-tool/records"})
@@ -81,6 +83,14 @@ public class ThymeleafToolRecord implements Callable<Integer> {
 
     @Option(names = "--play", description = {"an animated SVG instead of the last screen (.html always plays)"})
     boolean play;
+
+    @Option(names = "--gif-poster", paramLabel = "last|none", defaultValue = "last",
+        description = {"the first frame of a GIF: @|yellow last|@ (default: the last screen for 1.5 s, so a mail program",
+            "that shows one frame shows the result) or @|yellow none|@ (the playback from the start)"})
+    GifPoster gifPoster = GifPoster.last;
+
+    /** the first frame of a GIF */
+    public enum GifPoster { last, none }
 
     @Option(names = "--skin", paramLabel = "SKIN", defaultValue = "auto",
         converter = ThymeleafToolAnsi.SkinConverter.class, completionCandidates = ThymeleafToolAnsi.SkinNames.class,
@@ -117,7 +127,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
     boolean usageHelpRequested;
 
     /** the extensions that -o understands */
-    static final Set<String> FORMATS = Set.of("svg", "png", "html", "htm", "txt", "cast");
+    static final Set<String> FORMATS = Set.of("svg", "png", "gif", "html", "htm", "txt", "cast");
 
     @Override
     public Integer call() {
@@ -142,7 +152,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
             if (!FORMATS.contains(ext)) {
                 throw ThToolException.usage("record --output " + out + ": '" + (ext.isEmpty() ? "no extension" : "." + ext)
                         + "' is not a format of record",
-                    "the formats are .svg, .png, .html, .txt and .cast (a GIF comes later)");
+                    "the formats are .svg, .png, .gif, .html, .txt and .cast");
             }
         }
         Path folder = here ? Path.of("") : dir != null ? dir : home().resolve("records");
@@ -228,7 +238,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         List<Path> written = new ArrayList<>();
         for (Path file : new LinkedHashSet<>(files)) {
             try {
-                writeRendered(ansi, file, play, tt.pngBackground);
+                writeRendered(ansi, file, play, gifPoster == GifPoster.last, tt.pngBackground);
             } catch (ThToolException ex) {
                 throw new ThToolException(ex.getMessage() + " (the recording: " + cast + ")", ex.hint());
             } catch (IllegalArgumentException | UnsupportedOperationException ex) {
@@ -243,11 +253,18 @@ public class ThymeleafToolRecord implements Callable<Integer> {
     /**
      * @param ansi       the recording
      * @param file       the file to write: {@code .svg} (the last screen, or animated with {@code play}), {@code .png}
-     *                   (the last screen), {@code .html} (a player), {@code .txt} (the last screen as text)
+     *                   (the last screen), {@code .gif} (the playback), {@code .html} (a player), {@code .txt} (the
+     *                   last screen as text)
      * @param play       whether an SVG is animated
+     * @param poster     whether a GIF starts with the last screen
      * @param background what a PNG is drawn on
      */
-    static void writeRendered(CuAnsi ansi, Path file, boolean play, ThymeleafTool.PngBackground background) {
+    static void writeRendered(CuAnsi ansi, Path file, boolean play, boolean poster,
+                              ThymeleafTool.PngBackground background) {
+        if (extension(file).equals("gif")) {
+            ThymeleafTool.writeBytes(file, ansi.gif(1, poster));
+            return;
+        }
         String content = switch (extension(file)) {
             case "svg" -> play ? ansi.svg() : ansi.still().svg();
             case "png" -> ansi.still().svg();

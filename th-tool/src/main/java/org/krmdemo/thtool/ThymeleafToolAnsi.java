@@ -97,7 +97,8 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
         description = {"write the result into this file (directories are created)",
             "instead of the standard output; its extension picks the format:",
-            "@|yellow .svg|@, @|yellow .png|@ (the SVG drawn as a picture), @|yellow .html|@, else text"})
+            "@|yellow .svg|@, @|yellow .png|@ (the SVG drawn as a picture), @|yellow .gif|@ (animated: a recording,",
+            "@|bold --typed|@), @|yellow .html|@, else text"})
     Path output;
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
@@ -243,6 +244,11 @@ public class ThymeleafToolAnsi implements Callable<Integer> {
         }
         if (skin != null) {
             ansi = ansi.skin(skin);
+        }
+        if (output != null && output.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".gif")) {
+            ThymeleafTool.writeBytes(output, ansi.gif());
+            System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
+            return 0;
         }
         if (output != null && output.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png")) {
             ansi = ansi.still();   // a picture shows the last screen

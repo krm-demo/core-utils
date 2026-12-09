@@ -505,6 +505,23 @@ public class ThymeleafTool implements Runnable {
     }
 
     /**
+     * @param file  the file to write (directories are created)
+     * @param bytes what to write, like a GIF
+     */
+    static void writeBytes(Path file, byte[] bytes) {
+        try {
+            Path parent = file.toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.write(file, bytes);
+        } catch (IOException ex) {
+            throw new ThToolException("cannot write '" + file + "': " + ex.getMessage(),
+                "check that the directory is writable", ThToolException.EXIT_ERROR, new UncheckedIOException(ex), null);
+        }
+    }
+
+    /**
      * @param file       the file to write, as {@link #writeFile(Path, String)}
      * @param content    what to write
      * @param background what a {@code .png} or {@code .ico} is drawn on ({@code --png-background})

@@ -28,14 +28,14 @@ class RecordExampleTest {
 
     /**
      * @param name the base name of a recording
-     * @return the files rendered from it: the last screen (SVG and PNG), the animated SVG, the player page
+     * @return the files rendered from it: the last screen (SVG and PNG), the animated SVG, the GIF, the player page
      */
     static List<Path> render(String name) throws Exception {
         CuAnsi ansi = CuAnsi.cast(Files.readString(RECORD.resolve(name + ".cast"), StandardCharsets.UTF_8));
         List<Path> files = List.of(RENDERED.resolve(name + ".svg"), RENDERED.resolve(name + ".png"),
-            RENDERED.resolve(name + "-play.svg"), RENDERED.resolve(name + ".html"));
+            RENDERED.resolve(name + "-play.svg"), RENDERED.resolve(name + ".gif"), RENDERED.resolve(name + ".html"));
         for (Path file : files) {
-            ThymeleafToolRecord.writeRendered(ansi, file, file.toString().endsWith("-play.svg"),
+            ThymeleafToolRecord.writeRendered(ansi, file, file.toString().endsWith("-play.svg"), true,
                 ThymeleafTool.PngBackground.white);
         }
         return files;
@@ -52,6 +52,11 @@ class RecordExampleTest {
                 DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile());
                 assertThat(svg).as(file.toString()).contains("data-skin=\"macos\"").doesNotContain("<text")
                     .doesNotContain("<script");
+            }
+            if (file.toString().endsWith(".gif")) {
+                byte[] gif = Files.readAllBytes(file);
+                assertThat(new String(gif, 0, 6, StandardCharsets.US_ASCII)).isEqualTo("GIF89a");
+                assertThat(gif.length).as("a GIF small enough for a mail").isLessThan(1_500_000);
             }
             if (file.toString().endsWith(".html")) {
                 String html = Files.readString(file);

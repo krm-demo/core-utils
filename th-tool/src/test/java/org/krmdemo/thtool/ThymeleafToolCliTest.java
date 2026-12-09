@@ -720,8 +720,8 @@ class ThymeleafToolCliTest {
     void recordErrors() {
         assertThat(runWithInput("x", "record", "--here", "--dir", tmp.toString())).isEqualTo(2);
         assertThat(err()).startsWith("error: record: --here and --dir both say where to save; give one of them\n");
-        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "-o", tmp.resolve("x.gif").toString())).isEqualTo(2);
-        assertThat(err()).startsWith("error: record --output " + tmp.resolve("x.gif") + ": '.gif' is not a format of record\n");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "-o", tmp.resolve("x.bmp").toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --output " + tmp.resolve("x.bmp") + ": '.bmp' is not a format of record\n");
         assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--name", "a/b")).isEqualTo(2);
         assertThat(err()).startsWith("error: record --name 'a/b': a name, not a path\n");
         assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--skin", "macso")).isEqualTo(2);
