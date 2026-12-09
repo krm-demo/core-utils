@@ -8,7 +8,9 @@ name: pages
 #
 # release-internal.yml calls it with the version and the documentation of a new release;
 # every push to main re-renders only the catalog (its "next release" card follows main), and so does a manual run.
-# main-pages.yml writes /main/ of the same branch; the shared concurrency group keeps them one after the other.
+# main-pages.yml writes /main/ and os-matrix.yml /os-matrix/ of the same branch, at the same time: each workflow has a
+# concurrency group of its own, and .github/gh-pages-push.sh rebases and pushes again when another one pushed first.
+# The docs of a release have a group of their own, so a later catalog run never cancels them (#108).
 
 on:
   push:
@@ -25,7 +27,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: gh-pages
+  group: gh-pages-${{ inputs.version != '' && format('release-{0}', inputs.version) || 'catalog' }}
   cancel-in-progress: false
 
 jobs:
@@ -105,9 +107,5 @@ jobs:
       - name: Commit and push
         run: |
           cd gh-pages
-          git config user.name github-actions
-          git config user.email github-actions@github.com
           git add -A
-          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -q -m "Release catalog${VERSION:+ and documentation of $VERSION}"
-          git push
+          ../src/.github/gh-pages-push.sh "Release catalog${VERSION:+ and documentation of $VERSION}"
