@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SvgText.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">SvgText.java</span></div><h1>SvgText.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a
+ * picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.
+ * &lt;ul&gt;
+ *     &lt;li&gt;formulas and labels: {@link LaTeX#paths(double, double, String)}, {@link LaTeXSvg#toPaths};&lt;/li&gt;
+ *     &lt;li&gt;plain text in any language: {@link LaTeX#text(String)};&lt;/li&gt;
+ *     &lt;li&gt;monospace (code, JSON, YAML): {@link #mono(String, double, double, double, String)}.&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+public final class SvgText {
+
+    /** the width of a character of LM Mono 10, in em */
+    public static final double MONO_ADVANCE = LaTeXLayout.MONO_ADVANCE;
+
+    /**
+     * @param cp a code point
+     * @return how many cells of a terminal it takes: 2 for East Asian wide and full-width characters and emoji
+     *         (CJK, Hangul, kana, full-width forms, the emoji blocks), 0 for combining marks and zero-width
+     *         characters, 1 for every other one (the approximation of {@code wcwidth} that terminals use)
+     */
+    public static int cellWidth(int cp) {
+<span class="fc" id="L27">        int type = Character.getType(cp);</span>
+<span class="pc bpc" id="L28" title="2 of 8 branches missed.">        if (type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK || type == Character.FORMAT</span>
+            || cp == 0x200B) {
+<span class="fc" id="L30">            return 0;</span>
+        }
+<span class="pc bpc" id="L32" title="21 of 64 branches missed.">        boolean wide = cp &gt;= 0x1100 &amp;&amp; cp &lt;= 0x115F          // Hangul Jamo</span>
+            || cp &gt;= 0x2E80 &amp;&amp; cp &lt;= 0x303E                  // CJK radicals, punctuation
+            || cp &gt;= 0x3041 &amp;&amp; cp &lt;= 0x33FF                  // kana, CJK compatibility
+            || cp &gt;= 0x3400 &amp;&amp; cp &lt;= 0x4DBF                  // CJK extension A
+            || cp &gt;= 0x4E00 &amp;&amp; cp &lt;= 0x9FFF                  // CJK unified ideographs
+            || cp &gt;= 0xA000 &amp;&amp; cp &lt;= 0xA4CF                  // Yi
+            || cp &gt;= 0xAC00 &amp;&amp; cp &lt;= 0xD7A3                  // Hangul syllables
+            || cp &gt;= 0xF900 &amp;&amp; cp &lt;= 0xFAFF                  // CJK compatibility ideographs
+            || cp &gt;= 0xFE30 &amp;&amp; cp &lt;= 0xFE4F                  // CJK compatibility forms
+            || cp &gt;= 0xFF00 &amp;&amp; cp &lt;= 0xFF60                  // full-width forms
+            || cp &gt;= 0xFFE0 &amp;&amp; cp &lt;= 0xFFE6
+            || cp &gt;= 0x1F300 &amp;&amp; cp &lt;= 0x1F64F                // emoji: pictographs, emoticons
+            || cp &gt;= 0x1F680 &amp;&amp; cp &lt;= 0x1F6FF                // transport and map
+            || cp &gt;= 0x1F900 &amp;&amp; cp &lt;= 0x1F9FF                // supplemental symbols and pictographs
+            || cp &gt;= 0x1FA70 &amp;&amp; cp &lt;= 0x1FAFF
+            || cp &gt;= 0x20000 &amp;&amp; cp &lt;= 0x3FFFD;               // CJK extensions B and later
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        return wide ? 2 : 1;</span>
+    }
+
+    /**
+     * @param text a line of text
+     * @return how many cells of a terminal it takes ({@link #cellWidth} of each character)
+     */
+    public static int cellWidth(String text) {
+<span class="fc" id="L56">        return text.codePoints().map(SvgText::cellWidth).sum();</span>
+    }
+
+    private SvgText() {
+    }
+
+    /**
+     * @param text  one line of monospace text
+     * @param x     the left of the first character
+     * @param y     the baseline
+     * @param size  the font size, px (a character is {@link #MONO_ADVANCE} of it wide)
+     * @param attrs attributes of the {@code &lt;path&gt;}, like {@code class=&quot;k&quot;} or {@code style=&quot;fill:#c00&quot;} (&quot;&quot; - none)
+     * @return a {@code &lt;path&gt;} with all the letters, or &quot;&quot; for blank text
+     */
+    public static String mono(String text, double x, double y, double size, String attrs) {
+<span class="fc" id="L71">        return LaTeXLayout.mono(text, x, y, size, attrs);</span>
+    }
+
+    /**
+     * Monospace text for long pictures (a terminal, a log): each character is drawn once, in {@code &lt;defs&gt;}, and
+     * placed with {@code &lt;use&gt;} wherever it occurs, so the picture grows by a short element per character, not by
+     * the outline of its glyph. The ids ({@code cu-mono-&lt;size&gt;-&lt;code point&gt;}) are the same for the same glyph at the
+     * same size, so several such pictures can be put into one HTML page.
+     */
+    public static final class MonoGlyphs {
+        private final double size;
+<span class="fc" id="L82">        private final Map&lt;Integer, String&gt; glyphs = new TreeMap&lt;&gt;();</span>
+
+        /**
+         * @param size the font size, px
+         */
+<span class="fc" id="L87">        public MonoGlyphs(double size) {</span>
+<span class="fc" id="L88">            this.size = size;</span>
+<span class="fc" id="L89">        }</span>
+
+        /**
+         * @param text  one line of monospace text
+         * @param x     the left of the first character
+         * @param y     the baseline
+         * @param attrs attributes of the group of the characters, like {@code style=&quot;fill:#c00&quot;} (&quot;&quot; - none)
+         * @return a {@code &lt;g&gt;} with a {@code &lt;use&gt;} per character, or &quot;&quot; for blank text; box drawing and block
+         *         characters are drawn as lines and rectangles that fill the cell, any other character without a
+         *         glyph as an empty box, so the picture never needs a font ({@link SvgRaster} draws it)
+         */
+        public String text(String text, double x, double y, String attrs) {
+<span class="fc" id="L101">            StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L102">            int[] cps = text.codePoints().toArray();</span>
+<span class="fc" id="L103">            int column = 0;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (int i = 0; i &lt; cps.length; i++) {</span>
+<span class="fc" id="L105">                double cell = x + column * MONO_ADVANCE * size;</span>
+<span class="fc" id="L106">                column += cellWidth(cps[i]);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                String d = glyphs.containsKey(cps[i]) ? glyphs.get(cps[i]) : glyph(cps[i]);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                if (!d.isEmpty()) {</span>
+<span class="fc" id="L109">                    glyphs.put(cps[i], d);</span>
+<span class="fc" id="L110">                    sb.append(&quot;&lt;use href=\&quot;#&quot;).append(id(cps[i])).append(&quot;\&quot; x=\&quot;&quot;).append(LaTeXLayout.n(cell))</span>
+<span class="fc" id="L111">                        .append(&quot;\&quot; y=\&quot;&quot;).append(LaTeXLayout.n(y)).append(&quot;\&quot;/&gt;&quot;);</span>
+                }
+            }
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            if (sb.isEmpty()) {</span>
+<span class="fc" id="L115">                return &quot;&quot;;</span>
+            }
+<span class="fc bfc" id="L117" title="All 4 branches covered.">            String at = attrs == null || attrs.isBlank() ? &quot;&quot; : &quot; &quot; + attrs.strip();</span>
+<span class="fc" id="L118">            return &quot;&lt;g&quot; + at + &quot;&gt;&quot; + sb + &quot;&lt;/g&gt;&quot;;</span>
+        }
+
+        /**
+         * @return {@code &lt;defs&gt;} with every glyph used so far (put it anywhere into the same SVG), or &quot;&quot;
+         */
+        public String defs() {
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (glyphs.values().stream().allMatch(String::isEmpty)) {</span>
+<span class="fc" id="L126">                return &quot;&quot;;</span>
+            }
+<span class="fc" id="L128">            StringBuilder sb = new StringBuilder(&quot;&lt;defs&gt;&quot;);</span>
+<span class="fc" id="L129">            glyphs.forEach((cp, d) -&gt; {</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                if (!d.isEmpty()) {</span>
+<span class="fc" id="L131">                    sb.append(&quot;&lt;path id=\&quot;&quot;).append(id(cp)).append(&quot;\&quot; d=\&quot;&quot;).append(d).append(&quot;\&quot;/&gt;&quot;);</span>
+                }
+<span class="fc" id="L133">            });</span>
+<span class="fc" id="L134">            return sb.append(&quot;&lt;/defs&gt;&quot;).toString();</span>
+        }
+
+        private String glyph(int cp) {
+<span class="fc" id="L138">            String d = MonoCells.box(cp, MONO_ADVANCE * size, size);   // cells that join up, before any font</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (d == null) {</span>
+<span class="fc" id="L140">                d = LaTeXLayout.monoGlyph(cp, size);</span>
+            }
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">            return d != null ? d : cellWidth(cp) == 0 ? &quot;&quot; : MonoCells.missing(cellWidth(cp) * MONO_ADVANCE * size, size);</span>
+        }
+
+        private String id(int cp) {
+<span class="fc" id="L146">            return &quot;cu-mono-&quot; + LaTeXLayout.n(size).replace('.', '_') + &quot;-&quot; + Integer.toHexString(cp);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JacocoCounterType.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.jacoco</a> &gt; <span class="el_source">JacocoCounterType.java</span></div><h1>JacocoCounterType.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.jacoco;
+
+/**
+ * Type of JaCoCo-counters
+ *
+ * @see &lt;a href=&quot;https://www.eclemma.org/jacoco/trunk/doc/counters.html&quot;&gt;
+ *     Coverage Counters
+ * &lt;/a&gt;
+ */
+<span class="fc" id="L10">public enum JacocoCounterType {</span>
+
+    /**
+     * The smallest unit JaCoCo counts are single Java byte code instructions.
+     * Instruction coverage provides information about the amount of code that has been executed or missed.
+     * This metric is completely independent of source formatting and always available,
+     * even in absence of debug information in the class files.
+     */
+<span class="fc" id="L18">    INSTRUCTION,</span>
+
+    /**
+     * JaCoCo also calculates branch coverage for all if and switch statements.
+     * This metric counts the total number of such branches in a method
+     * and determines the number of executed or missed branches.
+     * Branch coverage is always available, even in absence of debug information in the class files.
+     * Note that exception handling is not considered as branches in the context of this counter definition.
+     * &lt;hr/&gt;
+     * If the class files haven been compiled with debug information decision points
+     * can be mapped to source lines and highlighted accordingly:
+     * &lt;dl&gt;
+     *     &lt;dt&gt;&lt;b&gt;No coverage&lt;/b&gt;:&lt;/dt&gt;
+     *     &lt;dd&gt;No branches in the line has been executed (red diamond)&lt;/dd&gt;
+     *     &lt;dt&gt;&lt;b&gt;Partial coverage&lt;/b&gt;:&lt;/dt&gt;
+     *     &lt;dd&gt;Only a part of the branches in the line have been executed (yellow diamond)&lt;/dd&gt;
+     *     &lt;dt&gt;&lt;b&gt;Full coverage&lt;/b&gt;:&lt;/dt&gt;
+     *     &lt;dd&gt;All branches in the line have been executed (green diamond)&lt;/dd&gt;
+     * &lt;/dl&gt;
+     */
+<span class="fc" id="L38">    BRANCH,</span>
+
+    /**
+     * For all class files that have been compiled with debug information,
+     * coverage information for individual lines can be calculated.
+     * A source line is considered executed when at least one instruction that is assigned to this line has been executed.
+     * &lt;hr/&gt;
+     * Due to the fact that a single line typically compiles to multiple byte code instructions
+     * the source code highlighting shows three different status for each line containing source code:
+     * &lt;dl&gt;
+     *     &lt;dt&gt;&lt;b&gt;No coverage&lt;/b&gt;:&lt;/dt&gt;
+     *     &lt;dd&gt;No instruction in the line has been executed (red background)&lt;/dd&gt;
+     *     &lt;dt&gt;&lt;b&gt;Partial coverage&lt;/b&gt;:&lt;/dt&gt;
+     *     &lt;dd&gt;Only a part of the instruction in the line have been executed (yellow background)&lt;/dd&gt;
+     *     &lt;dt&gt;&lt;b&gt;Full coverage&lt;/b&gt;:&lt;/dt&gt;
+     *     &lt;dd&gt;All instructions in the line have been executed (green background)&lt;/dd&gt;
+     * &lt;/dl&gt;
+     * Depending on source formatting a single line of a source code may refer to multiple methods or multiple classes.
+     * Therefore, the line count of methods cannot be simply added to obtain the total number for the containing class.
+     * The same holds true for the lines of multiple classes within a single source file.
+     * &lt;b&gt;JaCoCo&lt;/b&gt; calculates line coverage for classes and source file based on the actual source lines covered.
+     */
+<span class="fc" id="L60">    LINE,</span>
+
+    /**
+     * &lt;b&gt;JaCoCo&lt;/b&gt; also calculates cyclomatic complexity for each non-abstract method and summarizes complexity for classes, packages and groups.
+     * According to its definition by &lt;i&gt;McCabe-1996&lt;/i&gt; cyclomatic complexity is the minimum number of paths that can,
+     * in (linear) combination, generate all possible paths through a method.
+     * Thus, the complexity value can serve as an indication for the number of unit test cases to fully cover a certain piece of software.
+     * Complexity figures can always be calculated, even in absence of debug information in the class files.
+     * &lt;hr/&gt;
+     * The formal definition of the cyclomatic complexity {@code v(G)} is based on the representation
+     * of a method's control flow graph as a directed graph:
+     * &lt;pre&gt;{@code v(G) = E - N + 2}&lt;/pre&gt;
+     * Where {@code E} is the number of edges and {@code N} the number of nodes. &lt;b&gt;JaCoCo&lt;/b&gt; calculates cyclomatic complexity
+     * of a method with the following equivalent equation based on the number of branches {@code (B)} and the number of decision points {@code (D)}:
+     * &lt;pre&gt;{@code v(G) = B - D + 1}&lt;/pre&gt;
+     * Based on the coverage status of each branch JaCoCo also calculates covered and missed complexity for each method.
+     * Missed complexity again is an indication for the number of test cases missing to fully cover a module.
+     * Note that as &lt;b&gt;JaCoCo&lt;/b&gt; does not consider exception handling as branches {@code try}/{@code catch} blocks will also not increase complexity.
+     */
+<span class="fc" id="L79">    COMPLEXITY,</span>
+
+    /**
+     * Each non-abstract method contains at least one instruction.
+     * A method is considered as executed when at least one instruction has been executed.
+     * As JaCoCo works on byte code level also constructors and static initializers are counted as methods.
+     * Some of these methods may not have a direct correspondence in Java source code,
+     * like implicit and thus generated default constructors or initializers for constants.
+     */
+<span class="fc" id="L88">    METHOD,</span>
+
+    /**
+     * A class is considered as executed when at least one of its methods has been executed.
+     * Note that JaCoCo considers constructors as well as static initializers as methods.
+     * As Java interface types may contain static initializers such interfaces are also considered as executable classes.
+     */
+<span class="fc" id="L95">    CLASS;</span>
+
+    /**
+     * @param typeObj object of type {@link String} or {@link Integer}
+     * @return the instance of this enumeration
+     */
+    public static JacocoCounterType valueOf(Object typeObj) {
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        return switch(typeObj) {</span>
+<span class="fc" id="L103">            case String typeStr -&gt; JacocoCounterType.valueOf(typeStr);</span>
+<span class="fc" id="L104">            case Integer typeOrdinal -&gt; JacocoCounterType.values()[typeOrdinal];</span>
+<span class="fc" id="L105">            case null -&gt; throw new IllegalArgumentException(&quot;typeObj is null&quot;);</span>
+<span class="fc" id="L106">            default -&gt; throw new IllegalArgumentException(&quot;unsupported type - &quot; + typeObj.getClass());</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

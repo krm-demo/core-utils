@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CoverageTree.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.jacoco</a> &gt; <span class="el_source">CoverageTree.java</span></div><h1>CoverageTree.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.jacoco;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
+
+/**
+ * The coverage of a JaCoCo XML report as one tree: the report, its groups (in a report of several modules),
+ * the packages nested by their names, the classes and their methods, each with all its counters.
+ * Built by {@link #fromXml(Path)}; rendered as a single page by {@code th-tool example jacoco-coverage}.
+ * &lt;p&gt;
+ * Packages are nested like directories: {@code org/krmdemo/core/collect} is in {@code org/krmdemo/core}.
+ * A package that has no classes of its own and only one sub-package is shown together with it
+ * ({@code org.krmdemo.core} instead of three levels {@code org}, {@code krmdemo}, {@code core}).
+ * The counters of a package are those of all its classes and sub-packages.
+ * &lt;p&gt;
+ * Every node knows its rank among its siblings for each {@link SortKey}, so a page can sort the rows
+ * with CSS alone (the {@code order} of flex items), see {@link Node#getRanks()}.
+ */
+public final class CoverageTree {
+
+    /** the kinds of nodes, from the root down */
+<span class="fc" id="L42">    public enum Kind { REPORT, GROUP, PACKAGE, CLASS, METHOD }</span>
+
+    /**
+     * How the children of a node can be sorted. Every key but {@link #NAME} puts the worst first: the lowest covered
+     * part of instructions or branches ({@code n/a} counts as fully covered), the most missed complexity, lines,
+     * methods or classes. Equal values are sorted by name.
+     */
+<span class="fc" id="L49">    public enum SortKey {</span>
+<span class="fc" id="L50">        NAME(node -&gt; 0),</span>
+<span class="fc" id="L51">        INSTRUCTIONS(node -&gt; node.getInstructions().ratio()),</span>
+<span class="fc" id="L52">        BRANCHES(node -&gt; node.getBranches().ratio()),</span>
+<span class="fc" id="L53">        COMPLEXITY(node -&gt; -node.getComplexity().missed()),</span>
+<span class="fc" id="L54">        LINES(node -&gt; -node.getLines().missed()),</span>
+<span class="fc" id="L55">        METHODS(node -&gt; -node.getMethods().missed()),</span>
+<span class="fc" id="L56">        CLASSES(node -&gt; -node.getClasses().missed());</span>
+
+        private final ToDoubleFunction&lt;Node&gt; value;
+
+<span class="fc" id="L60">        SortKey(ToDoubleFunction&lt;Node&gt; value) {</span>
+<span class="fc" id="L61">            this.value = value;</span>
+<span class="fc" id="L62">        }</span>
+
+        /** @return the name of this key in CSS (the custom property of the rank), like {@code instructions} */
+        public String cssName() {
+<span class="fc" id="L66">            return name().toLowerCase(Locale.ROOT);</span>
+        }
+
+        Comparator&lt;Node&gt; comparator() {
+<span class="fc" id="L70">            return Comparator.comparingDouble(value).thenComparing(BY_NAME);</span>
+        }
+    }
+
+    /** packages (and groups) before classes, then by name */
+<span class="fc" id="L75">    private static final Comparator&lt;Node&gt; BY_NAME = Comparator</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">        .comparing((Node node) -&gt; node.kind == Kind.CLASS || node.kind == Kind.METHOD)</span>
+<span class="fc" id="L77">        .thenComparing(node -&gt; node.name, String.CASE_INSENSITIVE_ORDER)</span>
+<span class="fc" id="L78">        .thenComparing(node -&gt; node.name);</span>
+
+    /**
+     * One counter of JaCoCo: how many items (instructions, branches, lines...) are missed and covered.
+     *
+     * @param missed  the items that no test reached
+     * @param covered the items that the tests reached
+     */
+<span class="fc" id="L86">    public record Counter(long missed, long covered) {</span>
+
+        /** nothing to count */
+<span class="fc" id="L89">        public static final Counter NONE = new Counter(0, 0);</span>
+
+        /** @return all items */
+        public long total() {
+<span class="fc" id="L93">            return missed + covered;</span>
+        }
+
+        /** @return the covered part from 0 to 1; with nothing to cover it is 1 */
+        public double ratio() {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            return total() == 0 ? 1.0 : (double) covered / total();</span>
+        }
+
+        /**
+         * @return the covered part in whole percents, rounded down (so 100% means that nothing is missed),
+         *     or {@code n/a} with nothing to cover
+         */
+        public String percent() {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            return total() == 0 ? &quot;n/a&quot; : (covered * 100 / total()) + &quot;%&quot;;</span>
+        }
+
+        Counter plus(Counter that) {
+<span class="fc" id="L110">            return new Counter(missed + that.missed, covered + that.covered);</span>
+        }
+    }
+
+    /** One node of the tree: the report, a group, a package, a class or a method */
+    public static final class Node {
+
+        private final Kind kind;
+        private final String name;
+        private final String fullName;
+<span class="fc" id="L120">        private final List&lt;Node&gt; children = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L121">        private final Map&lt;JacocoCounterType, Counter&gt; counters = new EnumMap&lt;&gt;(JacocoCounterType.class);</span>
+<span class="fc" id="L122">        private final Map&lt;String, Integer&gt; ranks = new TreeMap&lt;&gt;();</span>
+        private String id;
+        private int depth;
+
+<span class="fc" id="L126">        Node(Kind kind, String name, String fullName) {</span>
+<span class="fc" id="L127">            this.kind = kind;</span>
+<span class="fc" id="L128">            this.name = name;</span>
+<span class="fc" id="L129">            this.fullName = fullName;</span>
+<span class="fc" id="L130">        }</span>
+
+        /** @return the kind of this node */
+        public Kind getKind() {
+<span class="fc" id="L134">            return kind;</span>
+        }
+
+        /** @return the kind in lower case, for a CSS class: {@code package}, {@code class}... */
+        public String getKindName() {
+<span class="fc" id="L139">            return kind.name().toLowerCase(Locale.ROOT);</span>
+        }
+
+        /** @return the name to show: {@code org.krmdemo.core}, {@code CuStreams.Entry}, {@code sortedMap(Stream)} */
+        public String getName() {
+<span class="fc" id="L144">            return name;</span>
+        }
+
+        /** @return the full name: the package with the class, the method with its JVM descriptor */
+        public String getFullName() {
+<span class="fc" id="L149">            return fullName;</span>
+        }
+
+        /** @return an id that is unique in the tree, like {@code n12} (for the elements of a page) */
+        public String getId() {
+<span class="fc" id="L154">            return id;</span>
+        }
+
+        /** @return how deep this node is: 0 for the root */
+        public int getDepth() {
+<span class="fc" id="L159">            return depth;</span>
+        }
+
+        /** @return the children, sorted by {@link SortKey#NAME} */
+        public List&lt;Node&gt; getChildren() {
+<span class="fc" id="L164">            return Collections.unmodifiableList(children);</span>
+        }
+
+        /** @return {@code true} if this node has children */
+        public boolean isParent() {
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            return !children.isEmpty();</span>
+        }
+
+        /**
+         * @param type a counter type, like {@code &quot;BRANCH&quot;}
+         * @return that counter ({@link Counter#NONE} if the report has none for this node)
+         */
+        public Counter counter(String type) {
+<span class="fc" id="L177">            return counters.getOrDefault(JacocoCounterType.valueOf(type), Counter.NONE);</span>
+        }
+
+        /** @return the counter of instructions */
+        public Counter getInstructions() {
+<span class="fc" id="L182">            return counter(&quot;INSTRUCTION&quot;);</span>
+        }
+
+        /** @return the counter of branches */
+        public Counter getBranches() {
+<span class="fc" id="L187">            return counter(&quot;BRANCH&quot;);</span>
+        }
+
+        /** @return the counter of lines */
+        public Counter getLines() {
+<span class="fc" id="L192">            return counter(&quot;LINE&quot;);</span>
+        }
+
+        /** @return the counter of the cyclomatic complexity */
+        public Counter getComplexity() {
+<span class="fc" id="L197">            return counter(&quot;COMPLEXITY&quot;);</span>
+        }
+
+        /** @return the counter of methods */
+        public Counter getMethods() {
+<span class="fc" id="L202">            return counter(&quot;METHOD&quot;);</span>
+        }
+
+        /** @return the counter of classes */
+        public Counter getClasses() {
+<span class="fc" id="L207">            return counter(&quot;CLASS&quot;);</span>
+        }
+
+        /** @return {@code true} if no instruction and no branch is missed */
+        public boolean isFullyCovered() {
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            return getInstructions().missed() + getBranches().missed() == 0;</span>
+        }
+
+        /**
+         * @return the rank of this node among its siblings for each sort key, by {@link SortKey#cssName()}:
+         *     1 is the first in ascending order
+         */
+        public Map&lt;String, Integer&gt; getRanks() {
+<span class="fc" id="L220">            return Collections.unmodifiableMap(ranks);</span>
+        }
+
+        /**
+         * @return the ranks as CSS custom properties, like {@code --name:2;--instructions:5;...}, for the
+         *     {@code style} of the element of this node
+         */
+        public String getRankStyle() {
+<span class="fc" id="L228">            return ranks.entrySet().stream()</span>
+<span class="fc" id="L229">                .map(entry -&gt; &quot;--&quot; + entry.getKey() + &quot;:&quot; + entry.getValue())</span>
+<span class="fc" id="L230">                .collect(Collectors.joining(&quot;;&quot;));</span>
+        }
+
+        /** @return all nodes of this subtree, this one first, depth first */
+        public List&lt;Node&gt; flatten() {
+<span class="fc" id="L235">            List&lt;Node&gt; all = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L236">            all.add(this);</span>
+<span class="fc" id="L237">            children.forEach(child -&gt; all.addAll(child.flatten()));</span>
+<span class="fc" id="L238">            return all;</span>
+        }
+
+        @Override
+        public String toString() {
+<span class="fc" id="L243">            return getKindName() + &quot; &quot; + fullName + &quot; &quot; + getInstructions().percent();</span>
+        }
+
+        private void sumChildren() {
+<span class="fc" id="L247">            children.forEach(child -&gt; child.counters.forEach((type, counter) -&gt; counters.merge(type, counter, Counter::plus)));</span>
+<span class="fc" id="L248">        }</span>
+
+        private void finish(AtomicInteger ids, int depth) {
+<span class="fc" id="L251">            this.id = &quot;n&quot; + ids.incrementAndGet();</span>
+<span class="fc" id="L252">            this.depth = depth;</span>
+<span class="fc" id="L253">            children.sort(BY_NAME);</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">            for (SortKey key : SortKey.values()) {</span>
+<span class="fc" id="L255">                List&lt;Node&gt; sorted = new ArrayList&lt;&gt;(children);</span>
+<span class="fc" id="L256">                sorted.sort(key.comparator());</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">                for (int i = 0; i &lt; sorted.size(); i++) {</span>
+<span class="fc" id="L258">                    sorted.get(i).ranks.put(key.cssName(), i + 1);</span>
+                }
+            }
+<span class="fc" id="L261">            children.forEach(child -&gt; child.finish(ids, depth + 1));</span>
+<span class="fc" id="L262">        }</span>
+    }
+
+    // ------------------------------------------------------------------------------------------------
+
+    /**
+     * @param jacocoXml a JaCoCo XML report ({@code jacocoTestReport.xml} of Gradle, {@code jacoco.xml} of Maven)
+     * @return the root of its tree: the report
+     * @throws UncheckedIOException     if the file cannot be read
+     * @throws IllegalArgumentException if the file is not a JaCoCo XML report
+     */
+    public static Node fromXml(Path jacocoXml) {
+<span class="fc" id="L274">        Element report = parse(jacocoXml).getDocumentElement();</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (!report.getTagName().equals(&quot;report&quot;)) {</span>
+<span class="fc" id="L276">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L277">                &quot;not a JaCoCo XML report: '&quot; + jacocoXml + &quot;' (its root is &lt;&quot; + report.getTagName() + &quot;&gt;)&quot;);</span>
+        }
+<span class="fc" id="L279">        Node root = new Node(Kind.REPORT, report.getAttribute(&quot;name&quot;), report.getAttribute(&quot;name&quot;));</span>
+<span class="fc" id="L280">        addContent(root, report);</span>
+<span class="fc" id="L281">        root.finish(new AtomicInteger(), 0);</span>
+<span class="fc" id="L282">        return root;</span>
+    }
+
+    private static Document parse(Path jacocoXml) {
+        try {
+<span class="fc" id="L287">            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();</span>
+            // a JaCoCo report names its DTD (&quot;report.dtd&quot;) that is not there: never load it, nor anything external
+<span class="fc" id="L289">            factory.setFeature(&quot;http://apache.org/xml/features/nonvalidating/load-external-dtd&quot;, false);</span>
+<span class="fc" id="L290">            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);</span>
+<span class="fc" id="L291">            factory.setExpandEntityReferences(false);</span>
+<span class="fc" id="L292">            try (InputStream in = Files.newInputStream(jacocoXml)) {</span>
+<span class="fc" id="L293">                return factory.newDocumentBuilder().parse(in);</span>
+            }
+<span class="fc" id="L295">        } catch (NoSuchFileException noFile) {</span>
+<span class="fc" id="L296">            throw new UncheckedIOException(&quot;no JaCoCo XML report at '&quot; + jacocoXml + &quot;'&quot;, noFile);</span>
+<span class="fc" id="L297">        } catch (IOException ioEx) {</span>
+<span class="fc" id="L298">            throw new UncheckedIOException(&quot;could not read the JaCoCo XML report '&quot; + jacocoXml + &quot;'&quot;, ioEx);</span>
+<span class="fc" id="L299">        } catch (Exception parseEx) {</span>
+<span class="fc" id="L300">            throw new IllegalArgumentException(&quot;not a JaCoCo XML report: '&quot; + jacocoXml + &quot;' (&quot; + parseEx.getMessage() + &quot;)&quot;, parseEx);</span>
+        }
+    }
+
+    /** the groups and packages of a report or a group */
+    private static void addContent(Node parent, Element element) {
+<span class="fc" id="L306">        PackageTrie packages = new PackageTrie(&quot;&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        for (Element child : elements(element)) {</span>
+<span class="fc bfc" id="L308" title="All 3 branches covered.">            switch (child.getTagName()) {</span>
+                case &quot;group&quot; -&gt; {
+<span class="fc" id="L310">                    Node group = new Node(Kind.GROUP, child.getAttribute(&quot;name&quot;), child.getAttribute(&quot;name&quot;));</span>
+<span class="fc" id="L311">                    addContent(group, child);</span>
+<span class="fc" id="L312">                    parent.children.add(group);</span>
+<span class="fc" id="L313">                }</span>
+<span class="fc" id="L314">                case &quot;package&quot; -&gt; packages.add(child);</span>
+                default -&gt; { /* sessioninfo, counters: the counters of a parent are the sums of its children */ }
+            }
+<span class="fc" id="L317">        }</span>
+<span class="fc" id="L318">        packages.toNodes().forEach(parent.children::add);</span>
+<span class="fc" id="L319">        parent.sumChildren();</span>
+<span class="fc" id="L320">    }</span>
+
+    /** packages by the segments of their names, before they become nodes */
+    private static final class PackageTrie {
+        private final String segment;
+        private final String path;
+<span class="fc" id="L326">        private final Map&lt;String, PackageTrie&gt; subPackages = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L327">        private final List&lt;Node&gt; classes = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L329">        PackageTrie(String segment, String path) {</span>
+<span class="fc" id="L330">            this.segment = segment;</span>
+<span class="fc" id="L331">            this.path = path;</span>
+<span class="fc" id="L332">        }</span>
+
+        void add(Element packageElement) {
+<span class="fc" id="L335">            String packagePath = packageElement.getAttribute(&quot;name&quot;);</span>
+<span class="fc" id="L336">            PackageTrie trie = this;</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">            if (packagePath.isEmpty()) {</span>
+<span class="fc" id="L338">                trie = subPackages.computeIfAbsent(&quot;&quot;, k -&gt; new PackageTrie(&quot;(default package)&quot;, &quot;&quot;));</span>
+            } else {
+<span class="fc bfc" id="L340" title="All 2 branches covered.">                for (String segment : packagePath.split(&quot;/&quot;)) {</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">                    String path = trie.path.isEmpty() ? segment : trie.path + &quot;/&quot; + segment;</span>
+<span class="fc" id="L342">                    trie = trie.subPackages.computeIfAbsent(segment, k -&gt; new PackageTrie(segment, path));</span>
+                }
+            }
+<span class="fc bfc" id="L345" title="All 2 branches covered.">            for (Element classElement : elements(packageElement)) {</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">                if (classElement.getTagName().equals(&quot;class&quot;)) {</span>
+<span class="fc" id="L347">                    trie.classes.add(classNode(classElement));</span>
+                }
+<span class="fc" id="L349">            }</span>
+<span class="fc" id="L350">        }</span>
+
+        /** the nodes of the sub-packages of this trie (it is the root of a report or a group) */
+        List&lt;Node&gt; toNodes() {
+<span class="fc" id="L354">            return subPackages.values().stream().map(sub -&gt; sub.toNode(&quot;&quot;)).toList();</span>
+        }
+
+        private Node toNode(String namePrefix) {
+<span class="fc" id="L358">            String name = namePrefix + segment;</span>
+<span class="fc bfc" id="L359" title="All 4 branches covered.">            if (classes.isEmpty() &amp;&amp; subPackages.size() == 1) {</span>
+<span class="fc" id="L360">                return subPackages.values().iterator().next().toNode(name + &quot;.&quot;);</span>
+            }
+<span class="fc" id="L362">            Node node = new Node(Kind.PACKAGE, name, path.replace('/', '.'));</span>
+<span class="fc" id="L363">            subPackages.values().forEach(sub -&gt; node.children.add(sub.toNode(&quot;&quot;)));</span>
+<span class="fc" id="L364">            node.children.addAll(classes);</span>
+<span class="fc" id="L365">            node.sumChildren();</span>
+<span class="fc" id="L366">            return node;</span>
+        }
+    }
+
+    private static Node classNode(Element classElement) {
+<span class="fc" id="L371">        String path = classElement.getAttribute(&quot;name&quot;);                 // org/krmdemo/core/Foo$Bar</span>
+<span class="fc" id="L372">        String binaryName = path.substring(path.lastIndexOf('/') + 1);   // Foo$Bar</span>
+<span class="fc" id="L373">        Node node = new Node(Kind.CLASS, binaryName.replace('$', '.'), path.replace('/', '.'));</span>
+<span class="fc" id="L374">        String simpleName = binaryName.substring(binaryName.lastIndexOf('$') + 1);</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">        for (Element child : elements(classElement)) {</span>
+<span class="fc bfc" id="L376" title="All 2 branches covered.">            if (child.getTagName().equals(&quot;method&quot;)) {</span>
+<span class="fc" id="L377">                String desc = child.getAttribute(&quot;desc&quot;);</span>
+<span class="fc" id="L378">                String parameters = &quot;(&quot; + String.join(&quot;, &quot;, parameterTypes(desc)) + &quot;)&quot;;</span>
+<span class="fc bfc" id="L379" title="All 3 branches covered.">                String methodName = switch (child.getAttribute(&quot;name&quot;)) {</span>
+<span class="fc" id="L380">                    case &quot;&lt;init&gt;&quot; -&gt; simpleName + parameters;</span>
+<span class="fc" id="L381">                    case &quot;&lt;clinit&gt;&quot; -&gt; &quot;static {...}&quot;;</span>
+<span class="fc" id="L382">                    case String other -&gt; other + parameters;</span>
+<span class="fc" id="L383">                };</span>
+<span class="fc" id="L384">                Node method = new Node(Kind.METHOD, methodName,</span>
+<span class="fc" id="L385">                    node.fullName + &quot;.&quot; + child.getAttribute(&quot;name&quot;) + desc);</span>
+<span class="fc" id="L386">                readCounters(method, child);</span>
+<span class="fc" id="L387">                node.children.add(method);</span>
+<span class="fc" id="L388">            } else {   // the DTD of JaCoCo allows only &lt;method&gt; and &lt;counter&gt; in a &lt;class&gt;</span>
+<span class="fc" id="L389">                readCounter(node, child);</span>
+            }
+<span class="fc" id="L391">        }</span>
+<span class="fc" id="L392">        return node;</span>
+    }
+
+    private static void readCounters(Node node, Element element) {
+<span class="fc" id="L396">        elements(element).stream().filter(child -&gt; child.getTagName().equals(&quot;counter&quot;)).forEach(counter -&gt; readCounter(node, counter));</span>
+<span class="fc" id="L397">    }</span>
+
+    private static void readCounter(Node node, Element counter) {
+<span class="fc" id="L400">        node.counters.put(JacocoCounterType.valueOf(counter.getAttribute(&quot;type&quot;)), new Counter(</span>
+<span class="fc" id="L401">            Long.parseLong(counter.getAttribute(&quot;missed&quot;)), Long.parseLong(counter.getAttribute(&quot;covered&quot;))));</span>
+<span class="fc" id="L402">    }</span>
+
+    private static List&lt;Element&gt; elements(Element parent) {
+<span class="fc" id="L405">        List&lt;Element&gt; elements = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L406" title="All 2 branches covered.">        for (org.w3c.dom.Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {</span>
+<span class="fc bfc" id="L407" title="All 2 branches covered.">            if (child instanceof Element element) {</span>
+<span class="fc" id="L408">                elements.add(element);</span>
+            }
+        }
+<span class="fc" id="L411">        return elements;</span>
+    }
+
+    /**
+     * @param descriptor a JVM method descriptor, like {@code (Ljava/lang/String;I[J)V}
+     * @return the simple names of its parameter types, like {@code [String, int, long[]]}
+     */
+    static List&lt;String&gt; parameterTypes(String descriptor) {
+<span class="fc" id="L419">        List&lt;String&gt; types = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L420">        int pos = descriptor.indexOf('(') + 1;</span>
+<span class="fc" id="L421">        int end = descriptor.indexOf(')');</span>
+<span class="fc bfc" id="L422" title="All 4 branches covered.">        while (pos &gt; 0 &amp;&amp; pos &lt; end) {</span>
+<span class="fc" id="L423">            int dims = 0;</span>
+<span class="fc bfc" id="L424" title="All 2 branches covered.">            while (descriptor.charAt(pos) == '[') {</span>
+<span class="fc" id="L425">                dims++;</span>
+<span class="fc" id="L426">                pos++;</span>
+            }
+            String type;
+<span class="fc bfc" id="L429" title="All 2 branches covered.">            if (descriptor.charAt(pos) == 'L') {</span>
+<span class="fc" id="L430">                int semicolon = descriptor.indexOf(';', pos);</span>
+<span class="fc" id="L431">                String className = descriptor.substring(pos + 1, semicolon);</span>
+<span class="fc" id="L432">                type = className.substring(className.lastIndexOf('/') + 1).replace('$', '.');</span>
+<span class="fc" id="L433">                pos = semicolon + 1;</span>
+<span class="fc" id="L434">            } else {</span>
+<span class="fc bfc" id="L435" title="All 8 branches covered.">                type = switch (descriptor.charAt(pos)) {</span>
+<span class="fc" id="L436">                    case 'Z' -&gt; &quot;boolean&quot;;</span>
+<span class="fc" id="L437">                    case 'B' -&gt; &quot;byte&quot;;</span>
+<span class="fc" id="L438">                    case 'C' -&gt; &quot;char&quot;;</span>
+<span class="fc" id="L439">                    case 'S' -&gt; &quot;short&quot;;</span>
+<span class="fc" id="L440">                    case 'I' -&gt; &quot;int&quot;;</span>
+<span class="fc" id="L441">                    case 'J' -&gt; &quot;long&quot;;</span>
+<span class="fc" id="L442">                    case 'F' -&gt; &quot;float&quot;;</span>
+<span class="fc" id="L443">                    default -&gt; &quot;double&quot;;   // 'D': a valid descriptor has no other primitive type</span>
+<span class="fc" id="L444">                };</span>
+<span class="fc" id="L445">                pos++;</span>
+            }
+<span class="fc" id="L447">            types.add(type + &quot;[]&quot;.repeat(dims));</span>
+<span class="fc" id="L448">        }</span>
+<span class="fc" id="L449">        return types;</span>
+    }
+
+<span class="fc" id="L452">    private CoverageTree() {</span>
+<span class="fc" id="L453">        throw new UnsupportedOperationException(&quot;Cannot instantiate utility-class &quot; + getClass().getName());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

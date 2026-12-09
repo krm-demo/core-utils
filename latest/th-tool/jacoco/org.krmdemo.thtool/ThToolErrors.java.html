@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThToolErrors.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThToolErrors.java</span></div><h1>ThToolErrors.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import ognl.ExpressionSyntaxException;
+import ognl.MethodFailedException;
+import ognl.NoSuchPropertyException;
+import org.krmdemo.thtool.cu.CuException;
+import org.krmdemo.thtool.cu.CuRegistry;
+import org.thymeleaf.exceptions.TemplateInputException;
+import org.thymeleaf.exceptions.TemplateProcessingException;
+
+import java.beans.IntrospectionException;
+import java.beans.Introspector;
+import java.beans.PropertyDescriptor;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Turns any failure of a template into a short report a template author can act on at once, like a compiler:
+ * &lt;pre&gt;
+ * error: site/index.html:12:9: cu has no 'splitWordList' - did you mean cu.splitWordsList(...)?
+ *    12 |   &amp;lt;p&amp;gt;[(${cu.splitWordList(page.title)})]&amp;lt;/p&amp;gt;
+ *       |            ^^^^^^^^^^^^^
+ * &lt;/pre&gt;
+ * Compact by default. With {@code --debug} (or {@code TH_TOOL_DEBUG=1}) the report adds the whole chain of
+ * causes and the stack trace. The same report is used for HTML, XML/SVG, Markdown and text templates: the source
+ * line is shown as written, with tabs expanded and control characters (like the ESC of ANSI colors) made visible,
+ * so the caret always points at the right character.
+ */
+public final class ThToolErrors {
+
+    /** Environment variable that turns on {@code --debug}. */
+    public static final String ENV_DEBUG = &quot;TH_TOOL_DEBUG&quot;;
+
+<span class="fc" id="L48">    private static final Pattern EXPRESSION = Pattern.compile(&quot;expression(?: sequence)?: \&quot;(.*?)\&quot;(?: \\(template:|$)&quot;,</span>
+        Pattern.DOTALL);
+<span class="fc" id="L50">    private static final Pattern TEMPLATE_SUFFIX = Pattern.compile(&quot;\\s*\\(template: .*\\)\\s*$&quot;, Pattern.DOTALL);</span>
+<span class="fc" id="L51">    private static final Pattern NULL_SOURCE = Pattern.compile(&quot;source is null for (getProperty|callMethod)\\(null, \&quot;(\\w+)\&quot;\\)&quot;);</span>
+<span class="fc" id="L52">    private static final Pattern NO_SUCH_METHOD = Pattern.compile(&quot;^([\\w.$]+)\\.(\\w+)\\((.*)\\)$&quot;);</span>
+<span class="fc" id="L53">    private static final Pattern NO_SUCH_PROPERTY = Pattern.compile(&quot;([\\w.$]+)\\.(\\w+)\\s*$&quot;);</span>
+    private static final int MAX_LINE = 110;
+    /** a single backslash before a letter inside a quoted string: '\pi' must be written '\\pi' in OGNL */
+<span class="fc" id="L56">    private static final Pattern LATEX_IN_STRING = Pattern.compile(&quot;'[^']*?(?&lt;!\\\\)(\\\\[a-zA-Z]+)&quot;);</span>
+
+    private ThToolErrors() {
+    }
+
+    /**
+     * @return whether {@value #ENV_DEBUG} asks for verbose reports
+     */
+    public static boolean debugFromEnv() {
+<span class="fc" id="L65">        String value = System.getenv(ENV_DEBUG);</span>
+<span class="pc bpc" id="L66" title="7 of 8 branches missed.">        return value != null &amp;&amp; !value.isBlank() &amp;&amp; !&quot;0&quot;.equals(value) &amp;&amp; !&quot;false&quot;.equalsIgnoreCase(value);</span>
+    }
+
+    /**
+     * @param failure   what was thrown while processing a template
+     * @param variables the names of the template variables (to tell a misspelled variable from a null one)
+     * @param debug     {@code true} to add the chain of causes and the stack trace
+     * @return the report, ending with a new line
+     */
+    public static String report(Throwable failure, Collection&lt;String&gt; variables, boolean debug) {
+<span class="nc" id="L76">        return exception(failure, variables, debug, null).report();</span>
+    }
+
+    /**
+     * @param failure    what was thrown while processing a template or evaluating an expression
+     * @param variables  the names of the template variables (to tell a misspelled variable from a null one)
+     * @param debug      {@code true} to add the chain of causes and the stack trace to the report
+     * @param expression the expression that was evaluated (shown with a caret when there is no template), or {@code null}
+     * @return the same error for the Java API as the command line prints: {@link ThToolException#report()}
+     */
+    public static ThToolException exception(Throwable failure, Collection&lt;String&gt; variables, boolean debug,
+                                            String expression) {
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (failure instanceof ThToolException tte) {</span>
+<span class="nc" id="L89">            return tte;</span>
+        }
+<span class="fc" id="L91">        List&lt;Throwable&gt; chain = chain(failure);</span>
+<span class="fc" id="L92">        Diagnosis d = diagnose(chain, variables);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (expression != null) {</span>
+            // th-tool eval: the expression is shown, not the template that wraps it
+<span class="fc" id="L95">            d.file = null;</span>
+<span class="fc" id="L96">            d.inline = expression;</span>
+<span class="fc" id="L97">            d.line = null;</span>
+<span class="fc" id="L98">            d.col = null;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (d.message.startsWith(&quot;syntax error in &quot;)) {</span>
+<span class="fc" id="L100">                d.message = &quot;syntax error in '&quot; + expression + &quot;'&quot;;</span>
+<span class="fc" id="L101">                d.hint = balanceHint(expression);</span>
+            }
+        }
+<span class="fc" id="L104">        StringBuilder message = new StringBuilder();</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (d.file != null) {</span>
+<span class="fc" id="L106">            message.append(d.file);</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">            if (d.line != null) {</span>
+<span class="fc" id="L108">                message.append(':').append(d.line).append(':').append(d.col);</span>
+            }
+<span class="fc" id="L110">            message.append(&quot;: &quot;);</span>
+        }
+<span class="fc" id="L112">        message.append(d.message);</span>
+<span class="fc" id="L113">        StringBuilder sb = new StringBuilder(&quot;error: &quot;).append(message).append('\n');</span>
+<span class="fc" id="L114">        appendSource(sb, d);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (d.hint != null) {</span>
+<span class="fc" id="L116">            sb.append(&quot;  hint: &quot;).append(d.hint).append('\n');</span>
+        }
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (debug) {</span>
+<span class="fc" id="L119">            sb.append(&quot;  details (most specific last):\n&quot;);</span>
+<span class="fc" id="L120">            chain.forEach(t -&gt; sb.append(&quot;    &quot;).append(t.getClass().getName()).append(&quot;: &quot;)</span>
+<span class="fc" id="L121">                .append(String.valueOf(t.getMessage()).replace(&quot;\n&quot;, &quot;\n      &quot;)).append('\n'));</span>
+<span class="fc" id="L122">            StringWriter trace = new StringWriter();</span>
+<span class="fc" id="L123">            failure.printStackTrace(new PrintWriter(trace));</span>
+<span class="fc" id="L124">            sb.append(&quot;  stack trace:\n    &quot;).append(trace.toString().strip().replace(&quot;\n&quot;, &quot;\n    &quot;)).append('\n');</span>
+<span class="fc" id="L125">        } else {</span>
+<span class="fc" id="L126">            sb.append(&quot;  (--debug or &quot;).append(ENV_DEBUG).append(&quot;=1 for details)\n&quot;);</span>
+        }
+<span class="fc" id="L128">        return new ThToolException(message.toString(), d.hint, ThToolException.EXIT_ERROR, failure, sb.toString());</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static final class Diagnosis {
+        String file;
+        String inline;      // the content of a template that is not a file (th-tool eval)
+        Integer line;
+        Integer col;
+        String expression;
+        String message;
+        String token;
+        String hint;
+    }
+
+    private static List&lt;Throwable&gt; chain(Throwable failure) {
+<span class="fc" id="L145">        List&lt;Throwable&gt; chain = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L146">        Map&lt;Throwable, Boolean&gt; seen = new IdentityHashMap&lt;&gt;();</span>
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">        for (Throwable t = failure; t != null &amp;&amp; seen.put(t, true) == null; t = t.getCause()) {</span>
+<span class="fc" id="L148">            chain.add(t);</span>
+        }
+<span class="fc" id="L150">        return chain;</span>
+    }
+
+    private static Diagnosis diagnose(List&lt;Throwable&gt; chain, Collection&lt;String&gt; variables) {
+<span class="fc" id="L154">        Diagnosis d = new Diagnosis();</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (Throwable t : chain) {</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (t instanceof TemplateProcessingException tpe) {</span>
+<span class="pc bpc" id="L157" title="1 of 6 branches missed.">                if (d.line == null &amp;&amp; tpe.hasTemplateName() &amp;&amp; tpe.hasLineAndCol()) {</span>
+<span class="fc" id="L158">                    location(d, tpe.getTemplateName());</span>
+<span class="fc" id="L159">                    d.line = tpe.getLine();</span>
+<span class="fc" id="L160">                    d.col = tpe.getCol();</span>
+<span class="pc bpc" id="L161" title="1 of 6 branches missed.">                } else if (d.file == null &amp;&amp; d.inline == null &amp;&amp; tpe.hasTemplateName()) {</span>
+<span class="fc" id="L162">                    location(d, tpe.getTemplateName());</span>
+                }
+<span class="fc" id="L164">                Matcher m = EXPRESSION.matcher(String.valueOf(tpe.getMessage()));</span>
+<span class="fc bfc" id="L165" title="All 4 branches covered.">                if (d.expression == null &amp;&amp; m.find()) {</span>
+<span class="fc" id="L166">                    d.expression = m.group(1);</span>
+                }
+            }
+<span class="fc" id="L169">        }</span>
+<span class="fc" id="L170">        Throwable last = chain.get(chain.size() - 1);</span>
+<span class="fc" id="L171">        CuException cu = find(chain, CuException.class);</span>
+<span class="fc" id="L172">        NoSuchPropertyException noProperty = chain.stream()</span>
+<span class="fc" id="L173">            .filter(t -&gt; t instanceof NoSuchPropertyException).map(NoSuchPropertyException.class::cast)</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">            .filter(e -&gt; e.getName() != null).findFirst().orElse(find(chain, NoSuchPropertyException.class));</span>
+<span class="fc" id="L175">        ExpressionSyntaxException syntax = find(chain, ExpressionSyntaxException.class);</span>
+<span class="fc" id="L176">        MethodFailedException methodFailed = find(chain, MethodFailedException.class);</span>
+<span class="fc" id="L177">        Matcher nullSource = chain.stream().map(t -&gt; NULL_SOURCE.matcher(String.valueOf(t.getMessage())))</span>
+<span class="fc" id="L178">            .filter(Matcher::find).findFirst().orElse(null);</span>
+<span class="fc" id="L179">        String messages = String.join(&quot;\n&quot;, chain.stream().map(t -&gt; String.valueOf(t.getMessage())).toList());</span>
+
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (cu != null) {</span>
+<span class="fc" id="L182">            d.message = cu.getMessage();</span>
+<span class="fc" id="L183">            d.token = cu.token();</span>
+<span class="pc bpc" id="L184" title="1 of 4 branches missed.">        } else if (syntax != null || messages.contains(&quot;Could not parse as expression&quot;)) {</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">            d.message = &quot;syntax error in &quot; + (d.expression == null ? &quot;the expression&quot; : &quot;'&quot; + d.expression + &quot;'&quot;);</span>
+<span class="fc" id="L186">            d.hint = balanceHint(d.expression);</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">            Matcher latex = LATEX_IN_STRING.matcher(d.expression == null ? &quot;&quot; : d.expression);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            if (latex.find()) {</span>
+<span class="fc" id="L189">                d.token = latex.group(1);</span>
+<span class="fc" id="L190">                d.hint = &quot;LaTeX in an expression string needs a double backslash: '\\\\&quot; + latex.group(1).substring(1)</span>
+                    + &quot;' (or keep the LaTeX in a JSON file: cu.latex(data.formula))&quot;;
+            }
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        } else if (nullSource != null) {</span>
+<span class="fc" id="L194">            nullValue(d, nullSource.group(1).equals(&quot;callMethod&quot;), nullSource.group(2), variables);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        } else if (noProperty != null) {</span>
+<span class="fc" id="L196">            Object target = noProperty.getTarget();</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">            String name = noProperty.getName() == null ? null : String.valueOf(noProperty.getName());</span>
+<span class="pc bpc" id="L198" title="2 of 4 branches missed.">            Class&lt;?&gt; type = target instanceof Class&lt;?&gt; c ? c : target == null ? null : target.getClass();</span>
+<span class="fc" id="L199">            Matcher m = NO_SUCH_PROPERTY.matcher(String.valueOf(noProperty.getMessage()));</span>
+<span class="pc bpc" id="L200" title="4 of 6 branches missed.">            if ((name == null || type == null) &amp;&amp; m.find()) {</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">                name = name != null ? name : m.group(2);</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                type = type != null ? type : classOrNull(m.group(1));</span>
+            }
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">            type = type == null ? Object.class : type;</span>
+<span class="fc" id="L205">            List&lt;String&gt; similar = CuRegistry.suggest(name, propertyNames(type));</span>
+<span class="fc" id="L206">            d.message = type.getSimpleName() + &quot; has no property '&quot; + name + &quot;'&quot;</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;);</span>
+<span class="fc" id="L208">            d.token = name;</span>
+<span class="fc bfc" id="L209" title="All 4 branches covered.">        } else if (methodFailed != null &amp;&amp; methodFailed.getReason() instanceof NoSuchMethodException nsm) {</span>
+<span class="fc" id="L210">            noSuchMethod(d, nsm.getMessage());</span>
+<span class="pc bpc" id="L211" title="1 of 4 branches missed.">        } else if (methodFailed != null &amp;&amp; methodFailed.getReason() != null) {</span>
+<span class="fc" id="L212">            Throwable reason = methodFailed.getReason();</span>
+<span class="fc" id="L213">            d.message = &quot;a method in the expression failed with &quot; + reason.getClass().getSimpleName()</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">                + (reason.getMessage() == null ? &quot;&quot; : &quot;: &quot; + reason.getMessage());</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        } else if (messages.contains(&quot;is forbidden&quot;)) {</span>
+<span class="fc" id="L216">            d.message = TEMPLATE_SUFFIX.matcher(String.valueOf(firstWith(chain, &quot;is forbidden&quot;).getMessage())).replaceAll(&quot;&quot;);</span>
+<span class="fc" id="L217">            d.hint = &quot;Thymeleaf blocks static calls on JDK and some library classes; call them through cu, &quot;</span>
+                + &quot;like cu.Arrays.asList(...), or register the class: --cu name=some.Class&quot;;
+<span class="nc bnc" id="L219" title="All 4 branches missed.">        } else if (find(chain, TemplateInputException.class) != null &amp;&amp; messages.contains(&quot;Error resolving template&quot;)) {</span>
+<span class="nc" id="L220">            d.message = TEMPLATE_SUFFIX.matcher(String.valueOf(find(chain, TemplateInputException.class).getMessage()))</span>
+<span class="nc" id="L221">                .replaceAll(&quot;&quot;);</span>
+<span class="nc" id="L222">            d.hint = &quot;check the path of the template or fragment; paths are relative to the current directory&quot;;</span>
+        } else {
+<span class="nc" id="L224">            d.message = TEMPLATE_SUFFIX.matcher(last.getClass().getSimpleName()</span>
+<span class="nc bnc" id="L225" title="All 2 branches missed.">                + (last.getMessage() == null ? &quot;&quot; : &quot;: &quot; + last.getMessage())).replaceAll(&quot;&quot;);</span>
+        }
+<span class="fc" id="L227">        return d;</span>
+    }
+
+    private static void location(Diagnosis d, String templateName) {
+<span class="pc bpc" id="L231" title="2 of 6 branches missed.">        if (templateName.length() &lt; 1000 &amp;&amp; !templateName.contains(&quot;\n&quot;) &amp;&amp; Files.isRegularFile(Path.of(templateName))) {</span>
+            // relative to the current directory, as people type it (Thymeleaf's file resolver makes it absolute)
+<span class="fc" id="L233">            Path path = Path.of(templateName);</span>
+<span class="fc" id="L234">            Path cwd = Path.of(&quot;&quot;).toAbsolutePath();</span>
+<span class="pc bpc" id="L235" title="1 of 4 branches missed.">            d.file = path.isAbsolute() &amp;&amp; path.startsWith(cwd) ? cwd.relativize(path).toString() : templateName;</span>
+<span class="fc" id="L236">        } else {</span>
+<span class="fc" id="L237">            d.inline = templateName;</span>
+        }
+<span class="fc" id="L239">    }</span>
+
+    private static void nullValue(Diagnosis d, boolean call, String member, Collection&lt;String&gt; variables) {
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">        String access = call ? member + &quot;(...)&quot; : member;</span>
+<span class="fc" id="L243">        String root = null;</span>
+<span class="fc" id="L244">        String path = null;</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">        if (d.expression != null) {</span>
+<span class="fc" id="L246">            Matcher m = Pattern.compile(&quot;((?&lt;![\\w.$#])[A-Za-z_]\\w*(?:\\s*\\.\\s*\\w+(?:\\([^()]*\\))?)*?)\\s*\\.\\s*&quot;</span>
+<span class="fc" id="L247">                + Pattern.quote(member) + &quot;\\b&quot;).matcher(d.expression);</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">            if (m.find()) {</span>
+<span class="fc" id="L249">                path = m.group(1).replaceAll(&quot;\\s+&quot;, &quot;&quot;);</span>
+<span class="fc" id="L250">                root = path.replaceAll(&quot;[.(].*&quot;, &quot;&quot;);</span>
+            }
+        }
+<span class="pc bpc" id="L253" title="2 of 6 branches missed.">        if (root != null &amp;&amp; !path.contains(&quot;.&quot;) &amp;&amp; !variables.contains(root)) {</span>
+<span class="fc" id="L254">            List&lt;String&gt; similar = CuRegistry.suggest(root, variables);</span>
+<span class="fc" id="L255">            d.message = &quot;unknown variable '&quot; + root + &quot;'&quot;</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;);</span>
+<span class="fc" id="L257">            d.token = root;</span>
+<span class="pc bpc" id="L258" title="1 of 2 branches missed.">            d.hint = similar.isEmpty() ? &quot;variables: &quot; + String.join(&quot;, &quot;, new TreeSet&lt;&gt;(variables)) : null;</span>
+<span class="fc" id="L259">        } else {</span>
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">            d.message = (path == null ? &quot;a value&quot; : &quot;'&quot; + path + &quot;'&quot;) + &quot; is null, so .&quot; + access + &quot; cannot be used&quot;;</span>
+<span class="fc" id="L261">            d.token = member;</span>
+<span class="pc bpc" id="L262" title="1 of 2 branches missed.">            d.hint = &quot;check the data, or guard it: th:if=\&quot;${&quot; + (path == null ? &quot;x&quot; : path) + &quot; != null}\&quot;&quot;;</span>
+        }
+<span class="fc" id="L264">    }</span>
+
+    private static void noSuchMethod(Diagnosis d, String message) {
+<span class="fc" id="L267">        Matcher m = NO_SUCH_METHOD.matcher(String.valueOf(message));</span>
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">        if (!m.find()) {</span>
+<span class="nc" id="L269">            d.message = &quot;no such method: &quot; + message;</span>
+<span class="nc" id="L270">            return;</span>
+        }
+<span class="fc" id="L272">        String className = m.group(1);</span>
+<span class="fc" id="L273">        String name = m.group(2);</span>
+<span class="fc" id="L274">        String args = m.group(3).replaceAll(&quot;(?:[a-z_][\\w]*\\.)+&quot;, &quot;&quot;);</span>
+<span class="fc" id="L275">        d.token = name;</span>
+<span class="fc" id="L276">        Set&lt;String&gt; names = new TreeSet&lt;&gt;();</span>
+<span class="fc" id="L277">        List&lt;String&gt; overloads = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="fc" id="L279">            Class&lt;?&gt; type = Class.forName(className, false, Thread.currentThread().getContextClassLoader());</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            for (Method method : type.getMethods()) {</span>
+<span class="fc" id="L281">                names.add(method.getName());</span>
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">                if (method.getName().equals(name)) {</span>
+<span class="nc" id="L283">                    overloads.add(CuRegistry.signature(method));</span>
+                }
+            }
+<span class="nc" id="L286">        } catch (ClassNotFoundException | LinkageError ex) {</span>
+            // only the name is known
+<span class="fc" id="L288">        }</span>
+<span class="fc" id="L289">        String simple = className.substring(className.lastIndexOf('.') + 1);</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">        if (!overloads.isEmpty()) {</span>
+<span class="nc" id="L291">            d.message = simple + &quot;.&quot; + name + &quot;(&quot; + args + &quot;) matches no method; there are: &quot; + String.join(&quot;, &quot;, overloads);</span>
+        } else {
+<span class="fc" id="L293">            List&lt;String&gt; similar = CuRegistry.suggest(name, names);</span>
+<span class="fc" id="L294">            d.message = simple + &quot; has no method '&quot; + name + &quot;'&quot;</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">                + (similar.isEmpty() ? &quot;&quot; : &quot; - did you mean '&quot; + String.join(&quot;' or '&quot;, similar) + &quot;'?&quot;);</span>
+        }
+<span class="fc" id="L297">    }</span>
+
+    private static Class&lt;?&gt; classOrNull(String className) {
+        try {
+<span class="fc" id="L301">            return Class.forName(className, false, Thread.currentThread().getContextClassLoader());</span>
+<span class="nc" id="L302">        } catch (ClassNotFoundException | LinkageError ex) {</span>
+<span class="nc" id="L303">            return null;</span>
+        }
+    }
+
+    private static Set&lt;String&gt; propertyNames(Class&lt;?&gt; type) {
+<span class="fc" id="L308">        Set&lt;String&gt; names = new TreeSet&lt;&gt;();</span>
+        try {
+<span class="fc bfc" id="L310" title="All 2 branches covered.">            for (PropertyDescriptor pd : Introspector.getBeanInfo(type).getPropertyDescriptors()) {</span>
+<span class="fc" id="L311">                names.add(pd.getName());</span>
+            }
+<span class="nc" id="L313">        } catch (IntrospectionException ex) {</span>
+            // no bean properties
+<span class="fc" id="L315">        }</span>
+<span class="pc" id="L316">        Arrays.stream(type.getFields()).forEach(f -&gt; names.add(f.getName()));</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        Arrays.stream(type.getMethods()).filter(m -&gt; m.getParameterCount() == 0)</span>
+<span class="fc" id="L318">            .forEach(m -&gt; names.add(m.getName()));</span>
+<span class="fc" id="L319">        return names;</span>
+    }
+
+    private static String balanceHint(String expression) {
+<span class="pc bpc" id="L323" title="1 of 2 branches missed.">        if (expression == null) {</span>
+<span class="nc" id="L324">            return null;</span>
+        }
+<span class="fc" id="L326">        int round = 0;</span>
+<span class="fc" id="L327">        int square = 0;</span>
+<span class="fc" id="L328">        int curly = 0;</span>
+<span class="fc" id="L329">        boolean quote = false;</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">        for (char c : expression.toCharArray()) {</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">            if (c == '\'') {</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">                quote = !quote;</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">            } else if (!quote) {</span>
+<span class="pc bpc" id="L334" title="4 of 7 branches missed.">                switch (c) {</span>
+<span class="fc" id="L335">                    case '(' -&gt; round++;</span>
+<span class="fc" id="L336">                    case ')' -&gt; round--;</span>
+<span class="nc" id="L337">                    case '[' -&gt; square++;</span>
+<span class="nc" id="L338">                    case ']' -&gt; square--;</span>
+<span class="nc" id="L339">                    case '{' -&gt; curly++;</span>
+<span class="nc" id="L340">                    case '}' -&gt; curly--;</span>
+                    default -&gt; { }
+                }
+            }
+        }
+<span class="fc" id="L345">        List&lt;String&gt; problems = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L346" title="1 of 2 branches missed.">        if (quote) {</span>
+<span class="nc" id="L347">            problems.add(&quot;a ' quote is not closed&quot;);</span>
+        }
+<span class="fc bfc" id="L349" title="All 2 branches covered.">        if (round != 0) {</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">            problems.add(round &gt; 0 ? round + &quot; '(' not closed&quot; : -round + &quot; ')' too many&quot;);</span>
+        }
+<span class="pc bpc" id="L352" title="1 of 2 branches missed.">        if (square != 0) {</span>
+<span class="nc bnc" id="L353" title="All 2 branches missed.">            problems.add(square &gt; 0 ? square + &quot; '[' not closed&quot; : -square + &quot; ']' too many&quot;);</span>
+        }
+<span class="pc bpc" id="L355" title="1 of 2 branches missed.">        if (curly != 0) {</span>
+<span class="nc bnc" id="L356" title="All 2 branches missed.">            problems.add(curly &gt; 0 ? curly + &quot; '{' not closed&quot; : -curly + &quot; '}' too many&quot;);</span>
+        }
+<span class="fc bfc" id="L358" title="All 2 branches covered.">        return problems.isEmpty() ? &quot;check operators and quotes; strings are in \&quot;...\&quot; or '...'&quot;</span>
+<span class="fc" id="L359">            : String.join(&quot;, &quot;, problems);</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static void appendSource(StringBuilder sb, Diagnosis d) {
+<span class="fc" id="L365">        String source = null;</span>
+<span class="pc bpc" id="L366" title="1 of 4 branches missed.">        if (d.file != null &amp;&amp; d.line != null) {</span>
+<span class="fc" id="L367">            try (var lines = Files.lines(Path.of(d.file))) {</span>
+<span class="fc" id="L368">                source = lines.skip(d.line - 1L).findFirst().orElse(null);</span>
+<span class="nc" id="L369">            } catch (IOException | RuntimeException ex) {</span>
+<span class="nc" id="L370">                source = null;</span>
+<span class="pc" id="L371">            }</span>
+<span class="pc bpc" id="L372" title="1 of 2 branches missed.">        } else if (d.inline != null) {</span>
+<span class="fc" id="L373">            String[] lines = d.inline.split(&quot;\n&quot;, -1);</span>
+<span class="fc bfc" id="L374" title="All 2 branches covered.">            int index = d.line == null ? 0 : Math.min(Math.max(d.line - 1, 0), lines.length - 1);</span>
+<span class="fc" id="L375">            source = lines[index];</span>
+        }
+<span class="pc bpc" id="L377" title="1 of 2 branches missed.">        if (source == null) {</span>
+<span class="nc bnc" id="L378" title="All 2 branches missed.">            if (d.expression != null) {</span>
+<span class="nc" id="L379">                sb.append(&quot;    in ${&quot;).append(visible(d.expression)).append(&quot;}\n&quot;);</span>
+            }
+<span class="nc" id="L381">            return;</span>
+        }
+<span class="fc bfc" id="L383" title="All 2 branches covered.">        int from = d.col == null ? 0 : Math.max(0, d.col - 1);</span>
+<span class="fc" id="L384">        String expanded = visible(source);</span>
+<span class="fc" id="L385">        int start = -1;</span>
+<span class="fc" id="L386">        int length = 1;</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">        if (d.token != null) {</span>
+<span class="fc" id="L388">            String visibleBefore = visible(source.substring(0, Math.min(from, source.length())));</span>
+<span class="fc" id="L389">            start = expanded.indexOf(d.token, visibleBefore.length());</span>
+<span class="pc bpc" id="L390" title="1 of 2 branches missed.">            if (start &lt; 0) {</span>
+<span class="nc" id="L391">                start = expanded.indexOf(d.token);</span>
+            }
+<span class="fc" id="L393">            length = d.token.length();</span>
+        }
+<span class="fc bfc" id="L395" title="All 2 branches covered.">        if (start &lt; 0) {</span>
+<span class="fc" id="L396">            start = visible(source.substring(0, Math.min(from, source.length()))).length();</span>
+<span class="fc" id="L397">            length = 1;</span>
+        }
+<span class="fc" id="L399">        int offset = 0;</span>
+<span class="pc bpc" id="L400" title="1 of 2 branches missed.">        if (expanded.length() &gt; MAX_LINE) {</span>
+<span class="nc" id="L401">            offset = Math.max(0, Math.min(start - MAX_LINE / 3, expanded.length() - MAX_LINE));</span>
+<span class="nc bnc" id="L402" title="All 2 branches missed.">            expanded = (offset &gt; 0 ? &quot;...&quot; : &quot;&quot;) + expanded.substring(offset, Math.min(expanded.length(), offset + MAX_LINE))</span>
+<span class="nc bnc" id="L403" title="All 2 branches missed.">                + (offset + MAX_LINE &lt; expanded.length() ? &quot;...&quot; : &quot;&quot;);</span>
+<span class="nc bnc" id="L404" title="All 2 branches missed.">            start = start - offset + (offset &gt; 0 ? 3 : 0);</span>
+        }
+<span class="fc bfc" id="L406" title="All 2 branches covered.">        String number = d.line == null ? &quot;&quot; : String.valueOf(d.line);</span>
+<span class="fc" id="L407">        String gutter = &quot; &quot;.repeat(Math.max(4, number.length() + 2));</span>
+<span class="fc" id="L408">        sb.append(gutter, 0, gutter.length() - number.length()).append(number).append(&quot; | &quot;).append(expanded).append('\n');</span>
+<span class="fc" id="L409">        sb.append(gutter).append(&quot; | &quot;).append(&quot; &quot;.repeat(Math.max(0, start))).append(&quot;^&quot;.repeat(Math.max(1, length)))</span>
+<span class="fc" id="L410">            .append('\n');</span>
+<span class="fc" id="L411">    }</span>
+
+    /**
+     * @param text a line of a template
+     * @return the line with tabs expanded and control characters visible ({@code \e} for ESC)
+     */
+    static String visible(String text) {
+<span class="fc" id="L418">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L419" title="All 2 branches covered.">        for (char c : text.toCharArray()) {</span>
+<span class="fc bfc" id="L420" title="All 2 branches covered.">            if (c == '\t') {</span>
+<span class="fc" id="L421">                sb.append(&quot;    &quot;);</span>
+<span class="fc bfc" id="L422" title="All 2 branches covered.">            } else if (c == '\u001B') {</span>
+<span class="fc" id="L423">                sb.append(&quot;\\e&quot;);</span>
+<span class="fc bfc" id="L424" title="All 2 branches covered.">            } else if (c == '\r') {</span>
+                // dropped: Windows line ends
+<span class="fc bfc" id="L426" title="All 2 branches covered.">            } else if (Character.isISOControl(c)) {</span>
+<span class="fc" id="L427">                sb.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
+            } else {
+<span class="fc" id="L429">                sb.append(c);</span>
+            }
+        }
+<span class="fc" id="L432">        return sb.toString();</span>
+    }
+
+    private static &lt;T extends Throwable&gt; T find(List&lt;Throwable&gt; chain, Class&lt;T&gt; type) {
+<span class="fc bfc" id="L436" title="All 2 branches covered.">        for (Throwable t : chain) {</span>
+<span class="fc bfc" id="L437" title="All 2 branches covered.">            if (type.isInstance(t)) {</span>
+<span class="fc" id="L438">                return type.cast(t);</span>
+            }
+<span class="fc" id="L440">        }</span>
+<span class="fc" id="L441">        return null;</span>
+    }
+
+    private static Throwable firstWith(List&lt;Throwable&gt; chain, String text) {
+<span class="fc" id="L445">        return chain.stream().filter(t -&gt; String.valueOf(t.getMessage()).contains(text)).findFirst()</span>
+<span class="fc" id="L446">            .orElse(chain.get(chain.size() - 1));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

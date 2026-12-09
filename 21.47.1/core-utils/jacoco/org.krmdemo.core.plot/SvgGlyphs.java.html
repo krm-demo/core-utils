@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SvgGlyphs.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">SvgGlyphs.java</span></div><h1>SvgGlyphs.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The outlines of the letters that {@link LaTeXSvg} draws: Latin Modern (the OpenType Computer Modern of LaTeX, GUST
+ * Font License) and the matching AMS Computer Modern Cyrillic (SIL Open Font License). An SVG made with them has no
+ * text and refers to no font: every letter is a {@code &lt;path&gt;}, so it looks the same in every browser, on GitHub, in
+ * Inkscape and in a PDF.
+ * &lt;p&gt;
+ * The table {@code glyphs/latin-modern.glyphs} is made by {@code core-utils/src/fonts/make_glyphs.py}.
+ */
+final class SvgGlyphs {
+
+    /** upright: Latin Modern Math, Cyrillic from AMS wncyr10 */
+    static final String RM = &quot;rm&quot;;
+    /** math italic: {@code x} is drawn as U+1D465 */
+    static final String IT = &quot;it&quot;;
+    /** bold: LM Roman 10 Bold, AMS wncyb10 */
+    static final String BF = &quot;bf&quot;;
+
+    /**
+     * One glyph, in 1/1000 em, y down, the origin on the baseline.
+     *
+     * @param advance the width
+     * @param x0      the left of the ink
+     * @param y0      the top of the ink (negative above the baseline)
+     * @param x1      the right of the ink
+     * @param y1      the bottom of the ink
+     * @param ops     path commands: M L C Q Z
+     * @param coords  their coordinates, in order
+     */
+<span class="fc" id="L42">    record Glyph(int advance, int x0, int y0, int x1, int y1, char[] ops, int[] coords) {</span>
+    }
+
+<span class="fc" id="L45">    private static final Map&lt;String, Glyph&gt; GLYPHS = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L46">    private static final List&lt;Glyph&gt; RADICALS = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L47">    private static final Map&lt;String, Integer&gt; CONSTANTS = new HashMap&lt;&gt;();</span>
+
+    static {
+<span class="fc" id="L50">        try (InputStream in = SvgGlyphs.class.getResourceAsStream(&quot;glyphs/latin-modern.glyphs&quot;)) {</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">            if (in == null) {</span>
+<span class="nc" id="L52">                throw new IllegalStateException(&quot;glyphs/latin-modern.glyphs is not on the class path&quot;);</span>
+            }
+<span class="fc" id="L54">            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (String line = reader.readLine(); line != null; line = reader.readLine()) {</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">                if (line.isBlank() || line.startsWith(&quot;#&quot;)) {</span>
+<span class="fc" id="L57">                    continue;</span>
+                }
+<span class="fc" id="L59">                String[] t = line.split(&quot; &quot;);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">                if (t[0].equals(&quot;const&quot;)) {</span>
+<span class="fc" id="L61">                    CONSTANTS.put(t[1], Integer.parseInt(t[2]));</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                } else if (t[0].equals(&quot;rad&quot;)) {</span>
+<span class="fc" id="L63">                    RADICALS.add(parse(t));</span>
+                } else {
+<span class="fc" id="L65">                    GLYPHS.put(t[0] + Integer.parseInt(t[1], 16), parse(t));</span>
+                }
+            }
+<span class="nc" id="L68">        } catch (IOException e) {</span>
+<span class="nc" id="L69">            throw new UncheckedIOException(e);</span>
+<span class="fc" id="L70">        }</span>
+<span class="fc" id="L71">    }</span>
+
+    private SvgGlyphs() {
+    }
+
+    private static Glyph parse(String[] t) {
+<span class="fc" id="L77">        int n = t.length - 7;</span>
+<span class="fc" id="L78">        StringBuilder ops = new StringBuilder();</span>
+<span class="fc" id="L79">        int[] coords = new int[n];</span>
+<span class="fc" id="L80">        int k = 0;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 7; i &lt; t.length; i++) {</span>
+<span class="fc" id="L82">            String s = t[i];</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">            if (!s.isEmpty() &amp;&amp; Character.isLetter(s.charAt(0))) {</span>
+<span class="fc" id="L84">                ops.append(s.charAt(0));</span>
+<span class="fc" id="L85">                s = s.substring(1);</span>
+            }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (!s.isEmpty()) {</span>
+<span class="fc" id="L88">                coords[k++] = Integer.parseInt(s);</span>
+            }
+        }
+<span class="fc" id="L91">        return new Glyph(Integer.parseInt(t[2]), Integer.parseInt(t[3]), Integer.parseInt(t[4]),</span>
+<span class="fc" id="L92">            Integer.parseInt(t[5]), Integer.parseInt(t[6]), ops.toString().toCharArray(), java.util.Arrays.copyOf(coords, k));</span>
+    }
+
+    /**
+     * @param set       {@link #RM}, {@link #IT} or {@link #BF}
+     * @param codePoint a character
+     * @return its glyph, or {@code null} when the fonts have none
+     */
+    static Glyph get(String set, int codePoint) {
+<span class="fc" id="L101">        return GLYPHS.get(set + codePoint);</span>
+    }
+
+    /**
+     * @param codePoint a character
+     * @return its monospace glyph from DejaVu Sans Mono (Greek, Cyrillic, arrows, symbols, dingbats), scaled to the
+     *         advance of LM Mono 10, or {@code null}; the file is read the first time a terminal picture needs it
+     */
+    static Glyph monoSymbol(int codePoint) {
+<span class="fc" id="L110">        return MonoSymbols.GLYPHS.get(codePoint);</span>
+    }
+
+    /** the glyphs of dejavu-mono.glyphs (made by core-utils/src/fonts/make_mono_symbols.py), read on first use */
+    private static final class MonoSymbols {
+<span class="fc" id="L115">        static final Map&lt;Integer, Glyph&gt; GLYPHS = new HashMap&lt;&gt;();</span>
+
+        static {
+<span class="fc" id="L118">            try (InputStream in = SvgGlyphs.class.getResourceAsStream(&quot;glyphs/dejavu-mono.glyphs&quot;)) {</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (in == null) {</span>
+<span class="nc" id="L120">                    throw new IllegalStateException(&quot;glyphs/dejavu-mono.glyphs is not on the class path&quot;);</span>
+                }
+<span class="fc" id="L122">                BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                for (String line = reader.readLine(); line != null; line = reader.readLine()) {</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">                    if (!line.isBlank() &amp;&amp; !line.startsWith(&quot;#&quot;)) {</span>
+<span class="fc" id="L125">                        String[] t = line.split(&quot; &quot;);</span>
+<span class="fc" id="L126">                        GLYPHS.put(Integer.parseInt(t[1], 16), parse(t));</span>
+                    }
+                }
+<span class="nc" id="L129">            } catch (IOException e) {</span>
+<span class="nc" id="L130">                throw new UncheckedIOException(e);</span>
+<span class="fc" id="L131">            }</span>
+<span class="fc" id="L132">        }</span>
+    }
+
+    /** @return the radical sign, from the text size up (each one taller) */
+    static List&lt;Glyph&gt; radicals() {
+<span class="fc" id="L137">        return RADICALS;</span>
+    }
+
+    /**
+     * @param name a constant of the MATH table of Latin Modern Math, like {@code SuperscriptShiftUp}
+     * @return its value in em
+     */
+    static double constant(String name) {
+<span class="fc" id="L145">        Integer v = CONSTANTS.get(name);</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (v == null) {</span>
+<span class="nc" id="L147">            throw new IllegalArgumentException(&quot;no MATH constant &quot; + name);</span>
+        }
+<span class="fc" id="L149">        return v / 1000.0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

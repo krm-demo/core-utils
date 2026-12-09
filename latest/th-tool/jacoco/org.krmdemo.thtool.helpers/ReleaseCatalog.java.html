@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReleaseCatalog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool.helpers</a> &gt; <span class="el_source">ReleaseCatalog.java</span></div><h1>ReleaseCatalog.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool.helpers;
+
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.krmdemo.core.time.LinkedDateTimePartsMap;
+import org.krmdemo.core.dump.DumpUtils;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.SequencedMap;
+
+/**
+ * This class represents the 2-level hierarchy of &lt;b&gt;{@code git}&lt;/b&gt;-commits
+ * based on sequences of INTERNAL-releases and PUBLIC-releases,
+ * which are organized as &lt;b&gt;{@code git}&lt;/b&gt;-tags to concrete specific commits.
+ */
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
+@JsonPropertyOrder({
+    &quot;current-snapshot-group&quot;,
+    &quot;current-minor-groups&quot;,
+    &quot;major-groups&quot;
+})
+public class ReleaseCatalog extends GitLogInfo {
+
+<span class="fc" id="L27">    private CommitGroupMajor currentMajor = new CommitGroupMajor();</span>
+<span class="fc" id="L28">    private final SequencedMap&lt;VersionTag, CommitGroupMajor&gt; majorGroupsMap = new LinkedHashMap&lt;&gt;();</span>
+
+    public ReleaseCatalog(SequencedMap&lt;String, CommitInfo&gt; commitsMap) {
+<span class="fc" id="L31">        super(commitsMap);</span>
+<span class="fc" id="L32">        commitsMap.sequencedEntrySet().reversed().forEach(entry -&gt; {</span>
+<span class="fc" id="L33">            VersionTag tag = entry.getValue().versionTag;</span>
+<span class="fc" id="L34">            String lastLine = currentMajor.lastLine();</span>
+<span class="fc bfc" id="L35" title="All 6 branches covered.">            if (tag != null &amp;&amp; !tag.isPublicRelease()</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                    &amp;&amp; lastLine != null &amp;&amp; !lastLine.equals(tag.line())) {</span>
+                // a release of the next line: the previous line is complete (there are no separate public tags
+                // any more - a public release promotes one of the internal releases of its line)
+<span class="fc" id="L39">                CommitGroupMajor next = currentMajor.closeLine();</span>
+<span class="fc" id="L40">                majorGroupsMap.putFirst(currentMajor.versionTag(), currentMajor);</span>
+<span class="fc" id="L41">                currentMajor = next;</span>
+            }
+<span class="fc" id="L43">            currentMajor.acceptCommit(entry.getValue());</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (!currentMajor.isFinalized()) {</span>
+<span class="fc" id="L45">                return;</span>
+            }
+<span class="fc" id="L47">            majorGroupsMap.putFirst(currentMajor.versionTag(), currentMajor);</span>
+<span class="fc" id="L48">            currentMajor = new CommitGroupMajor();</span>
+<span class="fc" id="L49">        });</span>
+<span class="fc" id="L50">    }</span>
+
+    @JsonIgnore
+    public CommitGroupMinor getSnapshotGroup() {
+<span class="fc" id="L54">        return currentMajor.currentMinor();</span>
+    }
+
+    @JsonIgnore
+    public LinkedDateTimePartsMap.LinkedParts getSnapshotLinkedParts() {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        return getSnapshotGroup().isEmpty() ? null : linkedParts(getSnapshotGroup().finalCommit());</span>
+    }
+
+    @JsonIgnore
+    public String getSnapshotYearAndMonth() {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        return getSnapshotLinkedParts() == null ? null : getSnapshotLinkedParts().getYearAndMonth();</span>
+    }
+
+    @JsonIgnore
+    public String getSnapshotDayOfMonthAndWeek() {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        return getSnapshotLinkedParts() == null ? null : getSnapshotLinkedParts().getDayOfMonthAndWeek();</span>
+    }
+
+    @JsonIgnore
+    public String getSnapshotHoursMinutes() {
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        return getSnapshotLinkedParts() == null ? null : getSnapshotLinkedParts().getHoursMinutes();</span>
+    }
+
+    @JsonIgnore
+    public CommitGroupMinor getFinalMinor() {
+<span class="fc" id="L79">        return currentMajor.finalMinor();</span>
+    }
+
+    @JsonIgnore
+    public CommitGroupMajor getFinalMajor() {
+        // the newest group that ends with a public release (a closed line ends with an internal one)
+<span class="fc" id="L85">        return majorGroupsMap.values().stream()</span>
+<span class="fc" id="L86">            .filter(group -&gt; group.versionTag().isPublicRelease())   // a group in the map is always finalized</span>
+<span class="fc" id="L87">            .findFirst()</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            .orElse(majorGroupsMap.isEmpty() ? null : majorGroupsMap.firstEntry().getValue());</span>
+    }
+
+    @JsonGetter(&quot;current-snapshot-group&quot;)
+    public CommitGroupMinor current() {
+<span class="fc" id="L93">        return currentMajor.current();</span>
+    }
+
+    @JsonGetter(&quot;current-minor-groups&quot;)
+    public Collection&lt;CommitGroupMinor&gt; getMinorGroups() {
+<span class="fc" id="L98">        return currentMajor.getMinorGroups();</span>
+    }
+
+    @JsonGetter(&quot;major-groups&quot;)
+    public Collection&lt;CommitGroupMajor&gt; getMajorGroups() {
+<span class="fc" id="L103">        return majorGroupsMap.values();</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L108">        return DumpUtils.dumpAsYamlTxt(this);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

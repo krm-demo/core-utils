@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThToolHelp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">th-tool JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">th-tool</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.thtool</a> &gt; <span class="el_source">ThToolHelp.java</span></div><h1>ThToolHelp.java</h1><pre class="source lang-java linenums">package org.krmdemo.thtool;
+
+import org.krmdemo.thtool.cu.CuRegistry;
+import picocli.CommandLine;
+import picocli.CommandLine.Help.Ansi;
+import picocli.CommandLine.Model.OptionSpec;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.UnmatchedArgumentException;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import static picocli.CommandLine.Model.UsageMessageSpec.*;
+
+/**
+ * The help and the errors of the command line: the same look for every command.
+ * &lt;ul&gt;
+ *     &lt;li&gt;the help of {@code th-tool} adds the variables of templates, the examples ({@link ThToolExamples}),
+ *     the exit codes and links; the help of a command adds its examples;&lt;/li&gt;
+ *     &lt;li&gt;a wrong command line is one short message, {@code did you mean ...?}, the synopsis and how to get help
+ *     (never the whole help instead of an error);&lt;/li&gt;
+ *     &lt;li&gt;an error while running is the report of {@link ThToolException}.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Colors are on for a terminal, unless {@code --color=never} or the environment variable {@code NO_COLOR}.
+ */
+public final class ThToolHelp {
+
+    /** the width of the help when the terminal does not tell its own (and of the help in the README) */
+    public static final int WIDTH = 100;
+
+    /** where the README of th-tool is */
+    public static final String README_URL = &quot;https://github.com/krm-demo/core-utils/tree/main/th-tool&quot;;
+
+    /** the guide for people new to JBang */
+    public static final String JBANG_URL = &quot;https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md&quot;;
+
+    static final String SECTION_TITLE = &quot;thTitle&quot;;
+    static final String SECTION_VARIABLES = &quot;thVariables&quot;;
+    static final String SECTION_EXAMPLES = &quot;thExamples&quot;;
+    static final String SECTION_LINKS = &quot;thLinks&quot;;
+
+    private ThToolHelp() {
+    }
+
+    // ------------------------------------------- colors -------------------------------------------
+
+    /**
+     * @param args the command line
+     * @return the colors that it asks for: {@code --color=always|never}, else on for a terminal without {@code NO_COLOR}
+     */
+    public static Ansi ansi(String... args) {
+<span class="fc" id="L56">        String when = &quot;auto&quot;;</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        for (int i = 0; i &lt; args.length &amp;&amp; !&quot;--&quot;.equals(args[i]); i++) {</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (args[i].startsWith(&quot;--color=&quot;)) {</span>
+<span class="fc" id="L59">                when = args[i].substring(&quot;--color=&quot;.length());</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">            } else if (&quot;--color&quot;.equals(args[i]) &amp;&amp; i + 1 &lt; args.length) {</span>
+<span class="fc" id="L61">                when = args[i + 1];</span>
+            }
+        }
+<span class="fc bfc" id="L64" title="All 3 branches covered.">        return switch (when) {</span>
+<span class="fc" id="L65">            case &quot;always&quot; -&gt; Ansi.ON;</span>
+<span class="fc" id="L66">            case &quot;never&quot; -&gt; Ansi.OFF;</span>
+            default -&gt; {
+<span class="fc" id="L68">                String noColor = System.getenv(&quot;NO_COLOR&quot;);</span>
+<span class="pc bpc" id="L69" title="4 of 6 branches missed.">                yield noColor != null &amp;&amp; !noColor.isEmpty() ? Ansi.OFF : ThToolTerminal.colorsShow() ? Ansi.ON : Ansi.OFF;</span>
+            }
+        };
+    }
+
+    static String style(Ansi ansi, String text, int... codes) {
+<span class="pc bpc" id="L75" title="2 of 6 branches missed.">        if (!ansi.enabled() || codes.length == 0 || text.isEmpty()) {</span>
+<span class="fc" id="L76">            return text;</span>
+        }
+<span class="fc" id="L78">        StringBuilder sb = new StringBuilder(&quot;\u001B[&quot;);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 0; i &lt; codes.length; i++) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            sb.append(i == 0 ? &quot;&quot; : &quot;;&quot;).append(codes[i]);</span>
+        }
+<span class="fc" id="L82">        return sb.append('m').append(text).append(&quot;\u001B[0m&quot;).toString();</span>
+    }
+
+    private static final int BOLD = 1;
+    private static final int FAINT = 2;
+    private static final int RED = 31;
+    private static final int GREEN = 32;
+    private static final int YELLOW = 33;
+    private static final int BLUE = 34;
+
+    // ------------------------------------------- help ---------------------------------------------
+
+    /**
+     * @param cmd  the command line of th-tool
+     * @param ansi its colors
+     */
+    static void configure(CommandLine cmd, Ansi ansi) {
+<span class="nc" id="L99">        configure(cmd, ansi, false);</span>
+<span class="nc" id="L100">    }</span>
+
+    /**
+     * @param cmd      the command line of th-tool
+     * @param ansi     its colors
+     * @param examples the help with every example and its whole output ({@code --help-ex}), not only a pointer to it
+     */
+    static void configure(CommandLine cmd, Ansi ansi, boolean examples) {
+<span class="fc" id="L108">        cmd.setColorScheme(CommandLine.Help.defaultColorScheme(ansi));</span>
+<span class="fc" id="L109">        cmd.setUsageHelpWidth(WIDTH);</span>
+<span class="fc" id="L110">        cmd.setUsageHelpAutoWidth(true);</span>
+<span class="fc" id="L111">        configureHelp(cmd, true, examples);</span>
+<span class="fc" id="L112">        cmd.getSubcommands().values().forEach(sub -&gt; configureHelp(sub, false, examples));</span>
+<span class="fc" id="L113">    }</span>
+
+    private static void configureHelp(CommandLine cmd, boolean main, boolean withExamples) {
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        String name = main ? ThToolExamples.MAIN : cmd.getCommandName();</span>
+<span class="fc" id="L117">        Map&lt;String, CommandLine.IHelpSectionRenderer&gt; sections = cmd.getHelpSectionMap();</span>
+<span class="fc" id="L118">        List&lt;String&gt; keys = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (main) {</span>
+            // no version here: the help is repeated word for word in the README (th-tool --version tells it)
+<span class="fc" id="L121">            sections.put(SECTION_TITLE, help -&gt; style(help.colorScheme().ansi(), &quot;th-tool&quot;, BOLD)</span>
+                + &quot; - Thymeleaf templates and expressions on the command line\n&quot;);
+<span class="fc" id="L123">            keys.add(SECTION_TITLE);</span>
+        }
+<span class="fc" id="L125">        keys.addAll(List.of(SECTION_KEY_HEADER_HEADING, SECTION_KEY_HEADER, SECTION_KEY_SYNOPSIS_HEADING,</span>
+            SECTION_KEY_SYNOPSIS, SECTION_KEY_DESCRIPTION_HEADING, SECTION_KEY_DESCRIPTION));
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (main) {</span>
+<span class="fc" id="L128">            keys.addAll(List.of(SECTION_KEY_COMMAND_LIST_HEADING, SECTION_KEY_COMMAND_LIST));</span>
+        }
+<span class="fc" id="L130">        keys.addAll(List.of(SECTION_KEY_PARAMETER_LIST_HEADING, SECTION_KEY_PARAMETER_LIST,</span>
+            SECTION_KEY_OPTION_LIST_HEADING, SECTION_KEY_OPTION_LIST));
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (!main) {</span>
+            // a command: [OPTIONS] in the synopsis, and its own options apart from those of th-tool
+<span class="fc" id="L134">            cmd.getCommandSpec().usageMessage().abbreviateSynopsis(true);</span>
+<span class="fc" id="L135">            boolean helpCommand = cmd.getCommandSpec().userObject() instanceof CommandLine.HelpCommand;</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">            sections.put(SECTION_KEY_OPTION_LIST, help -&gt; optionsOfCommand(help, !helpCommand));</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (helpCommand) {</span>
+<span class="fc" id="L138">                cmd.getCommandSpec().usageMessage()</span>
+<span class="fc" id="L139">                    .header(&quot;Show the help of th-tool or of a command, like: th-tool help eval&quot;);</span>
+            }
+        }
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (main) {</span>
+<span class="fc" id="L143">            sections.put(SECTION_VARIABLES, help -&gt; variables(help.colorScheme().ansi()));</span>
+<span class="fc" id="L144">            keys.add(SECTION_VARIABLES);</span>
+        }
+<span class="fc bfc" id="L146" title="All 4 branches covered.">        if (withExamples &amp;&amp; !ThToolExamples.of(name).isEmpty()) {</span>
+<span class="fc" id="L147">            sections.put(SECTION_EXAMPLES, help -&gt; examples(help.colorScheme().ansi(), name)</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                + (main ? moreExamples(help.colorScheme().ansi(), help.commandSpec()) : &quot;&quot;));</span>
+<span class="fc" id="L149">            keys.add(SECTION_EXAMPLES);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        } else if (main) {</span>
+<span class="fc" id="L151">            sections.put(SECTION_EXAMPLES, help -&gt; starters(help.colorScheme().ansi(), help.commandSpec()));</span>
+<span class="fc" id="L152">            keys.add(SECTION_EXAMPLES);</span>
+        }
+<span class="fc" id="L154">        keys.addAll(List.of(SECTION_KEY_EXIT_CODE_LIST_HEADING, SECTION_KEY_EXIT_CODE_LIST,</span>
+            SECTION_KEY_FOOTER_HEADING, SECTION_KEY_FOOTER));
+<span class="fc" id="L156">        sections.put(SECTION_LINKS, help -&gt; links(help.colorScheme().ansi(), main, withExamples, name));</span>
+<span class="fc" id="L157">        keys.add(SECTION_LINKS);</span>
+<span class="fc" id="L158">        cmd.setHelpSectionKeys(keys);</span>
+<span class="fc" id="L159">    }</span>
+
+    private static String optionsOfCommand(CommandLine.Help help, boolean withInherited) {
+<span class="fc" id="L162">        List&lt;OptionSpec&gt; options = help.commandSpec().options();</span>
+<span class="pc bpc" id="L163" title="1 of 4 branches missed.">        List&lt;OptionSpec&gt; own = options.stream().filter(o -&gt; !o.inherited() &amp;&amp; !o.hidden()).toList();</span>
+<span class="pc bpc" id="L164" title="1 of 4 branches missed.">        List&lt;OptionSpec&gt; inherited = options.stream().filter(o -&gt; o.inherited() &amp;&amp; !o.hidden()).toList();</span>
+<span class="fc" id="L165">        StringBuilder sb = new StringBuilder(</span>
+<span class="fc" id="L166">            help.optionListExcludingGroups(own, help.createDefaultLayout(), null, help.createDefaultParamLabelRenderer()));</span>
+<span class="pc bpc" id="L167" title="2 of 4 branches missed.">        if (withInherited &amp;&amp; !inherited.isEmpty()) {</span>
+<span class="fc" id="L168">            sb.append(heading(help.colorScheme().ansi(), &quot;Options of th-tool (before or after the command):&quot;));</span>
+<span class="fc" id="L169">            sb.append(help.optionListExcludingGroups(inherited, help.createDefaultLayout(), null,</span>
+<span class="fc" id="L170">                help.createDefaultParamLabelRenderer()));</span>
+        }
+<span class="fc" id="L172">        return sb.toString();</span>
+    }
+
+    private static String heading(Ansi ansi, String text) {
+<span class="fc" id="L176">        return &quot;\n&quot; + style(ansi, text, BOLD) + &quot;\n&quot;;</span>
+    }
+
+    static String variables(Ansi ansi) {
+<span class="fc" id="L180">        String[][] rows = {</span>
+            {&quot;cu&quot;, &quot;utility methods: cu.capitalize(\&quot;text\&quot;), cu.latex(\&quot;x^2\&quot;), cu.splitWordsList(\&quot;a b\&quot;),&quot;},
+            {&quot;&quot;, &quot;the environment: cu.env.HOME, system properties: cu.sys[\&quot;java.version\&quot;], the runtime: cu.rt;&quot;},
+            {&quot;&quot;, &quot;all of it, with signatures: th-tool eval cu.help&quot;},
+            {&quot;files&quot;, &quot;files and globs: files.list(\&quot;docs/**/*.md\&quot;), files.json(\&quot;data.json\&quot;), files.yaml(\&quot;a.yaml\&quot;), files.xml(\&quot;pom.xml\&quot;), files.text(\&quot;a.txt\&quot;)&quot;},
+            {&quot;md&quot;, &quot;Markdown as HTML: md.file(\&quot;README.md\&quot;), md.html(\&quot;**bold**\&quot;)&quot;},
+            {&quot;git&quot;, &quot;the history of files in git: git.pathHistory(\&quot;docs/*.md\&quot;).last&quot;},
+            {&quot;tth&quot;, &quot;the template being rendered: tth.inputFile, tth.inputLang&quot;},
+            {&quot;NAME&quot;, &quot;your own variables: --var-file, --var-res, --vars-dir&quot;},
+        };
+<span class="fc" id="L190">        StringBuilder sb = new StringBuilder(heading(ansi, &quot;Variables in expressions and templates:&quot;));</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        for (String[] row : rows) {</span>
+<span class="fc" id="L192">            sb.append(&quot;  &quot;).append(style(ansi, String.format(&quot;%-6s&quot;, row[0]), BLUE)).append(' ').append(row[1]).append('\n');</span>
+        }
+<span class="fc" id="L194">        sb.append(&quot;An expression is the inside of ${...} in a template (Thymeleaf, OGNL); strings are \&quot;...\&quot; or '...'.\n&quot;);</span>
+<span class="fc" id="L195">        sb.append(&quot;In a shell, put it in single quotes, with double quotes inside: &quot;)</span>
+<span class="fc" id="L196">            .append(style(ansi, &quot;th-tool eval 'cu.env(\&quot;HOME\&quot;)'&quot;, BOLD)).append('\n');</span>
+<span class="fc" id="L197">        return sb.toString();</span>
+    }
+
+    /**
+     * @param ansi        the colors
+     * @param commandName {@code th-tool} or the name of a command
+     * @return the section of the examples in its help
+     */
+    static String examples(Ansi ansi, String commandName) {
+<span class="fc" id="L206">        StringBuilder sb = new StringBuilder(heading(ansi, &quot;Examples:&quot;));</span>
+<span class="fc" id="L207">        String sep = &quot;&quot;;</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        for (ThToolExamples.Example ex : ThToolExamples.of(commandName)) {</span>
+<span class="fc" id="L209">            sb.append(sep);</span>
+<span class="fc" id="L210">            sep = &quot;\n&quot;;</span>
+<span class="fc" id="L211">            sb.append(&quot;  &quot;).append(style(ansi, &quot;# &quot; + ex.comment(), FAINT)).append('\n');</span>
+<span class="fc" id="L212">            sb.append(&quot;  &quot;).append(style(ansi, &quot;$ &quot; + ex.command(), BOLD)).append('\n');</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (!ex.output().isEmpty()) {</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                for (String line : ex.output().split(&quot;\n&quot;, -1)) {</span>
+<span class="fc" id="L215">                    sb.append(&quot;  &quot;).append(style(ansi, line, GREEN)).append('\n');</span>
+                }
+            }
+<span class="fc bfc" id="L218" title="All 4 branches covered.">            if (ex.file() != null &amp;&amp; ex.output().isEmpty()) {</span>
+<span class="fc" id="L219">                sb.append(&quot;  &quot;).append(style(ansi, &quot;wrote &quot; + ex.file(), FAINT)).append('\n');</span>
+            }
+<span class="fc" id="L221">        }</span>
+<span class="fc" id="L222">        return sb.toString();</span>
+    }
+
+    /**
+     * The few examples of {@code th-tool --help}: command lines only, then where the others are.
+     */
+    private static String starters(Ansi ansi, CommandLine.Model.CommandSpec spec) {
+<span class="fc" id="L229">        StringBuilder sb = new StringBuilder(heading(ansi, &quot;Examples:&quot;));</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        for (ThToolExamples.Example ex : ThToolExamples.of(ThToolExamples.STARTER)) {</span>
+<span class="fc" id="L231">            sb.append(&quot;  &quot;).append(style(ansi, &quot;$ &quot; + MAIN + &quot; &quot; + ex.argsLine(), BOLD)).append('\n');</span>
+<span class="fc" id="L232">        }</span>
+<span class="fc" id="L233">        String more = MAIN + &quot; --help-ex&quot;;</span>
+<span class="fc" id="L234">        String count = &quot; (help with &quot; + ThToolExamples.of(ThToolExamples.MAIN).size() + &quot; examples), &quot;;</span>
+<span class="fc" id="L235">        sb.append(&quot;\n  More: &quot;).append(style(ansi, more, BOLD)).append(count);</span>
+<span class="fc" id="L236">        int indent = &quot;  More: &quot;.length();</span>
+<span class="fc" id="L237">        return sb.append(commandCounts(ansi, spec, indent, indent + more.length() + count.length() - 1))</span>
+<span class="fc" id="L238">            .append('\n').toString();</span>
+    }
+
+    /** after the examples of {@code th-tool --help-ex}: how many more each command has */
+    private static String moreExamples(Ansi ansi, CommandLine.Model.CommandSpec spec) {
+<span class="fc" id="L243">        String start = &quot;\nMore in the help of each command: &quot;;</span>
+<span class="fc" id="L244">        return start + commandCounts(ansi, spec, 2, start.length() - 1) + &quot;\n&quot;;</span>
+    }
+
+    /**
+     * @return {@code th-tool eval --help-ex (22), process (3), ...}, wrapped at the width of the help
+     */
+    private static String commandCounts(Ansi ansi, CommandLine.Model.CommandSpec spec, int indent, int column) {
+<span class="fc" id="L251">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L252">        int width = column;</span>
+<span class="fc" id="L253">        boolean first = true;</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        for (String command : commandsWithExamples(spec)) {</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">            String item = first ? MAIN + &quot; &quot; + command + &quot; --help-ex&quot; : command;</span>
+<span class="fc" id="L256">            String count = &quot; (&quot; + ThToolExamples.of(command).size() + &quot;)&quot;;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (!first) {</span>
+<span class="fc" id="L258">                sb.append(',');</span>
+<span class="fc" id="L259">                width++;</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                if (width + 1 + item.length() + count.length() &gt; WIDTH - 2) {</span>
+<span class="fc" id="L261">                    sb.append('\n').append(&quot; &quot;.repeat(indent));</span>
+<span class="fc" id="L262">                    width = indent;</span>
+                } else {
+<span class="fc" id="L264">                    sb.append(' ');</span>
+<span class="fc" id="L265">                    width++;</span>
+                }
+            }
+<span class="fc" id="L268">            sb.append(style(ansi, item, BOLD)).append(count);</span>
+<span class="fc" id="L269">            width += item.length() + count.length();</span>
+<span class="fc" id="L270">            first = false;</span>
+<span class="fc" id="L271">        }</span>
+<span class="fc" id="L272">        return sb.toString();</span>
+    }
+
+    private static List&lt;String&gt; commandsWithExamples(CommandLine.Model.CommandSpec spec) {
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        return spec.subcommands().keySet().stream().filter(c -&gt; !ThToolExamples.of(c).isEmpty()).toList();</span>
+    }
+
+    private static final String MAIN = ThToolExamples.MAIN;
+
+    private static String links(Ansi ansi, boolean main, boolean withExamples, String name) {
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        if (!main) {</span>
+<span class="fc" id="L283">            int n = ThToolExamples.of(name).size();</span>
+<span class="pc bpc" id="L284" title="1 of 4 branches missed.">            String more = withExamples || n == 0</span>
+<span class="fc" id="L285">                ? style(ansi, MAIN + &quot; --help&quot;, BOLD) + &quot; (the variables of templates and every command)&quot;</span>
+<span class="fc" id="L286">                : style(ansi, MAIN + &quot; &quot; + name + &quot; --help-ex&quot;, BOLD) + &quot; (help with &quot; + n</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                    + (n == 1 ? &quot; example&quot; : &quot; examples&quot;) + &quot; and their output)&quot;;</span>
+<span class="fc" id="L288">            return &quot;\nMore: &quot; + more + &quot;\n      &quot; + README_URL + &quot;\n&quot;;</span>
+        }
+<span class="fc" id="L290">        return &quot;\nMore: &quot; + README_URL + &quot;\n&quot; + &quot;New to JBang? &quot; + JBANG_URL + &quot;\n&quot;;</span>
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help without colors, at the width of the README, exactly as {@code --help} prints it
+     */
+    public static String plainHelp(String... commandPath) {
+<span class="fc" id="L298">        return help(Ansi.OFF, false, commandPath);</span>
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with every example and its output, without colors, as {@code --help-ex} prints it
+     */
+    public static String plainHelpEx(String... commandPath) {
+<span class="fc" id="L306">        return help(Ansi.OFF, true, commandPath);</span>
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with every example and its output, with ANSI colors
+     */
+    public static String coloredHelpEx(String... commandPath) {
+<span class="nc" id="L314">        return help(Ansi.ON, true, commandPath);</span>
+    }
+
+    /**
+     * @param commandPath empty for th-tool, or the name of a command
+     * @return the help with ANSI colors, at the width of the README, as {@code --color always --help} prints it
+     */
+    public static String coloredHelp(String... commandPath) {
+<span class="fc" id="L322">        return help(Ansi.ON, false, commandPath);</span>
+    }
+
+    private static String help(Ansi ansi, boolean examples, String... commandPath) {
+<span class="fc" id="L326">        CommandLine cmd = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), ansi, examples);</span>
+<span class="fc" id="L327">        cmd.setUsageHelpAutoWidth(false);</span>
+<span class="fc" id="L328">        cmd.setUsageHelpWidth(WIDTH);</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        for (String name : commandPath) {</span>
+<span class="fc" id="L330">            cmd = cmd.getSubcommands().get(name);</span>
+        }
+<span class="fc" id="L332">        StringWriter sw = new StringWriter();</span>
+<span class="fc" id="L333">        cmd.usage(new PrintWriter(sw), ansi);</span>
+<span class="fc" id="L334">        return sw.toString().replace(&quot;\r\n&quot;, &quot;\n&quot;);  // for the docs: the same on every system</span>
+    }
+
+    // ------------------------------------------- errors -------------------------------------------
+
+    /**
+     * A wrong command line: an unknown command or option, a missing or a wrong value.
+     *
+     * @param ex   what picocli found
+     * @param args the command line
+     * @return {@value ThToolException#EXIT_USAGE}
+     */
+    static int onWrongCommandLine(ParameterException ex, String[] args) {
+<span class="fc" id="L347">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc" id="L348">        Ansi ansi = cmd.getColorScheme().ansi();</span>
+<span class="fc" id="L349">        PrintWriter err = cmd.getErr();</span>
+<span class="fc" id="L350">        err.println(style(ansi, &quot;error:&quot;, BOLD, RED) + &quot; &quot; + message(ex));</span>
+<span class="fc" id="L351">        List&lt;String&gt; suggestions = suggestions(ex);</span>
+<span class="fc bfc" id="L352" title="All 2 branches covered.">        if (!suggestions.isEmpty()) {</span>
+<span class="fc" id="L353">            err.println(&quot;  &quot; + style(ansi, &quot;did you mean:&quot;, BOLD) + &quot; &quot; + style(ansi, String.join(&quot; or &quot;, suggestions), YELLOW) + &quot;?&quot;);</span>
+        }
+<span class="fc" id="L355">        String dashed = dashedArgument(ex, args);</span>
+<span class="fc bfc" id="L356" title="All 2 branches covered.">        if (dashed != null) {</span>
+<span class="fc" id="L357">            err.println(&quot;  &quot; + style(ansi, &quot;hint:&quot;, BOLD, YELLOW) + &quot; '&quot; + dashed + &quot;' is taken for an option; put -- before it: &quot;</span>
+<span class="fc" id="L358">                + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; -- '&quot; + dashed + &quot;'&quot;, BOLD));</span>
+        }
+<span class="pc bpc" id="L360" title="1 of 4 branches missed.">        if (!cmd.getSubcommands().isEmpty() &amp;&amp; ex.getMessage().startsWith(&quot;Missing required subcommand&quot;)) {</span>
+<span class="nc" id="L361">            err.println(&quot;  commands: &quot; + String.join(&quot;, &quot;, cmd.getSubcommands().keySet()));</span>
+        }
+<span class="fc" id="L363">        String synopsis = cmd.getHelp().synopsis(0).stripTrailing().replaceFirst(&quot;^Usage: &quot;, &quot;&quot;);</span>
+<span class="fc" id="L364">        err.println(&quot;  usage: &quot; + synopsis.replace(&quot;\n&quot;, &quot;\n  &quot;));</span>
+<span class="fc" id="L365">        err.println(&quot;  help:  &quot; + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; --help&quot;, BOLD));</span>
+<span class="fc" id="L366">        err.flush();</span>
+<span class="fc" id="L367">        return ThToolException.EXIT_USAGE;</span>
+    }
+
+    /**
+     * @param ex what picocli found
+     * @return the closest commands or options to an unknown one, best first (none when nothing is close)
+     */
+    static List&lt;String&gt; suggestions(ParameterException ex) {
+<span class="pc bpc" id="L375" title="1 of 4 branches missed.">        if (!(ex instanceof UnmatchedArgumentException unmatched) || unmatched.getUnmatched().isEmpty()) {</span>
+<span class="fc" id="L376">            return List.of();</span>
+        }
+<span class="fc" id="L378">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc" id="L379">        String first = unmatched.getUnmatched().getFirst();</span>
+<span class="fc bfc" id="L380" title="All 2 branches covered.">        if (first.startsWith(&quot;-&quot;)) {</span>
+<span class="fc" id="L381">            List&lt;String&gt; names = cmd.getCommandSpec().options().stream().flatMap(o -&gt; Arrays.stream(o.names())).toList();</span>
+<span class="fc" id="L382">            return CuRegistry.suggest(first.replaceFirst(&quot;=.*&quot;, &quot;&quot;), names);</span>
+        }
+<span class="fc bfc" id="L384" title="All 2 branches covered.">        if (cmd.getSubcommands().isEmpty()) {</span>
+<span class="fc" id="L385">            return List.of();</span>
+        }
+<span class="fc" id="L387">        return CuRegistry.suggest(first, cmd.getSubcommands().keySet()).stream()</span>
+<span class="fc" id="L388">            .map(name -&gt; cmd.getCommandSpec().qualifiedName() + &quot; &quot; + name).toList();</span>
+    }
+
+    /**
+     * @param ex   a missing parameter
+     * @param args the command line
+     * @return an argument that starts with '-' but is not an option (like the expression {@code -1 + 2}), or {@code null}
+     */
+    private static String dashedArgument(ParameterException ex, String[] args) {
+<span class="fc bfc" id="L397" title="All 2 branches covered.">        if (!(ex instanceof CommandLine.MissingParameterException)) {</span>
+<span class="fc" id="L398">            return null;</span>
+        }
+<span class="fc" id="L400">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">        for (String arg : args) {</span>
+<span class="pc bpc" id="L402" title="2 of 6 branches missed.">            if (arg.startsWith(&quot;-&quot;) &amp;&amp; arg.length() &gt; 1 &amp;&amp; !&quot;--&quot;.equals(arg)</span>
+<span class="fc bfc" id="L403" title="All 2 branches covered.">                    &amp;&amp; cmd.getCommandSpec().findOption(arg.replaceFirst(&quot;=.*&quot;, &quot;&quot;)) == null) {</span>
+<span class="fc" id="L404">                return arg;</span>
+            }
+        }
+<span class="fc" id="L407">        return null;</span>
+    }
+
+    static String message(ParameterException ex) {
+<span class="fc" id="L411">        CommandLine cmd = ex.getCommandLine();</span>
+<span class="fc" id="L412">        String name = cmd.getCommandSpec().qualifiedName();</span>
+<span class="pc bpc" id="L413" title="1 of 4 branches missed.">        if (ex instanceof UnmatchedArgumentException unmatched &amp;&amp; !unmatched.getUnmatched().isEmpty()) {</span>
+<span class="fc" id="L414">            String first = unmatched.getUnmatched().getFirst();</span>
+<span class="pc bpc" id="L415" title="1 of 4 branches missed.">            if (unmatched.isUnknownOption() || first.startsWith(&quot;-&quot;)) {</span>
+<span class="fc" id="L416">                return &quot;unknown option '&quot; + first + &quot;' of &quot; + name;</span>
+            }
+<span class="fc bfc" id="L418" title="All 2 branches covered.">            if (!cmd.getSubcommands().isEmpty()) {</span>
+<span class="fc" id="L419">                return &quot;unknown command '&quot; + first + &quot;'&quot;;</span>
+            }
+<span class="pc bpc" id="L421" title="1 of 2 branches missed.">            return &quot;unexpected argument&quot; + (unmatched.getUnmatched().size() &gt; 1 ? &quot;s &quot; : &quot; &quot;)</span>
+<span class="fc" id="L422">                + String.join(&quot; &quot;, unmatched.getUnmatched().stream().map(a -&gt; &quot;'&quot; + a + &quot;'&quot;).toList()) + &quot; of &quot; + name;</span>
+        }
+<span class="pc bpc" id="L424" title="1 of 2 branches missed.">        if (ex.getMessage().startsWith(&quot;Missing required subcommand&quot;)) {</span>
+<span class="nc" id="L425">            return &quot;a command is missing&quot;;</span>
+        }
+<span class="fc" id="L427">        String message = ex.getMessage();</span>
+<span class="fc" id="L428">        return Character.toLowerCase(message.charAt(0)) + message.substring(1);</span>
+    }
+
+    /**
+     * An error while running a command.
+     *
+     * @param tt  the th-tool that ran it
+     * @param cmd the command
+     * @param ex  what was thrown
+     * @return the exit code of the error
+     */
+    static int onError(ThymeleafTool tt, CommandLine cmd, Exception ex) {
+<span class="pc bpc" id="L440" title="1 of 2 branches missed.">        ThToolException error = ex instanceof ThToolException tte ? tte : tt.failure(ex, null);</span>
+<span class="fc" id="L441">        Ansi ansi = cmd.getColorScheme().ansi();</span>
+<span class="fc" id="L442">        PrintWriter err = cmd.getErr();</span>
+<span class="fc" id="L443">        err.print(colored(ansi, error.report()));</span>
+<span class="fc bfc" id="L444" title="All 2 branches covered.">        if (error.getExitCode() == ThToolException.EXIT_USAGE) {</span>
+<span class="fc" id="L445">            err.println(&quot;  help:  &quot; + style(ansi, cmd.getCommandSpec().qualifiedName() + &quot; --help&quot;, BOLD));</span>
+        }
+<span class="fc" id="L447">        err.flush();</span>
+<span class="fc" id="L448">        return error.getExitCode();</span>
+    }
+
+    /**
+     * @param ansi   the colors
+     * @param report the report of an error
+     * @return the report with {@code error:} in red and {@code hint:} in bold
+     */
+    static String colored(Ansi ansi, String report) {
+<span class="pc bpc" id="L457" title="1 of 2 branches missed.">        if (!ansi.enabled()) {</span>
+<span class="fc" id="L458">            return report;</span>
+        }
+<span class="nc" id="L460">        return report.replaceFirst(&quot;^error:&quot;, style(ansi, &quot;error:&quot;, BOLD, RED))</span>
+<span class="nc" id="L461">            .replace(&quot;\n  hint:&quot;, &quot;\n  &quot; + style(ansi, &quot;hint:&quot;, BOLD, YELLOW));</span>
+    }
+
+    /**
+     * @param ansi the colors
+     * @param text a note for the standard error, like {@code (the value is null)}
+     * @return the note, faint
+     */
+    static String note(Ansi ansi, String text) {
+<span class="fc" id="L470">        return style(ansi, text, FAINT);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

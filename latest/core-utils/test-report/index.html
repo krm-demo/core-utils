@@ -1,492 +1,650 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<meta http-equiv="x-ua-compatible" content="IE=edge"/>
-<title>Test results - All Results</title>
-<link href="css/base-style.css" rel="stylesheet" type="text/css"/>
-<link href="css/style.css" rel="stylesheet" type="text/css"/>
-<script src="js/report.js" type="text/javascript"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>core-utils tests</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
+  --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
+  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
+  --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; } }
+:root[data-theme="dark"], :root.dark {
+  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
+  --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
+.cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; }
+h1 { font-size: 1.6em; margin: .4em 0 .2em; } h2 { font-size: 1.25em; margin: 1.4em 0 .5em; }
+h2 small, .cu-meta { color: var(--mute); font-weight: normal; font-size: .85em; }
+a { color: var(--link); }
+.ok > .cu-st, .ok > summary > .cu-st, .cu-total.ok { color: var(--ok); }
+.bad > .cu-st, .bad > summary > .cu-st, .cu-total.bad, td.bad { color: var(--bad); }
+.skip > .cu-st, .skip > summary > .cu-st { color: var(--skip); }
+.cu-total { font-size: 1.1em; font-weight: 600; margin: .3em 0; }
+.cu-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 12px; background: var(--line); }
+.cu-bar .ok { background: var(--ok); } .cu-bar .bad { background: var(--bad); } .cu-bar .skip { background: var(--skip); }
+.cu-show label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+  border-radius: 14px; cursor: pointer; user-select: none; }
+#cu-show-all:checked ~ main label[for="cu-show-all"], #cu-show-failed:checked ~ main label[for="cu-show-failed"],
+#cu-show-skipped:checked ~ main label[for="cu-show-skipped"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#cu-show-all:focus-visible ~ main label[for="cu-show-all"], #cu-show-failed:focus-visible ~ main label[for="cu-show-failed"],
+#cu-show-skipped:focus-visible ~ main label[for="cu-show-skipped"] { outline: 2px solid var(--link); }
+#cu-show-failed:checked ~ main .cu-t:not(.bad), #cu-show-failed:checked ~ main .cu-c:not(.bad),
+#cu-show-skipped:checked ~ main .cu-t:not(.skip), #cu-show-skipped:checked ~ main .cu-c:not(.has-skip) { display: none; }
+.cu-runs { border-collapse: collapse; margin: 14px 0; }
+.cu-runs th, .cu-runs td { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+.cu-runs th:first-child, .cu-runs td:first-child { text-align: left; }
+details { margin: 0; } summary { cursor: pointer; padding: 3px 0; }
+.cu-c { border-top: 1px solid var(--line); }
+.cu-c > summary .cu-name { font-weight: 600; }
+.cu-body { padding-left: 22px; scroll-margin-top: 2.5em; }
+.cu-t { padding: 2px 0; }
+.cu-st { display: inline-block; width: 1.1em; text-align: center; font-weight: bold; }
+.cu-tag { font-size: .75em; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; color: var(--mute); }
+pre { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow: auto;
+  font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 4px 0 8px; max-height: 32em; }
+pre.cu-trace.bad { background: var(--bad-bg); }
+.cu-files { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 6px 0; }
+.cu-files > details.cu-text { flex: 1 1 100%; }
+figure { margin: 0; max-width: 100%; } figure img { max-width: 100%; height: auto; display: block; }
+figcaption, .cu-text > summary { font-size: .8em; color: var(--mute); }
+.cu-link { margin: 0; }
+.cu-none { color: var(--mute); }
+footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
+</style>
 <link rel="stylesheet" href="krm-kit/head.css"></head>
-<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">core-utils tests</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.46.1 · 547c6d63</span></div></header>
-<div id="content">
-<h1>All Results</h1>
-<div class="tab-container">
-<ul class="tabLinks">
-<li>
-<a class="successGroup" href="#">Gradle Test Run :core-utils:test</a>
-</li>
-</ul>
-<div class="tab">
-<h2>Gradle Test Run :core-utils:test</h2>
-<h1>Gradle Test Run :core-utils:test</h1>
-<div class="tab-container">
-<ul class="tabLinks">
-<li>
-<a class="" href="#">summary</a>
-</li>
-</ul>
-<div class="tab">
-<h2>summary</h2>
-<div>
-<div class="summary">
-<table>
-<tr>
-<td>
-<div class="summaryGroup">
-<table>
-<tr>
-<td>
-<div class="infoBox">
-<div class="counter">408</div>
-<p>tests</p>
-</div>
-</td>
-<td>
-<div class="infoBox">
-<div class="counter">0</div>
-<p>failures</p>
-</div>
-</td>
-<td>
-<div class="infoBox">
-<div class="counter">0</div>
-<p>skipped</p>
-</div>
-</td>
-<td>
-<div class="infoBox duration">
-<div class="counter">19.586s</div>
-<p>duration</p>
-</div>
-</td>
-</tr>
-</table>
-</div>
-</td>
-<td>
-<div class="infoBox success successRate">
-<div class="percent">100%</div>
-<p>successful</p>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<table class="test-results sortable">
-<thead>
-<tr>
-<th>Child</th>
-<th>Name</th>
-<th data-sort-default="desc">Tests</th>
-<th data-sort-default="desc">Failures</th>
-<th data-sort-default="desc">Skipped</th>
-<th data-sort-default="desc">Duration</th>
-<th>Success rate</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.buildinfo.MavenBuildInfoTest/index.html">MavenBuildInfoTest</a>
-</td>
-<td class="path">org.krmdemo.core.buildinfo.MavenBuildInfoTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="51">0.051s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.collect.CountingTest/index.html">CountingTest</a>
-</td>
-<td class="path">org.krmdemo.core.collect.CountingTest</td>
-<td>4</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="130">0.130s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.collect.CuCollectorsTest/index.html">CuCollectorsTest</a>
-</td>
-<td class="path">org.krmdemo.core.collect.CuCollectorsTest</td>
-<td>9</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="276">0.276s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.collect.CuStreamsTest/index.html">CuStreamsTest</a>
-</td>
-<td class="path">org.krmdemo.core.collect.CuStreamsTest</td>
-<td>11</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="53">0.053s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.CoreUtilsMainTest/index.html">CoreUtilsMainTest</a>
-</td>
-<td class="path">org.krmdemo.core.CoreUtilsMainTest</td>
-<td>2</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="1899">1.899s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.CuAnsiPlaybackTest/index.html">CuAnsiPlaybackTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.CuAnsiPlaybackTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="436">0.436s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.CuAnsiTest/index.html">CuAnsiTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.CuAnsiTest</td>
-<td>35</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="131">0.131s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.CuDumpEdgeCasesTest/index.html">CuDumpEdgeCasesTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.CuDumpEdgeCasesTest</td>
-<td>9</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="45">0.045s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.CuDumpMarksTest/index.html">CuDumpMarksTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.CuDumpMarksTest</td>
-<td>10</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="155">0.155s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.CuDumpTest/index.html">CuDumpTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.CuDumpTest</td>
-<td>53</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="163">0.163s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.CuReconcileTest/index.html">CuReconcileTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.CuReconcileTest</td>
-<td>6</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="49">0.049s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.StdOutCaptureTest/index.html">StdOutCaptureTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.StdOutCaptureTest</td>
-<td>1</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="3">0.003s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.dump.StringBuilderOutTest/index.html">StringBuilderOutTest</a>
-</td>
-<td class="path">org.krmdemo.core.dump.StringBuilderOutTest</td>
-<td>4</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="5">0.005s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.io.CuFilesTest/index.html">CuFilesTest</a>
-</td>
-<td class="path">org.krmdemo.core.io.CuFilesTest</td>
-<td>16</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="1023">1.023s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.io.CuPropertiesTest/index.html">CuPropertiesTest</a>
-</td>
-<td class="path">org.krmdemo.core.io.CuPropertiesTest</td>
-<td>5</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="23">0.023s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.io.CuResourcesTest/index.html">CuResourcesTest</a>
-</td>
-<td class="path">org.krmdemo.core.io.CuResourcesTest</td>
-<td>10</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="25">0.025s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.json.CuJsonTest/index.html">CuJsonTest</a>
-</td>
-<td class="path">org.krmdemo.core.json.CuJsonTest</td>
-<td>27</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="99">0.099s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.json.JsonReadOnlyTest/index.html">JsonReadOnlyTest</a>
-</td>
-<td class="path">org.krmdemo.core.json.JsonReadOnlyTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="43">0.043s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.lang.ObjectPropsTest/index.html">ObjectPropsTest</a>
-</td>
-<td class="path">org.krmdemo.core.lang.ObjectPropsTest</td>
-<td>4</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="5">0.005s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.lang.RandomHelperTest/index.html">RandomHelperTest</a>
-</td>
-<td class="path">org.krmdemo.core.lang.RandomHelperTest</td>
-<td>6</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="15">0.015s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.plot.CuPlotTest/index.html">CuPlotTest</a>
-</td>
-<td class="path">org.krmdemo.core.plot.CuPlotTest</td>
-<td>10</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="267">0.267s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.plot.CuSurfaceTest/index.html">CuSurfaceTest</a>
-</td>
-<td class="path">org.krmdemo.core.plot.CuSurfaceTest</td>
-<td>12</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="4766">4.766s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.plot.SvgRasterTest/index.html">SvgRasterTest</a>
-</td>
-<td class="path">org.krmdemo.core.plot.SvgRasterTest</td>
-<td>71</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="2839">2.839s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.plot.SvgScopeTest/index.html">SvgScopeTest</a>
-</td>
-<td class="path">org.krmdemo.core.plot.SvgScopeTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="586">0.586s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.plot.SvgTextTest/index.html">SvgTextTest</a>
-</td>
-<td class="path">org.krmdemo.core.plot.SvgTextTest</td>
-<td>2</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="2">0.002s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.reactive.CuFluxTest/index.html">CuFluxTest</a>
-</td>
-<td class="path">org.krmdemo.core.reactive.CuFluxTest</td>
-<td>12</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="186">0.186s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.reactive.CuMonoTest/index.html">CuMonoTest</a>
-</td>
-<td class="path">org.krmdemo.core.reactive.CuMonoTest</td>
-<td>19</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="138">0.138s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.sysinfo.CuClassInfoTest/index.html">CuClassInfoTest</a>
-</td>
-<td class="path">org.krmdemo.core.sysinfo.CuClassInfoTest</td>
-<td>6</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="41">0.041s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.sysinfo.CuSystemInfoTest/index.html">CuSystemInfoTest</a>
-</td>
-<td class="path">org.krmdemo.core.sysinfo.CuSystemInfoTest</td>
-<td>2</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="7">0.007s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.sysinfo.JarFileInfoTest/index.html">JarFileInfoTest</a>
-</td>
-<td class="path">org.krmdemo.core.sysinfo.JarFileInfoTest</td>
-<td>5</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="12">0.012s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.sysinfo.SysDumpTest/index.html">SysDumpTest</a>
-</td>
-<td class="path">org.krmdemo.core.sysinfo.SysDumpTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="52">0.052s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.text.CuStringsTest/index.html">CuStringsTest</a>
-</td>
-<td class="path">org.krmdemo.core.text.CuStringsTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="8">0.008s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.time.CoreDateTimeUtilsTest/index.html">CoreDateTimeUtilsTest</a>
-</td>
-<td class="path">org.krmdemo.core.time.CoreDateTimeUtilsTest</td>
-<td>6</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="10">0.010s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.time.DateTimePartsTest/index.html">DateTimePartsTest</a>
-</td>
-<td class="path">org.krmdemo.core.time.DateTimePartsTest</td>
-<td>7</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="8">0.008s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-<tr>
-<td class="success">
-<a href="org.krmdemo.core.time.LinkedDateTimePartsMapTest/index.html">LinkedDateTimePartsMapTest</a>
-</td>
-<td class="path">org.krmdemo.core.time.LinkedDateTimePartsMapTest</td>
-<td>2</td>
-<td>0</td>
-<td>0</td>
-<td data-sort-value="9">0.009s</td>
-<td class="success" data-sort-value="100">100%</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div id="footer">
-<p>
-<div>
-<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
-<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
-</label>
-</div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.9.3</a> at Dec 8, 2026, 8:56:10 PM</p>
-</div>
-</div>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">core-utils tests</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header>
+<input type="radio" name="cu-show" id="cu-show-all" checked><input type="radio" name="cu-show" id="cu-show-failed"><input type="radio" name="cu-show" id="cu-show-skipped">
+<main class="cu-report">
+<p class="cu-total ok">✔ 431 tests: 431 passed, 0 failed, 0 skipped, in 35.8 s</p>
+<div class="cu-bar" role="img" aria-label="431 tests"><span class="ok" style="flex-grow:431"></span></div>
+<nav class="cu-show"><label for="cu-show-all">all 431</label><label for="cu-show-failed">failed 0</label><label for="cu-show-skipped">skipped 0</label></nav>
+<section id="run-test">
+<h2>test <small>431 tests, 35.8 s</small></h2>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.CoreUtilsMainTest">CoreUtilsMainTest</span> <span class="cu-meta">2 tests, 2.4 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.CoreUtilsMainTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testMainPrintsTheBuildInfo()</span> <span class="cu-meta">2.2 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">31 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.buildinfo.MavenBuildInfoTest">MavenBuildInfoTest</span> <span class="cu-meta">7 tests, 137 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.buildinfo.MavenBuildInfoTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testOfThisLibrary()</span> <span class="cu-meta">29 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testComplete()</span> <span class="cu-meta">26 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testNoOrBadDate()</span> <span class="cu-meta">15 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testMissingResource()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testWrongGroupArtifactAndBlankVersion()</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testBlankCoordinates()</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testDefaultsOfBuildInfo()</span> <span class="cu-meta">8 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.collect.CountingTest">CountingTest</span> <span class="cu-meta">4 tests, 206 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.collect.CountingTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCountingSortedMap()</span> <span class="cu-meta">30 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">67 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCountingLinkedMap()</span> <span class="cu-meta">21 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCountingMap()</span> <span class="cu-meta">55 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.collect.CuCollectorsTest">CuCollectorsTest</span> <span class="cu-meta">9 tests, 714 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.collect.CuCollectorsTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">toSortedSet(comparator): sorted by the comparator, which must not be null</span> <span class="cu-meta">24 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">toListReversed(): the elements in reverse order, also from a parallel stream</span> <span class="cu-meta">2 tests, 421 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parallel = false</span> <span class="cu-meta">118 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parallel = true</span> <span class="cu-meta">111 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">toDequeReversed(): the elements in reverse order, also from a parallel stream</span> <span class="cu-meta">2 tests, 145 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parallel = false</span> <span class="cu-meta">82 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parallel = true</span> <span class="cu-meta">45 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">toLinkedList() and toDeque(): the elements in their order</span> <span class="cu-meta">7 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">toLinkedListReversed(): the elements in reverse order, also from a parallel stream</span> <span class="cu-meta">2 tests, 78 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parallel = false</span> <span class="cu-meta">36 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parallel = true</span> <span class="cu-meta">32 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">toSortedMap() and toLinkedMap() collect entries; later duplicates overwrite earlier ones</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.collect.CuStreamsTest">CuStreamsTest</span> <span class="cu-meta">11 tests, 71 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.collect.CuStreamsTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Test of linkedSet(...) and sortedSet(...)</span> <span class="cu-meta">23 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Test of linkedMap(...)</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Test of sortedMap(...)</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Test of linkedMap(MergeFunction, ...)</span> <span class="cu-meta">12 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Test of sortedMap(MergeFunction, ...)</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">streamOf(Iterable), listTwiceOf(Iterable), sortedSet(Iterable) and linkedSet(Iterable)</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">reversed(...), reversedArr(...), reversedList(...) and reversedLinkedList(...) of every input kind</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">linkedMap(...) skips null and blank keys and values; later keys overwrite</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">ints and IntStream helpers</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Entries that are null, or have a null key or value, are skipped by every linkedMap/sortedMap</span> <span class="cu-meta">2 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuAnsiPlaybackTest">CuAnsiPlaybackTest</span> <span class="cu-meta">7 tests, 1.5 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuAnsiPlaybackTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">keysCloseTogetherAreOneStep()</span> <span class="cu-meta">156 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">errors()</span> <span class="cu-meta">809 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">castIsPlayedBack()</span> <span class="cu-meta">104 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">typed()</span> <span class="cu-meta">28 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">version3AndIdleTime()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">stillAndPicture()</span> <span class="cu-meta">359 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">dumpUtilsKnowsARecording()</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuAnsiTest">CuAnsiTest</span> <span class="cu-meta">44 tests, 1.9 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuAnsiTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">dumpUtils_shortcuts()</span> <span class="cu-meta">23 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">brokenSequences_areSafe()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">redFragment_spans()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">skin_auto_bySystem()</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">cast_keepsTheSkinTheThemeAndTheTitleOfThToolRecord()</span> <span class="cu-meta">23 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">svgDataUri_decodes()</span> <span class="cu-meta">26 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">colors256_hex(int, String)</span> <span class="cu-meta">11 tests, 196 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] index = &quot;0&quot;, hex = &quot;#000000&quot;</span> <span class="cu-meta">49 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] index = &quot;1&quot;, hex = &quot;#cd3131&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] index = &quot;15&quot;, hex = &quot;#a5a5a5&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] index = &quot;16&quot;, hex = &quot;#000000&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[5] index = &quot;21&quot;, hex = &quot;#0000ff&quot;</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[6] index = &quot;196&quot;, hex = &quot;#ff0000&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[7] index = &quot;208&quot;, hex = &quot;#ff8700&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[8] index = &quot;231&quot;, hex = &quot;#ffffff&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[9] index = &quot;232&quot;, hex = &quot;#080808&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[10] index = &quot;244&quot;, hex = &quot;#808080&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[11] index = &quot;255&quot;, hex = &quot;#eeeeee&quot;</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">skin_macos()</span> <span class="cu-meta">81 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">inverse_swapsColors()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">brightColors()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">skins_everyOneDrawsItsWindowLightAndDark()</span> <span class="cu-meta">1.1 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">attributes_combinedInOneSequence()</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">wrongArguments()</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">redFragment_htmlModes()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">cast_ofAsciinemaWrapsAtItsWidthAndPositionsInItsWindow()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">cursorMoves_redrawLinesLikeProgressBars()</span> <span class="cu-meta">18 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">colors256_parsed()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">carriageReturn_overwrites()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">htmlPlayer_onePageWithTheAnimatedSvgAndControls()</span> <span class="cu-meta">32 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">svg_colorsAndAttributes()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">wideAndCombiningCharacters_takeTheirCells()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">redFragment_html()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">redFragment_text()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">trueColor_parsed()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">tabsAndBackspaces()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">html_attributesAndEscaping()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">darkTheme_choosesDarkPalette()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">save_byExtension(Path)</span> <span class="cu-meta">59 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">lineEnds()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">htmlPage_withStyleSheetForClasses()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">svg_isWellFormed()</span> <span class="cu-meta">118 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">cast_marksSpeedIdleLimitAndTheLastScreenInColors()</span> <span class="cu-meta">29 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">attributes_nestedAndReset()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">otherSequences_areSkipped()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuDumpEdgeCasesTest">CuDumpEdgeCasesTest</span> <span class="cu-meta">9 tests, 186 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuDumpEdgeCasesTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testScalarsAndEmptyContainers()</span> <span class="cu-meta">24 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStringBuilderOutIsACharSequence()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSave(Path)</span> <span class="cu-meta">68 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testDumpUtils()</span> <span class="cu-meta">14 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testJsonEscapesEveryControlCharacter()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSvgTitlesAndCssClasses()</span> <span class="cu-meta">28 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testYamlQuotesInvisibleCharacters()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testPrintAndToString()</span> <span class="cu-meta">19 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testColorsOnlyForSystemOutOfAConsole()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuDumpMarksTest">CuDumpMarksTest</span> <span class="cu-meta">10 tests, 770 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuDumpMarksTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">readOnlyPlain()</span> <span class="cu-meta">81 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">readOnlyKeysAndValues()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">marksFollowTheFilter()</span> <span class="cu-meta">382 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">renderedMarks()</span> <span class="cu-meta">89 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">highlightByJsonPath()</span> <span class="cu-meta">101 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aTreeHasNoReadOnlyProperties()</span> <span class="cu-meta">23 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">readOnlyInYaml()</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">readOnlyKeysByDefault()</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">badJsonPathFailsAtOnce()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">onlyAndExcept()</span> <span class="cu-meta">25 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuDumpTest">CuDumpTest</span> <span class="cu-meta">53 tests, 787 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuDumpTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonText_emptyContainersAndScalars()</span> <span class="cu-meta">14 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">yaml_quotesWhatWouldBeMisread(String)</span> <span class="cu-meta">28 tests, 298 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] value = &quot;&quot;</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] value = &quot; lead&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] value = &quot;trail &quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] value = &quot;true&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[5] value = &quot;No&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[6] value = &quot;null&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[7] value = &quot;~&quot;</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[8] value = &quot;007&quot;</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[9] value = &quot;1.5&quot;</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[10] value = &quot;-3&quot;</span> <span class="cu-meta">16 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[11] value = &quot;0x1F&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[12] value = &quot;.inf&quot;</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[13] value = &quot;2026-12-03&quot;</span> <span class="cu-meta">12 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[14] value = &quot;- dash&quot;</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[15] value = &quot;a: b&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[16] value = &quot;x #comment&quot;</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[17] value = &quot;key:&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[18] value = &quot;#hash&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[19] value = &quot;&amp;anchor&quot;</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[20] value = &quot;*alias&quot;</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[21] value = &quot;!tag&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[22] value = &quot;{a}&quot;</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[23] value = &quot;[a]&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[24] value = &quot;'single&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[25] value = &quot;\&quot;double&quot;</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[26] value = &quot;line1\nline2&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[27] value = &quot;y&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[28] value = &quot;N&quot;</span> <span class="cu-meta">8 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">yaml_leavesPlainStringsAlone(String)</span> <span class="cu-meta">9 tests, 85 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] value = &quot;plain&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] value = &quot;core-utils&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] value = &quot;a:b&quot;</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] value = &quot;x#y&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[5] value = &quot;hello world&quot;</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[6] value = &quot;v21.30&quot;</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[7] value = &quot;C:\\dir&quot;</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[8] value = &quot;ümlaut&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[9] value = &quot;1.2.3&quot;</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">yamlText_keepsTypes()</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">html_cssVariablesAndClasses()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">ansi_colorsTokensButNotSpaces()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">save_choosesFormatByExtension(Path)</span> <span class="cu-meta">95 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonText_keepsTypes()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">html_escapesMarkup()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fontSize_mustBePositive()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">svgDataUri_decodesToSvg()</span> <span class="cu-meta">60 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">svg_isWellFormedXml(Syntax, boolean)</span> <span class="cu-meta">4 tests, 101 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] syntax = &quot;JSON&quot;, terminal = &quot;false&quot;</span> <span class="cu-meta">39 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] syntax = &quot;YAML&quot;, terminal = &quot;false&quot;</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] syntax = &quot;JSON&quot;, terminal = &quot;true&quot;</span> <span class="cu-meta">13 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] syntax = &quot;YAML&quot;, terminal = &quot;true&quot;</span> <span class="cu-meta">18 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">dumpUtils_delegatesToDump()</span> <span class="cu-meta">41 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonText_isValidJson()</span> <span class="cu-meta">17 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">yaml_nestedSequencesAndMappings()</span> <span class="cu-meta">9 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuGifTest">CuGifTest</span> <span class="cu-meta">4 tests, 683 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuGifTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">transparentPixelsOnWhite_andWrongInput()</span> <span class="cu-meta">73 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">moreThan256Colors_takeTheNearest()</span> <span class="cu-meta">193 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">ansiGif_playsTheRecordingWithAPosterFirst()</span> <span class="cu-meta">322 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">framesDecodeBackExactly()</span> <span class="cu-meta">85 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuReconcileTest">CuReconcileTest</span> <span class="cu-meta">6 tests, 220 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuReconcileTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">equalValues()</span> <span class="cu-meta">62 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">wrongArguments()</span> <span class="cu-meta">50 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">addedRemovedChanged()</span> <span class="cu-meta">15 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">namesThatNeedBracketsAndTypeChanges()</span> <span class="cu-meta">16 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">matchByKeyAndIgnore()</span> <span class="cu-meta">52 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">renderings()</span> <span class="cu-meta">8 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.CuRecorderTest">CuRecorderTest</span> <span class="cu-meta">5 tests, 61 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.CuRecorderTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">recordsChunksWithTheirTimes_andTees()</span> <span class="cu-meta">27 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">marksLimitsAndTheIdleLimit()</span> <span class="cu-meta">12 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">anInterruptedRecording_isComplete_upToItsLastChunk()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">pastTheLimit_theRecordingStops_theTeeGoesOn()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aCharacterCutBetweenChunks_isJoined()</span> <span class="cu-meta">3 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.StdOutCaptureTest">StdOutCaptureTest</span> <span class="cu-meta">1 test, 7 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.StdOutCaptureTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStdOut()</span> <span class="cu-meta">2 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.dump.StringBuilderOutTest">StringBuilderOutTest</span> <span class="cu-meta">4 tests, 9 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.dump.StringBuilderOutTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStringBuilderOut()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testPrintWriter()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStringBuilderWriter()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStringWriter()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.io.CuFilesTest">CuFilesTest</span> <span class="cu-meta">16 tests, 2.7 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.io.CuFilesTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Checking CuFiles.saveFileContent(...)</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">Checking CuFiles.copyFile(...)</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRemoveSilentWithoutPermission(Path)</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testLoadFileAsBytes()</span> <span class="cu-meta">2.6 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testImageFileData64()</span> <span class="cu-meta">23 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCopyFileErrors(Path)</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRemoveSilent(Path)</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testPathParts()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRemovePathSilent(Path)</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testLoadFileAsText()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testEncodeBase64AndImageTypes(Path)</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testLoadFileLines()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSaveFileContentErrors(Path)</span> <span class="cu-meta">10 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSaveAndCopyWithoutParent()</span> <span class="cu-meta">14 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRemoveSilentFileInReadOnlyDir(Path)</span> <span class="cu-meta">2 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.io.CuPropertiesTest">CuPropertiesTest</span> <span class="cu-meta">5 tests, 62 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.io.CuPropertiesTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testPropEntries()</span> <span class="cu-meta">48 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testBlankValuesAreSkipped(Path)</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testFromFileUrlAndResource()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testMissingOrUnreadableSourcesGiveNothing(Path)</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.io.CuResourcesTest">CuResourcesTest</span> <span class="cu-meta">10 tests, 44 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.io.CuResourcesTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCopyResourceToFile(Path)</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testResourceAsText()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testResourceAsTextList()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCopyResourceFromJarToDir(Path)</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCopyResourceToDir(Path)</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCopyResourceToDirErrors(Path)</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testResourceThatCannotBeRead()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCopyResourceToFileErrors(Path)</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testResourceAsTextOpt()</span> <span class="cu-meta">3 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.json.CuJsonTest">CuJsonTest</span> <span class="cu-meta">27 tests, 330 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.json.CuJsonTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSingleResource_JsonTree()</span> <span class="cu-meta">42 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testMalformedAndMissingResources()</span> <span class="cu-meta">17 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSingleResource_JsonObj()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testArrayResource_JsonTree()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testArrayResource_JsonArr_JavaType()</span> <span class="cu-meta">10 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStaticLoad_List_PropsA()</span> <span class="cu-meta">12 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStaticLoad_List_PropsB()</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testFiles(Path)</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonStreamFromFile_missingFile(Path)</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSingleResource_JsonValue_Class()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testArrayResource_JsonArr_Class()</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testMalformedStrings()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSingleResource_JsonValue_TypeReference()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testFromStringArray()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStaticLoad_LinkedSet_PropsA()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testStaticLoad_LinkedSet_PropsB()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testErrorsAsJson()</span> <span class="cu-meta">47 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testArrayResource_JsonArr()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testArrayResource_JsonValue_TypeReference()</span> <span class="cu-meta">12 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonStreamFromFile_jsonArray(Path)</span> <span class="cu-meta">16 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonStreamFromFile_jsonLines(Path)</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">jsonStreamFromFile_isLazy(Path)</span> <span class="cu-meta">6 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">testDynamicLoad_LinkedSet_byClass(Class)</span> <span class="cu-meta">2 tests, 23 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsA</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsB</span> <span class="cu-meta">4 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">testDynamicLoad_List_byClass(Class)</span> <span class="cu-meta">2 tests, 18 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsA</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsB</span> <span class="cu-meta">6 ms</span></div>
+</div></details>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.json.JsonReadOnlyTest">JsonReadOnlyTest</span> <span class="cu-meta">7 tests, 166 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.json.JsonReadOnlyTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aRecord()</span> <span class="cu-meta">48 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">dateTimePartsComeBack()</span> <span class="cu-meta">24 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">itsOwnDeserializerKeepsEverything()</span> <span class="cu-meta">11 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">mapsListsAndTreesAsTheyAre()</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aBean()</span> <span class="cu-meta">19 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">theNamesJacksonCannotReadBack()</span> <span class="cu-meta">25 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aLombokBuilderWithRecordsInside()</span> <span class="cu-meta">16 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.lang.ObjectPropsTest">ObjectPropsTest</span> <span class="cu-meta">4 tests, 26 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.lang.ObjectPropsTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testPropValueChain()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testNewInstance()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testEqualPropsWithNulls()</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.lang.RandomHelperTest">RandomHelperTest</span> <span class="cu-meta">6 tests, 58 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.lang.RandomHelperTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testConstantArrays()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testShuffleInts()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRandomArrays()</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRandomDistinctIntArr()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testReverseInts()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRandomStrings()</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.plot.CuPlotTest">CuPlotTest</span> <span class="cu-meta">10 tests, 697 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.plot.CuPlotTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">wigglyFunctionsKeepAReadableRange()</span> <span class="cu-meta">246 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">plotFromJsonSpec()</span> <span class="cu-meta">111 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">texPlainText()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">rootsAndExtremaOfTheMostBeautifulParabola()</span> <span class="cu-meta">38 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">parabolaSvg()</span> <span class="cu-meta">152 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">noFontAnywhere()</span> <span class="cu-meta">58 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">oneFormulaEveryOutput()</span> <span class="cu-meta">45 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">mathExprErrorsSayWhereAndWhat()</span> <span class="cu-meta">7 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">mathExprReadsWhatPeopleWrite()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">latexIsLaidOutLikeLatex()</span> <span class="cu-meta">9 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.plot.CuSurfaceTest">CuSurfaceTest</span> <span class="cu-meta">12 tests, 13.9 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.plot.CuSurfaceTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aLineBehindThePeakIsCut()</span> <span class="cu-meta">417 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">wellFormedWithNoText()</span> <span class="cu-meta">1.0 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fromJson()</span> <span class="cu-meta">386 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">shadesAreQuantized()</span> <span class="cu-meta">141 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">embeddedPaths()</span> <span class="cu-meta">369 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aKnownPointLandsWhereExpected()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">functionsOfTwoVariables()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">svgRasterDrawsIt()</span> <span class="cu-meta">4.7 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">spinHasFramesAndStandsStillOnRequest()</span> <span class="cu-meta">3.1 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">sizeBudgets()</span> <span class="cu-meta">3.6 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">aPlaneIsTheBaseOnly()</span> <span class="cu-meta">91 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">mistakesAreExplained()</span> <span class="cu-meta">95 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.plot.SvgRasterTest">SvgRasterTest</span> <span class="cu-meta">71 tests, 5.8 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.plot.SvgRasterTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">gaussCard_hasItsColors()</span> <span class="cu-meta">294 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">transparentBackground_cornersAreEmpty_edgesKeepTheColor()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">png_readsBackPixelForPixel()</span> <span class="cu-meta">52 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">plotsFormulasAndDumps()</span> <span class="cu-meta">1.1 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">anIconOnWholePixelsStaysSharp()</span> <span class="cu-meta">3 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">everyPictureOfTheRepository_isDrawn(Path)</span> <span class="cu-meta">22 tests, 4.2 s</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/dampedSinc.svg</span> <span class="cu-meta">365 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/euler-formula.svg</span> <span class="cu-meta">12 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/euler.ru.svg</span> <span class="cu-meta">215 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/euler.svg</span> <span class="cu-meta">188 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[5] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/gauss-bells-spin.svg</span> <span class="cu-meta">1.3 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[6] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/gauss-bells.svg</span> <span class="cu-meta">533 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[7] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/gauss.svg</span> <span class="cu-meta">167 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[8] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/logNormal.svg</span> <span class="cu-meta">274 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[9] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/parabola.svg</span> <span class="cu-meta">139 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[10] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/parabola.yaml.svg</span> <span class="cu-meta">58 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[11] svg = /home/runner/work/core-utils/core-utils/examples/th-tool/gallery/rendered/sigmoids.svg</span> <span class="cu-meta">148 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[12] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/attributes.svg</span> <span class="cu-meta">41 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[13] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/colors-16-dark.svg</span> <span class="cu-meta">31 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[14] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/colors-16-light.svg</span> <span class="cu-meta">41 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[15] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/colors-256.svg</span> <span class="cu-meta">136 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[16] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/progress.svg</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[17] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/red-fragment-dark.svg</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[18] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/red-fragment.svg</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[19] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/test-run.svg</span> <span class="cu-meta">40 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[20] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/truecolor.svg</span> <span class="cu-meta">19 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[21] svg = /home/runner/work/core-utils/core-utils/docs/images/ansi/typed.svg</span> <span class="cu-meta">32 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[22] svg = /home/runner/work/core-utils/core-utils/th-tool/docs/th-tool-help.svg</span> <span class="cu-meta">363 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">filledSquare_coversExactlyItsPixels()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">paintOrder_strokeUnderTheFill()</span> <span class="cu-meta">1 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">unsupported_isAClearError(String)</span> <span class="cu-meta">15 tests, 30 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] caseText = &quot;&lt;text x=\&quot;1\&quot; y=\&quot;5\&quot;&gt;A&lt;/text&gt;|&lt;text&gt;&quot;</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] caseText = &quot;&lt;image href=\&quot;a.png\&quot;/&gt;|&lt;image&gt;&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] caseText = &quot;&lt;path d=\&quot;M0 0 A 5 5 0 0 1 10 10\&quot;/&gt;|arcs&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] caseText = &quot;&lt;rect width=\&quot;5\&quot; height=\&quot;5\&quot; fill=\&quot;url(#g)\&quot;/&gt;|gradients&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[5] caseText = &quot;&lt;rect width=\&quot;5\&quot; height=\&quot;5\&quot; fill=\&quot;hotpink\&quot;/&gt;|the color 'hotpink'&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[6] caseText = &quot;&lt;rect width=\&quot;5\&quot; height=\&quot;5\&quot; style=\&quot;fill: var(--x)\&quot;/&gt;|no fallback&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[7] caseText = &quot;&lt;style&gt;g &gt; path { fill: red }&lt;/style&gt;|CSS selector 'g &gt; path'&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[8] caseText = &quot;&lt;rect width=\&quot;5\&quot; height=\&quot;5\&quot; filter=\&quot;url(#f)\&quot;/&gt;|filter&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[9] caseText = &quot;&lt;g clip-path=\&quot;url(#nope)\&quot;/&gt;|clip-path&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[10] caseText = &quot;&lt;use href=\&quot;#nope\&quot;/&gt;|&lt;use&gt;&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[11] caseText = &quot;&lt;path d=\&quot;0 0 L 1 1\&quot;/&gt;|does not start with a command&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[12] caseText = &quot;&lt;path d=\&quot;M 0 0 L x 1\&quot;/&gt;|a number is expected&quot;</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[13] caseText = &quot;&lt;g transform=\&quot;wobble(3)\&quot;/&gt;|transform&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[14] caseText = &quot;&lt;svg/&gt;|&lt;svg&gt; inside &lt;svg&gt;&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[15] caseText = &quot;&lt;line x1=\&quot;0\&quot; y1=\&quot;0\&quot; x2=\&quot;5\&quot; y2=\&quot;5\&quot; stroke=\&quot;red\&quot; stroke-linejoin=\&quot;wavy\&quot;/&gt;|stroke-linejoin&quot;</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">styleSheet_classesMediaAndVar()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">relativeCommandsAndCurves()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">wrongScale()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">triangle_fillsBelowTheDiagonal()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">transparentBackground_halfTransparentShapesAddUp()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">strokes_widthCapsDashes()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">png_encoderEdgeCases()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">cuShortcut()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">clipPath_cutsTheShape()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">xmlDetails()</span> <span class="cu-meta">1 ms</span></div>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name">notADrawableDocument_isAClearError(String)</span> <span class="cu-meta">11 tests, 17 ms</span></summary>
+<div class="cu-body">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[1] caseText = &quot;&lt;html/&gt;|not an SVG document&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[2] caseText = &quot;&lt;svg&gt;&lt;rect&gt;&lt;/svg&gt;|does not close&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[3] caseText = &quot;&lt;svg&gt;&lt;rect/&gt;|is not closed&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[4] caseText = &quot;&lt;svg width=\&quot;5\&quot; height=\&quot;5\&quot;&gt;&lt;rect x=5/&gt;&lt;/svg&gt;|not quoted&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[5] caseText = &quot;&lt;svg/&gt;&lt;svg/&gt;|a second root&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[6] caseText = &quot;&lt;svg/&gt;|the size is unknown&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[7] caseText = &quot;&lt;svg width=\&quot;5em\&quot; height=\&quot;5\&quot;/&gt;|only pixels&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[8] caseText = &quot;&lt;svg width=\&quot;9000\&quot; height=\&quot;9000\&quot;/&gt;|too large&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[9] caseText = &quot;just text|text outside&quot;</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[10] caseText = &quot;|no elements&quot;</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">[11] caseText = &quot;&lt;svg width=\&quot;5\&quot; height=\&quot;5\&quot; viewBox=\&quot;0 0 5\&quot;/&gt;|viewBox&quot;</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">evenOdd_leavesAHole()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">halfCoveredPixels_areBlended()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">opacities()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">transformsAndUse()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">scale_multipliesThePixels()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">ico_holdsThePngsOfTheSizes()</span> <span class="cu-meta">31 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.plot.SvgScopeTest">SvgScopeTest</span> <span class="cu-meta">7 tests, 1.4 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.plot.SvgScopeTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">everyRuleIsUnderTheIdOfThePicture()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">colorsOfAttributesMoveIntoStyle()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">thePageMayChooseLightOrDark()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">thePicturesOfCoreUtilsAreScoped()</span> <span class="cu-meta">1.4 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">theRasterDrawsTheLightPicture()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">picturesStayAsTheyAre()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">keyframesAndInnerIdsAreRenamed()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.plot.SvgTextTest">SvgTextTest</span> <span class="cu-meta">7 tests, 23 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.plot.SvgTextTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">monoGlyphs_boxDrawingAndBlocks()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">cellWidth_likeTerminals()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">monoGlyphs_wideCharactersTakeTwoCells()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">monoGlyphs_brailleAsDots()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">monoGlyphs_symbolsGreekCyrillicFromTheSecondFont()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">monoGlyphs_blanksAndUnknownCharacters()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">monoGlyphs_eachGlyphOnce()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.reactive.CuFluxTest">CuFluxTest</span> <span class="cu-meta">12 tests, 299 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.reactive.CuFluxTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByGap_relative()</span> <span class="cu-meta">216 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByTime_asRecorded()</span> <span class="cu-meta">6 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByTime_invalidSpeed()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByTime_tenTimesFaster()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fluxOf_jsonArray(Path)</span> <span class="cu-meta">31 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fluxOf_jsonLines(Path)</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByTime_earlierItemAtOnce()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fluxOf_replayFromFile(Path)</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByGap_twiceFasterAndNullGap()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByTimeUnsorted_shuffled()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">replayByTime_empty()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fluxOf_missingFile(Path)</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.reactive.CuMonoTest">CuMonoTest</span> <span class="cu-meta">19 tests, 204 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.reactive.CuMonoTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_retryOnlyWhatIsWorthIt()</span> <span class="cu-meta">29 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_retry()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fromBlocking_onBoundedElastic()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">after_isLazyUnlessCached()</span> <span class="cu-meta">39 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fromBlocking_runsOncePerSubscription()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_backoffExhausted()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_timeoutAndRetry()</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">after_valueLater()</span> <span class="cu-meta">67 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fromBlocking_nullIsEmpty()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_negativeFailures()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">after_exceptionIsError()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_exceptionTellsWhichFailure()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">after_virtualTime()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">after_nullIsEmpty()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">at_virtualTime()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_eachRetryIsSubscription()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_fixedDelay()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_backoff()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">flaky_noFailures()</span> <span class="cu-meta">0 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.sysinfo.CuClassInfoTest">CuClassInfoTest</span> <span class="cu-meta">6 tests, 132 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.sysinfo.CuClassInfoTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testClassInfo_This()</span> <span class="cu-meta">34 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testClassInfo_System()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testClassInfo_JdbcDriverManager()</span> <span class="cu-meta">46 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testClassInfo_Sl4j()</span> <span class="cu-meta">20 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testClassInfo_Jackson()</span> <span class="cu-meta">19 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testToStringIsJson()</span> <span class="cu-meta">5 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.sysinfo.CuSystemInfoTest">CuSystemInfoTest</span> <span class="cu-meta">2 tests, 21 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.sysinfo.CuSystemInfoTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testHostName()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCurrent()</span> <span class="cu-meta">10 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.sysinfo.JarFileInfoTest">JarFileInfoTest</span> <span class="cu-meta">5 tests, 37 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.sysinfo.JarFileInfoTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">CuClassInfo gives the jar of a class, and null for a class outside of jars</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">the manifest and the Maven projects of a jar; blank values are left out</span> <span class="cu-meta">10 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">a jar without a manifest has empty manifest maps</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">an entry that cannot be read is an error of the whole jar</span> <span class="cu-meta">9 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">a file that is not a jar is an error with its path</span> <span class="cu-meta">4 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.sysinfo.SysDumpTest">SysDumpTest</span> <span class="cu-meta">7 tests, 83 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.sysinfo.SysDumpTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testDumpSysPropsEx()</span> <span class="cu-meta">39 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSeqAndMapAsJson()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testDumpSysProps()</span> <span class="cu-meta">10 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testDumpEnvEx()</span> <span class="cu-meta">10 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testFileAttrsAsJson(Path)</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testDumpEnv()</span> <span class="cu-meta">7 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.text.CuStringsTest">CuStringsTest</span> <span class="cu-meta">7 tests, 11 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.text.CuStringsTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testHasNoNewLine()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSplitWords()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testJoinReversed()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testJoinReversed_Parallel()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCountingCharsMap()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testRequiredNonBlank()</span> <span class="cu-meta">2 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.time.CoreDateTimeUtilsTest">CoreDateTimeUtilsTest</span> <span class="cu-meta">6 tests, 14 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.time.CoreDateTimeUtilsTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testJacksonModule()</span> <span class="cu-meta">4 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSystemZoneOffset()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testSameAsNeighbours()</span> <span class="cu-meta">3 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testEqualsAndToString()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testCreationIsProhibited()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testParseAnyBlank()</span> <span class="cu-meta">0 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.time.DateTimePartsTest">DateTimePartsTest</span> <span class="cu-meta">7 tests, 11 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.time.DateTimePartsTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testParseParts()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testAgainst_DateTimeFormatter()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testIgnoreSeconds()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testAgainst_String_format()</span> <span class="cu-meta">1 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testParseEpochSeconds()</span> <span class="cu-meta">2 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testParseIsoInstant()</span> <span class="cu-meta">0 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testParseAny()</span> <span class="cu-meta">1 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.core.time.LinkedDateTimePartsMapTest">LinkedDateTimePartsMapTest</span> <span class="cu-meta">2 tests, 21 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.core.time.LinkedDateTimePartsMapTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testEventsForVacation()</span> <span class="cu-meta">14 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testEventsForTwoDays()</span> <span class="cu-meta">6 ms</span></div>
+</div></details>
+</section>
+<footer>host <code>runnervm5g69j</code> · system <code>Linux</code> · Java <code>25.0.5.1</code></footer>
+</main>
 </body>
 </html>

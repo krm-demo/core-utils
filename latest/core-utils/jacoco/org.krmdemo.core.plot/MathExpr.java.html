@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MathExpr.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script><link rel="stylesheet" href="../krm-kit/head.css"></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../index.html">core-utils JaCoCo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.47.1 · 163dac65</span></div></header><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core-utils</a> &gt; <a href="index.source.html" class="el_package">org.krmdemo.core.plot</a> &gt; <span class="el_source">MathExpr.java</span></div><h1>MathExpr.java</h1><pre class="source lang-java linenums">package org.krmdemo.core.plot;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.DoubleBinaryOperator;
+import java.util.function.DoubleUnaryOperator;
+
+/**
+ * A function of one variable {@code x} (or of {@code x} and {@code y}: {@link #parseXY}), parsed from the way people
+ * write it: {@code x^2 - 2x - 3},
+ * {@code 2 sin(x) + 1}, {@code (x - 1)(x + 3)}, {@code e^(-x^2/2)}.
+ * &lt;p&gt;
+ * Supported: {@code + - * / ^} (right-associative, {@code -x^2} is {@code -(x^2)}), parentheses, implicit
+ * multiplication ({@code 2x}, {@code 3(x+1)}, {@code (x-1)(x+1)}), the constants {@code pi} and {@code e}, and the
+ * functions {@code sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil sign}.
+ * A mistake is reported with its position: {@code &quot;x^2 - 2y&quot;: unknown name 'y' at 7}.
+ */
+public final class MathExpr implements DoubleUnaryOperator {
+
+<span class="fc" id="L20">    private static final Map&lt;String, DoubleUnaryOperator&gt; FUNCTIONS = Map.ofEntries(</span>
+<span class="fc" id="L21">        Map.entry(&quot;sin&quot;, Math::sin), Map.entry(&quot;cos&quot;, Math::cos), Map.entry(&quot;tan&quot;, Math::tan),</span>
+<span class="fc" id="L22">        Map.entry(&quot;asin&quot;, Math::asin), Map.entry(&quot;acos&quot;, Math::acos), Map.entry(&quot;atan&quot;, Math::atan),</span>
+<span class="fc" id="L23">        Map.entry(&quot;sinh&quot;, Math::sinh), Map.entry(&quot;cosh&quot;, Math::cosh), Map.entry(&quot;tanh&quot;, Math::tanh),</span>
+<span class="fc" id="L24">        Map.entry(&quot;exp&quot;, Math::exp), Map.entry(&quot;ln&quot;, Math::log), Map.entry(&quot;log&quot;, Math::log10),</span>
+<span class="fc" id="L25">        Map.entry(&quot;sqrt&quot;, Math::sqrt), Map.entry(&quot;abs&quot;, Math::abs), Map.entry(&quot;floor&quot;, Math::floor),</span>
+<span class="fc" id="L26">        Map.entry(&quot;ceil&quot;, Math::ceil), Map.entry(&quot;sign&quot;, Math::signum));</span>
+
+    private final String source;
+    private final DoubleUnaryOperator compiled;
+
+<span class="fc" id="L31">    private MathExpr(String source, DoubleUnaryOperator compiled) {</span>
+<span class="fc" id="L32">        this.source = source;</span>
+<span class="fc" id="L33">        this.compiled = compiled;</span>
+<span class="fc" id="L34">    }</span>
+
+    /**
+     * @param source a function of {@code x}, like {@code x^2 - 2x - 3}
+     * @return the parsed function
+     * @throws IllegalArgumentException with the position of the mistake
+     */
+    public static MathExpr parse(String source) {
+<span class="fc" id="L42">        DoubleBinaryOperator f = parse(source, false);</span>
+<span class="fc" id="L43">        return new MathExpr(source, x -&gt; f.applyAsDouble(x, 0));</span>
+    }
+
+    /**
+     * @param source a function of {@code x} and {@code y}, like {@code e^(-(x^2 + y^2)/2)} or {@code sin(x) cos(y)};
+     *               {@code xy} is {@code x * y}
+     * @return the parsed function: {@code f.applyAsDouble(x, y)}
+     * @throws IllegalArgumentException with the position of the mistake
+     */
+    public static DoubleBinaryOperator parseXY(String source) {
+<span class="fc" id="L53">        return parse(source, true);</span>
+    }
+
+    private static DoubleBinaryOperator parse(String source, boolean xy) {
+<span class="fc" id="L57">        Parser parser = new Parser(source, xy);</span>
+<span class="fc" id="L58">        DoubleBinaryOperator f = parser.sum();</span>
+<span class="fc" id="L59">        parser.skipSpaces();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (parser.pos &lt; parser.src.length()) {</span>
+<span class="fc" id="L61">            throw parser.error(&quot;unexpected '&quot; + parser.src.charAt(parser.pos) + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L63">        return f;</span>
+    }
+
+    /**
+     * @param x the value of the variable
+     * @return the value of the function at {@code x}
+     */
+    public double at(double x) {
+<span class="fc" id="L71">        return compiled.applyAsDouble(x);</span>
+    }
+
+    @Override
+    public double applyAsDouble(double x) {
+<span class="fc" id="L76">        return at(x);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L81">        return source;</span>
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    private static final class Parser {
+        private final String src;
+        private final boolean xy;
+        private int pos;
+
+<span class="fc" id="L91">        Parser(String src, boolean xy) {</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            this.src = src == null ? &quot;&quot; : src;</span>
+<span class="fc" id="L93">            this.xy = xy;</span>
+<span class="fc" id="L94">        }</span>
+
+        DoubleBinaryOperator sum() {
+<span class="fc" id="L97">            DoubleBinaryOperator left = product();</span>
+            while (true) {
+<span class="fc" id="L99">                skipSpaces();</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">                if (eat('+')) {</span>
+<span class="fc" id="L101">                    DoubleBinaryOperator a = left, b = product();</span>
+<span class="fc" id="L102">                    left = (x, y) -&gt; a.applyAsDouble(x, y) + b.applyAsDouble(x, y);</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">                } else if (eat('-') || eat('−')) {</span>
+<span class="fc" id="L104">                    DoubleBinaryOperator a = left, b = product();</span>
+<span class="fc" id="L105">                    left = (x, y) -&gt; a.applyAsDouble(x, y) - b.applyAsDouble(x, y);</span>
+<span class="fc" id="L106">                } else {</span>
+<span class="fc" id="L107">                    return left;</span>
+                }
+            }
+        }
+
+        DoubleBinaryOperator product() {
+<span class="fc" id="L113">            DoubleBinaryOperator left = unary();</span>
+            while (true) {
+<span class="fc" id="L115">                skipSpaces();</span>
+<span class="pc bpc" id="L116" title="2 of 6 branches missed.">                if (eat('*') || eat('·') || eat('×')) {</span>
+<span class="fc" id="L117">                    DoubleBinaryOperator a = left, b = unary();</span>
+<span class="fc" id="L118">                    left = (x, y) -&gt; a.applyAsDouble(x, y) * b.applyAsDouble(x, y);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                } else if (eat('/')) {</span>
+<span class="fc" id="L120">                    DoubleBinaryOperator a = left, b = unary();</span>
+<span class="fc" id="L121">                    left = (x, y) -&gt; a.applyAsDouble(x, y) / b.applyAsDouble(x, y);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                } else if (startsOperand()) {            // implicit multiplication: 2x, 3(x+1), (x-1)(x+1)</span>
+<span class="fc" id="L123">                    DoubleBinaryOperator a = left, b = power();</span>
+<span class="fc" id="L124">                    left = (x, y) -&gt; a.applyAsDouble(x, y) * b.applyAsDouble(x, y);</span>
+<span class="fc" id="L125">                } else {</span>
+<span class="fc" id="L126">                    return left;</span>
+                }
+            }
+        }
+
+        DoubleBinaryOperator unary() {
+<span class="fc" id="L132">            skipSpaces();</span>
+<span class="pc bpc" id="L133" title="1 of 4 branches missed.">            if (eat('-') || eat('−')) {</span>
+<span class="fc" id="L134">                DoubleBinaryOperator a = unary();</span>
+<span class="fc" id="L135">                return (x, y) -&gt; -a.applyAsDouble(x, y);</span>
+            }
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">            if (eat('+')) {</span>
+<span class="nc" id="L138">                return unary();</span>
+            }
+<span class="fc" id="L140">            return power();</span>
+        }
+
+        DoubleBinaryOperator power() {
+<span class="fc" id="L144">            DoubleBinaryOperator base = atom();</span>
+<span class="fc" id="L145">            skipSpaces();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            if (eat('^')) {</span>
+<span class="fc" id="L147">                DoubleBinaryOperator exponent = unary();   // right-associative: 2^3^2 = 2^9</span>
+<span class="fc" id="L148">                return (x, y) -&gt; Math.pow(base.applyAsDouble(x, y), exponent.applyAsDouble(x, y));</span>
+            }
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            if (eat('²')) {</span>
+<span class="fc" id="L151">                return (x, y) -&gt; { double v = base.applyAsDouble(x, y); return v * v; };</span>
+            }
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            if (eat('³')) {</span>
+<span class="nc" id="L154">                return (x, y) -&gt; { double v = base.applyAsDouble(x, y); return v * v * v; };</span>
+            }
+<span class="fc" id="L156">            return base;</span>
+        }
+
+        DoubleBinaryOperator atom() {
+<span class="fc" id="L160">            skipSpaces();</span>
+<span class="fc" id="L161">            int start = pos;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            if (eat('(')) {</span>
+<span class="fc" id="L163">                DoubleBinaryOperator inner = sum();</span>
+<span class="fc" id="L164">                skipSpaces();</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">                if (!eat(')')) {</span>
+<span class="fc" id="L166">                    throw error(&quot;missing ')' for the '(' at &quot; + start);</span>
+                }
+<span class="fc" id="L168">                return inner;</span>
+            }
+<span class="pc bpc" id="L170" title="1 of 6 branches missed.">            if (pos &lt; src.length() &amp;&amp; (Character.isDigit(src.charAt(pos)) || src.charAt(pos) == '.')) {</span>
+<span class="fc bfc" id="L171" title="All 6 branches covered.">                while (pos &lt; src.length() &amp;&amp; (Character.isDigit(src.charAt(pos)) || src.charAt(pos) == '.')) {</span>
+<span class="fc" id="L172">                    pos++;</span>
+                }
+<span class="fc bfc" id="L174" title="All 4 branches covered.">                if (pos &lt; src.length() &amp;&amp; (src.charAt(pos) == 'E') ) {   // 1E-3 (capital only: &quot;e&quot; is a constant)</span>
+<span class="fc" id="L175">                    pos++;</span>
+<span class="pc bpc" id="L176" title="4 of 6 branches missed.">                    if (pos &lt; src.length() &amp;&amp; (src.charAt(pos) == '-' || src.charAt(pos) == '+')) {</span>
+<span class="fc" id="L177">                        pos++;</span>
+                    }
+<span class="pc bpc" id="L179" title="1 of 4 branches missed.">                    while (pos &lt; src.length() &amp;&amp; Character.isDigit(src.charAt(pos))) {</span>
+<span class="fc" id="L180">                        pos++;</span>
+                    }
+                }
+                try {
+<span class="fc" id="L184">                    double value = Double.parseDouble(src.substring(start, pos));</span>
+<span class="fc" id="L185">                    return (x, y) -&gt; value;</span>
+<span class="nc" id="L186">                } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L187">                    pos = start;</span>
+<span class="nc" id="L188">                    throw error(&quot;bad number '&quot; + src.substring(start, Math.min(src.length(), start + 12)) + &quot;'&quot;);</span>
+                }
+            }
+<span class="pc bpc" id="L191" title="3 of 6 branches missed.">            if (pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == 'π')) {</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">                if (src.charAt(pos) == 'π') {</span>
+<span class="nc" id="L193">                    pos++;</span>
+<span class="nc" id="L194">                    return (x, y) -&gt; Math.PI;</span>
+                }
+<span class="fc bfc" id="L196" title="All 4 branches covered.">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="fc" id="L197">                    pos++;</span>
+                }
+<span class="fc" id="L199">                String name = src.substring(start, pos).toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L200">                DoubleUnaryOperator fn = FUNCTIONS.get(name);</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                if (fn != null) {</span>
+<span class="fc" id="L202">                    DoubleBinaryOperator arg = power();     // sin x, sin(x), sin 2x is sin(2)*x like most calculators</span>
+<span class="fc" id="L203">                    return (x, y) -&gt; fn.applyAsDouble(arg.applyAsDouble(x, y));</span>
+                }
+<span class="fc" id="L205">                return name(name, start);</span>
+            }
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">            if (pos &gt;= src.length()) {</span>
+<span class="fc" id="L208">                throw error(&quot;the expression ends too early&quot;);</span>
+            }
+<span class="nc" id="L210">            throw error(&quot;unexpected '&quot; + src.charAt(pos) + &quot;'&quot;);</span>
+        }
+
+        /** a run of letters that is not a function: x, pi, e, or a product of them like &quot;xx&quot; or &quot;pix&quot; */
+        private DoubleBinaryOperator name(String name, int start) {
+<span class="fc" id="L215">            DoubleBinaryOperator result = null;</span>
+<span class="fc" id="L216">            int i = 0;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            while (i &lt; name.length()) {</span>
+                DoubleBinaryOperator part;
+<span class="fc bfc" id="L219" title="All 2 branches covered.">                if (name.startsWith(&quot;pi&quot;, i)) {</span>
+<span class="fc" id="L220">                    part = (x, y) -&gt; Math.PI;</span>
+<span class="fc" id="L221">                    i += 2;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                } else if (name.charAt(i) == 'x') {</span>
+<span class="fc" id="L223">                    part = (x, y) -&gt; x;</span>
+<span class="fc" id="L224">                    i++;</span>
+<span class="fc bfc" id="L225" title="All 4 branches covered.">                } else if (xy &amp;&amp; name.charAt(i) == 'y') {</span>
+<span class="fc" id="L226">                    part = (x, y) -&gt; y;</span>
+<span class="fc" id="L227">                    i++;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                } else if (name.charAt(i) == 'e') {</span>
+<span class="fc" id="L229">                    part = (x, y) -&gt; Math.E;</span>
+<span class="fc" id="L230">                    i++;</span>
+                } else {
+<span class="fc" id="L232">                    pos = start + i;</span>
+<span class="fc" id="L233">                    throw error(&quot;unknown name '&quot; + name.substring(i) + &quot;' (&quot;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">                        + (xy ? &quot;the variables are x and y&quot; : &quot;the variable is x&quot;) + &quot;; constants: pi, e)&quot;);</span>
+                }
+<span class="fc" id="L236">                DoubleBinaryOperator a = result, b = part;</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                result = a == null ? b : (x, y) -&gt; a.applyAsDouble(x, y) * b.applyAsDouble(x, y);</span>
+<span class="fc" id="L238">            }</span>
+<span class="fc" id="L239">            return result;</span>
+        }
+
+        boolean startsOperand() {
+<span class="fc" id="L243">            skipSpaces();</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">            if (pos &gt;= src.length()) {</span>
+<span class="fc" id="L245">                return false;</span>
+            }
+<span class="fc" id="L247">            char c = src.charAt(pos);</span>
+<span class="pc bpc" id="L248" title="2 of 8 branches missed.">            return c == '(' || Character.isLetterOrDigit(c) || c == 'π' || c == '.';</span>
+        }
+
+        boolean eat(char c) {
+<span class="fc bfc" id="L252" title="All 4 branches covered.">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == c) {</span>
+<span class="fc" id="L253">                pos++;</span>
+<span class="fc" id="L254">                return true;</span>
+            }
+<span class="fc" id="L256">            return false;</span>
+        }
+
+        void skipSpaces() {
+<span class="fc bfc" id="L260" title="All 4 branches covered.">            while (pos &lt; src.length() &amp;&amp; Character.isWhitespace(src.charAt(pos))) {</span>
+<span class="fc" id="L261">                pos++;</span>
+            }
+<span class="fc" id="L263">        }</span>
+
+        IllegalArgumentException error(String message) {
+<span class="fc" id="L266">            return new IllegalArgumentException(&quot;\&quot;&quot; + src + &quot;\&quot;: &quot; + message + &quot; at &quot; + pos);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
