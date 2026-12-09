@@ -16,7 +16,8 @@ run-name: os-matrix ${{ github.ref_name }}
 # that run and passes with a warning. macOS is checked on the owner's Mac anyway. A macOS run that started and
 # failed makes os-matrix red.
 # After a push to main, the job "pages" puts the reports of all systems on one page, rendered by th-tool from
-# site/th-templates/os-matrix.html.th: https://krm-demo.github.io/core-utils/os-matrix/
+# site/th-templates/os-matrix.html.th: https://krm-demo.github.io/core-utils/os-matrix/ (and badge.json beside it, the
+# badge "tested on" of the README)
 
 on:
   push:
@@ -149,9 +150,22 @@ jobs:
         working-directory: gh-pages
         run: |
           set -euo pipefail
+          old=$(cat os-matrix/badge.json 2>/dev/null || echo null)
           rm -rf os-matrix
           mkdir -p os-matrix
           cp "$GITHUB_WORKSPACE/os-matrix/index.html" os-matrix/
+          # the badge of the README (a shields.io endpoint): the systems that failed in red, all four in green;
+          # a run that was cancelled or skipped somewhere, with no failure, keeps the badge it found
+          jq -c --argjson old "$old" '
+            ([.[] | select(.conclusion == "failure") | .title]) as $failed
+            | ([.[] | select(.conclusion == "success")] | length) as $ok
+            | {schemaVersion: 1, label: "tested on", namedLogo: "linux", logoColor: "white"} as $b
+            | if ($failed | length) > 0 then $b + {message: (($failed | join(", ")) + " failed"), color: "red"}
+              elif $ok == length then $b + {message: "Ubuntu · Red Hat · macOS · Windows", color: "brightgreen"}
+              elif $old != null then $old
+              else $b + {message: "\($ok) of \(length) systems", color: "lightgrey"} end' \
+            "$GITHUB_WORKSPACE/os-matrix/systems.json" > os-matrix/badge.json
+          cat os-matrix/badge.json
           mkdir -p os-matrix/krm-kit   # the header of krm-demo.org, a copy next to the page (site/kit/v1)
           cp -r "$GITHUB_WORKSPACE/src/site/kit/v1/head.css" "$GITHUB_WORKSPACE/src/site/kit/v1/fonts" os-matrix/krm-kit/
           touch .nojekyll
