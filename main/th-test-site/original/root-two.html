@@ -11,9 +11,9 @@
 
 <!-- Header -->
 <span class="bg-primary text-white" style="position: absolute; top: 4px; left: 7px; text-align: left;">
-  [(${ gbh.badgeReleaseCatalogHTML })]
+  <a href="https://krm-demo.github.io/core-utils/">[(${ badges.badge('release', 'catalog', '24292f').html() })]</a>
   <hr style="height: 1px; margin-top: 3px; margin-bottom: 2px; padding: 0;"/>
-  [(${ gbh.badgeHomeJavaDocHTML })]
+  <a href="https://krm-demo.github.io/core-utils/latest/">[(${ badges.badge('JavaDoc', 'latest', '5382a1').html() })]</a>
 </span>
 <div class="container-fluid p-1 bg-primary text-white text-center">
   <h1>
@@ -70,24 +70,13 @@
         </p>
         <!-- start of specific page-content -->
         <p>
-        <details>
-          <summary>
-            JSON-properties of <a href="https://github.com/krm-demo/core-utils/blob/main/src/test/java/org/krmdemo/thtool/helpers/GithubBadgeHelper.java">
-            GithubBadgeHelper
-          </a>:
-            <code>[&#8203;(${ gbh })&#8203;]</code>
-          </summary>
-          <pre>[(${ gbh })]</pre>
-        </details>
+          Badges of the helper <code>badges</code> (core-utils-badges): any label, message and color.
         </p>
         <p>
-          PUBLIC-release badge: <code>[(${ gbh.badgeLatestPublicGitHubHTML })]</code>
+          A green badge: [(${ badges.badge('th-tool', 'process-dir', '2ea44f').html() })]
         </p>
         <p>
-          INTERNAL-release badge: <code>[(${ gbh.badgeLatestInternalGitHubHTML })]</code>
-        </p>
-        <p>
-          SNAPSHOT-version badge: <code>[(${ gbh.badgeSnapshotGitHubHTML })]</code>
+          Its Markdown: <code>[[${ badges.badge('th-tool', 'process-dir', '2ea44f').markdown() }]]</code>
         </p>
         <!-- end of specific page-content -->
         <div class="text-center bg-light fst-italic text-sm mb-1">Each page has its own content here.</div>

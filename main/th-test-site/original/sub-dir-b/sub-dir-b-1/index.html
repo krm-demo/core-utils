@@ -11,9 +11,9 @@
 
 <!-- Header -->
 <span class="bg-primary text-white" style="position: absolute; top: 4px; left: 7px; text-align: left;">
-  [(${ gbh.badgeReleaseCatalogHTML })]
+  <a href="https://krm-demo.github.io/core-utils/">[(${ badges.badge('release', 'catalog', '24292f').html() })]</a>
   <hr style="height: 1px; margin-top: 3px; margin-bottom: 2px; padding: 0;"/>
-  [(${ gbh.badgeHomeJavaDocHTML })]
+  <a href="https://krm-demo.github.io/core-utils/latest/">[(${ badges.badge('JavaDoc', 'latest', '5382a1').html() })]</a>
 </span>
 <div class="container-fluid p-1 bg-primary text-white text-center">
   <h1>
@@ -69,34 +69,11 @@
           the processed site is in <code>site/th-test-site/processed</code> and on <a href="https://krm-demo.github.io/core-utils/main/th-test-site/processed/">GitHub Pages</a>.
         </p>
         <!-- start of specific page-content -->
-        <details>
-          <summary>
-            JSON-properties of
-            <a href="#" title="(this link is working only after processing !!!) - ArtifactoryHelper.java"
-               th:href="|${gbh.gitHubCurrentRootUrl}/src/test/java/org/krmdemo/thtool/helpers/ArtifactoryHelper.java|">
-              ArtifactoryHelper
-            </a>:
-            <code>[&#8203;(${ ah })&#8203;]</code>
-          </summary>
-          <pre>[(${ ah })]</pre>
-        </details>
         <p>
-          <br/>
-          Long badge to <i>GH-Packages</i> for the whole project: <code>[(${ ah.ghPkgLong.root.badgeHtml })]</code>
-          <br/>
-          Short badge to <i>GH-Packages</i> for the whole project: <code>[(${ ah.ghPkgShort.root.badgeHtml })]</code>
-          <br/>
-          Long badge to <i>GH-Packages</i> for 'xx.yy.zzz' version: <code>[(${ ah.ghPkgLong.exampleXYZ.badgeHtml })]</code>
-          <br/>
-          Short badge to <i>GH-Packages</i> for 'xx.yy.zzz' version: <code>[(${ ah.ghPkgShort.exampleXYZ.badgeHtml })]</code>
-          <br/><br/>
-          Badge to <i>Maven-Central</i>-site: <code>[(${ ah.mavenCentral.root.badgeHtml })]</code>
-          <br/>
-          Badge to <i>MVN-Repository</i>-site: <code>[(${ ah.mvnRepository.root.badgeHtml })]</code>
-          <br/>
-          Badge to <i>Maven-Central</i>-site for 'xx.yy.zzz' version:: <code>[(${ ah.mavenCentral.exampleXYZ.badgeHtml })]</code>
-          <br/>
-          Badge to <i>MVN-Repository</i>-site for 'xx.yy.zzz' version:: <code>[(${ ah.mvnRepository.exampleXYZ.badgeHtml })]</code>
+          A badge of Maven Central from the helper <code>badges</code> (core-utils-badges).
+        </p>
+        <p>
+          Maven Central badge: [(${ badges.mavenCentral('core-utils', mh.currentProjectVersion).html() })]
         </p>
         <!-- end of specific page-content -->
         <div class="text-center bg-light fst-italic text-sm mb-1">Each page has its own content here.</div>

@@ -11,13 +11,9 @@
 
 <!-- Header -->
 <span class="bg-primary text-white" style="position: absolute; top: 4px; left: 7px; text-align: left;">
-  <a href="https://krm-demo.github.io/core-utils" class="release-catalog-badge-link">
-  <img alt="a badge to 'Release Catalog'" src="https://img.shields.io/badge/Release_Catalog-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97" class="release-catalog-badge"/>
-</a>
+  <a href="https://krm-demo.github.io/core-utils/"><img src="https://img.shields.io/badge/release-catalog-24292f" alt="release: catalog"></a>
   <hr style="height: 1px; margin-top: 3px; margin-bottom: 2px; padding: 0;"/>
-  <a href="https://krm-demo.github.io/core-utils/core-utils-21.48-SNAPSHOT">
-  <img alt="a badge to the latest SNAPSHOT-version" src="https://img.shields.io/badge/core--utils-21.48--SNAPSHOT-blue?logo=github&logoColor=f8981d&labelColor=4D7A97" />
-</a>
+  <a href="https://krm-demo.github.io/core-utils/latest/"><img src="https://img.shields.io/badge/JavaDoc-latest-5382a1" alt="JavaDoc: latest"></a>
 </span>
 <div class="container-fluid p-1 bg-primary text-white text-center">
   <h1>
@@ -78,23 +74,23 @@
           (<code>[&#8203;(${ badges.tests('core-utils/build/test-results').html() })&#8203;]</code>):
           <img src="https://img.shields.io/badge/tests-432_passed-4c1" alt="tests: 432 passed">
         </p>
-        <code>[&#8203;[${ gbh.gitHubCurrentRootUrl }]&#8203;] = https://github.com/krm-demo/core-utils/tree/main</code><br/>
+        <code>[&#8203;[${ 'https://github.com/krm-demo/core-utils' }]&#8203;] = https://github.com/krm-demo/core-utils</code><br/>
         <details open>
           <summary>
             this is an example of <i>manually</i> constructed HTML-link:
-              <a href="https://github.com/krm-demo/core-utils/tree/main/pom.xml">a link to <b>pom.xml</b> file</a>
+              <a href="https://github.com/krm-demo/core-utils/blob/main/build.gradle.kts">a link to <b>build.gradle.kts</b></a>
           </summary>
           <pre>
 
-    <&#8203;a href="#" th&#8203;:href="|${gbh.gitHubCurrentRootUrl}/pom.xml|"
-       th&#8203;:utext="|a link to <&#8203;b>pom.xml<&#8203;/b> file|"&#8203;>
+    <&#8203;a href="#" th&#8203;:href="|https://github.com/krm-demo/core-utils/blob/main/build.gradle.kts|"
+       th&#8203;:utext="|a link to <&#8203;b>build.gradle.kts<&#8203;/b>|"&#8203;>
       this link is not processed yet
     <&#8203;/a&#8203;></pre>
           <i><u>Note!</u></i><br/>
           <small>Pay attention to the pipes (<code>'|'</code>-symbols) around the values
             of <code>'th:utext'</code> and <code>'th:href'</code> attributes.<br/>
             An alternate way to those pipes - is OGNL-expression with <code>'+'</code>-operation over string-operands like:
-            <code style="white-space: nowrap;">th&#8203;:href="${gbh.gitHubCurrentRootUrl + '/pom.xml'}"</code>
+            <code style="white-space: nowrap;">th&#8203;:href="${'https://github.com/krm-demo/core-utils' + '/build.gradle.kts'}"</code>
           </small>
         </details>
         <!-- end of specific page-content -->
