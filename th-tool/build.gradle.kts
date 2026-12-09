@@ -124,8 +124,6 @@ val demoTest = tasks.register<Test>("demoTest") {
 }
 tasks.check { dependsOn(demoTest) }
 
-val openTestCliDemo = configurations.create("openTestCliDemo")
-dependencies { openTestCliDemo(libs.open.test.reporting.cli) }
 // the report is a page next to its pictures: the results are copied out of test-results (which the badges read)
 val demoReportDir = layout.buildDirectory.dir("reports/demo")
 val demoReportFiles = tasks.register<Sync>("demoReportFiles") {
@@ -139,16 +137,13 @@ val demoHtml = tasks.register<JavaExec>("demoHtml") {
     description = "Turns the report of the demo tests into build/reports/demo/index.html, next to its pictures"
     group = "verification"
     dependsOn(demoReportFiles)
-    // only local values in the argument provider: the configuration cache cannot keep references to this script
     val reportDir = layout.buildDirectory.dir("reports/demo")
-    val xmlFiles = objects.fileTree().from(reportDir).matching { include("**/open-test-report*.xml") }
     outputs.file(reportDir.map { it.file("index.html") })
-    classpath = openTestCliDemo
-    mainClass = "org.opentest4j.reporting.cli.ReportingCli"
-    argumentProviders.add(CommandLineArgumentProvider {
-        listOf("html-report", "--output", reportDir.get().file("index.html").asFile.path) +
-            xmlFiles.files.map { it.path }.sorted()
-    })
+    classpath = configurations["badgesTool"]
+    mainClass = "org.krmdemo.badges.report.Reports"
+    // every group open, with its pictures and sources (org.krmdemo.badges.report.TestReportPage)
+    args("tests", reportDir.get().file("index.html").asFile.path, "th-tool demo", "--expand",
+        "demoTest=" + reportDir.get().file("open-test-report.xml").asFile.path)
 }
 val headDemo = tasks.register<AddKrmHead>("headDemo") {
     description = "The report of the demo tests with the krm-demo.org header, in build/headed/demo"
@@ -159,6 +154,7 @@ val headDemo = tasks.register<AddKrmHead>("headDemo") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool demo"
+    repeatedHeadings = setOf("th-tool demo")
     aside = project.version.toString().let { v ->
         providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
     into = layout.buildDirectory.dir("headed/demo")

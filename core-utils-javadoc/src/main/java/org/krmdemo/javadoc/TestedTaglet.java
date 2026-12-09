@@ -76,7 +76,7 @@ public class TestedTaglet extends CuTaglet {
         String report = setting(PROP_TEST_REPORT, null);
         if (report != null) {
             sb.append("<a href=\"").append(escape(docRoot(element) + report.replaceAll("/+$", "")
-                    + "/classes/" + testClass + ".html")).append("\">")
+                    + "/index.html#c-" + testClass)).append("\">")
                 .append(escape(scope)).append("</a>");
         } else {
             sb.append(escape(scope));

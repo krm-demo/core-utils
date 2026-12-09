@@ -102,37 +102,62 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 // ---------------------------------------------------------------------------------------------------------------
 // Reports of the latest build for the GitHub Pages of main (see .github/workflows/main-pages.yml):
 //   ./gradlew pages  ->  <module>/build/pages/
-//       tests/index.html      the Open Test Reporting XML of JUnit as HTML
-//       coverage/index.html   the JaCoCo report
+//       tests/index.html      the test report: one page, no JavaScript (org.krmdemo.badges.report, core-utils-badges)
+//       coverage/index.html   the coverage report with every source: one page, no JavaScript (the same)
+//       jacoco/index.html     the JaCoCo report, for comparison while ours is new
 //       badges/tests.json, badges/coverage.json   shields.io endpoints of the README badges (core-utils-badges)
 //       apidocs/              JavaDoc (modules with the cu.javadoc-conventions plugin)
 
-val openTestCli = configurations.create("openTestCli") {
-    isCanBeConsumed = false
-}
 val badgesTool = configurations.create("badgesTool") {
     isCanBeConsumed = false
 }
 dependencies {
-    openTestCli(lib("open-test-reporting-cli"))
     badgesTool(project(":core-utils-badges"))
 }
 
-val openTestHtml = tasks.register<JavaExec>("openTestHtml") {
-    description = "Turns the Open Test Reporting XML of all test tasks into build/reports/open-test/index.html"
+// the HTML reports of Gradle are replaced by ours; the XML stays (the badges and the os-matrix page read it)
+tasks.withType<Test>().configureEach {
+    reports.html.required = false
+}
+
+val testReport = tasks.register<JavaExec>("testReport") {
+    description = "The Open Test Reporting XML of all test tasks as one page: build/reports/cu-tests/index.html"
     group = "verification"
     dependsOn(tasks.withType<Test>())
-    val html = layout.buildDirectory.file("reports/open-test/index.html")
+    val html = layout.buildDirectory.file("reports/cu-tests/index.html")
     val openTestXmlFiles = fileTree(layout.buildDirectory.dir("test-results/open-xml")) {
         include("*/open-test-report*.xml")
         exclude("demoTest/**")            // th-tool's demo tests have a report of their own, next to their pictures
     }
+    val title = "${project.name} tests"
     inputs.files(openTestXmlFiles)
     outputs.file(html)
-    classpath = openTestCli
-    mainClass = "org.opentest4j.reporting.cli.ReportingCli"
-    args("html-report", "--output", html.get().asFile.path)
-    argumentProviders.add(CommandLineArgumentProvider { openTestXmlFiles.files.map { it.path }.sorted() })
+    classpath = badgesTool
+    mainClass = "org.krmdemo.badges.report.Reports"
+    args("tests", html.get().asFile.path, title)
+    // the runs in the order of the build: test first, then the others by name
+    argumentProviders.add(CommandLineArgumentProvider {
+        openTestXmlFiles.files.sortedWith(compareBy({ it.parentFile.name != "test" }, { it.parentFile.name }))
+            .map { "${it.parentFile.name}=${it.path}" }
+    })
+}
+
+val coverageReport = tasks.register<JavaExec>("coverageReport") {
+    description = "The JaCoCo XML report with every source as one page: build/reports/cu-coverage/index.html"
+    group = "verification"
+    dependsOn(tasks.jacocoTestReport)
+    val html = layout.buildDirectory.file("reports/cu-coverage/index.html")
+    val jacocoXml = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
+    val sources = sourceSets.main.get().allJava.srcDirs
+    val title = "${project.name} coverage"
+    inputs.file(jacocoXml).optional()
+    inputs.files(sources)
+    outputs.file(html)
+    classpath = badgesTool
+    mainClass = "org.krmdemo.badges.report.Reports"
+    args("coverage", html.get().asFile.path, title, jacocoXml.get().asFile.path)
+    argumentProviders.add(CommandLineArgumentProvider { sources.map { it.path } })
+    onlyIf("there is a JaCoCo report") { jacocoXml.get().asFile.isFile }
 }
 
 val badgeJson = tasks.register<JavaExec>("badgeJson") {
@@ -159,27 +184,41 @@ val krmAside = project.version.toString().let { v ->
 val headTests = tasks.register<AddKrmHead>("headTests") {
     description = "The test report of this module with the krm-demo.org header, in build/headed/tests"
     group = "documentation"
-    dependsOn(openTestHtml)
-    from = layout.buildDirectory.dir("reports/open-test")
+    dependsOn(testReport)
+    from = layout.buildDirectory.dir("reports/cu-tests")
     kit = krmKit
     projectName = "core-utils"
     projectHome = krmHome
     page = "${project.name} tests"
     aside = krmAside
+    repeatedHeadings = setOf("${project.name} tests")   // the header says it already
     into = layout.buildDirectory.dir("headed/tests")
 }
 val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
     description = "The coverage report of this module with the krm-demo.org header, in build/headed/coverage"
+    group = "documentation"
+    dependsOn(coverageReport)
+    from = layout.buildDirectory.dir("reports/cu-coverage")
+    kit = krmKit
+    projectName = "core-utils"
+    projectHome = krmHome
+    page = "${project.name} coverage"
+    aside = krmAside
+    repeatedHeadings = setOf("${project.name} coverage")   // the header says it already
+    into = layout.buildDirectory.dir("headed/coverage")
+}
+val headJacoco = tasks.register<AddKrmHead>("headJacoco") {
+    description = "The JaCoCo report of this module with the krm-demo.org header, in build/headed/jacoco"
     group = "documentation"
     dependsOn(tasks.jacocoTestReport)
     from = layout.buildDirectory.dir("reports/jacoco/test/html")
     kit = krmKit
     projectName = "core-utils"
     projectHome = krmHome
-    page = "${project.name} coverage"
+    page = "${project.name} JaCoCo"
     aside = krmAside
     repeatedHeadings = setOf(project.name)   // JaCoCo's start page: <h1>th-tool</h1>
-    into = layout.buildDirectory.dir("headed/coverage")
+    into = layout.buildDirectory.dir("headed/jacoco")
 }
 
 tasks.register<Sync>("pages") {
@@ -187,6 +226,7 @@ tasks.register<Sync>("pages") {
     group = "documentation"
     from(headTests) { into("tests") }
     from(headCoverage) { into("coverage") }
+    from(headJacoco) { into("jacoco") }
     from(badgeJson) { into("badges") }
     into(layout.buildDirectory.dir("pages"))
 }
