@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/9c7ec97a218f6b24c035dd940eac1c46f3ed19a9">21.48-SNAPSHOT &middot; sources at 9c7ec97a218f</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/71c3fe98c4ec5f24542dd6f34ad598600b439cd5">21.48-SNAPSHOT &middot; sources at 71c3fe98c4ec</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -56,7 +56,6 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
@@ -67,15 +66,11 @@ loadScripts(document, 'script');</script>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#errorFrom(java.lang.Exception)" tabindex="0">errorFrom(Exception)</a></li>
-<li><a href="#errorFrom(com.fasterxml.jackson.core.JsonProcessingException)" tabindex="0">errorFrom(JsonProcessingException)</a></li>
 <li><a href="#jsonString(java.lang.Object)" tabindex="0">jsonString(Object)</a></li>
 <li><a href="#jsonValueFromString(java.lang.String,java.lang.Class)" tabindex="0">jsonValueFromString(String, Class)</a></li>
 <li><a href="#jsonTreeFromString(java.lang.String)" tabindex="0">jsonTreeFromString(String)</a></li>
 <li><a href="#jsonValueFromString(java.lang.String,com.fasterxml.jackson.core.type.TypeReference)" tabindex="0">jsonValueFromString(String, TypeReference)</a></li>
 <li><a href="#jsonValueFromString(java.lang.String,com.fasterxml.jackson.databind.JavaType)" tabindex="0">jsonValueFromString(String, JavaType)</a></li>
-<li><a href="#jsonObjFromString(java.lang.String)" tabindex="0">jsonObjFromString(String)</a></li>
-<li><a href="#jsonArrFromString(java.lang.String)" tabindex="0">jsonArrFromString(String)</a></li>
 <li><a href="#jsonTreeFromResource(java.lang.String)" tabindex="0">jsonTreeFromResource(String)</a></li>
 <li><a href="#jsonValueFromResource(java.lang.String,java.lang.Class)" tabindex="0">jsonValueFromResource(String, Class)</a></li>
 <li><a href="#jsonValueFromResource(java.lang.String,com.fasterxml.jackson.core.type.TypeReference)" tabindex="0">jsonValueFromResource(String, TypeReference)</a></li>
@@ -117,7 +112,7 @@ TODO: git rid of this class or move it to proper place !!!</div>
 <li><a href="https://github.com/FasterXML/jackson-docs">
     Jackson Library Documentation
 </a>
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/9c7ec97a218f6b24c035dd940eac1c46f3ed19a9/core-utils/src/main/java/org/krmdemo/core/json/CuJson.java#L50" title="core-utils/src/main/java/org/krmdemo/core/json/CuJson.java on GitHub (9c7ec97a218f6b24c035dd940eac1c46f3ed19a9)">CuJson.java:50</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testSingleResource_JsonTree(), ✅ testMalformedAndMissingResources(), ✅ testSingleResource_JsonObj(), ✅ testArrayResource_JsonTree(), ✅ testArrayResource_JsonArr_JavaType(), ✅ testStaticLoad_List_PropsA(), ✅ testStaticLoad_List_PropsB(), ✅ testFiles(Path), ✅ jsonStreamFromFile_missingFile(Path), ✅ testSingleResource_JsonValue_Class(), ✅ testArrayResource_JsonArr_Class(), ✅ testMalformedStrings(), ✅ testSingleResource_JsonValue_TypeReference(), ✅ testFromStringArray(), ✅ testCreationIsProhibited(), ✅ testStaticLoad_LinkedSet_PropsA(), ✅ testStaticLoad_LinkedSet_PropsB(), ✅ testErrorsAsJson(), ✅ testArrayResource_JsonArr(), ✅ testArrayResource_JsonValue_TypeReference(), ✅ jsonStreamFromFile_jsonArray(Path), ✅ jsonStreamFromFile_jsonLines(Path), ✅ jsonStreamFromFile_isLazy(Path), ✅ [1] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsA, ✅ [2] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsB, ✅ [1] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsA, ✅ [2] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsB">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.json.CuJsonTest">CuJsonTest</a>: 27 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/9c7ec97a218f6b24c035dd940eac1c46f3ed19a9/core-utils/src/test/java/org/krmdemo/core/json/CuJsonTest.java">source</a></span></p></li>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/71c3fe98c4ec5f24542dd6f34ad598600b439cd5/core-utils/src/main/java/org/krmdemo/core/json/CuJson.java#L50" title="core-utils/src/main/java/org/krmdemo/core/json/CuJson.java on GitHub (71c3fe98c4ec5f24542dd6f34ad598600b439cd5)">CuJson.java:50</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testSingleResource_JsonTree(), ✅ testMalformedAndMissingResources(), ✅ testSingleResource_JsonObj(), ✅ testArrayResource_JsonTree(), ✅ testArrayResource_JsonArr_JavaType(), ✅ testStaticLoad_List_PropsA(), ✅ testStaticLoad_List_PropsB(), ✅ testFiles(Path), ✅ jsonStreamFromFile_missingFile(Path), ✅ testSingleResource_JsonValue_Class(), ✅ testArrayResource_JsonArr_Class(), ✅ testMalformedStrings(), ✅ testSingleResource_JsonValue_TypeReference(), ✅ testFromStringArray(), ✅ testCreationIsProhibited(), ✅ testStaticLoad_LinkedSet_PropsA(), ✅ testStaticLoad_LinkedSet_PropsB(), ✅ testErrorsAsJson(), ✅ testArrayResource_JsonArr(), ✅ testArrayResource_JsonValue_TypeReference(), ✅ jsonStreamFromFile_jsonArray(Path), ✅ jsonStreamFromFile_jsonLines(Path), ✅ jsonStreamFromFile_isLazy(Path), ✅ [1] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsA, ✅ [2] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsB, ✅ [1] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsA, ✅ [2] itemClass = class org.krmdemo.core.json.CuJsonTest$PropsB">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.json.CuJsonTest">CuJsonTest</a>: 27 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/71c3fe98c4ec5f24542dd6f34ad598600b439cd5/core-utils/src/test/java/org/krmdemo/core/json/CuJsonTest.java">source</a></span></p></li>
 </ul>
 </dd>
 </dl>
@@ -125,24 +120,6 @@ TODO: git rid of this class or move it to proper place !!!</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== NESTED CLASS SUMMARY ======== -->
-<li>
-<section class="nested-class-summary" id="nested-class-summary">
-<h2>Nested Class Summary</h2>
-<div class="caption"><span>Nested Classes</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Class</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="CuJson.AnyError.html" class="type-name-link" title="class in org.krmdemo.core.json">CuJson.AnyError</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>static class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="CuJson.JsonError.html" class="type-name-link" title="class in org.krmdemo.core.json">CuJson.JsonError</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-</div>
-</section>
-</li>
 <!-- =========== FIELD SUMMARY =========== -->
 <li>
 <section class="field-summary" id="field-summary">
@@ -177,12 +154,6 @@ TODO: git rid of this class or move it to proper place !!!</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuJson.JsonError.html" title="class in org.krmdemo.core.json">CuJson.JsonError</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#errorFrom(com.fasterxml.jackson.core.JsonProcessingException)" class="member-name-link">errorFrom</a><wbr>(com.fasterxml.jackson.core.JsonProcessingException&nbsp;jsonEx)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuJson.AnyError.html" title="class in org.krmdemo.core.json">CuJson.AnyError</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#errorFrom(java.lang.Exception)" class="member-name-link">errorFrom</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&nbsp;ex)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonArrFromFile(java.io.File)" class="member-name-link">jsonArrFromFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
@@ -203,17 +174,11 @@ where the type of elements is determined by passed java-type <code>itemType</cod
 <div class="block">Loading the JSON-Array from resource with path <code>resourcePath</code> as <code>List&lt;T&gt;</code>,
 where the type of elements is determined by passed <code>itemClass</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonArrFromString(java.lang.String)" class="member-name-link">jsonArrFromString</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonObjFromFile(java.io.File)" class="member-name-link">jsonObjFromFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonObjFromResource(java.lang.String)" class="member-name-link">jsonObjFromResource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonObjFromFile(java.io.File)" class="member-name-link">jsonObjFromFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonObjFromString(java.lang.String)" class="member-name-link">jsonObjFromString</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonObjFromResource(java.lang.String)" class="member-name-link">jsonObjFromResource</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;T&gt;&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html" title="class or interface in java.util.stream" class="external-link">Stream</a><wbr>&lt;T&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#jsonStreamFromFile(java.nio.file.Path,java.lang.Class)" class="member-name-link">jsonStreamFromFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;jsonFile,
@@ -297,7 +262,7 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 <section class="detail" id="MAPPER">
 <h3>MAPPER</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.ObjectMapper</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-98">MAPPER</a></span></div>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.ObjectMapper</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-58">MAPPER</a></span></div>
 <div class="block">The one mapper of core-utils, for writing and for reading: <code>java.time</code> values and
 <a href="../time/DateTimeParts.html" title="class in org.krmdemo.core.time"><code>DateTimeParts</code></a> as ISO strings, empty beans allowed, unknown properties ignored.
 <a href="../dump/CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> turns objects into trees with it, so what is dumped reads back here.</div>
@@ -308,7 +273,7 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 <section class="detail" id="READ_ONLY">
 <h3>READ_ONLY</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-107">READ_ONLY</a></span></div>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="JsonReadOnly.html" title="class in org.krmdemo.core.json">JsonReadOnly</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-67">READ_ONLY</a></span></div>
 <div class="block">the read-only properties of the types, as <a href="#MAPPER"><code>MAPPER</code></a> writes and reads them</div>
 </div>
 </section>
@@ -322,26 +287,10 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="errorFrom(java.lang.Exception)">
-<h3>errorFrom</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuJson.AnyError.html" title="class in org.krmdemo.core.json">CuJson.AnyError</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-90">errorFrom</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a>&nbsp;ex)</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="errorFrom(com.fasterxml.jackson.core.JsonProcessingException)">
-<h3>errorFrom</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuJson.JsonError.html" title="class in org.krmdemo.core.json">CuJson.JsonError</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-91">errorFrom</a></span><wbr><span class="parameters">(com.fasterxml.jackson.core.JsonProcessingException&nbsp;jsonEx)</span></div>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="jsonString(java.lang.Object)">
 <h3>jsonString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-119">jsonString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-79">jsonString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <div class="block">JSON to store or to send: one line without spaces, and without the read-only properties (what Jackson writes
 but cannot read back, see <a href="JsonReadOnly.html" title="class in org.krmdemo.core.json"><code>JsonReadOnly</code></a>), so <code>jsonValueFromString(jsonString(x), X.class)</code>
 gives <code>x</code> back.</div>
@@ -358,7 +307,7 @@ gives <code>x</code> back.</div>
 <section class="detail" id="jsonValueFromString(java.lang.String,java.lang.Class)">
 <h3>jsonValueFromString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-134">jsonValueFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-94">jsonValueFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;valueClass)</span></div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
@@ -376,7 +325,7 @@ gives <code>x</code> back.</div>
 <section class="detail" id="jsonTreeFromString(java.lang.String)">
 <h3>jsonTreeFromString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-138">jsonTreeFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-98">jsonTreeFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent)</span></div>
 </div>
 </section>
 </li>
@@ -384,7 +333,7 @@ gives <code>x</code> back.</div>
 <section class="detail" id="jsonValueFromString(java.lang.String,com.fasterxml.jackson.core.type.TypeReference)">
 <h3>jsonValueFromString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-147">jsonValueFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-107">jsonValueFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent,
  com.fasterxml.jackson.core.type.TypeReference&lt;T&gt;&nbsp;typeRef)</span></div>
 </div>
 </section>
@@ -393,24 +342,8 @@ gives <code>x</code> back.</div>
 <section class="detail" id="jsonValueFromString(java.lang.String,com.fasterxml.jackson.databind.JavaType)">
 <h3>jsonValueFromString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-156">jsonValueFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-116">jsonValueFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent,
  com.fasterxml.jackson.databind.JavaType&nbsp;javaType)</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="jsonObjFromString(java.lang.String)">
-<h3>jsonObjFromString</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-165">jsonObjFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent)</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="jsonArrFromString(java.lang.String)">
-<h3>jsonArrFromString</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-170">jsonArrFromString</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonContent)</span></div>
 </div>
 </section>
 </li>
@@ -418,7 +351,7 @@ gives <code>x</code> back.</div>
 <section class="detail" id="jsonTreeFromResource(java.lang.String)">
 <h3>jsonTreeFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-175">jsonTreeFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-125">jsonTreeFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</span></div>
 </div>
 </section>
 </li>
@@ -426,7 +359,7 @@ gives <code>x</code> back.</div>
 <section class="detail" id="jsonValueFromResource(java.lang.String,java.lang.Class)">
 <h3>jsonValueFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-193">jsonValueFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-143">jsonValueFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;classValue)</span></div>
 <div class="block">Loading the JSON-Value (object, array or primitive) from resource with the path <code>resourcePath</code>
 where passed <code>classValue</code> represents the class to instantiate.</div>
@@ -446,7 +379,7 @@ where passed <code>classValue</code> represents the class to instantiate.</div>
 <section class="detail" id="jsonValueFromResource(java.lang.String,com.fasterxml.jackson.core.type.TypeReference)">
 <h3>jsonValueFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-212">jsonValueFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-162">jsonValueFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
  com.fasterxml.jackson.core.type.TypeReference&lt;T&gt;&nbsp;typeRef)</span></div>
 <div class="block">Loading the JSON-Value (object, array or primitive) from resource with the path <code>resourcePath</code>
 where passed <code>typeRef</code> holds the information of the class to instantiate.</div>
@@ -466,7 +399,7 @@ where passed <code>typeRef</code> holds the information of the class to instanti
 <section class="detail" id="jsonValueFromResource(java.lang.String,com.fasterxml.jackson.databind.JavaType)">
 <h3>jsonValueFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-235">jsonValueFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-185">jsonValueFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
  com.fasterxml.jackson.databind.JavaType&nbsp;javaType)</span></div>
 <div class="block">Loading the JSON-Value (object, array or primitive) from resource with the path <code>resourcePath</code>
 where the type of returning object is determined by passed java-type <code>itemType</code>.
@@ -490,7 +423,7 @@ where the reference to concrete <a href="https://docs.oracle.com/en/java/javase/
 <section class="detail" id="jsonObjFromResource(java.lang.String)">
 <h3>jsonObjFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-249">jsonObjFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-199">jsonObjFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>resourcePath</code> - the path to JSON-resource within the current class-path (no leading slash !!!)</dd>
@@ -504,7 +437,7 @@ where the reference to concrete <a href="https://docs.oracle.com/en/java/javase/
 <section class="detail" id="jsonArrFromResource(java.lang.String)">
 <h3>jsonArrFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-258">jsonArrFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-208">jsonArrFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>resourcePath</code> - the path to JSON-resource within the current class-path (no leading slash !!!)</dd>
@@ -518,7 +451,7 @@ where the reference to concrete <a href="https://docs.oracle.com/en/java/javase/
 <section class="detail" id="jsonArrFromResource(java.lang.String,java.lang.Class)">
 <h3>jsonArrFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;T&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-272">jsonArrFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;T&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-222">jsonArrFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;itemClass)</span></div>
 <div class="block">Loading the JSON-Array from resource with path <code>resourcePath</code> as <code>List&lt;T&gt;</code>,
 where the type of elements is determined by passed <code>itemClass</code>.</div>
@@ -538,7 +471,7 @@ where the type of elements is determined by passed <code>itemClass</code>.</div>
 <section class="detail" id="jsonArrFromResource(java.lang.String,com.fasterxml.jackson.databind.JavaType)">
 <h3>jsonArrFromResource</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;T&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-289">jsonArrFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;T&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-239">jsonArrFromResource</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resourcePath,
  com.fasterxml.jackson.databind.JavaType&nbsp;itemType)</span></div>
 <div class="block">Loading the JSON-Array from resource with path <code>resourcePath</code> as <code>List&lt;T&gt;</code>,
 where the type of elements is determined by passed java-type <code>itemType</code>.
@@ -561,7 +494,7 @@ but it's mostly for dynamic cases, where the reference to concrete <a href="http
 <section class="detail" id="jsonTreeFromFile(java.io.File)">
 <h3>jsonTreeFromFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-298">jsonTreeFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-248">jsonTreeFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>jsonFile</code> - a file that contains JSON-value</dd>
@@ -575,7 +508,7 @@ but it's mostly for dynamic cases, where the reference to concrete <a href="http
 <section class="detail" id="jsonValueFromFile(java.io.File,com.fasterxml.jackson.core.type.TypeReference)">
 <h3>jsonValueFromFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-313">jsonValueFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-263">jsonValueFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile,
  com.fasterxml.jackson.core.type.TypeReference&lt;T&gt;&nbsp;typeRef)</span></div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
@@ -593,7 +526,7 @@ but it's mostly for dynamic cases, where the reference to concrete <a href="http
 <section class="detail" id="jsonObjFromFile(java.io.File)">
 <h3>jsonObjFromFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-326">jsonObjFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-276">jsonObjFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>jsonFile</code> - a file that contains JSON-Object</dd>
@@ -607,7 +540,7 @@ but it's mostly for dynamic cases, where the reference to concrete <a href="http
 <section class="detail" id="jsonArrFromFile(java.io.File)">
 <h3>jsonArrFromFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-335">jsonArrFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-285">jsonArrFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;jsonFile)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>jsonFile</code> - a file that contains JSON-Array</dd>
@@ -621,7 +554,7 @@ but it's mostly for dynamic cases, where the reference to concrete <a href="http
 <section class="detail" id="jsonStreamFromFile(java.nio.file.Path,java.lang.Class)">
 <h3>jsonStreamFromFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html" title="class or interface in java.util.stream" class="external-link">Stream</a>&lt;T&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-356">jsonStreamFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;jsonFile,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html" title="class or interface in java.util.stream" class="external-link">Stream</a>&lt;T&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/json/CuJson.html#line-306">jsonStreamFromFile</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;jsonFile,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;T&gt;&nbsp;itemClass)</span></div>
 <div class="block">Reads a file of many JSON values lazily, one value at a time, without loading the whole file:
 either a JSON array (<code>[{...}, {...}]</code>) or JSON Lines, also known as NDJSON
@@ -643,7 +576,7 @@ try (Stream&lt;Trade&gt; trades = CuJson.jsonStreamFromFile(file, Trade.class)) 
 </code></pre>
 </div>
 
-<p>Tests: <span class="cu-tested cu-tested-passed" title="✅ jsonStreamFromFile_missingFile(Path), ✅ jsonStreamFromFile_jsonArray(Path), ✅ jsonStreamFromFile_jsonLines(Path), ✅ jsonStreamFromFile_isLazy(Path)">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.json.CuJsonTest">CuJsonTest (jsonStreamFromFile)</a>: 4 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/9c7ec97a218f6b24c035dd940eac1c46f3ed19a9/core-utils/src/test/java/org/krmdemo/core/json/CuJsonTest.java">source</a></span></p></div>
+<p>Tests: <span class="cu-tested cu-tested-passed" title="✅ jsonStreamFromFile_missingFile(Path), ✅ jsonStreamFromFile_jsonArray(Path), ✅ jsonStreamFromFile_jsonLines(Path), ✅ jsonStreamFromFile_isLazy(Path)">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.json.CuJsonTest">CuJsonTest (jsonStreamFromFile)</a>: 4 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/71c3fe98c4ec5f24542dd6f34ad598600b439cd5/core-utils/src/test/java/org/krmdemo/core/json/CuJsonTest.java">source</a></span></p></div>
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><span id="jsonStreamFromFile(java.nio.file.Path,java.lang.Class)-type-param-T"><code>T</code> - the type of each value</span></dd>

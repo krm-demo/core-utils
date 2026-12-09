@@ -95,120 +95,102 @@
 <span class="source-line-no">080</span><span id="line-80">    }</span>
 <span class="source-line-no">081</span><span id="line-81"></span>
 <span class="source-line-no">082</span><span id="line-82">    /**</span>
-<span class="source-line-no">083</span><span id="line-83">     * @param str a string (eventually {@link CharSequence} to get the stream of chars</span>
-<span class="source-line-no">084</span><span id="line-84">     * @return the stream of chars as {@link Stream Stream&amp;lt;Character&amp;gt;}</span>
-<span class="source-line-no">085</span><span id="line-85">     */</span>
-<span class="source-line-no">086</span><span id="line-86">    public static Stream&lt;Character&gt; streamChars(CharSequence str) {</span>
-<span class="source-line-no">087</span><span id="line-87">        return str.chars().mapToObj(ch -&gt; (char)ch);</span>
-<span class="source-line-no">088</span><span id="line-88">    }</span>
-<span class="source-line-no">089</span><span id="line-89"></span>
-<span class="source-line-no">090</span><span id="line-90">    /**</span>
-<span class="source-line-no">091</span><span id="line-91">     * Count the characters in passed string</span>
-<span class="source-line-no">092</span><span id="line-92">     *</span>
-<span class="source-line-no">093</span><span id="line-93">     * @param str a string to count the characters (as {@link CharSequence}</span>
-<span class="source-line-no">094</span><span id="line-94">     * @return a counting-map of characters in passed {@code str}</span>
-<span class="source-line-no">095</span><span id="line-95">     */</span>
-<span class="source-line-no">096</span><span id="line-96">    public static Map&lt;Character, Integer&gt; countingCharsMap(CharSequence str) {</span>
-<span class="source-line-no">097</span><span id="line-97">        return countingMap(streamChars(str));</span>
-<span class="source-line-no">098</span><span id="line-98">    }</span>
-<span class="source-line-no">099</span><span id="line-99"></span>
-<span class="source-line-no">100</span><span id="line-100">    /**</span>
-<span class="source-line-no">101</span><span id="line-101">     * Split the passed sentence on alphanumeric words</span>
-<span class="source-line-no">102</span><span id="line-102">     *</span>
-<span class="source-line-no">103</span><span id="line-103">     * @param sentence a string to sp[lit</span>
-<span class="source-line-no">104</span><span id="line-104">     * @return a {@link Stream Stream&amp;lt;String&amp;gt;} of alphanumeric words</span>
-<span class="source-line-no">105</span><span id="line-105">     */</span>
-<span class="source-line-no">106</span><span id="line-106">    public static Stream&lt;String&gt; splitWords(String sentence) {</span>
-<span class="source-line-no">107</span><span id="line-107">        return Arrays.stream(sentence.split("\\W"))</span>
-<span class="source-line-no">108</span><span id="line-108">            .map(String::trim)</span>
-<span class="source-line-no">109</span><span id="line-109">            .filter(word -&gt; !word.isEmpty());</span>
-<span class="source-line-no">110</span><span id="line-110">    }</span>
-<span class="source-line-no">111</span><span id="line-111"></span>
-<span class="source-line-no">112</span><span id="line-112">    /**</span>
-<span class="source-line-no">113</span><span id="line-113">     * Split the passed sentence on alphanumeric words</span>
-<span class="source-line-no">114</span><span id="line-114">     *</span>
-<span class="source-line-no">115</span><span id="line-115">     * @param sentence a string to sp[lit</span>
-<span class="source-line-no">116</span><span id="line-116">     * @return a {@link List List&amp;lt;String&amp;gt;} of alphanumeric words</span>
-<span class="source-line-no">117</span><span id="line-117">     */</span>
-<span class="source-line-no">118</span><span id="line-118">    public static List&lt;String&gt; splitWordsList(String sentence) {</span>
-<span class="source-line-no">119</span><span id="line-119">        return splitWords(sentence).collect(Collectors.toList());</span>
-<span class="source-line-no">120</span><span id="line-120">    }</span>
-<span class="source-line-no">121</span><span id="line-121"></span>
-<span class="source-line-no">122</span><span id="line-122">    /**</span>
-<span class="source-line-no">123</span><span id="line-123">     * The same as {@link Collectors#joining(CharSequence)} with empty delimiter,</span>
-<span class="source-line-no">124</span><span id="line-124">     * but the elements of string are concatenated in &lt;b&gt;reversed order&lt;/b&gt;.</span>
-<span class="source-line-no">125</span><span id="line-125">     * &lt;hr/&gt;</span>
-<span class="source-line-no">126</span><span id="line-126">     * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; Not use for large streams, because  {@link StringBuilder#insert(int, Object)}</span>
-<span class="source-line-no">127</span><span id="line-127">     * is much slower than {@link StringBuilder#append(Object)} when the length of buffer is very big.</span>
-<span class="source-line-no">128</span><span id="line-128">     *</span>
-<span class="source-line-no">129</span><span id="line-129">     * @return the result as {@link CharSequence} (no extra copy of the result!)</span>
-<span class="source-line-no">130</span><span id="line-130">     * @param &lt;T&gt; the type of input elements to the reduction operation</span>
-<span class="source-line-no">131</span><span id="line-131">     */</span>
-<span class="source-line-no">132</span><span id="line-132">    public static &lt;T&gt; Collector&lt;T, ?, CharSequence&gt; joiningReversed() {</span>
-<span class="source-line-no">133</span><span id="line-133">        return joiningReversed("");</span>
-<span class="source-line-no">134</span><span id="line-134">    }</span>
-<span class="source-line-no">135</span><span id="line-135"></span>
-<span class="source-line-no">136</span><span id="line-136">    /**</span>
-<span class="source-line-no">137</span><span id="line-137">     * The same as {@link Collectors#joining(CharSequence)},</span>
-<span class="source-line-no">138</span><span id="line-138">     * but the elements of string are concatenated in &lt;b&gt;reversed order&lt;/b&gt;.</span>
-<span class="source-line-no">139</span><span id="line-139">     * &lt;hr/&gt;</span>
-<span class="source-line-no">140</span><span id="line-140">     * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; Not use for large streams, because  {@link StringBuilder#insert(int, Object)}</span>
-<span class="source-line-no">141</span><span id="line-141">     * is much slower than {@link StringBuilder#append(Object)} when the length of buffer is very big.</span>
-<span class="source-line-no">142</span><span id="line-142">     *</span>
-<span class="source-line-no">143</span><span id="line-143">     * @return the result as {@link CharSequence} (no extra copy of the result!)</span>
-<span class="source-line-no">144</span><span id="line-144">     * @param &lt;T&gt; the type of input elements to the reduction operation</span>
-<span class="source-line-no">145</span><span id="line-145">     */</span>
-<span class="source-line-no">146</span><span id="line-146">    public static &lt;T&gt; Collector&lt;T, ?, CharSequence&gt; joiningReversed(String delimiter) {</span>
-<span class="source-line-no">147</span><span id="line-147">        return joiningReversed(delimiter, "", "");</span>
-<span class="source-line-no">148</span><span id="line-148">    }</span>
-<span class="source-line-no">149</span><span id="line-149"></span>
-<span class="source-line-no">150</span><span id="line-150">    /**</span>
-<span class="source-line-no">151</span><span id="line-151">     * The same as {@link Collectors#joining(CharSequence, CharSequence, CharSequence)},</span>
-<span class="source-line-no">152</span><span id="line-152">     * but the elements of string are concatenated in &lt;b&gt;reversed order&lt;/b&gt;.</span>
-<span class="source-line-no">153</span><span id="line-153">     * &lt;hr/&gt;</span>
-<span class="source-line-no">154</span><span id="line-154">     * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; Not use for large streams, because  {@link StringBuilder#insert(int, Object)}</span>
-<span class="source-line-no">155</span><span id="line-155">     * is much slower than {@link StringBuilder#append(Object)} when the length of buffer is very big.</span>
-<span class="source-line-no">156</span><span id="line-156">     *</span>
-<span class="source-line-no">157</span><span id="line-157">     * @return the result as {@link CharSequence} (no extra copy of the result!)</span>
-<span class="source-line-no">158</span><span id="line-158">     * @param &lt;T&gt; the type of input elements to the reduction operation</span>
-<span class="source-line-no">159</span><span id="line-159">     */</span>
-<span class="source-line-no">160</span><span id="line-160">    public static &lt;T&gt; Collector&lt;T, ?, CharSequence&gt; joiningReversed(String delimiter, String prefix, String suffix) {</span>
-<span class="source-line-no">161</span><span id="line-161">        return Collector.of(</span>
-<span class="source-line-no">162</span><span id="line-162">            StringBuilder::new,</span>
-<span class="source-line-no">163</span><span id="line-163">            (sb, value) -&gt; {</span>
-<span class="source-line-no">164</span><span id="line-164">                if (!sb.isEmpty() &amp;&amp; !delimiter.isEmpty()) {</span>
-<span class="source-line-no">165</span><span id="line-165">                    sb.insert(0, delimiter);</span>
-<span class="source-line-no">166</span><span id="line-166">                }</span>
-<span class="source-line-no">167</span><span id="line-167">                sb.insert(0, value);</span>
-<span class="source-line-no">168</span><span id="line-168">            },</span>
-<span class="source-line-no">169</span><span id="line-169">            (left, right) -&gt; { // the combiner is required for parallel streams</span>
-<span class="source-line-no">170</span><span id="line-170">                right.append(delimiter).append(left); return right;</span>
-<span class="source-line-no">171</span><span id="line-171">            },</span>
-<span class="source-line-no">172</span><span id="line-172">            sb -&gt; sb.insert(0, prefix).append(suffix)</span>
-<span class="source-line-no">173</span><span id="line-173">        );</span>
-<span class="source-line-no">174</span><span id="line-174">    }</span>
-<span class="source-line-no">175</span><span id="line-175"></span>
-<span class="source-line-no">176</span><span id="line-176">    /**</span>
-<span class="source-line-no">177</span><span id="line-177">     * This method could be used to check whether the multi-line output ends with {@link System#lineSeparator() new-line}-symbol(s),</span>
-<span class="source-line-no">178</span><span id="line-178">     * because in most cases it's quite impossible to realize that fact visually (unless using different background).</span>
-<span class="source-line-no">179</span><span id="line-179">     * &lt;hr/&gt;</span>
-<span class="source-line-no">180</span><span id="line-180">     * TODO: introduce a method to detect extra white-spaces before new-line like {@code git-diff} is doing</span>
-<span class="source-line-no">181</span><span id="line-181">     *</span>
-<span class="source-line-no">182</span><span id="line-182">     * @param str the string to check</span>
-<span class="source-line-no">183</span><span id="line-183">     * @return {@code true} if the passed line is not empty, and it does not end with a new line ({@code \n} or</span>
-<span class="source-line-no">184</span><span id="line-184">     *         {@code \r\n}, on every system)</span>
-<span class="source-line-no">185</span><span id="line-185">     */</span>
-<span class="source-line-no">186</span><span id="line-186">    public static boolean hasNoNewLineAtTheEnd(String str) {</span>
-<span class="source-line-no">187</span><span id="line-187">        return StringUtils.isNotEmpty(str) &amp;&amp; !str.endsWith("\n");  // "\n" or "\r\n", whatever the system</span>
-<span class="source-line-no">188</span><span id="line-188">    }</span>
-<span class="source-line-no">189</span><span id="line-189"></span>
-<span class="source-line-no">190</span><span id="line-190">    // --------------------------------------------------------------------------------------------</span>
-<span class="source-line-no">191</span><span id="line-191"></span>
-<span class="source-line-no">192</span><span id="line-192">    private CuStrings() {</span>
-<span class="source-line-no">193</span><span id="line-193">        // prohibit the creation of utility-class instance</span>
-<span class="source-line-no">194</span><span id="line-194">        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());</span>
-<span class="source-line-no">195</span><span id="line-195">    }</span>
-<span class="source-line-no">196</span><span id="line-196">}</span>
+<span class="source-line-no">083</span><span id="line-83">     * Split the passed sentence on alphanumeric words</span>
+<span class="source-line-no">084</span><span id="line-84">     *</span>
+<span class="source-line-no">085</span><span id="line-85">     * @param sentence a string to sp[lit</span>
+<span class="source-line-no">086</span><span id="line-86">     * @return a {@link Stream Stream&amp;lt;String&amp;gt;} of alphanumeric words</span>
+<span class="source-line-no">087</span><span id="line-87">     */</span>
+<span class="source-line-no">088</span><span id="line-88">    public static Stream&lt;String&gt; splitWords(String sentence) {</span>
+<span class="source-line-no">089</span><span id="line-89">        return Arrays.stream(sentence.split("\\W"))</span>
+<span class="source-line-no">090</span><span id="line-90">            .map(String::trim)</span>
+<span class="source-line-no">091</span><span id="line-91">            .filter(word -&gt; !word.isEmpty());</span>
+<span class="source-line-no">092</span><span id="line-92">    }</span>
+<span class="source-line-no">093</span><span id="line-93"></span>
+<span class="source-line-no">094</span><span id="line-94">    /**</span>
+<span class="source-line-no">095</span><span id="line-95">     * Split the passed sentence on alphanumeric words</span>
+<span class="source-line-no">096</span><span id="line-96">     *</span>
+<span class="source-line-no">097</span><span id="line-97">     * @param sentence a string to sp[lit</span>
+<span class="source-line-no">098</span><span id="line-98">     * @return a {@link List List&amp;lt;String&amp;gt;} of alphanumeric words</span>
+<span class="source-line-no">099</span><span id="line-99">     */</span>
+<span class="source-line-no">100</span><span id="line-100">    public static List&lt;String&gt; splitWordsList(String sentence) {</span>
+<span class="source-line-no">101</span><span id="line-101">        return splitWords(sentence).collect(Collectors.toList());</span>
+<span class="source-line-no">102</span><span id="line-102">    }</span>
+<span class="source-line-no">103</span><span id="line-103"></span>
+<span class="source-line-no">104</span><span id="line-104">    /**</span>
+<span class="source-line-no">105</span><span id="line-105">     * The same as {@link Collectors#joining(CharSequence)} with empty delimiter,</span>
+<span class="source-line-no">106</span><span id="line-106">     * but the elements of string are concatenated in &lt;b&gt;reversed order&lt;/b&gt;.</span>
+<span class="source-line-no">107</span><span id="line-107">     * &lt;hr/&gt;</span>
+<span class="source-line-no">108</span><span id="line-108">     * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; Not use for large streams, because  {@link StringBuilder#insert(int, Object)}</span>
+<span class="source-line-no">109</span><span id="line-109">     * is much slower than {@link StringBuilder#append(Object)} when the length of buffer is very big.</span>
+<span class="source-line-no">110</span><span id="line-110">     *</span>
+<span class="source-line-no">111</span><span id="line-111">     * @return the result as {@link CharSequence} (no extra copy of the result!)</span>
+<span class="source-line-no">112</span><span id="line-112">     * @param &lt;T&gt; the type of input elements to the reduction operation</span>
+<span class="source-line-no">113</span><span id="line-113">     */</span>
+<span class="source-line-no">114</span><span id="line-114">    public static &lt;T&gt; Collector&lt;T, ?, CharSequence&gt; joiningReversed() {</span>
+<span class="source-line-no">115</span><span id="line-115">        return joiningReversed("");</span>
+<span class="source-line-no">116</span><span id="line-116">    }</span>
+<span class="source-line-no">117</span><span id="line-117"></span>
+<span class="source-line-no">118</span><span id="line-118">    /**</span>
+<span class="source-line-no">119</span><span id="line-119">     * The same as {@link Collectors#joining(CharSequence)},</span>
+<span class="source-line-no">120</span><span id="line-120">     * but the elements of string are concatenated in &lt;b&gt;reversed order&lt;/b&gt;.</span>
+<span class="source-line-no">121</span><span id="line-121">     * &lt;hr/&gt;</span>
+<span class="source-line-no">122</span><span id="line-122">     * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; Not use for large streams, because  {@link StringBuilder#insert(int, Object)}</span>
+<span class="source-line-no">123</span><span id="line-123">     * is much slower than {@link StringBuilder#append(Object)} when the length of buffer is very big.</span>
+<span class="source-line-no">124</span><span id="line-124">     *</span>
+<span class="source-line-no">125</span><span id="line-125">     * @return the result as {@link CharSequence} (no extra copy of the result!)</span>
+<span class="source-line-no">126</span><span id="line-126">     * @param &lt;T&gt; the type of input elements to the reduction operation</span>
+<span class="source-line-no">127</span><span id="line-127">     */</span>
+<span class="source-line-no">128</span><span id="line-128">    public static &lt;T&gt; Collector&lt;T, ?, CharSequence&gt; joiningReversed(String delimiter) {</span>
+<span class="source-line-no">129</span><span id="line-129">        return joiningReversed(delimiter, "", "");</span>
+<span class="source-line-no">130</span><span id="line-130">    }</span>
+<span class="source-line-no">131</span><span id="line-131"></span>
+<span class="source-line-no">132</span><span id="line-132">    /**</span>
+<span class="source-line-no">133</span><span id="line-133">     * The same as {@link Collectors#joining(CharSequence, CharSequence, CharSequence)},</span>
+<span class="source-line-no">134</span><span id="line-134">     * but the elements of string are concatenated in &lt;b&gt;reversed order&lt;/b&gt;.</span>
+<span class="source-line-no">135</span><span id="line-135">     * &lt;hr/&gt;</span>
+<span class="source-line-no">136</span><span id="line-136">     * &lt;u&gt;&lt;i&gt;Note:&lt;/i&gt;&lt;/u&gt; Not use for large streams, because  {@link StringBuilder#insert(int, Object)}</span>
+<span class="source-line-no">137</span><span id="line-137">     * is much slower than {@link StringBuilder#append(Object)} when the length of buffer is very big.</span>
+<span class="source-line-no">138</span><span id="line-138">     *</span>
+<span class="source-line-no">139</span><span id="line-139">     * @return the result as {@link CharSequence} (no extra copy of the result!)</span>
+<span class="source-line-no">140</span><span id="line-140">     * @param &lt;T&gt; the type of input elements to the reduction operation</span>
+<span class="source-line-no">141</span><span id="line-141">     */</span>
+<span class="source-line-no">142</span><span id="line-142">    public static &lt;T&gt; Collector&lt;T, ?, CharSequence&gt; joiningReversed(String delimiter, String prefix, String suffix) {</span>
+<span class="source-line-no">143</span><span id="line-143">        return Collector.of(</span>
+<span class="source-line-no">144</span><span id="line-144">            StringBuilder::new,</span>
+<span class="source-line-no">145</span><span id="line-145">            (sb, value) -&gt; {</span>
+<span class="source-line-no">146</span><span id="line-146">                if (!sb.isEmpty() &amp;&amp; !delimiter.isEmpty()) {</span>
+<span class="source-line-no">147</span><span id="line-147">                    sb.insert(0, delimiter);</span>
+<span class="source-line-no">148</span><span id="line-148">                }</span>
+<span class="source-line-no">149</span><span id="line-149">                sb.insert(0, value);</span>
+<span class="source-line-no">150</span><span id="line-150">            },</span>
+<span class="source-line-no">151</span><span id="line-151">            (left, right) -&gt; { // the combiner is required for parallel streams</span>
+<span class="source-line-no">152</span><span id="line-152">                right.append(delimiter).append(left); return right;</span>
+<span class="source-line-no">153</span><span id="line-153">            },</span>
+<span class="source-line-no">154</span><span id="line-154">            sb -&gt; sb.insert(0, prefix).append(suffix)</span>
+<span class="source-line-no">155</span><span id="line-155">        );</span>
+<span class="source-line-no">156</span><span id="line-156">    }</span>
+<span class="source-line-no">157</span><span id="line-157"></span>
+<span class="source-line-no">158</span><span id="line-158">    /**</span>
+<span class="source-line-no">159</span><span id="line-159">     * This method could be used to check whether the multi-line output ends with {@link System#lineSeparator() new-line}-symbol(s),</span>
+<span class="source-line-no">160</span><span id="line-160">     * because in most cases it's quite impossible to realize that fact visually (unless using different background).</span>
+<span class="source-line-no">161</span><span id="line-161">     * &lt;hr/&gt;</span>
+<span class="source-line-no">162</span><span id="line-162">     * TODO: introduce a method to detect extra white-spaces before new-line like {@code git-diff} is doing</span>
+<span class="source-line-no">163</span><span id="line-163">     *</span>
+<span class="source-line-no">164</span><span id="line-164">     * @param str the string to check</span>
+<span class="source-line-no">165</span><span id="line-165">     * @return {@code true} if the passed line is not empty, and it does not end with a new line ({@code \n} or</span>
+<span class="source-line-no">166</span><span id="line-166">     *         {@code \r\n}, on every system)</span>
+<span class="source-line-no">167</span><span id="line-167">     */</span>
+<span class="source-line-no">168</span><span id="line-168">    public static boolean hasNoNewLineAtTheEnd(String str) {</span>
+<span class="source-line-no">169</span><span id="line-169">        return StringUtils.isNotEmpty(str) &amp;&amp; !str.endsWith("\n");  // "\n" or "\r\n", whatever the system</span>
+<span class="source-line-no">170</span><span id="line-170">    }</span>
+<span class="source-line-no">171</span><span id="line-171"></span>
+<span class="source-line-no">172</span><span id="line-172">    // --------------------------------------------------------------------------------------------</span>
+<span class="source-line-no">173</span><span id="line-173"></span>
+<span class="source-line-no">174</span><span id="line-174">    private CuStrings() {</span>
+<span class="source-line-no">175</span><span id="line-175">        // prohibit the creation of utility-class instance</span>
+<span class="source-line-no">176</span><span id="line-176">        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());</span>
+<span class="source-line-no">177</span><span id="line-177">    }</span>
+<span class="source-line-no">178</span><span id="line-178">}</span>
 
 
 

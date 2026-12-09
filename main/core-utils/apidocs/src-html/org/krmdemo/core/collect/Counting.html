@@ -40,49 +40,20 @@
 <span class="source-line-no">025</span><span id="line-25"></span>
 <span class="source-line-no">026</span><span id="line-26">    /**</span>
 <span class="source-line-no">027</span><span id="line-27">     * @param valuesStream a stream of elements of type {@code &lt;V&gt;}</span>
-<span class="source-line-no">028</span><span id="line-28">     * @return a counting-map of type {@code Map&lt;V,Long&gt;}</span>
+<span class="source-line-no">028</span><span id="line-28">     * @return a counting-map of type {@code Map&lt;V,Integer&gt;}</span>
 <span class="source-line-no">029</span><span id="line-29">     * @param &lt;V&gt; the type of elements</span>
 <span class="source-line-no">030</span><span id="line-30">     */</span>
-<span class="source-line-no">031</span><span id="line-31">    public static &lt;V&gt; Map&lt;V, Long&gt; countingMapLong(Stream&lt;V&gt; valuesStream) {</span>
-<span class="source-line-no">032</span><span id="line-32">        return valuesStream.collect(groupingBy(identity(), counting()));</span>
+<span class="source-line-no">031</span><span id="line-31">    public static &lt;V&gt; Map&lt;V, Integer&gt; countingMap(Stream&lt;V&gt; valuesStream) {</span>
+<span class="source-line-no">032</span><span id="line-32">        return valuesStream.collect(groupingBy(identity(), summingInt(v -&gt; 1)));</span>
 <span class="source-line-no">033</span><span id="line-33">    }</span>
 <span class="source-line-no">034</span><span id="line-34"></span>
-<span class="source-line-no">035</span><span id="line-35">    /**</span>
-<span class="source-line-no">036</span><span id="line-36">     * @param valuesStream a stream of elements of type {@code &lt;V&gt;}</span>
-<span class="source-line-no">037</span><span id="line-37">     * @return a counting-map of type {@code Map&lt;V,Integer&gt;}</span>
-<span class="source-line-no">038</span><span id="line-38">     * @param &lt;V&gt; the type of elements</span>
-<span class="source-line-no">039</span><span id="line-39">     */</span>
-<span class="source-line-no">040</span><span id="line-40">    public static &lt;V&gt; Map&lt;V, Integer&gt; countingMap(Stream&lt;V&gt; valuesStream) {</span>
-<span class="source-line-no">041</span><span id="line-41">        return valuesStream.collect(groupingBy(identity(), summingInt(v -&gt; 1)));</span>
-<span class="source-line-no">042</span><span id="line-42">    }</span>
-<span class="source-line-no">043</span><span id="line-43"></span>
-<span class="source-line-no">044</span><span id="line-44">    /**</span>
-<span class="source-line-no">045</span><span id="line-45">     * @param valuesStream a stream of elements of type {@code &lt;V&gt;}</span>
-<span class="source-line-no">046</span><span id="line-46">     * @return a &lt;b&gt;sorted&lt;/b&gt; counting-map of type {@code Map&lt;V,Integer&gt;}</span>
-<span class="source-line-no">047</span><span id="line-47">     * @param &lt;V&gt; the type of elements (expected to implement {@link Comparable})</span>
-<span class="source-line-no">048</span><span id="line-48">     */</span>
-<span class="source-line-no">049</span><span id="line-49">    public static &lt;V&gt; NavigableMap&lt;V, Integer&gt; countingSortedMap(Stream&lt;V&gt; valuesStream) {</span>
-<span class="source-line-no">050</span><span id="line-50">        return valuesStream.collect(groupingBy(identity(), TreeMap::new, summingInt(v -&gt; 1)));</span>
-<span class="source-line-no">051</span><span id="line-51">    }</span>
-<span class="source-line-no">052</span><span id="line-52"></span>
-<span class="source-line-no">053</span><span id="line-53">    /**</span>
-<span class="source-line-no">054</span><span id="line-54">     * Getting the counting-map, where the order of elements corresponds to the first occurrence of value.</span>
-<span class="source-line-no">055</span><span id="line-55">     *</span>
-<span class="source-line-no">056</span><span id="line-56">     * @param valuesStream a stream of elements of type {@code &lt;V&gt;}</span>
-<span class="source-line-no">057</span><span id="line-57">     * @return a &lt;b&gt;sorted&lt;/b&gt; counting-map of type {@code Map&lt;V,Integer&gt;}</span>
-<span class="source-line-no">058</span><span id="line-58">     * @param &lt;V&gt; the type of elements (expected to implement {@link Comparable})</span>
-<span class="source-line-no">059</span><span id="line-59">     */</span>
-<span class="source-line-no">060</span><span id="line-60">    public static &lt;V&gt; SequencedMap&lt;V, Integer&gt; countingLinkedMap(Stream&lt;V&gt; valuesStream) {</span>
-<span class="source-line-no">061</span><span id="line-61">        return valuesStream.collect(groupingBy(identity(), LinkedHashMap::new, summingInt(v -&gt; 1)));</span>
-<span class="source-line-no">062</span><span id="line-62">    }</span>
-<span class="source-line-no">063</span><span id="line-63"></span>
-<span class="source-line-no">064</span><span id="line-64">    // ------------------------------------------------------------------------------------------------------</span>
-<span class="source-line-no">065</span><span id="line-65"></span>
-<span class="source-line-no">066</span><span id="line-66">    private Counting() {</span>
-<span class="source-line-no">067</span><span id="line-67">        // prohibit the creation of utility-class instance</span>
-<span class="source-line-no">068</span><span id="line-68">        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());</span>
-<span class="source-line-no">069</span><span id="line-69">    }</span>
-<span class="source-line-no">070</span><span id="line-70">}</span>
+<span class="source-line-no">035</span><span id="line-35">    // ------------------------------------------------------------------------------------------------------</span>
+<span class="source-line-no">036</span><span id="line-36"></span>
+<span class="source-line-no">037</span><span id="line-37">    private Counting() {</span>
+<span class="source-line-no">038</span><span id="line-38">        // prohibit the creation of utility-class instance</span>
+<span class="source-line-no">039</span><span id="line-39">        throw new UnsupportedOperationException("Cannot instantiate utility-class " + getClass().getName());</span>
+<span class="source-line-no">040</span><span id="line-40">    }</span>
+<span class="source-line-no">041</span><span id="line-41">}</span>
 
 
 
