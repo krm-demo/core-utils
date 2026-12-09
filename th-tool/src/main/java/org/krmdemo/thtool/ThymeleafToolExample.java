@@ -14,7 +14,10 @@ import picocli.CommandLine.Parameters;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
 /**
@@ -74,6 +77,15 @@ public class ThymeleafToolExample implements Callable<Integer> {
         description = {"the title of the page", "(default: the name of the report, the jar or the host)"})
     String title;
 
+    /** what {@code example} writes */
+    enum Format { text, html }
+
+    @Option(names = {"-f", "--format"}, paramLabel = "FORMAT",
+        description = {"@|yellow text|@: the same content as sections of names and values, in colors",
+            "  on a terminal (see --color); @|yellow html|@: the page",
+            "(default: text on a terminal, html in a pipe, a file and with --output)"})
+    Format format;
+
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     boolean usageHelpRequested;
 
@@ -99,10 +111,12 @@ public class ThymeleafToolExample implements Callable<Integer> {
         }
         tt.initVars();
         String pageTitle;
+        Object shown;
         switch (name) {
             case "runtime-info" -> {
                 CuSystemInfo info = CuSystemInfo.current();
                 tt.varsCtx.setVariable("info", info);
+                shown = info;
                 pageTitle = "Runtime of " + info.hostName();
             }
             default -> {
@@ -112,10 +126,24 @@ public class ThymeleafToolExample implements Callable<Integer> {
                         "give the jar to show: th-tool example build-info --input some.jar");
                 }
                 tt.varsCtx.setVariable("jar", jar);
+                shown = jar;
                 pageTitle = "Build of " + jar.path().getFileName();
             }
         }
-        tt.varsCtx.setVariable("title", title != null ? title : pageTitle);
+        String heading = title != null ? title : pageTitle;
+        tt.varsCtx.setVariable("title", heading);
+        Format chosen = format != null ? format : output == null && ThToolTerminal.isTerminal() ? Format.text : Format.html;
+        if (chosen == Format.text) {
+            String text = text(heading, shown, tt.ansi);
+            if (output == null) {
+                System.out.print(text);
+                System.out.flush();
+            } else {
+                ThymeleafTool.writeFile(output, text, tt.pngBackground);
+                System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
+            }
+            return 0;
+        }
         String html;
         try {
             html = render(tt, name);
@@ -147,5 +175,63 @@ public class ThymeleafToolExample implements Callable<Integer> {
         resolver.setCheckExistence(true);
         tt.templateEngine.addTemplateResolver(resolver);
         return tt.templateEngine.process(name, tt.varsCtx);
+    }
+
+    /**
+     * @param heading the title
+     * @param shown   a {@link CuSystemInfo} or a {@link JarFileInfo}
+     * @param ansi    the colors of the output
+     * @return the same content as the page: a heading, a line under it, then sections of names and values
+     */
+    static String text(String heading, Object shown, picocli.CommandLine.Help.Ansi ansi) {
+        String sub;
+        Map<String, Map<String, ?>> sections = new LinkedHashMap<>();
+        if (shown instanceof CuSystemInfo info) {
+            sub = info.javaVendor() + " Java " + info.javaVersion() + " on " + info.osName();
+            Map<String, Object> java = new LinkedHashMap<>();
+            java.put("version", info.javaVersion());
+            java.put("vendor", info.javaVendor());
+            java.put("virtual machine", info.vmName());
+            java.put("home", info.javaHome());
+            java.put("default charset", info.defaultCharset());
+            java.put("time zone", info.timeZone());
+            java.put("locale", info.locale());
+            sections.put("Java", java);
+            Map<String, Object> process = new LinkedHashMap<>();
+            process.put("process id", info.pid());
+            process.put("started", info.startTime());
+            process.put("uptime", info.uptime());
+            process.put("user", info.userName());
+            process.put("working directory", info.currentDir());
+            process.put("temporary directory", info.tempDir());
+            sections.put("Process", process);
+            Map<String, Object> host = new LinkedHashMap<>();
+            host.put("host name", info.hostName());
+            host.put("operating system", info.osName() + " " + info.osVersion());
+            host.put("processors", info.processors());
+            host.put("heap (used / taken / max)", (info.totalMemoryMb() - info.freeMemoryMb()) + " / "
+                + info.totalMemoryMb() + " / " + info.maxMemoryMb() + " MB");
+            sections.put("Host", host);
+        } else {
+            JarFileInfo jar = (JarFileInfo) shown;
+            sub = jar.path() + " \u00B7 " + jar.sizeBytes() / 1024 + " KB \u00B7 " + jar.entriesCount()
+                + " entries \u00B7 modified " + jar.lastModified();
+            jar.mavenProjects().forEach((project, props) -> sections.put("Maven project " + project, props));
+            sections.put("Manifest", jar.manifestMain().isEmpty() ? Map.of("(none)", "this jar has no manifest")
+                : jar.manifestMain());
+            jar.manifestSections().forEach((entry, attrs) -> sections.put("Manifest section " + entry, attrs));
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(ThToolHelp.style(ansi, heading, 1)).append('\n');
+        sb.append(ThToolHelp.style(ansi, sub, 2)).append('\n');
+        for (Map.Entry<String, Map<String, ?>> section : sections.entrySet()) {
+            sb.append('\n').append(ThToolHelp.style(ansi, section.getKey(), 1, 4)).append('\n');
+            int width = section.getValue().keySet().stream().mapToInt(String::length).max().orElse(0);
+            List<String> rows = new ArrayList<>();
+            section.getValue().forEach((key, value) -> rows.add("  " + ThToolHelp.style(ansi, key, 36)
+                + " ".repeat(width - key.length() + 2) + value));
+            rows.forEach(row -> sb.append(row).append('\n'));
+        }
+        return sb.toString();
     }
 }
