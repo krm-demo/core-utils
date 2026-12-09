@@ -143,6 +143,10 @@ jbang app install th-tool@krm-demo/core-utils          # the command th-tool, th
 th-tool --version                                      # the check: "th-tool 21.35.1", the build time and the Java
 ```
 
+Or nothing installed but JBang: an alias, one line in the startup file of your shell, for bash and zsh
+`alias th-tool='jbang th-tool@krm-demo/core-utils'` (PowerShell and cmd.exe:
+[th-tool/README.md, A JBang alias](th-tool/README.md#a-jbang-alias)). Next to the native binary, name it `th-tool-jvm`.
+
 To upgrade the installed command to a newer release, `--fresh` first, then install again over the old one:
 
 ```bash
