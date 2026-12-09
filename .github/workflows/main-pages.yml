@@ -59,11 +59,13 @@ jobs:
           mkdir -p gh-pages/main
           {
             echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title>'
-            echo '<link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css"><script src="https://krm-demo.org/kit/v1/head.js"></script></head><body>'
-            # the header of krm-demo.org (https://krm-demo.org/kit/v1/)
+            echo '<link rel="stylesheet" href="krm-kit/head.css"></head><body>'
+            # the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy in main/krm-kit (site/kit/v1)
             echo '<header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./">reports of main</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span>'
             echo "<a class=\"krm-aside\" href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\">commit ${GITHUB_SHA:0:8}</a></div></header><ul>"
           } > gh-pages/main/index.html
+          mkdir -p gh-pages/main/krm-kit
+          cp -r src/site/kit/v1/head.css src/site/kit/v1/fonts gh-pages/main/krm-kit/
           for pages in src/*/build/pages; do
             module=$(basename "$(dirname "$(dirname "$pages")")")
             cp -r "$pages" "gh-pages/main/$module"
@@ -81,8 +83,8 @@ jobs:
           cp -r src/th-tool/build/headed/record gh-pages/main/record     # recordings of th-tool record, with the header
           echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
           echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
-          echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="gallery/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
-          echo '<li><b>th-tool record</b>: pipes recorded and played back: <a href="record/git-log.html">git log</a> · <a href="record/gradle-build.html">a Gradle build</a> · <a href="record/ls-color.html">ls --color</a> (<a href="record/README.md">all files</a>)</li>' >> gh-pages/main/index.html
+          echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
+          echo '<li><b>th-tool record</b>: pipes recorded and played back: <a href="record/git-log.html">git log</a> · <a href="record/gradle-build.html">a Gradle build</a> · <a href="record/ls-color.html">ls --color</a> (<a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/record">all files</a>)</li>' >> gh-pages/main/index.html
           echo '<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> gh-pages/main/index.html
           echo '</ul></body></html>' >> gh-pages/main/index.html
           touch gh-pages/.nojekyll

@@ -7,9 +7,9 @@
   <title>[[${p.project()}]] · release catalog</title>
   <meta name="description" content="All releases of core-utils: internal and public versions, their commits, documentation and test reports">
   <link rel="stylesheet" href="resource-files/catalog.css">
-  <!-- the header of krm-demo.org: https://krm-demo.org/kit/v1/ (head.js applies the skin chosen there) -->
-  <link rel="stylesheet" href="https://krm-demo.org/kit/v1/head.css">
-  <script src="https://krm-demo.org/kit/v1/head.js"></script>
+  <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page: the fonts of
+       krm-demo.org are not served to other sites; the skin follows the system's light/dark -->
+  <link rel="stylesheet" href="krm-kit/head.css">
 </head>
 <body>
 <header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
@@ -139,7 +139,7 @@
   </details>
 
   <p class="older" th:if="${p.olderReleases() > 0}">
-    [[${p.olderReleases()}]] older releases (before [[${p.since()}]], the original Maven build) are not listed here;
+    [[${p.olderReleases()}]] older releases (before [[${p.since()}]], whose pages have no header yet) are not listed here;
     their tags, commits and GitHub releases are kept: <a th:href="${p.repoUrl() + '/tags'}">all tags</a>,
     <a th:href="${p.repoUrl() + '/releases'}">all releases</a>.
   </p>
