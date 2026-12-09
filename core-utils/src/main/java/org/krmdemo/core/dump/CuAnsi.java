@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  * String out = "This is a \u001B[31mred fragment\u001B[39m of text";
  * CuAnsi.of(out).text();                                         // This is a red fragment of text
  * CuAnsi.of(out).html();                                         // <pre class="cu-ansi ..."> with a red span
- * CuAnsi.of(out).theme(DumpTheme.DARK).terminal("$ ./run.sh").svg(); // a picture of a terminal window
+ * CuAnsi.of(out).theme(DumpTheme.DARK).terminal("$ ./run.sh").svg(); // a picture with a caption
  * }
  * <p>
  * The 16 standard colors come from a {@link Palette}: {@link Palette#LIGHT} on a light theme, {@link Palette#DARK}
@@ -310,8 +310,8 @@ public final class CuAnsi {
     }
 
     /**
-     * @param title the title of the window (like the command that printed the text), or {@code null}
-     * @return the same text, whose SVG is drawn inside a terminal window
+     * @param title the caption (like the command that printed the text, or where the text comes from), or {@code null}
+     * @return the same text, whose SVG gets a caption (no window of any system; {@link #skin} draws one)
      */
     public CuAnsi terminal(String title) {
         return new CuAnsi(lines, steps, options.withTitle(title == null ? "" : title));
@@ -1027,7 +1027,7 @@ public final class CuAnsi {
     // --------------------------------------------- SVG ---------------------------------------------
 
     /**
-     * @return the text as a standalone SVG picture (a terminal window if {@link #terminal} was set): the letters are
+     * @return the text as a standalone SVG picture (with a caption if {@link #terminal} was set, in the window of a terminal with {@link #skin}): the letters are
      * paths (LM Mono 10), so it needs no font and looks the same in every browser and viewer; each letter is drawn
      * once and reused ({@link SvgText.MonoGlyphs}), so long output stays small; bold letters get an outline, italic
      * ones a slant

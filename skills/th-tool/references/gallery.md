@@ -341,7 +341,7 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
 ## src/parabola.yaml.svg
 
 ```xml
-[(${cu.yaml(gallery.plots.parabola).terminal('$ th-tool: plots.parabola of var-gallery.json').svg()})]
+[(${cu.yaml(gallery.plots.parabola).terminal('plots.parabola of var-gallery.json').svg()})]
 ```
 
 ## src/sigmoids.svg
