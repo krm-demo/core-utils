@@ -60,8 +60,8 @@ class TagletsJavadocTest {
         assertThat(html).contains(">the source</a>");
 
         // {@cu.tested}: the whole test class for a class, only the matching cases for a member
-        assertThat(html).contains("cu-tested-failed").contains("❌ <a href=\"../../test-report/classes/org.sample.CalculatorTest.html\">CalculatorTest</a>: 2 of 5 failed");
-        assertThat(html).contains("✅ <a href=\"../../test-report/classes/org.sample.CalculatorTest.html\">CalculatorTest (add)</a>: 1 passed, 1 skipped");
+        assertThat(html).contains("cu-tested-failed").contains("❌ <a href=\"../../test-report/index.html#c-org.sample.CalculatorTest\">CalculatorTest</a>: 2 of 5 failed");
+        assertThat(html).contains("✅ <a href=\"../../test-report/index.html#c-org.sample.CalculatorTest\">CalculatorTest (add)</a>: 1 passed, 1 skipped");
         assertThat(html).contains("CalculatorTest (Calculator)</a>: 1 passed");
         assertThat(html).contains("<a class=\"cu-src\" href=\"https://github.com/owner/repo/blob/v1/src/test/java/org/sample/CalculatorTest.java\">source</a>");
         assertThat(html).contains("OtherTest</a>: 1 passed");
@@ -88,7 +88,7 @@ class TagletsJavadocTest {
         assertThat(packageHtml).as("a package has a file, but no line")
             .contains("title=\"src/main/java/org/sample/package-info.java on GitHub (v1)\">package-info.java</a>");
         assertThat(packageHtml).contains("{@cu.tested: name the test class, like {@cu.tested MyTest}}");
-        assertThat(packageHtml).as("a qualified name from a package").contains("../../test-report/classes/org.sample.CalculatorTest.html");
+        assertThat(packageHtml).as("a qualified name from a package").contains("../../test-report/index.html#c-org.sample.CalculatorTest");
         assertThat(packageHtml).as("a simple name from a package stays as it is").contains("no results for CalculatorTest");
 
         for (String type : List.of("Shape", "Color", "Point", "Marker")) {
@@ -96,7 +96,7 @@ class TagletsJavadocTest {
                 .contains(type + "Test</a>: 1 passed");
         }
         assertThat(Files.readString(repo.resolve("out/Loose.html"))).as("the unnamed package: no package, docs root is here")
-            .contains("<a href=\"test-report/classes/LooseTest.html\">LooseTest</a>: 1 passed")
+            .contains("<a href=\"test-report/index.html#c-LooseTest\">LooseTest</a>: 1 passed")
             .contains("blob/v1/src/main/java/Loose.java#L");
     }
 
