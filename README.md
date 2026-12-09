@@ -1,20 +1,20 @@
 # core-utils
 
+<!-- status: live, the color says how things are -->
 [![build](https://github.com/krm-demo/core-utils/actions/workflows/build.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/build.yml)
-[![main-pages](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/main-pages.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
+[![tested on Ubuntu, Red Hat, macOS, Windows](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/os-matrix/badge.json)](https://krm-demo.github.io/core-utils/os-matrix/)
+[![core-utils tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json&label=tests)](https://krm-demo.github.io/core-utils/main/core-utils/tests/)
+[![core-utils coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json&label=coverage)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
 
-[![Release catalog](https://img.shields.io/badge/release-catalog-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/)
-[![JavaDoc](https://img.shields.io/badge/JavaDoc-latest_release-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/latest/core-utils/)
-[![Demo tests](https://img.shields.io/badge/demo--tests-sources_%E2%86%92_pictures-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
-[![Gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_colors-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/gallery/)
-[![Test site](https://img.shields.io/badge/test--site-th--tool-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/th-test-site/processed/)
-[![Reports of main](https://img.shields.io/badge/reports-tests_%C2%B7_coverage_of_main-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/main/)
-[![Tested on](https://img.shields.io/badge/tested_on-Ubuntu_%C2%B7_Red_Hat_%C2%B7_macOS_%C2%B7_Windows-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://krm-demo.github.io/core-utils/os-matrix/)
-[![Native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](https://github.com/krm-demo/th-tool-native)
-[![th-tool everywhere](https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/th-tool-everywhere.md)
-[![th-tool reference](https://img.shields.io/badge/docs-th--tool_%26_cu-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/th-tool.md)
-[![Structure](https://img.shields.io/badge/docs-structure_%C2%B7_build_%C2%B7_releases-4D7A97?logo=github&logoColor=f8981d&labelColor=4D7A97)](docs/structure.md)
+<!-- where to go: a grey label, one color for each kind of place -->
+[![docs](https://img.shields.io/badge/docs-th--tool_%26_cu_%C2%B7_structure-0969da?labelColor=555&logo=markdown)](docs/th-tool.md)
+[![JavaDoc](https://img.shields.io/badge/JavaDoc-latest_release-5382a1?labelColor=555&logo=openjdk)](https://krm-demo.github.io/core-utils/latest/core-utils/)
+[![release catalog](https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&logo=github)](https://krm-demo.github.io/core-utils/)
+[![demo tests](https://img.shields.io/badge/demo-sources_%E2%86%92_pictures-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
+[![gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_terminals-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/)
+[![native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-d97a00?labelColor=555&logo=homebrew)](https://github.com/krm-demo/th-tool-native)
+[![th-tool everywhere](https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-02303a?labelColor=555&logo=gradle)](docs/th-tool-everywhere.md)
 
 **Java utilities that draw, dump and document**, and **th-tool**, a template tool built on them: plots like
 matplotlib in pure Java, LaTeX written once for SVG, HTML and Markdown, any object as colored JSON or YAML, and
