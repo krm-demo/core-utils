@@ -56,9 +56,8 @@ tasks.register<org.krmdemo.thtool.gradle.ThToolProcessDir>("site") {
 From the shell, without a task in the build: `gradle -q thTool --args="eval '1 + 2 * 3'"` (or `--args=--version`)
 runs th-tool with the command line as typed after `th-tool`, quotes included, like `-Dth-tool.args` of Maven.
 
-The plugin also adds the tasks `thToolRuntimeInfo` (this JVM and its host), `thToolBuildInfo` (the jar of the
-project, with the `java` plugin) and `thToolJacocoCoverage` (the coverage of `jacocoTestReport` as one page, with
-the `jacoco` plugin); they write into `build/reports/th-tool/`. `thTool { version = "..." }` runs another version
+The plugin also adds the tasks `thToolRuntimeInfo` (this JVM and its host) and `thToolBuildInfo` (the jar of the
+project, with the `java` plugin); they write into `build/reports/th-tool/`. `thTool { version = "..." }` runs another version
 of th-tool than the plugin's.
 
 ### Maven

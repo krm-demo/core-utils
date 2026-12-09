@@ -186,7 +186,7 @@ class ThToolHelpTest {
         assertThat(run("example", "runtme-info")).isEqualTo(2);
         assertThat(err()).isEqualTo("""
             error: unknown example 'runtme-info' - did you mean 'runtime-info'?
-              hint: the examples: runtime-info, build-info, jacoco-coverage
+              hint: the examples: runtime-info, build-info
               help:  th-tool example --help
             """);
     }

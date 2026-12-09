@@ -7,7 +7,7 @@
 #   core-utils-badges   - (JDK only)
 #   core-utils-javadoc  core-utils (to draw {@cu.latex} formulas as SVG)
 #   th-tool             core-utils, core-utils-badges, picocli, thymeleaf, jgit, jackson (+xml),
-#                       open-test-reporting, commons-lang3, commons-text, slf4j + logback; lombok at compile time
+#                       commons-lang3, commons-text, slf4j + logback; lombok at compile time
 #   th-tool-gradle-plugin  th-tool (in a separate JVM); plugin-publish for the Gradle Plugin Portal
 #   th-tool-maven-plugin   th-tool (in a separate JVM); maven-plugin-api, maven-core, maven-plugin-annotations (provided)
 #   tests of all        junit, assertj, mockito
@@ -23,7 +23,6 @@ picocli = "4.7.7"
 thymeleaf = "3.1.7.RELEASE"
 flexmark = "0.64.8"
 jgit = "7.8.1.202611041320-r"
-open-test-reporting = "0.3.0"
 lombok = "1.18.48"
 json-path = "3.0.0"
 reactor = "3.9.0"
@@ -66,9 +65,6 @@ flexmark-strikethrough = { module = "com.vladsch.flexmark:flexmark-ext-gfm-strik
 flexmark-attributes = { module = "com.vladsch.flexmark:flexmark-ext-attributes", version.ref = "flexmark" }
 # reading the git history and tags in th-tool (release catalog, README badges) without the git command
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
-# th-tool: the helper openTest4j of templates (README badges of a test report); the reports themselves are
-# org.krmdemo.badges.report (core-utils-badges, JDK only)
-open-test-reporting-tooling = { module = "org.opentest4j.reporting:open-test-reporting-tooling-core", version.ref = "open-test-reporting" }
 # logging of th-tool into build/logs (never to the console: th-tool prints its results there)
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
@@ -89,7 +85,7 @@ maven-plugin-annotations = { module = "org.apache.maven.plugin-tools:maven-plugi
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
-# writes the Open Test Reporting XML (junit.platform.reporting.open.xml.enabled) that th-tool turns into a report
+# writes the Open Test Reporting XML (junit.platform.reporting.open.xml.enabled) that org.krmdemo.badges.report turns into a report
 junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporting" }
 # fluent assertions
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }

@@ -1,7 +1,7 @@
 import org.gradle.plugin.compatibility.compatibility   // the declaration of compatibility of plugin-publish 2.1+
 
 // The Gradle plugin of th-tool (id "io.github.krm-demo.th-tool"): any command line of th-tool as a task, the example
-// pages of th-tool (runtime-info, build-info, jacoco-coverage) and directories of templates processed in a build.
+// pages of th-tool (runtime-info, build-info) and directories of templates processed in a build.
 // th-tool runs in a separate JVM, so the classpath of the build gets nothing but this small plugin.
 //
 // Published like the other modules (GitHub Packages, Maven Central: the jar and the plugin marker
@@ -27,7 +27,7 @@ gradlePlugin {
             implementationClass = "org.krmdemo.thtool.gradle.ThToolPlugin"
             displayName = "th-tool: Thymeleaf templates and expressions in a Gradle build"
             description = project.description
-            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "jacoco", "coverage", "readme", "latex", "svg")
+            tags = listOf("thymeleaf", "templates", "markdown", "documentation", "readme", "latex", "svg")
             // every TestKit test runs with --configuration-cache
             compatibility { features { configurationCache = true } }
         }
@@ -70,5 +70,4 @@ tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf("-Dth-tool.classpath=" + thToolClasspath.asPath)
     })
-    systemProperty("jacoco-sample", rootDir.resolve("th-tool/src/test/resources/jacoco-sample/jacoco.xml").path)
 }

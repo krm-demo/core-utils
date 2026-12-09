@@ -69,19 +69,10 @@
           the processed site is in <code>site/th-test-site/processed</code> and on <a href="https://krm-demo.github.io/core-utils/main/th-test-site/processed/">GitHub Pages</a>.
         </p>
         <!-- start of specific page-content -->
-        <details>
-          <summary>
-            JSON-properties of
-            <a href="#" title="(this link is working only after processing !!!) - JacocoHelper.java"
-               th:href="|${gbh.gitHubCurrentRootUrl}/src/test/java/org/krmdemo/techlabs/jacoco/JacocoHelper.java|">
-              JacocoHelper
-            </a>:
-            <code>[&#8203;(${ jacoco })&#8203;]</code>
-          </summary>
-          <pre>[(${ jacoco })]</pre>
-        </details>
         <p>
-          Test-Coverage badge: <code>[(${ jacoco.bp.root.badgeHtml })]</code>
+          Test-Coverage badge of core-utils, from its JaCoCo XML report
+          (<code>[&#8203;(${ badges.coverage('core-utils/build/reports/jacoco/test/jacocoTestReport.xml').html() })&#8203;]</code>):
+          [(${ badges.coverage('core-utils/build/reports/jacoco/test/jacocoTestReport.xml').html() })]
         </p>
         <!-- end of specific page-content -->
         <div class="text-center bg-light fst-italic text-sm mb-1">Each page has its own content here.</div>
