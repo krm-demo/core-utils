@@ -69,9 +69,8 @@ public enum TerminalSkin {
         new String[]{"#151515", "#d2d2d2", "#202124", "#3c4043"},
         Palettes.TANGO);
 
-    /** how a skin draws its window ({@link TerminalSvg}) */
     /**
-     * The shapes of frames. {@code CAPTION} belongs to no skin: it is the frame without a skin, a card with a caption
+     * How a skin draws its window ({@link TerminalSvg}): the shapes of frames. {@code CAPTION} belongs to no skin: it is the frame without a skin, a card with a caption
      * that looks like no system, so a picture of data or of a test's output is not taken for a terminal window.
      */
     enum Frame { PLAIN, NONE, MACOS, WINDOWS_CMD, WINDOWS_TERMINAL, BROWSER, BROWSER_NAV, CAPTION }
