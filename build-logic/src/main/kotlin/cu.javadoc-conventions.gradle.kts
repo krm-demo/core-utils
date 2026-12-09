@@ -118,7 +118,8 @@ tasks.withType<Jar>().matching { it.name == "javadocJar" }.configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-// the JavaDoc is part of the GitHub Pages of main too (see cu.java-conventions: "pages")
+// the JavaDoc is part of the GitHub Pages of main too (see cu.java-conventions: "pages"), with the reports that its
+// navigation bar and {@cu.tested} link to (test-report/, coverage/), as in the docs of a release
 tasks.named<Sync>("pages") {
-    from(tasks.javadoc) { into("apidocs") }
+    from(docs) { into("apidocs"); exclude("jacoco/**") }
 }
