@@ -168,7 +168,8 @@ class CuDumpTest {
         assertThat(doc.getDocumentElement().getTagName()).isEqualTo("svg");
         assertThat(doc.getDocumentElement().getTextContent()).contains("<tag>", "a & b");
         assertThat(svg).contains("fill:#0d1117");
-        assertThat(svg.contains("#ff5f56")).isEqualTo(terminal);
+        assertThat(svg).doesNotContain("#ff5f56");   // a caption, never the dots of a window
+        assertThat(svg.contains("stroke-opacity:0.3")).isEqualTo(terminal);
     }
 
     @Test

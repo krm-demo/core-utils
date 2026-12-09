@@ -6,8 +6,8 @@ import java.util.Locale;
 
 /**
  * The geometry and the frame of a monospace SVG picture, shared by {@link CuDump#svg()} and {@link CuAnsi#svg()}:
- * a rounded background and, when there is a title, the bar of a terminal window with three dots; or the window of
- * a {@link TerminalSkin}.
+ * without a skin, a card with a caption above the text that looks like no system (so data or a test's output is not
+ * taken for a terminal); with a {@link TerminalSkin}, the window of that terminal.
  *
  * @param theme      background and foreground colors (of the text area)
  * @param fontSize   font size in pixels
@@ -34,7 +34,7 @@ record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int
     }
 
     private TerminalSkin.Frame frame() {
-        return skin == null ? TerminalSkin.Frame.PLAIN : skin.frame;
+        return skin == null ? TerminalSkin.Frame.CAPTION : skin.frame;
     }
 
     double charWidth() {
@@ -125,9 +125,38 @@ record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int
             case WINDOWS_CMD -> windowsCmdFrame(sb, width, height, window);
             case WINDOWS_TERMINAL -> windowsTerminalFrame(sb, width, height, window);
             case BROWSER, BROWSER_NAV -> browserFrame(sb, width, height, window);
+            case CAPTION -> captionFrame(sb, width, height);
             default -> plainFrame(sb, width, height);
         }
         return sb;
+    }
+
+    /**
+     * The frame without a skin: no window of any system, but a card. A thin outline; with a title, a caption above a
+     * hairline: a small triangle and the title on the left, in the muted ink of the text.
+     */
+    private void captionFrame(StringBuilder sb, long width, long height) {
+        String ink = theme.cssForeground();
+        if (title == null) {
+            sb.append("<rect width=\"").append(width).append("\" height=\"").append(height)
+                .append("\" rx=\"6\" style=\"fill:").append(theme.cssBackground()).append("\"/>\n");
+            return;
+        }
+        sb.append(String.format(Locale.ROOT, "<rect x=\"0.5\" y=\"0.5\" width=\"%d\" height=\"%d\" rx=\"6\" "
+            + "style=\"fill:%s;stroke:%s;stroke-opacity:0.3\"/>%n", width - 1, height - 1, theme.cssBackground(), ink));
+        double bar = barHeight();
+        double cy = bar / 2;
+        double s = fontSize * 0.3;
+        sb.append("<g>");
+        sb.append(String.format(Locale.ROOT, "<path d=\"M0.5 %.1fH%.1f\" style=\"fill:none;stroke:%s;stroke-opacity:0.3\"/>",
+            bar, width - 0.5, ink));
+        sb.append(String.format(Locale.ROOT, "<path d=\"M%.1f %.1fL%.1f %.1fL%.1f %.1fZ\" style=\"fill:%s\" opacity=\"0.5\"/>",
+            pad(), cy - s, pad() + s * 1.6, cy, pad(), cy + s, ink));
+        if (!title.isEmpty()) {
+            sb.append(SvgText.mono(title, pad() + s * 1.6 + fontSize * 0.6, cy + fontSize * 0.3, fontSize * 0.85,
+                "style=\"fill:" + ink + "\" opacity=\"0.75\""));
+        }
+        sb.append("</g>\n");
     }
 
     /** a rounded background; with a title, a bar with three dots and the title in its middle */

@@ -232,7 +232,7 @@ they are.
 font and looks the same in every browser, on GitHub, in Inkscape and in a PDF. Each letter is drawn once and reused,
 so long output stays small: the picture at the top of the [README of th-tool](../th-tool/README.md), 37 lines of
 its help, takes 123 KB (1 MB with every letter drawn in place). Bold letters get an outline, italic
-ones a slant, underline and strike-through a line; `.terminal("$ command")` adds the bar of a terminal window. The
+ones a slant, underline and strike-through a line; `.terminal("$ command")` adds a caption above the text (a card, no window of any system; `.skin(...)` draws the window of a real terminal). The
 text is also kept in the `<desc>` of the picture, for screen readers and search.
 
 In Java:
