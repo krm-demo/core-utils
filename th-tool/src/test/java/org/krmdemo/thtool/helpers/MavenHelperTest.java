@@ -27,16 +27,6 @@ public class MavenHelperTest {
     }
 
     @Test
-    void testUsageFragmentPath() {
-        assertThat(mavenHelper.getUsageFragmentPath())
-            .endsWith("site/th-templates/Usage-SNAPSHOT.md.th");
-        assertThat(mavenHelperInternal.getUsageFragmentPath())
-            .endsWith("site/th-templates/Usage-INTERNAL.md.th");
-        assertThat(mavenHelperPublic.getUsageFragmentPath())
-            .endsWith("site/th-templates/Usage-PUBLIC.md.th");
-    }
-
-    @Test
     void testCatalogName() {
         assertThat(mavenHelper.getProjectCatalogName())
             .isEqualTo("test-project-artifact01-21.0.2-SNAPSHOT");

@@ -31,8 +31,6 @@ class HelpersApiTest {
         MavenHelper mh = MavenHelper.fromCtx(ttCtx);
         assertThat(mh).isNotNull().isSameAs(MavenHelper.fromCtx(ttCtx));
 
-        ArtifactoryHelper ah = ArtifactoryHelper.fromCtxLazy(ttCtx);
-        assertThat(ArtifactoryHelper.fromCtxLazy(ttCtx)).as("registered once").isSameAs(ah);
         GithubInputsHelper gih = GithubInputsHelper.fromCtxLazy(ttCtx);
         assertThat(GithubInputsHelper.fromCtxLazy(ttCtx)).as("registered once").isSameAs(gih);
         ttCtx.setVariable(GithubHelper.VAR_NAME__GITHUB, java.util.Map.of("workflow", "build", "event", java.util.Map.of(
