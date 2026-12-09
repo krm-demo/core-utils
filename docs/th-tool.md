@@ -250,7 +250,9 @@ else `ubuntu-web`. The skin is kept in the recording, so a picture rendered late
 returns the exit code of its last command, here `th-tool record`; in bash `set -o pipefail` keeps the command's.
 Some programs buffer their output when it is not a terminal and print it all at the end: the recording then has one
 step (`stdbuf -oL cmd` or `python -u` helps). On Windows, run `chcp 65001` in `cmd.exe` first, so that the pipe
-carries UTF-8.
+carries UTF-8. In `cmd.exe`, two commands of JBang in one pipe can collide (`jbang.cmd` names a temporary file by
+`%RANDOM%`, the same for two commands started in the same second): with th-tool from JBang on both sides, write the
+first one to a file and `type` it into `th-tool record`; the native th-tool and other shells are not affected.
 
 **Replay.** `th-tool replay REC.cast` writes the recording to the terminal again with its pauses (`--speed`,
 `--idle-limit`, `--typed`), or `--last` the last screen at once. A terminal gets the colors; a pipe or a file gets the
