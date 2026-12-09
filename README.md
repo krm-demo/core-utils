@@ -44,12 +44,19 @@ It brings Jackson, Apache Commons and Project Reactor on the versions it is test
 [JBang](https://www.jbang.dev/) (or a JDK); new to JBang? [step by step, with what each command prints](docs/jbang-installation.md):
 
 ```bash
-# the whole help of th-tool, with examples (after a new release: once with --fresh, JBang remembers the old one)
+# the whole help of th-tool, with examples
 jbang th-tool@krm-demo/core-utils --help
 
 # x² − 1
 jbang th-tool@krm-demo/core-utils eval 'cu.latex("x^2 - 1")'
 ```
+
+> [!IMPORTANT]
+> **To get a newer release, add `--fresh` once.** JBang remembers the version it found the first time and keeps
+> running it; `--fresh` makes it look at Maven Central again:
+> ```bash
+> jbang --fresh th-tool@krm-demo/core-utils --version   # now the newest release; later runs use it without --fresh
+> ```
 
 More one-liners (environment variables, `PATH` as YAML, a template into a file):
 [examples/README.md](examples/README.md#th-tool-in-one-line).
@@ -134,6 +141,13 @@ More (one kind of test, reports, the end-to-end tests through JBang): [docs/buil
 curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` says "command not found"; then open a new terminal
 jbang app install th-tool@krm-demo/core-utils          # the command th-tool, the newest release from Maven Central
 th-tool --version                                      # the check: "th-tool 21.35.1", the build time and the Java
+```
+
+To upgrade the installed command to a newer release, `--fresh` first, then install again over the old one:
+
+```bash
+jbang --fresh th-tool@krm-demo/core-utils --version    # JBang looks at Maven Central again: the newest release
+jbang app install --force th-tool@krm-demo/core-utils  # the command th-tool now runs it
 ```
 
 **In a build or a workflow**, with the same command line: the Gradle plugin `io.github.krm-demo.th-tool`, the Maven
