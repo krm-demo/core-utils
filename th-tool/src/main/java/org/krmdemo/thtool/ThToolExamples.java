@@ -285,6 +285,14 @@ public final class ThToolExamples {
                 + " --skin macos --title '$ ./steps.sh' -o steps.html",
             "a page that plays the recording back: pause, seek, speed, line by line",
             "", null, "steps.html", "record"),
+        ex("printf '> Task :compile\\nok\\n> Task :test\\n\\033[32mPASS\\033[0m\\n' | th-tool record --here --name build"
+                + " --no-tee --mark '^> Task :' -o build.gif",
+            "an animated GIF for a mail or a chat; each line of a task is a marker (a chapter of the player)",
+            "", null, "build.gif", "record"),
+        ex("printf '{\"version\": 2}\\n[0.2, \"o\", \"one\\\\r\\\\n\"]\\n[0.4, \"o\", \"\\\\u001b[32mtwo\\\\u001b[0m\\\\r\\\\n\"]\\n' > demo.cast"
+                + " && th-tool replay demo.cast --speed 2",
+            "play a recording back in the terminal, twice as fast (a pipe gets it without colors)",
+            "one\ntwo", null, null, MAIN, "replay"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),

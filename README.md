@@ -65,6 +65,11 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
   SVG, HTML, GitHub Markdown and plain text from one formula, without KaTeX.
 - [**Any object as colored JSON or YAML**](examples/README.md#any-object-as-colored-json-or-yaml): in a terminal,
   in HTML, or as an SVG picture for a README.
+- [**A command recorded, as the terminal showed it**](docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay):
+  `cmd | th-tool record`, then an SVG, a PNG, a GIF for a mail, a page with a player, or `th-tool replay` in the
+  terminal; in the window of macOS, Windows or a Linux web console ([three real recordings](examples/th-tool/record)).
+
+  ![a Gradle build recorded by th-tool record, played back](examples/th-tool/record/gradle-build-play.svg)
 - [**Templates with no Java code**](examples/README.md#templates-with-no-java-code-one-variable-cu): one variable,
   `cu`, with every utility, the environment and the system properties; whole sites from Markdown, data files and git.
 - [**A typo is easy to find**](examples/README.md#a-typo-is-easy-to-find): every error at its line and column,

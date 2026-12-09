@@ -1,7 +1,8 @@
 # th-tool: templates with one variable, `cu`
 
 [← README](../README.md) · [Release catalog](https://krm-demo.github.io/core-utils/) · [Structure](structure.md) ·
-[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) · [Gallery](https://krm-demo.github.io/core-utils/main/gallery/)
+[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) · [Gallery](https://krm-demo.github.io/core-utils/main/gallery/) ·
+[Recording a command](#recording-a-command-th-tool-record-and-th-tool-replay)
 
 
 In a th-tool template, `cu` is the only reserved name. It has every public static method of every registered
@@ -190,3 +191,73 @@ names of `cu.surfaceCss()` start with `cu-` so they do not meet the page's own.
 the corners of a rounded tile stay empty and the anti-aliased edges become alpha, as a favicon needs them
 (`th-tool process --png-background=transparent --output favicon.ico icon.svg`). In Java:
 `SvgRaster.png(svg, scale, SvgRaster.Background.TRANSPARENT)` and `Png.ico(pngs)`.
+
+## Recording a command: `th-tool record` and `th-tool replay`
+
+`th-tool record` is the last link of a pipe. It passes the output of a command on to the terminal at once, so the
+command is still watched, and records it with its timing into a `.cast` file of
+[asciinema](https://docs.asciinema.org/manual/asciicast/v2/) (written as it comes: Ctrl+C keeps what came). At the end
+it renders the recording the way the terminal showed it: colors, progress bars redrawn in place, box drawing, wide
+characters, braille plots. Every picture is drawn by core-utils itself: the letters are paths, so no font is needed,
+and the pictures look the same in every browser, on GitHub and in a mail.
+
+```bash
+git -c color.ui=always log --oneline -15 | th-tool record                 # ~/.th-tool/records/DATE.cast and .svg
+./gradlew build --console=rich 2>&1 | th-tool record --play -o build.html # a page with a player
+ls --color=always -l | th-tool record --skin macos -o ls.gif -o ls.png    # a GIF for a chat, a PNG
+th-tool replay ~/.th-tool/records/2026-12-09_13-58-04.cast --speed 2      # back in the terminal, twice as fast
+```
+
+What `-o FILE` writes, by its extension (repeat it for several):
+
+| Extension | What it is | Where it helps |
+|---|---|---|
+| `.svg` | the last screen; with `--play` the playback, animated by CSS | `<img>`, a README on GitHub, a page |
+| `.png` | the last screen as a picture | a ticket, a document |
+| `.gif` | the playback, the last screen first for 1.5 s (`--gif-poster none`: from the start) | a mail, a chat, slides |
+| `.html` | one page with a player: pause, seek, speed, real time or line by line, chapters | a link to share |
+| `.txt` | the last screen as plain text | a log, a diff |
+| `.ansi` | the last screen with its colors as escape sequences | `cat` in a terminal |
+| `.cast` | the recording itself | any player of asciinema; `th-tool ansi` and `replay` |
+
+`--email` writes a page for a mail (the last screen with inline styles: it pastes with its colors) and a GIF next to
+the recording; `--clip` puts the last screen on the clipboard as a picture.
+
+**Timing.** Pauses longer than `--idle-limit` (2 seconds by default) are shortened in the pictures and in `replay`;
+the limit is kept in the recording, so asciinema does the same. `--speed 2` plays the pictures twice as fast,
+`--typed 0.4` line by line, 0.4 s apart, whatever the real timing. `--mark '^> Task :'` adds a marker for each line
+that the regular expression finds: the player lists them as chapters under it, and a chapter link (`page.html#t=12.5`)
+opens the page paused at that moment.
+
+**Windows (skins).** `--skin` draws the window of a terminal around the output, with that terminal's colors: shapes
+and colors only, no logos. `auto` (the default) takes the skin of the system th-tool runs on: macOS → `macos`;
+Windows → `windows-terminal` in Windows Terminal, else `windows-cmd`; Linux → `rhel-web` on Red Hat and its kin,
+else `ubuntu-web`. The skin is kept in the recording, so a picture rendered later looks the same.
+
+| Skin | Light | Dark (`--theme dark`) |
+|---|---|---|
+| `macos` | ![macos](images/record/macos.svg) | ![macos, dark](images/record/macos-dark.svg) |
+| `windows-cmd` | ![windows-cmd](images/record/windows-cmd.svg) | ![windows-cmd, dark](images/record/windows-cmd-dark.svg) |
+| `windows-terminal` | ![windows-terminal](images/record/windows-terminal.svg) | ![windows-terminal, dark](images/record/windows-terminal-dark.svg) |
+| `ubuntu-web` | ![ubuntu-web](images/record/ubuntu-web.svg) | ![ubuntu-web, dark](images/record/ubuntu-web-dark.svg) |
+| `rhel-web` | ![rhel-web](images/record/rhel-web.svg) | ![rhel-web, dark](images/record/rhel-web-dark.svg) |
+| `plain` | ![plain](images/record/plain.svg) | ![plain, dark](images/record/plain-dark.svg) |
+| `none` | ![none](images/record/none.svg) | ![none, dark](images/record/none-dark.svg) |
+
+**Getting the colors into the pipe.** Most tools print colors only to a terminal, and a pipe is not one. Ask them:
+`--color=always` (ls, grep, diff), `git -c color.ui=always`, `./gradlew --console=rich`, `FORCE_COLOR=1` (Node.js),
+`CLICOLOR_FORCE=1` (BSD tools). Errors go to the standard error, which a pipe does not take: add `2>&1`. A pipe
+returns the exit code of its last command, here `th-tool record`; in bash `set -o pipefail` keeps the command's.
+Some programs buffer their output when it is not a terminal and print it all at the end: the recording then has one
+step (`stdbuf -oL cmd` or `python -u` helps). On Windows, run `chcp 65001` in `cmd.exe` first, so that the pipe
+carries UTF-8.
+
+**Replay.** `th-tool replay REC.cast` writes the recording to the terminal again with its pauses (`--speed`,
+`--idle-limit`, `--typed`), or `--last` the last screen at once. A terminal gets the colors; a pipe or a file gets the
+text without escape sequences (`--color=always` keeps them).
+
+**In Java.** `CuRecorder.record(in, tee, cast, header)` records a stream; `CuAnsi.cast(text)` reads a recording and
+gives the same outputs: `svg()`, `still().svg()`, `gif()`, `htmlPlayer(title)`, `text()`, `ansiText()`, with
+`skin(TerminalSkin)`, `theme(DumpTheme)`, `speed(x)`, `typed(seconds)`. `CuGif.encode(...)` writes an animated GIF
+from frames of pixels in pure Java (no AWT), and `SvgRaster` draws any of the pictures as pixels. Three real
+recordings with all their outputs: [examples/th-tool/record](../examples/th-tool/record).

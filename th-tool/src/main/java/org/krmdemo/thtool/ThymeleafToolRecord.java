@@ -46,6 +46,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
         "  @|yellow .gif|@   the playback as an animated GIF, for mail and chats (the last screen first, 1.5 s)",
         "  @|yellow .html|@  one page with a player: pause, seek, speed, real time or line by line",
         "  @|yellow .txt|@   the last screen as plain text",
+        "  @|yellow .ansi|@  the last screen with its colors as escape sequences (cat shows it)",
         "  @|yellow .cast|@  the recording itself (any player of asciinema plays it)",
         "Many tools print colors only to a terminal: ask them for colors when piping",
         "(@|bold --color=always|@, @|bold -c color.ui=always|@ for git, @|bold --console=rich|@ for Gradle).",
@@ -68,7 +69,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
         description = {"render the recording into this file too (repeat for several);",
             "its extension picks what: @|yellow .svg|@, @|yellow .png|@, @|yellow .gif|@, @|yellow .html|@, @|yellow .txt|@,",
-            "@|yellow .cast|@"})
+            "@|yellow .ansi|@, @|yellow .cast|@"})
     List<Path> outputs = new ArrayList<>();
 
     @Option(names = "--here", description = {"save the recording in the current directory, not in ~/.th-tool/records"})
@@ -120,6 +121,47 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         description = {"the font size of the pictures in pixels (default: ${DEFAULT-VALUE})"})
     int fontSize;
 
+    @Option(names = "--rows", paramLabel = "N",
+        description = {"the height of the terminal, kept in the recording (default: 40)"})
+    Integer rows;
+
+    @Option(names = "--idle-limit", paramLabel = "SEC",
+        description = {"pauses longer than SEC seconds are shortened to it on playback (default: 2);",
+            "kept in the recording, so players of asciinema do the same"})
+    Double idleLimit;
+
+    @Option(names = "--speed", paramLabel = "X",
+        description = {"play the pictures X times faster (@|yellow 2|@) or slower (@|yellow 0.5|@): the animated SVG,",
+            "the GIF and the player; the recording keeps the real timing"})
+    Double speed;
+
+    @Option(names = "--typed", paramLabel = "SEC",
+        description = {"play the pictures line by line, SEC seconds apart (like @|yellow 0.4|@), whatever the real timing"})
+    Double typed;
+
+    @Option(names = "--mark", paramLabel = "REGEX",
+        description = {"a line that REGEX finds (like @|yellow '^> Task :'|@) gets a marker: a chapter of the player",
+            "(repeat for several)"})
+    List<String> marks = new ArrayList<>();
+
+    @Option(names = "--email", description = {"also write NAME-email.html (the last screen, for a mail: inline styles)",
+        "and NAME.gif (the playback) next to the recording"})
+    boolean email;
+
+    @Option(names = "--clip", description = {"put the last screen on the clipboard too, as a picture that pastes into",
+        "a mail or a chat (and as SVG where the system keeps several formats)"})
+    boolean clip;
+
+    @Option(names = "--clip-as", paramLabel = "AS", converter = ThToolClipboard.As.Converter.class,
+        completionCandidates = ThToolClipboard.As.Names.class,
+        description = {"what --clip puts there: @|yellow png|@ (default), @|yellow svg|@, @|yellow html|@ (the last screen",
+            "with its colors) or @|yellow text|@"})
+    ThToolClipboard.As clipAs;
+
+    @Option(names = "--max-duration", paramLabel = "SEC", defaultValue = "3600",
+        description = {"stop recording after SEC seconds (default: ${DEFAULT-VALUE}); the input still passes on"})
+    double maxDuration;
+
     @Option(names = "--no-tee", negatable = false, description = {"do not pass the input on to the standard output"})
     boolean noTee;
 
@@ -127,7 +169,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
     boolean usageHelpRequested;
 
     /** the extensions that -o understands */
-    static final Set<String> FORMATS = Set.of("svg", "png", "gif", "html", "htm", "txt", "cast");
+    static final Set<String> FORMATS = Set.of("svg", "png", "gif", "html", "htm", "txt", "ansi", "cast");
 
     @Override
     public Integer call() {
@@ -138,6 +180,37 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         if (cols != null && (cols < 10 || cols > 1000)) {
             throw ThToolException.usage("record --cols " + cols + ": the width must be from 10 to 1000 columns",
                 "for example: --cols 100");
+        }
+        if (rows != null && (rows < 2 || rows > 1000)) {
+            throw ThToolException.usage("record --rows " + rows + ": the height must be from 2 to 1000 rows",
+                "for example: --rows 40");
+        }
+        if (idleLimit != null && !(idleLimit > 0 && idleLimit <= 3600)) {
+            throw ThToolException.usage("record --idle-limit " + idleLimit + ": more than 0 and at most 3600 seconds",
+                "for example: --idle-limit 1.5");
+        }
+        if (speed != null && !(speed >= 0.1 && speed <= 100)) {
+            throw ThToolException.usage("record --speed " + speed + ": from 0.1 to 100", "for example: --speed 2");
+        }
+        if (typed != null && !(typed > 0 && typed <= 60)) {
+            throw ThToolException.usage("record --typed " + typed + ": more than 0 and at most 60 seconds",
+                "for example: --typed 0.4");
+        }
+        if (!(maxDuration > 0)) {
+            throw ThToolException.usage("record --max-duration " + maxDuration + ": the time must be positive",
+                "for example: --max-duration 600");
+        }
+        if (clipAs != null && !clip) {
+            throw ThToolException.usage("record --clip-as needs --clip", "for example: --clip --clip-as svg");
+        }
+        List<java.util.regex.Pattern> patterns = new ArrayList<>();
+        for (String mark : marks) {
+            try {
+                patterns.add(java.util.regex.Pattern.compile(mark));
+            } catch (java.util.regex.PatternSyntaxException ex) {
+                throw ThToolException.usage("record --mark '" + mark + "': not a regular expression: "
+                    + ex.getDescription(), "for example: --mark '^> Task :'");
+            }
         }
         if (here && dir != null) {
             throw ThToolException.usage("record: --here and --dir both say where to save; give one of them",
@@ -152,7 +225,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
             if (!FORMATS.contains(ext)) {
                 throw ThToolException.usage("record --output " + out + ": '" + (ext.isEmpty() ? "no extension" : "." + ext)
                         + "' is not a format of record",
-                    "the formats are .svg, .png, .gif, .html, .txt and .cast");
+                    "the formats are .svg, .png, .gif, .html, .txt, .ansi and .cast");
             }
         }
         Path folder = here ? Path.of("") : dir != null ? dir : home().resolve("records");
@@ -160,11 +233,16 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         Path cast = outputs.stream().filter(o -> extension(o).equals("cast")).findFirst()
             .orElse(folder.resolve(base + ".cast"));
         List<Path> files = new ArrayList<>(outputs.stream().filter(o -> !extension(o).equals("cast")).toList());
-        if (outputs.isEmpty()) {
+        if (outputs.isEmpty() && !email) {
             files.add(folder.resolve(base + ".svg"));
         }
+        if (email) {
+            files.add(folder.resolve(base + "-email.html"));
+            files.add(folder.resolve(base + ".gif"));
+        }
         int width = cols != null ? cols : columns();
-        CuRecorder.Header header = CuRecorder.Header.of(width, 40)
+        CuRecorder.Header header = CuRecorder.Header.of(width, rows != null ? rows : 40)
+            .idleLimit(idleLimit != null ? idleLimit : 0)
             .title(title != null ? title : command)
             .command(command)
             .env("SHELL", System.getenv("SHELL"))
@@ -175,7 +253,7 @@ public class ThymeleafToolRecord implements Callable<Integer> {
 
         CuRecorder recorder;
         try {
-            recorder = new CuRecorder(cast, header, System::nanoTime, 64L << 20);
+            recorder = new CuRecorder(cast, header, System::nanoTime, 64L << 20, maxDuration, patterns);
         } catch (UncheckedIOException ex) {
             throw new ThToolException("record: " + ex.getMessage() + ": " + ex.getCause().getMessage(),
                 "check that the directory is writable, or save elsewhere: --here, --dir DIR");
@@ -216,7 +294,8 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         List<Path> written = render(summary.cast(), files);
         System.err.println(ThToolHelp.note(tt.ansi, "wrote " + summary.cast() + ": recorded " + summary
             + (interrupted ? " (interrupted)" : "")
-            + (summary.truncated() ? " (stopped at 64 MB; the rest was passed on only)" : "")));
+            + (summary.marks() > 0 ? ", " + summary.marks() + " marker" + (summary.marks() == 1 ? "" : "s") : "")
+            + (summary.truncated() ? " (stopped at 64 MB or --max-duration; the rest was passed on only)" : "")));
         for (Path file : written) {
             System.err.println(ThToolHelp.note(tt.ansi, "wrote " + file));
         }
@@ -232,6 +311,12 @@ public class ThymeleafToolRecord implements Callable<Integer> {
                 + " (the recording: " + cast + ")", null);
         }
         ansi = ansi.theme(theme.dumpTheme).fontSize(fontSize).skin(skin);
+        if (speed != null) {
+            ansi = ansi.speed(speed);
+        }
+        if (typed != null) {
+            ansi = ansi.typed(typed);
+        }
         if (title != null || command != null) {
             ansi = ansi.terminal(title != null ? title : command);
         }
@@ -247,14 +332,41 @@ public class ThymeleafToolRecord implements Callable<Integer> {
             }
             written.add(file);
         }
+        if (clip) {
+            ThToolClipboard.As as = clipAs == null ? ThToolClipboard.As.PNG : clipAs;
+            String content = switch (as) {
+                case HTML -> emailHtml(ansi, cast.getFileName().toString());
+                case TEXT -> ansi.text() + "\n";
+                default -> ansi.still().svg();
+            };
+            System.err.println(ThToolHelp.note(tt.ansi, ThToolClipboard.copy(content, as, "record." +
+                (as == ThToolClipboard.As.HTML ? "html" : as == ThToolClipboard.As.TEXT ? "txt" : "svg"))));
+        }
         return written;
+    }
+
+    /**
+     * @return a page for a mail: the last screen with inline styles (no style sheet, no script, no picture), which
+     *         pastes into a mail program with its colors
+     */
+    static String emailHtml(CuAnsi ansi, String title) {
+        return """
+            <!DOCTYPE html>
+            <html lang="en">
+            <head><meta charset="utf-8"><title>%s</title></head>
+            <body>
+            %s
+            </body>
+            </html>
+            """.formatted(title.replace("&", "&amp;").replace("<", "&lt;"), ansi.still().html());
     }
 
     /**
      * @param ansi       the recording
      * @param file       the file to write: {@code .svg} (the last screen, or animated with {@code play}), {@code .png}
-     *                   (the last screen), {@code .gif} (the playback), {@code .html} (a player), {@code .txt} (the
-     *                   last screen as text)
+     *                   (the last screen), {@code .gif} (the playback), {@code .html} (a player; a page for a mail
+     *                   when the name ends with {@code -email.html}), {@code .txt} (the last screen as text),
+     *                   {@code .ansi} (the last screen with its colors)
      * @param play       whether an SVG is animated
      * @param poster     whether a GIF starts with the last screen
      * @param background what a PNG is drawn on
@@ -268,7 +380,9 @@ public class ThymeleafToolRecord implements Callable<Integer> {
         String content = switch (extension(file)) {
             case "svg" -> play ? ansi.svg() : ansi.still().svg();
             case "png" -> ansi.still().svg();
-            case "html", "htm" -> ansi.htmlPlayer(file.getFileName().toString());
+            case "html", "htm" -> file.getFileName().toString().endsWith("-email.html")
+                ? emailHtml(ansi, file.getFileName().toString()) : ansi.htmlPlayer(file.getFileName().toString());
+            case "ansi" -> ansi.ansiText() + "\n";
             default -> ansi.text() + "\n";
         };
         ThymeleafTool.writeFile(file, content, background);

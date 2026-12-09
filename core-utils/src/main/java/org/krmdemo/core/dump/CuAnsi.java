@@ -227,14 +227,33 @@ public final class CuAnsi {
         }
     }
 
-    private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize, TerminalSkin skin) {
-        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14, null);
+    private record Options(DumpTheme theme, Palette palette, String terminalTitle, int fontSize, TerminalSkin skin,
+                           List<Mark> marks) {
+        static final Options DEFAULT = new Options(DumpTheme.LIGHT, null, null, 14, null, List.of());
 
-        Options withTheme(DumpTheme t) { return new Options(t, palette, terminalTitle, fontSize, skin); }
-        Options withPalette(Palette p) { return new Options(theme, p, terminalTitle, fontSize, skin); }
-        Options withTitle(String t) { return new Options(theme, palette, t, fontSize, skin); }
-        Options withFontSize(int f) { return new Options(theme, palette, terminalTitle, f, skin); }
-        Options withSkin(TerminalSkin s) { return new Options(theme, palette, terminalTitle, fontSize, s); }
+        Options withTheme(DumpTheme t) { return new Options(t, palette, terminalTitle, fontSize, skin, marks); }
+        Options withPalette(Palette p) { return new Options(theme, p, terminalTitle, fontSize, skin, marks); }
+        Options withTitle(String t) { return new Options(theme, palette, t, fontSize, skin, marks); }
+        Options withFontSize(int f) { return new Options(theme, palette, terminalTitle, f, skin, marks); }
+        Options withSkin(TerminalSkin s) { return new Options(theme, palette, terminalTitle, fontSize, s, marks); }
+        Options withMarks(List<Mark> m) { return new Options(theme, palette, terminalTitle, fontSize, skin, m); }
+    }
+
+    /**
+     * A marker of a recording ({@code "m"} event of asciicast: {@code th-tool record --mark REGEX}), a chapter of the
+     * player.
+     *
+     * @param time  seconds from the start (after the idle limit and the speed)
+     * @param label what it stands for, like the line that matched
+     */
+    public record Mark(double time, String label) {
+    }
+
+    /**
+     * @return the markers of a recording, in time order (empty for a text)
+     */
+    public List<Mark> marks() {
+        return options.marks();
     }
 
     private final List<List<Span>> lines;
@@ -738,6 +757,77 @@ public final class CuAnsi {
         return sb.toString();
     }
 
+    /**
+     * @return the last screen as text with ANSI escape sequences: the colors and attributes of each span as SGR
+     *         sequences, reset at the end of each line; lines separated by {@code '\n'}, no line break at the end
+     *         (what a terminal shows when it is printed: {@code th-tool replay --last})
+     */
+    public String ansiText() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                sb.append('\n');
+            }
+            boolean styled = false;
+            for (Span span : lines.get(i)) {
+                String sgr = sgr(span.style());
+                if (!sgr.isEmpty()) {
+                    sb.append("\u001B[0;").append(sgr).append('m');
+                    styled = true;
+                } else if (styled) {
+                    sb.append("\u001B[0m");
+                    styled = false;
+                }
+                sb.append(span.text());
+            }
+            if (styled) {
+                sb.append("\u001B[0m");
+            }
+        }
+        return sb.toString();
+    }
+
+    /** the SGR parameters of a style ("" for plain) */
+    private static String sgr(Style style) {
+        List<String> p = new ArrayList<>();
+        if (style.bold()) {
+            p.add("1");
+        }
+        if (style.dim()) {
+            p.add("2");
+        }
+        if (style.italic()) {
+            p.add("3");
+        }
+        if (style.underline()) {
+            p.add("4");
+        }
+        if (style.inverse()) {
+            p.add("7");
+        }
+        if (style.strike()) {
+            p.add("9");
+        }
+        color(p, style.foreground(), 30, 90, 38);
+        color(p, style.background(), 40, 100, 48);
+        return String.join(";", p);
+    }
+
+    private static void color(List<String> p, Color c, int base, int bright, int extended) {
+        if (c == null) {
+            return;
+        }
+        if (c.index() >= 0 && c.index() < 8) {
+            p.add(String.valueOf(base + c.index()));
+        } else if (c.index() >= 8 && c.index() < 16) {
+            p.add(String.valueOf(bright + c.index() - 8));
+        } else if (c.index() >= 16) {
+            p.add(extended + ";5;" + c.index());
+        } else {
+            p.add(extended + ";2;" + (c.rgb() >> 16 & 0xFF) + ";" + (c.rgb() >> 8 & 0xFF) + ";" + (c.rgb() & 0xFF));
+        }
+    }
+
     // -------------------------------------------- colors -------------------------------------------
 
     /**
@@ -1139,7 +1229,21 @@ public final class CuAnsi {
      * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3
      */
     public static CuAnsi cast(String asciicast) {
+        return cast(asciicast, 0);
+    }
+
+    /**
+     * @param asciicast the content of a {@code .cast} file, as {@link #cast(String)}
+     * @param idleLimit pauses longer than this many seconds are shortened to it; 0 - the {@code idle_time_limit} of
+     *                  the header (2 seconds when there is none)
+     * @return the recording; its {@code "m"} events are its {@link #marks()}
+     * @throws IllegalArgumentException when it is not an asciicast of version 2 or 3, or the limit is negative
+     */
+    public static CuAnsi cast(String asciicast, double idleLimit) {
         Objects.requireNonNull(asciicast, "asciicast");
+        if (!(idleLimit >= 0)) {
+            throw new IllegalArgumentException("the idle limit must be 0 (that of the recording) or more, not " + idleLimit);
+        }
         ObjectMapper mapper = new ObjectMapper();
         List<String> rows = asciicast.lines().filter(line -> !line.isBlank()).toList();
         if (rows.isEmpty() || !isCast(asciicast)) {
@@ -1148,12 +1252,14 @@ public final class CuAnsi {
         }
         JsonNode header = read(mapper, rows.getFirst(), 1);
         int version = header.path("version").asInt();
-        double idle = header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;
+        double idle = idleLimit > 0 ? idleLimit
+            : header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;
         TerminalSkin skin = TerminalSkin.byId(header.path("env").path("TH_TOOL_SKIN").asText("")).orElse(null);
         String title = header.path("title").isTextual() ? header.path("title").asText() : null;
         boolean dark = "dark".equals(header.path("env").path("TH_TOOL_THEME").asText(""));
         List<Double> at = new ArrayList<>();
         List<String> chunks = new ArrayList<>();
+        List<Mark> marks = new ArrayList<>();
         double time = 0;
         double last = 0;
         for (int i = 1; i < rows.size(); i++) {
@@ -1169,6 +1275,8 @@ public final class CuAnsi {
             if ("o".equals(event.get(1).asText())) {
                 at.add(time);
                 chunks.add(event.get(2).asText());
+            } else if ("m".equals(event.get(1).asText())) {
+                marks.add(new Mark(Math.round(time / STEP) * STEP, event.get(2).asText()));
             }
         }
         // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a
@@ -1176,6 +1284,7 @@ public final class CuAnsi {
         boolean pipe = header.path("env").has("TH_TOOL_SKIN");
         CuAnsi played = played(at, chunks, pipe ? 0 : header.path("width").asInt(0),
             pipe ? 0 : header.path("height").asInt(0));
+        played = new CuAnsi(played.lines, played.steps, played.options.withMarks(List.copyOf(marks)));
         if (dark) {
             played = played.theme(DumpTheme.DARK);
         }
@@ -1222,7 +1331,24 @@ public final class CuAnsi {
         for (int i = 0; i < lines.size(); i++) {
             typed.add(new Step(i * secondsPerLine, List.copyOf(lines.subList(0, i + 1))));
         }
-        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options);
+        // the markers belong to the real timing: line by line has none
+        return new CuAnsi(lines, typed.isEmpty() ? null : typed, options.withMarks(List.of()));
+    }
+
+    /**
+     * @param factor how much faster the playback is: 2 - twice as fast, 0.5 - half as fast
+     * @return the same recording, its steps and markers that much closer together (a still text stays as it is)
+     */
+    public CuAnsi speed(double factor) {
+        if (!(factor >= 0.1) || factor > 100) {
+            throw new IllegalArgumentException("speed: the factor must be from 0.1 to 100, not " + factor);
+        }
+        if (steps == null || factor == 1) {
+            return this;
+        }
+        List<Step> faster = steps.stream().map(step -> new Step(step.time() / factor, step.lines())).toList();
+        List<Mark> marks = options.marks().stream().map(m -> new Mark(m.time() / factor, m.label())).toList();
+        return new CuAnsi(lines, faster, options.withMarks(marks));
     }
 
     /**
@@ -1354,7 +1480,7 @@ public final class CuAnsi {
         if (!animated()) {
             return htmlPage(title);
         }
-        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) < 0.5);
+        return AnsiPlayer.page(title, svg(), luminance(shownTheme().background()) < 0.5, marks());
     }
 
     // -------------------------------------------- files --------------------------------------------

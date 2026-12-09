@@ -17,6 +17,7 @@ import java.util.Base64;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class CuAnsiTest {
@@ -393,6 +394,39 @@ class CuAnsiTest {
         assertThat(TerminalSkin.auto("Linux", none, "")).isEqualTo(TerminalSkin.UBUNTU_WEB);
         assertThat(TerminalSkin.auto("FreeBSD", none, "")).isEqualTo(TerminalSkin.PLAIN);
         assertThat(TerminalSkin.auto()).isNotNull();
+    }
+
+    @Test
+    void cast_marksSpeedIdleLimitAndTheLastScreenInColors() {
+        String rec = String.join("\n",
+            "{\"version\": 2, \"width\": 40, \"height\": 5, \"idle_time_limit\": 3}",
+            "[0.5, \"o\", \"\\u001b[1;32mone\\u001b[0m\\r\\n\"]",
+            "[0.5, \"m\", \"one\"]",
+            "[8.5, \"o\", \"\\u001b[38;5;208mtwo\\u001b[0m \\u001b[48;2;1;2;3mthree\\u001b[0m\\r\\n\"]",
+            "[8.5, \"m\", \"two\"]", "");
+        CuAnsi ansi = CuAnsi.cast(rec);
+        // the long pause is shortened to the idle limit of the header; the markers keep their moments
+        assertThat(ansi.stepTimes()).containsExactly(0.5, 3.5);
+        assertThat(ansi.marks()).containsExactly(new CuAnsi.Mark(0.5, "one"), new CuAnsi.Mark(3.5, "two"));
+        // another idle limit, and twice as fast
+        assertThat(CuAnsi.cast(rec, 1).stepTimes()).containsExactly(0.5, 1.5);
+        CuAnsi fast = ansi.speed(2);
+        assertThat(fast.stepTimes()).containsExactly(0.25, 1.75);
+        assertThat(fast.marks()).extracting(CuAnsi.Mark::time).containsExactly(0.25, 1.75);
+        assertThat(ansi.speed(1)).isSameAs(ansi);
+        assertThatThrownBy(() -> ansi.speed(0)).hasMessageContaining("from 0.1 to 100");
+        assertThatThrownBy(() -> CuAnsi.cast(rec, -1)).hasMessageContaining("idle limit");
+        // line by line has no markers: they belong to the real timing
+        assertThat(ansi.typed(0.4).marks()).isEmpty();
+        // the player lists the markers as chapters that jump to their moments
+        assertThat(ansi.htmlPlayer("x")).contains("<ol class=\"cu-chapters\">",
+            "<a href=\"#t=0.50\" data-t=\"0.50\">0.5 s</a>one</li>", "<a href=\"#t=3.50\" data-t=\"3.50\">3.5 s</a>two");
+        assertThat(CuAnsi.of("x").marks()).isEmpty();
+        // the last screen with SGR sequences: bold green, 256 colors, a 24-bit background
+        assertThat(ansi.ansiText()).isEqualTo("\u001B[0;1;32mone\u001B[0m\n\u001B[0;38;5;208mtwo\u001B[0m "
+            + "\u001B[0;48;2;1;2;3mthree\u001B[0m");
+        assertThat(CuAnsi.of("\u001B[2;3;4;7;9;91;104mx").ansiText()).isEqualTo("\u001B[0;2;3;4;7;9;91;104mx\u001B[0m");
+        assertThat(CuAnsi.of("plain\n").ansiText()).isEqualTo("plain");
     }
 
     @Test
