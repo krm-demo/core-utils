@@ -20,6 +20,8 @@ class ViewportExampleTest {
 
     static final Path VIEWPORT = Path.of("examples/th-tool/viewport");
     static final List<String> PICTURES = List.of("tiers.svg", "orient.svg", "cq.svg", "scale.svg");
+    /** one family, three variants: the panes choose one by container queries */
+    static final List<String> FAMILY = List.of("flow-h.svg", "flow-v.svg", "flow-detail.svg");
 
     @TempDir
     Path tmp;
@@ -32,7 +34,8 @@ class ViewportExampleTest {
         // no Thymeleaf attribute left (the page shows th:replace only as text, in a <code>)
         assertThat(page).doesNotContainPattern("<[a-z]+\\s[^>]*\\bth:[a-z]+=").doesNotContain("<th:block");
         assertThat(Pattern.compile("<template class=\"src\"><svg ").matcher(page).results().count()).isEqualTo(PICTURES.size());
-        for (String name : PICTURES) {
+        assertThat(Pattern.compile("<template class=\"fam\" data-variant=\"[hvd]\"><svg ").matcher(page).results().count()).isEqualTo(FAMILY.size());
+        for (String name : java.util.stream.Stream.concat(PICTURES.stream(), FAMILY.stream()).toList()) {
             Path svg = VIEWPORT.resolve("src/svg").resolve(name);
             // well-formed XML, or the <img> of it shows nothing
             DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(svg.toFile());
@@ -53,6 +56,7 @@ class ViewportExampleTest {
             }
             assertThat(selectors).as(name).isPositive();
         }
-        assertThat(page).contains("@container vpbox (width &lt; 240px)").contains("container: vpbox / size");
+        assertThat(page).contains("@container vpbox (width &lt; 240px)").contains("container: vpbox / size")
+            .contains("@container (aspect-ratio < 1) { .fit img.v { display: block; } }").contains("id=\"ws3\"").contains("id=\"ws4\"");
     }
 }

@@ -20,7 +20,7 @@ What stood in the way, and where it stands:
 
 Then: an internal release (validated by Central), and `release-public` (approved in the environment `maven-central`).
 Until then `jbang th-tool@krm-demo/core-utils` and the `th-tool` action, which resolve `RELEASE` from Maven Central,
-do not find th-tool; krm-demo/ai-plans-instr builds what it needs from source or reads GitHub Packages.
+do not find th-tool; other repositories build what they need from source or read GitHub Packages.
 The secrets and the environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
 
 ## 2. After the public release: the JBang alias `replay`
