@@ -31,8 +31,18 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # The tests of the plugins run Maven and Gradle TestKit with dependency caches of their own: kept between runs,
+      # so a build does not download them from Maven Central every time (which once answered 429 Too Many Requests)
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.m2/cu-test-repository
+            /tmp/.gradle-test-kit-runner/caches/modules-2
+          key: plugin-tests-${{ hashFiles('gradle/libs.versions.toml', '**/src/test/**/*PluginTest.java', '**/src/test/**/*ExamplesTest.java') }}
+          restore-keys: plugin-tests-
+
       - name: Build and test
-        run: ./gradlew build --continue
+        run: ./gradlew build --continue -Pcu.test.m2="$HOME/.m2/cu-test-repository"
 
       # End-to-end: the jars as users get them - from a Maven repository (here ~/.m2), run with JBang
       # -f: an HTTP error fails the download (an empty answer used to "install" nothing, silently); 3 tries
