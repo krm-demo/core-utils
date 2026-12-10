@@ -3,7 +3,7 @@ run-name: reports of main ${{ github.sha }}
 
 # On every push to main: the reports of the latest build, for the badges in README.md, on GitHub Pages under /main/
 # (branch gh-pages, folder main/ only; the releases, /latest/ and the catalog are left to pages.yml):
-#   https://krm-demo.github.io/core-utils/main/                       links to every module
+#   https://krm-demo.github.io/core-utils/main/                       the landing page: README.md, every module, the demos (scripts/main-index.sh)
 #   https://krm-demo.github.io/core-utils/main/<module>/tests/        test results: one page, no JavaScript (org.krmdemo.badges.report)
 #   https://krm-demo.github.io/core-utils/main/<module>/coverage/     coverage with every source: one page, no JavaScript
 #   https://krm-demo.github.io/core-utils/main/<module>/apidocs/      JavaDoc (core-utils, th-tool)
@@ -58,24 +58,10 @@ jobs:
           set -euo pipefail
           rm -rf gh-pages/main
           mkdir -p gh-pages/main
-          {
-            echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title>'
-            echo '<link rel="stylesheet" href="krm-kit/head.css"></head><body>'
-            # the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy in main/krm-kit (site/kit/v1)
-            echo '<header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./">reports of main</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span>'
-            echo "<a class=\"krm-aside\" href=\"https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}\">commit ${GITHUB_SHA:0:8}</a></div></header><ul>"
-          } > gh-pages/main/index.html
-          mkdir -p gh-pages/main/krm-kit
-          cp -r src/site/kit/v1/head.css src/site/kit/v1/fonts gh-pages/main/krm-kit/
           for pages in src/*/build/pages; do
             module=$(basename "$(dirname "$(dirname "$pages")")")
             cp -r "$pages" "gh-pages/main/$module"
-            tests=$(jq -r .message "$pages/badges/tests.json")
-            coverage=$(jq -r .message "$pages/badges/coverage.json")
-            docs=""
-            if [ -d "$pages/apidocs" ]; then docs=" · <a href=\"$module/apidocs/\">JavaDoc</a>"; fi
-            echo "<li><b>$module</b>: <a href=\"$module/tests/\">tests</a> ($tests) · <a href=\"$module/coverage/\">coverage</a> ($coverage)$docs</li>" >> gh-pages/main/index.html
-            echo "- **$module**: $tests · coverage $coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **$module**: $(jq -r .message "$pages/badges/tests.json") · coverage $(jq -r .message "$pages/badges/coverage.json")" >> "$GITHUB_STEP_SUMMARY"
           done
           # th-tool demos: the test site rendered by the th-tool of this commit, and the gallery (checked by GalleryExampleTest)
           (cd src && ./gradlew -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $GITHUB_WORKSPACE/gh-pages/main/th-test-site/processed --clean-output")
@@ -83,13 +69,9 @@ jobs:
           cp -r src/th-tool/build/headed/gallery gh-pages/main/gallery   # the rendered gallery with the krm-demo.org header
           cp -r src/th-tool/build/headed/record gh-pages/main/record     # recordings of th-tool record, with the header
           cp -r src/th-tool/build/headed/viewport gh-pages/main/viewport # SVG and the viewport, with the header
-          echo '</ul><h2>th-tool demos</h2><ul>' >> gh-pages/main/index.html
-          echo '<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>' >> gh-pages/main/index.html
-          echo '<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered/README.md">Markdown</a> and SVG</li>' >> gh-pages/main/index.html
-          echo '<li><b>th-tool record</b>: pipes recorded and played back: <a href="record/git-log.html">git log</a> · <a href="record/gradle-build.html">a Gradle build</a> · <a href="record/ls-color.html">ls --color</a> · <a href="record/gradle-build.gif">a GIF</a> (<a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/record">all files</a>, <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay">every skin</a>)</li>' >> gh-pages/main/index.html
-          echo '<li><b>SVG and the viewport</b>: <a href="viewport/">a few SVGs in boxes you resize</a>, with the live size, the breakpoints that match and why (<code>@media</code>, <code>@container</code>, <code>viewBox</code>)</li>' >> gh-pages/main/index.html
-          echo '<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> gh-pages/main/index.html
-          echo '</ul></body></html>' >> gh-pages/main/index.html
+          # the landing page (index.html, with krm-kit/ and the pictures of the README): README.md, every module with its
+          # tests and coverage, the demos above; the same script makes build/site/index.html of scripts/site-local.sh
+          src/scripts/main-index.sh "$GITHUB_WORKSPACE/gh-pages/main"
           touch gh-pages/.nojekyll
           # the index for AI tools (llmstxt.org) at the root of the site, too
           cp src/llms.txt gh-pages/llms.txt
