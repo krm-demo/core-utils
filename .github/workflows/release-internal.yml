@@ -38,6 +38,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # The tests of the plugins run Maven and Gradle TestKit with dependency caches of their own: kept between runs,
+      # so a build does not download them from Maven Central every time (which once answered 429 Too Many Requests)
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.m2/cu-test-repository
+            /tmp/.gradle-test-kit-runner/caches/modules-2
+          key: plugin-tests-${{ hashFiles('gradle/libs.versions.toml', '**/src/test/**/*PluginTest.java', '**/src/test/**/*ExamplesTest.java') }}
+          restore-keys: plugin-tests-
+
       - name: Next internal version
         id: version
         run: |
@@ -49,6 +59,7 @@ jobs:
           # every Gradle call of this job builds exactly this version, linked to its tag
           echo "ORG_GRADLE_PROJECT_version=$VERSION" >> "$GITHUB_ENV"
           echo "ORG_GRADLE_PROJECT_cu.repo.ref=$VERSION" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_cu.test.m2=$HOME/.m2/cu-test-repository" >> "$GITHUB_ENV"
           echo "### Internal release \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Import the signing key

@@ -50,7 +50,10 @@ val publishForTests = tasks.register("publishForTests") {
 tasks.test {
     dependsOn(publishForTests)
     val repo = testRepo.map { it.asFile.path }
-    val mavenLocal = layout.buildDirectory.dir("test-m2").map { it.asFile.path }
+    // the local repository of the tests with mvn: build/test-m2, or the Gradle property cu.test.m2 (CI: a directory
+    // kept between runs by actions/cache, so the tests do not download Maven's plugins from Maven Central every time)
+    val mavenLocal = providers.gradleProperty("cu.test.m2")
+        .orElse(layout.buildDirectory.dir("test-m2").map { it.asFile.path })
     val pluginVersion = project.version.toString()
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf("-Dtest-repo=" + repo.get(), "-Dtest-m2=" + mavenLocal.get(), "-Dplugin-version=" + pluginVersion)
