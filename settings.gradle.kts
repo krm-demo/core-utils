@@ -83,3 +83,4 @@ if (providers.gradleProperty("cu.plugins").getOrElse("true") != "false") {
         "cu-reports-maven-plugin",  // the same in any Maven build (goals cu-reports:tests, cu-reports:coverage)
     )
 }
+// test of the CI fast path (never merged)
