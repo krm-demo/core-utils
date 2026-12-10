@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="vp-flow-d" viewBox="0 0 600 600" width="600" height="600" role="img"
+     aria-label="A pipeline of three steps with the detail of each: what it reads, what it does, what it writes"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Pipeline, the detail (600 × 600, aspect ratio 1)</title>
+<!-- One of the three variants of a family: the detail, readable only when the pane is big. -->
+<style>
+#vp-flow-d { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --line: #8c959f; }
+@media (prefers-color-scheme: dark) { #vp-flow-d { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --a: #58a6ff; --b: #ffa657; --c: #56d364; --line: #6e7681; } }
+#vp-flow-d .bg { fill: var(--bg); } #vp-flow-d .ink { fill: var(--ink); } #vp-flow-d .soft { fill: var(--soft); }
+#vp-flow-d .s1 { fill: var(--a); } #vp-flow-d .s2 { fill: var(--b); } #vp-flow-d .s3 { fill: var(--c); }
+#vp-flow-d .w { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-flow-d .arrow { stroke: var(--line); stroke-width: 6; fill: none; marker-end: url(#vp-flow-d-head); }
+</style>
+<defs><marker id="vp-flow-d-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/></marker></defs>
+<rect class="bg" width="600" height="600" rx="16"/>
+<text class="soft" x="30" y="44" font-size="22">the detail · 600 × 600</text>
+<g font-size="17">
+  <rect class="s1" x="30" y="70" width="540" height="140" rx="16"/>
+  <text class="w" x="300" y="112" font-size="30">Fetch</text>
+  <text x="300" y="148" fill="#fff" text-anchor="middle">reads: vars/*.json, the SVG files</text>
+  <text x="300" y="176" fill="#fff" text-anchor="middle">checks: well-formed XML, ids unique</text>
+  <path class="arrow" d="M300,214 V246"/>
+  <rect class="s2" x="30" y="250" width="540" height="140" rx="16"/>
+  <text class="w" x="300" y="292" font-size="30">Render</text>
+  <text x="300" y="328" fill="#fff" text-anchor="middle">th-tool process-dir: templates in parallel</text>
+  <text x="300" y="356" fill="#fff" text-anchor="middle">th:replace puts each SVG into the page</text>
+  <path class="arrow" d="M300,394 V426"/>
+  <rect class="s3" x="30" y="430" width="540" height="140" rx="16"/>
+  <text class="w" x="300" y="472" font-size="30">Publish</text>
+  <text x="300" y="508" fill="#fff" text-anchor="middle">main-pages: the header, then gh-pages</text>
+  <text x="300" y="536" fill="#fff" text-anchor="middle">one self-contained HTML file per demo</text>
+</g>
+</svg>

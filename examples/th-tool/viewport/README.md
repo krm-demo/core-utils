@@ -20,6 +20,7 @@ resize by its edges (or by a preset size). Next to each box the page shows, meas
 | [orient.svg](src/svg/orient.svg) | `@media (orientation)` and `(aspect-ratio)`; no root `viewBox`, nested `<svg>` layouts | make the box tall, square, flat |
 | [cq.svg](src/svg/cq.svg) | `@container vpbox (width < 240px)` and so on | inline follows the box; `<img>` shows the fallback |
 | [scale.svg](src/svg/scale.svg) | nothing: `viewBox` + `preserveAspectRatio`, `vector-effect: non-scaling-stroke` | `meet`, `slice`, `none` |
+| [flow-h](src/svg/flow-h.svg), [flow-v](src/svg/flow-v.svg), [flow-detail](src/svg/flow-detail.svg) | the page: `@container` on each pane chooses the variant | drag the splitters between 3 and 4 panes |
 
 ## How an SVG gets into a page
 
@@ -57,11 +58,20 @@ today (the command above renders it again). GitHub Pages gets a copy with the he
 (`./gradlew :th-tool:headViewport`, published by [`main-pages.yml`](../../../.github/workflows/main-pages.yml) on
 every push to `main`).
 
-## The same technique elsewhere
+## Panes and splitters
 
-The [stage diagrams](https://github.com/krm-demo/ai-plans-instr/blob/main/plans-exec/src/diagrams/stages/demo.html.th)
-of ai-plans-instr put their files in as plain `<img src="….svg">`, three variants per pane. The pane is a container
-(`container-type: size`); `@container (min-aspect-ratio: 1.367)` and the like, written into the page by th-tool from
-the layout of the diagrams, show one variant, `object-fit: contain` scales it, and the splitters change only the
-`flex-basis` of the panes. The Balances Equilibrium picture of plans-math is the kind of `tiers.svg`: one file,
-nested `<svg>` tiers and `@media` inside, so it adapts as an `<img>`, as an `<object>` and opened by itself.
+The last part of the page has two workspaces, of three and of four panes, with splitters to drag between them. All
+panes show one family of three pictures, [flow-h.svg](src/svg/flow-h.svg) (900 × 300),
+[flow-v.svg](src/svg/flow-v.svg) (300 × 900) and [flow-detail.svg](src/svg/flow-detail.svg) (600 × 600), none of
+them with a breakpoint inside. The page chooses, by CSS alone:
+
+- every pane holds the three as `<img>`, and the pane is a size container (`container-type: size`);
+- `@container (aspect-ratio < 1)` shows the vertical one, `@container (aspect-ratio >= 1)` the horizontal one (they
+  show equally large at the geometric mean of their aspect ratios, 3 and 1/3), and
+  `@container (min-width: 420px) and (min-height: 420px) and (0.6 <= aspect-ratio <= 1.6)` the detail, readable
+  from scale 0.7; the later matching rule wins;
+- `object-fit: contain` scales the one shown to the pane, never cut and never scrolled;
+- a splitter is a few lines of script that set the `flex-basis` of the pane before it.
+
+The caption of every pane gives its size, its aspect ratio, the variant and its scale; a table under each workspace
+shows which rule matches in which pane, and why (in the tooltip).

@@ -69,6 +69,29 @@
     .ways td:first-child { white-space: nowrap; }
     .yes { color: var(--ok); font-weight: 600; }
 
+    /* panes and splitters: a workspace of panes, each a size container that shows one variant of a family */
+    .ws { display: flex; height: 460px; min-height: 180px; resize: vertical; overflow: hidden; padding: 6px;
+          border: 1px dashed var(--line); border-radius: 10px; background: var(--panel); }
+    .ws .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .ws .grow { flex: 1; }
+    .pane { position: relative; min-width: 60px; min-height: 60px; background: var(--bg); border: 1px solid var(--line);
+            border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .pane .cap { flex: 0 0 auto; font: 11.5px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--soft);
+                 padding: 2px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pane .cap b { color: var(--accent); }
+    .fit { flex: 1; min-height: 0; position: relative; container-type: size; }
+    .fit img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
+    .split { flex: 0 0 10px; position: relative; touch-action: none; user-select: none; }
+    .ws.dragging { user-select: none; }
+    .split::after { content: ""; position: absolute; border-radius: 3px; background: var(--line); }
+    .split.v { cursor: col-resize; } .split.v::after { top: 50%; left: 3px; width: 4px; height: 48px; margin-top: -24px; }
+    .split.h { cursor: row-resize; } .split.h::after { left: 50%; top: 3px; height: 4px; width: 48px; margin-left: -24px; }
+    .split:hover::after, .split.drag::after { background: var(--accent); }
+    table.prules td.m { text-align: center; font-weight: 700; }
+    table.prules td.cond code { white-space: normal; }
+    table.prules td.m.on { color: var(--ok); } table.prules td.m.off { color: var(--no); }
+    table.prules td.m.win { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+
     /* the layout of this page has breakpoints of its own: the bar shows which one is on */
     @media (max-width: 719.98px) {
       main { padding: 0 12px 30px; } .vpbar { margin: 0 -12px; padding: 6px 12px; }
@@ -77,6 +100,16 @@
       .vpbar .hint { display: none; } .controls fieldset { flex-wrap: wrap; }
     }
     @media (min-width: 1240px) { main { max-width: 1180px; } .krm-head { --krm-head-width: 1230px; } }
+  </style>
+  <!-- the variant of every pane, by container queries alone: the pane is the container (.fit, container-type: size).
+       Horizontal (900 × 300) and vertical (300 × 900) show equally large at aspect ratio 1, the geometric mean of 3
+       and 1/3; the detail (600 × 600) is readable from scale 0.7, so from 420 × 420, and only where it is not much
+       smaller than the other two (aspect ratio 0.6 to 1.6). -->
+  <style id="pane-rules">
+    @container (aspect-ratio < 1) { .fit img.v { display: block; } }
+    @container (aspect-ratio >= 1) { .fit img.h { display: block; } }
+    @container (min-width: 420px) and (min-height: 420px) and (0.6 <= aspect-ratio <= 1.6) {
+      .fit img.v, .fit img.h { display: none; } .fit img.d { display: block; } }
   </style>
 </head>
 <body>
@@ -433,15 +466,127 @@
     the window: switch one above and watch this list grow.</p>
   <table class="rules" id="page-rules-table"><thead><tr><th></th><th>rule</th><th>from</th></tr></thead><tbody></tbody></table>
 
-  <h2 id="elsewhere">The same technique elsewhere</h2>
-  <p>The <a href="https://github.com/krm-demo/ai-plans-instr/blob/main/plans-exec/src/diagrams/stages/demo.html.th">stage diagrams</a>
-    of ai-plans-instr put the files in as plain <code>&lt;img src="stage-event-horizontal.svg"&gt;</code>, three variants
-    in every pane. The pane is a container (<code>container-type: size</code>); rules such as
-    <code>@container (min-aspect-ratio: 1.367)</code>, written into the page by th-tool from the layout of the diagrams,
-    show one of the three, and <code>object-fit: contain</code> scales it to the pane. The splitters only change the
-    <code>flex-basis</code> of the panes. The Balances Equilibrium picture of plans-math is the other kind, like
-    section&#160;1 here: one file with nested <code>&lt;svg&gt;</code> tiers and <code>@media</code> inside, so it adapts as
-    an <code>&lt;img&gt;</code>, as an <code>&lt;object&gt;</code> and opened by itself.</p>
+  <h2 id="panes">Panes and splitters: each pane picks its own variant</h2>
+  <p>Three SVG files of one family: a pipeline drawn <b>horizontal</b> (900 × 300), <b>vertical</b> (300 × 900) and as
+    <b>the detail</b> (600 × 600). Every pane holds all three as <code>&lt;img&gt;</code>, and none of them has a breakpoint
+    inside: the <b>page</b> chooses. Each pane is a size container (<code>container-type: size</code>), three
+    <code>@container</code> rules show one of the images, and <code>object-fit: contain</code> scales it to the pane,
+    never cut and never scrolled. Drag the splitters between the panes (and the corner of the dashed workspace to
+    make it taller): the caption of every pane gives its size, its aspect ratio, the variant and its scale, and the
+    table below says which rule matched in which pane. When two rules match, the later one wins.</p>
+  <p class="hint">Why these thresholds: horizontal and vertical show equally large at aspect ratio 1 (the geometric mean of
+    3 and 1/3); the detail is readable from scale 0.7, that is from 420 × 420 px, and is used only where it is not much
+    smaller than the other two (aspect ratio 0.6 to 1.6). The splitters are a few lines of script that change the
+    <code>flex-basis</code> of the pane before them; everything else is CSS.</p>
+
+  <h3>Three panes</h3>
+  <div class="ws" id="ws3">
+    <div class="pane" style="flex: 0 0 34%"><div class="cap"></div><div class="fit"></div></div>
+    <div class="split v"></div>
+    <div class="col">
+      <div class="pane" style="flex: 0 0 55%"><div class="cap"></div><div class="fit"></div></div>
+      <div class="split h"></div>
+      <div class="pane grow"><div class="cap"></div><div class="fit"></div></div>
+    </div>
+  </div>
+  <table class="rules prules" data-ws="ws3"><thead></thead><tbody></tbody></table>
+
+  <h3>Four panes</h3>
+  <div class="ws" id="ws4">
+    <div class="col" style="flex: 0 0 50%">
+      <div class="pane" style="flex: 0 0 60%"><div class="cap"></div><div class="fit"></div></div>
+      <div class="split h"></div>
+      <div class="pane grow"><div class="cap"></div><div class="fit"></div></div>
+    </div>
+    <div class="split v"></div>
+    <div class="col">
+      <div class="pane" style="flex: 0 0 30%"><div class="cap"></div><div class="fit"></div></div>
+      <div class="split h"></div>
+      <div class="pane grow"><div class="cap"></div><div class="fit"></div></div>
+    </div>
+  </div>
+  <table class="rules prules" data-ws="ws4"><thead></thead><tbody></tbody></table>
+
+  <template class="fam" data-variant="h"><svg xmlns="http://www.w3.org/2000/svg" id="vp-flow-h" viewBox="0 0 900 300" width="900" height="300" role="img"
+     aria-label="A pipeline of three steps, horizontal: fetch, render, publish"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Pipeline, horizontal (900 × 300, aspect ratio 3)</title>
+<!-- One of the three variants of a family; the page, not the picture, chooses which one a pane shows. -->
+<style>
+#vp-flow-h { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --line: #8c959f; }
+@media (prefers-color-scheme: dark) { #vp-flow-h { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --a: #58a6ff; --b: #ffa657; --c: #56d364; --line: #6e7681; } }
+#vp-flow-h .bg { fill: var(--bg); } #vp-flow-h .ink { fill: var(--ink); } #vp-flow-h .soft { fill: var(--soft); }
+#vp-flow-h .s1 { fill: var(--a); } #vp-flow-h .s2 { fill: var(--b); } #vp-flow-h .s3 { fill: var(--c); }
+#vp-flow-h .w { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-flow-h .arrow { stroke: var(--line); stroke-width: 6; fill: none; marker-end: url(#vp-flow-h-head); }
+</style>
+<defs><marker id="vp-flow-h-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/></marker></defs>
+<rect class="bg" width="900" height="300" rx="16"/>
+<text class="soft" x="30" y="44" font-size="24">horizontal · 900 × 300</text>
+<rect class="s1" x="30"  y="90" width="220" height="150" rx="18"/><text class="w" x="140" y="178" font-size="34">Fetch</text>
+<path class="arrow" d="M262,165 H318"/>
+<rect class="s2" x="340" y="90" width="220" height="150" rx="18"/><text class="w" x="450" y="178" font-size="34">Render</text>
+<path class="arrow" d="M572,165 H628"/>
+<rect class="s3" x="650" y="90" width="220" height="150" rx="18"/><text class="w" x="760" y="178" font-size="34">Publish</text>
+</svg>
+</template>
+  <template class="fam" data-variant="v"><svg xmlns="http://www.w3.org/2000/svg" id="vp-flow-v" viewBox="0 0 300 900" width="300" height="900" role="img"
+     aria-label="A pipeline of three steps, vertical: fetch, render, publish"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Pipeline, vertical (300 × 900, aspect ratio 1/3)</title>
+<!-- One of the three variants of a family; the page, not the picture, chooses which one a pane shows. -->
+<style>
+#vp-flow-v { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --line: #8c959f; }
+@media (prefers-color-scheme: dark) { #vp-flow-v { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --a: #58a6ff; --b: #ffa657; --c: #56d364; --line: #6e7681; } }
+#vp-flow-v .bg { fill: var(--bg); } #vp-flow-v .ink { fill: var(--ink); } #vp-flow-v .soft { fill: var(--soft); }
+#vp-flow-v .s1 { fill: var(--a); } #vp-flow-v .s2 { fill: var(--b); } #vp-flow-v .s3 { fill: var(--c); }
+#vp-flow-v .w { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-flow-v .arrow { stroke: var(--line); stroke-width: 6; fill: none; marker-end: url(#vp-flow-v-head); }
+</style>
+<defs><marker id="vp-flow-v-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/></marker></defs>
+<rect class="bg" width="300" height="900" rx="16"/>
+<text class="soft" x="150" y="50" font-size="24" text-anchor="middle">vertical · 300 × 900</text>
+<rect class="s1" x="40" y="90"  width="220" height="190" rx="18"/><text class="w" x="150" y="198" font-size="34">Fetch</text>
+<path class="arrow" d="M150,292 V348"/>
+<rect class="s2" x="40" y="370" width="220" height="190" rx="18"/><text class="w" x="150" y="478" font-size="34">Render</text>
+<path class="arrow" d="M150,572 V628"/>
+<rect class="s3" x="40" y="650" width="220" height="190" rx="18"/><text class="w" x="150" y="758" font-size="34">Publish</text>
+</svg>
+</template>
+  <template class="fam" data-variant="d"><svg xmlns="http://www.w3.org/2000/svg" id="vp-flow-d" viewBox="0 0 600 600" width="600" height="600" role="img"
+     aria-label="A pipeline of three steps with the detail of each: what it reads, what it does, what it writes"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Pipeline, the detail (600 × 600, aspect ratio 1)</title>
+<!-- One of the three variants of a family: the detail, readable only when the pane is big. -->
+<style>
+#vp-flow-d { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --line: #8c959f; }
+@media (prefers-color-scheme: dark) { #vp-flow-d { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --a: #58a6ff; --b: #ffa657; --c: #56d364; --line: #6e7681; } }
+#vp-flow-d .bg { fill: var(--bg); } #vp-flow-d .ink { fill: var(--ink); } #vp-flow-d .soft { fill: var(--soft); }
+#vp-flow-d .s1 { fill: var(--a); } #vp-flow-d .s2 { fill: var(--b); } #vp-flow-d .s3 { fill: var(--c); }
+#vp-flow-d .w { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-flow-d .arrow { stroke: var(--line); stroke-width: 6; fill: none; marker-end: url(#vp-flow-d-head); }
+</style>
+<defs><marker id="vp-flow-d-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/></marker></defs>
+<rect class="bg" width="600" height="600" rx="16"/>
+<text class="soft" x="30" y="44" font-size="22">the detail · 600 × 600</text>
+<g font-size="17">
+  <rect class="s1" x="30" y="70" width="540" height="140" rx="16"/>
+  <text class="w" x="300" y="112" font-size="30">Fetch</text>
+  <text x="300" y="148" fill="#fff" text-anchor="middle">reads: vars/*.json, the SVG files</text>
+  <text x="300" y="176" fill="#fff" text-anchor="middle">checks: well-formed XML, ids unique</text>
+  <path class="arrow" d="M300,214 V246"/>
+  <rect class="s2" x="30" y="250" width="540" height="140" rx="16"/>
+  <text class="w" x="300" y="292" font-size="30">Render</text>
+  <text x="300" y="328" fill="#fff" text-anchor="middle">th-tool process-dir: templates in parallel</text>
+  <text x="300" y="356" fill="#fff" text-anchor="middle">th:replace puts each SVG into the page</text>
+  <path class="arrow" d="M300,394 V426"/>
+  <rect class="s3" x="30" y="430" width="540" height="140" rx="16"/>
+  <text class="w" x="300" y="472" font-size="30">Publish</text>
+  <text x="300" y="508" fill="#fff" text-anchor="middle">main-pages: the header, then gh-pages</text>
+  <text x="300" y="536" fill="#fff" text-anchor="middle">one self-contained HTML file per demo</text>
+</g>
+</svg>
+</template>
 </main>
 
 <script>
@@ -703,6 +848,89 @@
       `${w > h ? 'landscape' : 'portrait'} · device pixel ratio <b>${fmt(dpr)}</b> (${Math.round(w * dpr)} × ${Math.round(h * dpr)} device px)`
       + (vv && Math.abs(vv.scale - 1) > 0.01 ? ` · pinch zoom <b>${fmt(vv.scale)}</b>` : '')
       + ` · ${window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'} · page layout <b>${layout}</b>`;
+  }
+
+  // ---- panes and splitters ------------------------------------------------------------------------------------
+  const VARIANT = { h: 'horizontal', v: 'vertical', d: 'the detail' };
+  const famUrl = {};
+  for (const t of document.querySelectorAll('template.fam')) {
+    const svg = t.content.querySelector('svg');
+    famUrl[t.dataset.variant] = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+  }
+  const paneRules = [];
+  for (const r of document.getElementById('pane-rules').sheet.cssRules) {
+    if (window.CSSContainerRule && r instanceof CSSContainerRule) {
+      paneRules.push({ cond: r.containerQuery || r.conditionText,
+                       body: [...r.cssRules].map(x => x.cssText.replace(/\s+/g, ' ')).join(' ') });
+    }
+  }
+  const workspaces = [];
+  for (const ws of document.querySelectorAll('.ws')) {
+    const panes = [...ws.querySelectorAll('.pane')];
+    panes.forEach((pane, i) => {
+      pane.dataset.name = String.fromCharCode(65 + i);
+      pane.querySelector('.fit').replaceChildren(...Object.keys(VARIANT).map(v => {
+        const img = new Image();
+        img.className = v;
+        img.alt = 'pipeline, ' + VARIANT[v];
+        img.src = famUrl[v];
+        img.onload = () => paneUpdate(w);
+        return img;
+      }));
+    });
+    const w = { ws, panes, table: document.querySelector(`table.prules[data-ws="${ws.id}"]`) };
+    w.table.querySelector('thead').innerHTML = '<tr><th>rule</th>' + panes.map(p => `<th>${p.dataset.name}</th>`).join('')
+      + '<th class="eff">what it does</th></tr>';
+    for (const p of panes) new ResizeObserver(() => paneUpdate(w)).observe(p.querySelector('.fit'));
+    splitters(ws);
+    workspaces.push(w);
+  }
+
+  function paneUpdate(w) {
+    const sizes = w.panes.map(pane => {
+      const fit = pane.querySelector('.fit'), size = { w: fit.clientWidth, h: fit.clientHeight };
+      const img = [...fit.querySelectorAll('img')].find(i => getComputedStyle(i).display !== 'none');
+      let text = `<b>${pane.dataset.name}</b> · ${size.w}×${size.h} · ${fmt(size.w / Math.max(size.h, 1))}`;
+      if (img && img.naturalWidth) {
+        const scale = Math.min(size.w / img.naturalWidth, size.h / img.naturalHeight);
+        text += ` → <b>${VARIANT[img.className]}</b> · ${Math.round(scale * 100)}%`;
+      }
+      pane.querySelector('.cap').innerHTML = text;
+      return size;
+    });
+    // per rule and pane: matched or not, and why (in the tooltip); the last matching rule is the one you see
+    const res = paneRules.map(r => sizes.map(size => evaluate(r.cond, size)));
+    const last = sizes.map((_, i) => res.map(row => row[i].ok).lastIndexOf(true));
+    w.table.querySelector('tbody').innerHTML = paneRules.map((r, k) =>
+      `<tr><td class="cond"><code>@container ${esc(r.cond)}</code></td>`
+      + res[k].map((x, i) => `<td class="m ${x.ok ? 'on' : 'off'}${last[i] === k ? ' win' : ''}" title="${esc(x.why.replace(/<[^>]+>/g, ''))}">${x.ok ? '✓' : '✗'}</td>`).join('')
+      + `<td class="eff"><code>${esc(r.body)}</code></td></tr>`).join('');
+  }
+
+  // a splitter gives the pane (or column) before it the size the pointer gives it
+  function splitters(ws) {
+    for (const split of ws.querySelectorAll('.split')) {
+      const vertical = split.classList.contains('v'), pane = split.previousElementSibling;
+      split.addEventListener('pointerdown', down => {
+        down.preventDefault();
+        split.setPointerCapture(down.pointerId);
+        split.classList.add('drag');
+        ws.classList.add('dragging');
+        const start = vertical ? down.clientX : down.clientY;
+        const size = vertical ? pane.offsetWidth : pane.offsetHeight;
+        const total = vertical ? split.parentElement.clientWidth : split.parentElement.clientHeight;
+        const move = e => {
+          const next = Math.max(60, Math.min(total - 80, size + (vertical ? e.clientX : e.clientY) - start));
+          pane.style.flex = '0 0 ' + next + 'px';
+        };
+        split.addEventListener('pointermove', move);
+        split.addEventListener('pointerup', () => {
+          split.classList.remove('drag');
+          ws.classList.remove('dragging');
+          split.removeEventListener('pointermove', move);
+        }, { once: true });
+      });
+    }
   }
 
   window.addEventListener('resize', () => { bar(); demos.forEach(update); pageRules(); });
