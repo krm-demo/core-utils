@@ -1,6 +1,6 @@
 # cu-reports-gradle-plugin
 
-[← core-utils](../README.md)
+[← core-utils](../README.md) · [the same for Maven](../cu-reports-maven-plugin)
 
 The test and coverage reports of any Gradle project as **single HTML pages without JavaScript**: the same pages as
 [the reports of core-utils itself](https://krm-demo.github.io/core-utils/main/). A page opens from the disk, from a

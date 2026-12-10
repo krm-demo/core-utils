@@ -86,6 +86,10 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 - [**Mono and Flux helpers**](examples/reactive.md): a recorded workload replayed in time, as recorded or faster,
   and a value later; the same JBang script with core-utils and without it.
 - [**JBang scripts**](examples/README.md#jbang-scripts): core-utils from a single `.java` file.
+- [**Test and coverage reports for your project**](cu-reports-gradle-plugin/README.md): one HTML page each, no
+  JavaScript, like [ours](https://krm-demo.github.io/core-utils/main/), from the XML your build already writes: the
+  Gradle plugin `io.github.krm-demo.cu-reports` or the [Maven plugin](cu-reports-maven-plugin/README.md)
+  `cu-reports-maven-plugin` (from 21.49).
 - [**Tested on Ubuntu, Red Hat, macOS and Windows**](examples/README.md#tested-on-ubuntu-red-hat-macos-and-windows):
   [what th-tool sees on each system](https://krm-demo.github.io/core-utils/os-matrix/), renewed after every push.
 
