@@ -51,7 +51,8 @@ class ThToolPluginTest {
             .filter(arg -> arg.startsWith("-javaagent:") && arg.contains("jacoco"))
             .map(arg -> arg.replaceAll("destfile=[^,]*", "destfile=" + Path.of("build/jacoco/testkit.exec").toAbsolutePath())
                 + (arg.contains("append=") ? "" : ",append=true"))
-            .map(arg -> "org.gradle.jvmargs=" + arg.replace('\\', '/') + "\n")
+            // a daemon with the agent stops when idle for 10 s: then it writes its coverage (the test task waits)
+            .map(arg -> "org.gradle.jvmargs=" + arg.replace('\\', '/') + "\norg.gradle.daemon.idletimeout=10000\n")
             .findFirst().orElse("");
     }
 
