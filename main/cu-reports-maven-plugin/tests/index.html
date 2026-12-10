@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cu-reports-maven-plugin tests</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
+  --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
+  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
+  --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; } }
+:root[data-theme="dark"], :root.dark {
+  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
+  --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
+.cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; }
+h1 { font-size: 1.6em; margin: .4em 0 .2em; } h2 { font-size: 1.25em; margin: 1.4em 0 .5em; }
+h2 small, .cu-meta { color: var(--mute); font-weight: normal; font-size: .85em; }
+a { color: var(--link); }
+.ok > .cu-st, .ok > summary > .cu-st, .cu-total.ok { color: var(--ok); }
+.bad > .cu-st, .bad > summary > .cu-st, .cu-total.bad, td.bad { color: var(--bad); }
+.skip > .cu-st, .skip > summary > .cu-st { color: var(--skip); }
+.cu-total { font-size: 1.1em; font-weight: 600; margin: .3em 0; }
+.cu-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 12px; background: var(--line); }
+.cu-bar .ok { background: var(--ok); } .cu-bar .bad { background: var(--bad); } .cu-bar .skip { background: var(--skip); }
+.cu-show label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+  border-radius: 14px; cursor: pointer; user-select: none; }
+#cu-show-all:checked ~ main label[for="cu-show-all"], #cu-show-failed:checked ~ main label[for="cu-show-failed"],
+#cu-show-skipped:checked ~ main label[for="cu-show-skipped"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#cu-show-all:focus-visible ~ main label[for="cu-show-all"], #cu-show-failed:focus-visible ~ main label[for="cu-show-failed"],
+#cu-show-skipped:focus-visible ~ main label[for="cu-show-skipped"] { outline: 2px solid var(--link); }
+#cu-show-failed:checked ~ main .cu-t:not(.bad), #cu-show-failed:checked ~ main .cu-c:not(.bad),
+#cu-show-skipped:checked ~ main .cu-t:not(.skip), #cu-show-skipped:checked ~ main .cu-c:not(.has-skip) { display: none; }
+.cu-runs { border-collapse: collapse; margin: 14px 0; }
+.cu-runs th, .cu-runs td { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+.cu-runs th:first-child, .cu-runs td:first-child { text-align: left; }
+details { margin: 0; } summary { cursor: pointer; padding: 3px 0; }
+.cu-c { border-top: 1px solid var(--line); }
+.cu-c > summary .cu-name { font-weight: 600; }
+.cu-body { padding-left: 22px; scroll-margin-top: 2.5em; }
+.cu-t { padding: 2px 0; }
+.cu-st { display: inline-block; width: 1.1em; text-align: center; font-weight: bold; }
+.cu-tag { font-size: .75em; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; color: var(--mute); }
+pre { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow: auto;
+  font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 4px 0 8px; max-height: 32em; }
+pre.cu-trace.bad { background: var(--bad-bg); }
+.cu-files { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 6px 0; }
+.cu-files > details.cu-text { flex: 1 1 100%; }
+figure { margin: 0; max-width: 100%; } figure img { max-width: 100%; height: auto; display: block; }
+figcaption, .cu-text > summary { font-size: .8em; color: var(--mute); }
+.cu-link { margin: 0; }
+.cu-none { color: var(--mute); }
+footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
+</style>
+<link rel="stylesheet" href="krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">cu-reports-maven-plugin tests</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.49-SNAPSHOT · ec4b4611</span></div></header>
+<input type="radio" name="cu-show" id="cu-show-all" checked><input type="radio" name="cu-show" id="cu-show-failed"><input type="radio" name="cu-show" id="cu-show-skipped">
+<main class="cu-report">
+<p class="cu-total ok">✔ 4 tests: 4 passed, 0 failed, 0 skipped, in 9.0 s</p>
+<div class="cu-bar" role="img" aria-label="4 tests"><span class="ok" style="flex-grow:4"></span></div>
+<nav class="cu-show"><label for="cu-show-all">all 4</label><label for="cu-show-failed">failed 0</label><label for="cu-show-skipped">skipped 0</label></nav>
+<section id="run-test">
+<h2>test <small>4 tests, 9.0 s</small></h2>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.badges.maven.CuReportsMavenPluginTest">CuReportsMavenPluginTest</span> <span class="cu-meta">1 test, 8.2 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.badges.maven.CuReportsMavenPluginTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">bothGoalsInTheVerifyPhase()</span> <span class="cu-meta">8.0 s</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.badges.maven.ReportsMojoTest">ReportsMojoTest</span> <span class="cu-meta">3 tests, 472 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.badges.maven.ReportsMojoTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">coverageWithTheSources()</span> <span class="cu-meta">209 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">skip()</span> <span class="cu-meta">81 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">testsOfSurefireAndFailsafe()</span> <span class="cu-meta">163 ms</span></div>
+</div></details>
+</section>
+<footer>host <code>runnervm5g69j</code> · system <code>Linux</code> · Java <code>25.0.5.1</code></footer>
+</main>
+</body>
+</html>

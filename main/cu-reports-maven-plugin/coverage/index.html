@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cu-reports-maven-plugin coverage</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
+  --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
+  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
+  --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; } }
+:root[data-theme="dark"], :root.dark {
+  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
+  --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+.cu-report { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
+h1 { font-size: 1.6em; margin: .4em 0 .4em; } h2 { font-size: 1.2em; margin: 1.6em 0 .4em; }
+h3 { font-size: 1.05em; margin: 0 0 .4em; } h3 small { color: var(--mute); font-weight: normal; }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+.cu-totals { display: flex; flex-wrap: wrap; gap: 12px; }
+.cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
+.cu-pct { font-size: 1.5em; font-weight: 600; }
+.cu-total .cu-bar { display: flex; width: 100%; margin: 4px 0; }
+.cu-bar { display: inline-flex; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
+  background: var(--cov); vertical-align: middle; }
+.cu-bar > span { background: var(--cov); } .cu-bar > span.m { background: var(--miss); }
+.cu-opts { margin: 14px 0 4px; }
+.cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+  border-radius: 14px; cursor: pointer; user-select: none; }
+#cu-every-source:checked ~ main label[for="cu-every-source"],
+#cu-only-missed:checked ~ main label[for="cu-only-missed"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#cu-every-source:focus-visible ~ main label[for="cu-every-source"],
+#cu-only-missed:focus-visible ~ main label[for="cu-only-missed"] { outline: 2px solid var(--link); }
+#cu-only-missed:checked ~ main tr.cu-complete { display: none; }
+.cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
+.cu-key { margin-left: 10px; }
+.fc { background: var(--fc); } .pc { background: var(--pc); } .nc { background: var(--nc); }
+.cu-table { border-collapse: collapse; width: 100%; font-size: .92em; }
+.cu-table th, .cu-table td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.cu-table th:first-child, .cu-table td:first-child { text-align: left; white-space: normal; }
+.cu-table th { color: var(--mute); font-weight: 600; }
+.cu-num { display: inline-block; min-width: 3.2em; } .cu-bar + .cu-num { margin-left: 6px; }
+.cu-missed { color: var(--miss); }
+.cu-src { border-top: 1px solid var(--line); padding: 8px 0; }
+.cu-code-box { display: none; }
+.cu-src:target .cu-code-box, .cu-src:has(:target) .cu-code-box,
+#cu-every-source:checked ~ main .cu-code-box { display: block; }
+.cu-src:target, .cu-src:has(:target) { scroll-margin-top: 8px; }
+.cu-methods { font-size: .9em; margin: 4px 0; }
+pre.cu-code { counter-reset: ln; background: var(--box); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 0; overflow: auto; margin: 4px 0; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; }
+pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: 1em;
+  text-align: right; color: var(--mute); user-select: none; }
+pre.cu-code > span[data-br]::after { content: "  ◆ " attr(data-br); color: var(--brk); font-style: italic; }
+pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); font-style: normal; }
+pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
+</style>
+<link rel="stylesheet" href="krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">cu-reports-maven-plugin coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.49-SNAPSHOT · ec4b4611</span></div></header>
+<input type="checkbox" id="cu-every-source"><input type="checkbox" id="cu-only-missed">
+<main class="cu-report">
+<div class="cu-totals">
+<div class="cu-total"><div class="cu-label">Instructions</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="128 of 128"><span style="flex-grow:128"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">128 of 128</div></div>
+<div class="cu-total"><div class="cu-label">Branches</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="12 of 12"><span style="flex-grow:12"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">12 of 12</div></div>
+<div class="cu-total"><div class="cu-label">Lines</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="26 of 26"><span style="flex-grow:26"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">26 of 26</div></div>
+<div class="cu-total"><div class="cu-label">Methods</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="5 of 5"><span style="flex-grow:5"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">5 of 5</div></div>
+<div class="cu-total"><div class="cu-label">Classes</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="2 of 2"><span style="flex-grow:2"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">2 of 2</div></div>
+</div>
+<nav class="cu-opts"><label for="cu-only-missed">only what is missed</label><label for="cu-every-source">every source</label><span class="cu-key"><span class="fc">covered</span> <span class="pc">partly</span> <span class="nc">not covered</span></span></nav>
+<h2>Packages</h2>
+<table class="cu-table"><thead><tr><th>package</th><th>Instructions</th><th>Branches</th><th>Lines</th><th>Methods</th><th>Classes</th></tr></thead><tbody>
+<tr class="cu-complete"><td><a href="#p-org/krmdemo/badges/maven">org.krmdemo.badges.maven</a></td><td><span class="cu-bar" title="128 of 128"><span style="flex-grow:128"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="12 of 12"><span style="flex-grow:12"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 26</span></td><td><span class="cu-num">all 5</span></td><td><span class="cu-num">all 2</span></td></tr>
+</tbody></table>
+<section class="cu-pkg" id="p-org/krmdemo/badges/maven"><h2>org.krmdemo.badges.maven</h2>
+<table class="cu-table"><thead><tr><th>file</th><th>Instructions</th><th>Branches</th><th>Lines</th><th>Methods</th><th>Classes</th></tr></thead><tbody>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/badges/maven/CoverageMojo.java">CoverageMojo.java</a></td><td><span class="cu-bar" title="56 of 56"><span style="flex-grow:56"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="4 of 4"><span style="flex-grow:4"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 11</span></td><td><span class="cu-num">all 3</span></td><td><span class="cu-num">all 1</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/badges/maven/TestsMojo.java">TestsMojo.java</a></td><td><span class="cu-bar" title="72 of 72"><span style="flex-grow:72"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="8 of 8"><span style="flex-grow:8"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 15</span></td><td><span class="cu-num">all 2</span></td><td><span class="cu-num">all 1</span></td></tr>
+</tbody></table>
+</section>
+<h2>Sources</h2>
+<p class="cu-hint">A file opens by its link above; "every source" opens them all.</p>
+<section class="cu-src" id="f-org/krmdemo/badges/maven/CoverageMojo.java">
+<h3><a href="#p-org/krmdemo/badges/maven">org.krmdemo.badges.maven</a> / CoverageMojo.java <small>instructions 100 % · branches 100 % · lines 100 %</small></h3>
+<div class="cu-code-box">
+<pre class="cu-code"><span>package org.krmdemo.badges.maven;</span><span></span><span>import org.apache.maven.plugin.AbstractMojo;</span><span>import org.apache.maven.plugins.annotations.LifecyclePhase;</span><span>import org.apache.maven.plugins.annotations.Mojo;</span><span>import org.apache.maven.plugins.annotations.Parameter;</span><span>import org.krmdemo.badges.report.CoverageReport;</span><span>import org.krmdemo.badges.report.CoverageReportPage;</span><span></span><span>import java.io.File;</span><span>import java.nio.file.Path;</span><span>import java.util.List;</span><span></span><span>/**</span><span> * The coverage report: the XML report of JaCoCo ({@code jacoco:report}, {@code target/site/jacoco/jacoco.xml}) with</span><span> * every source of the module as one HTML page without JavaScript, {@code target/reports/cu-coverage/index.html}.</span><span> * Without the XML report (no tests ran, or no JaCoCo) it does nothing. Runs in {@code verify}, after</span><span> * {@code jacoco:report} when that is bound to {@code test} or to {@code verify} before it.</span><span> */</span><span>@Mojo(name = &quot;coverage&quot;, defaultPhase = LifecyclePhase.VERIFY, threadSafe = true)</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L21">public class CoverageMojo extends AbstractMojo {</span><span></span><span>    /** the XML report of JaCoCo */</span><span>    @Parameter(property = &quot;cu-reports.jacocoXml&quot;, defaultValue = &quot;${project.build.directory}/site/jacoco/jacoco.xml&quot;)</span><span>    File jacocoXml;</span><span></span><span>    /** the directories of the sources, shown line by line */</span><span>    @Parameter(defaultValue = &quot;${project.compileSourceRoots}&quot;, readonly = true)</span><span>    List&lt;String&gt; sourceRoots;</span><span></span><span>    /** the title of the page */</span><span>    @Parameter(property = &quot;cu-reports.coverageTitle&quot;, defaultValue = &quot;${project.artifactId} coverage&quot;)</span><span>    String title;</span><span></span><span>    /** the page */</span><span>    @Parameter(property = &quot;cu-reports.coverageOutput&quot;, defaultValue = &quot;${project.build.directory}/reports/cu-coverage/index.html&quot;)</span><span>    File output;</span><span></span><span>    /** skip this goal */</span><span>    @Parameter(property = &quot;cu-reports.skip&quot;, defaultValue = &quot;false&quot;)</span><span>    boolean skip;</span><span></span><span>    @Override</span><span>    public void execute() {</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L45" data-br="" title="all 2 branches covered">        if (skip) {</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L46">            getLog().info(&quot;cu-reports: skipped&quot;);</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L47">            return;</span><span>        }</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L49" data-br="" title="all 2 branches covered">        if (!jacocoXml.isFile()) {</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L50">            getLog().info(&quot;cu-reports: no JaCoCo XML report &quot; + jacocoXml + &quot; (run jacoco:report first)&quot;);</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L51">            return;</span><span>        }</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L53">        List&lt;Path&gt; sources = sourceRoots.stream().map(Path::of).toList();</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L54">        CoverageReportPage.write(title, CoverageReport.read(jacocoXml.toPath()), sources, output.toPath());</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L55">        getLog().info(&quot;The coverage report: &quot; + output.toPath().toUri());</span><span class="fc" id="f-org/krmdemo/badges/maven/CoverageMojo.java-L56">    }</span><span>}</span></pre>
+</div></section>
+<section class="cu-src" id="f-org/krmdemo/badges/maven/TestsMojo.java">
+<h3><a href="#p-org/krmdemo/badges/maven">org.krmdemo.badges.maven</a> / TestsMojo.java <small>instructions 100 % · branches 100 % · lines 100 %</small></h3>
+<div class="cu-code-box">
+<pre class="cu-code"><span>package org.krmdemo.badges.maven;</span><span></span><span>import org.apache.maven.plugin.AbstractMojo;</span><span>import org.apache.maven.plugins.annotations.LifecyclePhase;</span><span>import org.apache.maven.plugins.annotations.Mojo;</span><span>import org.apache.maven.plugins.annotations.Parameter;</span><span>import org.krmdemo.badges.report.TestReportPage;</span><span>import org.krmdemo.badges.report.TestRun;</span><span></span><span>import java.io.File;</span><span>import java.util.ArrayList;</span><span>import java.util.List;</span><span></span><span>/**</span><span> * The test report: the JUnit XML of Surefire ({@code target/surefire-reports}) and of Failsafe</span><span> * ({@code target/failsafe-reports}) as one HTML page without JavaScript, {@code target/reports/cu-tests/index.html}.</span><span> * A directory that is not there (the plugin did not run) is left out. Runs in {@code verify}; after a build whose</span><span> * tests failed, {@code mvn cu-reports:tests} shows what the tests left.</span><span> */</span><span>@Mojo(name = &quot;tests&quot;, defaultPhase = LifecyclePhase.VERIFY, threadSafe = true)</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L21">public class TestsMojo extends AbstractMojo {</span><span></span><span>    /** the JUnit XML of Surefire */</span><span>    @Parameter(property = &quot;cu-reports.surefireReports&quot;, defaultValue = &quot;${project.build.directory}/surefire-reports&quot;)</span><span>    File surefireReports;</span><span></span><span>    /** the JUnit XML of Failsafe */</span><span>    @Parameter(property = &quot;cu-reports.failsafeReports&quot;, defaultValue = &quot;${project.build.directory}/failsafe-reports&quot;)</span><span>    File failsafeReports;</span><span></span><span>    /** the title of the page */</span><span>    @Parameter(property = &quot;cu-reports.testsTitle&quot;, defaultValue = &quot;${project.artifactId} tests&quot;)</span><span>    String title;</span><span></span><span>    /** every class and test open (by default only those that failed) */</span><span>    @Parameter(property = &quot;cu-reports.expand&quot;, defaultValue = &quot;false&quot;)</span><span>    boolean expand;</span><span></span><span>    /** the page */</span><span>    @Parameter(property = &quot;cu-reports.testsOutput&quot;, defaultValue = &quot;${project.build.directory}/reports/cu-tests/index.html&quot;)</span><span>    File output;</span><span></span><span>    /** skip this goal */</span><span>    @Parameter(property = &quot;cu-reports.skip&quot;, defaultValue = &quot;false&quot;)</span><span>    boolean skip;</span><span></span><span>    @Override</span><span>    public void execute() {</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L49" data-br="" title="all 2 branches covered">        if (skip) {</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L50">            getLog().info(&quot;cu-reports: skipped&quot;);</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L51">            return;</span><span>        }</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L53">        List&lt;TestRun&gt; runs = new ArrayList&lt;&gt;();</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L54" data-br="" title="all 2 branches covered">        if (surefireReports.isDirectory()) {</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L55">            runs.add(TestRun.read(&quot;test&quot;, surefireReports.toPath()));</span><span>        }</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L57" data-br="" title="all 2 branches covered">        if (failsafeReports.isDirectory()) {</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L58">            runs.add(TestRun.read(&quot;integration-test&quot;, failsafeReports.toPath()));</span><span>        }</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L60" data-br="" title="all 2 branches covered">        if (runs.isEmpty()) {</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L61">            getLog().info(&quot;cu-reports: no test results in &quot; + surefireReports + &quot; or &quot; + failsafeReports);</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L62">            return;</span><span>        }</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L64">        TestReportPage.write(title, runs, output.toPath(), expand);</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L65">        getLog().info(&quot;The test report: &quot; + output.toPath().toUri());</span><span class="fc" id="f-org/krmdemo/badges/maven/TestsMojo.java-L66">    }</span><span>}</span></pre>
+</div></section>
+</main>
+</body>
+</html>
