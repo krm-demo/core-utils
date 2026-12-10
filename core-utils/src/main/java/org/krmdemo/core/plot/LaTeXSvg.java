@@ -304,7 +304,11 @@ public final class LaTeXSvg {
                         pos = Math.min(src.length(), end + 1);
                     }
                 }
-                case "left", "right", "displaystyle", "big", "Big" -> { /* sizing: ignored */ }
+                case "left", "right", "displaystyle", "big", "Big" -> {   // sizing: ignored
+                    if ((name.equals("left") || name.equals("right")) && pos < src.length() && src.charAt(pos) == '.') {
+                        pos++;                                    // \left. : nothing, as in the layout
+                    }
+                }
                 default -> {
                     String symbol = SYMBOLS.get(name);
                     if (symbol != null) {
