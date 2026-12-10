@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVG and the viewport: what the picture sees and why it looks so</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --panel: #f6f8fa; --line: #d1d9e0;
+            --accent: #8250df; --ok: #1a7f37; --no: #9198a1; --chk1: #f0f3f6; --chk2: #fff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --panel: #161b22; --line: #3d444d;
+              --accent: #a371f7; --ok: #3fb950; --no: #6e7681; --chk1: #161b22; --chk2: #0d1117; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+    main { margin: 0 auto; max-width: 980px; padding: 0 24px 40px; }
+    .krm-head { --krm-head-width: 1030px; }
+    h1 { font-size: 28px; margin: 24px 0 8px; }
+    h2 { margin-top: 44px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    code { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    a { color: var(--accent); }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+
+    /* the bar: the viewport of the page itself, always in sight */
+    .vpbar { position: sticky; top: 0; z-index: 5; margin: 0 -24px; padding: 8px 24px; background: var(--panel);
+             border-bottom: 1px solid var(--line); font-size: 14px; }
+    .vpbar b { font-variant-numeric: tabular-nums; }
+    .vpbar .hint { color: var(--soft); }
+
+    /* a demo: the controls, the stage with the box, the readout and the rules */
+    .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; font-size: 14px; }
+    .controls fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 2px 8px; display: inline-flex; gap: 10px; }
+    .controls legend { font-size: 12px; color: var(--soft); padding: 0 4px; }
+    .controls label { cursor: pointer; white-space: nowrap; }
+    button.preset { font: inherit; font-size: 13px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px;
+                    background: var(--panel); color: var(--fg); cursor: pointer; }
+    button.preset:hover { border-color: var(--accent); }
+    .stage { padding: 0 16px 16px 0; }
+    .frame { position: relative; display: inline-block; vertical-align: top; }
+    /* every box is a container: @container in an inline SVG asks it */
+    .box { position: relative; container: vpbox / size; outline: 2px solid var(--accent); outline-offset: 0;
+           background: repeating-conic-gradient(var(--chk1) 0 25%, var(--chk2) 0 50%) 0 0 / 16px 16px; overflow: hidden; }
+    .box > img, .box > svg { display: block; width: 100%; height: 100%; }
+    .grip { position: absolute; touch-action: none; background: transparent; }
+    .grip::after { content: ""; position: absolute; background: var(--line); border-radius: 3px; }
+    .grip:hover::after, .grip.drag::after { background: var(--accent); }
+    .grip.e { top: 0; bottom: 0; right: -16px; width: 16px; cursor: ew-resize; }
+    .grip.e::after { left: 5px; top: 50%; width: 5px; height: 40px; margin-top: -20px; }
+    .grip.s { left: 0; right: 0; bottom: -16px; height: 16px; cursor: ns-resize; }
+    .grip.s::after { top: 5px; left: 50%; height: 5px; width: 40px; margin-left: -20px; }
+    .grip.se { right: -16px; bottom: -16px; width: 16px; height: 16px; cursor: nwse-resize; }
+    .grip.se::after { inset: 4px; border-radius: 50%; }
+    .readout { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-radius: 8px; font-size: 14px; }
+    .readout b { font-variant-numeric: tabular-nums; }
+    .readout .warn { color: #cf222e; }
+    .ruler { position: relative; height: 34px; margin: 26px 8px 18px; border-bottom: 2px solid var(--line); }
+    .ruler .tick { position: absolute; bottom: -6px; width: 2px; height: 14px; background: var(--soft); }
+    .ruler .tick span { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--soft); white-space: nowrap; }
+    .ruler .now { position: absolute; bottom: -2px; width: 0; height: 0; border: 7px solid transparent; border-bottom: 12px solid var(--accent); margin-left: -7px; }
+    .ruler .now span { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .ruler .name { position: absolute; left: 0; top: -22px; font-size: 11px; color: var(--soft); }
+    tr.on td:first-child { color: var(--ok); font-weight: 700; }
+    tr.off { color: var(--no); }
+    tr.on { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    td.cond code { white-space: nowrap; }
+    td.eff code { font-size: 12px; }
+    .ways td:first-child { white-space: nowrap; }
+    .yes { color: var(--ok); font-weight: 600; }
+
+    /* the layout of this page has breakpoints of its own: the bar shows which one is on */
+    @media (max-width: 719.98px) {
+      main { padding: 0 12px 30px; } .vpbar { margin: 0 -12px; padding: 6px 12px; }
+      td.eff, th.eff { display: none; }
+      table { display: block; overflow-x: auto; } td.cond code { white-space: normal; }
+      .vpbar .hint { display: none; } .controls fieldset { flex-wrap: wrap; }
+    }
+    @media (min-width: 1240px) { main { max-width: 1180px; } .krm-head { --krm-head-width: 1230px; } }
+  </style>
+<link rel="stylesheet" href="krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">svg viewport</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span></div></header>
+<main>
+  <h1>SVG and the viewport: what the picture sees and why it looks so</h1>
+
+  <div class="vpbar" id="vpbar">Window <b id="vp-win">?</b> CSS px · <span id="vp-more"></span>
+    <span class="hint">· resize the window, zoom with Ctrl&#8239;+/−, turn the phone</span></div>
+  <noscript><p><b>This page needs JavaScript</b> to put the pictures into the boxes and to measure them.</p></noscript>
+
+  <p>A few small SVG files, each in a box with a purple outline. Drag its right or bottom edge (or press a size), and see
+    what the picture sees, which of its CSS rules match now, <b>why</b>, and where the next one switches. Every number on
+    this page is measured live in your browser.</p>
+
+  <h2 id="ways">How an SVG gets into a page, and what it sees</h2>
+  <table class="ways">
+    <tr><th>How</th><th>its <code>@media</code> see</th><th>CSS of the page reaches in</th><th>its CSS reaches the page</th><th>mouse, links, script</th></tr>
+    <tr><td><code>&lt;img src="x.svg"&gt;</code></td><td class="yes">the image box</td><td>no</td><td>no</td><td>no: a picture</td></tr>
+    <tr><td><code>&lt;object data="x.svg"&gt;</code></td><td class="yes">the object box</td><td>no</td><td>no</td><td>yes, inside it</td></tr>
+    <tr><td>CSS <code>background: url(x.svg)</code></td><td class="yes">the background tile</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>inline <code>&lt;svg&gt;…&lt;/svg&gt;</code></td><td>the <b>window</b></td><td>yes</td><td>yes: scope every rule by an id</td><td>yes; and <code>@container</code> asks the box</td></tr>
+  </table>
+  <p>An SVG file shown as an image is a <b>document of its own</b>: its viewport is the box it is drawn in, so the
+    <code>@media</code> rules inside it measure that box. Pasted inline, it becomes a part of the page: its rules join the
+    page's stylesheets and <code>@media</code> measures the window. Container queries (<code>@container</code>) close the gap:
+    they ask an ancestor element, so they work inline only.</p>
+  <p><b>How this page is made.</b> th-tool renders it from <a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/viewport">examples/th-tool/viewport</a>:
+    one data file lists the pictures, and in the template <code>th:replace="~{${tth.sibling('svg/' + s.file)}}"</code> copies
+    each SVG file, as it is, into an inert <code>&lt;template&gt;</code>. A small script then shows it either as an
+    <code>&lt;img&gt;</code> (a Blob URL of that markup: exactly what <code>&lt;img src="svg/tiers.svg"&gt;</code> does, but the page
+    stays one file) or as an inline copy. The files themselves sit next to the page, too: open one from a section and make the window narrower.</p>
+
+  <section class="demo" id="tiers" data-mode="img">
+    <h2>1. Width tiers by @media (width)</h2>
+    <p>One file, four levels of detail: XS, S, M and L, each a group the <code>@media</code> rules show by the <b>width of the SVG's own viewport</b>. As an <code>&lt;img&gt;</code> that is the box: drag its edge and the tier changes at 120, 280 and 480 px. Now switch to <b>inline</b>: the same rules ask the <b>window</b>, so the box no longer matters; make the browser window narrower instead.</p>
+    <div class="controls">
+      <fieldset><legend>put in as</legend>
+        <label><input type="radio" value="img" name="mode-tiers" checked="checked"> <code>&lt;img&gt;</code></label>
+        <label><input type="radio" value="inline" name="mode-tiers"> inline <code>&lt;svg&gt;</code></label>
+      </fieldset>
+      
+      <span>size:</span>
+      <button type="button" class="preset" data-w="100" data-h="80">100 × 80</button><button type="button" class="preset" data-w="200" data-h="125">200 × 125</button><button type="button" class="preset" data-w="360" data-h="225">360 × 225</button><button type="button" class="preset" data-w="560" data-h="350">560 × 350</button>
+      <button type="button" class="preset" data-w="full">full width</button>
+      <a href="svg/tiers.svg">tiers.svg</a>
+    </div>
+    <div class="stage">
+      <div class="frame"><div class="box" style="width: 360px; height: 225px"></div>
+        <span class="grip e" title="width"></span><span class="grip s" title="height"></span><span class="grip se" title="width and height"></span></div>
+    </div>
+    <div class="readout">…</div>
+    <div class="rulers"></div>
+    <table class="rules"><thead><tr><th></th><th>rule</th><th>why, right now</th><th class="eff">what it does</th></tr></thead><tbody></tbody></table>
+    <template class="src"><svg xmlns="http://www.w3.org/2000/svg" id="vp-tiers" viewBox="0 0 640 400" width="640" height="400" role="img"
+     aria-label="Monthly sales: four levels of detail, chosen by the width the picture is shown at"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Width tiers: one file, four levels of detail by @media (width)</title>
+<!--
+  One picture, four tiers. Every tier is a group of class "tier"; the @media rules below show the one that fits the
+  WIDTH OF THE VIEWPORT OF THIS SVG:
+    in an <img> or an <object>   the width of the image itself (the SVG is a document of its own);
+    inline in an HTML page       the width of the browser window (the SVG is a part of the page).
+  Every rule is written under the id of the root (#vp-tiers), so inline it styles only this picture.
+-->
+<style>
+#vp-tiers { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --line: #d1d9e0; --a: #1f77b4; --tag: #8250df; }
+@media (prefers-color-scheme: dark) { #vp-tiers { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --line: #3d444d; --a: #58a6ff; --tag: #a371f7; } }
+#vp-tiers .tier { display: none; }
+@media (max-width: 119.98px) { #vp-tiers .t-xs { display: inline; } }
+@media (min-width: 120px) and (max-width: 279.98px) { #vp-tiers .t-s { display: inline; } }
+@media (min-width: 280px) and (max-width: 479.98px) { #vp-tiers .t-m { display: inline; } }
+@media (min-width: 480px) { #vp-tiers .t-l { display: inline; } }
+#vp-tiers .bg { fill: var(--bg); }
+#vp-tiers .bar { fill: var(--a); }
+#vp-tiers .ink { fill: var(--ink); }
+#vp-tiers .soft { fill: var(--soft); }
+#vp-tiers .axis { stroke: var(--line); stroke-width: 2; }
+#vp-tiers .tag rect { fill: var(--tag); }
+#vp-tiers .tag text { fill: #fff; font-weight: 600; }
+</style>
+<rect class="bg" width="640" height="400" rx="16"/>
+
+<!-- XS, narrower than 120px: three fat bars and the name of the tier, drawn huge (scale below 0.19) -->
+<g class="tier t-xs">
+  <rect class="bar" x="70" y="230" width="130" height="150" rx="10"/>
+  <rect class="bar" x="255" y="160" width="130" height="220" rx="10"/>
+  <rect class="bar" x="440" y="70" width="130" height="310" rx="10"/>
+  <g class="tag"><rect x="20" y="20" width="250" height="150" rx="20"/><text x="145" y="135" font-size="130" text-anchor="middle">XS</text></g>
+</g>
+
+<!-- S, 120px to 279.98px: one big number and a sparkline -->
+<g class="tier t-s">
+  <text class="ink" x="40" y="230" font-size="150" font-weight="700">+42%</text>
+  <polyline points="40,360 140,330 240,345 340,300 440,280 600,250" fill="none" stroke="var(--a)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="tag"><rect x="440" y="20" width="180" height="100" rx="16"/><text x="530" y="95" font-size="80" text-anchor="middle">S</text></g>
+</g>
+
+<!-- M, 280px to 479.98px: six bars on an axis, no words -->
+<g class="tier t-m">
+  <line class="axis" x1="40" y1="350" x2="600" y2="350"/>
+  <rect class="bar" x="60"  y="250" width="70" height="100" rx="6"/>
+  <rect class="bar" x="150" y="200" width="70" height="150" rx="6"/>
+  <rect class="bar" x="240" y="230" width="70" height="120" rx="6"/>
+  <rect class="bar" x="330" y="160" width="70" height="190" rx="6"/>
+  <rect class="bar" x="420" y="130" width="70" height="220" rx="6"/>
+  <rect class="bar" x="510" y="90"  width="70" height="260" rx="6"/>
+  <g class="tag"><rect x="40" y="20" width="250" height="60" rx="12"/><text x="165" y="64" font-size="40" text-anchor="middle">M · 280–479px</text></g>
+</g>
+
+<!-- L, 480px and wider: the title, the values, the months -->
+<g class="tier t-l">
+  <text class="ink" x="40" y="56" font-size="28" font-weight="600">Sales per month, thousands</text>
+  <line class="axis" x1="40" y1="340" x2="600" y2="340"/>
+  <g font-size="18" text-anchor="middle">
+    <rect class="bar" x="60"  y="240" width="70" height="100" rx="6"/><text class="ink" x="95"  y="230">10</text><text class="soft" x="95"  y="366">Jan</text>
+    <rect class="bar" x="150" y="190" width="70" height="150" rx="6"/><text class="ink" x="185" y="180">15</text><text class="soft" x="185" y="366">Feb</text>
+    <rect class="bar" x="240" y="220" width="70" height="120" rx="6"/><text class="ink" x="275" y="210">12</text><text class="soft" x="275" y="366">Mar</text>
+    <rect class="bar" x="330" y="150" width="70" height="190" rx="6"/><text class="ink" x="365" y="140">19</text><text class="soft" x="365" y="366">Apr</text>
+    <rect class="bar" x="420" y="120" width="70" height="220" rx="6"/><text class="ink" x="455" y="110">22</text><text class="soft" x="455" y="366">May</text>
+    <rect class="bar" x="510" y="80"  width="70" height="260" rx="6"/><text class="ink" x="545" y="70">26</text><text class="soft" x="545" y="366">Jun</text>
+  </g>
+  <g class="tag"><rect x="470" y="20" width="150" height="44" rx="10"/><text x="545" y="50" font-size="22" text-anchor="middle">L · ≥ 480px</text></g>
+</g>
+</svg>
+</template>
+  </section>
+
+  <section class="demo" id="orient" data-mode="img">
+    <h2>2. Shape tiers by @media (orientation) and (aspect-ratio)</h2>
+    <p>The root has <b>no viewBox</b>: it takes the whole box, and four nested <code>&lt;svg&gt;</code> elements, each with a viewBox of its own shape, wait inside. <code>orientation</code> picks the row or the column, <code>aspect-ratio</code> beyond 2:1 or 1:2 the strip or the tower. Two rules match at once there: the later one in the stylesheet wins (both have the same specificity). Drag the bottom edge as well as the right one.</p>
+    <div class="controls">
+      <fieldset><legend>put in as</legend>
+        <label><input type="radio" value="img" name="mode-orient" checked="checked"> <code>&lt;img&gt;</code></label>
+        <label><input type="radio" value="inline" name="mode-orient"> inline <code>&lt;svg&gt;</code></label>
+      </fieldset>
+      
+      <span>size:</span>
+      <button type="button" class="preset" data-w="420" data-h="140">420 × 140</button><button type="button" class="preset" data-w="420" data-h="260">420 × 260</button><button type="button" class="preset" data-w="260" data-h="260">260 × 260</button><button type="button" class="preset" data-w="220" data-h="360">220 × 360</button><button type="button" class="preset" data-w="140" data-h="420">140 × 420</button>
+      <button type="button" class="preset" data-w="full">full width</button>
+      <a href="svg/orient.svg">orient.svg</a>
+    </div>
+    <div class="stage">
+      <div class="frame"><div class="box" style="width: 420px; height: 260px"></div>
+        <span class="grip e" title="width"></span><span class="grip s" title="height"></span><span class="grip se" title="width and height"></span></div>
+    </div>
+    <div class="readout">…</div>
+    <div class="rulers"></div>
+    <table class="rules"><thead><tr><th></th><th>rule</th><th>why, right now</th><th class="eff">what it does</th></tr></thead><tbody></tbody></table>
+    <template class="src"><svg xmlns="http://www.w3.org/2000/svg" id="vp-orient" width="100%" height="100%" role="img"
+     aria-label="Three cards that rearrange by the shape of the picture: a row, a column, a strip or a tower"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Shape tiers: the layout by @media (orientation) and (aspect-ratio)</title>
+<!--
+  No viewBox on the root: its viewport is the box it is shown in, and 100% means the whole box. Four nested <svg>
+  elements, each with a viewBox of its own shape, fill it; the @media rules show the one whose shape fits the box best.
+  Rules of the same weight: the later one wins, so the strip overrides the row and the tower overrides the column.
+-->
+<style>
+#vp-orient { --bg: #f6f8fa; --ink: #1f2328; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --tag: #8250df; }
+@media (prefers-color-scheme: dark) { #vp-orient { --bg: #161b22; --ink: #e6edf3; --a: #58a6ff; --b: #ffa657; --c: #56d364; --tag: #a371f7; } }
+#vp-orient .lay { display: none; }
+@media (orientation: landscape) { #vp-orient .o-row { display: inline; } }
+@media (orientation: portrait) { #vp-orient .o-col { display: inline; } }
+@media (min-aspect-ratio: 2/1) { #vp-orient .o-row { display: none; } #vp-orient .o-strip { display: inline; } }
+@media (max-aspect-ratio: 1/2) { #vp-orient .o-col { display: none; } #vp-orient .o-tower { display: inline; } }
+#vp-orient .bg { fill: var(--bg); }
+#vp-orient .ca { fill: var(--a); } #vp-orient .cb { fill: var(--b); } #vp-orient .cc { fill: var(--c); }
+#vp-orient text { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-orient .tag { fill: var(--tag); }
+</style>
+<rect class="bg" width="100%" height="100%" rx="12"/>
+
+<!-- landscape, up to 2:1: a row -->
+<svg class="lay o-row" width="100%" height="100%" viewBox="0 0 600 300">
+  <rect class="ca" x="20"  y="60" width="173" height="220" rx="14"/><text x="106" y="200" font-size="90">A</text>
+  <rect class="cb" x="213" y="60" width="173" height="220" rx="14"/><text x="300" y="200" font-size="90">B</text>
+  <rect class="cc" x="406" y="60" width="173" height="220" rx="14"/><text x="493" y="200" font-size="90">C</text>
+  <rect class="tag" x="20" y="10" width="200" height="38" rx="8"/><text x="120" y="37" font-size="22">row · landscape</text>
+</svg>
+
+<!-- portrait, down to 1:2: a column -->
+<svg class="lay o-col" width="100%" height="100%" viewBox="0 0 300 600">
+  <rect class="ca" x="40" y="70"  width="220" height="163" rx="14"/><text x="150" y="185" font-size="90">A</text>
+  <rect class="cb" x="40" y="250" width="220" height="163" rx="14"/><text x="150" y="365" font-size="90">B</text>
+  <rect class="cc" x="40" y="430" width="220" height="163" rx="14"/><text x="150" y="545" font-size="90">C</text>
+  <rect class="tag" x="40" y="12" width="220" height="40" rx="8"/><text x="150" y="40" font-size="22">column · portrait</text>
+</svg>
+
+<!-- wider than 2:1: one strip -->
+<svg class="lay o-strip" width="100%" height="100%" viewBox="0 0 900 150">
+  <rect class="tag" x="10" y="35" width="210" height="80" rx="10"/><text x="115" y="88" font-size="30">strip · ≥ 2:1</text>
+  <rect class="ca" x="240" y="15" width="200" height="120" rx="12"/><text x="340" y="105" font-size="80">A</text>
+  <rect class="cb" x="460" y="15" width="200" height="120" rx="12"/><text x="560" y="105" font-size="80">B</text>
+  <rect class="cc" x="680" y="15" width="200" height="120" rx="12"/><text x="780" y="105" font-size="80">C</text>
+</svg>
+
+<!-- taller than 1:2: a tower -->
+<svg class="lay o-tower" width="100%" height="100%" viewBox="0 0 150 900">
+  <rect class="tag" x="10" y="10" width="130" height="110" rx="10"/><text x="75" y="58" font-size="28">tower</text><text x="75" y="98" font-size="26">≤ 1:2</text>
+  <rect class="ca" x="15" y="140" width="120" height="240" rx="12"/><text x="75" y="290" font-size="80">A</text>
+  <rect class="cb" x="15" y="400" width="120" height="240" rx="12"/><text x="75" y="550" font-size="80">B</text>
+  <rect class="cc" x="15" y="660" width="120" height="230" rx="12"/><text x="75" y="805" font-size="80">C</text>
+</svg>
+</svg>
+</template>
+  </section>
+
+  <section class="demo" id="cq" data-mode="inline">
+    <h2>3. Container tiers by @container: the box, even inline</h2>
+    <p>Every box on this page is a <b>container</b> (<code>container: vpbox / size</code>). The rules of this picture ask that box (<code>@container vpbox (width &gt;= 400px)</code>), so <b>inline</b> it follows the box whatever the window: what <code>@media</code> cannot do for an inline SVG. Switch to <code>&lt;img&gt;</code>: an image is a document of its own with no container around it, no rule matches, and the red fallback stays.</p>
+    <div class="controls">
+      <fieldset><legend>put in as</legend>
+        <label><input type="radio" value="img" name="mode-cq"> <code>&lt;img&gt;</code></label>
+        <label><input type="radio" value="inline" name="mode-cq" checked="checked"> inline <code>&lt;svg&gt;</code></label>
+      </fieldset>
+      
+      <span>size:</span>
+      <button type="button" class="preset" data-w="180" data-h="112">180 × 112</button><button type="button" class="preset" data-w="300" data-h="188">300 × 188</button><button type="button" class="preset" data-w="460" data-h="288">460 × 288</button>
+      <button type="button" class="preset" data-w="full">full width</button>
+      <a href="svg/cq.svg">cq.svg</a>
+    </div>
+    <div class="stage">
+      <div class="frame"><div class="box" style="width: 360px; height: 225px"></div>
+        <span class="grip e" title="width"></span><span class="grip s" title="height"></span><span class="grip se" title="width and height"></span></div>
+    </div>
+    <div class="readout">…</div>
+    <div class="rulers"></div>
+    <table class="rules"><thead><tr><th></th><th>rule</th><th>why, right now</th><th class="eff">what it does</th></tr></thead><tbody></tbody></table>
+    <template class="src"><svg xmlns="http://www.w3.org/2000/svg" id="vp-cq" viewBox="0 0 480 300" width="480" height="300" role="img"
+     aria-label="A gauge with three levels of detail, chosen by the width of the box around it (container queries)"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Container tiers: @container asks the box around the picture, not the window</title>
+<!--
+  The same idea as tiers.svg, but with container queries: the rules ask the nearest ancestor that is a container
+  named "vpbox" (container-type on an element of the page). Inline in a page, the picture follows that box, whatever
+  the window. In an <img> it has no ancestors at all, so no rule matches and the fallback group stays.
+-->
+<style>
+#vp-cq { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --track: #d1d9e0; --a: #2ca02c; --warn: #d62728; --tag: #8250df; }
+@media (prefers-color-scheme: dark) { #vp-cq { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --track: #3d444d; --a: #56d364; --warn: #ff7b72; --tag: #a371f7; } }
+#vp-cq .c { display: none; }
+#vp-cq .c-none { display: inline; }
+@container vpbox (width &lt; 240px) { #vp-cq .c-none { display: none; } #vp-cq .c-s { display: inline; } }
+@container vpbox (240px &lt;= width &lt; 400px) { #vp-cq .c-none { display: none; } #vp-cq .c-m { display: inline; } }
+@container vpbox (width >= 400px) { #vp-cq .c-none { display: none; } #vp-cq .c-l { display: inline; } }
+#vp-cq .bg { fill: var(--bg); }
+#vp-cq .ink { fill: var(--ink); } #vp-cq .soft { fill: var(--soft); }
+#vp-cq .track { fill: none; stroke: var(--track); stroke-width: 34; stroke-linecap: round; }
+#vp-cq .val { fill: none; stroke: var(--a); stroke-width: 34; stroke-linecap: round; }
+#vp-cq .tag rect { fill: var(--tag); } #vp-cq .tag text { fill: #fff; font-weight: 600; }
+#vp-cq .warn rect { fill: var(--warn); }
+</style>
+<rect class="bg" width="480" height="300" rx="14"/>
+
+<!-- no container matched (an <img>, or no container named vpbox around it) -->
+<g class="c c-none">
+  <g class="warn tag"><rect x="30" y="40" width="420" height="220" rx="18"/>
+    <text x="240" y="125" font-size="40" text-anchor="middle">no container</text>
+    <text x="240" y="185" font-size="26" text-anchor="middle">@container matched nothing:</text>
+    <text x="240" y="222" font-size="26" text-anchor="middle">the fallback is shown</text></g>
+</g>
+
+<!-- S: the number only -->
+<g class="c c-s">
+  <text class="ink" x="240" y="200" font-size="150" font-weight="700" text-anchor="middle">72</text>
+  <g class="tag"><rect x="350" y="16" width="110" height="70" rx="12"/><text x="405" y="66" font-size="48" text-anchor="middle">S</text></g>
+</g>
+
+<!-- M: the gauge and the number -->
+<g class="c c-m">
+  <path class="track" d="M110,240 A130,130 0 0 1 370,240"/>
+  <path class="val" d="M110,240 A130,130 0 0 1 320,140"/>
+  <text class="ink" x="240" y="236" font-size="80" font-weight="700" text-anchor="middle">72</text>
+  <g class="tag"><rect x="16" y="16" width="190" height="50" rx="10"/><text x="111" y="51" font-size="28" text-anchor="middle">M · 240–399</text></g>
+</g>
+
+<!-- L: the gauge, the number, the scale and the caption -->
+<g class="c c-l">
+  <path class="track" d="M110,230 A130,130 0 0 1 370,230"/>
+  <path class="val" d="M110,230 A130,130 0 0 1 320,130"/>
+  <text class="ink" x="240" y="222" font-size="64" font-weight="700" text-anchor="middle">72%</text>
+  <text class="soft" x="100" y="276" font-size="20" text-anchor="middle">0</text>
+  <text class="soft" x="380" y="276" font-size="20" text-anchor="middle">100</text>
+  <text class="soft" x="240" y="276" font-size="20" text-anchor="middle">disk used, /var</text>
+  <g class="tag"><rect x="16" y="16" width="150" height="40" rx="10"/><text x="91" y="44" font-size="22" text-anchor="middle">L · ≥ 400</text></g>
+</g>
+</svg>
+</template>
+  </section>
+
+  <section class="demo" id="scale" data-mode="img">
+    <h2>4. No breakpoints: viewBox and preserveAspectRatio</h2>
+    <p>Nothing switches here: 400 × 200 <b>user units</b> are mapped onto the box by <code>preserveAspectRatio</code>. <b>meet</b> fits all of it (scale = the smaller of the two ratios), <b>slice</b> fills the box and cuts (the larger one), <b>none</b> stretches each axis by its own ratio. The red line is 6 units and scales; the green one has <code>vector-effect: non-scaling-stroke</code> and stays 2 px.</p>
+    <div class="controls">
+      <fieldset><legend>put in as</legend>
+        <label><input type="radio" value="img" name="mode-scale" checked="checked"> <code>&lt;img&gt;</code></label>
+        <label><input type="radio" value="inline" name="mode-scale"> inline <code>&lt;svg&gt;</code></label>
+      </fieldset>
+      <fieldset><legend>preserveAspectRatio</legend>
+        <label><input type="radio" name="par-scale" value="xMidYMid meet" checked="checked"> <code>xMidYMid meet</code></label><label><input type="radio" name="par-scale" value="xMidYMid slice"> <code>xMidYMid slice</code></label><label><input type="radio" name="par-scale" value="none"> <code>none</code></label><label><input type="radio" name="par-scale" value="xMinYMin meet"> <code>xMinYMin meet</code></label>
+      </fieldset>
+      <span>size:</span>
+      <button type="button" class="preset" data-w="200" data-h="100">200 × 100</button><button type="button" class="preset" data-w="400" data-h="200">400 × 200</button><button type="button" class="preset" data-w="400" data-h="300">400 × 300</button><button type="button" class="preset" data-w="600" data-h="200">600 × 200</button>
+      <button type="button" class="preset" data-w="full">full width</button>
+      <a href="svg/scale.svg">scale.svg</a>
+    </div>
+    <div class="stage">
+      <div class="frame"><div class="box" style="width: 400px; height: 200px"></div>
+        <span class="grip e" title="width"></span><span class="grip s" title="height"></span><span class="grip se" title="width and height"></span></div>
+    </div>
+    <div class="readout">…</div>
+    <div class="rulers"></div>
+    <table class="rules"><thead><tr><th></th><th>rule</th><th>why, right now</th><th class="eff">what it does</th></tr></thead><tbody></tbody></table>
+    <template class="src"><svg xmlns="http://www.w3.org/2000/svg" id="vp-scale" viewBox="0 0 400 200" width="400" height="200" role="img"
+     aria-label="A grid of 400 by 200 user units with a circle: how viewBox and preserveAspectRatio scale a picture"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" preserveAspectRatio="xMidYMid meet">
+<title>No @media at all: viewBox and preserveAspectRatio scale the picture</title>
+<!--
+  Nothing switches here: the picture is drawn in 400 × 200 user units (the viewBox) and the browser maps them onto
+  the viewport (the box) by preserveAspectRatio: "meet" fits it whole, "slice" fills the box and cuts, "none" stretches.
+  One line keeps its width on the screen, whatever the scale: vector-effect="non-scaling-stroke".
+-->
+<style>
+#vp-scale { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --grid: #d1d9e0; --a: #1f77b4; --b: #d62728; --c: #2ca02c; }
+@media (prefers-color-scheme: dark) { #vp-scale { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --grid: #30363d; --a: #58a6ff; --b: #ff7b72; --c: #56d364; } }
+#vp-scale .bg { fill: var(--bg); }
+#vp-scale .grid { stroke: var(--grid); stroke-width: 1; }
+#vp-scale .ink { fill: var(--ink); } #vp-scale .soft { fill: var(--soft); }
+</style>
+<defs>
+  <pattern id="vp-scale-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path class="grid" d="M20,0 H0 V20" fill="none"/>
+  </pattern>
+</defs>
+<rect class="bg" width="400" height="200"/>
+<rect width="400" height="200" fill="url(#vp-scale-grid)"/>
+<rect x="1" y="1" width="398" height="198" fill="none" stroke="var(--soft)" stroke-width="2"/>
+<circle cx="200" cy="100" r="80" fill="none" stroke="var(--a)" stroke-width="6"/>
+<line x1="40" y1="170" x2="360" y2="30" stroke="var(--b)" stroke-width="6"/>
+<line x1="40" y1="30" x2="360" y2="170" stroke="var(--c)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<text class="ink" x="200" y="108" font-size="22" font-weight="600" text-anchor="middle">400 × 200</text>
+<text class="soft" x="8" y="20" font-size="14">0,0</text>
+<text class="soft" x="392" y="192" font-size="14" text-anchor="end">400,200</text>
+<text fill="var(--b)" x="300" y="80" font-size="13">6 units: scales</text>
+<text fill="var(--c)" x="300" y="128" font-size="13">2 px: never scales</text>
+</svg>
+</template>
+  </section>
+
+  <h2 id="page-rules">The rules of this page, right now</h2>
+  <p>Every <code>@media</code> rule in the stylesheets of the page itself, checked by the browser
+    (<code>matchMedia</code>). The layout of the page has two breakpoints: narrower than 720 px it drops a column of
+    the tables, from 1240 px on it grows wider. A picture put in <b>inline</b> adds its own rules here, measured against
+    the window: switch one above and watch this list grow.</p>
+  <table class="rules" id="page-rules-table"><thead><tr><th></th><th>rule</th><th>from</th></tr></thead><tbody></tbody></table>
+
+  <h2 id="elsewhere">The same technique elsewhere</h2>
+  <p>The <a href="https://github.com/krm-demo/ai-plans-instr/blob/main/plans-exec/src/diagrams/stages/demo.html.th">stage diagrams</a>
+    of ai-plans-instr put the files in as plain <code>&lt;img src="stage-event-horizontal.svg"&gt;</code>, three variants
+    in every pane. The pane is a container (<code>container-type: size</code>); rules such as
+    <code>@container (min-aspect-ratio: 1.367)</code>, written into the page by th-tool from the layout of the diagrams,
+    show one of the three, and <code>object-fit: contain</code> scales it to the pane. The splitters only change the
+    <code>flex-basis</code> of the panes. The Balances Equilibrium picture of plans-math is the other kind, like
+    section&#160;1 here: one file with nested <code>&lt;svg&gt;</code> tiers and <code>@media</code> inside, so it adapts as
+    an <code>&lt;img&gt;</code>, as an <code>&lt;object&gt;</code> and opened by itself.</p>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const fmt = n => String(Math.round(n * 100) / 100);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ---- conditions: a media query list or a container query, evaluated for a size, with the reason ----------------
+  const FEATURE = { width: e => e.w, height: e => e.h, 'aspect-ratio': e => e.w / Math.max(e.h, 1) };
+  const OPS = { '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b, '=': (a, b) => a === b };
+  const SYM = { '<': '<', '<=': '≤', '>': '>', '>=': '≥', '=': '=' };
+  const num = v => {
+    const r = v.trim().match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);
+    if (r) return +r[1] / +r[2];
+    const m = v.trim().match(/^(-?[\d.]+)(px)?$/);
+    return m ? +m[1] : NaN;
+  };
+  const show = (f, x) => f === 'aspect-ratio' ? fmt(x) : fmt(x) + 'px';
+
+  function clause(c, env) {
+    c = c.trim();
+    if (/^(only\s+)?(all|screen)$/i.test(c)) return { ok: true, why: c + ': always' };
+    if (/^print$/i.test(c)) return { ok: false, why: 'print: not on a screen' };
+    const inner = c.replace(/^\(\s*/, '').replace(/\s*\)$/, '');
+    let m = inner.match(/^(min-|max-)?(width|height|aspect-ratio)\s*:\s*(.+)$/);
+    if (m) {
+      const f = m[2], v = num(m[3]), x = FEATURE[f](env), op = m[1] === 'min-' ? '>=' : m[1] === 'max-' ? '<=' : '=';
+      return { ok: OPS[op](x, v), why: `${f} ${show(f, x)} ${SYM[op]} ${show(f, v)}`, feature: f, edges: [v] };
+    }
+    m = inner.match(/^orientation\s*:\s*(portrait|landscape)$/);
+    if (m) {
+      const land = env.w > env.h;
+      return { ok: (m[1] === 'landscape') === land, feature: 'aspect-ratio', edges: [1],
+               why: `${fmt(env.w)} × ${fmt(env.h)} is ${land ? 'landscape' : 'portrait'}${env.w === env.h ? ' (a square is portrait)' : ''}` };
+    }
+    const parts = inner.split(/\s*(<=|>=|<|>|=)\s*/);
+    if ((parts.length === 3 || parts.length === 5) && parts.some(p => p in FEATURE)) {
+      const f = parts.find(p => p in FEATURE), val = p => p in FEATURE ? FEATURE[p](env) : num(p);
+      let ok = true; const edges = [];
+      for (let i = 0; i + 2 < parts.length; i += 2) {
+        ok = ok && OPS[parts[i + 1]](val(parts[i]), val(parts[i + 2]));
+        edges.push(parts[i] in FEATURE ? num(parts[i + 2]) : num(parts[i]));
+      }
+      const why = parts.map((p, i) => i % 2 ? SYM[p] : p in FEATURE ? `${p} ${show(f, FEATURE[p](env))}` : show(f, num(p))).join(' ');
+      return { ok, why, feature: f, edges };
+    }
+    // the rest (prefers-color-scheme, hover, …): the same for the page and the picture, the browser knows
+    const q = c.startsWith('(') ? c : '(' + c + ')';
+    const ok = window.matchMedia(q).matches;
+    return { ok, why: `your browser says ${ok ? 'yes' : 'no'}` };
+  }
+
+  function evaluate(text, env) {
+    const alts = text.split(/,(?![^(]*\))/);
+    const res = alts.map(a => {
+      const cl = a.split(/\s+and\s+/i).map(x => clause(x, env));
+      return { ok: cl.every(x => x.ok), cl };
+    });
+    return {
+      ok: res.some(r => r.ok),
+      why: res.map(r => r.cl.map(x => `<span class="${x.ok ? 'yes' : ''}">${x.ok ? '✓' : '✗'}&#160;${esc(x.why)}</span>`).join(' and ')).join(' <i>or</i> '),
+      edges: res.flatMap(r => r.cl.filter(x => x.feature).map(x => [x.feature, x.edges]))
+    };
+  }
+
+  // ---- the rules inside a picture -------------------------------------------------------------------------------
+  function rulesOf(svg, id) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync([...svg.querySelectorAll('style')].map(s => s.textContent).join('\n'));
+    const strip = t => t.split('#' + id + ' ').join('').replace(/\s+/g, ' ');
+    const out = [];
+    for (const r of sheet.cssRules) {
+      const body = r.cssRules ? [...r.cssRules].map(x => strip(x.cssText)).join(' ') : '';
+      if (r instanceof CSSMediaRule) out.push({ kind: '@media', cond: r.media.mediaText, body });
+      else if (window.CSSContainerRule && r instanceof CSSContainerRule) out.push({ kind: '@container', name: r.containerName, cond: r.containerQuery, body });
+    }
+    return out;
+  }
+
+  // ---- one demo ---------------------------------------------------------------------------------------------------
+  const demos = [];
+  for (const sec of document.querySelectorAll('section.demo')) {
+    const svg = sec.querySelector('template.src').content.querySelector('svg');
+    const d = { sec, svg, id: svg.id, box: sec.querySelector('.box'), stage: sec.querySelector('.stage'),
+                rules: rulesOf(svg, svg.id), mode: sec.dataset.mode, par: null, url: null };
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    d.viewBox = vb.length === 4 ? vb : null;
+    const checked = sec.querySelector('input[name^="par-"]:checked');
+    d.par = checked ? checked.value : svg.getAttribute('preserveAspectRatio') || 'xMidYMid meet';
+    for (const input of sec.querySelectorAll('input[type=radio]')) {
+      input.addEventListener('change', () => {
+        if (input.name.startsWith('mode-')) d.mode = input.value; else d.par = input.value;
+        put(d);
+      });
+    }
+    for (const b of sec.querySelectorAll('button.preset')) {
+      b.addEventListener('click', () => {
+        const max = d.stage.clientWidth - 16;
+        if (b.dataset.w === 'full') d.box.style.width = max + 'px';
+        else { d.box.style.width = Math.min(max, +b.dataset.w) + 'px'; d.box.style.height = b.dataset.h + 'px'; }
+      });
+    }
+    grips(d);
+    new ResizeObserver(() => update(d)).observe(d.box);
+    new ResizeObserver(() => clamp(d)).observe(d.stage);
+    demos.push(d);
+    put(d);
+  }
+
+  // the picture into the box: an <img> of the markup (a document of its own), or a copy of it in the page
+  function put(d) {
+    const copy = d.svg.cloneNode(true);
+    copy.setAttribute('preserveAspectRatio', d.par);
+    if (d.url) { URL.revokeObjectURL(d.url); d.url = null; }
+    if (d.mode === 'img') {
+      d.url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
+      const img = new Image();
+      img.alt = d.svg.getAttribute('aria-label') || '';
+      img.src = d.url;
+      d.box.replaceChildren(img);
+    } else {
+      d.box.replaceChildren(document.importNode(copy, true));
+    }
+    update(d);
+    pageRules();
+  }
+
+  function grips(d) {
+    for (const g of d.stage.querySelectorAll('.grip')) {
+      g.addEventListener('pointerdown', down => {
+        g.setPointerCapture(down.pointerId);
+        g.classList.add('drag');
+        const w0 = d.box.offsetWidth, h0 = d.box.offsetHeight, x0 = down.clientX, y0 = down.clientY;
+        const horiz = !g.classList.contains('s'), vert = !g.classList.contains('e');
+        const move = e => {
+          if (horiz) d.box.style.width = Math.max(24, Math.min(d.stage.clientWidth - 16, w0 + e.clientX - x0)) + 'px';
+          if (vert) d.box.style.height = Math.max(24, Math.min(1200, h0 + e.clientY - y0)) + 'px';
+        };
+        g.addEventListener('pointermove', move);
+        g.addEventListener('pointerup', () => { g.classList.remove('drag'); g.removeEventListener('pointermove', move); }, { once: true });
+      });
+    }
+  }
+
+  function clamp(d) {
+    const max = d.stage.clientWidth - 16;
+    if (d.box.offsetWidth > max) d.box.style.width = max + 'px';
+  }
+
+  // ---- what the picture sees now --------------------------------------------------------------------------------
+  function update(d) {
+    const box = { w: d.box.clientWidth, h: d.box.clientHeight };
+    const win = { w: window.innerWidth, h: window.innerHeight };
+    const inline = d.mode === 'inline';
+    const mediaEnv = inline ? win : box;
+    const aspect = e => `${fmt(e.w / Math.max(e.h, 1))}, ${e.w > e.h ? 'landscape' : 'portrait'}`;
+
+    let text = inline
+      ? `Inline <code>&lt;svg&gt;</code> in a box of <b>${box.w} × ${box.h}</b> px. Its <code>@media</code> rules see
+         <b class="warn">the window: ${win.w} × ${win.h}</b> (${aspect(win)}), not the box; its <code>@container</code> rules see the box.`
+      : `<code>&lt;img&gt;</code> of <b>${box.w} × ${box.h}</b> px = the viewport of the SVG. Its <code>@media</code> rules see
+         <b>${box.w} × ${box.h}</b> (${aspect(box)}); <code>@container</code> sees nothing: an image has no ancestors.`;
+    if (d.viewBox) {
+      const [, , vw, vh] = d.viewBox, sx = box.w / vw, sy = box.h / vh;
+      const [align, how = 'meet'] = d.par.split(/\s+/);
+      if (align === 'none') {
+        text += `<br>viewBox ${vw} × ${vh} user units, <code>none</code>: stretched, <b>${fmt(sx)}</b> across and <b>${fmt(sy)}</b> down`
+              + (Math.abs(sx - sy) > 0.005 ? ' (circles become ellipses)' : '') + '.';
+      } else {
+        const s = how === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+        const dw = vw * s, dh = vh * s;
+        text += `<br>viewBox ${vw} × ${vh} user units → scale <b>${fmt(s)}</b> (${how}: the ${how === 'slice' ? 'larger' : 'smaller'} of
+                 ${fmt(sx)} and ${fmt(sy)}), drawn ${Math.round(dw)} × ${Math.round(dh)} px`
+              + (how === 'slice' ? `, ${Math.round(Math.max(0, dw - box.w))} × ${Math.round(Math.max(0, dh - box.h))} px cut off` : '')
+              + `; 1 px of the screen = ${fmt(1 / s)} user units.`;
+      }
+    } else {
+      text += '<br>No viewBox: the root takes the whole box and nothing is scaled; the nested <code>&lt;svg&gt;</code> elements scale themselves.';
+    }
+    if (!d.rules.length) text += '<br>No <code>@media</code> and no <code>@container</code> rules: nothing switches, only the scale changes.';
+    d.sec.querySelector('.readout').innerHTML = text;
+
+    // the rules, matched or not, with the reason
+    const edges = {};
+    const rows = d.rules.map(r => {
+      let res;
+      if (r.kind === '@media') {
+        res = evaluate(r.cond, mediaEnv);
+        if (inline) res.ok = window.matchMedia(r.cond).matches;     // the browser's own answer for the page
+      } else if (inline) {
+        res = evaluate(r.cond, box);
+      } else {
+        res = { ok: false, why: '✗&#160;no container named <code>' + esc(r.name || '') + '</code>: an image is a document of its own', edges: [] };
+      }
+      for (const [f, list] of res.edges) {
+        const key = (r.kind === '@container' ? 'container ' : '') + f;
+        (edges[key] = edges[key] || { f, env: r.kind === '@container' ? box : mediaEnv, set: new Set() });
+        list.forEach(v => edges[key].set.add(v));
+      }
+      return `<tr class="${res.ok ? 'on' : 'off'}"><td>${res.ok ? '✓' : '✗'}</td>`
+           + `<td class="cond"><code>${r.kind}${r.name ? ' ' + esc(r.name) : ''} ${esc(r.cond)}</code></td>`
+           + `<td>${res.why}</td><td class="eff"><code>${esc(r.body)}</code></td></tr>`;
+    });
+    d.sec.querySelector('.rules tbody').innerHTML = rows.join('') ||
+      '<tr class="off"><td></td><td colspan="3">no rules that depend on the size</td></tr>';
+
+    // a ruler per measured feature: the breakpoints, where the picture is now, and the next switch either way
+    d.sec.querySelector('.rulers').innerHTML = Object.entries(edges).map(([key, e]) => ruler(key, e)).join('');
+  }
+
+  function ratioKey(f, v) { return f === 'aspect-ratio' ? Math.round(v * 1000) / 1000 : v; }
+
+  function ruler(key, e) {
+    // max-width: 119.98px and min-width: 120px are one breakpoint: 120
+    const near = v => Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v;
+    const x = FEATURE[e.f](e.env), list = [...new Set([...e.set].map(v => ratioKey(e.f, near(v))))].sort((a, b) => a - b);
+    const ratio = e.f === 'aspect-ratio';
+    // aspect ratios on a log scale (1:2 and 2:1 as far from 1:1), lengths on a linear one
+    const lo = ratio ? Math.log2(Math.min(list[0], x) / 2) : 0;
+    const hi = ratio ? Math.log2(Math.max(list[list.length - 1], x) * 2) : Math.max(list[list.length - 1] * 1.3, x * 1.05);
+    const pos = v => 100 * ((ratio ? Math.log2(v) : v) - lo) / (hi - lo);
+    const label = v => ratio ? (v >= 1 ? fmt(v) + ':1' : '1:' + fmt(1 / v)) : fmt(v);
+    const up = list.find(v => v > x), down = [...list].reverse().find(v => v <= x);
+    const unit = ratio ? '' : 'px';
+    const diff = v => ratio ? '' : ` (${v > x ? '+' : '−'}${fmt(Math.abs(v - x))}px)`;
+    const next = [up !== undefined ? `switches up at ${label(up)}${unit}${diff(up)}` : null,
+                  down !== undefined ? `down below ${label(down)}${unit}${diff(down)}` : null].filter(Boolean).join(' · ');
+    return `<div class="ruler" title="${esc(next)}"><span class="name">${esc(key)}: ${esc(next)}</span>`
+         + list.map(v => `<span class="tick" style="left:${pos(v)}%"><span>${label(v)}</span></span>`).join('')
+         + `<span class="now" style="left:${Math.min(100, pos(x))}%"><span>${ratio ? label(x) : Math.round(x) + 'px'}</span></span></div>`;
+  }
+
+  // ---- the page itself ------------------------------------------------------------------------------------------
+  function pageRules() {
+    const rows = [];
+    for (const sheet of document.styleSheets) {
+      let list;
+      try { list = sheet.cssRules; } catch (e) { continue; }
+      const owner = sheet.ownerNode, svg = owner && owner.closest && owner.closest('svg');
+      const from = svg ? `<b class="warn">inline SVG #${esc(svg.id)}</b>: leaked into the page` : sheet.href ? esc(sheet.href.split('/').pop()) : 'the page';
+      for (const r of list) {
+        if (r instanceof CSSMediaRule) {
+          const ok = window.matchMedia(r.media.mediaText).matches;
+          rows.push(`<tr class="${ok ? 'on' : 'off'}"><td>${ok ? '✓' : '✗'}</td><td><code>@media ${esc(r.media.mediaText)}</code></td><td>${from}</td></tr>`);
+        }
+      }
+    }
+    document.querySelector('#page-rules-table tbody').innerHTML = rows.join('');
+  }
+
+  function bar() {
+    const w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
+    const vv = window.visualViewport;
+    const layout = window.matchMedia('(max-width: 719.98px)').matches ? 'narrow (&lt; 720)'
+                 : window.matchMedia('(min-width: 1240px)').matches ? 'wide (≥ 1240)' : 'regular (720–1239)';
+    document.getElementById('vp-win').textContent = `${w} × ${h}`;
+    document.getElementById('vp-more').innerHTML =
+      `${w > h ? 'landscape' : 'portrait'} · device pixel ratio <b>${fmt(dpr)}</b> (${Math.round(w * dpr)} × ${Math.round(h * dpr)} device px)`
+      + (vv && Math.abs(vv.scale - 1) > 0.01 ? ` · pinch zoom <b>${fmt(vv.scale)}</b>` : '')
+      + ` · ${window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'} · page layout <b>${layout}</b>`;
+  }
+
+  window.addEventListener('resize', () => { bar(); demos.forEach(update); pageRules(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', bar);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { demos.forEach(update); pageRules(); bar(); });
+  bar();
+  pageRules();
+})();
+</script>
+</body>
+</html>

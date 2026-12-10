@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="vp-orient" width="100%" height="100%" role="img"
+     aria-label="Three cards that rearrange by the shape of the picture: a row, a column, a strip or a tower"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Shape tiers: the layout by @media (orientation) and (aspect-ratio)</title>
+<!--
+  No viewBox on the root: its viewport is the box it is shown in, and 100% means the whole box. Four nested <svg>
+  elements, each with a viewBox of its own shape, fill it; the @media rules show the one whose shape fits the box best.
+  Rules of the same weight: the later one wins, so the strip overrides the row and the tower overrides the column.
+-->
+<style>
+#vp-orient { --bg: #f6f8fa; --ink: #1f2328; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --tag: #8250df; }
+@media (prefers-color-scheme: dark) { #vp-orient { --bg: #161b22; --ink: #e6edf3; --a: #58a6ff; --b: #ffa657; --c: #56d364; --tag: #a371f7; } }
+#vp-orient .lay { display: none; }
+@media (orientation: landscape) { #vp-orient .o-row { display: inline; } }
+@media (orientation: portrait) { #vp-orient .o-col { display: inline; } }
+@media (min-aspect-ratio: 2/1) { #vp-orient .o-row { display: none; } #vp-orient .o-strip { display: inline; } }
+@media (max-aspect-ratio: 1/2) { #vp-orient .o-col { display: none; } #vp-orient .o-tower { display: inline; } }
+#vp-orient .bg { fill: var(--bg); }
+#vp-orient .ca { fill: var(--a); } #vp-orient .cb { fill: var(--b); } #vp-orient .cc { fill: var(--c); }
+#vp-orient text { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-orient .tag { fill: var(--tag); }
+</style>
+<rect class="bg" width="100%" height="100%" rx="12"/>
+
+<!-- landscape, up to 2:1: a row -->
+<svg class="lay o-row" width="100%" height="100%" viewBox="0 0 600 300">
+  <rect class="ca" x="20"  y="60" width="173" height="220" rx="14"/><text x="106" y="200" font-size="90">A</text>
+  <rect class="cb" x="213" y="60" width="173" height="220" rx="14"/><text x="300" y="200" font-size="90">B</text>
+  <rect class="cc" x="406" y="60" width="173" height="220" rx="14"/><text x="493" y="200" font-size="90">C</text>
+  <rect class="tag" x="20" y="10" width="200" height="38" rx="8"/><text x="120" y="37" font-size="22">row · landscape</text>
+</svg>
+
+<!-- portrait, down to 1:2: a column -->
+<svg class="lay o-col" width="100%" height="100%" viewBox="0 0 300 600">
+  <rect class="ca" x="40" y="70"  width="220" height="163" rx="14"/><text x="150" y="185" font-size="90">A</text>
+  <rect class="cb" x="40" y="250" width="220" height="163" rx="14"/><text x="150" y="365" font-size="90">B</text>
+  <rect class="cc" x="40" y="430" width="220" height="163" rx="14"/><text x="150" y="545" font-size="90">C</text>
+  <rect class="tag" x="40" y="12" width="220" height="40" rx="8"/><text x="150" y="40" font-size="22">column · portrait</text>
+</svg>
+
+<!-- wider than 2:1: one strip -->
+<svg class="lay o-strip" width="100%" height="100%" viewBox="0 0 900 150">
+  <rect class="tag" x="10" y="35" width="210" height="80" rx="10"/><text x="115" y="88" font-size="30">strip · ≥ 2:1</text>
+  <rect class="ca" x="240" y="15" width="200" height="120" rx="12"/><text x="340" y="105" font-size="80">A</text>
+  <rect class="cb" x="460" y="15" width="200" height="120" rx="12"/><text x="560" y="105" font-size="80">B</text>
+  <rect class="cc" x="680" y="15" width="200" height="120" rx="12"/><text x="780" y="105" font-size="80">C</text>
+</svg>
+
+<!-- taller than 1:2: a tower -->
+<svg class="lay o-tower" width="100%" height="100%" viewBox="0 0 150 900">
+  <rect class="tag" x="10" y="10" width="130" height="110" rx="10"/><text x="75" y="58" font-size="28">tower</text><text x="75" y="98" font-size="26">≤ 1:2</text>
+  <rect class="ca" x="15" y="140" width="120" height="240" rx="12"/><text x="75" y="290" font-size="80">A</text>
+  <rect class="cb" x="15" y="400" width="120" height="240" rx="12"/><text x="75" y="550" font-size="80">B</text>
+  <rect class="cc" x="15" y="660" width="120" height="230" rx="12"/><text x="75" y="805" font-size="80">C</text>
+</svg>
+</svg>

@@ -21,6 +21,7 @@ Install th-tool: `brew`, `scoop`, `apt` or `dnf` (native binaries, see th-tool-n
 
 - [Examples](https://github.com/krm-demo/core-utils/blob/main/examples/README.md): an example of every use
 - [Gallery](https://krm-demo.github.io/core-utils/main/gallery/): plots and formulas from one JSON file, with their templates
+- [SVG and the viewport](https://krm-demo.github.io/core-utils/main/viewport/): SVGs in resizable boxes, the live size and the breakpoints that match, and why
 - [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): every picture next to the source that made it
 
 ## Optional
