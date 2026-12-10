@@ -34,6 +34,16 @@ class CuDumpTest {
         return map;
     }
 
+    /** the same bytes on every system: the id of an SVG is a hash of it, and the pictures of the docs are committed */
+    @Test
+    void svgHasTheSameLineEndsOnEverySystem() {
+        for (String title : new String[] {null, "", "sample as JSON"}) {
+            String svg = CuDump.json(java.util.Map.of("a", 1)).terminal(title).svg();
+            assertThat(svg).as("title %s", title).doesNotContain("\r");
+        }
+        assertThat(CuAnsi.of("\u001b[1mbold\u001b[0m\nnext").terminal("t").svg()).doesNotContain("\r");
+    }
+
     @Test
     void jsonText_keepsTypes() {
         assertThat(CuDump.json(sample()).text()).isEqualTo("""

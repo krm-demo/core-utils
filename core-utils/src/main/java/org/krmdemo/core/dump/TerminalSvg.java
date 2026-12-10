@@ -143,7 +143,7 @@ record TerminalSvg(DumpTheme theme, int fontSize, String title, int columns, int
             return;
         }
         sb.append(String.format(Locale.ROOT, "<rect x=\"0.5\" y=\"0.5\" width=\"%d\" height=\"%d\" rx=\"6\" "
-            + "style=\"fill:%s;stroke:%s;stroke-opacity:0.3\"/>%n", width - 1, height - 1, theme.cssBackground(), ink));
+            + "style=\"fill:%s;stroke:%s;stroke-opacity:0.3\"/>\n", width - 1, height - 1, theme.cssBackground(), ink));
         double bar = barHeight();
         double cy = bar / 2;
         double s = fontSize * 0.3;
