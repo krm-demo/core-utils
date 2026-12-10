@@ -43,6 +43,19 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
 - Pushes to `main`, manual runs and the releases (`release-internal.yml`, `release-public.yml`) always run everything.
   Both paths check the relative links of the added Markdown lines.
 
+**Development rules**
+- Corporate laptops: the Artifactory there is unpredictable. Keep rare or optional tools out of the default build
+  (behind switches like `cu.plugins=false`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
+  and keep the default build minimal and mainstream. `./gradlew build` and `scripts/site-local.sh` must keep working
+  there (README.md, "Building on a corporate laptop").
+- The local site opens from the disk (`file://`), no server: links point at `.../index.html`, never at a folder, no
+  `fetch` of local files, nothing that needs the network (the header kit is the copy in `site/kit/v1`).
+- Diagrams in `*.md` files are committed SVG or PNG with their source next to them, never Mermaid or PlantUML blocks.
+- Production code targets Java 21 (`minimalJavaRelease` in `build-logic`).
+- The last section of the root `README.md` stays the commands that build and open the local site.
+- Merge only after CI is green, only with `--merge`, never squash or rebase.
+- core-utils is public and stands alone: never reference private repositories of krm-demo (no links, names or paths).
+
 **Releases and publishing**
 - **Ask the owner before anything that publishes**: Maven Central, the Gradle Plugin Portal, krm-demo.org (tags `v*`),
   or a release of this repository that others download. Merging into the default branch and previews are ordinary work.
