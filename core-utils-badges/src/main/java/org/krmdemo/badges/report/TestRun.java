@@ -7,6 +7,7 @@ import org.w3c.dom.Node;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -156,25 +157,162 @@ public record TestRun(String name, Path dir, Map<String, String> system, List<It
     }
 
     /**
-     * Reads an Open Test Reporting XML file (the event format: {@code <e:started>}, {@code <e:reported>},
-     * {@code <e:finished>}).
+     * Reads the results of a test run, in either format:
+     * <ul>
+     *   <li>an Open Test Reporting XML file (the event format: {@code <e:started>}, {@code <e:reported>},
+     *       {@code <e:finished>}), with attachments and published values;</li>
+     *   <li>the ordinary JUnit XML of Maven Surefire and Gradle ({@code <testsuite>} with {@code <testcase>}): a file,
+     *       or a directory with {@code TEST-*.xml} files, like {@code target/surefire-reports} or
+     *       {@code build/test-results/test}.</li>
+     * </ul>
      *
      * @param name the name of the run
-     * @param xml  the file
+     * @param xml  the file or the directory
      * @return the run
      */
     public static TestRun read(String name, Path xml) {
-        Document doc;
+        if (Files.isDirectory(xml)) {
+            List<Path> files;
+            try (var list = Files.list(xml)) {
+                files = list.filter(f -> f.getFileName().toString().matches("TEST-.*\\.xml")).sorted().toList();
+            } catch (IOException ioEx) {
+                throw new UncheckedIOException("could not read " + xml, ioEx);
+            }
+            List<Document> docs = files.stream().map(TestRun::parse).toList();
+            return junit(name, xml.toAbsolutePath(), docs);
+        }
+        Document doc = parse(xml);
+        String root = local(doc.getDocumentElement());
+        if (root.equals("testsuite") || root.equals("testsuites")) {
+            return junit(name, xml.toAbsolutePath().getParent(), List.of(doc));
+        }
+        return openTestReporting(name, xml, doc);
+    }
+
+    private static Document parse(Path xml) {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
             factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-            doc = factory.newDocumentBuilder().parse(xml.toFile());
+            return factory.newDocumentBuilder().parse(xml.toFile());
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not read " + xml, ioEx);
         } catch (Exception ex) {
-            throw new IllegalArgumentException("not an Open Test Reporting XML file: " + xml, ex);
+            throw new IllegalArgumentException("not an XML file of test results: " + xml, ex);
         }
+    }
+
+    /**
+     * The JUnit XML of Surefire and Gradle: one engine "JUnit" with a container for each test class (a
+     * {@code <testsuite>}) and a test for each {@code <testcase>}.
+     */
+    private static TestRun junit(String name, Path dir, List<Document> docs) {
+        Map<String, String> system = new LinkedHashMap<>();
+        Map<String, Builder> classes = new LinkedHashMap<>();
+        for (Document doc : docs) {
+            Element top = doc.getDocumentElement();
+            List<Element> suites = local(top).equals("testsuites")
+                ? elements(top).stream().filter(el -> local(el).equals("testsuite")).toList() : List.of(top);
+            for (Element suite : suites) {
+                for (Element el : elements(suite)) {
+                    if (local(el).equals("properties")) {
+                        for (Element p : elements(el)) {
+                            switch (p.getAttribute("name")) {   // Surefire writes the system properties, Gradle none
+                                case "os.name" -> system.putIfAbsent("system", p.getAttribute("value"));
+                                case "java.version" -> system.putIfAbsent("Java", p.getAttribute("value"));
+                                default -> { }
+                            }
+                        }
+                    }
+                }
+                Instant start = suite.hasAttribute("timestamp") ? timestamp(suite.getAttribute("timestamp")) : Instant.EPOCH;
+                Builder cls = classes.computeIfAbsent(suite.getAttribute("name"),
+                    n -> container("[class:" + n + "]", n.substring(n.lastIndexOf('.') + 1), n, start));
+                Instant at = start;
+                for (Element el : elements(suite)) {
+                    switch (local(el)) {
+                        case "testcase" -> {
+                            String method = el.getAttribute("name");
+                            String className = el.hasAttribute("classname") ? el.getAttribute("classname") : cls.className;
+                            Builder test = new Builder(cls.id + "/[test:" + method + "]", method, at);
+                            test.test = true;
+                            test.className = className;
+                            test.methodName = method.replaceAll("[(\\[].*", "");
+                            test.status = Status.SUCCESSFUL;
+                            for (Element r : elements(el)) {
+                                switch (local(r)) {
+                                    case "failure", "error" -> {
+                                        test.status = Status.FAILED;
+                                        test.reason = (r.getTextContent().isBlank() ? r.getAttribute("message") : r.getTextContent()).strip();
+                                    }
+                                    case "skipped" -> {
+                                        test.status = Status.SKIPPED;
+                                        test.reason = r.getAttribute("message").strip();
+                                    }
+                                    case "system-out" -> output(test, "stdout", r);
+                                    case "system-err" -> output(test, "stderr", r);
+                                    default -> { }
+                                }
+                            }
+                            at = at.plus(seconds(el.getAttribute("time")));
+                            test.end = at;
+                            cls.children.add(test);
+                        }
+                        case "system-out" -> output(cls, "stdout", el);
+                        case "system-err" -> output(cls, "stderr", el);
+                        default -> { }
+                    }
+                }
+                Instant end = start.plus(seconds(suite.getAttribute("time")));
+                cls.end = cls.end == null || end.isAfter(cls.end) ? end : cls.end;
+            }
+        }
+        Builder engine = container("[engine:junit]", "JUnit", "", classes.values().stream().map(b -> b.start)
+            .min(Instant::compareTo).orElse(Instant.EPOCH));
+        engine.children.addAll(classes.values());
+        for (Builder cls : classes.values()) {
+            cls.status = cls.children.stream().anyMatch(t -> t.status.bad()) ? Status.FAILED : Status.SUCCESSFUL;
+            engine.end = engine.end == null || cls.end.isAfter(engine.end) ? cls.end : engine.end;
+        }
+        engine.status = classes.values().stream().anyMatch(c -> c.status.bad()) ? Status.FAILED : Status.SUCCESSFUL;
+        List<Builder> roots = classes.isEmpty() ? List.of() : List.of(engine);
+        return new TestRun(name, dir, system, roots.stream().map(Builder::build).toList());
+    }
+
+    private static Builder container(String id, String name, String className, Instant start) {
+        Builder b = new Builder(id, name, start);
+        b.className = className;
+        b.status = Status.SUCCESSFUL;
+        return b;
+    }
+
+    private static void output(Builder b, String key, Element el) {
+        if (!el.getTextContent().isBlank()) {
+            b.entries.merge(key, el.getTextContent(), String::concat);
+        }
+    }
+
+    private static Duration seconds(String time) {
+        try {
+            return Duration.ofNanos(Math.round(Double.parseDouble(time.replace(",", "")) * 1e9));
+        } catch (NumberFormatException noTime) {
+            return Duration.ZERO;
+        }
+    }
+
+    private static Instant timestamp(String text) {
+        try {   // "2026-12-09T22:46:29" without a zone (Surefire, Gradle): taken as UTC
+            return java.time.LocalDateTime.parse(text).toInstant(java.time.ZoneOffset.UTC);
+        } catch (java.time.format.DateTimeParseException notLocal) {
+            try {
+                return Instant.parse(text);
+            } catch (java.time.format.DateTimeParseException noTime) {
+                return Instant.EPOCH;
+            }
+        }
+    }
+
+    private static TestRun openTestReporting(String name, Path xml, Document doc) {
         Map<String, String> system = new LinkedHashMap<>();
         Map<String, Builder> byId = new LinkedHashMap<>();
         List<Builder> roots = new ArrayList<>();
