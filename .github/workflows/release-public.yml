@@ -214,5 +214,6 @@ jobs:
         if: env.GRADLE_PUBLISH_KEY != '' && env.GRADLE_PUBLISH_SECRET != ''
         run: |
           set -euo pipefail
-          ./gradlew :th-tool-gradle-plugin:publishPlugins "-Pversion=$VERSION" "-Pcu.repo.ref=$VERSION"
+          ./gradlew :th-tool-gradle-plugin:publishPlugins :cu-reports-gradle-plugin:publishPlugins "-Pversion=$VERSION" "-Pcu.repo.ref=$VERSION"
           echo "### th-tool-gradle-plugin $VERSION: https://plugins.gradle.org/plugin/io.github.krm-demo.th-tool/$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "### cu-reports-gradle-plugin $VERSION: https://plugins.gradle.org/plugin/io.github.krm-demo.cu-reports/$VERSION" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,40 @@
+import org.gradle.plugin.compatibility.compatibility   // the declaration of compatibility of plugin-publish 2.1+
+
+// The Gradle plugin of our reports (id "io.github.krm-demo.cu-reports"): the test and coverage reports of any
+// project as single HTML pages without JavaScript, the same pages as on https://krm-demo.github.io/core-utils/main/.
+// It reads the ordinary JUnit XML of the Test tasks and the XML report of JaCoCo, so a project configures nothing.
+// The pages are written by core-utils-badges (JDK only), inside the Gradle JVM: no other JVM, no download.
+//
+// Published like the other modules (GitHub Packages, Maven Central: the jar and the plugin marker), and by
+// release-public to the Gradle Plugin Portal (./gradlew :cu-reports-gradle-plugin:publishPlugins), where
+//     plugins { id("io.github.krm-demo.cu-reports") version "<version>" }
+// finds it with no repository to declare.
+
+plugins {
+    `java-gradle-plugin`              // before the conventions: they leave the publications to it
+    id("cu.library-conventions")
+    alias(libs.plugins.plugin.publish)
+}
+
+description = "Gradle plugin of the core-utils reports: tests and JaCoCo coverage as single HTML pages without JavaScript, from the XML a build already writes"
+
+gradlePlugin {
+    website = "https://github.com/krm-demo/core-utils/tree/main/cu-reports-gradle-plugin"
+    vcsUrl = "https://github.com/krm-demo/core-utils"
+    plugins {
+        create("cuReports") {
+            id = "io.github.krm-demo.cu-reports"
+            implementationClass = "org.krmdemo.badges.gradle.CuReportsPlugin"
+            displayName = "cu-reports: test and coverage reports as single HTML pages without JavaScript"
+            description = project.description
+            tags = listOf("test", "report", "junit", "jacoco", "coverage", "html")
+            // every TestKit test runs with --configuration-cache
+            compatibility { features { configurationCache = true } }
+        }
+    }
+}
+
+dependencies {
+    implementation(project(":core-utils-badges"))
+    testImplementation(gradleTestKit())
+}
