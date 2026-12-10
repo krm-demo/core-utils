@@ -1,0 +1,112 @@
+package org.krmdemo.badges.gradle;
+
+import org.gradle.testkit.runner.BuildResult;
+import org.gradle.testkit.runner.GradleRunner;
+import org.gradle.testkit.runner.TaskOutcome;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The plugin in a real build (Gradle TestKit): a small Java project with a test that passes, one that fails and one
+ * that is disabled, measured by JaCoCo. Its JUnit comes from Maven Central, like in a user's build.
+ */
+class CuReportsPluginTest {
+
+    @TempDir
+    Path projectDir;
+
+    void write(String path, String text) throws IOException {
+        Path file = projectDir.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text, StandardCharsets.UTF_8);
+    }
+
+    void project(boolean jacoco, boolean failing) throws IOException {
+        write("settings.gradle.kts", "rootProject.name = \"calc\"");
+        write("build.gradle.kts", """
+            plugins {
+                java
+                %s
+                id("io.github.krm-demo.cu-reports")
+            }
+            repositories { mavenCentral() }
+            dependencies {
+                testImplementation(platform("org.junit:junit-bom:6.0.1"))
+                testImplementation("org.junit.jupiter:junit-jupiter")
+                testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+            }
+            tasks.test { useJUnitPlatform() }
+            """.formatted(jacoco ? "jacoco" : ""));
+        write("src/main/java/org/sample/Calc.java", """
+            package org.sample;
+            public class Calc {
+                public static int add(int a, int b) { return a + b; }
+                public static int div(int a, int b) { return b == 0 ? 0 : a / b; }
+            }
+            """);
+        write("src/test/java/org/sample/CalcTest.java", """
+            package org.sample;
+            import org.junit.jupiter.api.*;
+            class CalcTest {
+                @Test void adds() { System.out.println("2 + 3 = " + Calc.add(2, 3)); Assertions.assertEquals(5, Calc.add(2, 3)); }
+                @Test void divides() { Assertions.assertEquals(%d, Calc.div(6, 3)); }
+                @Test @Disabled("not yet") void later() { }
+            }
+            """.formatted(failing ? 3 : 2));
+    }
+
+    GradleRunner gradle(String... args) {
+        return GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
+            .withArguments(args).forwardOutput();
+    }
+
+    @Test
+    void testsAndCoverage() throws IOException {
+        project(true, false);
+        BuildResult result = gradle("test", "jacocoTestReport", "--configuration-cache").build();
+        assertThat(result.task(":cuTestReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(result.task(":cuCoverageReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(result.getOutput()).contains("The test report: file:").contains("The coverage report: file:");
+        String tests = Files.readString(projectDir.resolve("build/reports/cu-tests/index.html"));
+        assertThat(tests).startsWith("<!DOCTYPE html>").doesNotContain("<script").contains("<title>calc tests</title>")
+            .contains("3 tests: 2 passed, 0 failed, 1 skipped").contains("adds", "divides", "later", "2 + 3 = 5");
+        String coverage = Files.readString(projectDir.resolve("build/reports/cu-coverage/index.html"));
+        assertThat(coverage).startsWith("<!DOCTYPE html>").doesNotContain("<script").contains("<title>calc coverage</title>")
+            .contains("Calc.java").contains("a / b");
+
+        BuildResult again = gradle("test", "jacocoTestReport", "--configuration-cache").build();
+        assertThat(again.getOutput()).contains("Reusing configuration cache.");
+        assertThat(again.task(":cuTestReport").getOutcome()).as("nothing changed").isEqualTo(TaskOutcome.UP_TO_DATE);
+        assertThat(again.task(":cuCoverageReport").getOutcome()).isEqualTo(TaskOutcome.UP_TO_DATE);
+    }
+
+    @Test
+    void aFailedTestStillGetsItsReport() throws IOException {
+        project(false, true);
+        BuildResult result = gradle("test").buildAndFail();
+        assertThat(result.task(":cuTestReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(result.task(":cuCoverageReport")).as("no jacoco, no coverage task").isNull();
+        assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
+            .contains("3 tests: 1 passed, 1 failed, 1 skipped").contains("expected: &lt;3&gt; but was: &lt;2&gt;");
+    }
+
+    @Test
+    void theTitleCanBeChangedAndNoTestsGiveAnEmptyPage() throws IOException {
+        project(true, false);
+        write("build.gradle.kts", Files.readString(projectDir.resolve("build.gradle.kts")) + """
+            tasks.cuTestReport { title = "Calc: the tests"; expand = true }
+            """);
+        BuildResult result = gradle("cuTestReport", "cuCoverageReport").build();
+        assertThat(result.task(":cuCoverageReport").getOutcome()).as("no tests ran: no JaCoCo XML")
+            .isIn(TaskOutcome.SKIPPED, TaskOutcome.SUCCESS);
+        assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
+            .contains("<title>Calc: the tests</title>");
+    }
+}

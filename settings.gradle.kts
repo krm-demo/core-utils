@@ -23,4 +23,5 @@ include(
     "th-tool",             // command-line tool built on core-utils and Thymeleaf
     "th-tool-gradle-plugin", // th-tool in a Gradle build (Gradle Plugin Portal, id io.github.krm-demo.th-tool)
     "th-tool-maven-plugin",  // th-tool in a Maven build (Maven Central, goals th-tool:run, :process, :process-dir)
+    "cu-reports-gradle-plugin", // our test and coverage reports in any Gradle build (id io.github.krm-demo.cu-reports)
 )
