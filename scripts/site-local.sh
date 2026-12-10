@@ -73,6 +73,11 @@ if [ -d th-tool/build/headed/record ]; then
 else
   warn "the recordings (th-tool/build/headed/record)"
 fi
+# SVG and the viewport (examples/th-tool/viewport, task headViewport): only in a build that has it
+if [ -d th-tool/build/headed/viewport ]; then
+  cp -r th-tool/build/headed/viewport "$SITE/viewport"
+  echo '<li><b>SVG and the viewport</b>: <a href="viewport/index.html">a few SVGs in boxes you resize</a>, with the live size, the breakpoints that match and why (<code>@media</code>, <code>@container</code>, <code>viewBox</code>)</li>' >> "$INDEX"
+fi
 if [ -d "$SITE/th-tool/demo" ]; then
   echo '<li><b>demo tests</b>: <a href="th-tool/demo/index.html">every picture next to the template, JSON, Java or LaTeX that made it</a></li>' >> "$INDEX"
 else
