@@ -1,20 +1,517 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>core-utils: reports of main</title>
-<link rel="stylesheet" href="krm-kit/head.css"></head><body>
-<header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./">reports of main</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span>
-<a class="krm-aside" href="https://github.com/krm-demo/core-utils/commit/8df56b18ab4a821b28dc8efacfa3c526e9a5bd10">commit 8df56b18</a></div></header><ul>
-<li><b>core-utils-badges</b>: <a href="core-utils-badges/tests/">tests</a> (32 passed) · <a href="core-utils-badges/coverage/">coverage</a> (95.3%)</li>
-<li><b>core-utils-index</b>: <a href="core-utils-index/tests/">tests</a> (3 passed) · <a href="core-utils-index/coverage/">coverage</a> (93.7%)</li>
-<li><b>core-utils-javadoc</b>: <a href="core-utils-javadoc/tests/">tests</a> (12 passed) · <a href="core-utils-javadoc/coverage/">coverage</a> (100.0%)</li>
-<li><b>core-utils</b>: <a href="core-utils/tests/">tests</a> (444 passed) · <a href="core-utils/coverage/">coverage</a> (97.5%) · <a href="core-utils/apidocs/">JavaDoc</a></li>
-<li><b>cu-reports-gradle-plugin</b>: <a href="cu-reports-gradle-plugin/tests/">tests</a> (3 passed) · <a href="cu-reports-gradle-plugin/coverage/">coverage</a> (100.0%)</li>
-<li><b>cu-reports-maven-plugin</b>: <a href="cu-reports-maven-plugin/tests/">tests</a> (4 passed) · <a href="cu-reports-maven-plugin/coverage/">coverage</a> (100.0%)</li>
-<li><b>th-tool-gradle-plugin</b>: <a href="th-tool-gradle-plugin/tests/">tests</a> (45 passed, 3 skipped) · <a href="th-tool-gradle-plugin/coverage/">coverage</a> (87.9%)</li>
-<li><b>th-tool-maven-plugin</b>: <a href="th-tool-maven-plugin/tests/">tests</a> (45 passed, 3 skipped) · <a href="th-tool-maven-plugin/coverage/">coverage</a> (85.6%)</li>
-<li><b>th-tool</b>: <a href="th-tool/tests/">tests</a> (320 passed, 5 skipped) · <a href="th-tool/coverage/">coverage</a> (90.6%) · <a href="th-tool/apidocs/">JavaDoc</a></li>
-</ul><h2>th-tool demos</h2><ul>
-<li><b>test site</b>: <a href="th-test-site/processed/">processed</a> by th-tool from <a href="th-test-site/original/">the original templates</a></li>
-<li><b>gallery</b>: <a href="gallery/">plots and Euler&#39;s identity</a> from one JSON file, as HTML, <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered/README.md">Markdown</a> and SVG</li>
-<li><b>th-tool record</b>: pipes recorded and played back: <a href="record/git-log.html">git log</a> · <a href="record/gradle-build.html">a Gradle build</a> · <a href="record/ls-color.html">ls --color</a> · <a href="record/gradle-build.gif">a GIF</a> (<a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/record">all files</a>, <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay">every skin</a>)</li>
-<li><b>SVG and the viewport</b>: <a href="viewport/">a few SVGs in boxes you resize</a>, with the live size, the breakpoints that match and why (<code>@media</code>, <code>@container</code>, <code>viewBox</code>)</li>
-<li><b>demo tests</b>: <a href="th-tool/demo/">every picture next to the template, JSON, Java or LaTeX that made it</a></li>
-</ul></body></html>
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="th-tool">
+  <title>core-utils · Java utilities that draw, dump and document, and th-tool</title>
+  <meta name="description" content="core-utils and th-tool: what they are, the modules with the tests and coverage of the latest build of main, the demos, JavaDoc and how to get it">
+  <style>
+    :root { color-scheme: light dark;
+            --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --panel: #f6f8fa; --link: #0969da;
+            --accent: #8250df; --accent-bg: #fbefff; --note: #0969da; --important: #8250df; --warning: #9a6700;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --panel: #151b23; --link: #4493f8;
+              --accent: #ab7df8; --accent-bg: #2a1d40; --note: #4493f8; --important: #ab7df8; --warning: #d29922; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+    .krm-head { --krm-head-width: 68rem; }
+
+    nav.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+              backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    nav.top .wrap { display: flex; gap: 0.25rem 1.1rem; flex-wrap: wrap; padding-top: 0.5rem; padding-bottom: 0.5rem; font-size: 0.93rem; }
+    nav.top a { color: var(--muted); }
+    nav.top a:hover { color: var(--link); text-decoration: none; }
+    nav.top .ext { margin-left: auto; }
+
+    .hero { padding: 2rem 0 0.5rem; }
+    .hero .kicker { font: 600 0.8rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin: 0.4rem 0 0.75rem; }
+    .hero h1 code { font-family: var(--mono); }
+    .hero .version { font: 0.9rem var(--mono); color: var(--muted); }
+    .hero .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.1rem 0 0.5rem; }
+    .btn { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.95rem; color: var(--fg); background: var(--panel); font-weight: 500; }
+    .btn:hover { border-color: var(--link); text-decoration: none; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .readme > p:first-of-type, .readme > p:nth-of-type(2) { line-height: 1.9; }
+
+    h2 { font-size: 1.55rem; margin: 2.6rem 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+    h2 small { font-size: 0.9rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.9rem; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; background: var(--bg); display: flex; flex-direction: column; gap: 0.45rem; }
+    .card:hover { border-color: color-mix(in srgb, var(--link) 50%, var(--line)); }
+    .card h3 { margin: 0; font: 600 1rem var(--mono); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; flex: 1; }
+    .card .links { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font-size: 0.9rem; }
+    .stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font: 0.82rem var(--mono); }
+    .pill { display: inline-flex; border-radius: 4px; overflow: hidden; color: #fff; white-space: nowrap; }
+    .pill:hover { text-decoration: none; filter: brightness(1.08); }
+    .pill b, .pill span { padding: 0.1rem 0.45rem; }
+    .pill b { background: #555; font-weight: 500; }
+    .pill span { background: var(--c, #9f9f9f); }
+    .demo .icon { font-size: 1.4rem; line-height: 1; }
+
+    .readme h2 { scroll-margin-top: 3.2rem; }
+    .readme img { max-width: 100%; height: auto; }
+    .readme img[src^="https://img.shields.io"], .readme img[src*="/badge.svg"] { height: 20px; vertical-align: middle; }
+    .readme pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; overflow: auto; }
+    .readme code, .readme pre { font: 0.86rem/1.5 var(--mono); }
+    .readme :not(pre) > code { background: var(--panel); border-radius: 4px; padding: 0.1em 0.35em; }
+    .readme table { border-collapse: collapse; display: block; overflow-x: auto; margin: 0.8rem 0; }
+    .readme th, .readme td { border: 1px solid var(--line); padding: 0.4rem 0.75rem; text-align: left; vertical-align: top; }
+    .readme th { background: var(--panel); }
+    .readme li { margin: 0.3rem 0; }
+    .readme blockquote { margin: 1rem 0; padding: 0.4rem 1rem; border-left: 4px solid var(--line); color: var(--muted); }
+    .readme blockquote.alert { color: var(--fg); border-left-color: var(--note); }
+    .readme blockquote.alert-IMPORTANT { border-left-color: var(--important); }
+    .readme blockquote.alert-WARNING, .readme blockquote.alert-CAUTION { border-left-color: var(--warning); }
+    .readme .alert-title { font-weight: 600; text-transform: capitalize; margin-bottom: 0.2rem; }
+    .readme .alert-title { text-transform: lowercase; }
+    .readme .alert-title::first-letter { text-transform: uppercase; }
+    .readme blockquote.alert-IMPORTANT .alert-title { color: var(--important); }
+    .readme blockquote.alert-NOTE .alert-title, .readme blockquote.alert-TIP .alert-title { color: var(--note); }
+    .readme blockquote.alert-WARNING .alert-title, .readme blockquote.alert-CAUTION .alert-title { color: var(--warning); }
+
+    footer { margin-top: 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; padding: 1.2rem 0 2.5rem; }
+  </style>
+  <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page: the fonts of
+       krm-demo.org are not served to other sites; the skin follows the system's light/dark -->
+  <link rel="stylesheet" href="krm-kit/head.css">
+</head>
+<body>
+<header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
+  <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
+  <a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a>
+  <span class="krm-sep" aria-hidden="true">/</span>
+  <a class="krm-page" href="./">main</a>
+  <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
+</span>
+<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/f864db838143e8e41a81a1fa9b7ed2dee4f149fc">commit f864db83</a>
+  · 2026-12-10 21:19 UTC</span>
+</div></header>
+
+<nav class="top"><div class="wrap">
+  <a href="#modules">Modules</a>
+  <a href="#demos">Demos</a>
+  <a href="#get-it">Get it</a>
+  <a href="#what-it-can-do">What it can do</a>
+  <a href="#more">Docs</a>
+  <a href="#install-th-tool">Install th-tool</a>
+  <a class="ext" href="https://github.com/krm-demo/core-utils">GitHub</a>
+  <a href="https://krm-demo.github.io/core-utils/">Releases</a>
+  <a href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
+</div></nav>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">core-utils · th-tool · Java 21+</div>
+    <h1>Java utilities that draw, dump and document</h1>
+    <div class="version">main is <span>21.50-SNAPSHOT</span>: the reports below are of
+      <a href="https://github.com/krm-demo/core-utils/commit/f864db838143e8e41a81a1fa9b7ed2dee4f149fc">commit f864db83</a></div>
+    <div class="cta">
+      <a class="btn primary" href="#get-it">Get it</a>
+      <a class="btn" href="th-tool/demo/">Demo tests</a>
+      <a class="btn" href="gallery/">Gallery</a>
+      <a class="btn" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
+      <a class="btn" href="https://github.com/krm-demo/core-utils">Sources on GitHub</a>
+    </div>
+    <div class="readme">
+<!-- status: live, the color says how things are -->
+<p><a href="https://github.com/krm-demo/core-utils/actions/workflows/build.yml"><img src="https://github.com/krm-demo/core-utils/actions/workflows/build.yml/badge.svg" alt="build" /></a>
+<a href="https://krm-demo.github.io/core-utils/os-matrix/"><img src="https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/os-matrix/badge.json" alt="tested on Ubuntu, Red Hat, macOS, Windows" /></a>
+<a href="core-utils/tests/"><img src="https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json&amp;label=tests" alt="core-utils tests" /></a>
+<a href="core-utils/coverage/"><img src="https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json&amp;label=coverage" alt="core-utils coverage" /></a>
+<a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils"><img src="https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven" alt="Maven Central" /></a></p>
+<!-- where to go: a grey label, one color for each kind of place -->
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md"><img src="https://img.shields.io/badge/docs-th--tool_%26_cu_%C2%B7_structure-0969da?labelColor=555&amp;logo=markdown" alt="docs" /></a>
+<a href="https://krm-demo.github.io/core-utils/latest/core-utils/"><img src="https://img.shields.io/badge/JavaDoc-latest_release-5382a1?labelColor=555&amp;logo=openjdk" alt="JavaDoc" /></a>
+<a href="https://krm-demo.github.io/core-utils/"><img src="https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&amp;logo=github" alt="release catalog" /></a>
+<a href="th-tool/demo/"><img src="https://img.shields.io/badge/demo-sources_%E2%86%92_pictures-8250df?labelColor=555&amp;logo=svg" alt="demo tests" /></a>
+<a href="gallery/"><img src="https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_terminals-8250df?labelColor=555&amp;logo=svg" alt="gallery" /></a>
+<a href="https://github.com/krm-demo/th-tool-native"><img src="https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-d97a00?labelColor=555&amp;logo=homebrew" alt="native binaries" /></a>
+<a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md"><img src="https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-02303a?labelColor=555&amp;logo=gradle" alt="th-tool everywhere" /></a></p>
+<p><strong>Java utilities that draw, dump and document</strong>, and <strong>th-tool</strong>, a template tool built on them: plots like
+matplotlib in pure Java, LaTeX written once for SVG, HTML and Markdown, any object as colored JSON or YAML, and
+templates that call any utility through one variable, <code>cu</code>, with no Java code. Java 21 or newer.</p>
+<p><a href="examples/th-tool/gallery/rendered/parabola.svg"><img src="examples/th-tool/gallery/rendered/parabola.svg" width="49%" alt="The most beautiful parabola: y = x² − 2x − 3"></a>
+<a href="examples/th-tool/gallery/rendered/euler.svg"><img src="examples/th-tool/gallery/rendered/euler.svg" width="49%" alt="Euler's identity, every constant in its color"></a></p>
+<p>No fonts in any picture: every letter is a path (Latin Modern, the Computer Modern of LaTeX), laid out with LaTeX's own
+rules, so a formula looks like LaTeX in every browser, on GitHub and in any SVG viewer or editor. Words in any
+language, from one template: the same card <a href="examples/th-tool/gallery/rendered/euler.ru.svg">in Russian</a>
+(Тождество Эйлера).</p>
+<p>Every picture on this page and in the <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered">gallery</a> is made by the code shown next to it; the
+<a href="th-tool/demo/">demo tests</a> show dozens more, each next to its source.
+Docs and usage of every release: the <strong><a href="https://krm-demo.github.io/core-utils/">release catalog</a></strong>.</p>
+</div>
+  </section>
+
+  <section id="modules">
+    <h2>Modules <small>the tests and the coverage of this build, from the same files as the badges</small></h2>
+    <div class="grid">
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/core-utils">core-utils</a></h3>
+        <p>Java utilities: collectors and streams, files and resources, JSON with Jackson, Mono and Flux helpers, dumps of any object as JSON or YAML in text, ANSI, HTML or SVG, build and system info</p>
+        <div class="stats">
+          <a class="pill" href="core-utils/tests/" style="--c: #4c1"><b>tests</b><span>444 passed</span></a>
+          <a class="pill" href="core-utils/coverage/" style="--c: #4c1"><b>coverage</b><span>97.5%</span></a>
+        </div>
+        <div class="links">
+          <a href="core-utils/tests/">tests</a>
+          <a href="core-utils/coverage/">coverage</a>
+          <a href="core-utils/apidocs/">JavaDoc of main</a>
+          
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/core-utils-badges">core-utils-badges</a></h3>
+        <p>Badges and reports from build results: version, Maven Central, JUnit test results and JaCoCo coverage as shields.io links, Markdown, HTML or locally drawn SVG; the test and coverage reports as single HTML pages without JavaScript</p>
+        <div class="stats">
+          <a class="pill" href="core-utils-badges/tests/" style="--c: #4c1"><b>tests</b><span>32 passed</span></a>
+          <a class="pill" href="core-utils-badges/coverage/" style="--c: #4c1"><b>coverage</b><span>95.3%</span></a>
+        </div>
+        <div class="links">
+          <a href="core-utils-badges/tests/">tests</a>
+          <a href="core-utils-badges/coverage/">coverage</a>
+          
+          
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/core-utils-javadoc">core-utils-javadoc</a></h3>
+        <p>JavaDoc taglets: {@cu.src} links to sources on GitHub, {@cu.tested} shows test results, {@cu.img} images, {@cu.latex} LaTeX formulas, {@cu.dot} Graphviz graphs</p>
+        <div class="stats">
+          <a class="pill" href="core-utils-javadoc/tests/" style="--c: #4c1"><b>tests</b><span>12 passed</span></a>
+          <a class="pill" href="core-utils-javadoc/coverage/" style="--c: #4c1"><b>coverage</b><span>100.0%</span></a>
+        </div>
+        <div class="links">
+          <a href="core-utils-javadoc/tests/">tests</a>
+          <a href="core-utils-javadoc/coverage/">coverage</a>
+          
+          
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/core-utils-index">core-utils-index</a></h3>
+        <p>The @CU annotation and its annotation processor: an index of utility classes whose static methods th-tool templates call through the single variable &#39;cu&#39;</p>
+        <div class="stats">
+          <a class="pill" href="core-utils-index/tests/" style="--c: #4c1"><b>tests</b><span>3 passed</span></a>
+          <a class="pill" href="core-utils-index/coverage/" style="--c: #a3c51c"><b>coverage</b><span>93.7%</span></a>
+        </div>
+        <div class="links">
+          <a href="core-utils-index/tests/">tests</a>
+          <a href="core-utils-index/coverage/">coverage</a>
+          
+          
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a></h3>
+        <p>Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables</p>
+        <div class="stats">
+          <a class="pill" href="th-tool/tests/" style="--c: #4c1"><b>tests</b><span>320 passed, 5 skipped</span></a>
+          <a class="pill" href="th-tool/coverage/" style="--c: #a3c51c"><b>coverage</b><span>90.6%</span></a>
+        </div>
+        <div class="links">
+          <a href="th-tool/tests/">tests</a>
+          <a href="th-tool/coverage/">coverage</a>
+          <a href="th-tool/apidocs/">JavaDoc of main</a>
+          <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md">README</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/th-tool-gradle-plugin">th-tool-gradle-plugin</a></h3>
+        <p>Gradle plugin of th-tool: any command line of th-tool as a task, templates processed in a build, single-page JaCoCo coverage, build-info and runtime-info pages</p>
+        <div class="stats">
+          <a class="pill" href="th-tool-gradle-plugin/tests/" style="--c: #4c1"><b>tests</b><span>45 passed, 3 skipped</span></a>
+          <a class="pill" href="th-tool-gradle-plugin/coverage/" style="--c: #dfb317"><b>coverage</b><span>87.9%</span></a>
+        </div>
+        <div class="links">
+          <a href="th-tool-gradle-plugin/tests/">tests</a>
+          <a href="th-tool-gradle-plugin/coverage/">coverage</a>
+          
+          
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/th-tool-maven-plugin">th-tool-maven-plugin</a></h3>
+        <p>Maven plugin of th-tool: any command line of th-tool, templates and directories of templates processed in a Maven build</p>
+        <div class="stats">
+          <a class="pill" href="th-tool-maven-plugin/tests/" style="--c: #4c1"><b>tests</b><span>45 passed, 3 skipped</span></a>
+          <a class="pill" href="th-tool-maven-plugin/coverage/" style="--c: #dfb317"><b>coverage</b><span>85.6%</span></a>
+        </div>
+        <div class="links">
+          <a href="th-tool-maven-plugin/tests/">tests</a>
+          <a href="th-tool-maven-plugin/coverage/">coverage</a>
+          
+          
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/cu-reports-gradle-plugin">cu-reports-gradle-plugin</a></h3>
+        <p>Gradle plugin of the core-utils reports: tests and JaCoCo coverage as single HTML pages without JavaScript, from the XML a build already writes</p>
+        <div class="stats">
+          <a class="pill" href="cu-reports-gradle-plugin/tests/" style="--c: #4c1"><b>tests</b><span>3 passed</span></a>
+          <a class="pill" href="cu-reports-gradle-plugin/coverage/" style="--c: #4c1"><b>coverage</b><span>100.0%</span></a>
+        </div>
+        <div class="links">
+          <a href="cu-reports-gradle-plugin/tests/">tests</a>
+          <a href="cu-reports-gradle-plugin/coverage/">coverage</a>
+          
+          <a href="https://github.com/krm-demo/core-utils/blob/main/cu-reports-gradle-plugin/README.md">README</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3><a href="https://github.com/krm-demo/core-utils/tree/main/cu-reports-maven-plugin">cu-reports-maven-plugin</a></h3>
+        <p>Maven plugin of the core-utils reports: tests and JaCoCo coverage as single HTML pages without JavaScript, from the XML a build already writes</p>
+        <div class="stats">
+          <a class="pill" href="cu-reports-maven-plugin/tests/" style="--c: #4c1"><b>tests</b><span>4 passed</span></a>
+          <a class="pill" href="cu-reports-maven-plugin/coverage/" style="--c: #4c1"><b>coverage</b><span>100.0%</span></a>
+        </div>
+        <div class="links">
+          <a href="cu-reports-maven-plugin/tests/">tests</a>
+          <a href="cu-reports-maven-plugin/coverage/">coverage</a>
+          
+          <a href="https://github.com/krm-demo/core-utils/blob/main/cu-reports-maven-plugin/README.md">README</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <h2>Demos <small>made by th-tool and core-utils of this commit</small></h2>
+    <div class="grid">
+      <div class="card demo">
+        <h3><a href="th-tool/demo/">demo tests</a></h3>
+        <p>Every picture next to the template, JSON, Java or LaTeX that made it: plots, formulas, dumps and terminals.</p>
+        <div class="links"><a href="th-tool/demo/">open</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a href="gallery/">gallery</a></h3>
+        <p>Plots and Euler's identity from one JSON file, as HTML, Markdown and SVG, with no fonts: every letter is a path.</p>
+        <div class="links"><a href="gallery/">open</a><a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/gallery">sources</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a href="viewport/">SVG and the viewport</a></h3>
+        <p>A few SVGs in boxes you resize, with the live size, the breakpoints that match and why (<code>@media</code>, <code>@container</code>, <code>viewBox</code>).</p>
+        <div class="links"><a href="viewport/">open</a><a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/viewport">sources</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a href="record/gradle-build.html">th-tool record</a></h3>
+        <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
+        <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/gradle-build.gif">a GIF</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a href="th-test-site/processed/">test site</a></h3>
+        <p>A small site processed by th-tool of this commit from its original templates: layouts, fragments, Markdown.</p>
+        <div class="links"><a href="th-test-site/processed/">processed</a><a href="th-test-site/original/">the original templates</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a href="https://krm-demo.github.io/core-utils/os-matrix/">four systems</a></h3>
+        <p>What th-tool sees on Ubuntu, Red Hat, macOS and Windows, from the jars on a Maven repository, renewed after every push.</p>
+        <div class="links"><a href="https://krm-demo.github.io/core-utils/os-matrix/">open</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a href="https://krm-demo.github.io/core-utils/">release catalog</a></h3>
+        <p>Every internal and public release: its commits, JavaDoc, test and coverage reports, and the next one.</p>
+        <div class="links"><a href="https://krm-demo.github.io/core-utils/">releases</a><a href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc of the latest release</a></div>
+      </div>
+    </div>
+  </section>
+
+  <article class="readme"><h2 id="get-it">Get it</h2>
+<pre><code class="language-kotlin">dependencies {
+    implementation(&quot;io.github.krm-demo:core-utils:&lt;version&gt;&quot;)      // plots, LaTeX, dumps, utilities
+}
+</code></pre>
+<p>It brings Jackson, Apache Commons and Project Reactor on the versions it is tested with. th-tool needs nothing installed but
+<a href="https://www.jbang.dev/">JBang</a> (or a JDK); new to JBang? <a href="https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md">step by step, with what each command prints</a>:</p>
+<pre><code class="language-bash"># the whole help of th-tool, with examples
+jbang th-tool@krm-demo/core-utils --help
+
+# x² − 1
+jbang th-tool@krm-demo/core-utils eval 'cu.latex(&quot;x^2 - 1&quot;)'
+</code></pre>
+<blockquote class="alert alert-IMPORTANT"><p class="alert-title">IMPORTANT</p><p><strong>To get a newer release, add <code>--fresh</code> once.</strong> JBang remembers the version it found the first time and keeps
+running it; <code>--fresh</code> makes it look at Maven Central again:</p>
+<pre><code class="language-bash">jbang --fresh th-tool@krm-demo/core-utils --version   # now the newest release; later runs use it without --fresh
+</code></pre>
+</blockquote>
+<p>More one-liners (environment variables, <code>PATH</code> as YAML, a template into a file):
+<a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#th-tool-in-one-line">examples/README.md</a>.
+To have <code>th-tool</code> as a command, see <a href="#install-th-tool">Install th-tool</a> at the end.</p>
+<h2 id="what-it-can-do">What it can do</h2>
+<p>Each item links to its example in <strong><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md">examples/README.md</a></strong>, with the code and what it makes:</p>
+<ul>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#plots-like-matplotlib-in-pure-java"><strong>Plots like matplotlib, in pure Java</strong></a>: a function
+written the way people write it, its intercepts and extrema found and labelled, no fonts.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#latex-written-once-the-same-in-every-output"><strong>LaTeX written once, the same in every output</strong></a>:
+SVG, HTML, GitHub Markdown and plain text from one formula, without KaTeX.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#any-object-as-colored-json-or-yaml"><strong>Any object as colored JSON or YAML</strong></a>: in a terminal,
+in HTML, or as an SVG picture for a README.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay"><strong>A command recorded, as the terminal showed it</strong></a>:
+<code>cmd | th-tool record</code>, then an SVG, a PNG, a GIF for a mail, a page with a player, or <code>th-tool replay</code> in the
+terminal; in the window of macOS, Windows or a Linux web console (<a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/record">three real recordings</a>).</p>
+<p><img src="examples/th-tool/record/gradle-build-play.svg" alt="a Gradle build recorded by th-tool record, played back" /></p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#templates-with-no-java-code-one-variable-cu"><strong>Templates with no Java code</strong></a>: one variable,
+<code>cu</code>, with every utility, the environment and the system properties; whole sites from Markdown, data files and git.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#a-typo-is-easy-to-find"><strong>A typo is easy to find</strong></a>: every error at its line and column,
+with a &quot;did you mean&quot;.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#badges-and-javadoc-that-documents-itself"><strong>Badges and JavaDoc that documents itself</strong></a>:
+coverage and Maven Central badges, formulas and test counts in JavaDoc.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/reactive.md"><strong>Mono and Flux helpers</strong></a>: a recorded workload replayed in time, as recorded or faster,
+and a value later; the same JBang script with core-utils and without it.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#jbang-scripts"><strong>JBang scripts</strong></a>: core-utils from a single <code>.java</code> file.</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/cu-reports-gradle-plugin/README.md"><strong>Test and coverage reports for your project</strong></a>: one HTML page each, no
+JavaScript, like <a href="./">ours</a>, from the XML your build already writes: the
+Gradle plugin <code>io.github.krm-demo.cu-reports</code> or the <a href="https://github.com/krm-demo/core-utils/blob/main/cu-reports-maven-plugin/README.md">Maven plugin</a>
+<code>cu-reports-maven-plugin</code> (from 21.49).</p>
+</li>
+<li>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#tested-on-ubuntu-red-hat-macos-and-windows"><strong>Tested on Ubuntu, Red Hat, macOS and Windows</strong></a>:
+<a href="https://krm-demo.github.io/core-utils/os-matrix/">what th-tool sees on each system</a>, renewed after every push.</p>
+</li>
+</ul>
+<h2 id="more">More</h2>
+<ul>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/docs/structure.md">docs/structure.md</a>: the modules and their test and coverage badges, packages,
+dependencies, versions and releases</li>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/docs/build.md">docs/build.md</a>: how to build it: one module, one kind of test, reports, th-tool from the sources,
+the end-to-end tests through JBang</li>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md">th-tool/README.md</a>: the help of every command, examples, errors and the Java API;
+<a href="https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md">docs/jbang-installation.md</a>: JBang and th-tool step by step</li>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md">docs/th-tool.md</a>: th-tool and <code>cu</code> in detail, LaTeX in templates</li>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/docs/ansi-escape-sequences.md">docs/ansi-escape-sequences.md</a>: colored output of commands (ANSI escape
+sequences) explained, and turned into SVG pictures and HTML for documentation with <code>CuAnsi</code> and <code>th-tool ansi</code></li>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md">examples/README.md</a>: what core-utils and th-tool are for, an example of every use;
+<a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/gallery/rendered">the gallery</a>: plots and formulas from one JSON file</li>
+<li><a href="https://github.com/krm-demo/core-utils/blob/main/docs/how-it-is-built.md">docs/how-it-is-built.md</a>: how core-utils is built with AI coding agents: GitHub issues
+as tasks, parallel sessions under one set of rules, CI, releases approved by the owner;
+<a href="https://github.com/krm-demo/core-utils/blob/main/llms.txt">llms.txt</a>: an index of these docs for AI tools</li>
+</ul>
+<h2 id="license">License</h2>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/LICENSE">Apache License 2.0</a> © 2025-2026 krm-demo. See <a href="https://github.com/krm-demo/core-utils/blob/main/NOTICE">NOTICE</a> for bundled third-party files.</p>
+<h2 id="build">Build</h2>
+<p>A JDK 21 or newer is all you need (CI uses 25): <code>./gradlew</code> downloads Gradle and the libraries.</p>
+<pre><code class="language-bash">git clone https://github.com/krm-demo/core-utils.git &amp;&amp; cd core-utils
+./gradlew clean build                             # every module from scratch: compile, tests, JavaDoc, coverage (about a minute)
+./gradlew :core-utils:test                        # the unit tests of one module
+./gradlew :th-tool:run --args=&quot;eval 1 + 2&quot;        # th-tool from the sources
+</code></pre>
+<p>More (one kind of test, reports, the end-to-end tests through JBang): <a href="https://github.com/krm-demo/core-utils/blob/main/docs/build.md">docs/build.md</a>.</p>
+<h2 id="install-th-tool">Install th-tool</h2>
+<p><strong>Native binary</strong> (one file, no Java, starts in ~40 ms instead of ~570 ms), built from the jars on Maven Central by
+<a href="https://github.com/krm-demo/th-tool-native">krm-demo/th-tool-native</a>:</p>
+<table>
+<thead>
+<tr><th>System</th><th>Install</th></tr>
+</thead>
+<tbody>
+<tr><td>macOS, Linux with <a href="https://brew.sh">Homebrew</a></td><td><code>brew install krm-demo/native/th-tool</code> (<a href="https://github.com/krm-demo/homebrew-native">krm-demo/homebrew-native</a>)</td></tr>
+<tr><td>Windows with <a href="https://scoop.sh">Scoop</a></td><td><code>scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native</code>, then <code>scoop install krm-demo-native/th-tool</code> (<a href="https://github.com/krm-demo/scoop-native">krm-demo/scoop-native</a>)</td></tr>
+<tr><td>Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023</td><td><code>apt</code> or <code>dnf</code> from <a href="https://github.com/krm-demo/linux-native">krm-demo/linux-native</a></td></tr>
+<tr><td>any Linux or macOS</td><td><code>curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh</code></td></tr>
+</tbody>
+</table>
+<p><strong>On the JVM</strong> with <a href="https://www.jbang.dev/">JBang</a>, the same release from Maven Central:</p>
+<pre><code class="language-bash">curl -Ls https://sh.jbang.dev | bash -s - app setup   # only if `jbang version` says &quot;command not found&quot;; then open a new terminal
+jbang app install th-tool@krm-demo/core-utils          # the command th-tool, the newest release from Maven Central
+th-tool --version                                      # the check: &quot;th-tool 21.35.1&quot;, the build time and the Java
+</code></pre>
+<p>Or nothing installed but JBang: an alias, one line in the startup file of your shell, for bash and zsh
+<code>alias th-tool='jbang th-tool@krm-demo/core-utils'</code> (PowerShell and cmd.exe:
+<a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md#a-jbang-alias">th-tool/README.md, A JBang alias</a>). Next to the native binary, name it <code>th-tool-jvm</code>.</p>
+<p>To upgrade the installed command to a newer release, <code>--fresh</code> first, then install again over the old one:</p>
+<pre><code class="language-bash">jbang --fresh th-tool@krm-demo/core-utils --version    # JBang looks at Maven Central again: the newest release
+jbang app install --force th-tool@krm-demo/core-utils  # the command th-tool now runs it
+</code></pre>
+<p><strong>In a build or a workflow</strong>, with the same command line: the Gradle plugin <code>io.github.krm-demo.th-tool</code>, the Maven
+plugin <code>io.github.krm-demo:th-tool-maven-plugin</code>, and the GitHub Action <code>krm-demo/core-utils/.github/actions/th-tool</code>;
+every example of th-tool in each of these forms: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md">docs/th-tool-everywhere.md</a>.</p>
+<p>Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
+<a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md#install">th-tool/README.md, Install</a>. Every step, with what each command prints:
+<a href="https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md">docs/jbang-installation.md</a>.</p>
+<h2 id="use-th-tool-from-an-ai-agent">Use th-tool from an AI agent</h2>
+<p><a href="https://github.com/krm-demo/core-utils/blob/main/skills/th-tool/SKILL.md">skills/th-tool</a> is an <a href="https://agentskills.io">Agent Skill</a>: it teaches Claude Code,
+Codex, Gemini CLI, Copilot, Cursor and other agents to draw formulas and plots with th-tool and to render templates,
+from the examples of this repository, with a script that checks the result.</p>
+<table>
+<thead>
+<tr><th>Agent</th><th>Install</th></tr>
+</thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>/plugin marketplace add krm-demo/core-utils</code>, then <code>/plugin install th-tool@krm-demo</code> (Claude Code 2.1.275 or later: <code>/plugin install th-tool --marketplace krm-demo/core-utils</code>)</td></tr>
+<tr><td>any agent that reads skills</td><td><code>npx skills add krm-demo/core-utils --skill th-tool</code></td></tr>
+<tr><td>claude.ai</td><td>upload <code>th-tool-&lt;version&gt;.skill</code> (a zip of the skill) from a <a href="https://github.com/krm-demo/core-utils/releases">release</a> as a skill in the settings</td></tr>
+</tbody>
+</table>
+<p>Its references (every command, every example with its output, the gallery) are generated from the help and the
+examples, and the tests fail when they are stale: <code>./gradlew :th-tool:updateDocs</code>.</p>
+<h2 id="building-on-a-corporate-laptop">Building on a corporate laptop</h2>
+<p>Behind a corporate Artifactory, with only part of the internet, the build needs a few switches. None of them changes
+a file: put them into <code>~/.gradle/gradle.properties</code> once, or pass them as <code>-P...</code> (all of them: <code>settings.gradle.kts</code>).</p>
+<table>
+<thead>
+<tr><th>Property</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cu.repo.url=&lt;url&gt;</code></td><td>one Maven repository (an Artifactory &quot;virtual&quot; one, which proxies Maven Central and the Gradle Plugin Portal) instead of both, for the build, <code>build-logic</code> and the TestKit tests; <code>cu.repo.username</code> and <code>cu.repo.password</code> when it asks for a login. Not needed when an init script in <code>~/.gradle/init.d</code> already points Gradle at the mirror</td></tr>
+<tr><td><code>cu.plugins=false</code></td><td>leaves out the Gradle and Maven plugins of th-tool and cu-reports and their tests (they need <code>com.gradle.plugin-publish</code>, <code>org.gradlex.maven-plugin-development</code>, the Maven API, and run Gradle TestKit and your <code>mvn</code>)</td></tr>
+<tr><td><code>cu.javadoc.jdkLink=</code></td><td>empty: JavaDoc without links to the JDK API, which javadoc would fetch from docs.oracle.com and fail without it</td></tr>
+<tr><td><code>cu.version.&lt;name&gt;=&lt;version&gt;</code></td><td>another version of any entry of <code>gradle/libs.versions.toml</code>, like <code>cu.version.jackson=2.21.0</code>, when the mirror has not got the newest one yet</td></tr>
+</tbody>
+</table>
+<p>Also worth knowing:</p>
+<ul>
+<li><code>./gradlew</code> first downloads Gradle itself from services.gradle.org (the version in <code>gradle/wrapper/gradle-wrapper.properties</code>).
+If that host is closed, run an installed Gradle of the same major version (<code>gradle build ...</code>) instead.</li>
+<li><code>build-logic</code> is compiled by the Kotlin compiler of that Gradle (<code>org.jetbrains.kotlin:*</code>): the mirror must have it.</li>
+<li>A JDK 21 is enough. JVM notes on standard error such as <code>Picked up JAVA_TOOL_OPTIONS</code> (a corporate truststore or
+proxy) and a global <code>commit.gpgSign</code> in <code>~/.gitconfig</code> do not fail the tests.</li>
+<li>th-tool reads the git history: clone the whole repository (with tags), not <code>--depth 1</code>.</li>
+</ul>
+<p>The reports of the build (tests, coverage, JavaDoc, the th-tool demos), as on
+https://krm-demo.github.io/core-utils/main/, on your machine in <code>build/site/</code>, opened straight from the disk:</p>
+<pre><code class="language-bash">scripts/site-local.sh -Pcu.plugins=false -Pcu.javadoc.jdkLink=    # ./gradlew pages, then build/site
+open build/site/index.html                                         # Linux: xdg-open, Windows: start
+</code></pre>
+</article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    th-tool rendered this page from <a href="https://github.com/krm-demo/core-utils/blob/main/README.md">README.md</a> and the reports of
+    this build, with <a href="https://github.com/krm-demo/core-utils/blob/main/site/th-templates/main-index.html.th">a template</a>
+    (<a href="https://github.com/krm-demo/core-utils/blob/main/scripts/main-index.sh">scripts/main-index.sh</a>). For AI tools:
+    <a href="https://krm-demo.github.io/core-utils/llms.txt">llms.txt</a>. Apache License 2.0 © 2025-2026 krm-demo.
+  </div>
+</footer>
+
+</body>
+</html>
