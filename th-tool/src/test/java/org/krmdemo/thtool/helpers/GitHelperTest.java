@@ -110,7 +110,8 @@ public class GitHelperTest {
         System.out.println("countWorking = " + countWorking);
         System.out.println("countTechnical = " + countTechnical);
 
-        List<CommitInfo> technicalCommits = commitsByCommiterName.get(CommitInfo.TECH_COMMITTER_NAME);
+        // none in a shallow clone, or in a fork without the release bot
+        List<CommitInfo> technicalCommits = commitsByCommiterName.getOrDefault(CommitInfo.TECH_COMMITTER_NAME, List.of());
         assertThat(technicalCommits.size()).isEqualTo(countTechnical);
     }
 }

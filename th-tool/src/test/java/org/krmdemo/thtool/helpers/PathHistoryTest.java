@@ -36,7 +36,8 @@ public class PathHistoryTest {
         Files.createDirectories(path.getParent());
         Files.writeString(path, text);
         git.add().addFilepattern(".").call();
-        return git.commit().setMessage("change " + file).setAuthor(at(isoInstant)).setCommitter(at(isoInstant)).call();
+        return git.commit().setMessage("change " + file).setAuthor(at(isoInstant)).setCommitter(at(isoInstant))
+            .setSign(false).call();   // a global commit.gpgSign (ssh, say) must not reach this test repository
     }
 
     @Test
@@ -47,7 +48,7 @@ public class PathHistoryTest {
             git.tag().setName("draft").setObjectId(created).setAnnotated(false).call();        // not a v* tag
             commit(git, "2026-11-19T10:00:00Z", "docs/fft.en.md", "# FFT");
             RevCommit released = commit(git, "2026-11-20T10:00:00Z", "docs/other.md", "# Other");
-            git.tag().setName("v1.0.0").setObjectId(released).setTagger(at("2026-11-21T10:00:00Z")).call();
+            git.tag().setName("v1.0.0").setObjectId(released).setTagger(at("2026-11-21T10:00:00Z")).setSigned(false).call();
             RevCommit later = commit(git, "2026-11-22T10:00:00Z", "docs/fft.ru.md", "# БПФ");
             git.tag().setName("v1.1.0").setObjectId(later).setAnnotated(false).call();      // lightweight, later
             commit(git, "2026-11-23T10:00:00Z", "README.md", "readme");
