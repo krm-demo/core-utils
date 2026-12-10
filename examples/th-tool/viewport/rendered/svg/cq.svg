@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="vp-cq" viewBox="0 0 480 300" width="480" height="300" role="img"
+     aria-label="A gauge with three levels of detail, chosen by the width of the box around it (container queries)"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Container tiers: @container asks the box around the picture, not the window</title>
+<!--
+  The same idea as tiers.svg, but with container queries: the rules ask the nearest ancestor that is a container
+  named "vpbox" (container-type on an element of the page). Inline in a page, the picture follows that box, whatever
+  the window. In an <img> it has no ancestors at all, so no rule matches and the fallback group stays.
+-->
+<style>
+#vp-cq { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --track: #d1d9e0; --a: #2ca02c; --warn: #d62728; --tag: #8250df; }
+@media (prefers-color-scheme: dark) { #vp-cq { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --track: #3d444d; --a: #56d364; --warn: #ff7b72; --tag: #a371f7; } }
+#vp-cq .c { display: none; }
+#vp-cq .c-none { display: inline; }
+@container vpbox (width &lt; 240px) { #vp-cq .c-none { display: none; } #vp-cq .c-s { display: inline; } }
+@container vpbox (240px &lt;= width &lt; 400px) { #vp-cq .c-none { display: none; } #vp-cq .c-m { display: inline; } }
+@container vpbox (width >= 400px) { #vp-cq .c-none { display: none; } #vp-cq .c-l { display: inline; } }
+#vp-cq .bg { fill: var(--bg); }
+#vp-cq .ink { fill: var(--ink); } #vp-cq .soft { fill: var(--soft); }
+#vp-cq .track { fill: none; stroke: var(--track); stroke-width: 34; stroke-linecap: round; }
+#vp-cq .val { fill: none; stroke: var(--a); stroke-width: 34; stroke-linecap: round; }
+#vp-cq .tag rect { fill: var(--tag); } #vp-cq .tag text { fill: #fff; font-weight: 600; }
+#vp-cq .warn rect { fill: var(--warn); }
+</style>
+<rect class="bg" width="480" height="300" rx="14"/>
+
+<!-- no container matched (an <img>, or no container named vpbox around it) -->
+<g class="c c-none">
+  <g class="warn tag"><rect x="30" y="40" width="420" height="220" rx="18"/>
+    <text x="240" y="125" font-size="40" text-anchor="middle">no container</text>
+    <text x="240" y="185" font-size="26" text-anchor="middle">@container matched nothing:</text>
+    <text x="240" y="222" font-size="26" text-anchor="middle">the fallback is shown</text></g>
+</g>
+
+<!-- S: the number only -->
+<g class="c c-s">
+  <text class="ink" x="240" y="200" font-size="150" font-weight="700" text-anchor="middle">72</text>
+  <g class="tag"><rect x="350" y="16" width="110" height="70" rx="12"/><text x="405" y="66" font-size="48" text-anchor="middle">S</text></g>
+</g>
+
+<!-- M: the gauge and the number -->
+<g class="c c-m">
+  <path class="track" d="M110,240 A130,130 0 0 1 370,240"/>
+  <path class="val" d="M110,240 A130,130 0 0 1 320,140"/>
+  <text class="ink" x="240" y="236" font-size="80" font-weight="700" text-anchor="middle">72</text>
+  <g class="tag"><rect x="16" y="16" width="190" height="50" rx="10"/><text x="111" y="51" font-size="28" text-anchor="middle">M · 240–399</text></g>
+</g>
+
+<!-- L: the gauge, the number, the scale and the caption -->
+<g class="c c-l">
+  <path class="track" d="M110,230 A130,130 0 0 1 370,230"/>
+  <path class="val" d="M110,230 A130,130 0 0 1 320,130"/>
+  <text class="ink" x="240" y="222" font-size="64" font-weight="700" text-anchor="middle">72%</text>
+  <text class="soft" x="100" y="276" font-size="20" text-anchor="middle">0</text>
+  <text class="soft" x="380" y="276" font-size="20" text-anchor="middle">100</text>
+  <text class="soft" x="240" y="276" font-size="20" text-anchor="middle">disk used, /var</text>
+  <g class="tag"><rect x="16" y="16" width="150" height="40" rx="10"/><text x="91" y="44" font-size="22" text-anchor="middle">L · ≥ 400</text></g>
+</g>
+</svg>

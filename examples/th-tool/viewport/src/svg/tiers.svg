@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="vp-tiers" viewBox="0 0 640 400" width="640" height="400" role="img"
+     aria-label="Monthly sales: four levels of detail, chosen by the width the picture is shown at"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Width tiers: one file, four levels of detail by @media (width)</title>
+<!--
+  One picture, four tiers. Every tier is a group of class "tier"; the @media rules below show the one that fits the
+  WIDTH OF THE VIEWPORT OF THIS SVG:
+    in an <img> or an <object>   the width of the image itself (the SVG is a document of its own);
+    inline in an HTML page       the width of the browser window (the SVG is a part of the page).
+  Every rule is written under the id of the root (#vp-tiers), so inline it styles only this picture.
+-->
+<style>
+#vp-tiers { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --line: #d1d9e0; --a: #1f77b4; --tag: #8250df; }
+@media (prefers-color-scheme: dark) { #vp-tiers { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --line: #3d444d; --a: #58a6ff; --tag: #a371f7; } }
+#vp-tiers .tier { display: none; }
+@media (max-width: 119.98px) { #vp-tiers .t-xs { display: inline; } }
+@media (min-width: 120px) and (max-width: 279.98px) { #vp-tiers .t-s { display: inline; } }
+@media (min-width: 280px) and (max-width: 479.98px) { #vp-tiers .t-m { display: inline; } }
+@media (min-width: 480px) { #vp-tiers .t-l { display: inline; } }
+#vp-tiers .bg { fill: var(--bg); }
+#vp-tiers .bar { fill: var(--a); }
+#vp-tiers .ink { fill: var(--ink); }
+#vp-tiers .soft { fill: var(--soft); }
+#vp-tiers .axis { stroke: var(--line); stroke-width: 2; }
+#vp-tiers .tag rect { fill: var(--tag); }
+#vp-tiers .tag text { fill: #fff; font-weight: 600; }
+</style>
+<rect class="bg" width="640" height="400" rx="16"/>
+
+<!-- XS, narrower than 120px: three fat bars and the name of the tier, drawn huge (scale below 0.19) -->
+<g class="tier t-xs">
+  <rect class="bar" x="70" y="230" width="130" height="150" rx="10"/>
+  <rect class="bar" x="255" y="160" width="130" height="220" rx="10"/>
+  <rect class="bar" x="440" y="70" width="130" height="310" rx="10"/>
+  <g class="tag"><rect x="20" y="20" width="250" height="150" rx="20"/><text x="145" y="135" font-size="130" text-anchor="middle">XS</text></g>
+</g>
+
+<!-- S, 120px to 279.98px: one big number and a sparkline -->
+<g class="tier t-s">
+  <text class="ink" x="40" y="230" font-size="150" font-weight="700">+42%</text>
+  <polyline points="40,360 140,330 240,345 340,300 440,280 600,250" fill="none" stroke="var(--a)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="tag"><rect x="440" y="20" width="180" height="100" rx="16"/><text x="530" y="95" font-size="80" text-anchor="middle">S</text></g>
+</g>
+
+<!-- M, 280px to 479.98px: six bars on an axis, no words -->
+<g class="tier t-m">
+  <line class="axis" x1="40" y1="350" x2="600" y2="350"/>
+  <rect class="bar" x="60"  y="250" width="70" height="100" rx="6"/>
+  <rect class="bar" x="150" y="200" width="70" height="150" rx="6"/>
+  <rect class="bar" x="240" y="230" width="70" height="120" rx="6"/>
+  <rect class="bar" x="330" y="160" width="70" height="190" rx="6"/>
+  <rect class="bar" x="420" y="130" width="70" height="220" rx="6"/>
+  <rect class="bar" x="510" y="90"  width="70" height="260" rx="6"/>
+  <g class="tag"><rect x="40" y="20" width="250" height="60" rx="12"/><text x="165" y="64" font-size="40" text-anchor="middle">M · 280–479px</text></g>
+</g>
+
+<!-- L, 480px and wider: the title, the values, the months -->
+<g class="tier t-l">
+  <text class="ink" x="40" y="56" font-size="28" font-weight="600">Sales per month, thousands</text>
+  <line class="axis" x1="40" y1="340" x2="600" y2="340"/>
+  <g font-size="18" text-anchor="middle">
+    <rect class="bar" x="60"  y="240" width="70" height="100" rx="6"/><text class="ink" x="95"  y="230">10</text><text class="soft" x="95"  y="366">Jan</text>
+    <rect class="bar" x="150" y="190" width="70" height="150" rx="6"/><text class="ink" x="185" y="180">15</text><text class="soft" x="185" y="366">Feb</text>
+    <rect class="bar" x="240" y="220" width="70" height="120" rx="6"/><text class="ink" x="275" y="210">12</text><text class="soft" x="275" y="366">Mar</text>
+    <rect class="bar" x="330" y="150" width="70" height="190" rx="6"/><text class="ink" x="365" y="140">19</text><text class="soft" x="365" y="366">Apr</text>
+    <rect class="bar" x="420" y="120" width="70" height="220" rx="6"/><text class="ink" x="455" y="110">22</text><text class="soft" x="455" y="366">May</text>
+    <rect class="bar" x="510" y="80"  width="70" height="260" rx="6"/><text class="ink" x="545" y="70">26</text><text class="soft" x="545" y="366">Jun</text>
+  </g>
+  <g class="tag"><rect x="470" y="20" width="150" height="44" rx="10"/><text x="545" y="50" font-size="22" text-anchor="middle">L · ≥ 480px</text></g>
+</g>
+</svg>

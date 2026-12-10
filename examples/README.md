@@ -13,6 +13,7 @@ zsh, through JBang, on [Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-re
 - [JBang scripts](#jbang-scripts): core-utils from a single `.java` file
 - [Mono and Flux](reactive.md): a recorded workload replayed in time, a value later; with core-utils and without it
 - [The gallery](#the-gallery): plots and formulas from one JSON file
+- [SVG and the viewport](#svg-and-the-viewport): what a picture sees at every size, and why it looks so
 - [Tested on Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-red-hat-macos-and-windows): what th-tool sees on each
 
 ## th-tool in one line
@@ -165,6 +166,13 @@ th-tool into Markdown, an HTML page and standalone SVG images. Each picture has 
 
 <a href="th-tool/gallery/rendered/euler.svg"><img src="th-tool/gallery/rendered/euler.svg" width="49%" alt="Euler's identity, every constant in its color"></a>
 <a href="th-tool/gallery/rendered/sigmoids.svg"><img src="th-tool/gallery/rendered/sigmoids.svg" width="49%" alt="Sigmoid functions"></a>
+
+## SVG and the viewport
+
+[`th-tool/viewport`](th-tool/viewport): a few SVGs in boxes you resize, [live on GitHub Pages](https://krm-demo.github.io/core-utils/main/viewport/).
+Each section shows the size the picture sees (the box for an `<img>`, the window for an inline `<svg>`), which of its
+`@media` and `@container` rules match now and why, where the next breakpoint is, and the scale of its `viewBox`.
+th-tool puts every SVG file into the one HTML page with `th:replace`.
 
 ## Tested on Ubuntu, Red Hat, macOS and Windows
 

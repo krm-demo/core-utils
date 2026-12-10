@@ -171,6 +171,18 @@ val headGallery = tasks.register<AddKrmHead>("headGallery") {
     dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
     into = layout.buildDirectory.dir("headed/gallery")
 }
+// the viewport demo (examples/th-tool/viewport/rendered, checked by ViewportExampleTest): main-pages.yml puts
+// build/headed/viewport on /main/viewport/
+val headViewport = tasks.register<AddKrmHead>("headViewport") {
+    description = "The viewport demo (SVG and the viewport) with the krm-demo.org header, in build/headed/viewport"
+    group = "documentation"
+    from = rootProject.layout.projectDirectory.dir("examples/th-tool/viewport/rendered")
+    kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
+    projectName = "core-utils"
+    projectHome = "https://krm-demo.github.io/core-utils/"
+    page = "svg viewport"
+    into = layout.buildDirectory.dir("headed/viewport")
+}
 val headRecord = tasks.register<AddKrmHead>("headRecord") {
     description = "The recordings of th-tool record (examples/th-tool/record) with the krm-demo.org header, in build/headed/record"
     group = "documentation"
@@ -183,7 +195,7 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
 }
 tasks.named<Sync>("pages") {
     from(headDemo) { into("demo") }
-    dependsOn(headGallery, headRecord)
+    dependsOn(headGallery, headRecord, headViewport)
 }
 
 tasks.named<JavaExec>("run") {
