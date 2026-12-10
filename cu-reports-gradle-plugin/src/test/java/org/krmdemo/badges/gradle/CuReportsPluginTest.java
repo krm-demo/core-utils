@@ -28,8 +28,21 @@ class CuReportsPluginTest {
         Files.writeString(file, text, StandardCharsets.UTF_8);
     }
 
+    /**
+     * The JaCoCo agent of this test JVM, for the Gradle daemon of TestKit: the plugin runs there, and its coverage
+     * goes into build/jacoco/testkit.exec (which jacocoTestReport of this module reads). Empty without the agent.
+     */
+    static String jacocoJvmArgs() {
+        return java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+            .filter(arg -> arg.startsWith("-javaagent:") && arg.contains("jacoco"))
+            .map(arg -> arg.replaceAll("destfile=[^,]*", "destfile=" + Path.of("build/jacoco/testkit.exec").toAbsolutePath()
+                .toString().replace('\\', '/')) + (arg.contains("append=") ? "" : ",append=true"))
+            .findFirst().orElse("");
+    }
+
     void project(boolean jacoco, boolean failing) throws IOException {
         write("settings.gradle.kts", "rootProject.name = \"calc\"");
+        write("gradle.properties", "org.gradle.jvmargs=" + jacocoJvmArgs().replace("\\", "/") + "\n");
         write("build.gradle.kts", """
             plugins {
                 java

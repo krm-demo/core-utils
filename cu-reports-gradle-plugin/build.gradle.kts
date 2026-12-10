@@ -38,3 +38,13 @@ dependencies {
     implementation(project(":core-utils-badges"))
     testImplementation(gradleTestKit())
 }
+
+// the plugin runs in the Gradle daemon of TestKit: its tests give it the JaCoCo agent of the test JVM, writing
+// build/jacoco/testkit.exec, which the coverage of this module adds to that of the test JVM
+tasks.jacocoTestReport {
+    executionData.from(layout.buildDirectory.file("jacoco/testkit.exec"))
+}
+tasks.test {
+    val testkitExec = layout.buildDirectory.file("jacoco/testkit.exec")
+    doFirst { testkitExec.get().asFile.delete() }   // the agent appends: start every run from nothing
+}

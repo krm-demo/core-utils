@@ -37,7 +37,22 @@ class ThToolPluginTest {
             "}"));
         script.addAll(Arrays.asList(lines));
         write("settings.gradle.kts", "rootProject.name = \"demo\"");
+        write("gradle.properties", jacocoGradleProperties());
         write("build.gradle.kts", String.join("\n", script));
+    }
+
+    /**
+     * The JaCoCo agent of this test JVM, for the Gradle daemon of TestKit as gradle.properties: the plugin runs there,
+     * and its coverage goes into build/jacoco/testkit.exec (which jacocoTestReport of this module reads). No agent:
+     * an empty file.
+     */
+    static String jacocoGradleProperties() {
+        return java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+            .filter(arg -> arg.startsWith("-javaagent:") && arg.contains("jacoco"))
+            .map(arg -> arg.replaceAll("destfile=[^,]*", "destfile=" + Path.of("build/jacoco/testkit.exec").toAbsolutePath())
+                + (arg.contains("append=") ? "" : ",append=true"))
+            .map(arg -> "org.gradle.jvmargs=" + arg.replace('\\', '/') + "\n")
+            .findFirst().orElse("");
     }
 
     void write(String path, String text) throws IOException {
@@ -84,6 +99,7 @@ class ThToolPluginTest {
         // build/test-repo, the libraries from Maven Central), in a project without the "java" plugin
         String repo = Path.of(System.getProperty("test-repo")).toUri().toString();
         write("settings.gradle.kts", "rootProject.name = \"demo\"");
+        write("gradle.properties", jacocoGradleProperties());
         write("build.gradle.kts", String.join("\n",
             "plugins {",
             "    id(\"io.github.krm-demo.th-tool\")",

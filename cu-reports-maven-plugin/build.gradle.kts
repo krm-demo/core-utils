@@ -49,3 +49,13 @@ tasks.test {
         listOf("-Dtest-repo=" + repo.get(), "-Dtest-m2=" + mavenLocal.get(), "-Dplugin-version=" + pluginVersion)
     })
 }
+
+// the plugin runs in the Maven JVM of the tests with mvn: they give it the JaCoCo agent of the test JVM, writing
+// build/jacoco/mvn.exec, which the coverage of this module adds to that of the test JVM
+tasks.jacocoTestReport {
+    executionData.from(layout.buildDirectory.file("jacoco/mvn.exec"))
+}
+tasks.test {
+    val mvnExec = layout.buildDirectory.file("jacoco/mvn.exec")
+    doFirst { mvnExec.get().asFile.delete() }   // the agent appends: start every run from nothing
+}
