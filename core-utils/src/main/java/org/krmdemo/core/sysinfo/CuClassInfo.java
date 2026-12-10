@@ -11,6 +11,11 @@ import java.util.Optional;
 
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 
+/**
+ * Where a class comes from: its name, the location of its {@code .class} file and the {@link JarFileInfo jar}
+ * it is packed in, with the Maven projects of that jar.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
+ */
 @JsonPropertyOrder(alphabetic = true)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public record CuClassInfo(

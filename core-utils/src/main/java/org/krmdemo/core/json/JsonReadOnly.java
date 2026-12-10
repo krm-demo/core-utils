@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
  * parameters, fields (also behind a getter), builders ({@code @JsonDeserialize(builder = ...)}, Lombok's
  * {@code @Jacksonized}) and {@code @JsonIgnore} count as Jackson counts them. Nothing is read-only in a type with its
  * own deserializer (Jackson cannot know what it reads) or a {@code @JsonAnySetter} (it reads any name).</p>
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public final class JsonReadOnly {
 

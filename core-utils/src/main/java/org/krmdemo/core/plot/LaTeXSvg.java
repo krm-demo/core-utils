@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  * {@code C0 ... C9}; GitHub renders the same {@code \color} in Markdown math, so one formula colors all outputs.
  * <p>
  * Anything else is shown as written, so a label never disappears.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested LaTeXCommandsTest}</p>
  */
 @CU
 public final class LaTeXSvg {

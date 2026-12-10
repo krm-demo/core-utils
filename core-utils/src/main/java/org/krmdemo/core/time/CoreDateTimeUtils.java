@@ -23,6 +23,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+/**
+ * Parsing of date-time values in the forms that logs and JSON carry (an ISO instant, epoch seconds, the parts of
+ * {@link DateTimeParts}, any of them), the zone offset of the system, and a Jackson module for {@link DateTimeParts}.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
+ */
 @CU
 public class CoreDateTimeUtils {
 

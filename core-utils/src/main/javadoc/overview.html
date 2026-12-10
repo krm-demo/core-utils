@@ -1,19 +1,58 @@
 <body>
-<p><b>core-utils</b> - small, dependable helpers around core Java: collectors for sorted and linked collections,
-files and classpath resources, JSON with Jackson, and dumps of any object as JSON or YAML in plain text,
-ANSI colors, HTML or SVG.</p>
+<p><b>core-utils</b>: Java utilities that draw, dump and document. Plots like matplotlib in pure Java, LaTeX written
+once for SVG, HTML and Markdown, any object as colored JSON or YAML, and small, dependable helpers around core Java.
+Java 21 or newer.</p>
 
+<h2>Get it</h2>
 <pre>
 dependencies {
     implementation("io.github.krm-demo:core-utils:&lt;version&gt;")
 }
 </pre>
-
-<p>The quickest way to try it is <a href="https://www.jbang.dev/">JBang</a>:</p>
+<p>It brings Jackson, Apache Commons and Project Reactor on the versions it is tested with. The quickest way to try it
+is <a href="https://www.jbang.dev/">JBang</a>:</p>
 <pre>
 jbang --deps io.github.krm-demo:core-utils:RELEASE --code 'org.krmdemo.core.dump.CuDump.json(System.getenv()).print(System.out)'
 </pre>
 
-<p>Sources, releases and the release catalog:
-<a href="https://github.com/krm-demo/core-utils">github.com/krm-demo/core-utils</a>.</p>
+<h2>What it can do</h2>
+<ul>
+  <li><b>Plots like matplotlib, in pure Java</b> ({@link org.krmdemo.core.plot.CuPlot}): a function written the way
+      people write it, its intercepts and extrema found and labelled, no fonts;
+      <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#plots-like-matplotlib-in-pure-java">example</a>.</li>
+  <li><b>LaTeX written once, the same in every output</b> ({@link org.krmdemo.core.plot.LaTeX}): SVG, HTML, GitHub
+      Markdown and plain text from one formula, without KaTeX;
+      <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#latex-written-once-the-same-in-every-output">example</a>.</li>
+  <li><b>Any object as colored JSON or YAML</b> ({@link org.krmdemo.core.dump.CuDump}): in a terminal, in HTML, or
+      as an SVG picture for a README;
+      <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#any-object-as-colored-json-or-yaml">example</a>.</li>
+  <li><b>A command recorded, as the terminal showed it</b> ({@link org.krmdemo.core.dump.CuAnsi},
+      {@link org.krmdemo.core.dump.CuRecorder}): SVG, PNG, an animated GIF or a page with a player;
+      <a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/record">three real recordings</a>.</li>
+  <li><b>Mono and Flux helpers</b> ({@link org.krmdemo.core.reactive}): a recorded workload replayed in time, a value
+      later; <a href="https://github.com/krm-demo/core-utils/blob/main/examples/reactive.md">example</a>.</li>
+  <li><b>Helpers around core Java</b>: {@link org.krmdemo.core.collect sorted and linked collections},
+      {@link org.krmdemo.core.io files and resources}, {@link org.krmdemo.core.json JSON},
+      {@link org.krmdemo.core.text strings}, {@link org.krmdemo.core.time date-time parts},
+      {@link org.krmdemo.core.buildinfo build} and {@link org.krmdemo.core.sysinfo system} information.</li>
+</ul>
+<p>Every class page ends with a link to its source on GitHub, at the tag or commit of this build, and the results
+of its tests in this build.</p>
+
+<h2>More</h2>
+<ul>
+  <li>this build: the <a href="{@docRoot}/test-report/index.html">test report</a> and the
+      <a href="{@docRoot}/coverage/index.html">coverage</a>;</li>
+  <li><a href="https://github.com/krm-demo/core-utils#readme">README</a> and
+      <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md">examples</a> with the code and what
+      it makes; <a href="https://github.com/krm-demo/core-utils/blob/main/docs/structure.md">the modules and
+      packages</a>;</li>
+  <li><a href="https://krm-demo.github.io/core-utils/">release catalog</a>: the JavaDoc, test report and coverage of
+      every release; <a href="https://krm-demo.github.io/core-utils/main/core-utils/tests/">tests</a> and
+      <a href="https://krm-demo.github.io/core-utils/main/core-utils/coverage/">coverage</a> of main;</li>
+  <li><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a> of plots, formulas and terminals, and
+      <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a>, each next to its source;</li>
+  <li><a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md">th-tool</a>: templates that call
+      every utility of core-utils through one variable, {@code cu}, with no Java code.</li>
+</ul>
 </body>

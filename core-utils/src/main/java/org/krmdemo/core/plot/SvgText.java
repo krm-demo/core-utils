@@ -11,6 +11,7 @@ import java.util.TreeMap;
  *     <li>plain text in any language: {@link LaTeX#text(String)};</li>
  *     <li>monospace (code, JSON, YAML): {@link #mono(String, double, double, double, String)}.</li>
  * </ul>
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public final class SvgText {
 
