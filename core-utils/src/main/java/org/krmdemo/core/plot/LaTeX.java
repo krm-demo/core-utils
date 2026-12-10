@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  * SVG and HTML come from one layout ({@link LaTeXLayout}: LaTeX's rules, Latin Modern glyphs as paths) and are identical
  * in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same LaTeX, in the same
  * Computer Modern style. {@link #text(String)} is the same for plain text in any language (no LaTeX in it).
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested LaTeXCommandsTest}</p>
  */
 public final class LaTeX {
 

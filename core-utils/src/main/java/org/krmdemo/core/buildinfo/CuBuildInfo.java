@@ -13,6 +13,7 @@ import java.util.NavigableMap;
 /**
  * This interface represents the build-information that is usually collected by build-tool
  * into some dedicated text-resource, which are available in classpath at runtime.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested MavenBuildInfoTest}</p>
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonPropertyOrder({

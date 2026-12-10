@@ -1,0 +1,25 @@
+/**
+ * Pictures and formulas as SVG with no fonts and no JavaScript: every letter is a path (Latin Modern, the Computer
+ * Modern of LaTeX), so a picture looks the same in every browser, on GitHub, in any SVG viewer and in a PDF.
+ * <ul>
+ *   <li>{@link org.krmdemo.core.plot.CuPlot} - plots with the look of matplotlib: functions written the way people
+ *       write them ({@link org.krmdemo.core.plot.MathExpr}), data points, intercepts and extrema labelled;</li>
+ *   <li>{@link org.krmdemo.core.plot.CuSurface} - a surface {@code z = f(x, y)} in 3D, shaded, hidden lines
+ *       removed;</li>
+ *   <li>{@link org.krmdemo.core.plot.LaTeX} - one formula, written once, for SVG, HTML, GitHub Markdown and plain
+ *       text; {@link org.krmdemo.core.plot.LaTeXSvg} lays it out with the rules of LaTeX;</li>
+ *   <li>{@link org.krmdemo.core.plot.SvgText} - plain and monospace text as paths;
+ *       {@link org.krmdemo.core.plot.SvgScope} - an SVG that looks the same inline and as a file;</li>
+ *   <li>{@link org.krmdemo.core.plot.SvgRaster} and {@link org.krmdemo.core.plot.Png} - the same pictures as PNG,
+ *       with no AWT, so they work in a GraalVM native image.</li>
+ * </ul>
+ * In a th-tool template the same is one call away: {@code cu.plot()}, {@code cu.latex("x^2 - 1")}.
+ * <p>More:
+ * <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#plots-like-matplotlib-in-pure-java">plots</a>
+ * and
+ * <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#latex-written-once-the-same-in-every-output">LaTeX</a>
+ * in the examples, the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>,
+ * <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#latex-in-templates">LaTeX in
+ * templates</a>.</p>
+ */
+package org.krmdemo.core.plot;

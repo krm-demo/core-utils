@@ -4,7 +4,8 @@ import org.krmdemo.core.buildinfo.CuBuildInfo;
 import org.krmdemo.core.buildinfo.CoreUtilsBuildInfo;
 
 /**
- * TODO: provide the comprehensive Java-Doc !!!
+ * A small entry point that prints the build information of core-utils ({@link CoreUtilsBuildInfo}): which version
+ * and commit a jar on the classpath is.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public class CoreUtilsMain {

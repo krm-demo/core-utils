@@ -14,6 +14,7 @@ import java.util.function.DoubleUnaryOperator;
  * multiplication ({@code 2x}, {@code 3(x+1)}, {@code (x-1)(x+1)}), the constants {@code pi} and {@code e}, and the
  * functions {@code sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil sign}.
  * A mistake is reported with its position: {@code "x^2 - 2y": unknown name 'y' at 7}.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested CuPlotTest}</p>
  */
 public final class MathExpr implements DoubleUnaryOperator {
 

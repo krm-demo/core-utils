@@ -43,6 +43,7 @@ import java.util.function.Supplier;
  * As far as <b>{@code git}</b>-repository provides the commit-time in UTC time-zone - this class also represents
  * all its parts in the UTC time-zone and day of week corresponds to {@link Locale#US}
  * ({@code Mon}, {@code Tue}, {@code Wed}, {@code Thu}, {@code Fri}, {@code Sat}, {@code Sun}) by default.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @JsonPropertyOrder({
     "year", "month", "dayOfMonth", "dayOfWeek", "hours", "minutes", "epochSeconds"

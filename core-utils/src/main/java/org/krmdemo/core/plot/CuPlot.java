@@ -31,6 +31,7 @@ import java.util.function.DoubleUnaryOperator;
  *     <li>{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,
  *         GitHub included; {@code light} and {@code dark} fix it.</li>
  * </ul>
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
 public final class CuPlot {

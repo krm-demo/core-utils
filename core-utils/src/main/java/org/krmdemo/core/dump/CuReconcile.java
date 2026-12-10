@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
  * rec.yaml().print(System.out);            // the YAML of both, lines with "-" and "+", colored on a terminal
  * }</pre>
  * Numbers are equal by their values ({@code 1}, {@code 1.0}); a value of another type is a change.
+ * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 public final class CuReconcile {
 
