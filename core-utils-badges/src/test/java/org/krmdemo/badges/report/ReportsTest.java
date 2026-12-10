@@ -203,11 +203,77 @@ class ReportsTest {
             .contains("The source of this file was not found.");
     }
 
+    /** what Maven Surefire writes, one file per class: the system properties, a failure, an error, a skip, output */
+    static final String SUREFIRE_XML = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <testsuite name="org.sample.CalcTest" time="2.5" tests="4" errors="1" skipped="1" failures="1" timestamp="2026-12-09T10:00:00">
+          <properties><property name="os.name" value="Linux"/><property name="java.version" value="25"/><property name="user.name" value="someone"/></properties>
+          <testcase name="adds" classname="org.sample.CalcTest" time="0.5"><system-out>sum is 5</system-out></testcase>
+          <testcase name="divides" classname="org.sample.CalcTest" time="1,000.0"><failure message="expected: &lt;2&gt; but was: &lt;3&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;2&gt; but was: &lt;3&gt;
+            at org.sample.CalcTest.divides(CalcTest.java:12)</failure></testcase>
+          <testcase name="parses(String)[1]" classname="org.sample.CalcTest" time="0.25"><error message="boom" type="java.lang.IllegalStateException"/></testcase>
+          <testcase name="later" classname="org.sample.CalcTest" time="0"><skipped message="not yet"/></testcase>
+          <system-err>a warning</system-err>
+        </testsuite>
+        """;
+
+    /** what Gradle writes, also one file per class, without properties and with a time zone-less timestamp */
+    static final String GRADLE_XML = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <testsuites><testsuite name="org.sample.WordsTest" tests="1" time="0.1" timestamp="2026-12-10T00:13:52.711Z">
+          <testcase name="splits()" classname="org.sample.WordsTest" time="0.1"/>
+          <system-out><![CDATA[]]></system-out>
+        </testsuite><testsuite name="org.sample.WordsTest" timestamp="nonsense"><testcase name="joins()"/></testsuite></testsuites>
+        """;
+
+    @Test
+    void testRun_readsJUnitXmlOfSurefireAndGradle() throws IOException {
+        Path reports = Files.createDirectories(dir.resolve("target/surefire-reports"));
+        Files.writeString(reports.resolve("TEST-org.sample.CalcTest.xml"), SUREFIRE_XML);
+        Files.writeString(reports.resolve("TEST-org.sample.WordsTest.xml"), GRADLE_XML);
+        Files.writeString(reports.resolve("org.sample.CalcTest.txt"), "not a TEST-*.xml file: left out");
+        TestRun run = TestRun.read("test", reports);
+        assertThat(run.dir()).isEqualTo(reports.toAbsolutePath());
+        assertThat(run.system()).containsEntry("system", "Linux").containsEntry("Java", "25").doesNotContainValue("someone");
+        assertThat(run.counts()).isEqualTo(new TestRun.Counts(3, 2, 1));
+        TestRun.Item engine = run.roots().getFirst();
+        assertThat(engine.name()).isEqualTo("JUnit");
+        assertThat(engine.bad()).isTrue();
+        assertThat(engine.children()).extracting(TestRun.Item::name).containsExactly("CalcTest", "WordsTest");
+        TestRun.Item calc = engine.children().getFirst();
+        assertThat(calc.className()).isEqualTo("org.sample.CalcTest");
+        assertThat(calc.entries()).containsEntry("stderr", "a warning");
+        assertThat(calc.children()).extracting(TestRun.Item::status)
+            .containsExactly(Status.SUCCESSFUL, Status.FAILED, Status.FAILED, Status.SKIPPED);
+        assertThat(calc.children().getFirst().entries()).containsEntry("stdout", "sum is 5");
+        assertThat(calc.children().get(1).reason()).startsWith("org.opentest4j.AssertionFailedError: expected: <2>");
+        assertThat(calc.children().get(1).duration()).isEqualTo(Duration.ofSeconds(1000));
+        assertThat(calc.children().get(2).reason()).isEqualTo("boom");
+        assertThat(calc.children().get(2).methodName()).isEqualTo("parses");
+        assertThat(calc.children().get(3).reason()).isEqualTo("not yet");
+        assertThat(calc.duration()).isEqualTo(Duration.ofMillis(2500));
+        TestRun.Item words = engine.children().get(1);
+        assertThat(words.status()).isEqualTo(Status.SUCCESSFUL);
+        assertThat(words.children()).as("two suites of one class: one container").extracting(TestRun.Item::name)
+            .containsExactly("splits()", "joins()");
+        assertThat(words.entries()).as("empty output is left out").isEmpty();
+
+        TestRun one = TestRun.read("one", reports.resolve("TEST-org.sample.CalcTest.xml"));
+        assertThat(one.dir()).isEqualTo(reports.toAbsolutePath());
+        assertThat(one.counts()).isEqualTo(new TestRun.Counts(1, 2, 1));
+        assertThat(TestRun.read("none", Files.createDirectories(dir.resolve("empty"))).roots()).isEmpty();
+
+        Path out = dir.resolve("report.html");
+        Reports.main("tests", out.toString(), "calc", "test=" + reports);
+        assertThat(Files.readString(out)).contains("✘ 6 tests: 3 passed, 2 failed, 1 skipped")
+            .contains("<pre class=\"cu-trace bad\">boom</pre>").doesNotContain("someone");
+    }
+
     @Test
     void wrongArguments() {
         assertThatThrownBy(() -> Reports.main("tests")).hasMessageStartingWith("usage: Reports");
         assertThatThrownBy(() -> Reports.main("pie", "x.html", "t")).hasMessage("unknown report: pie (tests or coverage)");
         assertThatThrownBy(() -> TestRun.read("x", Files.writeString(dir.resolve("bad.xml"), "not xml")))
-            .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("not an Open Test Reporting XML file");
+            .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("not an XML file of test results");
     }
 }
