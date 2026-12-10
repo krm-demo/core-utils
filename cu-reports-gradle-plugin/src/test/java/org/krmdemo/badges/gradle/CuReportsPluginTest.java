@@ -42,7 +42,9 @@ class CuReportsPluginTest {
 
     void project(boolean jacoco, boolean failing) throws IOException {
         write("settings.gradle.kts", "rootProject.name = \"calc\"");
-        write("gradle.properties", "org.gradle.jvmargs=" + jacocoJvmArgs().replace("\\", "/") + "\n");
+        String agent = jacocoJvmArgs().replace("\\", "/");
+        // a daemon with the agent stops when idle for 10 s: then it writes its coverage (the test task waits)
+        write("gradle.properties", agent.isEmpty() ? "" : "org.gradle.jvmargs=" + agent + "\norg.gradle.daemon.idletimeout=10000\n");
         write("build.gradle.kts", """
             plugins {
                 java

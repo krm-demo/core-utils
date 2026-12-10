@@ -1,3 +1,6 @@
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+
 import org.gradle.plugin.compatibility.compatibility   // the declaration of compatibility of plugin-publish 2.1+
 
 // The Gradle plugin of th-tool (id "io.github.krm-demo.th-tool"): any command line of th-tool as a task, the example
@@ -80,4 +83,18 @@ tasks.jacocoTestReport {
 tasks.test {
     val testkitExec = layout.buildDirectory.file("jacoco/testkit.exec")
     doFirst { testkitExec.get().asFile.delete() }   // the agent appends: start every run from nothing
+    // the daemons of TestKit write the file when they exit, which can be after the tests: wait for them (they
+    // stop when idle, see the tests), so that jacocoTestReport reads a whole file; SIGTERM if one hangs on
+    val execPath = testkitExec.get().asFile.absolutePath.replace('\\', '/')
+    doLast {
+        val daemons = ProcessHandle.allProcesses().filter { it.info().commandLine().orElse("").contains(execPath) }.toList()
+        for (daemon in daemons) {
+            try {
+                daemon.onExit().get(60, TimeUnit.SECONDS)
+            } catch (_: TimeoutException) {
+                daemon.destroy()
+                daemon.onExit().get(30, TimeUnit.SECONDS)
+            }
+        }
+    }
 }
