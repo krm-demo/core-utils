@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6003a959fef8b34c31a570403ddd3097dbf94280">21.49-SNAPSHOT &middot; sources at 6003a959fef8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2">21.49-SNAPSHOT &middot; sources at 7454b7b8ddba</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -66,6 +66,31 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="horizontal-scroll">
 <div class="package-signature">package <span class="element-name">org.krmdemo.core.dump</span></div>
+<section class="package-description" id="package-description">
+<div class="block">Dumps for documentation, logs and tests: what an object or a command shows, as plain text, text with ANSI colors,
+HTML or an SVG picture.
+<ul>
+  <li><a href="CuDump.html" title="class in org.krmdemo.core.dump"><code>CuDump</code></a> - any object as JSON or YAML (through Jackson), with filters and
+      highlights by JsonPath; <a href="DumpUtils.html" title="class in org.krmdemo.core.dump"><code>DumpUtils</code></a> - shortcuts for the common cases;</li>
+  <li><a href="CuAnsi.html" title="class in org.krmdemo.core.dump"><code>CuAnsi</code></a> - colored output of a command (ANSI escape sequences) as text, HTML,
+      SVG in the window of a terminal (<a href="TerminalSkin.html" title="enum class in org.krmdemo.core.dump"><code>TerminalSkin</code></a>), PNG or an animated GIF
+      (<a href="CuGif.html" title="class in org.krmdemo.core.dump"><code>CuGif</code></a>);</li>
+  <li><a href="CuRecorder.html" title="class in org.krmdemo.core.dump"><code>CuRecorder</code></a> - the output of a command recorded as it comes (asciicast v2), to
+      be played back in a page or in the terminal;</li>
+  <li><a href="CuReconcile.html" title="class in org.krmdemo.core.dump"><code>CuReconcile</code></a> - what was added, removed and changed between two values, with
+      JsonPaths and a colored diff;</li>
+  <li><a href="DumpTheme.html" title="class in org.krmdemo.core.dump"><code>DumpTheme</code></a> and <a href="DumpToken.html" title="class in org.krmdemo.core.dump"><code>DumpToken</code></a> - the colors and the
+      pieces of a dumped line; <a href="StringBuilderOut.html" title="class in org.krmdemo.core.dump"><code>StringBuilderOut</code></a> - <code>System.out</code> in a test.</li>
+</ul>
+<p>More:
+<a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#any-object-as-colored-json-or-yaml">any
+object as colored JSON or YAML</a>,
+<a href="https://github.com/krm-demo/core-utils/blob/main/docs/ansi-escape-sequences.md">ANSI escape sequences
+explained</a>,
+<a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay">recording
+a command</a> with th-tool, <a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/record">three
+real recordings</a>.</p></div>
+</section>
 </div>
 <section class="summary">
 <ul class="summary-list">
@@ -77,7 +102,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><a href="../package-summary.html">org.krmdemo.core</a></div>
 <div class="col-last even-row-color">
-<div class="block"><b>core-utils</b>: small, dependable helpers around core Java.</div>
+<div class="block"><b>core-utils</b>: Java utilities that draw, dump and document.</div>
 </div>
 </div>
 </div>

@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6003a959fef8b34c31a570403ddd3097dbf94280">21.49-SNAPSHOT &middot; sources at 6003a959fef8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2">21.49-SNAPSHOT &middot; sources at 7454b7b8ddba</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -83,7 +83,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-18">MathExpr</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-19">MathExpr</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/DoubleUnaryOperator.html" title="class or interface in java.util.function" class="external-link">DoubleUnaryOperator</a></span></div>
 <div class="block">A function of one variable <code>x</code> (or of <code>x</code> and <code>y</code>: <a href="#parseXY(java.lang.String)"><code>parseXY(String)</code></a>), parsed from the way people
@@ -93,7 +93,8 @@ write it: <code>x^2 - 2x - 3</code>,
 Supported: <code>+ - * / ^</code> (right-associative, <code>-x^2</code> is <code>-(x^2)</code>), parentheses, implicit
 multiplication (<code>2x</code>, <code>3(x+1)</code>, <code>(x-1)(x+1)</code>), the constants <code>pi</code> and <code>e</code>, and the
 functions <code>sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil sign</code>.
-A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7</code>.</div>
+A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7</code>.
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2/core-utils/src/main/java/org/krmdemo/core/plot/MathExpr.java#L19" title="core-utils/src/main/java/org/krmdemo/core/plot/MathExpr.java on GitHub (7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2)">MathExpr.java:19</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ wigglyFunctionsKeepAReadableRange(), ✅ plotFromJsonSpec(), ✅ texPlainText(), ✅ rootsAndExtremaOfTheMostBeautifulParabola(), ✅ parabolaSvg(), ✅ noFontAnywhere(), ✅ oneFormulaEveryOutput(), ✅ mathExprErrorsSayWhereAndWhat(), ✅ mathExprReadsWhatPeopleWrite(), ✅ latexIsLaidOutLikeLatex()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.plot.CuPlotTest">CuPlotTest</a>: 10 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2/core-utils/src/test/java/org/krmdemo/core/plot/CuPlotTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -148,7 +149,7 @@ A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7
 <section class="detail" id="parse(java.lang.String)">
 <h3>parse</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-41">parse</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-42">parse</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>source</code> - a function of <code>x</code>, like <code>x^2 - 2x - 3</code></dd>
@@ -164,7 +165,7 @@ A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7
 <section class="detail" id="parseXY(java.lang.String)">
 <h3>parseXY</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/DoubleBinaryOperator.html" title="class or interface in java.util.function" class="external-link">DoubleBinaryOperator</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-52">parseXY</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/DoubleBinaryOperator.html" title="class or interface in java.util.function" class="external-link">DoubleBinaryOperator</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-53">parseXY</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;source)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>source</code> - a function of <code>x</code> and <code>y</code>, like <code>e^(-(x^2 + y^2)/2)</code> or <code>sin(x) cos(y)</code>;
@@ -181,7 +182,7 @@ A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7
 <section class="detail" id="at(double)">
 <h3>at</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-70">at</a></span><wbr><span class="parameters">(double&nbsp;x)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-71">at</a></span><wbr><span class="parameters">(double&nbsp;x)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>x</code> - the value of the variable</dd>
@@ -195,7 +196,7 @@ A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7
 <section class="detail" id="applyAsDouble(double)">
 <h3>applyAsDouble</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-74">applyAsDouble</a></span><wbr><span class="parameters">(double&nbsp;x)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-75">applyAsDouble</a></span><wbr><span class="parameters">(double&nbsp;x)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/DoubleUnaryOperator.html#applyAsDouble(double)" title="class or interface in java.util.function" class="external-link">applyAsDouble</a></code>&nbsp;in interface&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/DoubleUnaryOperator.html" title="class or interface in java.util.function" class="external-link">DoubleUnaryOperator</a></code></dd>
@@ -207,7 +208,7 @@ A mistake is reported with its position: <code>"x^2 - 2y": unknown name 'y' at 7
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-79">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/MathExpr.html#line-80">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>

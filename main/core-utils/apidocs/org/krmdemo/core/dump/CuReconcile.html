@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6003a959fef8b34c31a570403ddd3097dbf94280">21.49-SNAPSHOT &middot; sources at 6003a959fef8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2">21.49-SNAPSHOT &middot; sources at 7454b7b8ddba</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -86,7 +86,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-38">CuReconcile</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-39">CuReconcile</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Reconciliation of two values (objects, maps and lists, Jackson trees; from JSON, YAML, XML, whatever): what was
 added, removed and changed, as a list of <a href="CuReconcile.Change.html" title="class in org.krmdemo.core.dump"><code>changes</code></a> with their JsonPaths and as a diff of their JSON or
@@ -99,7 +99,8 @@ rec.isEqual();                           // false
 rec.changes();                           // [~ $.users[?(@.id == 7)].name: "Ann" -&gt; "Anna", + $.tags[*]: "new"]
 rec.yaml().print(System.out);            // the YAML of both, lines with "-" and "+", colored on a terminal
 </code></pre>
-Numbers are equal by their values (<code>1</code>, <code>1.0</code>); a value of another type is a change.</div>
+Numbers are equal by their values (<code>1</code>, <code>1.0</code>); a value of another type is a change.
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2/core-utils/src/main/java/org/krmdemo/core/dump/CuReconcile.java#L39" title="core-utils/src/main/java/org/krmdemo/core/dump/CuReconcile.java on GitHub (7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2)">CuReconcile.java:39</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ equalValues(), ✅ wrongArguments(), ✅ addedRemovedChanged(), ✅ namesThatNeedBracketsAndTypeChanges(), ✅ matchByKeyAndIgnore(), ✅ renderings()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.dump.CuReconcileTest">CuReconcileTest</a>: 6 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2/core-utils/src/test/java/org/krmdemo/core/dump/CuReconcileTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -207,7 +208,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="of(java.lang.Object,java.lang.Object)">
 <h3>of</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-100">of</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;before,
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-101">of</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;before,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;after)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -223,7 +224,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="ignore(java.lang.String...)">
 <h3>ignore</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-109">ignore</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-110">ignore</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>jsonPaths</code> - what not to compare and not to show, in both values, like <code>$..updatedAt</code></dd>
@@ -239,7 +240,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="matchBy(java.lang.String,java.lang.String...)">
 <h3>matchBy</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-121">matchBy</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonPath,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-122">matchBy</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonPath,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;keys)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -257,7 +258,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="unordered(java.lang.String...)">
 <h3>unordered</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-136">unordered</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.html" title="class in org.krmdemo.core.dump">CuReconcile</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-137">unordered</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;jsonPaths)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>jsonPaths</code> - the lists, like <code>$.tags</code>, whose order does not matter: their items are matched by
@@ -274,7 +275,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="isEqual()">
 <h3>isEqual</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-153">isEqual</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-154">isEqual</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>whether the two values are equal (with the ignored parts left out)</dd>
@@ -286,7 +287,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="changes()">
 <h3>changes</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="CuReconcile.Change.html" title="class in org.krmdemo.core.dump">CuReconcile.Change</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-158">changes</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="CuReconcile.Change.html" title="class in org.krmdemo.core.dump">CuReconcile.Change</a>&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-159">changes</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the differences, in the order of the values (the left first)</dd>
@@ -298,7 +299,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="summary()">
 <h3>summary</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-163">summary</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-164">summary</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>how many were added, removed and changed: <code>1 added, 0 removed, 2 changed</code></dd>
@@ -310,7 +311,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="changesTree()">
 <h3>changesTree</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-171">changesTree</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">com.fasterxml.jackson.databind.JsonNode</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-172">changesTree</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the changes as a JSON array of <code>{"kind", "path", "before", "after"}</code></dd>
@@ -322,7 +323,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="yaml()">
 <h3>yaml</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.Diff.html" title="class in org.krmdemo.core.dump">CuReconcile.Diff</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-188">yaml</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.Diff.html" title="class in org.krmdemo.core.dump">CuReconcile.Diff</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-189">yaml</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the diff of the YAML dumps of the two values</dd>
@@ -334,7 +335,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="json()">
 <h3>json</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.Diff.html" title="class in org.krmdemo.core.dump">CuReconcile.Diff</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-193">json</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuReconcile.Diff.html" title="class in org.krmdemo.core.dump">CuReconcile.Diff</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-194">json</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the diff of the JSON dumps of the two values</dd>
@@ -346,7 +347,7 @@ on the right with <code>+</code>.</div>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-197">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/dump/CuReconcile.html#line-198">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>

@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/6003a959fef8b34c31a570403ddd3097dbf94280">21.49-SNAPSHOT &middot; sources at 6003a959fef8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2">21.49-SNAPSHOT &middot; sources at 7454b7b8ddba</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -90,8 +90,11 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-14">CuClassInfo</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;clazz)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-19">CuClassInfo</a></span>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;clazz)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
+<div class="block">Where a class comes from: its name, the location of its <code>.class</code> file and the <a href="JarFileInfo.html" title="class in org.krmdemo.core.sysinfo"><code>jar</code></a>
+it is packed in, with the Maven projects of that jar.
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2/core-utils/src/main/java/org/krmdemo/core/sysinfo/CuClassInfo.java#L19" title="core-utils/src/main/java/org/krmdemo/core/sysinfo/CuClassInfo.java on GitHub (7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2)">CuClassInfo.java:19</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ testClassInfo_This(), ✅ testClassInfo_System(), ✅ testClassInfo_JdbcDriverManager(), ✅ testClassInfo_Sl4j(), ✅ testClassInfo_Jackson(), ✅ testToStringIsJson()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.sysinfo.CuClassInfoTest">CuClassInfoTest</a>: 6 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/7454b7b8ddbab8e8ee025edf0cdbbe17345ac5b2/core-utils/src/test/java/org/krmdemo/core/sysinfo/CuClassInfoTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -175,7 +178,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="&lt;init&gt;(java.lang.Class)">
 <h3>CuClassInfo</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-19">CuClassInfo</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;clazz)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-24">CuClassInfo</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;&nbsp;clazz)</span></div>
 <div class="block">Creates an instance of a <code>CuClassInfo</code> record class.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -196,7 +199,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getClassName()">
 <h3>getClassName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-22">getClassName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-27">getClassName</a></span>()</div>
 </div>
 </section>
 </li>
@@ -204,7 +207,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getSimpleName()">
 <h3>getSimpleName</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-25">getSimpleName</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-30">getSimpleName</a></span>()</div>
 </div>
 </section>
 </li>
@@ -212,7 +215,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getClassLocation()">
 <h3>getClassLocation</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URL.html" title="class or interface in java.net" class="external-link">URL</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-28">getClassLocation</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URL.html" title="class or interface in java.net" class="external-link">URL</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-33">getClassLocation</a></span>()</div>
 </div>
 </section>
 </li>
@@ -220,7 +223,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getJarFileInfo()">
 <h3>getJarFileInfo</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-36">getJarFileInfo</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JarFileInfo.html" title="class in org.krmdemo.core.sysinfo">JarFileInfo</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-41">getJarFileInfo</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the jar file this class was loaded from, or <code>null</code> if it was not loaded from a jar
@@ -233,7 +236,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-45">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-50">toString</a></span>()</div>
 <div class="block">Returns a string representation of this record class. The representation contains the name of the class, followed by the name and value of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -248,7 +251,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="hashCode()">
 <h3>hashCode</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-14">hashCode</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-19">hashCode</a></span>()</div>
 <div class="block">Returns a hash code value for this object. The value is derived from the hash code of each of the record components.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -263,7 +266,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="equals(java.lang.Object)">
 <h3>equals</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-14">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-19">equals</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;o)</span></div>
 <div class="block">Indicates whether some other object is "equal to" this one. The objects are equal if the other object is of the same class and if all the record components are equal. All components in this record class are compared with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)" title="class or interface in java.util" class="external-link"><code>Objects::equals(Object,Object)</code></a>.</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -280,7 +283,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="clazz()">
 <h3>clazz</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-14">clazz</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;?&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/sysinfo/CuClassInfo.html#line-19">clazz</a></span>()</div>
 <div class="block">Returns the value of the <code>clazz</code> record component.</div>
 <dl class="notes">
 <dt>Returns:</dt>
