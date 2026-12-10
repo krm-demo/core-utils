@@ -2126,7 +2126,65 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
 
 </details>
 
-### 40. The version of th-tool and of Java
+### 40. Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes
+
+```console
+$ echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><circle cx="10" cy="10" r="8"/></svg>' > dot.svg && th-tool example svg-viewport dot.svg --output dot.html
+wrote dot.html
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>
+
+First the files it reads (in a shell, or check them in):
+
+```bash
+echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><circle cx="10" cy="10" r="8"/></svg>' > dot.svg
+```
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils example svg-viewport dot.svg --output dot.html
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      example svg-viewport dot.svg --output dot.html
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example40`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example40") {
+    args("example", "svg-viewport", "dot.svg", "--output", "dot.html")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example40`:
+
+```xml
+<execution>
+  <id>example40</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>example</arg>
+      <arg>svg-viewport</arg>
+      <arg>dot.svg</arg>
+      <arg>--output</arg>
+      <arg>dot.html</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+</details>
+
+### 41. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -2152,19 +2210,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example40`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example41`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example40") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example41") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example40`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example41`:
 
 ```xml
 <execution>
-  <id>example40</id>
+  <id>example41</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>

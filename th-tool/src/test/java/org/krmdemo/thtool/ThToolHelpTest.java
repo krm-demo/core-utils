@@ -181,12 +181,12 @@ class ThToolHelpTest {
             """);
         assertThat(run("eval", "--output")).isEqualTo(2);
         assertThat(err()).startsWith("error: missing required parameter for option '--output' (FILE)");
-        assertThat(run("example", "a", "b")).isEqualTo(2);
-        assertThat(err()).startsWith("error: unexpected argument 'b' of th-tool example\n");
+        assertThat(run("example", "runtime-info", "b")).isEqualTo(2);
+        assertThat(err()).startsWith("error: unexpected argument 'b' of th-tool example runtime-info\n");
         assertThat(run("example", "runtme-info")).isEqualTo(2);
         assertThat(err()).isEqualTo("""
             error: unknown example 'runtme-info' - did you mean 'runtime-info'?
-              hint: the examples: runtime-info, build-info
+              hint: the examples: runtime-info, build-info, svg-viewport
               help:  th-tool example --help
             """);
     }

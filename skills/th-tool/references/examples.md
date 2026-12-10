@@ -322,6 +322,13 @@ $ th-tool example runtime-info --output runtime-info.html
 wrote runtime-info.html
 ```
 
+Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes:
+
+```console
+$ echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><circle cx="10" cy="10" r="8"/></svg>' > dot.svg && th-tool example svg-viewport dot.svg --output dot.html
+wrote dot.html
+```
+
 The version of th-tool and of Java:
 
 ```console
