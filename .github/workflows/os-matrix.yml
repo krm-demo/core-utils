@@ -18,6 +18,8 @@ run-name: os-matrix ${{ github.ref_name }}
 # After a push to main, the job "pages" puts the reports of all systems on one page, rendered by th-tool from
 # site/th-templates/os-matrix.html.th: https://krm-demo.github.io/core-utils/os-matrix/ (and badge.json beside it, the
 # badge "tested on" of the README)
+# CI fast path (CLAUDE.md): a pull request that changes only Markdown text that nothing reads skips every system
+# (the job "changes", changes.yml). Pushes to main and manual runs always test them all.
 
 on:
   push:
@@ -38,8 +40,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   test:
     name: ${{ matrix.label }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +66,8 @@ jobs:
   # then cancels it and passes with a warning. A macOS run that started and failed makes this job red.
   macos:
     name: macos
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:

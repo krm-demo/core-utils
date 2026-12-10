@@ -53,9 +53,10 @@ while true; do
     break
   fi
   if [ -z "$started" ]; then
-    # a job is "in_progress" once a runner takes it ("queued", "waiting", "pending" before)
+    # a job is "in_progress" once a runner takes it ("queued", "waiting", "pending" before); only the macOS job
+    # ("macos / tests") counts: the run also has the job "changes" (CI fast path), which finishes at once on Ubuntu
     job_status=$(gh api "repos/$repo/actions/runs/$run_id/jobs" \
-      --jq 'if any(.jobs[]; .status == "in_progress" or .status == "completed") then "started" else "waiting" end')
+      --jq 'if any(.jobs[]; (.name | startswith("macos")) and (.status == "in_progress" or .status == "completed")) then "started" else "waiting" end')
     if [ "$job_status" = started ] && [ "$limit" -gt 0 ]; then
       started=$(date +%s)
       echo "a runner started macOS $(( started - created_s )) s after the run was created"

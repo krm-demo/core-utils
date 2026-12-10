@@ -27,6 +27,35 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
   into its own branch with a plain merge.
 - Pass long PR and issue texts with `--body-file`, not on the command line.
 
+**CI fast path**
+- A pull request that changes only Markdown text that nothing reads (a typo or a wording fix in `README.md`, `docs/*.md`,
+  `CLAUDE.md`, `TODO.md` ...) skips the build, the tests, JBang and the OS matrix: the check `build` passes in
+  seconds. The job `changes` (`.github/workflows/changes.yml`, rules in `.github/ci-changes.sh`) decides; the summary
+  of the run says which path was taken and why.
+- Everything else takes the full pipeline, decided by the files, not by the author: code, build files, workflows and
+  scripts, `site/`, `skills/`, `examples/th-tool/`, pictures, `llms.txt`, the generated docs (`th-tool/README.md`,
+  `docs/jbang-installation.md`, `docs/th-tool-everywhere.md`, `docs/ansi-escape-sequences.md`), and in `README.md`
+  any changed heading, HTML, picture, code fence or `jbang` line (the landing page /main/ and ThToolDocsTest read them).
+- A new feature, or a change of a layout or a page, always goes through the full pipeline, even when its first commit
+  touches only Markdown: put the code and its docs in one pull request, never a docs-only one ahead of the code.
+- Keep the rules conservative: when a Markdown file becomes an input of a test, a template or a page, add it to the
+  full path in `.github/ci-changes.sh` in the same pull request. Never widen the fast path to get a pull request through.
+- Pushes to `main`, manual runs and the releases (`release-internal.yml`, `release-public.yml`) always run everything.
+  Both paths check the relative links of the added Markdown lines.
+
+**Development rules**
+- Corporate laptops: the Artifactory there is unpredictable. Keep rare or optional tools out of the default build
+  (behind switches like `cu.plugins=false`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
+  and keep the default build minimal and mainstream. `./gradlew build` and `scripts/site-local.sh` must keep working
+  there (README.md, "Building on a corporate laptop").
+- The local site opens from the disk (`file://`), no server: links point at `.../index.html`, never at a folder, no
+  `fetch` of local files, nothing that needs the network (the header kit is the copy in `site/kit/v1`).
+- Diagrams in `*.md` files are committed SVG or PNG with their source next to them, never Mermaid or PlantUML blocks.
+- Production code targets Java 21 (`minimalJavaRelease` in `build-logic`).
+- The last section of the root `README.md` stays the commands that build and open the local site.
+- Merge only after CI is green, only with `--merge`, never squash or rebase.
+- core-utils is public and stands alone: never reference private repositories of krm-demo (no links, names or paths).
+
 **Releases and publishing**
 - **Ask the owner before anything that publishes**: Maven Central, the Gradle Plugin Portal, krm-demo.org (tags `v*`),
   or a release of this repository that others download. Merging into the default branch and previews are ordinary work.
