@@ -50,17 +50,35 @@ class ProcessDirGoldenTest {
 
     /**
      * Many threads, many times: a race between templates would show up as a run that differs from the others.
+     * 20 runs in CI on {@code main} (and so in a release), 5 anywhere else (pull requests, a local build): a race
+     * usually shows in the first runs, and 20 runs take about 30 s.
      * {@code ./gradlew :th-tool:test -Pth-tool.skipTags=race} leaves it out.
      */
     @Test
     @Tag("race")
-    void galleryTwentyTimesOnSixteenThreads() {
+    void galleryManyTimesOnSixteenThreads() {
+        int runs = raceRuns(System.getenv());
         Demo gallery = ProcessDirGolden.DEMOS.getFirst();
-        for (int run = 0; run < 20; run++) {
+        for (int run = 0; run < runs; run++) {
             Path out = tmp.resolve("run" + run);
             ProcessDirGolden.render(gallery, out, 16);
-            ProcessDirGolden.assertSameFiles(gallery.expected(), out, "run " + run + " of 20 differs: a race");
+            ProcessDirGolden.assertSameFiles(gallery.expected(), out, "run " + run + " of " + runs + " differs: a race");
         }
+    }
+
+    /**
+     * @param env the environment
+     * @return 20 in GitHub Actions on main, else 5
+     */
+    static int raceRuns(java.util.Map<String, String> env) {
+        return "refs/heads/main".equals(env.get("GITHUB_REF")) ? 20 : 5;
+    }
+
+    @Test
+    void raceRunsByWhereTheyRun() {
+        assertThat(raceRuns(java.util.Map.of("GITHUB_REF", "refs/heads/main"))).isEqualTo(20);
+        assertThat(raceRuns(java.util.Map.of("GITHUB_REF", "refs/pull/136/merge"))).isEqualTo(5);
+        assertThat(raceRuns(java.util.Map.of())).isEqualTo(5);
     }
 
     @Test
