@@ -27,6 +27,22 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
   into its own branch with a plain merge.
 - Pass long PR and issue texts with `--body-file`, not on the command line.
 
+**CI fast path**
+- A pull request that changes only Markdown text that nothing reads (a typo or a wording fix in `README.md`, `docs/*.md`,
+  `CLAUDE.md`, `TODO.md` ...) skips the build, the tests, JBang and the OS matrix: the check `build` passes in
+  seconds. The job `changes` (`.github/workflows/changes.yml`, rules in `.github/ci-changes.sh`) decides; the summary
+  of the run says which path was taken and why.
+- Everything else takes the full pipeline, decided by the files, not by the author: code, build files, workflows and
+  scripts, `site/`, `skills/`, `examples/th-tool/`, pictures, `llms.txt`, the generated docs (`th-tool/README.md`,
+  `docs/jbang-installation.md`, `docs/th-tool-everywhere.md`, `docs/ansi-escape-sequences.md`), and in `README.md`
+  any changed heading, HTML, picture, code fence or `jbang` line (the landing page /main/ and ThToolDocsTest read them).
+- A new feature, or a change of a layout or a page, always goes through the full pipeline, even when its first commit
+  touches only Markdown: put the code and its docs in one pull request, never a docs-only one ahead of the code.
+- Keep the rules conservative: when a Markdown file becomes an input of a test, a template or a page, add it to the
+  full path in `.github/ci-changes.sh` in the same pull request. Never widen the fast path to get a pull request through.
+- Pushes to `main`, manual runs and the releases (`release-internal.yml`, `release-public.yml`) always run everything.
+  Both paths check the relative links of the added Markdown lines.
+
 **Releases and publishing**
 - **Ask the owner before anything that publishes**: Maven Central, the Gradle Plugin Portal, krm-demo.org (tags `v*`),
   or a release of this repository that others download. Merging into the default branch and previews are ordinary work.

@@ -5,6 +5,8 @@ run-name: os-matrix-macos ${{ github.ref_name }}
 # available for many minutes, and a run can be cancelled where a single job cannot. The job "macos" of os-matrix
 # (.github/os-matrix-macos-watchdog.sh) watches this run: when no runner starts it within MACOS_QUEUE_LIMIT_MINUTES
 # (a repository variable, default 10), it cancels this run and os-matrix stays green with a warning.
+# CI fast path (CLAUDE.md): a pull request that changes only Markdown text that nothing reads skips macOS (and so
+# does the watchdog of os-matrix).
 
 on:
   push:
@@ -20,7 +22,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   macos:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/os-test.yml
     with:
       label: macos

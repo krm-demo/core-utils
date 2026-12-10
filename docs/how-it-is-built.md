@@ -36,7 +36,9 @@ They all follow the same rules, written in [CLAUDE.md](../CLAUDE.md) at the root
 
 - [build](https://github.com/krm-demo/core-utils/actions/workflows/build.yml): every pull request and every push
   builds all modules and runs their tests; the reports and coverage of `main` are on
-  [GitHub Pages](https://krm-demo.github.io/core-utils/main/).
+  [GitHub Pages](https://krm-demo.github.io/core-utils/main/). A pull request that changes only Markdown text that
+  nothing reads (a typo in a README) takes the CI fast path: `build` passes in seconds, without the build, the tests
+  and the OS matrix (`CLAUDE.md`, "CI fast path").
 - [os-matrix](https://github.com/krm-demo/core-utils/actions/workflows/os-matrix.yml): the examples of th-tool run
   through a real shell on Ubuntu, Red Hat, macOS and Windows; [what th-tool sees on each
   system](https://krm-demo.github.io/core-utils/os-matrix/).

@@ -2,6 +2,10 @@ name: build
 
 # Every push to main and every pull request: compile, run all tests (unit + integration), JavaDoc, coverage.
 # Dependabot pull requests are merged by dependabot-merge.yml when this workflow is green.
+#
+# CI fast path (CLAUDE.md): the job "changes" (changes.yml) decides first. A pull request that changes only Markdown
+# text that nothing reads skips "full-build"; the job "build", the required check of the ruleset "protect main",
+# always runs and passes when everything that was needed passed. Pushes to main and manual runs are always full.
 
 on:
   push:
@@ -17,7 +21,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  full-build:
+    name: full build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -95,3 +105,25 @@ jobs:
           name: gradle-home
           path: /tmp/gradle-home.tgz
           retention-days: 3
+
+  # The required check "build": success when "changes" passed and, unless this is the fast path, "full-build" too.
+  # A skipped job counts as passed for a required check, so this job never skips itself (not even on failures).
+  build:
+    needs: [ changes, full-build ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Everything that was needed passed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          FULL: ${{ needs.full-build.result }}
+        run: |
+          echo "changes: $CHANGES, full pipeline: $CODE, full build: $FULL"
+          [ "$CHANGES" = success ] || { echo "::error::the job changes: $CHANGES"; exit 1; }
+          if [ "$CODE" = false ]; then
+            echo "CI fast path: only Markdown text changed, the full build is skipped"
+          elif [ "$FULL" != success ]; then
+            echo "::error::the full build: $FULL"; exit 1
+          fi
