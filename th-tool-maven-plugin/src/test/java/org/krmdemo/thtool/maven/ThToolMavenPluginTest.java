@@ -32,6 +32,18 @@ class ThToolMavenPluginTest {
 
     static String mvn;
 
+    /**
+     * @return the JaCoCo agent of this test JVM for a Maven JVM: the plugin runs there, and its coverage goes into
+     *         build/jacoco/mvn.exec (which jacocoTestReport of this module reads); empty without the agent
+     */
+    static String jacocoMavenOpts() {
+        return java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+            .filter(arg -> arg.startsWith("-javaagent:") && arg.contains("jacoco"))
+            .map(arg -> arg.replaceAll("destfile=[^,]*", "destfile=" + Path.of("build/jacoco/mvn.exec").toAbsolutePath())
+                + (arg.contains("append=") ? "" : ",append=true"))
+            .findFirst().orElse("");
+    }
+
     @BeforeAll
     static void findMaven() {
         if (mvn != null) {
@@ -90,7 +102,9 @@ class ThToolMavenPluginTest {
             "-Dmaven.repo.local=" + System.getProperty("test-m2")));
         command.addAll(Arrays.asList(args));
         Path log = projectDir.resolve("mvn.log");
-        Process process = new ProcessBuilder(command).directory(projectDir.toFile())
+        ProcessBuilder builder = new ProcessBuilder(command).directory(projectDir.toFile());
+        builder.environment().put("MAVEN_OPTS", jacocoMavenOpts());
+        Process process = builder
             .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         assertThat(process.waitFor(5, TimeUnit.MINUTES)).as("mvn finishes").isTrue();
         String output = Files.readString(log, StandardCharsets.UTF_8);

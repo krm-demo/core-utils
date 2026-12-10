@@ -104,7 +104,9 @@ class ThToolMavenPluginExamplesTest {
 
     /** runs a command in the project, its standard output and error together; it must succeed */
     static String run(List<String> command) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder(command).directory(projectDir.toFile()).redirectErrorStream(true).start();
+        ProcessBuilder builder = new ProcessBuilder(command).directory(projectDir.toFile()).redirectErrorStream(true);
+        builder.environment().put("MAVEN_OPTS", ThToolMavenPluginTest.jacocoMavenOpts());
+        Process process = builder.start();
         process.getOutputStream().close();   // no input: a command that reads it ends instead of waiting forever
         String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(process.waitFor(5, TimeUnit.MINUTES)).isTrue();

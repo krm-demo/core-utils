@@ -54,6 +54,7 @@ class ThToolPluginExamplesTest {
                     .collect(Collectors.joining(", "))).append(")\n}\n");
         }
         Files.writeString(projectDir.resolve("settings.gradle.kts"), "rootProject.name = \"examples\"\n");
+        Files.writeString(projectDir.resolve("gradle.properties"), ThToolPluginTest.jacocoGradleProperties());
         Files.writeString(projectDir.resolve("build.gradle.kts"), script.toString());
     }
 
