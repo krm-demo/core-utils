@@ -319,72 +319,76 @@
 <span class="source-line-no">304</span><span id="line-304">                        pos = Math.min(src.length(), end + 1);</span>
 <span class="source-line-no">305</span><span id="line-305">                    }</span>
 <span class="source-line-no">306</span><span id="line-306">                }</span>
-<span class="source-line-no">307</span><span id="line-307">                case "left", "right", "displaystyle", "big", "Big" -&gt; { /* sizing: ignored */ }</span>
-<span class="source-line-no">308</span><span id="line-308">                default -&gt; {</span>
-<span class="source-line-no">309</span><span id="line-309">                    String symbol = SYMBOLS.get(name);</span>
-<span class="source-line-no">310</span><span id="line-310">                    if (symbol != null) {</span>
-<span class="source-line-no">311</span><span id="line-311">                        emit(escape(symbol));</span>
-<span class="source-line-no">312</span><span id="line-312">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
-<span class="source-line-no">313</span><span id="line-313">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
-<span class="source-line-no">314</span><span id="line-314">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
-<span class="source-line-no">315</span><span id="line-315">                        emit((before ? " " : "") + name + (after ? " " : ""));   // i\sin\theta is i sin θ</span>
-<span class="source-line-no">316</span><span id="line-316"></span>
-<span class="source-line-no">317</span><span id="line-317">                    } else {</span>
-<span class="source-line-no">318</span><span id="line-318">                        emit(escape("\\" + name));                 // unknown: shown as written</span>
-<span class="source-line-no">319</span><span id="line-319">                    }</span>
-<span class="source-line-no">320</span><span id="line-320">                }</span>
-<span class="source-line-no">321</span><span id="line-321">            }</span>
-<span class="source-line-no">322</span><span id="line-322">        }</span>
-<span class="source-line-no">323</span><span id="line-323"></span>
-<span class="source-line-no">324</span><span id="line-324">        private void fracPart(int level) {</span>
-<span class="source-line-no">325</span><span id="line-325">            int mark = out.length();</span>
-<span class="source-line-no">326</span><span id="line-326">            braced(level);</span>
-<span class="source-line-no">327</span><span id="line-327">            String part = out.substring(mark).replaceAll("&lt;[^&gt;]+&gt;", "");</span>
-<span class="source-line-no">328</span><span id="line-328">            int depth = 0;</span>
-<span class="source-line-no">329</span><span id="line-329">            boolean compound = false;</span>
-<span class="source-line-no">330</span><span id="line-330">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
-<span class="source-line-no">331</span><span id="line-331">                if (c == '(') {</span>
-<span class="source-line-no">332</span><span id="line-332">                    depth++;</span>
-<span class="source-line-no">333</span><span id="line-333">                } else if (c == ')') {</span>
-<span class="source-line-no">334</span><span id="line-334">                    depth--;</span>
-<span class="source-line-no">335</span><span id="line-335">                } else if (depth == 0 &amp;&amp; "+−=· ".indexOf(c) &gt;= 0) {</span>
-<span class="source-line-no">336</span><span id="line-336">                    compound = true;</span>
-<span class="source-line-no">337</span><span id="line-337">                }</span>
-<span class="source-line-no">338</span><span id="line-338">            }</span>
-<span class="source-line-no">339</span><span id="line-339">            if (compound) {</span>
-<span class="source-line-no">340</span><span id="line-340">                out.insert(mark, '(');</span>
-<span class="source-line-no">341</span><span id="line-341">                emit(")");</span>
+<span class="source-line-no">307</span><span id="line-307">                case "left", "right", "displaystyle", "big", "Big" -&gt; {   // sizing: ignored</span>
+<span class="source-line-no">308</span><span id="line-308">                    if ((name.equals("left") || name.equals("right")) &amp;&amp; pos &lt; src.length() &amp;&amp; src.charAt(pos) == '.') {</span>
+<span class="source-line-no">309</span><span id="line-309">                        pos++;                                    // \left. : nothing, as in the layout</span>
+<span class="source-line-no">310</span><span id="line-310">                    }</span>
+<span class="source-line-no">311</span><span id="line-311">                }</span>
+<span class="source-line-no">312</span><span id="line-312">                default -&gt; {</span>
+<span class="source-line-no">313</span><span id="line-313">                    String symbol = SYMBOLS.get(name);</span>
+<span class="source-line-no">314</span><span id="line-314">                    if (symbol != null) {</span>
+<span class="source-line-no">315</span><span id="line-315">                        emit(escape(symbol));</span>
+<span class="source-line-no">316</span><span id="line-316">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
+<span class="source-line-no">317</span><span id="line-317">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
+<span class="source-line-no">318</span><span id="line-318">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
+<span class="source-line-no">319</span><span id="line-319">                        emit((before ? " " : "") + name + (after ? " " : ""));   // i\sin\theta is i sin θ</span>
+<span class="source-line-no">320</span><span id="line-320"></span>
+<span class="source-line-no">321</span><span id="line-321">                    } else {</span>
+<span class="source-line-no">322</span><span id="line-322">                        emit(escape("\\" + name));                 // unknown: shown as written</span>
+<span class="source-line-no">323</span><span id="line-323">                    }</span>
+<span class="source-line-no">324</span><span id="line-324">                }</span>
+<span class="source-line-no">325</span><span id="line-325">            }</span>
+<span class="source-line-no">326</span><span id="line-326">        }</span>
+<span class="source-line-no">327</span><span id="line-327"></span>
+<span class="source-line-no">328</span><span id="line-328">        private void fracPart(int level) {</span>
+<span class="source-line-no">329</span><span id="line-329">            int mark = out.length();</span>
+<span class="source-line-no">330</span><span id="line-330">            braced(level);</span>
+<span class="source-line-no">331</span><span id="line-331">            String part = out.substring(mark).replaceAll("&lt;[^&gt;]+&gt;", "");</span>
+<span class="source-line-no">332</span><span id="line-332">            int depth = 0;</span>
+<span class="source-line-no">333</span><span id="line-333">            boolean compound = false;</span>
+<span class="source-line-no">334</span><span id="line-334">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
+<span class="source-line-no">335</span><span id="line-335">                if (c == '(') {</span>
+<span class="source-line-no">336</span><span id="line-336">                    depth++;</span>
+<span class="source-line-no">337</span><span id="line-337">                } else if (c == ')') {</span>
+<span class="source-line-no">338</span><span id="line-338">                    depth--;</span>
+<span class="source-line-no">339</span><span id="line-339">                } else if (depth == 0 &amp;&amp; "+−=· ".indexOf(c) &gt;= 0) {</span>
+<span class="source-line-no">340</span><span id="line-340">                    compound = true;</span>
+<span class="source-line-no">341</span><span id="line-341">                }</span>
 <span class="source-line-no">342</span><span id="line-342">            }</span>
-<span class="source-line-no">343</span><span id="line-343">        }</span>
-<span class="source-line-no">344</span><span id="line-344"></span>
-<span class="source-line-no">345</span><span id="line-345">        /** the text of a {...} argument, not rendered */</span>
-<span class="source-line-no">346</span><span id="line-346">        private String rawBraced() {</span>
-<span class="source-line-no">347</span><span id="line-347">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
-<span class="source-line-no">348</span><span id="line-348">                pos++;</span>
-<span class="source-line-no">349</span><span id="line-349">            }</span>
-<span class="source-line-no">350</span><span id="line-350">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="source-line-no">351</span><span id="line-351">                int end = src.indexOf('}', pos);</span>
-<span class="source-line-no">352</span><span id="line-352">                end = end &lt; 0 ? src.length() : end;</span>
-<span class="source-line-no">353</span><span id="line-353">                String text = src.substring(pos + 1, end).strip();</span>
-<span class="source-line-no">354</span><span id="line-354">                pos = Math.min(src.length(), end + 1);</span>
-<span class="source-line-no">355</span><span id="line-355">                return text;</span>
-<span class="source-line-no">356</span><span id="line-356">            }</span>
-<span class="source-line-no">357</span><span id="line-357">            return "";</span>
-<span class="source-line-no">358</span><span id="line-358">        }</span>
-<span class="source-line-no">359</span><span id="line-359"></span>
-<span class="source-line-no">360</span><span id="line-360">        private void braced(int level) {</span>
-<span class="source-line-no">361</span><span id="line-361">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
-<span class="source-line-no">362</span><span id="line-362">                pos++;</span>
-<span class="source-line-no">363</span><span id="line-363">            }</span>
-<span class="source-line-no">364</span><span id="line-364">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="source-line-no">365</span><span id="line-365">                pos++;</span>
-<span class="source-line-no">366</span><span id="line-366">                group(true, level);</span>
-<span class="source-line-no">367</span><span id="line-367">            } else if (pos &lt; src.length()) {</span>
-<span class="source-line-no">368</span><span id="line-368">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
-<span class="source-line-no">369</span><span id="line-369">            }</span>
-<span class="source-line-no">370</span><span id="line-370">        }</span>
-<span class="source-line-no">371</span><span id="line-371">    }</span>
-<span class="source-line-no">372</span><span id="line-372">}</span>
+<span class="source-line-no">343</span><span id="line-343">            if (compound) {</span>
+<span class="source-line-no">344</span><span id="line-344">                out.insert(mark, '(');</span>
+<span class="source-line-no">345</span><span id="line-345">                emit(")");</span>
+<span class="source-line-no">346</span><span id="line-346">            }</span>
+<span class="source-line-no">347</span><span id="line-347">        }</span>
+<span class="source-line-no">348</span><span id="line-348"></span>
+<span class="source-line-no">349</span><span id="line-349">        /** the text of a {...} argument, not rendered */</span>
+<span class="source-line-no">350</span><span id="line-350">        private String rawBraced() {</span>
+<span class="source-line-no">351</span><span id="line-351">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="source-line-no">352</span><span id="line-352">                pos++;</span>
+<span class="source-line-no">353</span><span id="line-353">            }</span>
+<span class="source-line-no">354</span><span id="line-354">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="source-line-no">355</span><span id="line-355">                int end = src.indexOf('}', pos);</span>
+<span class="source-line-no">356</span><span id="line-356">                end = end &lt; 0 ? src.length() : end;</span>
+<span class="source-line-no">357</span><span id="line-357">                String text = src.substring(pos + 1, end).strip();</span>
+<span class="source-line-no">358</span><span id="line-358">                pos = Math.min(src.length(), end + 1);</span>
+<span class="source-line-no">359</span><span id="line-359">                return text;</span>
+<span class="source-line-no">360</span><span id="line-360">            }</span>
+<span class="source-line-no">361</span><span id="line-361">            return "";</span>
+<span class="source-line-no">362</span><span id="line-362">        }</span>
+<span class="source-line-no">363</span><span id="line-363"></span>
+<span class="source-line-no">364</span><span id="line-364">        private void braced(int level) {</span>
+<span class="source-line-no">365</span><span id="line-365">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="source-line-no">366</span><span id="line-366">                pos++;</span>
+<span class="source-line-no">367</span><span id="line-367">            }</span>
+<span class="source-line-no">368</span><span id="line-368">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="source-line-no">369</span><span id="line-369">                pos++;</span>
+<span class="source-line-no">370</span><span id="line-370">                group(true, level);</span>
+<span class="source-line-no">371</span><span id="line-371">            } else if (pos &lt; src.length()) {</span>
+<span class="source-line-no">372</span><span id="line-372">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
+<span class="source-line-no">373</span><span id="line-373">            }</span>
+<span class="source-line-no">374</span><span id="line-374">        }</span>
+<span class="source-line-no">375</span><span id="line-375">    }</span>
+<span class="source-line-no">376</span><span id="line-376">}</span>
 
 
 
