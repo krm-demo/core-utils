@@ -172,7 +172,9 @@ th-tool into Markdown, an HTML page and standalone SVG images. Each picture has 
 [`th-tool/viewport`](th-tool/viewport): a few SVGs in boxes you resize, [live on GitHub Pages](https://krm-demo.github.io/core-utils/main/viewport/).
 Each section shows the size the picture sees (the box for an `<img>`, the window for an inline `<svg>`), which of its
 `@media` and `@container` rules match now and why, where the next breakpoint is, and the scale of its `viewBox`.
-th-tool puts every SVG file into the one HTML page with `th:replace`.
+th-tool puts every SVG file into the one HTML page with `th:replace`. The same page for any SVG files, directories
+or URLs: `th-tool example svg-viewport a.svg https://example.org/b.svg --output page.html`
+([th-tool README](../th-tool/README.md#any-svg-in-a-page-of-its-own)).
 
 ## Tested on Ubuntu, Red Hat, macOS and Windows
 

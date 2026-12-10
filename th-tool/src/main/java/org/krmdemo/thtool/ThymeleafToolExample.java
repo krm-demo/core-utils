@@ -23,23 +23,28 @@ import java.util.concurrent.Callable;
 /**
  * Sub-command {@code example} of <b>{@code th-tool}</b>: renders one of the built-in example pages.
  * Each example reads something, gives it to its template (packed in the jar of {@code th-tool}) as variables
- * and writes a single self-contained HTML page: no JavaScript, no files next to it.
+ * and writes a single self-contained HTML page, with no files next to it.
  * <ul>
  *     <li>{@code runtime-info} - this JVM and its host ({@link CuSystemInfo}, variable {@code info});</li>
  *     <li>{@code build-info} - the manifest and the Maven projects of a jar ({@link JarFileInfo},
- *     variable {@code jar}); without {@code --input} the jar of {@code th-tool} itself.</li>
+ *     variable {@code jar}); without {@code --input} the jar of {@code th-tool} itself;</li>
+ *     <li>{@code svg-viewport} - SVG pictures from files, directories and URLs ({@link SvgSource}, variable
+ *     {@code svgs}), each in a resizable box with what it sees, which of its CSS rules match and why, and in panes
+ *     with splitters; the only example with a script in the page.</li>
  * </ul>
  * Every helper of {@code th-tool} ({@code cu}, {@code mh}...) is there too, and so are the variables
  * of {@code --vars-dir}, {@code --var-file} and {@code --var-res}.
  */
 @Command(name = "example",
-    header = "Render a built-in example page: runtime-info, build-info",
+    header = "Render a built-in example page: runtime-info, build-info, svg-viewport",
     sortOptions = false,
     usageHelpWidth = ThToolHelp.WIDTH,
     synopsisHeading = "%nUsage: ",
     descriptionHeading = "%n",
     description = {
-        "Renders one of the built-in example pages: a single HTML file without JavaScript.",
+        "Renders one of the built-in example pages: a single self-contained HTML file that also works",
+        "opened from the disk (file://). runtime-info and build-info have no JavaScript; svg-viewport has",
+        "a small script that resizes the pictures and measures them in the browser.",
         "The templates are in the jar of th-tool, and every variable and helper of th-tool is there too."
     },
     parameterListHeading = "%n@|bold Parameters:|@%n",
@@ -49,7 +54,7 @@ import java.util.concurrent.Callable;
 public class ThymeleafToolExample implements Callable<Integer> {
 
     /** The names of the examples */
-    public static final List<String> NAMES = List.of("runtime-info", "build-info");
+    public static final List<String> NAMES = List.of("runtime-info", "build-info", "svg-viewport");
 
     /** Where the templates of the examples are on the class path */
     public static final String TEMPLATES = "org/krmdemo/thtool/examples/";
@@ -57,20 +62,33 @@ public class ThymeleafToolExample implements Callable<Integer> {
     @ParentCommand
     ThymeleafTool tt;
 
-    @Parameters(paramLabel = "NAME", completionCandidates = Names.class,
+    @Parameters(index = "0", paramLabel = "NAME", completionCandidates = Names.class,
         description = {
             "@|yellow runtime-info|@: this JVM and its host;",
             "@|yellow build-info|@: the manifest and the Maven projects of a jar",
-            "  (default: the jar of th-tool)"
+            "  (default: the jar of th-tool);",
+            "@|yellow svg-viewport|@: SVG pictures in resizable boxes and panes, with what",
+            "  each one sees, which of its @media and @container rules match and why"
         })
     String name;
+
+    @Parameters(index = "1..*", paramLabel = "SVG", arity = "0..*",
+        description = {
+            "for @|yellow svg-viewport|@: an SVG file, a directory (its *.svg files) or an",
+            "  http:// or https:// URL; one or more"
+        })
+    List<String> svgs = new ArrayList<>();
 
     @Option(names = {"-i", "--input"}, paramLabel = "FILE",
         description = {"what to render: a jar for @|yellow build-info|@"})
     Path input;
 
     @Option(names = {"-o", "--output"}, paramLabel = "FILE",
-        description = {"the HTML file to write (directories are created)", "(default: the standard output)"})
+        description = {"the HTML file to write (directories are created); a directory",
+            "(an existing one, or ending with /) gets index.html", "(default: the standard output)"})
+    String outputArg;
+
+    /** the file that {@code --output} names, or {@code null} for the standard output */
     Path output;
 
     @Option(names = {"--title"}, paramLabel = "TEXT",
@@ -82,7 +100,8 @@ public class ThymeleafToolExample implements Callable<Integer> {
 
     @Option(names = {"-f", "--format"}, paramLabel = "FORMAT",
         description = {"@|yellow text|@: the same content as sections of names and values, in colors",
-            "  on a terminal (see --color); @|yellow html|@: the page",
+            "  on a terminal (see --color); @|yellow html|@: the page; for @|yellow svg-viewport|@",
+            "  the text is a list of the pictures: size, viewBox, rules",
             "(default: text on a terminal, html in a pipe, a file and with --output)"})
     Format format;
 
@@ -105,6 +124,20 @@ public class ThymeleafToolExample implements Callable<Integer> {
                 + (similar.isEmpty() ? "" : " - did you mean '" + String.join("' or '", similar) + "'?"),
                 "the examples: " + String.join(", ", NAMES));
         }
+        boolean svgViewport = name.equals("svg-viewport");
+        if (svgViewport && svgs.isEmpty()) {
+            throw ThToolException.usage("svg-viewport needs at least one SVG: a file, a directory or an http(s) URL",
+                "th-tool example svg-viewport logo.svg https://example.org/icon.svg --output page.html");
+        }
+        if (!svgViewport && !svgs.isEmpty()) {
+            throw ThToolException.usage("unexpected argument '" + svgs.get(0) + "' of th-tool example " + name,
+                "only svg-viewport takes SVG files or URLs after its name");
+        }
+        if (svgViewport && input != null) {
+            throw ThToolException.usage("svg-viewport takes no --input",
+                "give the SVG files or URLs after its name: th-tool example svg-viewport a.svg b.svg");
+        }
+        output = outputFile(outputArg);
         if (input != null && !Files.isRegularFile(input)) {
             throw ThToolException.usage("--input " + input + ": no such file",
                 "a relative path starts at the current directory '" + Path.of("").toAbsolutePath() + "'");
@@ -118,6 +151,12 @@ public class ThymeleafToolExample implements Callable<Integer> {
                 tt.varsCtx.setVariable("info", info);
                 shown = info;
                 pageTitle = "Runtime of " + info.hostName();
+            }
+            case "svg-viewport" -> {
+                List<SvgSource> loaded = SvgSource.load(svgs);
+                tt.varsCtx.setVariable("svgs", loaded.stream().map(SvgSource::toMap).toList());
+                shown = loaded;
+                pageTitle = "SVG viewport: " + String.join(", ", loaded.stream().map(SvgSource::name).toList());
             }
             default -> {
                 JarFileInfo jar = input != null ? JarFileInfo.read(input) : new CuClassInfo(ThymeleafTool.class).getJarFileInfo();
@@ -162,6 +201,20 @@ public class ThymeleafToolExample implements Callable<Integer> {
     }
 
     /**
+     * @param arg the value of {@code --output}, or {@code null}
+     * @return the file to write: {@code index.html} in a directory (an existing one, or a path ending with a
+     *         separator), else the path itself; {@code null} for the standard output
+     */
+    static Path outputFile(String arg) {
+        if (arg == null) {
+            return null;
+        }
+        Path path = Path.of(arg);
+        boolean dir = arg.endsWith("/") || arg.endsWith(java.io.File.separator) || Files.isDirectory(path);
+        return dir ? path.resolve("index.html") : path;
+    }
+
+    /**
      * @param tt   a {@code th-tool} with its variables set
      * @param name the name of an example
      * @return the page of that example
@@ -179,7 +232,7 @@ public class ThymeleafToolExample implements Callable<Integer> {
 
     /**
      * @param heading the title
-     * @param shown   a {@link CuSystemInfo} or a {@link JarFileInfo}
+     * @param shown   a {@link CuSystemInfo}, a {@link JarFileInfo} or a list of {@link SvgSource}
      * @param ansi    the colors of the output
      * @return the same content as the page: a heading, a line under it, then sections of names and values
      */
@@ -212,6 +265,22 @@ public class ThymeleafToolExample implements Callable<Integer> {
             host.put("heap (used / taken / max)", (info.totalMemoryMb() - info.freeMemoryMb()) + " / "
                 + info.totalMemoryMb() + " / " + info.maxMemoryMb() + " MB");
             sections.put("Host", host);
+        } else if (shown instanceof List<?> list) {
+            sub = list.size() + (list.size() == 1 ? " picture" : " pictures")
+                + " \u00B7 the page: th-tool example svg-viewport ... --output page.html";
+            for (Object item : list) {
+                SvgSource svg = (SvgSource) item;
+                Map<String, Object> props = new LinkedHashMap<>();
+                props.put("from", svg.source());
+                props.put("size", svg.text().getBytes(java.nio.charset.StandardCharsets.UTF_8).length + " bytes");
+                String w = svg.rootAttribute("width"), h = svg.rootAttribute("height");
+                props.put("width x height", w == null && h == null ? "(none: as large as the box)"
+                    : (w == null ? "auto" : w) + " x " + (h == null ? "auto" : h));
+                String viewBox = svg.rootAttribute("viewBox");
+                props.put("viewBox", viewBox == null ? "(none: nothing is scaled)" : viewBox);
+                props.put("rules", svg.count("@media") + " @media, " + svg.count("@container") + " @container");
+                sections.put(svg.name(), props);
+            }
         } else {
             JarFileInfo jar = (JarFileInfo) shown;
             sub = jar.path() + " \u00B7 " + jar.sizeBytes() / 1024 + " KB \u00B7 " + jar.entriesCount()

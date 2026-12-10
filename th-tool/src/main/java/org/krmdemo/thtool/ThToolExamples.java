@@ -307,6 +307,10 @@ public final class ThToolExamples {
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),
+        ex("echo '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 20\"><circle cx=\"10\" cy=\"10\" r=\"8\"/></svg>' > dot.svg"
+                + " && th-tool example svg-viewport dot.svg --output dot.html",
+            "any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes",
+            "", null, "dot.html", "example"),
         ex("th-tool --version",
             "the version of th-tool and of Java",
             "th-tool 21.31.0\nbuilt at 2026-12-04T10:00:00Z\nJava 25.0.1+8-LTS (Eclipse Adoptium)",

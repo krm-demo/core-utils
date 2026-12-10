@@ -24,7 +24,7 @@ Commands:
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
   replay           Play a recording back in the terminal, with its timing
-  example          Render a built-in example page: runtime-info, build-info
+  example          Render a built-in example page: runtime-info, build-info, svg-viewport
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -71,7 +71,7 @@ Examples:
   $ th-tool --var-file person=person.json eval person.name
 
   More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (23), process (3),
-        process-dir (1), diff (2), ansi (5), record (3), replay (1), example (1)
+        process-dir (1), diff (2), ansi (5), record (3), replay (1), example (2)
 
 Exit codes:
   0   success
@@ -610,26 +610,34 @@ More: th-tool replay --help-ex (help with 1 example and their output)
 
 ```text
 $ th-tool example --help
-Render a built-in example page: runtime-info, build-info
+Render a built-in example page: runtime-info, build-info, svg-viewport
 
-Usage: th-tool example [OPTIONS] NAME
+Usage: th-tool example [OPTIONS] NAME [SVG...]
 
-Renders one of the built-in example pages: a single HTML file without JavaScript.
+Renders one of the built-in example pages: a single self-contained HTML file that also works
+opened from the disk (file://). runtime-info and build-info have no JavaScript; svg-viewport has
+a small script that resizes the pictures and measures them in the browser.
 The templates are in the jar of th-tool, and every variable and helper of th-tool is there too.
 
 Parameters:
       NAME                   runtime-info: this JVM and its host;
                              build-info: the manifest and the Maven projects of a jar
-                               (default: the jar of th-tool)
+                               (default: the jar of th-tool);
+                             svg-viewport: SVG pictures in resizable boxes and panes, with what
+                               each one sees, which of its @media and @container rules match and why
+      [SVG...]               for svg-viewport: an SVG file, a directory (its *.svg files) or an
+                               http:// or https:// URL; one or more
 
 Options:
   -i, --input=FILE           what to render: a jar for build-info
-  -o, --output=FILE          the HTML file to write (directories are created)
+  -o, --output=FILE          the HTML file to write (directories are created); a directory
+                             (an existing one, or ending with /) gets index.html
                              (default: the standard output)
       --title=TEXT           the title of the page
                              (default: the name of the report, the jar or the host)
   -f, --format=FORMAT        text: the same content as sections of names and values, in colors
-                               on a terminal (see --color); html: the page
+                               on a terminal (see --color); html: the page; for svg-viewport
+                               the text is a list of the pictures: size, viewBox, rules
                              (default: text on a terminal, html in a pipe, a file and with --output)
   -h, --help                 Show this help message and exit.
 
@@ -657,7 +665,7 @@ Options of th-tool (before or after the command):
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-More: th-tool example --help-ex (help with 1 example and their output)
+More: th-tool example --help-ex (help with 2 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -683,7 +691,7 @@ Commands:
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
   replay           Play a recording back in the terminal, with its timing
-  example          Render a built-in example page: runtime-info, build-info
+  example          Render a built-in example page: runtime-info, build-info, svg-viewport
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -819,7 +827,7 @@ Examples:
   wrote runtime-info.html
 
 More in the help of each command: th-tool eval --help-ex (23), process (3), process-dir (1),
-  diff (2), ansi (5), record (3), replay (1), example (1)
+  diff (2), ansi (5), record (3), replay (1), example (2)
 
 Exit codes:
   0   success
