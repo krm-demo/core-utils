@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<!--/*
+  The viewport demo: a few predefined SVGs (svg/*.svg), each in a box you can resize, with what the picture sees
+  (its viewport, the window, its container), which of its CSS rules match now and why, and where the next one switches.
+  th-tool renders this template with vars/var-viewport.json; th:replace puts every SVG file into the page once, in a
+  <template>, so the rendered page is one self-contained file (the svg/ folder next to it is only for direct links):
+
+    th-tool --vars-dir examples/th-tool/viewport/vars \
+            process-dir --input-dir examples/th-tool/viewport/src --output-dir examples/th-tool/viewport/rendered
+*/-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${viewport.title}">SVG and the viewport</title>
+  <style th:inline="none">
+    :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --panel: #f6f8fa; --line: #d1d9e0;
+            --accent: #8250df; --ok: #1a7f37; --no: #9198a1; --chk1: #f0f3f6; --chk2: #fff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --panel: #161b22; --line: #3d444d;
+              --accent: #a371f7; --ok: #3fb950; --no: #6e7681; --chk1: #161b22; --chk2: #0d1117; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+    main { margin: 0 auto; max-width: 980px; padding: 0 24px 40px; }
+    .krm-head { --krm-head-width: 1030px; }
+    h1 { font-size: 28px; margin: 24px 0 8px; }
+    h2 { margin-top: 44px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    code { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    a { color: var(--accent); }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+
+    /* the bar: the viewport of the page itself, always in sight */
+    .vpbar { position: sticky; top: 0; z-index: 5; margin: 0 -24px; padding: 8px 24px; background: var(--panel);
+             border-bottom: 1px solid var(--line); font-size: 14px; }
+    .vpbar b { font-variant-numeric: tabular-nums; }
+    .vpbar .hint { color: var(--soft); }
+
+    /* a demo: the controls, the stage with the box, the readout and the rules */
+    .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; font-size: 14px; }
+    .controls fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 2px 8px; display: inline-flex; gap: 10px; }
+    .controls legend { font-size: 12px; color: var(--soft); padding: 0 4px; }
+    .controls label { cursor: pointer; white-space: nowrap; }
+    button.preset { font: inherit; font-size: 13px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px;
+                    background: var(--panel); color: var(--fg); cursor: pointer; }
+    button.preset:hover { border-color: var(--accent); }
+    .stage { padding: 0 16px 16px 0; }
+    .frame { position: relative; display: inline-block; vertical-align: top; }
+    /* every box is a container: @container in an inline SVG asks it */
+    .box { position: relative; container: vpbox / size; outline: 2px solid var(--accent); outline-offset: 0;
+           background: repeating-conic-gradient(var(--chk1) 0 25%, var(--chk2) 0 50%) 0 0 / 16px 16px; overflow: hidden; }
+    .box > img, .box > svg { display: block; width: 100%; height: 100%; }
+    .grip { position: absolute; touch-action: none; background: transparent; }
+    .grip::after { content: ""; position: absolute; background: var(--line); border-radius: 3px; }
+    .grip:hover::after, .grip.drag::after { background: var(--accent); }
+    .grip.e { top: 0; bottom: 0; right: -16px; width: 16px; cursor: ew-resize; }
+    .grip.e::after { left: 5px; top: 50%; width: 5px; height: 40px; margin-top: -20px; }
+    .grip.s { left: 0; right: 0; bottom: -16px; height: 16px; cursor: ns-resize; }
+    .grip.s::after { top: 5px; left: 50%; height: 5px; width: 40px; margin-left: -20px; }
+    .grip.se { right: -16px; bottom: -16px; width: 16px; height: 16px; cursor: nwse-resize; }
+    .grip.se::after { inset: 4px; border-radius: 50%; }
+    .readout { margin: 8px 0; padding: 8px 12px; background: var(--panel); border-radius: 8px; font-size: 14px; }
+    .readout b { font-variant-numeric: tabular-nums; }
+    .readout .warn { color: #cf222e; }
+    .ruler { position: relative; height: 34px; margin: 26px 8px 18px; border-bottom: 2px solid var(--line); }
+    .ruler .tick { position: absolute; bottom: -6px; width: 2px; height: 14px; background: var(--soft); }
+    .ruler .tick span { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--soft); white-space: nowrap; }
+    .ruler .now { position: absolute; bottom: -2px; width: 0; height: 0; border: 7px solid transparent; border-bottom: 12px solid var(--accent); margin-left: -7px; }
+    .ruler .now span { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .ruler .name { position: absolute; left: 0; top: -22px; font-size: 11px; color: var(--soft); }
+    tr.on td:first-child { color: var(--ok); font-weight: 700; }
+    tr.off { color: var(--no); }
+    tr.on { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    td.cond code { white-space: nowrap; }
+    td.eff code { font-size: 12px; }
+    .ways td:first-child { white-space: nowrap; }
+    .yes { color: var(--ok); font-weight: 600; }
+
+    /* the layout of this page has breakpoints of its own: the bar shows which one is on */
+    @media (max-width: 719.98px) {
+      main { padding: 0 12px 30px; } .vpbar { margin: 0 -12px; padding: 6px 12px; }
+      td.eff, th.eff { display: none; }
+      table { display: block; overflow-x: auto; } td.cond code { white-space: normal; }
+      .vpbar .hint { display: none; } .controls fieldset { flex-wrap: wrap; }
+    }
+    @media (min-width: 1240px) { main { max-width: 1180px; } .krm-head { --krm-head-width: 1230px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1 th:text="${viewport.title}">SVG and the viewport</h1>
+
+  <div class="vpbar" id="vpbar">Window <b id="vp-win">?</b> CSS px · <span id="vp-more"></span>
+    <span class="hint">· resize the window, zoom with Ctrl&#8239;+/−, turn the phone</span></div>
+  <noscript><p><b>This page needs JavaScript</b> to put the pictures into the boxes and to measure them.</p></noscript>
+
+  <p>A few small SVG files, each in a box with a purple outline. Drag its right or bottom edge (or press a size), and see
+    what the picture sees, which of its CSS rules match now, <b>why</b>, and where the next one switches. Every number on
+    this page is measured live in your browser.</p>
+
+  <h2 id="ways">How an SVG gets into a page, and what it sees</h2>
+  <table class="ways">
+    <tr><th>How</th><th>its <code>@media</code> see</th><th>CSS of the page reaches in</th><th>its CSS reaches the page</th><th>mouse, links, script</th></tr>
+    <tr><td><code>&lt;img src="x.svg"&gt;</code></td><td class="yes">the image box</td><td>no</td><td>no</td><td>no: a picture</td></tr>
+    <tr><td><code>&lt;object data="x.svg"&gt;</code></td><td class="yes">the object box</td><td>no</td><td>no</td><td>yes, inside it</td></tr>
+    <tr><td>CSS <code>background: url(x.svg)</code></td><td class="yes">the background tile</td><td>no</td><td>no</td><td>no</td></tr>
+    <tr><td>inline <code>&lt;svg&gt;…&lt;/svg&gt;</code></td><td>the <b>window</b></td><td>yes</td><td>yes: scope every rule by an id</td><td>yes; and <code>@container</code> asks the box</td></tr>
+  </table>
+  <p>An SVG file shown as an image is a <b>document of its own</b>: its viewport is the box it is drawn in, so the
+    <code>@media</code> rules inside it measure that box. Pasted inline, it becomes a part of the page: its rules join the
+    page's stylesheets and <code>@media</code> measures the window. Container queries (<code>@container</code>) close the gap:
+    they ask an ancestor element, so they work inline only.</p>
+  <p><b>How this page is made.</b> th-tool renders it from <a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/viewport">examples/th-tool/viewport</a>:
+    one data file lists the pictures, and in the template <code>th:replace="~{${tth.sibling('svg/' + s.file)}}"</code> copies
+    each SVG file, as it is, into an inert <code>&lt;template&gt;</code>. A small script then shows it either as an
+    <code>&lt;img&gt;</code> (a Blob URL of that markup: exactly what <code>&lt;img src="svg/tiers.svg"&gt;</code> does, but the page
+    stays one file) or as an inline copy. The files themselves sit next to the page, too: open one from a section and make the window narrower.</p>
+
+  <section class="demo" th:each="s, it : ${viewport.sections}" th:id="${s.id}" th:attr="data-mode=${s.mode}">
+    <h2 th:text="${it.count + '. ' + s.title}">1. Width tiers</h2>
+    <p th:utext="${s.about}">What it shows.</p>
+    <div class="controls">
+      <fieldset><legend>put in as</legend>
+        <label><input type="radio" value="img" th:name="${'mode-' + s.id}" th:checked="${s.mode == 'img'}"> <code>&lt;img&gt;</code></label>
+        <label><input type="radio" value="inline" th:name="${'mode-' + s.id}" th:checked="${s.mode == 'inline'}"> inline <code>&lt;svg&gt;</code></label>
+      </fieldset>
+      <fieldset th:if="${s.pars != null}"><legend>preserveAspectRatio</legend>
+        <label th:each="p, pi : ${s.pars}"><input type="radio" th:name="${'par-' + s.id}" th:value="${p}" th:checked="${pi.first}"> <code th:text="${p}">meet</code></label>
+      </fieldset>
+      <span>size:</span>
+      <button type="button" class="preset" th:each="p : ${s.presets}" th:attr="data-w=${p[0]},data-h=${p[1]}" th:text="${p[0] + ' × ' + p[1]}">100 × 80</button>
+      <button type="button" class="preset" data-w="full">full width</button>
+      <a th:href="${'svg/' + s.file}" th:text="${s.file}">tiers.svg</a>
+    </div>
+    <div class="stage">
+      <div class="frame"><div class="box" th:style="${'width: ' + s.box[0] + 'px; height: ' + s.box[1] + 'px'}"></div>
+        <span class="grip e" title="width"></span><span class="grip s" title="height"></span><span class="grip se" title="width and height"></span></div>
+    </div>
+    <div class="readout">…</div>
+    <div class="rulers"></div>
+    <table class="rules"><thead><tr><th></th><th>rule</th><th>why, right now</th><th class="eff">what it does</th></tr></thead><tbody></tbody></table>
+    <template class="src"><th:block th:replace="~{${tth.sibling('svg/' + s.file)}}"/></template>
+  </section>
+
+  <h2 id="page-rules">The rules of this page, right now</h2>
+  <p>Every <code>@media</code> rule in the stylesheets of the page itself, checked by the browser
+    (<code>matchMedia</code>). The layout of the page has two breakpoints: narrower than 720 px it drops a column of
+    the tables, from 1240 px on it grows wider. A picture put in <b>inline</b> adds its own rules here, measured against
+    the window: switch one above and watch this list grow.</p>
+  <table class="rules" id="page-rules-table"><thead><tr><th></th><th>rule</th><th>from</th></tr></thead><tbody></tbody></table>
+
+  <h2 id="elsewhere">The same technique elsewhere</h2>
+  <p>The <a href="https://github.com/krm-demo/ai-plans-instr/blob/main/plans-exec/src/diagrams/stages/demo.html.th">stage diagrams</a>
+    of ai-plans-instr put the files in as plain <code>&lt;img src="stage-event-horizontal.svg"&gt;</code>, three variants
+    in every pane. The pane is a container (<code>container-type: size</code>); rules such as
+    <code>@container (min-aspect-ratio: 1.367)</code>, written into the page by th-tool from the layout of the diagrams,
+    show one of the three, and <code>object-fit: contain</code> scales it to the pane. The splitters only change the
+    <code>flex-basis</code> of the panes. The Balances Equilibrium picture of plans-math is the other kind, like
+    section&#160;1 here: one file with nested <code>&lt;svg&gt;</code> tiers and <code>@media</code> inside, so it adapts as
+    an <code>&lt;img&gt;</code>, as an <code>&lt;object&gt;</code> and opened by itself.</p>
+</main>
+
+<script th:inline="none">
+(() => {
+  'use strict';
+  const fmt = n => String(Math.round(n * 100) / 100);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ---- conditions: a media query list or a container query, evaluated for a size, with the reason ----------------
+  const FEATURE = { width: e => e.w, height: e => e.h, 'aspect-ratio': e => e.w / Math.max(e.h, 1) };
+  const OPS = { '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b, '=': (a, b) => a === b };
+  const SYM = { '<': '<', '<=': '≤', '>': '>', '>=': '≥', '=': '=' };
+  const num = v => {
+    const r = v.trim().match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);
+    if (r) return +r[1] / +r[2];
+    const m = v.trim().match(/^(-?[\d.]+)(px)?$/);
+    return m ? +m[1] : NaN;
+  };
+  const show = (f, x) => f === 'aspect-ratio' ? fmt(x) : fmt(x) + 'px';
+
+  function clause(c, env) {
+    c = c.trim();
+    if (/^(only\s+)?(all|screen)$/i.test(c)) return { ok: true, why: c + ': always' };
+    if (/^print$/i.test(c)) return { ok: false, why: 'print: not on a screen' };
+    const inner = c.replace(/^\(\s*/, '').replace(/\s*\)$/, '');
+    let m = inner.match(/^(min-|max-)?(width|height|aspect-ratio)\s*:\s*(.+)$/);
+    if (m) {
+      const f = m[2], v = num(m[3]), x = FEATURE[f](env), op = m[1] === 'min-' ? '>=' : m[1] === 'max-' ? '<=' : '=';
+      return { ok: OPS[op](x, v), why: `${f} ${show(f, x)} ${SYM[op]} ${show(f, v)}`, feature: f, edges: [v] };
+    }
+    m = inner.match(/^orientation\s*:\s*(portrait|landscape)$/);
+    if (m) {
+      const land = env.w > env.h;
+      return { ok: (m[1] === 'landscape') === land, feature: 'aspect-ratio', edges: [1],
+               why: `${fmt(env.w)} × ${fmt(env.h)} is ${land ? 'landscape' : 'portrait'}${env.w === env.h ? ' (a square is portrait)' : ''}` };
+    }
+    const parts = inner.split(/\s*(<=|>=|<|>|=)\s*/);
+    if ((parts.length === 3 || parts.length === 5) && parts.some(p => p in FEATURE)) {
+      const f = parts.find(p => p in FEATURE), val = p => p in FEATURE ? FEATURE[p](env) : num(p);
+      let ok = true; const edges = [];
+      for (let i = 0; i + 2 < parts.length; i += 2) {
+        ok = ok && OPS[parts[i + 1]](val(parts[i]), val(parts[i + 2]));
+        edges.push(parts[i] in FEATURE ? num(parts[i + 2]) : num(parts[i]));
+      }
+      const why = parts.map((p, i) => i % 2 ? SYM[p] : p in FEATURE ? `${p} ${show(f, FEATURE[p](env))}` : show(f, num(p))).join(' ');
+      return { ok, why, feature: f, edges };
+    }
+    // the rest (prefers-color-scheme, hover, …): the same for the page and the picture, the browser knows
+    const q = c.startsWith('(') ? c : '(' + c + ')';
+    const ok = window.matchMedia(q).matches;
+    return { ok, why: `your browser says ${ok ? 'yes' : 'no'}` };
+  }
+
+  function evaluate(text, env) {
+    const alts = text.split(/,(?![^(]*\))/);
+    const res = alts.map(a => {
+      const cl = a.split(/\s+and\s+/i).map(x => clause(x, env));
+      return { ok: cl.every(x => x.ok), cl };
+    });
+    return {
+      ok: res.some(r => r.ok),
+      why: res.map(r => r.cl.map(x => `<span class="${x.ok ? 'yes' : ''}">${x.ok ? '✓' : '✗'}&#160;${esc(x.why)}</span>`).join(' and ')).join(' <i>or</i> '),
+      edges: res.flatMap(r => r.cl.filter(x => x.feature).map(x => [x.feature, x.edges]))
+    };
+  }
+
+  // ---- the rules inside a picture -------------------------------------------------------------------------------
+  function rulesOf(svg, id) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync([...svg.querySelectorAll('style')].map(s => s.textContent).join('\n'));
+    const strip = t => t.split('#' + id + ' ').join('').replace(/\s+/g, ' ');
+    const out = [];
+    for (const r of sheet.cssRules) {
+      const body = r.cssRules ? [...r.cssRules].map(x => strip(x.cssText)).join(' ') : '';
+      if (r instanceof CSSMediaRule) out.push({ kind: '@media', cond: r.media.mediaText, body });
+      else if (window.CSSContainerRule && r instanceof CSSContainerRule) out.push({ kind: '@container', name: r.containerName, cond: r.containerQuery, body });
+    }
+    return out;
+  }
+
+  // ---- one demo ---------------------------------------------------------------------------------------------------
+  const demos = [];
+  for (const sec of document.querySelectorAll('section.demo')) {
+    const svg = sec.querySelector('template.src').content.querySelector('svg');
+    const d = { sec, svg, id: svg.id, box: sec.querySelector('.box'), stage: sec.querySelector('.stage'),
+                rules: rulesOf(svg, svg.id), mode: sec.dataset.mode, par: null, url: null };
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    d.viewBox = vb.length === 4 ? vb : null;
+    const checked = sec.querySelector('input[name^="par-"]:checked');
+    d.par = checked ? checked.value : svg.getAttribute('preserveAspectRatio') || 'xMidYMid meet';
+    for (const input of sec.querySelectorAll('input[type=radio]')) {
+      input.addEventListener('change', () => {
+        if (input.name.startsWith('mode-')) d.mode = input.value; else d.par = input.value;
+        put(d);
+      });
+    }
+    for (const b of sec.querySelectorAll('button.preset')) {
+      b.addEventListener('click', () => {
+        const max = d.stage.clientWidth - 16;
+        if (b.dataset.w === 'full') d.box.style.width = max + 'px';
+        else { d.box.style.width = Math.min(max, +b.dataset.w) + 'px'; d.box.style.height = b.dataset.h + 'px'; }
+      });
+    }
+    grips(d);
+    new ResizeObserver(() => update(d)).observe(d.box);
+    new ResizeObserver(() => clamp(d)).observe(d.stage);
+    demos.push(d);
+    put(d);
+  }
+
+  // the picture into the box: an <img> of the markup (a document of its own), or a copy of it in the page
+  function put(d) {
+    const copy = d.svg.cloneNode(true);
+    copy.setAttribute('preserveAspectRatio', d.par);
+    if (d.url) { URL.revokeObjectURL(d.url); d.url = null; }
+    if (d.mode === 'img') {
+      d.url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
+      const img = new Image();
+      img.alt = d.svg.getAttribute('aria-label') || '';
+      img.src = d.url;
+      d.box.replaceChildren(img);
+    } else {
+      d.box.replaceChildren(document.importNode(copy, true));
+    }
+    update(d);
+    pageRules();
+  }
+
+  function grips(d) {
+    for (const g of d.stage.querySelectorAll('.grip')) {
+      g.addEventListener('pointerdown', down => {
+        g.setPointerCapture(down.pointerId);
+        g.classList.add('drag');
+        const w0 = d.box.offsetWidth, h0 = d.box.offsetHeight, x0 = down.clientX, y0 = down.clientY;
+        const horiz = !g.classList.contains('s'), vert = !g.classList.contains('e');
+        const move = e => {
+          if (horiz) d.box.style.width = Math.max(24, Math.min(d.stage.clientWidth - 16, w0 + e.clientX - x0)) + 'px';
+          if (vert) d.box.style.height = Math.max(24, Math.min(1200, h0 + e.clientY - y0)) + 'px';
+        };
+        g.addEventListener('pointermove', move);
+        g.addEventListener('pointerup', () => { g.classList.remove('drag'); g.removeEventListener('pointermove', move); }, { once: true });
+      });
+    }
+  }
+
+  function clamp(d) {
+    const max = d.stage.clientWidth - 16;
+    if (d.box.offsetWidth > max) d.box.style.width = max + 'px';
+  }
+
+  // ---- what the picture sees now --------------------------------------------------------------------------------
+  function update(d) {
+    const box = { w: d.box.clientWidth, h: d.box.clientHeight };
+    const win = { w: window.innerWidth, h: window.innerHeight };
+    const inline = d.mode === 'inline';
+    const mediaEnv = inline ? win : box;
+    const aspect = e => `${fmt(e.w / Math.max(e.h, 1))}, ${e.w > e.h ? 'landscape' : 'portrait'}`;
+
+    let text = inline
+      ? `Inline <code>&lt;svg&gt;</code> in a box of <b>${box.w} × ${box.h}</b> px. Its <code>@media</code> rules see
+         <b class="warn">the window: ${win.w} × ${win.h}</b> (${aspect(win)}), not the box; its <code>@container</code> rules see the box.`
+      : `<code>&lt;img&gt;</code> of <b>${box.w} × ${box.h}</b> px = the viewport of the SVG. Its <code>@media</code> rules see
+         <b>${box.w} × ${box.h}</b> (${aspect(box)}); <code>@container</code> sees nothing: an image has no ancestors.`;
+    if (d.viewBox) {
+      const [, , vw, vh] = d.viewBox, sx = box.w / vw, sy = box.h / vh;
+      const [align, how = 'meet'] = d.par.split(/\s+/);
+      if (align === 'none') {
+        text += `<br>viewBox ${vw} × ${vh} user units, <code>none</code>: stretched, <b>${fmt(sx)}</b> across and <b>${fmt(sy)}</b> down`
+              + (Math.abs(sx - sy) > 0.005 ? ' (circles become ellipses)' : '') + '.';
+      } else {
+        const s = how === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+        const dw = vw * s, dh = vh * s;
+        text += `<br>viewBox ${vw} × ${vh} user units → scale <b>${fmt(s)}</b> (${how}: the ${how === 'slice' ? 'larger' : 'smaller'} of
+                 ${fmt(sx)} and ${fmt(sy)}), drawn ${Math.round(dw)} × ${Math.round(dh)} px`
+              + (how === 'slice' ? `, ${Math.round(Math.max(0, dw - box.w))} × ${Math.round(Math.max(0, dh - box.h))} px cut off` : '')
+              + `; 1 px of the screen = ${fmt(1 / s)} user units.`;
+      }
+    } else {
+      text += '<br>No viewBox: the root takes the whole box and nothing is scaled; the nested <code>&lt;svg&gt;</code> elements scale themselves.';
+    }
+    if (!d.rules.length) text += '<br>No <code>@media</code> and no <code>@container</code> rules: nothing switches, only the scale changes.';
+    d.sec.querySelector('.readout').innerHTML = text;
+
+    // the rules, matched or not, with the reason
+    const edges = {};
+    const rows = d.rules.map(r => {
+      let res;
+      if (r.kind === '@media') {
+        res = evaluate(r.cond, mediaEnv);
+        if (inline) res.ok = window.matchMedia(r.cond).matches;     // the browser's own answer for the page
+      } else if (inline) {
+        res = evaluate(r.cond, box);
+      } else {
+        res = { ok: false, why: '✗&#160;no container named <code>' + esc(r.name || '') + '</code>: an image is a document of its own', edges: [] };
+      }
+      for (const [f, list] of res.edges) {
+        const key = (r.kind === '@container' ? 'container ' : '') + f;
+        (edges[key] = edges[key] || { f, env: r.kind === '@container' ? box : mediaEnv, set: new Set() });
+        list.forEach(v => edges[key].set.add(v));
+      }
+      return `<tr class="${res.ok ? 'on' : 'off'}"><td>${res.ok ? '✓' : '✗'}</td>`
+           + `<td class="cond"><code>${r.kind}${r.name ? ' ' + esc(r.name) : ''} ${esc(r.cond)}</code></td>`
+           + `<td>${res.why}</td><td class="eff"><code>${esc(r.body)}</code></td></tr>`;
+    });
+    d.sec.querySelector('.rules tbody').innerHTML = rows.join('') ||
+      '<tr class="off"><td></td><td colspan="3">no rules that depend on the size</td></tr>';
+
+    // a ruler per measured feature: the breakpoints, where the picture is now, and the next switch either way
+    d.sec.querySelector('.rulers').innerHTML = Object.entries(edges).map(([key, e]) => ruler(key, e)).join('');
+  }
+
+  function ratioKey(f, v) { return f === 'aspect-ratio' ? Math.round(v * 1000) / 1000 : v; }
+
+  function ruler(key, e) {
+    // max-width: 119.98px and min-width: 120px are one breakpoint: 120
+    const near = v => Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v;
+    const x = FEATURE[e.f](e.env), list = [...new Set([...e.set].map(v => ratioKey(e.f, near(v))))].sort((a, b) => a - b);
+    const ratio = e.f === 'aspect-ratio';
+    // aspect ratios on a log scale (1:2 and 2:1 as far from 1:1), lengths on a linear one
+    const lo = ratio ? Math.log2(Math.min(list[0], x) / 2) : 0;
+    const hi = ratio ? Math.log2(Math.max(list[list.length - 1], x) * 2) : Math.max(list[list.length - 1] * 1.3, x * 1.05);
+    const pos = v => 100 * ((ratio ? Math.log2(v) : v) - lo) / (hi - lo);
+    const label = v => ratio ? (v >= 1 ? fmt(v) + ':1' : '1:' + fmt(1 / v)) : fmt(v);
+    const up = list.find(v => v > x), down = [...list].reverse().find(v => v <= x);
+    const unit = ratio ? '' : 'px';
+    const diff = v => ratio ? '' : ` (${v > x ? '+' : '−'}${fmt(Math.abs(v - x))}px)`;
+    const next = [up !== undefined ? `switches up at ${label(up)}${unit}${diff(up)}` : null,
+                  down !== undefined ? `down below ${label(down)}${unit}${diff(down)}` : null].filter(Boolean).join(' · ');
+    return `<div class="ruler" title="${esc(next)}"><span class="name">${esc(key)}: ${esc(next)}</span>`
+         + list.map(v => `<span class="tick" style="left:${pos(v)}%"><span>${label(v)}</span></span>`).join('')
+         + `<span class="now" style="left:${Math.min(100, pos(x))}%"><span>${ratio ? label(x) : Math.round(x) + 'px'}</span></span></div>`;
+  }
+
+  // ---- the page itself ------------------------------------------------------------------------------------------
+  function pageRules() {
+    const rows = [];
+    for (const sheet of document.styleSheets) {
+      let list;
+      try { list = sheet.cssRules; } catch (e) { continue; }
+      const owner = sheet.ownerNode, svg = owner && owner.closest && owner.closest('svg');
+      const from = svg ? `<b class="warn">inline SVG #${esc(svg.id)}</b>: leaked into the page` : sheet.href ? esc(sheet.href.split('/').pop()) : 'the page';
+      for (const r of list) {
+        if (r instanceof CSSMediaRule) {
+          const ok = window.matchMedia(r.media.mediaText).matches;
+          rows.push(`<tr class="${ok ? 'on' : 'off'}"><td>${ok ? '✓' : '✗'}</td><td><code>@media ${esc(r.media.mediaText)}</code></td><td>${from}</td></tr>`);
+        }
+      }
+    }
+    document.querySelector('#page-rules-table tbody').innerHTML = rows.join('');
+  }
+
+  function bar() {
+    const w = window.innerWidth, h = window.innerHeight, dpr = window.devicePixelRatio || 1;
+    const vv = window.visualViewport;
+    const layout = window.matchMedia('(max-width: 719.98px)').matches ? 'narrow (&lt; 720)'
+                 : window.matchMedia('(min-width: 1240px)').matches ? 'wide (≥ 1240)' : 'regular (720–1239)';
+    document.getElementById('vp-win').textContent = `${w} × ${h}`;
+    document.getElementById('vp-more').innerHTML =
+      `${w > h ? 'landscape' : 'portrait'} · device pixel ratio <b>${fmt(dpr)}</b> (${Math.round(w * dpr)} × ${Math.round(h * dpr)} device px)`
+      + (vv && Math.abs(vv.scale - 1) > 0.01 ? ` · pinch zoom <b>${fmt(vv.scale)}</b>` : '')
+      + ` · ${window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'} · page layout <b>${layout}</b>`;
+  }
+
+  window.addEventListener('resize', () => { bar(); demos.forEach(update); pageRules(); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', bar);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { demos.forEach(update); pageRules(); bar(); });
+  bar();
+  pageRules();
+})();
+</script>
+</body>
+</html>

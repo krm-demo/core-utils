@@ -63,6 +63,8 @@ final class ProcessDirGolden {
     static final List<Demo> DEMOS = List.of(
         new Demo("gallery", Path.of("examples/th-tool/gallery/vars"), Path.of("examples/th-tool/gallery/src"),
             Path.of("examples/th-tool/gallery/rendered")),
+        new Demo("viewport", Path.of("examples/th-tool/viewport/vars"), Path.of("examples/th-tool/viewport/src"),
+            Path.of("examples/th-tool/viewport/rendered")),
         new Demo("th-test-site", Path.of("site/th-vars"), Path.of("site/th-test-site/original"), null));
 
     /**

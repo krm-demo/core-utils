@@ -1,0 +1,42 @@
+{
+  "title": "SVG and the viewport: what the picture sees and why it looks so",
+  "sections": [
+    {
+      "id": "tiers",
+      "file": "tiers.svg",
+      "title": "Width tiers by @media (width)",
+      "mode": "img",
+      "box": [360, 225],
+      "presets": [[100, 80], [200, 125], [360, 225], [560, 350]],
+      "about": "One file, four levels of detail: XS, S, M and L, each a group the <code>@media</code> rules show by the <b>width of the SVG's own viewport</b>. As an <code>&lt;img&gt;</code> that is the box: drag its edge and the tier changes at 120, 280 and 480 px. Now switch to <b>inline</b>: the same rules ask the <b>window</b>, so the box no longer matters; make the browser window narrower instead."
+    },
+    {
+      "id": "orient",
+      "file": "orient.svg",
+      "title": "Shape tiers by @media (orientation) and (aspect-ratio)",
+      "mode": "img",
+      "box": [420, 260],
+      "presets": [[420, 140], [420, 260], [260, 260], [220, 360], [140, 420]],
+      "about": "The root has <b>no viewBox</b>: it takes the whole box, and four nested <code>&lt;svg&gt;</code> elements, each with a viewBox of its own shape, wait inside. <code>orientation</code> picks the row or the column, <code>aspect-ratio</code> beyond 2:1 or 1:2 the strip or the tower. Two rules match at once there: the later one in the stylesheet wins (both have the same specificity). Drag the bottom edge as well as the right one."
+    },
+    {
+      "id": "cq",
+      "file": "cq.svg",
+      "title": "Container tiers by @container: the box, even inline",
+      "mode": "inline",
+      "box": [360, 225],
+      "presets": [[180, 112], [300, 188], [460, 288]],
+      "about": "Every box on this page is a <b>container</b> (<code>container: vpbox / size</code>). The rules of this picture ask that box (<code>@container vpbox (width &gt;= 400px)</code>), so <b>inline</b> it follows the box whatever the window: what <code>@media</code> cannot do for an inline SVG. Switch to <code>&lt;img&gt;</code>: an image is a document of its own with no container around it, no rule matches, and the red fallback stays."
+    },
+    {
+      "id": "scale",
+      "file": "scale.svg",
+      "title": "No breakpoints: viewBox and preserveAspectRatio",
+      "mode": "img",
+      "box": [400, 200],
+      "presets": [[200, 100], [400, 200], [400, 300], [600, 200]],
+      "pars": ["xMidYMid meet", "xMidYMid slice", "none", "xMinYMin meet"],
+      "about": "Nothing switches here: 400 × 200 <b>user units</b> are mapped onto the box by <code>preserveAspectRatio</code>. <b>meet</b> fits all of it (scale = the smaller of the two ratios), <b>slice</b> fills the box and cuts (the larger one), <b>none</b> stretches each axis by its own ratio. The red line is 6 units and scales; the green one has <code>vector-effect: non-scaling-stroke</code> and stays 2 px."
+    }
+  ]
+}
