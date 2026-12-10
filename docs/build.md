@@ -86,3 +86,5 @@ checked on a Mac by hand (`TH_TOOL_CLIP_REAL=1 ./gradlew :th-tool:test`).
 
 A release is not built on a laptop. The workflows `release-internal` (GitHub Packages) and `release-public`
 (Maven Central) build, sign and publish it; see [structure.md, Versions and releases](structure.md#versions-and-releases).
+
+A line to check the CI fast path (test, never merged).
