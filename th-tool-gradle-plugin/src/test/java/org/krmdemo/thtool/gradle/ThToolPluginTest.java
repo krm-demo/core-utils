@@ -70,8 +70,28 @@ class ThToolPluginTest {
         List<String> all = new ArrayList<>(Arrays.asList(args));
         all.add("--configuration-cache");
         all.add("--stacktrace");
-        return GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
-            .withArguments(all).forwardOutput().build();
+        return withoutJvmNotes(GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
+            .withArguments(all).forwardOutput().build());
+    }
+
+    /**
+     * the result without the notes of a JVM about its options in the output ("Picked up JAVA_TOOL_OPTIONS: ..."),
+     * which th-tool's JVM prints when the environment sets them, as a corporate laptop often does for its proxy
+     */
+    static BuildResult withoutJvmNotes(BuildResult result) {
+        // a proxy, not a class: BuildResult gets new methods in new Gradle versions (getOutputReader in 9.x)
+        return (BuildResult) java.lang.reflect.Proxy.newProxyInstance(BuildResult.class.getClassLoader(),
+            new Class<?>[] {BuildResult.class}, (proxy, method, args) -> {
+                if (method.getName().equals("getOutput") && method.getParameterCount() == 0) {
+                    return result.getOutput().lines().filter(line -> !line.startsWith("Picked up "))
+                        .map(line -> line + "\n").collect(java.util.stream.Collectors.joining());
+                }
+                try {
+                    return method.invoke(result, args);
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            });
     }
 
     // --------------------------------------------------------------------------------------------
@@ -94,6 +114,15 @@ class ThToolPluginTest {
         assertThat(result.getOutput().strip()).isEqualTo("7");
     }
 
+    /**
+     * where the sample build takes the libraries from: Maven Central, or the repository of -Pcu.repo.url (a corporate
+     * mirror), which the build passes as the system property cu.repo.url; TestKit sees no init script of ~/.gradle
+     */
+    static String mavenRepository() {
+        String url = System.getProperty("cu.repo.url", "");
+        return url.isBlank() ? "mavenCentral()" : "maven { url = uri(\"" + url + "\") }";
+    }
+
     @Test
     void thToolFromAMavenRepository() throws IOException {
         // as for a user: th-tool and its dependencies resolved by Gradle (here this build's th-tool from
@@ -107,7 +136,7 @@ class ThToolPluginTest {
             "}",
             "repositories {",
             "    maven { url = uri(\"" + repo + "\") }",
-            "    mavenCentral()",
+            "    " + mavenRepository(),
             "}",
             "thTool {",
             "    version = \"" + System.getProperty("plugin-version") + "\"",

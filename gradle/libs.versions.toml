@@ -1,4 +1,5 @@
 # Every external version of the build lives here, with the reason it is used.
+# Any of them can be replaced without editing this file: -Pcu.version.<name>=<version> (see settings.gradle.kts).
 # Dependabot reads this file every day and opens pull requests for newer versions;
 # dependabot-merge.yml merges them when the build is green (see .github/dependabot.yml).
 #
@@ -34,6 +35,9 @@ jacoco = "0.8.14"
 # th-tool-maven-plugin: the Maven API it is built against (it runs in Maven 3.9 and newer) and its annotations
 maven = "3.10.2"
 maven-plugin-tools = "3.16.0"
+# the Gradle plugins of th-tool-gradle-plugin, cu-reports-gradle-plugin and the two Maven plugins
+plugin-publish = "2.2.1"
+maven-plugin-development = "1.0.3"
 
 [libraries]
 # --- core ---------------------------------------------------------------------------------------------------
@@ -96,6 +100,6 @@ mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "m
 
 [plugins]
 # th-tool-gradle-plugin: publishes it to the Gradle Plugin Portal (plugins.gradle.org)
-plugin-publish = { id = "com.gradle.plugin-publish", version = "2.2.1" }
+plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "plugin-publish" }
 # th-tool-maven-plugin: a Maven plugin built by Gradle, with its descriptor generated from the annotations
-maven-plugin-development = { id = "org.gradlex.maven-plugin-development", version = "1.0.3" }
+maven-plugin-development = { id = "org.gradlex.maven-plugin-development", version.ref = "maven-plugin-development" }

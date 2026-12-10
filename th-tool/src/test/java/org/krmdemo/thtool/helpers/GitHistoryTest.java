@@ -63,21 +63,21 @@ class GitHistoryTest {
             commit(git, "init", ann);
             RevCommit a = commit(git, "feature a", person("Ann", "ann@example.org", "2026-01-02T09:00:00Z"));
             git.tag().setName("21.1.1").setObjectId(a).setAnnotated(true).setTagger(ann)
-                .setMessage("Internal 21.1.1\n\nthe notes").call();
+                .setMessage("Internal 21.1.1\n\nthe notes").setSigned(false).call();
             RevCommit b = commit(git, "feature b",
                 person(CommitInfo.TECH_COMMITTER_NAME, CommitInfo.TECH_COMMITTER_EMAIL, "2026-01-02T11:00:00Z"));
             git.tag().setName("21.1.2").setObjectId(b).setAnnotated(false).call();
             RevCommit release = commit(git, "release 21.1",
                 person(CommitInfo.TECH_COMMITTER_NAME, CommitInfo.TECH_COMMITTER_EMAIL, "2026-01-03T12:00:00Z"));
-            git.tag().setName("21.1").setObjectId(release).setAnnotated(true).setTagger(ann).setMessage("Public 21.1").call();
+            git.tag().setName("21.1").setObjectId(release).setAnnotated(true).setTagger(ann).setMessage("Public 21.1").setSigned(false).call();
             RevCommit c = commit(git, "feature c",   // the name of GitHub Actions, but another e-mail: not technical
                 person(CommitInfo.TECH_COMMITTER_NAME, "someone@example.org", "2026-01-05T08:00:00Z"));
-            git.tag().setName("21.2.1").setObjectId(c).setAnnotated(true).setTagger(ann).setMessage("Internal 21.2.1").call();
-            git.tag().setName("zzz-note").setObjectId(c).setAnnotated(true).setTagger(ann).setMessage("just a note").call();
+            git.tag().setName("21.2.1").setObjectId(c).setAnnotated(true).setTagger(ann).setMessage("Internal 21.2.1").setSigned(false).call();
+            git.tag().setName("zzz-note").setObjectId(c).setAnnotated(true).setTagger(ann).setMessage("just a note").setSigned(false).call();
             RevCommit d = commit(git, "feature d", person("Ann", "ann@example.org", "2026-01-06T08:00:00Z"));
             git.tag().setName("docs-only").setObjectId(d).setAnnotated(false).call();
             RevCommit e = commit(git, "feature e", person("Ann", "ann@example.org", "2026-01-07T08:00:00Z"));
-            git.tag().setName("21.3.1").setObjectId(e).setAnnotated(true).setTagger(ann).setMessage("Internal 21.3.1").call();
+            git.tag().setName("21.3.1").setObjectId(e).setAnnotated(true).setTagger(ann).setMessage("Internal 21.3.1").setSigned(false).call();
             commit(git, "wip", person("Ann", "ann@example.org", "2026-01-08T08:00:00Z"));
 
             StoredConfig config = git.getRepository().getConfig();

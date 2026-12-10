@@ -116,7 +116,7 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 
 ## Build
 
-A JDK 25 is all you need: `./gradlew` downloads Gradle and the libraries.
+A JDK 21 or newer is all you need (CI uses 25): `./gradlew` downloads Gradle and the libraries.
 
 ```bash
 git clone https://github.com/krm-demo/core-utils.git && cd core-utils
@@ -180,3 +180,32 @@ from the examples of this repository, with a script that checks the result.
 
 Its references (every command, every example with its output, the gallery) are generated from the help and the
 examples, and the tests fail when they are stale: `./gradlew :th-tool:updateDocs`.
+
+## Building on a corporate laptop
+
+Behind a corporate Artifactory, with only part of the internet, the build needs a few switches. None of them changes
+a file: put them into `~/.gradle/gradle.properties` once, or pass them as `-P...` (all of them: `settings.gradle.kts`).
+
+| Property | What it does |
+|---|---|
+| `cu.repo.url=<url>` | one Maven repository (an Artifactory "virtual" one, which proxies Maven Central and the Gradle Plugin Portal) instead of both, for the build, `build-logic` and the TestKit tests; `cu.repo.username` and `cu.repo.password` when it asks for a login. Not needed when an init script in `~/.gradle/init.d` already points Gradle at the mirror |
+| `cu.plugins=false` | leaves out the Gradle and Maven plugins of th-tool and cu-reports and their tests (they need `com.gradle.plugin-publish`, `org.gradlex.maven-plugin-development`, the Maven API, and run Gradle TestKit and your `mvn`) |
+| `cu.javadoc.jdkLink=` | empty: JavaDoc without links to the JDK API, which javadoc would fetch from docs.oracle.com and fail without it |
+| `cu.version.<name>=<version>` | another version of any entry of `gradle/libs.versions.toml`, like `cu.version.jackson=2.21.0`, when the mirror has not got the newest one yet |
+
+Also worth knowing:
+
+- `./gradlew` first downloads Gradle itself from services.gradle.org (the version in `gradle/wrapper/gradle-wrapper.properties`).
+  If that host is closed, run an installed Gradle of the same major version (`gradle build ...`) instead.
+- `build-logic` is compiled by the Kotlin compiler of that Gradle (`org.jetbrains.kotlin:*`): the mirror must have it.
+- A JDK 21 is enough. JVM notes on standard error such as `Picked up JAVA_TOOL_OPTIONS` (a corporate truststore or
+  proxy) and a global `commit.gpgSign` in `~/.gitconfig` do not fail the tests.
+- th-tool reads the git history: clone the whole repository (with tags), not `--depth 1`.
+
+The reports of the build (tests, coverage, JavaDoc, the th-tool demos), as on
+https://krm-demo.github.io/core-utils/main/, on your machine in `build/site/`, opened straight from the disk:
+
+```bash
+scripts/site-local.sh -Pcu.plugins=false -Pcu.javadoc.jdkLink=    # ./gradlew pages, then build/site
+open build/site/index.html                                         # Linux: xdg-open, Windows: start
+```

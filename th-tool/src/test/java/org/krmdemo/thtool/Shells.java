@@ -45,9 +45,12 @@ final class Shells {
                 shell.name(), command, exitCode, out, err);
         }
 
-        /** the standard error without the progress lines of JBang */
+        /**
+         * the standard error without the progress lines of JBang and the notes of the JVM about its options
+         * ("Picked up JAVA_TOOL_OPTIONS: ..."), which a corporate laptop often sets for its proxy and truststore
+         */
         List<String> errLines() {
-            return err.lines().filter(line -> !line.startsWith("[jbang]")).toList();
+            return err.lines().filter(line -> !line.startsWith("[jbang]") && !line.startsWith("Picked up ")).toList();
         }
     }
 

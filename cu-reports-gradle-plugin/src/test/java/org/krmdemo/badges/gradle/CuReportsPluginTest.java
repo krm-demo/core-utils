@@ -40,6 +40,15 @@ class CuReportsPluginTest {
             .findFirst().orElse("");
     }
 
+    /**
+     * where the sample builds take JUnit and JaCoCo from: Maven Central, or the repository of -Pcu.repo.url (a corporate
+     * mirror), which the build passes as the system property cu.repo.url; TestKit sees no init script of ~/.gradle
+     */
+    static String mavenRepository() {
+        String url = System.getProperty("cu.repo.url", "");
+        return url.isBlank() ? "mavenCentral()" : "maven { url = uri(\"" + url + "\") }";
+    }
+
     void project(boolean jacoco, boolean failing) throws IOException {
         write("settings.gradle.kts", "rootProject.name = \"calc\"");
         String agent = jacocoJvmArgs().replace("\\", "/");
@@ -53,12 +62,12 @@ class CuReportsPluginTest {
             }
             repositories { mavenCentral() }
             dependencies {
-                testImplementation(platform("org.junit:junit-bom:6.0.1"))
+                testImplementation(platform("org.junit:junit-bom:%s"))
                 testImplementation("org.junit.jupiter:junit-jupiter")
                 testRuntimeOnly("org.junit.platform:junit-platform-launcher")
             }
             tasks.test { useJUnitPlatform() }
-            """.formatted(jacoco ? "jacoco" : ""));
+            """.formatted(jacoco ? "jacoco" : "", System.getProperty("junit.version", "6.0.1")).replace("mavenCentral()", mavenRepository()));
         write("src/main/java/org/sample/Calc.java", """
             package org.sample;
             public class Calc {

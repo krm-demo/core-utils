@@ -65,3 +65,10 @@ tasks.test {
         }
     }
 }
+
+// a corporate mirror instead of Maven Central for the sample builds of the tests (-Pcu.repo.url, see settings.gradle.kts)
+tasks.withType<Test>().configureEach {
+    systemProperty("cu.repo.url", providers.gradleProperty("cu.repo.url").getOrElse(""))
+    // the JUnit of the sample builds: the one of this build (gradle/libs.versions.toml, or -Pcu.version.junit)
+    systemProperty("junit.version", libs.versions.junit.get())
+}

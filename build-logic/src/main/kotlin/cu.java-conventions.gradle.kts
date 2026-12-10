@@ -17,11 +17,17 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all,-serial,-processing,-this-escape"))
 }
 
+// the JDK API that JavaDoc links to: javadoc fetches its element-list and fails when it can't (no internet, a proxy
+// that the javadoc process does not know). -Pcu.javadoc.jdkLink= (empty) leaves the links out.
+val jdkLink = providers.gradleProperty("cu.javadoc.jdkLink")
+    .getOrElse("https://docs.oracle.com/en/java/javase/$minimalJavaRelease/docs/api/")
 tasks.withType<Javadoc>().configureEach {
     options.encoding = "UTF-8"
     (options as StandardJavadocDocletOptions).apply {
         addStringOption("Xdoclint:none", "-quiet")
-        links("https://docs.oracle.com/en/java/javase/21/docs/api/")
+        if (jdkLink.isNotBlank()) {
+            links(jdkLink)
+        }
     }
 }
 
