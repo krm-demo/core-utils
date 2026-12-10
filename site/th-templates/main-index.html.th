@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!--/*
+  https://krm-demo.github.io/core-utils/main/ : the landing page of the latest build of main, and of the local site
+  (scripts/site-local.sh, build/site/index.html, opened from file://). scripts/main-index.sh renders it with th-tool:
+
+    th-tool --var-file page=build/main-index/var-page.json --var-file gradle=gradle.properties \
+            process site/th-templates/main-index.html.th --output <site>/index.html
+
+  Nothing on it is written twice, so it cannot drift from the README and the badges:
+    - the introduction and every section after the modules are README.md itself, through md.file(...): the same
+      badges, words and pictures (relative links go to GitHub, links into /main/ stay on this site);
+    - the modules are those of settings.gradle.kts, in its order, that have <module>/build/pages in this build: tests and coverage from badges/tests.json and coverage.json (the
+      same files the shields.io badges read), the description from the module's build.gradle.kts;
+    - a demo is listed only when its folder is on the site (page.site).
+  page: {"sha": "<commit>", "site": "<the site folder>", "local": true|false}
+*/-->
+<html lang="en" xmlns:th="https://www.thymeleaf.org/"
+      th:with="repo='https://github.com/krm-demo/core-utils',
+               pages='https://krm-demo.github.io/core-utils/',
+               sha=${page.sha},
+               readme0=${md.file('README.md')},
+               readme1=${readme0.replaceAll('href=&quot;(?!https?:|#|mailto:|[^&quot;]*[.](?:svg|png|gif)&quot;)', 'href=&quot;' + repo + '/blob/main/')},
+               readme2=${readme1.replaceAll('href=&quot;https://krm-demo[.]github[.]io/core-utils/main/&quot;', 'href=&quot;./&quot;')},
+               readme3=${readme2.replaceAll('href=&quot;https://krm-demo[.]github[.]io/core-utils/main/', 'href=&quot;')},
+               readme=${readme3.replaceAll('<blockquote>\\s*<p>\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\]\\s*', '<blockquote class=&quot;alert alert-$1&quot;><p class=&quot;alert-title&quot;>$1</p><p>')},
+               cut=${readme.indexOf('<h2')},
+               intro=${readme.substring(0, cut).replaceAll('(?s)<h1.*?</h1>', '')},
+               rest=${readme.substring(cut)},
+               modules=${files.text('settings.gradle.kts').replaceAll('//[^\n]*', '').replaceAll('(?m)^(?!\\s+&quot;[\\w-]+&quot;,).*\n?', '').replaceAll('[\\s&quot;]', '').split(',')}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="th-tool">
+  <title>core-utils · Java utilities that draw, dump and document, and th-tool</title>
+  <meta name="description" content="core-utils and th-tool: what they are, the modules with the tests and coverage of the latest build of main, the demos, JavaDoc and how to get it">
+  <style>
+    :root { color-scheme: light dark;
+            --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --panel: #f6f8fa; --link: #0969da;
+            --accent: #8250df; --accent-bg: #fbefff; --note: #0969da; --important: #8250df; --warning: #9a6700;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --panel: #151b23; --link: #4493f8;
+              --accent: #ab7df8; --accent-bg: #2a1d40; --note: #4493f8; --important: #ab7df8; --warning: #d29922; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+    .krm-head { --krm-head-width: 68rem; }
+
+    nav.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+              backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    nav.top .wrap { display: flex; gap: 0.25rem 1.1rem; flex-wrap: wrap; padding-top: 0.5rem; padding-bottom: 0.5rem; font-size: 0.93rem; }
+    nav.top a { color: var(--muted); }
+    nav.top a:hover { color: var(--link); text-decoration: none; }
+    nav.top .ext { margin-left: auto; }
+
+    .hero { padding: 2rem 0 0.5rem; }
+    .hero .kicker { font: 600 0.8rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin: 0.4rem 0 0.75rem; }
+    .hero h1 code { font-family: var(--mono); }
+    .hero .version { font: 0.9rem var(--mono); color: var(--muted); }
+    .hero .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.1rem 0 0.5rem; }
+    .btn { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.95rem; color: var(--fg); background: var(--panel); font-weight: 500; }
+    .btn:hover { border-color: var(--link); text-decoration: none; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .readme > p:first-of-type, .readme > p:nth-of-type(2) { line-height: 1.9; }
+
+    h2 { font-size: 1.55rem; margin: 2.6rem 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+    h2 small { font-size: 0.9rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.9rem; }
+    .card { border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; background: var(--bg); display: flex; flex-direction: column; gap: 0.45rem; }
+    .card:hover { border-color: color-mix(in srgb, var(--link) 50%, var(--line)); }
+    .card h3 { margin: 0; font: 600 1rem var(--mono); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; flex: 1; }
+    .card .links { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font-size: 0.9rem; }
+    .stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font: 0.82rem var(--mono); }
+    .pill { display: inline-flex; border-radius: 4px; overflow: hidden; color: #fff; white-space: nowrap; }
+    .pill:hover { text-decoration: none; filter: brightness(1.08); }
+    .pill b, .pill span { padding: 0.1rem 0.45rem; }
+    .pill b { background: #555; font-weight: 500; }
+    .pill span { background: var(--c, #9f9f9f); }
+    .demo .icon { font-size: 1.4rem; line-height: 1; }
+
+    .readme h2 { scroll-margin-top: 3.2rem; }
+    .readme img { max-width: 100%; height: auto; }
+    .readme img[src^="https://img.shields.io"], .readme img[src*="/badge.svg"] { height: 20px; vertical-align: middle; }
+    .readme pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; overflow: auto; }
+    .readme code, .readme pre { font: 0.86rem/1.5 var(--mono); }
+    .readme :not(pre) > code { background: var(--panel); border-radius: 4px; padding: 0.1em 0.35em; }
+    .readme table { border-collapse: collapse; display: block; overflow-x: auto; margin: 0.8rem 0; }
+    .readme th, .readme td { border: 1px solid var(--line); padding: 0.4rem 0.75rem; text-align: left; vertical-align: top; }
+    .readme th { background: var(--panel); }
+    .readme li { margin: 0.3rem 0; }
+    .readme blockquote { margin: 1rem 0; padding: 0.4rem 1rem; border-left: 4px solid var(--line); color: var(--muted); }
+    .readme blockquote.alert { color: var(--fg); border-left-color: var(--note); }
+    .readme blockquote.alert-IMPORTANT { border-left-color: var(--important); }
+    .readme blockquote.alert-WARNING, .readme blockquote.alert-CAUTION { border-left-color: var(--warning); }
+    .readme .alert-title { font-weight: 600; text-transform: capitalize; margin-bottom: 0.2rem; }
+    .readme .alert-title { text-transform: lowercase; }
+    .readme .alert-title::first-letter { text-transform: uppercase; }
+    .readme blockquote.alert-IMPORTANT .alert-title { color: var(--important); }
+    .readme blockquote.alert-NOTE .alert-title, .readme blockquote.alert-TIP .alert-title { color: var(--note); }
+    .readme blockquote.alert-WARNING .alert-title, .readme blockquote.alert-CAUTION .alert-title { color: var(--warning); }
+
+    footer { margin-top: 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; padding: 1.2rem 0 2.5rem; }
+  </style>
+  <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page: the fonts of
+       krm-demo.org are not served to other sites; the skin follows the system's light/dark -->
+  <link rel="stylesheet" href="krm-kit/head.css">
+</head>
+<body>
+<header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
+  <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
+  <a class="krm-name" th:href="${pages}" href="https://krm-demo.github.io/core-utils/">core-utils</a>
+  <span class="krm-sep" aria-hidden="true">/</span>
+  <a class="krm-page" href="./" th:text="${page.local ? 'this build' : 'main'}">main</a>
+  <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
+</span>
+<span class="krm-aside"><th:block th:if="${page.local}">local · </th:block><a th:href="${repo + '/commit/' + sha}"
+  th:text="${'commit ' + #strings.substring(sha + '        ', 0, 8)}">commit abcdef12</a>
+  · [[${#temporals.format(cu.now, 'yyyy-MM-dd HH:mm z')}]]</span>
+</div></header>
+
+<nav class="top"><div class="wrap">
+  <a href="#modules">Modules</a>
+  <a href="#demos">Demos</a>
+  <a href="#get-it">Get it</a>
+  <a href="#what-it-can-do">What it can do</a>
+  <a href="#more">Docs</a>
+  <a href="#install-th-tool">Install th-tool</a>
+  <a class="ext" th:href="${repo}" href="https://github.com/krm-demo/core-utils">GitHub</a>
+  <a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">Releases</a>
+  <a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
+</div></nav>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">core-utils · th-tool · Java 21+</div>
+    <h1>Java utilities that draw, dump and document</h1>
+    <div class="version">main is <span th:text="${gradle.version}">21.50-SNAPSHOT</span>: the reports below are of
+      <a th:href="${repo + '/commit/' + sha}" th:text="${'commit ' + #strings.substring(sha + '        ', 0, 8)}">commit abcdef12</a></div>
+    <div class="cta">
+      <a class="btn primary" href="#get-it">Get it</a>
+      <a class="btn" href="th-tool/demo/">Demo tests</a>
+      <a class="btn" href="gallery/">Gallery</a>
+      <a class="btn" th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
+      <a class="btn" th:href="${repo}" href="https://github.com/krm-demo/core-utils">Sources on GitHub</a>
+    </div>
+    <div class="readme" th:utext="${intro}">the beginning of README.md: badges, what it is, two pictures</div>
+  </section>
+
+  <section id="modules">
+    <h2>Modules <small>the tests and the coverage of this build, from the same files as the badges</small></h2>
+    <div class="grid">
+      <div class="card" th:each="m : ${modules}" th:if="${files.exists(m + '/build/pages/badges/tests.json')}"
+           th:with="tj=${files.json(m + '/build/pages/badges/tests.json')},
+                    cj=${files.exists(m + '/build/pages/badges/coverage.json') ? files.json(m + '/build/pages/badges/coverage.json') : null},
+                    gradleKts=${files.exists(m + '/build.gradle.kts') ? files.text(m + '/build.gradle.kts') : ''},
+                    desc=${gradleKts.replaceAll('(?s)^.*?\ndescription = &quot;([^&quot;]*)&quot;.*$', '$1')}">
+        <h3><a th:href="${repo + '/tree/main/' + m}" th:text="${m}" href="#">core-utils</a></h3>
+        <p th:text="${desc.length() < 400 ? desc : ''}">Java utilities</p>
+        <div class="stats">
+          <a class="pill" th:href="${m + '/tests/'}" href="#" th:style="${'--c: ' + (tj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + tj.color : tj.color)}"><b>tests</b><span th:text="${tj.message}">123 passed</span></a>
+          <a class="pill" th:if="${cj != null}" th:href="${m + '/coverage/'}" href="#" th:style="${'--c: ' + (cj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + cj.color : cj.color)}"><b>coverage</b><span th:text="${cj.message}">87%</span></a>
+        </div>
+        <div class="links">
+          <a th:href="${m + '/tests/'}" href="#">tests</a>
+          <a th:href="${m + '/coverage/'}" href="#">coverage</a>
+          <a th:if="${files.exists(m + '/build/pages/apidocs/index.html')}" th:href="${m + '/apidocs/'}" href="#">JavaDoc of main</a>
+          <a th:href="${repo + '/blob/main/' + m + '/README.md'}" th:if="${files.exists(m + '/README.md')}" href="#">README</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <h2>Demos <small>made by th-tool and core-utils of this commit</small></h2>
+    <div class="grid">
+      <div class="card demo" th:if="${files.exists(page.site + '/th-tool/demo/index.html')}">
+        <h3><a href="th-tool/demo/">demo tests</a></h3>
+        <p>Every picture next to the template, JSON, Java or LaTeX that made it: plots, formulas, dumps and terminals.</p>
+        <div class="links"><a href="th-tool/demo/">open</a></div>
+      </div>
+      <div class="card demo" th:if="${files.exists(page.site + '/gallery/index.html')}">
+        <h3><a href="gallery/">gallery</a></h3>
+        <p>Plots and Euler's identity from one JSON file, as HTML, Markdown and SVG, with no fonts: every letter is a path.</p>
+        <div class="links"><a href="gallery/">open</a><a th:href="${repo + '/tree/main/examples/th-tool/gallery'}">sources</a></div>
+      </div>
+      <div class="card demo" th:if="${files.exists(page.site + '/viewport/index.html')}">
+        <h3><a href="viewport/">SVG and the viewport</a></h3>
+        <p>A few SVGs in boxes you resize, with the live size, the breakpoints that match and why (<code>@media</code>, <code>@container</code>, <code>viewBox</code>).</p>
+        <div class="links"><a href="viewport/">open</a><a th:href="${repo + '/tree/main/examples/th-tool/viewport'}">sources</a></div>
+      </div>
+      <div class="card demo" th:if="${files.exists(page.site + '/record/git-log.html')}">
+        <h3><a href="record/gradle-build.html">th-tool record</a></h3>
+        <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
+        <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/gradle-build.gif">a GIF</a></div>
+      </div>
+      <div class="card demo" th:if="${files.exists(page.site + '/th-test-site/processed/index.html')}">
+        <h3><a href="th-test-site/processed/">test site</a></h3>
+        <p>A small site processed by th-tool of this commit from its original templates: layouts, fragments, Markdown.</p>
+        <div class="links"><a href="th-test-site/processed/">processed</a><a href="th-test-site/original/">the original templates</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">four systems</a></h3>
+        <p>What th-tool sees on Ubuntu, Red Hat, macOS and Windows, from the jars on a Maven repository, renewed after every push.</p>
+        <div class="links"><a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">open</a></div>
+      </div>
+      <div class="card demo">
+        <h3><a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">release catalog</a></h3>
+        <p>Every internal and public release: its commits, JavaDoc, test and coverage reports, and the next one.</p>
+        <div class="links"><a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">releases</a><a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc of the latest release</a></div>
+      </div>
+    </div>
+  </section>
+
+  <article class="readme" th:utext="${rest}">the rest of README.md: Get it, What it can do, More, License, Build, Install th-tool</article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    th-tool rendered this page from <a th:href="${repo + '/blob/main/README.md'}">README.md</a> and the reports of
+    this build, with <a th:href="${repo + '/blob/main/site/th-templates/main-index.html.th'}">a template</a>
+    (<a th:href="${repo + '/blob/main/scripts/main-index.sh'}">scripts/main-index.sh</a>). For AI tools:
+    <a th:href="${pages + 'llms.txt'}">llms.txt</a>. Apache License 2.0 © 2025-2026 krm-demo.
+  </div>
+</footer>
+
+</body>
+</html>

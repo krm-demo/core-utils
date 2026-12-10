@@ -52,7 +52,10 @@ file-system watching can miss changes made from a shell while the IDE is running
 ```
 
 The workflow [`main-pages`](../.github/workflows/main-pages.yml) publishes the same pages for every push to `main`:
-https://krm-demo.github.io/core-utils/main/.
+https://krm-demo.github.io/core-utils/main/. Its landing page is rendered by th-tool from README.md and these reports
+([`scripts/main-index.sh`](../scripts/main-index.sh), template
+[`site/th-templates/main-index.html.th`](../site/th-templates/main-index.html.th)), so it says what the README says;
+`scripts/site-local.sh` makes the same page in `build/site/index.html`.
 
 ## Run th-tool from the sources
 
