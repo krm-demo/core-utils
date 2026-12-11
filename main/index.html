@@ -92,8 +92,8 @@
   <a class="krm-page" href="./">main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/b7c44c9c51110039f1cf5d5c21dd9ee196b6dbc2">commit b7c44c9c</a>
-  · 2026-12-10 21:53 UTC</span>
+<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/a55b80c1a4aa5dab3e8d9f96a31e85242e404301">commit a55b80c1</a>
+  · 2026-12-11 01:13 UTC</span>
 </div></header>
 
 <nav class="top"><div class="wrap">
@@ -114,7 +114,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.50-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/b7c44c9c51110039f1cf5d5c21dd9ee196b6dbc2">commit b7c44c9c</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/a55b80c1a4aa5dab3e8d9f96a31e85242e404301">commit a55b80c1</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="th-tool/demo/">Demo tests</a>
@@ -424,6 +424,27 @@ as tasks, parallel sessions under one set of rules, CI, releases approved by the
 ./gradlew :th-tool:run --args=&quot;eval 1 + 2&quot;        # th-tool from the sources
 </code></pre>
 <p>More (one kind of test, reports, the end-to-end tests through JBang): <a href="https://github.com/krm-demo/core-utils/blob/main/docs/build.md">docs/build.md</a>.</p>
+<h2 id="build-from-sources-locally">Build from sources locally</h2>
+<p>To use the current sources from another project on your machine, build every library and install it into your local
+Maven repository (<code>~/.m2/repository/io/github/krm-demo/</code>, version <code>&lt;line&gt;-SNAPSHOT</code> from <code>gradle.properties</code>):</p>
+<pre><code class="language-bash">git clone https://github.com/krm-demo/core-utils.git &amp;&amp; cd core-utils
+./gradlew publishToMavenLocal -Pcu.plugins=false -Pcu.javadoc.jdkLink=   # or an installed Gradle 9: gradle publishToMavenLocal ...
+</code></pre>
+<p>That puts core-utils, core-utils-index, core-utils-badges, core-utils-javadoc and th-tool into <code>~/.m2</code>, each as a jar,
+a sources jar, a JavaDoc jar and a POM, unsigned (signing runs only when a key is given). <code>-Pcu.plugins=false</code> leaves
+out the Gradle and Maven plugins of th-tool and cu-reports; drop it to install them too. <code>-Pcu.javadoc.jdkLink=</code> makes
+JavaDoc without docs.oracle.com; drop it where that host is open. No native binaries are built: those come from
+<a href="https://github.com/krm-demo/th-tool-native">krm-demo/th-tool-native</a>.</p>
+<p>The tests run too, and <code>-x test</code> does not skip them: the JavaDoc jar of a module carries its test and coverage
+reports, so the build fails without them. On a warm cache it takes about two minutes. Behind a corporate Artifactory,
+see the switches in <a href="#building-on-a-corporate-laptop">Building on a corporate laptop</a>.</p>
+<p>JBang looks into <code>~/.m2</code> first, so the scripts and th-tool run the installed SNAPSHOT when you give its version:</p>
+<pre><code class="language-bash">jbang -Dcu.version=21.50-SNAPSHOT examples/jbang/SmokeTest.java   # any script of examples/jbang
+jbang io.github.krm-demo:th-tool:21.50-SNAPSHOT --version             # th-tool from ~/.m2
+.github/jbang-it.sh 21.50-SNAPSHOT                                     # every JBang end-to-end test of CI
+</code></pre>
+<p>The pages of the reports and demos open from the disk: the last section below builds them all into <code>build/site/</code>
+(the viewport demo with its splitters: <code>build/site/viewport/index.html</code>).</p>
 <h2 id="install-th-tool">Install th-tool</h2>
 <p><strong>Native binary</strong> (one file, no Java, starts in ~40 ms instead of ~570 ms), built from the jars on Maven Central by
 <a href="https://github.com/krm-demo/th-tool-native">krm-demo/th-tool-native</a>:</p>
