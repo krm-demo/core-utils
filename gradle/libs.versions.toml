@@ -38,6 +38,9 @@ maven-plugin-tools = "3.16.0"
 # the Gradle plugins of th-tool-gradle-plugin, cu-reports-gradle-plugin and the two Maven plugins
 plugin-publish = "2.2.1"
 maven-plugin-development = "1.0.3"
+# build time only: the classpath of maven-plugin-development brings aircompressor 0.27 (plexus-archiver 4.10.0),
+# which has GHSA-vx9q-rhv9-3jvg (high); a constraint in the two Maven plugin modules lifts it to a fixed version
+aircompressor = "2.0.3"
 # the CycloneDX SBOM (<artifact>-<version>-cyclonedx.json/.xml) published next to every library jar (cu.library-conventions)
 cyclonedx = "3.6.1"
 
@@ -99,6 +102,10 @@ assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 reactor-test = { module = "io.projectreactor:reactor-test", version.ref = "reactor" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+
+# --- build time only ----------------------------------------------------------------------------------------
+# a fixed version on the classpath of the plugin maven-plugin-development (see the version above)
+aircompressor = { module = "io.airlift:aircompressor", version.ref = "aircompressor" }
 
 [plugins]
 # th-tool-gradle-plugin: publishes it to the Gradle Plugin Portal (plugins.gradle.org)
