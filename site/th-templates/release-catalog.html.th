@@ -19,7 +19,13 @@
   <a class="krm-page" href="./">releases</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside">generated [[${p.generatedAt()}]]</span>
+<span class="krm-aside krm-stamp" th:with="runId=${cu.env('GITHUB_RUN_ID', '')}, now=${cu.now}"
+  th:title="${'generated ' + #temporals.format(now, 'yyyy-MM-dd (EEE) HH:mm z') + (runId.isEmpty() ? ' by a local build' : ' by GitHub Actions, run ' + runId)}"><!--/*
+  the stamp of the kit (site/kit/v1/head.css): the date, a link to the run that made the page; the time and the rest */-->
+  <a th:if="${!runId.isEmpty()}" th:href="${p.repoUrl() + '/actions/runs/' + runId}"
+     th:text="${#temporals.format(now, 'yyyy-MM-dd EEE')}">2026-12-11 Fri</a><span th:if="${runId.isEmpty()}"
+     th:text="${#temporals.format(now, 'yyyy-MM-dd EEE')}">2026-12-11 Fri</span>
+  <span>[[${#temporals.format(now, 'HH:mm z')}]]<th:block th:if="${runId.isEmpty()}"> · local</th:block></span></span>
 </div></header>
 
 
