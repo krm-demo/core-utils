@@ -145,7 +145,8 @@ are built: those come from [krm-demo/th-tool-native](https://github.com/krm-demo
 
 The tests run too, and `-x test` does not skip them: the JavaDoc jar of a module carries its test and coverage
 reports, so the build fails without them. On a warm cache it takes about two minutes. Behind a corporate Artifactory,
-see the switches in [Building on a corporate laptop](#building-on-a-corporate-laptop).
+see the switches in [Building on a corporate laptop](#building-on-a-corporate-laptop). Why a second run is
+faster, and how to build with no caches at all: [Clean builds and caches](docs/build.md#clean-builds-and-caches).
 
 JBang looks into `~/.m2` first, so the scripts and th-tool run the installed SNAPSHOT when you give its version:
 
