@@ -19,6 +19,11 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
   the way, ask the owner; never weaken the ruleset to get through.
 - Merge only green pull requests, only with `gh pr merge <N> --merge --delete-branch`. **Never squash or rebase**:
   the history stays as it is.
+- **Merge only with the owner's approval**: the owner says so for that pull request (an approval covers that one PR,
+  not the next), and only after the check `build` is green. Without an approval, open the PR, report it and wait.
+- **Tell the owner when an approved PR is actually merged**, at once and in a separate message (a push notification
+  where the session can send one): the PR, the merge commit, and that `main` is ready to pull. "Merges once CI passes"
+  is not that message.
 - Never force-push.
 - No stale pull requests or branches: when the work ends, everything is merged (and released when that is due) or
   deleted. Do not leave a PR "for later".
@@ -48,6 +53,19 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
   (left out locally, built in CI, like the plugins: `cu.plugins`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
   and keep the default build minimal and mainstream. `./gradlew build` and `scripts/site-local.sh` must keep working
   there (README.md, "Building on a corporate laptop").
+- **Local builds take no options.** `./gradlew build`, `./gradlew publishToMavenLocal` and `scripts/site-local.sh`
+  are light by default (no plugin modules, no fetch of docs.oracle.com); CI (`CI=true`) turns on the full build by
+  itself (`cu.plugins`, `cu.javadoc.jdkLink`). Use `./gradlew`, not an installed `gradle` (`GRADLE=gradle` is the
+  opt-out for the scripts). Never tell the owner to add `-P` options or `--no-build-cache` for an ordinary local build;
+  a new default goes into the build, not into the instructions.
+- **Caches**: why a second run is faster, a build that reuses nothing, and a full reset are in
+  [docs/build.md, "Clean builds and caches"](docs/build.md#clean-builds-and-caches). Point there instead of
+  improvising; never suggest deleting the whole `~/.gradle/caches`.
+- **The header stamp**: a generated page says when and where it was made with the compact two-line stamp
+  `krm-aside krm-stamp` (`site/kit/v1/head.css`, the markup is in the comment above it): the date, linked to the
+  GitHub Actions run, then `HH:MM UTC · <commit>`; a local build writes `· local` and no run link. Take the time once
+  per page. New pages use it, not a one-line "generated …" text; check that nothing in the header runs over the
+  wordmark at 320 px.
 - The local site opens from the disk (`file://`), no server: links point at `.../index.html`, never at a folder, no
   `fetch` of local files, nothing that needs the network (the header kit is the copy in `site/kit/v1`).
 - Diagrams in `*.md` files are committed SVG or PNG with their source next to them, never Mermaid or PlantUML blocks.
@@ -58,7 +76,8 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
 
 **Releases and publishing**
 - **Ask the owner before anything that publishes**: Maven Central, the Gradle Plugin Portal, krm-demo.org (tags `v*`),
-  or a release of this repository that others download. Merging into the default branch and previews are ordinary work.
+  or a release of this repository that others download. Previews are ordinary work; a merge into the default
+  branch needs the owner's approval (above).
 - After a public release (`release-public.yml`), main moves to the next line by a pull request: its summary gives
   the command (`version=21.46-SNAPSHOT` in `gradle.properties`, commit "Next line after the public release ...").
 - The native binaries of th-tool and their channels (th-tool-native, homebrew-native, scoop-native, linux-native) are
