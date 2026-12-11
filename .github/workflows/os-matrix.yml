@@ -81,7 +81,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       MACOS_QUEUE_LIMIT_MINUTES: ${{ inputs.macos-queue-limit-minutes || vars.MACOS_QUEUE_LIMIT_MINUTES || '10' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github
 
@@ -104,16 +104,16 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: src
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: gh-pages
           path: gh-pages
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: os-*
           path: reports
@@ -123,12 +123,12 @@ jobs:
         if: needs.macos.outputs.run-id != '' && (needs.macos.outputs.conclusion == 'success' || needs.macos.outputs.conclusion == 'failure')
         run: gh run download "${{ needs.macos.outputs.run-id }}" --repo "$GITHUB_REPOSITORY" -n os-macos -D reports/os-macos || echo "no report of macOS"
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Render the page with th-tool
         working-directory: src

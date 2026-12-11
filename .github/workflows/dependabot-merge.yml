@@ -12,8 +12,7 @@ on:
     types: [ completed ]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read          # Scorecard Token-Permissions: write only in the jobs that need it
 
 jobs:
   merge:
@@ -22,6 +21,9 @@ jobs:
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.actor.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Merge the pull request
         env:
