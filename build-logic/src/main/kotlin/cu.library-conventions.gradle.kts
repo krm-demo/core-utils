@@ -1,4 +1,5 @@
-// A library published to Maven repositories: sources and JavaDoc jars, a CycloneDX SBOM, signed POM with full metadata.
+// A library published to Maven repositories: sources and JavaDoc jars, signed POM with full metadata, and in CI a
+// CycloneDX SBOM (cu.sbom-conventions, see build-logic/build.gradle.kts).
 //
 //   ./gradlew publishAllPublicationsToStagingRepository    -> build/staging-deploy (signed, with checksums)
 //   ./gradlew publishAllPublicationsToGitHubPackagesRepository
@@ -10,7 +11,6 @@ plugins {
     `java-library`
     `maven-publish`
     signing
-    id("org.cyclonedx.bom")
 }
 
 java {
@@ -40,16 +40,6 @@ tasks.jar {
     }
 }
 
-// The CycloneDX SBOM of this library: what its users get at run time (runtimeClasspath = the POM's compile and runtime
-// scopes), with versions, licenses and hashes. Published as <artifact>-<version>-cyclonedx.json and .xml, signed like
-// the jar, so a scanner of a repository that mirrors Maven Central can read it.
-val sbom = tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
-    includeConfigs = listOf("runtimeClasspath")
-    failOnUnresolvedDependencies = true
-}
-// the plugin also registers the aggregate task "cyclonedxBom" on every project it is applied to: not needed here
-tasks.named("cyclonedxBom") { enabled = false }
-
 publishing {
     publications {
         // A Gradle plugin (java-gradle-plugin, applied before these conventions) has its own publications:
@@ -58,11 +48,6 @@ publishing {
             create<MavenPublication>("maven") {
                 from(components["java"])
             }
-        }
-        // the SBOM goes into the library's own publication, never into the marker publications of a Gradle plugin
-        matching { it.name == "maven" || it.name == "pluginMaven" }.withType<MavenPublication>().configureEach {
-            artifact(sbom.flatMap { it.jsonOutput }) { classifier = "cyclonedx"; extension = "json"; builtBy(sbom) }
-            artifact(sbom.flatMap { it.xmlOutput }) { classifier = "cyclonedx"; extension = "xml"; builtBy(sbom) }
         }
         withType<MavenPublication>().configureEach {
             // Everything Maven Central shows on the page of an artifact. The same addresses are in README.md,
@@ -130,6 +115,11 @@ publishing {
             credentials(PasswordCredentials::class)
         }
     }
+}
+
+// The CycloneDX SBOM, when build-logic was built with it (in CI, or -Pcu.sbom=true): see cu.sbom-conventions
+if (javaClass.classLoader.getResource("META-INF/gradle-plugins/cu.sbom-conventions.properties") != null) {
+    pluginManager.apply("cu.sbom-conventions")
 }
 
 // Signing (only when a key is given, so local builds and pull requests need no key):

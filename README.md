@@ -154,7 +154,8 @@ git clone https://github.com/krm-demo/core-utils.git && cd core-utils
 
 That puts core-utils, core-utils-index, core-utils-badges, core-utils-javadoc and th-tool into `~/.m2`, each as a jar,
 a sources jar, a JavaDoc jar and a POM, unsigned (signing runs only when a key is given). A local build is the light
-one: it leaves out the Gradle and Maven plugins of th-tool and cu-reports (`-Pcu.plugins=true` adds them), and its
+one: it leaves out the Gradle and Maven plugins of th-tool and cu-reports (`-Pcu.plugins=true` adds them) and the
+CycloneDX SBOMs (`-Pcu.sbom=true`), and its
 JavaDoc does not link to docs.oracle.com. CI (`CI=true`, set by GitHub Actions) builds everything. No native binaries
 are built: those come from [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native).
 
@@ -238,6 +239,7 @@ Behind a corporate Artifactory you may still need a switch or two. None of them 
 |---|---|
 | `cu.repo.url=<url>` | one Maven repository (an Artifactory "virtual" one, which proxies Maven Central and the Gradle Plugin Portal) instead of both, for the build, `build-logic` and the TestKit tests; `cu.repo.username` and `cu.repo.password` when it asks for a login. Not needed when an init script in `~/.gradle/init.d` already points Gradle at the mirror |
 | `cu.plugins=true` | adds the Gradle and Maven plugins of th-tool and cu-reports and their tests to a local build (they need `com.gradle.plugin-publish`, `org.gradlex.maven-plugin-development`, the Maven API, and run Gradle TestKit and your `mvn`); CI builds them always |
+| `cu.sbom=true` | adds the CycloneDX SBOM (`<artifact>-<version>-cyclonedx.json` and `.xml`) to a local build; its Gradle plugin `org.cyclonedx.bom` is on the Gradle Plugin Portal only. CI builds it always, so every release carries it |
 | `cu.javadoc.jdkLink=<url>` | the JDK API that JavaDoc links to, which javadoc fetches and fails without; locally none, in CI docs.oracle.com |
 | `cu.version.<name>=<version>` | another version of any entry of `gradle/libs.versions.toml`, like `cu.version.jackson=2.21.0`, when the mirror has not got the newest one yet |
 

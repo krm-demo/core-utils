@@ -82,7 +82,8 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 In the POM of `core-utils`, only the libraries whose types appear in its public API have the scope `compile`
 (Jackson `databind`, `reactor-core`). Since 21.50 the others are `runtime`: Apache Commons, `jackson-datatype-jsr310`
 and JsonPath come along at run time, but code that calls them itself declares them itself. Every published library
-also carries its [CycloneDX](https://cyclonedx.org) SBOM, `<artifact>-<version>-cyclonedx.json` and `.xml`.
+also carries its [CycloneDX](https://cyclonedx.org) SBOM, `<artifact>-<version>-cyclonedx.json` and `.xml` (built in CI;
+a local build leaves it out, `-Pcu.sbom=true` adds it).
 
 ## Versions and releases
 

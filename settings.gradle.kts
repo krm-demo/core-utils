@@ -3,7 +3,7 @@
 // (an Artifactory mirror, no direct access to Maven Central) see "Building on a corporate laptop" in README.md.
 //
 // A local build is the light one by default, a CI build (the variable CI=true, set by GitHub Actions) the full one:
-// locally the plugins are left out and JavaDoc does not link to docs.oracle.com; a property given here wins.
+// locally the plugins and the SBOMs are left out and JavaDoc does not link to docs.oracle.com; a property given here wins.
 //
 //   cu.repo.url=<url>        one Maven repository (an Artifactory "virtual" one) instead of Maven Central and the
 //                            Gradle Plugin Portal, for this build, build-logic and the TestKit tests of the plugins;
@@ -11,6 +11,8 @@
 //   cu.plugins=true|false    the four modules of Gradle and Maven plugins (and their tests, which run
 //                            Gradle TestKit and a real mvn): they need com.gradle.plugin-publish,
 //                            org.gradlex.maven-plugin-development and the Maven API, which a mirror may lack
+//   cu.sbom=true|false       the CycloneDX SBOM of every library (<artifact>-<version>-cyclonedx.json/.xml): its plugin
+//                            org.cyclonedx.bom is on the Gradle Plugin Portal only, which a mirror may lack (build-logic)
 //   cu.version.<name>=<v>    another version of a library or plugin of gradle/libs.versions.toml, like
 //                            cu.version.jackson=2.21.0, when the mirror has not got the newest one yet
 //   cu.javadoc.jdkLink=<url> the JDK API that JavaDoc links to and fetches (CI: docs.oracle.com); empty: no links
