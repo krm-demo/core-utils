@@ -38,9 +38,18 @@ maven-plugin-tools = "3.16.0"
 # the Gradle plugins of th-tool-gradle-plugin, cu-reports-gradle-plugin and the two Maven plugins
 plugin-publish = "2.2.1"
 maven-plugin-development = "1.0.3"
-# build time only: the classpath of maven-plugin-development brings aircompressor 0.27 (plexus-archiver 4.10.0),
-# which has GHSA-vx9q-rhv9-3jvg (high); a constraint in the two Maven plugin modules lifts it to a fixed version
+# Build time only: fixed versions of libraries that the Gradle plugins above bring onto the build classpath in a
+# version with a known vulnerability (the dependency graph and Dependabot see build classpaths too). Constraints:
+#   guava         org.cyclonedx.bom -> 33.7.1-jre, GHSA-xxph-c9ww-hj94 (high); in build-logic/build.gradle.kts
+#   aircompressor maven-plugin-development -> plexus-archiver -> 0.27, GHSA-vx9q-rhv9-3jvg (high)
+#   plexus-utils  maven-plugin-development -> 4.0.1, GHSA-6fmv-xxpf-w3cw (high)
+#   jsoup         maven-plugin-development -> 1.18.1, GHSA-65r4-943x-97jj (high), GHSA-pmhh-3w7g-xqp8
+#   (and commons-lang3 3.17.0 there, GHSA-j288-q9x7-2f5v: lifted to the commons-lang3 above)
+#   the last four in the buildscript blocks of th-tool-maven-plugin and cu-reports-maven-plugin
+guava = "33.8.0-jre"
 aircompressor = "2.0.3"
+plexus-utils = "4.0.3"
+jsoup = "1.24.1"
 # the CycloneDX SBOM (<artifact>-<version>-cyclonedx.json/.xml) published next to every library jar (cu.library-conventions)
 cyclonedx = "3.6.1"
 
@@ -104,8 +113,11 @@ reactor-test = { module = "io.projectreactor:reactor-test", version.ref = "react
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 
 # --- build time only ----------------------------------------------------------------------------------------
-# a fixed version on the classpath of the plugin maven-plugin-development (see the version above)
+# fixed versions on the build classpath (see the versions above)
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
 aircompressor = { module = "io.airlift:aircompressor", version.ref = "aircompressor" }
+plexus-utils = { module = "org.codehaus.plexus:plexus-utils", version.ref = "plexus-utils" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 
 [plugins]
 # th-tool-gradle-plugin: publishes it to the Gradle Plugin Portal (plugins.gradle.org)

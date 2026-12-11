@@ -5,12 +5,16 @@
 // Built by Gradle: org.gradlex.maven-plugin-development writes META-INF/maven/plugin.xml from the annotations
 // (@Mojo, @Parameter). Published to Maven Central with the other modules; Maven finds it there with no repository.
 
-// The plugin maven-plugin-development brings io.airlift:aircompressor 0.27 (GHSA-vx9q-rhv9-3jvg, high) through
-// plexus-archiver: build time only, never in our POM, but lifted to a fixed version (gradle/libs.versions.toml)
+// The plugin maven-plugin-development brings libraries with known vulnerabilities onto the build classpath (aircompressor,
+// plexus-utils, jsoup, commons-lang3): build time only, never in our POM, but lifted to fixed versions
+// (see "Build time only" in gradle/libs.versions.toml)
 buildscript {
     dependencies {
         constraints {
             classpath(libs.aircompressor)
+            classpath(libs.plexus.utils)
+            classpath(libs.jsoup)
+            classpath(libs.commons.lang3)
         }
     }
 }
