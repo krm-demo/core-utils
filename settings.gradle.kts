@@ -2,15 +2,18 @@
 // ~/.gradle/gradle.properties (all builds on this machine) or pass them as -P<name>=<value>. On a corporate laptop
 // (an Artifactory mirror, no direct access to Maven Central) see "Building on a corporate laptop" in README.md.
 //
+// A local build is the light one by default, a CI build (the variable CI=true, set by GitHub Actions) the full one:
+// locally the plugins are left out and JavaDoc does not link to docs.oracle.com; a property given here wins.
+//
 //   cu.repo.url=<url>        one Maven repository (an Artifactory "virtual" one) instead of Maven Central and the
 //                            Gradle Plugin Portal, for this build, build-logic and the TestKit tests of the plugins;
 //                            with cu.repo.username and cu.repo.password when it asks for a login
-//   cu.plugins=false         leaves out the four modules of Gradle and Maven plugins (and their tests, which run
+//   cu.plugins=true|false    the four modules of Gradle and Maven plugins (and their tests, which run
 //                            Gradle TestKit and a real mvn): they need com.gradle.plugin-publish,
 //                            org.gradlex.maven-plugin-development and the Maven API, which a mirror may lack
 //   cu.version.<name>=<v>    another version of a library or plugin of gradle/libs.versions.toml, like
 //                            cu.version.jackson=2.21.0, when the mirror has not got the newest one yet
-//   cu.javadoc.jdkLink=      (empty) JavaDoc without links to the JDK API on docs.oracle.com, which it would fetch
+//   cu.javadoc.jdkLink=<url> the JDK API that JavaDoc links to and fetches (CI: docs.oracle.com); empty: no links
 
 pluginManagement {
     includeBuild("build-logic")
@@ -74,8 +77,9 @@ include(
     "core-utils-index",    // @CU + annotation processor: the utility classes behind the template variable "cu"
     "th-tool",             // command-line tool built on core-utils and Thymeleaf
 )
-// -Pcu.plugins=false leaves these out (see above); CI and the releases build them always
-if (providers.gradleProperty("cu.plugins").getOrElse("true") != "false") {
+// only in CI (and so in the releases) by default; -Pcu.plugins=true adds them locally, -Pcu.plugins=false leaves them out
+val onCi = providers.environmentVariable("CI").getOrElse("") == "true"
+if (providers.gradleProperty("cu.plugins").getOrElse(onCi.toString()) != "false") {
     include(
         "th-tool-gradle-plugin", // th-tool in a Gradle build (Gradle Plugin Portal, id io.github.krm-demo.th-tool)
         "th-tool-maven-plugin",  // th-tool in a Maven build (Maven Central, goals th-tool:run, :process, :process-dir)

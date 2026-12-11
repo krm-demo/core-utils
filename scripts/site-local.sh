@@ -3,7 +3,8 @@
 # on your machine in build/site/, to open straight from the disk (file://), with no web server. From the repo root:
 #
 #   scripts/site-local.sh                       # ./gradlew pages, then build/site
-#   scripts/site-local.sh -Pcu.plugins=false    # any Gradle options go to ./gradlew (see settings.gradle.kts)
+#   scripts/site-local.sh -Pcu.plugins=true     # any Gradle options go to Gradle (see settings.gradle.kts)
+#   GRADLE=gradle scripts/site-local.sh         # an installed Gradle instead of ./gradlew
 #   scripts/site-local.sh --no-build            # only build/site, from what an earlier ./gradlew pages left
 #   open build/site/index.html                  # Linux: xdg-open, Windows: start
 #
@@ -14,11 +15,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BUILD=true
+GRADLE=${GRADLE:-./gradlew}
+export GRADLE
 if [ "${1:-}" = --no-build ]; then BUILD=false; shift; fi
 warn() { echo "site-local: left out: $*" >&2; }
 
 if $BUILD; then
-  ./gradlew pages -PignoreTestFailures "$@"
+  $GRADLE pages -PignoreTestFailures "$@"
 fi
 
 SITE=build/site
@@ -35,7 +38,7 @@ done
 $found || { echo "site-local: no */build/pages: run ./gradlew pages first (or this script without --no-build)" >&2; exit 1; }
 
 # the test site, rendered by th-tool of these sources
-if ./gradlew -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $PWD/$SITE/th-test-site/processed --clean-output" "$@"; then
+if $GRADLE -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $PWD/$SITE/th-test-site/processed --clean-output" "$@"; then
   cp -r site/th-test-site/original "$SITE/th-test-site/original"
 else
   warn "the test site (th-tool process-dir failed)"

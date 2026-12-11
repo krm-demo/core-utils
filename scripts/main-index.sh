@@ -23,7 +23,7 @@ mkdir -p build/main-index "$SITE/krm-kit"
 sha=${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null || echo 0000000000000000)}
 printf '{"sha": "%s", "site": "%s", "local": %s}\n' "$sha" "$SITE" "$LOCAL" > build/main-index/var-page.json
 
-./gradlew -q :th-tool:run "$@" --args="--var-file page=build/main-index/var-page.json --var-file gradle=gradle.properties \
+${GRADLE:-./gradlew} -q :th-tool:run "$@" --args="--var-file page=build/main-index/var-page.json --var-file gradle=gradle.properties \
   process site/th-templates/main-index.html.th --output $SITE/index.html"
 grep -q 'id="modules"' "$SITE/index.html"
 
