@@ -99,6 +99,26 @@
     .split.h { cursor: row-resize; } .split.h::after { left: 50%; top: 3px; height: 4px; width: 48px; margin-left: -24px; }
     .split:hover::after, .split.drag::after { background: var(--accent); }
     table.prules td.why code { white-space: normal; }
+    /* full screen (the Fullscreen API, also from file://): the whole page, a box, a workspace of panes or one pane.
+       Where the API cannot do it (an iPhone), the element covers the window instead; Esc or the button leaves. */
+    button.fs { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 13px; line-height: 1.2;
+                padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
+    button.fs:hover { border-color: var(--accent); color: var(--accent); }
+    button.fs svg { display: block; flex: none; }
+    .vpbar button.fs { margin-left: 6px; vertical-align: middle; }
+    h3 button.fs { margin-left: 10px; vertical-align: middle; font-weight: normal; }
+    .frame > button.fs, .pane > button.fs { position: absolute; top: 4px; right: 4px; z-index: 3; padding: 3px; opacity: 0.8; }
+    .pane > button.fs { top: 1px; right: 2px; padding: 2px; }
+    .frame > button.fs:hover, .pane > button.fs:hover { opacity: 1; }
+    .pane .cap { padding-right: 28px; }
+    :fullscreen { background: var(--bg); }
+    .fs-cover { position: fixed !important; inset: 0 !important; z-index: 100; width: auto !important; height: auto !important;
+                max-width: none !important; margin: 0 !important; background: var(--bg); }
+    .frame:fullscreen, .frame.fs-cover { display: block; }
+    .frame:fullscreen .box, .frame.fs-cover .box { width: 100% !important; height: 100% !important; }
+    .frame:fullscreen .grip, .frame.fs-cover .grip { display: none; }
+    .ws:fullscreen, .ws.fs-cover { height: 100% !important; border: 0; border-radius: 0; resize: none; }
+    .pane:fullscreen, .pane.fs-cover { border: 0; border-radius: 0; }
     footer { margin-top: 40px; color: var(--soft); font-size: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
 
     /* the layout of this page has breakpoints of its own: the bar shows which one is on */
@@ -122,7 +142,9 @@
   <p>Every picture is in a box with a purple outline. Drag its right or bottom edge (or press a size), and see what the
     picture sees, which of its CSS rules match now, <b>why</b>, and where the next one switches. Put it in as an
     <code>&lt;img&gt;</code> or as an inline <code>&lt;svg&gt;</code>: they see different things. At the end, all the
-    pictures in <a href="#panes">panes with splitters</a>. Every number on this page is measured live in your browser.</p>
+    pictures in <a href="#panes">panes with splitters</a>. Every number on this page is measured live in your browser.
+    The <b>full screen</b> buttons (in the bar on top, in the corner of every box and every pane, and next to the title of
+    every workspace) give the whole screen to the page or to one of them.</p>
 
   <table class="ways">
     <tr><th>How</th><th>its <code>@media</code> see</th><th>CSS of the page reaches in</th><th>its CSS reaches the page</th></tr>
@@ -602,6 +624,53 @@
       });
     }
   }
+
+  // ---- full screen: the page (a button in the bar), every box, every workspace (a button by its title), every pane --
+  // the Fullscreen API works from file:// too; where it cannot take an element (an iPhone), the element covers the window
+  const fsApi = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const fsNow = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const FS_ICON = { on: 'M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5', off: 'M6 1v5H1M15 6h-5V1M10 15v-5h5M1 10h5v5' };
+  const fsButtons = [];
+  function fsButton(el, label) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fs';
+    b.fsTarget = el;
+    b.fsLabel = label;
+    b.addEventListener('click', e => { e.stopPropagation(); fsToggle(el); });
+    fsButtons.push(b);
+    fsMark(b);
+    return b;
+  }
+  function fsOn(el) { return fsNow() === el || el.classList.contains('fs-cover'); }
+  function fsMark(b) {
+    const on = fsOn(b.fsTarget);
+    b.title = on ? 'Leave full screen (Esc)' : 'Full screen';
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="${on ? FS_ICON.off : FS_ICON.on}"`
+                + ` fill="none" stroke="currentColor" stroke-width="2"/></svg>` + (b.fsLabel ? `<span>${on ? 'leave full screen' : b.fsLabel}</span>` : '');
+  }
+  function fsCover(el) {
+    const on = !el.classList.contains('fs-cover');
+    document.querySelectorAll('.fs-cover').forEach(x => x.classList.remove('fs-cover'));
+    if (on) el.classList.add('fs-cover');
+    fsButtons.forEach(fsMark);
+  }
+  function fsToggle(el) {
+    if (fsNow() === el) return void (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (!fsApi || el.classList.contains('fs-cover')) return fsCover(el);
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    Promise.resolve(req.call(el)).catch(() => fsCover(el));
+  }
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => fsButtons.forEach(fsMark));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.fs-cover')) fsCover(document.querySelector('.fs-cover')); });
+  if (fsApi) document.getElementById('vpbar').append(fsButton(document.documentElement, 'full screen'));
+  document.querySelectorAll('.frame').forEach(f => f.append(fsButton(f)));
+  document.querySelectorAll('.ws').forEach(ws => {
+    const title = ws.previousElementSibling;
+    if (title && title.localName === 'h3') title.append(fsButton(ws, 'full screen'));
+    ws.querySelectorAll('.pane').forEach(p => p.append(fsButton(p)));
+  });
 
   window.addEventListener('resize', () => { bar(); pictures.forEach(update); pageRules(); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', bar);

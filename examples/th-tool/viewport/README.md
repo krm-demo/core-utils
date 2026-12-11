@@ -13,6 +13,9 @@ resize by its edges (or by a preset size). Next to each box the page shows, meas
 - the scale from the `viewBox` to the screen (`meet`, `slice`, `none`);
 - on top, the window itself: CSS pixels, device pixel ratio, zoom, orientation, light or dark, and the breakpoints of
   the page's own layout; at the bottom, every `@media` rule of the page, including those an inline SVG brings along.
+- full screen buttons: in the bar for the whole page, in the corner of every box and every pane, and next to the title
+  of every workspace. They use the Fullscreen API, which works from `file://` as well; where a browser cannot give an
+  element the screen (an iPhone), the element covers the window, and Esc or the button again brings it back.
 
 | Picture | What switches it | Try |
 | --- | --- | --- |

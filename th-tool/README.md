@@ -207,7 +207,8 @@ edges (or by a preset size), as an `<img>` or as an inline `<svg>`. Next to the 
 size the picture sees (the box for an `<img>`, the window for an inline `<svg>`), every `@media` and `@container` rule
 inside it, whether it matches now and **why**, a ruler with the breakpoints, and the scale of its `viewBox` for
 `meet`, `slice` and `none`. At the end all the pictures go into workspaces of three and four panes with splitters,
-each pane choosing its picture. It is the page of [SVG and the viewport](../examples/th-tool/viewport) made for any
+each pane choosing its picture. Full screen buttons (the Fullscreen API, from `file://` too) give the whole screen to
+the page, to a box, to a workspace or to one pane. It is the page of [SVG and the viewport](../examples/th-tool/viewport) made for any
 pictures.
 
 ```console
