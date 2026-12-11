@@ -10,7 +10,8 @@
   [`gradle/wrapper/gradle-wrapper.properties`](../gradle/wrapper/gradle-wrapper.properties)), and Gradle downloads
   every library (the versions are in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml)).
 - **[JBang](https://www.jbang.dev/), only for the end-to-end tests** below. To install it, see
-  [jbang-installation.md](jbang-installation.md).
+  [jbang-installation.md](jbang-installation.md); on a corporate Mac where the installer is blocked, see
+  [Installing JBang by hand on a corporate Mac](#installing-jbang-by-hand-on-a-corporate-mac).
 - **bash.** `cliExamplesTest` runs every example of th-tool in bash, and in zsh too where zsh is installed. On
   Windows it uses the bash of Git for Windows and `cmd.exe`.
 
@@ -143,6 +144,57 @@ rm -rf .gradle .kotlin build */.gradle */.kotlin */build   # everything Gradle k
 `~/.gradle` is `$GRADLE_USER_HOME` when that is set. Do not delete the whole `~/.gradle/caches`: it also holds the
 downloaded libraries, and the next build fetches all of them again, behind a corporate Artifactory too
 ([README.md, Building on a corporate laptop](../README.md#building-on-a-corporate-laptop)).
+
+## Installing JBang by hand on a corporate Mac
+
+Where the JBang installer script or Homebrew is blocked, install JBang from the ZIP of its official GitHub release.
+The steps below use JBang 0.145.0 and the folder `/usr/local/tools`; put your company's tools folder there instead
+(one you can write to, with a `bin` subfolder).
+
+1. **Download.** Open <https://github.com/jbangdev/jbang/releases/tag/v0.145.0> in the browser and download
+   **`jbang-0.145.0.zip`** from the **Assets** section. The file lands in `~/Downloads`.
+2. **Unpack** it and remove the macOS "downloaded from the internet" flag:
+
+   ```bash
+   cd /usr/local/tools
+   unzip ~/Downloads/jbang-0.145.0.zip
+   xattr -dr com.apple.quarantine /usr/local/tools/jbang-0.145.0
+   ```
+
+   This creates `/usr/local/tools/jbang-0.145.0/bin/jbang`.
+3. **Link the launcher** into the shared `bin` folder:
+
+   ```bash
+   ln -sf /usr/local/tools/jbang-0.145.0/bin/jbang /usr/local/tools/bin/jbang
+   ```
+
+4. **Put the `bin` folder on the `PATH`** (one time only). Add this line to `~/.bash_profile` (`~/.zshrc` for zsh) if
+   it isn't there yet. It goes at the **end** of `PATH`, so it doesn't override the `mvn` from `M2_HOME`:
+
+   ```bash
+   export PATH=$PATH:/usr/local/tools/bin
+   ```
+
+5. **Reload the shell and check:**
+
+   ```bash
+   source ~/.bash_profile
+   jbang version
+   ```
+
+   This prints `0.145.0`. Terminal windows that are already open only pick up the change after
+   `source ~/.bash_profile`.
+
+**Upgrading later:** download the new ZIP from the [JBang releases](https://github.com/jbangdev/jbang/releases), repeat
+steps 2 and 3 with the new version number (step 3 moves the link to the new folder), and check with `jbang version`.
+The `PATH` line stays as it is. Delete the old `jbang-<version>` folder once the new one works.
+
+**Proxy settings:** when `http_proxy` and `https_proxy` point at a local proxy (such as `127.0.0.1:<port>`), JBang
+routes its downloads through it. If JBang fails to download from Artifactory, check those variables first.
+
+Do not use `jbang app install` or `jbang app setup` for this: they append their own `PATH` lines to `~/.zshrc` and
+`~/.bash_profile`. With JBang installed, `-Dcu.version=<version>` makes it read core-utils from `~/.m2` after
+`./gradlew publishToMavenLocal` (see [As users get it](#as-users-get-it-maven-local-then-jbang)).
 
 ## Releases
 
