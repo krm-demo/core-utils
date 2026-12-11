@@ -86,6 +86,63 @@ runners are sometimes not available for many minutes. When none starts it within
 repository variable, default 10; `0` skips macOS), `os-matrix` cancels it and stays green with a warning; macOS is then
 checked on a Mac by hand (`TH_TOOL_CLIP_REAL=1 ./gradlew :th-tool:test`).
 
+## Clean builds and caches
+
+You rarely need this section: `./gradlew clean build` above is the ordinary way. Read on when a second run is
+suspiciously fast, or when you want a build that reuses nothing.
+
+### Why the second run is faster
+
+The first `./gradlew` after a reboot, or after the wrapper moved to a new Gradle version, does work that later runs
+skip:
+
+- **A cold daemon.** It prints "Starting a Gradle Daemon", and a fresh JVM is noticeably slower than a warm one.
+  Later runs reuse the daemon; it serves only its own Gradle version and JVM arguments.
+- **A new Gradle version.** The wrapper downloads the distribution into `~/.gradle/wrapper/dists`, and the caches of
+  one version (`~/.gradle/caches/<version>/`: compiled Kotlin DSL scripts, accessors, build-logic) start empty, so
+  all of that is compiled again. The downloaded libraries (`~/.gradle/caches/modules-2`) are shared by every version
+  and are not fetched again.
+- **Both caches are on.** [`gradle.properties`](../gradle.properties) sets `org.gradle.caching=true` and
+  `org.gradle.configuration-cache=true`:
+  - the *build cache* (`~/.gradle/caches/build-cache-1`) keeps the outputs of cacheable tasks by their inputs. After
+    `clean` such a task is not run again: its result is restored and the task is marked `FROM-CACHE`. Tests are
+    cacheable too, so `clean build` with unchanged sources does not run them again;
+  - the *configuration cache* (`.gradle/configuration-cache` in the checkout) lets the same command skip the
+    configuration of the build ("Reusing configuration cache."). `clean` does not touch it.
+
+The last line of a build says where the work went: `N actionable tasks: X executed, Y from cache, Z up-to-date`.
+
+### A build that reuses nothing
+
+No need to delete anything; tell Gradle to ignore the caches for one run:
+
+```bash
+./gradlew clean build --no-build-cache --no-configuration-cache --rerun-tasks
+```
+
+`--rerun-tasks` runs every task, build-logic included, even when it is up to date or in the build cache;
+`--no-build-cache` neither reads nor writes the build cache; `--no-configuration-cache` configures the build again.
+`clean` still matters: it removes stale files of deleted sources, which a rerun leaves in `build/`. The downloaded
+libraries and the daemon stay, so nothing goes through the network. Any other task works the same way, like
+`publishToMavenLocal`. For one task only there is `--rerun`: `./gradlew :core-utils:test --rerun`.
+
+Use it when a result depends on something Gradle does not see as an input, such as which shells or which JBang
+are installed, or when you suspect a cache.
+
+### A full reset
+
+Seldom needed:
+
+```bash
+./gradlew --stop                                      # stop the daemons of this Gradle version
+rm -rf ~/.gradle/caches/build-cache-1                 # the local build cache
+rm -rf .gradle .kotlin build */.gradle */.kotlin */build   # everything Gradle keeps in the checkout
+```
+
+`~/.gradle` is `$GRADLE_USER_HOME` when that is set. Do not delete the whole `~/.gradle/caches`: it also holds the
+downloaded libraries, and the next build fetches all of them again, behind a corporate Artifactory too
+([README.md, Building on a corporate laptop](../README.md#building-on-a-corporate-laptop)).
+
 ## Releases
 
 A release is not built on a laptop. The workflows `release-internal` (GitHub Packages) and `release-public`
