@@ -147,6 +147,17 @@ The tests run too, and `-x test` does not skip them: the JavaDoc jar of a module
 reports, so the build fails without them. On a warm cache it takes about two minutes. Behind a corporate Artifactory,
 see the switches in [Building on a corporate laptop](#building-on-a-corporate-laptop).
 
+JBang looks into `~/.m2` first, so the scripts and th-tool run the installed SNAPSHOT when you give its version:
+
+```bash
+jbang -Dcu.version=21.50-SNAPSHOT examples/jbang/SmokeTest.java   # any script of examples/jbang
+jbang io.github.krm-demo:th-tool:21.50-SNAPSHOT --version             # th-tool from ~/.m2
+.github/jbang-it.sh 21.50-SNAPSHOT                                     # every JBang end-to-end test of CI
+```
+
+The pages of the reports and demos open from the disk: the last section below builds them all into `build/site/`
+(the viewport demo with its splitters: `build/site/viewport/index.html`).
+
 ## Install th-tool
 
 **Native binary** (one file, no Java, starts in ~40 ms instead of ~570 ms), built from the jars on Maven Central by
