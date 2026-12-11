@@ -107,11 +107,11 @@
 .krm-head a.krm-aside:hover, .krm-head .krm-aside a:hover { opacity: 1; text-decoration: underline; }
 
 /* The stamp: when the page was made and what made it, small, in two lines at the right end of the row. The first line
-   is the date (a link to the CI run that made the page, plain text for a local build), the second the time and the
-   rest (the commit, say); parts marked krm-opt give way first. It never pushes into the wordmark: on phones the
-   krm-opt parts go, and on the narrowest screens the whole stamp (the wordmark comes first).
+   is the date and the day of the week (a link to the CI run that made the page, plain text for a local build), the
+   second the time and the rest (the commit, say); parts marked krm-opt give way first. It never pushes into the
+   wordmark: on phones the krm-opt parts go, and on the narrowest screens the whole stamp (the wordmark comes first).
      <span class="krm-aside krm-stamp" title="generated 2026-12-11 (Fri) 02:04 UTC by GitHub Actions run 123">
-       <a href="https://github.com/.../actions/runs/123">2026-12-11</a>
+       <a href="https://github.com/.../actions/runs/123">2026-12-11 Fri</a>
        <span>02:04 UTC<span class="krm-opt"> · <a href="...">abcdef12</a></span></span></span>               */
 .krm-aside.krm-stamp {
     display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center;
