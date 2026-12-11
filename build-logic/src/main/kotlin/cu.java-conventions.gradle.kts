@@ -18,9 +18,11 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 // the JDK API that JavaDoc links to: javadoc fetches its element-list and fails when it can't (no internet, a proxy
-// that the javadoc process does not know). -Pcu.javadoc.jdkLink= (empty) leaves the links out.
+// that the javadoc process does not know). So only CI links to it by default (CI=true, set by GitHub Actions);
+// -Pcu.javadoc.jdkLink=<url> links to it locally too, -Pcu.javadoc.jdkLink= (empty) leaves the links out in CI.
 val jdkLink = providers.gradleProperty("cu.javadoc.jdkLink")
-    .getOrElse("https://docs.oracle.com/en/java/javase/$minimalJavaRelease/docs/api/")
+    .getOrElse(if (providers.environmentVariable("CI").getOrElse("") == "true")
+        "https://docs.oracle.com/en/java/javase/$minimalJavaRelease/docs/api/" else "")
 tasks.withType<Javadoc>().configureEach {
     options.encoding = "UTF-8"
     (options as StandardJavadocDocletOptions).apply {

@@ -25,6 +25,10 @@ git clone https://github.com/krm-demo/core-utils.git && cd core-utils
 reports, a stale JavaDoc) gets into the result. Without it Gradle rebuilds only what changed, which is faster and
 usually right; use `clean build` before you trust a result, and after switching branches or updating Gradle.
 
+A local build leaves out the four modules of Gradle and Maven plugins (th-tool and cu-reports), and its JavaDoc does
+not link to docs.oracle.com, so it works on a corporate laptop too; `-Pcu.plugins=true` adds the plugins. CI
+(`CI=true`, set by GitHub Actions) builds everything: `CI=true ./gradlew clean build` is the build of CI on your machine.
+
 `build` does the same as the workflow [`build`](../.github/workflows/build.yml) on every pull request. For every
 module it compiles, runs the unit tests and JavaDoc, and makes the coverage. On top of that, th-tool runs its
 integration, demo and shell-example tests. It takes about a minute once Gradle's caches are warm; the first run

@@ -45,7 +45,7 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
 
 **Development rules**
 - Corporate laptops: the Artifactory there is unpredictable. Keep rare or optional tools out of the default build
-  (behind switches like `cu.plugins=false`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
+  (left out locally, built in CI, like the plugins: `cu.plugins`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
   and keep the default build minimal and mainstream. `./gradlew build` and `scripts/site-local.sh` must keep working
   there (README.md, "Building on a corporate laptop").
 - The local site opens from the disk (`file://`), no server: links point at `.../index.html`, never at a folder, no
