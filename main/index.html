@@ -92,9 +92,9 @@
   <a class="krm-page" href="./">main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-11 (Fri) 02:55 UTC by GitHub Actions, run 48701049684">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/48701049684">2026-12-11 Fri</a>
-  <span>02:55 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/8b4d14516e423102dec89ce6a6b41df79c30a507">8b4d1451</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-11 (Fri) 03:50 UTC by GitHub Actions, run 48708001858">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/48708001858">2026-12-11 Fri</a>
+  <span>03:50 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/0fc2bc9e0efc9fa71a9406102ee4b99b05d4a7f8">0fc2bc9e</a></span></span></span>
 </div></header>
 
 <nav class="top"><div class="wrap">
@@ -115,7 +115,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.50-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/8b4d14516e423102dec89ce6a6b41df79c30a507">commit 8b4d1451</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/0fc2bc9e0efc9fa71a9406102ee4b99b05d4a7f8">commit 0fc2bc9e</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="th-tool/demo/">Demo tests</a>
@@ -438,7 +438,8 @@ JavaDoc does not link to docs.oracle.com. CI (<code>CI=true</code>, set by GitHu
 are built: those come from <a href="https://github.com/krm-demo/th-tool-native">krm-demo/th-tool-native</a>.</p>
 <p>The tests run too, and <code>-x test</code> does not skip them: the JavaDoc jar of a module carries its test and coverage
 reports, so the build fails without them. On a warm cache it takes about two minutes. Behind a corporate Artifactory,
-see the switches in <a href="#building-on-a-corporate-laptop">Building on a corporate laptop</a>.</p>
+see the switches in <a href="#building-on-a-corporate-laptop">Building on a corporate laptop</a>. Why a second run is
+faster, and how to build with no caches at all: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/build.md#clean-builds-and-caches">Clean builds and caches</a>.</p>
 <p>JBang looks into <code>~/.m2</code> first, so the scripts and th-tool run the installed SNAPSHOT when you give its version:</p>
 <pre><code class="language-bash">jbang -Dcu.version=21.50-SNAPSHOT examples/jbang/SmokeTest.java   # any script of examples/jbang
 jbang io.github.krm-demo:th-tool:21.50-SNAPSHOT --version             # th-tool from ~/.m2
