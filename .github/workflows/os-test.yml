@@ -45,16 +45,16 @@ jobs:
         if: inputs.distro == 'ubuntu'
         run: sudo apt-get install -y -qq zsh > /dev/null
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0          # th-tool reads the git history and the release tags
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # the same installer everywhere (on Windows in Git Bash): ~/.jbang/bin gets the launchers of every shell,
       # jbang for bash and zsh, jbang.cmd for cmd.exe, jbang.ps1 for PowerShell
@@ -113,7 +113,7 @@ jobs:
 
       - name: Test reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: os-${{ inputs.label }}
           path: |

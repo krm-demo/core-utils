@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read          # Scorecard Token-Permissions: write only in the jobs that need it
 
 concurrency:
   group: gh-pages-${{ inputs.version != '' && format('release-{0}', inputs.version) || 'catalog' }}
@@ -33,24 +33,26 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push to gh-pages
     env:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           path: src
           fetch-depth: 0          # the catalog is built from the whole history and all tags
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: gh-pages
           path: gh-pages
 
       - name: Documentation of the new release
         if: inputs.version != ''
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: docs
           path: docs
@@ -66,12 +68,12 @@ jobs:
           if [ -d ../docs/th-tool/build/docs-site ]; then cp -r ../docs/th-tool/build/docs-site "$VERSION/th-tool"; fi
           cp -r "$VERSION" latest
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Render the release catalog with th-tool
         working-directory: src
