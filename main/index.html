@@ -92,9 +92,9 @@
   <a class="krm-page" href="./">main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-11 (Fri) 03:56 UTC by GitHub Actions, run 48708505204">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/48708505204">2026-12-11 Fri</a>
-  <span>03:56 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/0649b9dc6c2dde504a3abc3a93ada055ced3e94f">0649b9dc</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-11 (Fri) 04:09 UTC by GitHub Actions, run 48710221935">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/48710221935">2026-12-11 Fri</a>
+  <span>04:09 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/339086c2a0bebdcdbb62e7572bfc66681e67ad94">339086c2</a></span></span></span>
 </div></header>
 
 <nav class="top"><div class="wrap">
@@ -115,7 +115,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.50-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/0649b9dc6c2dde504a3abc3a93ada055ced3e94f">commit 0649b9dc</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/339086c2a0bebdcdbb62e7572bfc66681e67ad94">commit 339086c2</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="th-tool/demo/">Demo tests</a>
@@ -129,7 +129,8 @@
 <a href="https://krm-demo.github.io/core-utils/os-matrix/"><img src="https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/os-matrix/badge.json" alt="tested on Ubuntu, Red Hat, macOS, Windows" /></a>
 <a href="core-utils/tests/"><img src="https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json&amp;label=tests" alt="core-utils tests" /></a>
 <a href="core-utils/coverage/"><img src="https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json&amp;label=coverage" alt="core-utils coverage" /></a>
-<a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils"><img src="https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven" alt="Maven Central" /></a></p>
+<a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils"><img src="https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven" alt="Maven Central" /></a>
+<a href="https://scorecard.dev/viewer/?uri=github.com/krm-demo/core-utils"><img src="https://api.scorecard.dev/projects/github.com/krm-demo/core-utils/badge" alt="OpenSSF Scorecard" /></a></p>
 <!-- where to go: a grey label, one color for each kind of place -->
 <p><a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md"><img src="https://img.shields.io/badge/docs-th--tool_%26_cu_%C2%B7_structure-0969da?labelColor=555&amp;logo=markdown" alt="docs" /></a>
 <a href="https://krm-demo.github.io/core-utils/latest/core-utils/"><img src="https://img.shields.io/badge/JavaDoc-latest_release-5382a1?labelColor=555&amp;logo=openjdk" alt="JavaDoc" /></a>
@@ -331,7 +332,7 @@ Docs and usage of every release: the <strong><a href="https://krm-demo.github.io
     implementation(&quot;io.github.krm-demo:core-utils:&lt;version&gt;&quot;)      // plots, LaTeX, dumps, utilities
 }
 </code></pre>
-<p>It brings Jackson, Apache Commons and Project Reactor on the versions it is tested with. th-tool needs nothing installed but
+<p>It brings Jackson and Project Reactor on the versions it is tested with (and Apache Commons at run time). th-tool needs nothing installed but
 <a href="https://www.jbang.dev/">JBang</a> (or a JDK); new to JBang? <a href="https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md">step by step, with what each command prints</a>:</p>
 <pre><code class="language-bash"># the whole help of th-tool, with examples
 jbang th-tool@krm-demo/core-utils --help
@@ -414,6 +415,20 @@ sequences) explained, and turned into SVG pictures and HTML for documentation wi
 <li><a href="https://github.com/krm-demo/core-utils/blob/main/docs/how-it-is-built.md">docs/how-it-is-built.md</a>: how core-utils is built with AI coding agents: GitHub issues
 as tasks, parallel sessions under one set of rules, CI, releases approved by the owner;
 <a href="https://github.com/krm-demo/core-utils/blob/main/llms.txt">llms.txt</a>: an index of these docs for AI tools</li>
+</ul>
+<h2 id="security">Security</h2>
+<ul>
+<li><strong>Report a vulnerability</strong> privately with GitHub's
+<a href="https://github.com/krm-demo/core-utils/security/advisories/new">Report a vulnerability</a>; see <a href="https://github.com/krm-demo/core-utils/blob/main/SECURITY.html">SECURITY.md</a>.</li>
+<li><strong>Dependencies.</strong> The <a href="https://github.com/krm-demo/core-utils/network/dependencies">dependency graph</a> of GitHub gets
+the dependencies Gradle actually resolves (<a href="https://github.com/krm-demo/core-utils/blob/main/.github/workflows/dependency-graph.yml"><code>dependency-graph.yml</code></a>), so
+Dependabot raises alerts for them and opens security updates. Version updates come every day and are merged when
+the build is green. A pull request that brings in a dependency with a known high or critical vulnerability fails
+the dependency review.</li>
+<li><strong>Code.</strong> CodeQL (Java and the GitHub workflows) and secret scanning with push protection;
+<a href="https://scorecard.dev/viewer/?uri=github.com/krm-demo/core-utils">OpenSSF Scorecard</a> rates the practices of the repository.</li>
+<li><strong>On Maven Central</strong> every library comes with its <a href="https://cyclonedx.org">CycloneDX</a> SBOM
+(<code>&lt;artifact&gt;-&lt;version&gt;-cyclonedx.json</code> and <code>.xml</code>) next to the jar, all files signed with GPG.</li>
 </ul>
 <h2 id="license">License</h2>
 <p><a href="https://github.com/krm-demo/core-utils/blob/main/LICENSE">Apache License 2.0</a> © 2025-2026 krm-demo. See <a href="https://github.com/krm-demo/core-utils/blob/main/NOTICE">NOTICE</a> for bundled third-party files.</p>
