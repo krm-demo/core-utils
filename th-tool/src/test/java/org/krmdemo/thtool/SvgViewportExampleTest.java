@@ -65,6 +65,8 @@ class SvgViewportExampleTest {
             .contains("<h2>1. a.svg</h2>", "<h2>2. b.SVG</h2>", "<h2>3. z.svg</h2>", "<h2>4. remote.svg</h2>")
             .contains("<section class=\"demo\" id=\"svg-4\">", "<a href=\"" + url + "\">" + url + "</a>")
             .contains("id=\"ws3\"", "id=\"ws4\"", "new DOMParser()")
+            // full screen: the page, every box, every workspace and every pane, by the Fullscreen API (also from file://)
+            .contains("el.requestFullscreen || el.webkitRequestFullscreen", ".frame:fullscreen .box", ".fs-cover")
             .doesNotContainPattern("<[a-z]+\\s[^>]*\\bth:[a-z]+=").doesNotContain("<th:block");
         List<String> sources = sources(page);
         assertThat(sources).as("every picture in the page, as it is (a byte order mark dropped)")

@@ -57,6 +57,7 @@ class ViewportExampleTest {
             assertThat(selectors).as(name).isPositive();
         }
         assertThat(page).contains("@container vpbox (width &lt; 240px)").contains("container: vpbox / size")
-            .contains("@container (aspect-ratio < 1) { .fit img.v { display: block; } }").contains("id=\"ws3\"").contains("id=\"ws4\"");
+            .contains("@container (aspect-ratio < 1) { .fit img.v { display: block; } }").contains("id=\"ws3\"").contains("id=\"ws4\"")
+            .contains("el.requestFullscreen || el.webkitRequestFullscreen", ".frame:fullscreen .box", ".fs-cover");
     }
 }
