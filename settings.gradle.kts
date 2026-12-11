@@ -1,6 +1,6 @@
 // Repositories, versions and optional modules can be changed without editing a file: put the properties below into
 // ~/.gradle/gradle.properties (all builds on this machine) or pass them as -P<name>=<value>. On a corporate laptop
-// (an Artifactory mirror, no direct access to Maven Central) see "Building on a corporate laptop" in README.md.
+// (an Artifactory mirror, no direct access to Maven Central) see docs/corporate-laptop.md.
 //
 // A local build is the light one by default, a CI build (the variable CI=true, set by GitHub Actions) the full one:
 // locally the plugins and the SBOMs are left out and JavaDoc does not link to docs.oracle.com; a property given here wins.

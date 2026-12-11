@@ -160,8 +160,7 @@ JavaDoc does not link to docs.oracle.com. CI (`CI=true`, set by GitHub Actions) 
 are built: those come from [krm-demo/th-tool-native](https://github.com/krm-demo/th-tool-native).
 
 The tests run too, and `-x test` does not skip them: the JavaDoc jar of a module carries its test and coverage
-reports, so the build fails without them. On a warm cache it takes about two minutes. Behind a corporate Artifactory,
-see the switches in [Building on a corporate laptop](#building-on-a-corporate-laptop). Why a second run is
+reports, so the build fails without them. On a warm cache it takes about two minutes. Why a second run is
 faster, and how to build with no caches at all: [Clean builds and caches](docs/build.md#clean-builds-and-caches).
 
 JBang looks into `~/.m2` first, so the scripts and th-tool run the installed SNAPSHOT when you give its version:
@@ -229,29 +228,7 @@ from the examples of this repository, with a script that checks the result.
 Its references (every command, every example with its output, the gallery) are generated from the help and the
 examples, and the tests fail when they are stale: `./gradlew :th-tool:updateDocs`.
 
-## Building on a corporate laptop
-
-A local build already leaves out what a corporate network tends to break: the plugins and the links to the JDK API.
-Behind a corporate Artifactory you may still need a switch or two. None of them changes a file: put them into
-`~/.gradle/gradle.properties` once, or pass them as `-P...` (all of them: `settings.gradle.kts`).
-
-| Property | What it does |
-|---|---|
-| `cu.repo.url=<url>` | one Maven repository (an Artifactory "virtual" one, which proxies Maven Central and the Gradle Plugin Portal) instead of both, for the build, `build-logic` and the TestKit tests; `cu.repo.username` and `cu.repo.password` when it asks for a login. Not needed when an init script in `~/.gradle/init.d` already points Gradle at the mirror |
-| `cu.plugins=true` | adds the Gradle and Maven plugins of th-tool and cu-reports and their tests to a local build (they need `com.gradle.plugin-publish`, `org.gradlex.maven-plugin-development`, the Maven API, and run Gradle TestKit and your `mvn`); CI builds them always |
-| `cu.sbom=true` | adds the CycloneDX SBOM (`<artifact>-<version>-cyclonedx.json` and `.xml`) to a local build; its Gradle plugin `org.cyclonedx.bom` is on the Gradle Plugin Portal only. CI builds it always, so every release carries it |
-| `cu.javadoc.jdkLink=<url>` | the JDK API that JavaDoc links to, which javadoc fetches and fails without; locally none, in CI docs.oracle.com |
-| `cu.version.<name>=<version>` | another version of any entry of `gradle/libs.versions.toml`, like `cu.version.jackson=2.21.0`, when the mirror has not got the newest one yet |
-
-Also worth knowing:
-
-- `./gradlew` first downloads Gradle itself from services.gradle.org (the version in `gradle/wrapper/gradle-wrapper.properties`).
-  If that host is closed, run an installed Gradle of the same major version (`gradle build ...`) instead, and
-  `GRADLE=gradle scripts/site-local.sh` for the site.
-- `build-logic` is compiled by the Kotlin compiler of that Gradle (`org.jetbrains.kotlin:*`): the mirror must have it.
-- A JDK 21 is enough. JVM notes on standard error such as `Picked up JAVA_TOOL_OPTIONS` (a corporate truststore or
-  proxy) and a global `commit.gpgSign` in `~/.gitconfig` do not fail the tests.
-- th-tool reads the git history: clone the whole repository (with tags), not `--depth 1`.
+## The reports on your machine
 
 The reports of the build (tests, coverage, JavaDoc, the th-tool demos), as on
 https://krm-demo.github.io/core-utils/main/, on your machine in `build/site/`, opened straight from the disk:
