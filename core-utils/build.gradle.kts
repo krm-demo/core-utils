@@ -8,13 +8,15 @@ description = "Java utilities: collectors and streams, files and resources, JSON
 dependencies {
     api(platform(libs.jackson.bom))
     api(libs.jackson.databind)
-    api(libs.jackson.jsr310)
-    // api: one dependency on core-utils gives its users Jackson and Apache Commons too, on the versions tested here
-    api(libs.commons.lang3)
-    api(libs.commons.text)
-    api(libs.commons.io)
-    // Mono and Flux of CuMono and CuFlux; api, so a JBang script needs only one //DEPS line
+    // java.time support registered inside CuJson; none of its types are in our API
+    implementation(libs.jackson.jsr310)
+    // Mono and Flux of CuMono and CuFlux are in the public API, so reactor-core stays api (POM scope "compile")
     api(libs.reactor.core)
+    // Apache Commons: used inside, never in a public or protected signature, so implementation (POM scope "runtime"):
+    // users still get them at run time, but code that calls them must declare them itself (since 21.50)
+    implementation(libs.commons.lang3)
+    implementation(libs.commons.text)
+    implementation(libs.commons.io)
     // JsonPath for the filters and highlights of CuDump (on Jackson trees)
     implementation(libs.json.path)
 

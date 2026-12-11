@@ -38,6 +38,8 @@ maven-plugin-tools = "3.16.0"
 # the Gradle plugins of th-tool-gradle-plugin, cu-reports-gradle-plugin and the two Maven plugins
 plugin-publish = "2.2.1"
 maven-plugin-development = "1.0.3"
+# the CycloneDX SBOM (<artifact>-<version>-cyclonedx.json/.xml) published next to every library jar (cu.library-conventions)
+cyclonedx = "3.6.1"
 
 [libraries]
 # --- core ---------------------------------------------------------------------------------------------------
@@ -103,3 +105,5 @@ mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "m
 plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "plugin-publish" }
 # th-tool-maven-plugin: a Maven plugin built by Gradle, with its descriptor generated from the annotations
 maven-plugin-development = { id = "org.gradlex.maven-plugin-development", version.ref = "maven-plugin-development" }
+# the CycloneDX SBOM of every published library: applied by build-logic (cu.library-conventions), so it is on its classpath
+cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }

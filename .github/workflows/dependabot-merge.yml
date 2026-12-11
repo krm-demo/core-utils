@@ -3,6 +3,8 @@ name: dependabot-merge
 # Merges a Dependabot pull request as soon as build.yml has passed on it.
 # --match-head-commit makes sure exactly the tested commit is merged: if Dependabot rebased the branch
 # in the meantime, the merge is refused and the next green build merges it.
+# Security updates (Dependabot alerts, see dependency-graph.yml) come from the same bot on the same kind of branch
+# (dependabot/gradle/...), so they are merged the same way.
 
 on:
   workflow_run:

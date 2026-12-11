@@ -6,6 +6,7 @@
 [![core-utils tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json&label=tests)](https://krm-demo.github.io/core-utils/main/core-utils/tests/)
 [![core-utils coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json&label=coverage)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/krm-demo/core-utils/badge)](https://scorecard.dev/viewer/?uri=github.com/krm-demo/core-utils)
 
 <!-- where to go: a grey label, one color for each kind of place -->
 [![docs](https://img.shields.io/badge/docs-th--tool_%26_cu_%C2%B7_structure-0969da?labelColor=555&logo=markdown)](docs/th-tool.md)
@@ -40,7 +41,7 @@ dependencies {
 }
 ```
 
-It brings Jackson, Apache Commons and Project Reactor on the versions it is tested with. th-tool needs nothing installed but
+It brings Jackson and Project Reactor on the versions it is tested with (and Apache Commons at run time). th-tool needs nothing installed but
 [JBang](https://www.jbang.dev/) (or a JDK); new to JBang? [step by step, with what each command prints](docs/jbang-installation.md):
 
 ```bash
@@ -109,6 +110,20 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 - [docs/how-it-is-built.md](docs/how-it-is-built.md): how core-utils is built with AI coding agents: GitHub issues
   as tasks, parallel sessions under one set of rules, CI, releases approved by the owner;
   [llms.txt](llms.txt): an index of these docs for AI tools
+
+## Security
+
+- **Report a vulnerability** privately with GitHub's
+  [Report a vulnerability](https://github.com/krm-demo/core-utils/security/advisories/new); see [SECURITY.md](SECURITY.md).
+- **Dependencies.** The [dependency graph](https://github.com/krm-demo/core-utils/network/dependencies) of GitHub gets
+  the dependencies Gradle actually resolves ([`dependency-graph.yml`](.github/workflows/dependency-graph.yml)), so
+  Dependabot raises alerts for them and opens security updates. Version updates come every day and are merged when
+  the build is green. A pull request that brings in a dependency with a known high or critical vulnerability fails
+  the dependency review.
+- **Code.** CodeQL (Java and the GitHub workflows) and secret scanning with push protection;
+  [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/krm-demo/core-utils) rates the practices of the repository.
+- **On Maven Central** every library comes with its [CycloneDX](https://cyclonedx.org) SBOM
+  (`<artifact>-<version>-cyclonedx.json` and `.xml`) next to the jar, all files signed with GPG.
 
 ## License
 
