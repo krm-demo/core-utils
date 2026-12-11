@@ -92,8 +92,8 @@
   <a class="krm-page" href="./">main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/a55b80c1a4aa5dab3e8d9f96a31e85242e404301">commit a55b80c1</a>
-  · 2026-12-11 01:13 UTC</span>
+<span class="krm-aside"><a href="https://github.com/krm-demo/core-utils/commit/683e3c0e726182f3ede93c290ea2177d5a6c7396">commit 683e3c0e</a>
+  · 2026-12-11 01:42 UTC</span>
 </div></header>
 
 <nav class="top"><div class="wrap">
@@ -114,7 +114,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.50-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/a55b80c1a4aa5dab3e8d9f96a31e85242e404301">commit a55b80c1</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/683e3c0e726182f3ede93c290ea2177d5a6c7396">commit 683e3c0e</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="th-tool/demo/">Demo tests</a>
@@ -428,13 +428,13 @@ as tasks, parallel sessions under one set of rules, CI, releases approved by the
 <p>To use the current sources from another project on your machine, build every library and install it into your local
 Maven repository (<code>~/.m2/repository/io/github/krm-demo/</code>, version <code>&lt;line&gt;-SNAPSHOT</code> from <code>gradle.properties</code>):</p>
 <pre><code class="language-bash">git clone https://github.com/krm-demo/core-utils.git &amp;&amp; cd core-utils
-./gradlew publishToMavenLocal -Pcu.plugins=false -Pcu.javadoc.jdkLink=   # or an installed Gradle 9: gradle publishToMavenLocal ...
+./gradlew publishToMavenLocal         # or an installed Gradle 9: gradle publishToMavenLocal
 </code></pre>
 <p>That puts core-utils, core-utils-index, core-utils-badges, core-utils-javadoc and th-tool into <code>~/.m2</code>, each as a jar,
-a sources jar, a JavaDoc jar and a POM, unsigned (signing runs only when a key is given). <code>-Pcu.plugins=false</code> leaves
-out the Gradle and Maven plugins of th-tool and cu-reports; drop it to install them too. <code>-Pcu.javadoc.jdkLink=</code> makes
-JavaDoc without docs.oracle.com; drop it where that host is open. No native binaries are built: those come from
-<a href="https://github.com/krm-demo/th-tool-native">krm-demo/th-tool-native</a>.</p>
+a sources jar, a JavaDoc jar and a POM, unsigned (signing runs only when a key is given). A local build is the light
+one: it leaves out the Gradle and Maven plugins of th-tool and cu-reports (<code>-Pcu.plugins=true</code> adds them), and its
+JavaDoc does not link to docs.oracle.com. CI (<code>CI=true</code>, set by GitHub Actions) builds everything. No native binaries
+are built: those come from <a href="https://github.com/krm-demo/th-tool-native">krm-demo/th-tool-native</a>.</p>
 <p>The tests run too, and <code>-x test</code> does not skip them: the JavaDoc jar of a module carries its test and coverage
 reports, so the build fails without them. On a warm cache it takes about two minutes. Behind a corporate Artifactory,
 see the switches in <a href="#building-on-a-corporate-laptop">Building on a corporate laptop</a>.</p>
@@ -494,23 +494,25 @@ from the examples of this repository, with a script that checks the result.</p>
 <p>Its references (every command, every example with its output, the gallery) are generated from the help and the
 examples, and the tests fail when they are stale: <code>./gradlew :th-tool:updateDocs</code>.</p>
 <h2 id="building-on-a-corporate-laptop">Building on a corporate laptop</h2>
-<p>Behind a corporate Artifactory, with only part of the internet, the build needs a few switches. None of them changes
-a file: put them into <code>~/.gradle/gradle.properties</code> once, or pass them as <code>-P...</code> (all of them: <code>settings.gradle.kts</code>).</p>
+<p>A local build already leaves out what a corporate network tends to break: the plugins and the links to the JDK API.
+Behind a corporate Artifactory you may still need a switch or two. None of them changes a file: put them into
+<code>~/.gradle/gradle.properties</code> once, or pass them as <code>-P...</code> (all of them: <code>settings.gradle.kts</code>).</p>
 <table>
 <thead>
 <tr><th>Property</th><th>What it does</th></tr>
 </thead>
 <tbody>
 <tr><td><code>cu.repo.url=&lt;url&gt;</code></td><td>one Maven repository (an Artifactory &quot;virtual&quot; one, which proxies Maven Central and the Gradle Plugin Portal) instead of both, for the build, <code>build-logic</code> and the TestKit tests; <code>cu.repo.username</code> and <code>cu.repo.password</code> when it asks for a login. Not needed when an init script in <code>~/.gradle/init.d</code> already points Gradle at the mirror</td></tr>
-<tr><td><code>cu.plugins=false</code></td><td>leaves out the Gradle and Maven plugins of th-tool and cu-reports and their tests (they need <code>com.gradle.plugin-publish</code>, <code>org.gradlex.maven-plugin-development</code>, the Maven API, and run Gradle TestKit and your <code>mvn</code>)</td></tr>
-<tr><td><code>cu.javadoc.jdkLink=</code></td><td>empty: JavaDoc without links to the JDK API, which javadoc would fetch from docs.oracle.com and fail without it</td></tr>
+<tr><td><code>cu.plugins=true</code></td><td>adds the Gradle and Maven plugins of th-tool and cu-reports and their tests to a local build (they need <code>com.gradle.plugin-publish</code>, <code>org.gradlex.maven-plugin-development</code>, the Maven API, and run Gradle TestKit and your <code>mvn</code>); CI builds them always</td></tr>
+<tr><td><code>cu.javadoc.jdkLink=&lt;url&gt;</code></td><td>the JDK API that JavaDoc links to, which javadoc fetches and fails without; locally none, in CI docs.oracle.com</td></tr>
 <tr><td><code>cu.version.&lt;name&gt;=&lt;version&gt;</code></td><td>another version of any entry of <code>gradle/libs.versions.toml</code>, like <code>cu.version.jackson=2.21.0</code>, when the mirror has not got the newest one yet</td></tr>
 </tbody>
 </table>
 <p>Also worth knowing:</p>
 <ul>
 <li><code>./gradlew</code> first downloads Gradle itself from services.gradle.org (the version in <code>gradle/wrapper/gradle-wrapper.properties</code>).
-If that host is closed, run an installed Gradle of the same major version (<code>gradle build ...</code>) instead.</li>
+If that host is closed, run an installed Gradle of the same major version (<code>gradle build ...</code>) instead, and
+<code>GRADLE=gradle scripts/site-local.sh</code> for the site.</li>
 <li><code>build-logic</code> is compiled by the Kotlin compiler of that Gradle (<code>org.jetbrains.kotlin:*</code>): the mirror must have it.</li>
 <li>A JDK 21 is enough. JVM notes on standard error such as <code>Picked up JAVA_TOOL_OPTIONS</code> (a corporate truststore or
 proxy) and a global <code>commit.gpgSign</code> in <code>~/.gitconfig</code> do not fail the tests.</li>
@@ -518,8 +520,8 @@ proxy) and a global <code>commit.gpgSign</code> in <code>~/.gitconfig</code> do 
 </ul>
 <p>The reports of the build (tests, coverage, JavaDoc, the th-tool demos), as on
 https://krm-demo.github.io/core-utils/main/, on your machine in <code>build/site/</code>, opened straight from the disk:</p>
-<pre><code class="language-bash">scripts/site-local.sh -Pcu.plugins=false -Pcu.javadoc.jdkLink=    # ./gradlew pages, then build/site
-open build/site/index.html                                         # Linux: xdg-open, Windows: start
+<pre><code class="language-bash">scripts/site-local.sh                  # ./gradlew pages, then build/site (GRADLE=gradle: an installed Gradle)
+open build/site/index.html             # Linux: xdg-open, Windows: start
 </code></pre>
 </article>
 
