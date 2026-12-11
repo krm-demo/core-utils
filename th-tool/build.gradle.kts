@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.jackson.yaml)   // --var-file person=person.yaml, files.yaml(...)
     implementation(libs.commons.lang3)
     implementation(libs.commons.text)
+    implementation(libs.commons.io)     // Uncheck, IOSupplier (core-utils keeps commons-io to itself)
     implementation(libs.picocli)
     implementation(libs.thymeleaf)
     implementation(libs.flexmark)

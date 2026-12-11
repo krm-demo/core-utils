@@ -1,0 +1,38 @@
+name: scorecard
+
+# OpenSSF Scorecard (https://scorecard.dev): checks the security practices of this repository (branch protection,
+# pinned and updated dependencies, token permissions, signed releases, SAST, ...). Its results go to code scanning
+# (Security tab) and, with publish_results, to the public Scorecard API behind the badge in README.md.
+# Scorecard accepts only these steps in this job, and no write permission at the top level.
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '41 6 * * 1'       # Mondays, for checks that change without a push (e.g. a new advisory)
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write   # the upload to code scanning
+      id-token: write          # publish_results: Scorecard verifies with OIDC that this workflow made the results
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Scorecard
+        uses: ossf/scorecard-action@v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: Upload to code scanning
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: results.sarif

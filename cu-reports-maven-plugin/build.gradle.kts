@@ -3,6 +3,20 @@
 // from the XML that Surefire, Failsafe and JaCoCo already write. The pages are written by core-utils-badges (JDK only)
 // inside the Maven JVM.
 
+// The plugin maven-plugin-development brings libraries with known vulnerabilities onto the build classpath (aircompressor,
+// plexus-utils, jsoup, commons-lang3): build time only, never in our POM, but lifted to fixed versions
+// (see "Build time only" in gradle/libs.versions.toml)
+buildscript {
+    dependencies {
+        constraints {
+            classpath(libs.aircompressor)
+            classpath(libs.plexus.utils)
+            classpath(libs.jsoup)
+            classpath(libs.commons.lang3)
+        }
+    }
+}
+
 plugins {
     id("cu.library-conventions")
     alias(libs.plugins.maven.plugin.development)

@@ -1,0 +1,62 @@
+name: dependency-graph
+
+# GitHub does not read our version catalog and BOMs by itself, so without this workflow its dependency graph, and
+# with it the Dependabot alerts, does not see Jackson, Apache Commons, Reactor, picocli, Thymeleaf, JGit, ... at all.
+#
+#   submit  every push to main, every pull request, manual runs: Gradle resolves every configuration and sends the
+#           result to the dependency graph (repos/krm-demo/core-utils/dependency-graph/sbom shows it).
+#           Test classpaths are left out: JUnit, AssertJ and Mockito never reach a user of our libraries.
+#   review  pull requests: compares the graph of the pull request with the graph of its base and fails when the
+#           pull request brings in a dependency with a known vulnerability of severity high or critical. A Dependabot
+#           pull request that fixes a vulnerability removes the vulnerable version, so it passes.
+#
+# Not a required check of "protect main" (only "build" is): a new advisory for a dependency that no pull request
+# touched is a Dependabot alert, not a red pull request.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-graph-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # the dependency submission API
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Submit the dependency graph
+        uses: gradle/actions/dependency-submission@v6
+        with:
+          dependency-graph-exclude-configurations: '.*[Tt]est(Compile|Runtime)Classpath'
+
+  review:
+    if: github.event_name == 'pull_request'
+    needs: submit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write     # the summary comment on the pull request
+    steps:
+      - name: Dependency review
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+          # the snapshot of "submit" may need a moment to be processed
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 300
