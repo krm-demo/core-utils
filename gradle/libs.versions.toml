@@ -50,7 +50,7 @@ guava = "33.8.0-jre"
 aircompressor = "2.0.3"
 plexus-utils = "4.3.0"
 jsoup = "1.24.1"
-# the CycloneDX SBOM (<artifact>-<version>-cyclonedx.json/.xml) published next to every library jar (cu.library-conventions)
+# the CycloneDX SBOM (<artifact>-<version>-cyclonedx.json/.xml) published next to every library jar (in CI: cu.sbom-conventions)
 cyclonedx = "3.6.1"
 
 [libraries]
@@ -124,5 +124,6 @@ jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "plugin-publish" }
 # th-tool-maven-plugin: a Maven plugin built by Gradle, with its descriptor generated from the annotations
 maven-plugin-development = { id = "org.gradlex.maven-plugin-development", version.ref = "maven-plugin-development" }
-# the CycloneDX SBOM of every published library: applied by build-logic (cu.library-conventions), so it is on its classpath
+# the CycloneDX SBOM of every published library (cu.sbom-conventions): on the classpath of build-logic only in CI or with
+# -Pcu.sbom=true, since it is on the Gradle Plugin Portal only (build-logic/build.gradle.kts)
 cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }

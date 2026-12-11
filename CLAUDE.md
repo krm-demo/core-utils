@@ -50,12 +50,12 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
 
 **Development rules**
 - Corporate laptops: the Artifactory there is unpredictable. Keep rare or optional tools out of the default build
-  (left out locally, built in CI, like the plugins: `cu.plugins`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
+  (left out locally, built in CI, like the plugins and the SBOMs: `cu.plugins`, `cu.sbom`), keep versions overridable (`cu.version.<name>`, `gradle/libs.versions.toml`),
   and keep the default build minimal and mainstream. `./gradlew build` and `scripts/site-local.sh` must keep working
   there (README.md, "Building on a corporate laptop").
 - **Local builds take no options.** `./gradlew build`, `./gradlew publishToMavenLocal` and `scripts/site-local.sh`
   are light by default (no plugin modules, no fetch of docs.oracle.com); CI (`CI=true`) turns on the full build by
-  itself (`cu.plugins`, `cu.javadoc.jdkLink`). Use `./gradlew`, not an installed `gradle` (`GRADLE=gradle` is the
+  itself (`cu.plugins`, `cu.sbom`, `cu.javadoc.jdkLink`). Use `./gradlew`, not an installed `gradle` (`GRADLE=gradle` is the
   opt-out for the scripts). Never tell the owner to add `-P` options or `--no-build-cache` for an ordinary local build;
   a new default goes into the build, not into the instructions.
 - **Caches**: why a second run is faster, a build that reuses nothing, and a full reset are in
