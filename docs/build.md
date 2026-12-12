@@ -27,7 +27,7 @@ usually right; use `clean build` before you trust a result, and after switching 
 
 A local build leaves out the four modules of Gradle and Maven plugins (th-tool and cu-reports) and the CycloneDX SBOMs
 (their plugin is on the Gradle Plugin Portal only), and its JavaDoc does not link to docs.oracle.com, so it works on a
-corporate laptop too; `-Pcu.plugins=true` adds the plugins, `-Pcu.sbom=true` the SBOMs. CI
+corporate laptop too ([behind a corporate proxy?](corporate-laptop.md)); `-Pcu.plugins=true` adds the plugins, `-Pcu.sbom=true` the SBOMs. CI
 (`CI=true`, set by GitHub Actions) builds everything: `CI=true ./gradlew clean build` is the build of CI on your machine.
 
 `build` does the same as the workflow [`build`](../.github/workflows/build.yml) on every pull request. For every
@@ -142,7 +142,7 @@ rm -rf .gradle .kotlin build */.gradle */.kotlin */build   # everything Gradle k
 
 `~/.gradle` is `$GRADLE_USER_HOME` when that is set. Do not delete the whole `~/.gradle/caches`: it also holds the
 downloaded libraries, and the next build fetches all of them again, behind a corporate Artifactory too
-([README.md, Building on a corporate laptop](../README.md#building-on-a-corporate-laptop)).
+([corporate-laptop.md](corporate-laptop.md)).
 
 ## Releases
 
