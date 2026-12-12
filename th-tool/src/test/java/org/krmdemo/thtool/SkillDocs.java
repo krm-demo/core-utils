@@ -41,7 +41,9 @@ final class SkillDocs {
 
     static String commands() {
         return "# th-tool: the help of every command\n\n" + GENERATED
-            + "Word for word what `th-tool --help` and `th-tool COMMAND --help` print.\n\n" + ThToolDocs.help();
+            + "Word for word what `th-tool --help` and `th-tool COMMAND --help` print. From Python the same command lines\n"
+            + "go through the package th-tool (`import th_tool as th`): `th.run(\"eval\", \"1 + 2\")`, `th.eval(expr, vars=...)`,\n"
+            + "`th.process(template, output=...)`.\n\n" + ThToolDocs.help();
     }
 
     static String examples() {

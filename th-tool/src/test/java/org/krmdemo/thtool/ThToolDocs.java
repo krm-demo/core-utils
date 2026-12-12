@@ -135,7 +135,7 @@ public final class ThToolDocs {
                     .append(" | jbang th-tool@krm-demo/core-utils ").append(ex.argsLine()).append("\n```\n\n</details>\n");
                 continue;
             }
-            sb.append("```\n\n<details><summary>JBang · GitHub workflow · Gradle · Maven</summary>\n\n");
+            sb.append("```\n\n<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>\n\n");
             if (!ex.setup().isEmpty()) {
                 sb.append("First the files it reads (in a shell, or check them in):\n\n```bash\n")
                     .append(ex.setup()).append("\n```\n\n");
@@ -153,9 +153,77 @@ public final class ThToolDocs {
             for (String arg : ex.args()) {
                 sb.append("      <arg>").append(xmlText(arg)).append("</arg>\n");
             }
-            sb.append("    </args>\n  </configuration>\n</execution>\n```\n\n</details>\n");
+            sb.append("    </args>\n  </configuration>\n</execution>\n```\n\n");
+            sb.append("Python ([th-tool-python](../th-tool-python/README.md)):\n\n```python\n").append(python(ex))
+                .append("```\n\n</details>\n");
         }
         return sb.toString();
+    }
+
+    /**
+     * @param ex an example that does not read a pipe
+     * @return it as Python code with the package th-tool (th-tool-python), which its tests run
+     * ({@code th-tool-python/tests/examples.json})
+     */
+    static String python(ThToolExamples.Example ex) {
+        String call = "th.run(" + ex.args().stream().map(ThToolDocs::pythonString)
+            .collect(java.util.stream.Collectors.joining(", ")) + ")";
+        String line = ex.output().isEmpty() && ex.file() != null
+            ? call + "  # writes " + ex.file()
+            : "print(" + call + ".stdout, end=\"\")";
+        return "import th_tool as th\n" + line + "\n";
+    }
+
+    /**
+     * @param text any text
+     * @return a Python string literal of it: in double quotes, or in single quotes when it has double quotes only
+     */
+    static String pythonString(String text) {
+        char quote = text.indexOf('"') >= 0 && text.indexOf('\'') < 0 ? '\'' : '"';
+        StringBuilder sb = new StringBuilder().append(quote);
+        for (char c : text.toCharArray()) {
+            if (c == '\\' || c == quote) {
+                sb.append('\\').append(c);
+            } else if (c == '\n') {
+                sb.append("\\n");
+            } else if (c < 0x20) {
+                sb.append(String.format("\\x%02x", (int) c));
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.append(quote).toString();
+    }
+
+    /** the examples for the tests of th-tool-python, which run the Python form of each one */
+    public static final Path PYTHON_EXAMPLES = Path.of("th-tool-python/tests/examples.json");
+
+    /**
+     * @return every example as JSON: the command, the files it needs (setup), the arguments of th-tool, what it prints
+     * ({@code output}, or the regular expression {@code check}) and the file it writes
+     */
+    static String pythonExamples() {
+        List<Map<String, Object>> all = new java.util.ArrayList<>();
+        int n = 0;
+        for (ThToolExamples.Example ex : ThToolExamples.ALL) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("n", ++n);
+            item.put("command", ex.command());
+            item.put("piped", ex.piped());
+            item.put("setup", ex.setup());
+            item.put("args", ex.args());
+            item.put("python", python(ex));
+            item.put("output", ex.output());
+            item.put("check", ex.check());
+            item.put("file", ex.file());
+            all.add(item);
+        }
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter()
+                .writeValueAsString(all).replace("\r\n", "\n") + "\n";
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     /**
@@ -201,6 +269,7 @@ public final class ThToolDocs {
         docs.putAll(AnsiDocs.pictures());
         docs.putAll(SkinPictures.pictures());
         docs.putAll(SkillDocs.files());
+        docs.put(PYTHON_EXAMPLES, pythonExamples());
         return docs;
     }
 

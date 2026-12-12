@@ -3,7 +3,8 @@
 // (an Artifactory mirror, no direct access to Maven Central) see docs/corporate-laptop.md.
 //
 // A local build is the light one by default, a CI build (the variable CI=true, set by GitHub Actions) the full one:
-// locally the plugins and the SBOMs are left out and JavaDoc does not link to docs.oracle.com; a property given here wins.
+// locally the plugins, th-tool-python and the SBOMs are left out and JavaDoc does not link to docs.oracle.com;
+// a property given here wins.
 //
 //   cu.repo.url=<url>        one Maven repository (an Artifactory "virtual" one) instead of Maven Central and the
 //                            Gradle Plugin Portal, for this build, build-logic and the TestKit tests of the plugins;
@@ -11,6 +12,8 @@
 //   cu.plugins=true|false    the four modules of Gradle and Maven plugins (and their tests, which run
 //                            Gradle TestKit and a real mvn): they need com.gradle.plugin-publish,
 //                            org.gradlex.maven-plugin-development and the Maven API, which a mirror may lack
+//   cu.python=true|false     th-tool-python, the Python package of th-tool, and its tests (pytest in build/venv, against
+//                            th-tool on the JVM): they need Python 3.9+ and PyPI; -Pcu.python.cmd=<python> picks it
 //   cu.sbom=true|false       the CycloneDX SBOM of every library (<artifact>-<version>-cyclonedx.json/.xml): its plugin
 //                            org.cyclonedx.bom is on the Gradle Plugin Portal only, which a mirror may lack (build-logic)
 //   cu.version.<name>=<v>    another version of a library or plugin of gradle/libs.versions.toml, like
@@ -88,4 +91,8 @@ if (providers.gradleProperty("cu.plugins").getOrElse(onCi.toString()) != "false"
         "cu-reports-gradle-plugin", // our test and coverage reports in any Gradle build (id io.github.krm-demo.cu-reports)
         "cu-reports-maven-plugin",  // the same in any Maven build (goals cu-reports:tests, cu-reports:coverage)
     )
+}
+// th-tool from Python (source only, tested on the JVM; pypi-native publishes it): like the plugins, only in CI by default
+if (providers.gradleProperty("cu.python").getOrElse(onCi.toString()) != "false") {
+    include("th-tool-python")
 }
