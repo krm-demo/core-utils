@@ -32,7 +32,7 @@ The template, [pr-summary/summary.md.th](pr-summary/summary.md.th): Markdown wit
 
 | PR | Title | Author | Labels | Opened |
 |---|---|---|---|---|
-<th:block th:each="pr : ${prs}">| [(${'[#' + pr.number + '](' + pr.url + ')'})] | [(${pr.title})][(${pr.isDraft} ? ' (draft)' : '')] | @[(${pr.author.login})] | [(${#strings.listJoin(pr.labels.{name}, ', ')})] | [(${pr.createdAt.substring(0, 10)})] |
+<th:block th:each="pr : ${prs}">| [#[(${pr.number})]]([(${pr.url})]) | [(${pr.title})][(${pr.isDraft} ? ' (draft)' : '')] | @[(${pr.author.login})] | [(${#strings.listJoin(pr.labels.{name}, ', ')})] | [(${pr.createdAt.substring(0, 10)})] |
 </th:block>
 ```
 
