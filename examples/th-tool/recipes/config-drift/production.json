@@ -1,0 +1,9 @@
+{
+  "app": {"name": "shop", "version": "2.13.2", "deployedAt": "2026-12-01T22:30:00Z"},
+  "database": {"url": "jdbc:postgresql://db.prod.internal:5432/shop", "pool": {"min": 5, "max": 10}},
+  "features": {"darkTheme": false, "newCheckout": true},
+  "services": [
+    {"name": "search", "url": "https://search.prod.internal", "timeoutMs": 1500},
+    {"name": "payments", "url": "https://payments.prod.internal", "timeoutMs": 3000}
+  ]
+}
