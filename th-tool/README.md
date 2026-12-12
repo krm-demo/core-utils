@@ -231,6 +231,9 @@ Each example works as written in bash and zsh, in an empty directory: the test `
 them and checks what it prints (`./gradlew :th-tool:cliExamplesTest`). Where the output depends on the machine (a
 user name, a path), it is a sample.
 
+They show one feature at a time. [The recipes](../examples/th-tool/recipes/README.md) start from a task instead: a table
+of open pull requests from the JSON of `gh`, the drift between the configs of staging and production.
+
 <!-- generated:examples -->
 A simple expression:
 

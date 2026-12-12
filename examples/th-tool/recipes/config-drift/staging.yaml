@@ -1,0 +1,14 @@
+app:
+  name: shop
+  version: 2.14.0
+  deployedAt: 2026-12-11T08:00:00Z
+database:
+  url: jdbc:postgresql://db.staging.internal:5432/shop
+  pool: {min: 2, max: 10}
+features:
+  darkTheme: true
+  newCheckout: true
+services:
+  - {name: payments, url: https://payments.staging.internal, timeoutMs: 3000}
+  - {name: search, url: https://search.staging.internal, timeoutMs: 800}
+  - {name: emails, url: https://emails.staging.internal, timeoutMs: 2000}

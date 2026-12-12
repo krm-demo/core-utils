@@ -4,6 +4,8 @@ Examples of every kind of use, each one tested: the th-tool lines below are exam
 zsh, through JBang, on [Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-red-hat-macos-and-windows).
 
 - [th-tool in one line](#th-tool-in-one-line): formulas, environment variables, templates, from the command line
+- [th-tool recipes](th-tool/recipes/README.md): tasks from work, like a table of open pull requests from `gh`, or
+  what differs between the configs of staging and production
 - [Plots like matplotlib, in pure Java](#plots-like-matplotlib-in-pure-java)
 - [LaTeX written once, the same in every output](#latex-written-once-the-same-in-every-output)
 - [Any object as colored JSON or YAML](#any-object-as-colored-json-or-yaml)

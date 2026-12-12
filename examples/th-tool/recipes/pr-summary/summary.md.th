@@ -1,0 +1,6 @@
+### Open pull requests: [(${prs.size()})], [(${prs.{? isDraft}.size()})] of them drafts
+
+| PR | Title | Author | Labels | Opened |
+|---|---|---|---|---|
+<th:block th:each="pr : ${prs}">| [(${'[#' + pr.number + '](' + pr.url + ')'})] | [(${pr.title})][(${pr.isDraft} ? ' (draft)' : '')] | @[(${pr.author.login})] | [(${#strings.listJoin(pr.labels.{name}, ', ')})] | [(${pr.createdAt.substring(0, 10)})] |
+</th:block>

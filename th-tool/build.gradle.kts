@@ -78,6 +78,7 @@ val cliExamplesTest = tasks.register<Test>("cliExamplesTest") {
     val cuVersion = providers.gradleProperty("cu.jbang.version").orElse("")
     inputs.property("th-tool.cmd", cmd)
     systemProperty("th-tool.bin", bin)
+    systemProperty("cu.root", rootDir.path)   // RecipesIT reads examples/th-tool/recipes
     systemProperty("th-tool.env.report", layout.buildDirectory.dir("reports/th-tool-environment").get().asFile.path)
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf("-Dth-tool.cmd=" + cmd.get(), "-Dcu.jbang.version=" + cuVersion.get())

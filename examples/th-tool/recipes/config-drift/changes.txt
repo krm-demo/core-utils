@@ -1,0 +1,5 @@
+~ $.app.version: "2.14.0" -> "2.13.2"
+~ $.database.pool.min: 2 -> 5
+~ $.features.darkTheme: true -> false
+~ $.services[?(@.name == 'search')].timeoutMs: 800 -> 1500
+- $.services[?(@.name == 'emails')]: {"name":"emails","timeoutMs":2000}

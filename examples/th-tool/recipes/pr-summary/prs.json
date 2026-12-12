@@ -1,0 +1,8 @@
+[
+  {"number": 42, "title": "Retry the upload when S3 answers 503", "author": {"login": "ann"}, "isDraft": false,
+   "labels": [{"name": "bug"}], "createdAt": "2026-12-08T09:15:00Z", "url": "https://github.com/acme/shop/pull/42"},
+  {"number": 45, "title": "Dark theme for the checkout page", "author": {"login": "bob"}, "isDraft": true,
+   "labels": [{"name": "ui"}, {"name": "help wanted"}], "createdAt": "2026-12-10T16:40:00Z", "url": "https://github.com/acme/shop/pull/45"},
+  {"number": 47, "title": "Bump jackson to 2.21.0", "author": {"login": "dependabot"}, "isDraft": false,
+   "labels": [], "createdAt": "2026-12-11T06:02:00Z", "url": "https://github.com/acme/shop/pull/47"}
+]
