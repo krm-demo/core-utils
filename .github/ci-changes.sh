@@ -68,6 +68,32 @@ while IFS=$'\t' read -r status path1 path2; do
   case $status in D) ;; *) [[ $final == *.md ]] && lint+=("$final") ;; esac
 done <<< "$changes"
 
+# the added lines of a Markdown file at HEAD, without those in fenced code (``` or ~~~, closed by a fence of the same
+# character at least as long): a link there is text, like the template of the gallery quoted in the skill of th-tool
+added_text() {
+  local hunks
+  hunks=$(git diff -U0 "$base" "$head" -- "$1" | sed -nE 's/^@@ [^+]*\+([0-9]+)(,([0-9]+))? @@.*/\1 \3/p')
+  git show "$head:$1" | HUNKS=$hunks awk '
+    BEGIN {
+      n = split(ENVIRON["HUNKS"], h, "\n")
+      for (i = 1; i <= n; i++) {
+        split(h[i], p, " "); c = p[2] == "" ? 1 : p[2] + 0
+        for (j = 0; j < c; j++) added[p[1] + j] = 1
+      }
+    }
+    {
+      marker = ""
+      if (match($0, /^ *(```+|~~~+)/)) { marker = substr($0, RSTART, RLENGTH); sub(/^ +/, "", marker) }
+      if (fence == "" && marker != "") { fence = marker; next }
+      if (fence != "") {
+        if (marker != "" && substr(marker, 1, 1) == substr(fence, 1, 1) && length(marker) >= length(fence) \
+            && $0 ~ /^ *(`+|~+) *$/) fence = ""
+        next
+      }
+      if (added[NR]) print
+    }'
+}
+
 # the links of the added lines: a relative link must point to a file of the commit
 broken=()
 for f in "${lint[@]+"${lint[@]}"}"; do
@@ -77,8 +103,7 @@ for f in "${lint[@]+"${lint[@]}"}"; do
     case $t in ''|*:*|/*|*'{'*) continue ;; esac
     p=$(realpath -m --relative-to=. "$dir/$t")
     git cat-file -e "$head:$p" 2>/dev/null || broken+=("$f: $target")
-  done < <(git diff -U0 "$base" "$head" -- "$f" | grep -E '^\+' | grep -vE '^\+\+\+ ' \
-             | grep -oE '\]\([^)]+\)' | sed -E 's/^\]\((.*)\)$/\1/' || true)
+  done < <(added_text "$f" | grep -oE '\]\([^)]+\)' | sed -E 's/^\]\((.*)\)$/\1/' || true)
 done
 
 if [ ${#reasons[@]} -eq 0 ]; then
