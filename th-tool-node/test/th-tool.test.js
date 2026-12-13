@@ -346,9 +346,12 @@ describe("findBinary", { skip: !POSIX && "fake binaries are shell scripts" }, ()
     return file;
   }
 
-  /** a project with the installed th-tool and, when asked, the package of the native binary of this system */
+  /**
+   * a project with the installed th-tool and, when asked, the package of the native binary of this system; outside the
+   * prefix, whose node_modules may have the real native package (npm-native)
+   */
   function project({ platformPackage }) {
-    const dir = tempDir("project");
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "th-tool-project-")));
     fs.cpSync(packageDir, path.join(dir, "node_modules", "th-tool"), { recursive: true });
     if (platformPackage) {
       return { dir, native: fake(path.join(dir, "node_modules", "@krm-demo", `th-tool-${binary.target()}`, "bin")) };
