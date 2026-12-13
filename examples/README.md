@@ -165,6 +165,8 @@ All but the first two run from the root of a clone. `-Dcu.version=...` picks a v
 
 [`th-tool/gallery`](th-tool/gallery/rendered): plots, Euler's identity and colors from one JSON file, rendered by
 th-tool into Markdown, an HTML page and standalone SVG images. Each picture has its template and data next to it.
+The same pictures from Python data, in a notebook that GitHub shows and Colab runs:
+[`th-tool/notebooks`](th-tool/notebooks/README.md).
 
 <a href="th-tool/gallery/rendered/euler.svg"><img src="th-tool/gallery/rendered/euler.svg" width="49%" alt="Euler's identity, every constant in its color"></a>
 <a href="th-tool/gallery/rendered/sigmoids.svg"><img src="th-tool/gallery/rendered/sigmoids.svg" width="49%" alt="Sigmoid functions"></a>

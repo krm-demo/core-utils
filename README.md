@@ -14,6 +14,7 @@
 [![release catalog](https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&logo=github)](https://krm-demo.github.io/core-utils/)
 [![demo tests](https://img.shields.io/badge/demo-sources_%E2%86%92_pictures-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
 [![gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_terminals-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/)
+[![notebook](https://img.shields.io/badge/notebook-Python_%C2%B7_Jupyter_%C2%B7_Colab-f37626?labelColor=555&logo=jupyter)](examples/th-tool/notebooks/README.md)
 [![native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-d97a00?labelColor=555&logo=homebrew)](https://github.com/krm-demo/th-tool-native)
 [![th-tool everywhere](https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-02303a?labelColor=555&logo=gradle)](docs/th-tool-everywhere.md)
 
@@ -106,7 +107,8 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 - [docs/ansi-escape-sequences.md](docs/ansi-escape-sequences.md): colored output of commands (ANSI escape
   sequences) explained, and turned into SVG pictures and HTML for documentation with `CuAnsi` and `th-tool ansi`
 - [examples/README.md](examples/README.md): what core-utils and th-tool are for, an example of every use;
-  [the gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file
+  [the gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file, also
+  [as a Jupyter notebook](examples/th-tool/notebooks/README.md) made from Python data
 - [docs/how-it-is-built.md](docs/how-it-is-built.md): how core-utils is built with AI coding agents: GitHub issues
   as tasks, parallel sessions under one set of rules, CI, releases approved by the owner;
   [llms.txt](llms.txt): an index of these docs for AI tools
