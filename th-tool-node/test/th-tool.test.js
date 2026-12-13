@@ -275,7 +275,7 @@ describe("the command th-tool", () => {
     assert.equal(done.stdout.trim(), "Zürich");
   });
 
-  test("without th-tool", () => {
+  test("without th-tool", { skip: nativePackage() && "the native package of this system is installed (npm-native)" }, () => {
     const done = node([path.join(packageDir, "bin", "th-tool.js"), "--version"],
       { env: { TH_TOOL_BIN: undefined, PATH: tempDir("empty-path") } });
     assert.equal(done.status, 1);
@@ -318,7 +318,8 @@ describe("the package", () => {
       entry.isDirectory() ? walk(file) : files.push(path.relative(packageDir, file).split(path.sep).join("/"));
     });
     walk(packageDir);
-    assert.deepEqual(files.sort(), ["README.md", "bin/th-tool.js", "lib/binary.cjs", "lib/error.cjs", "lib/index.cjs",
+    // npm-native adds the LICENSE and NOTICE of the release
+    assert.deepEqual(files.filter((file) => !["LICENSE", "NOTICE"].includes(file)).sort(), ["README.md", "bin/th-tool.js", "lib/binary.cjs", "lib/error.cjs", "lib/index.cjs",
       "lib/index.d.cts", "lib/index.d.ts", "lib/index.js", "package.json"]);
   });
 
@@ -328,6 +329,12 @@ describe("the package", () => {
     assert.equal(JSON.parse(fs.readFileSync(path.join(packageDir, "package.json"), "utf8")).version, expected);
   });
 });
+
+/** the package of the native binary for this system, when npm-native installed it along */
+function nativePackage() {
+  const target = binary.target();
+  return target !== null && fs.existsSync(path.join(prefix, "node_modules", "@krm-demo", `th-tool-${target}`));
+}
 
 // ---- where the binary comes from --------------------------------------------------------------------------------
 
