@@ -5,6 +5,7 @@ import org.krmdemo.cu.CU;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,8 +30,17 @@ import java.util.function.DoubleUnaryOperator;
  *     <li>ranges, ticks and the legend corner are chosen automatically, and can be set;</li>
  *     <li>axes through the origin when it is visible (like a math textbook), a box otherwise;</li>
  *     <li>{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,
- *         GitHub included; {@code light} and {@code dark} fix it.</li>
+ *         GitHub included; {@code light} and {@code dark} fix it;</li>
+ *     <li>{@link #responsive()}: one file, four levels of detail, chosen by the size the picture is shown at, down
+ *         to an icon;</li>
+ *     <li>{@link #crosshair(String...)}: a coordinate cross under the mouse pointer, with the values on the axes,
+ *         on the curves and where the curves are crossed.</li>
  * </ul>
+ * <p>See them drawn: <a href="https://krm-demo.github.io/core-utils/main/plot-steps/">a plot in four
+ * steps</a> (from one command line to the cross), the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>
+ * and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a> (each picture next to the
+ * code that made it). The plot of the example above, with {@link #responsive()}:
+ * {@cu.img examples/th-tool/plot-steps/rendered/parabola-responsive.svg the parabola y = x^2 - 2x - 3, responsive}</p>
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
@@ -51,6 +61,8 @@ public final class CuPlot {
     private String theme = "auto";
     private boolean markIntercepts;
     private boolean markExtrema;
+    private boolean responsive;
+    private Set<String> crosshair;
     private final List<Series> series = new ArrayList<>();
     private final List<Mark> marks = new ArrayList<>();
 
@@ -133,6 +145,72 @@ public final class CuPlot {
      */
     public CuPlot grid(boolean on) {
         this.grid = on;
+        return this;
+    }
+
+    /**
+     * The picture shows as much as its size allows: in full from 400 pixels wide, without the numbers of the ticks
+     * and the labels of the marks below that, with only the axes, the curves and the marks below 240 pixels, and as an
+     * icon (thick curves on a tile) below 120. Lines keep their width on the screen however the picture is scaled.
+     * <p>
+     * The sizes are those of the picture itself when it is shown as an image: {@code <img>}, Markdown
+     * {@code ![](plot.svg)} on GitHub, an output of a Jupyter cell. A picture pasted into an HTML page as
+     * {@code <svg>} measures the window instead. The four levels side by side:
+     * <a href="https://krm-demo.github.io/core-utils/main/plot-steps/3-responsive.html">a plot in four steps</a>, step 3.
+     *
+     * @return this plot
+     */
+    public CuPlot responsive() {
+        this.responsive = true;
+        return this;
+    }
+
+    /** The parts of {@link #crosshair(String...)}, in the order they are drawn. */
+    public static final List<String> CROSSHAIR_PARTS = List.of("axes", "edges", "curves", "crossings");
+
+    /**
+     * A coordinate cross under the mouse pointer, with every part of {@link #CROSSHAIR_PARTS}.
+     *
+     * @return this plot
+     * @see #crosshair(String...)
+     */
+    public CuPlot crosshair() {
+        return crosshair(CROSSHAIR_PARTS.toArray(String[]::new));
+    }
+
+    /**
+     * A coordinate cross under the mouse pointer: two dashed lines through the pointer, and the parts asked for:
+     * <ul>
+     *     <li>{@code axes}: where the lines cross the axes, with {@code x = …} and {@code y = …};</li>
+     *     <li>{@code edges}: the same values at the bottom and the left edge of the plot area, for when an axis is far
+     *         from the pointer or outside the area;</li>
+     *     <li>{@code curves}: the point of every function at the {@code x} of the pointer, with its value, in the color
+     *         of its curve (values close to each other are pushed apart);</li>
+     *     <li>{@code crossings}: the points where the horizontal line meets the curves, with their {@code x}: the
+     *         roots of {@code f(x) = y} for the {@code y} of the pointer.</li>
+     * </ul>
+     * A small script inside the picture draws it (a touch works too: the cross follows the finger), so it works where
+     * the picture is a document of its own: {@code <svg>} pasted into an HTML page, the file opened in a browser,
+     * {@code <object>} or {@code <iframe>}. An {@code <img>} runs no scripts and shows the plain plot, as does
+     * {@link #png()}. Dashed curves (asymptotes, envelopes) take no part.
+     * <p>
+     * The step-by-step guide shows every part: <a href="https://krm-demo.github.io/core-utils/main/plot-steps/4-crosshair.html">
+     * a plot in four steps</a>, step 4.
+     *
+     * @param parts some of {@link #CROSSHAIR_PARTS}; none means the lines alone
+     * @return this plot
+     * @throws IllegalArgumentException for a part that is not one of {@link #CROSSHAIR_PARTS}
+     */
+    public CuPlot crosshair(String... parts) {
+        Set<String> set = new LinkedHashSet<>();
+        for (String part : parts) {
+            String p = part.strip().toLowerCase(Locale.ROOT);
+            if (!CROSSHAIR_PARTS.contains(p)) {
+                throw new IllegalArgumentException("crosshair: unknown part '" + part + "', expected some of " + CROSSHAIR_PARTS);
+            }
+            set.add(p);
+        }
+        this.crosshair = set;
         return this;
     }
 
@@ -220,9 +298,11 @@ public final class CuPlot {
      *  "width": 640, "height": 480, "grid": true, "markIntercepts": true, "markExtrema": true,
      *  "functions": [{"f": "x^2 - 2x - 3", "label": "y = x^2 - 2x - 3", "color": "C0", "dashed": false}],
      *  "points": [{"data": [[0, 1], [1, 2]], "label": "measured", "line": false}],
-     *  "marks": [{"x": 1, "y": -4, "label": "vertex"}]}
+     *  "marks": [{"x": 1, "y": -4, "label": "vertex"}],
+     *  "responsive": true, "crosshair": ["axes", "curves"]}
      * </pre>
-     * Every key is optional.
+     * Every key is optional. {@code "crosshair"} is {@code true} (every part), a list of parts or a string of them
+     * ({@code "axes,curves"}); see {@link #crosshair(String...)}.
      *
      * @param spec the description
      * @return the plot
@@ -280,6 +360,20 @@ public final class CuPlot {
         }
         if (Boolean.TRUE.equals(spec.get("markExtrema"))) {
             plot.markExtrema();
+        }
+        if (Boolean.TRUE.equals(spec.get("responsive"))) {
+            plot.responsive();
+        }
+        switch (spec.get("crosshair")) {
+            case null -> { }
+            case Boolean b -> {
+                if (b) {
+                    plot.crosshair();
+                }
+            }
+            case String parts -> plot.crosshair(parts.isBlank() ? new String[0] : parts.split("[,\\s]+"));
+            case List<?> parts -> plot.crosshair(parts.stream().map(String::valueOf).toArray(String[]::new));
+            default -> throw new IllegalArgumentException("crosshair: true, false, \"axes,curves\" or a list, not " + spec.get("crosshair"));
         }
         return plot;
     }
@@ -563,6 +657,9 @@ public final class CuPlot {
             svg.append("  ").append(label("title", title, width / 2.0, 30, 17, "middle"));
         }
         legend(svg, fr);
+        if (crosshair != null) {
+            crosshair(svg, fr, axisLines);
+        }
         svg.append("</svg>\n");
         return SvgScope.svgScope(svg.toString());
     }
@@ -740,12 +837,168 @@ public final class CuPlot {
         String dark = ".bg{fill:#0d1117}.grid{stroke:#8b949e;stroke-opacity:.25}.axis,.tick{stroke:#c9d1d9}.arrow{fill:#c9d1d9}"
             + ".tl,.al,.title,.lt,.ml{fill:#c9d1d9}.lbox{fill:#161b22;stroke:#30363d}.mark{stroke:#0d1117}"
             + ".tl,.ml{stroke:#0d1117}";
-        return switch (theme) {
+        String themed = switch (theme) {
             case "light" -> light;
             case "dark" -> light + dark;
             default -> light + "@media (prefers-color-scheme: dark){" + dark + "}";
         };
+        if (crosshair != null) {
+            themed += ".xh-line{fill:none;stroke:#262626;stroke-opacity:.55;stroke-width:1;stroke-dasharray:4 3}"
+                + ".xh-dot{stroke:#fff;stroke-width:1.5}.xh-axis,.xh-edge{fill:#262626;stroke:#fff;stroke-width:1.5}"
+                + ".xh-text{font:12px sans-serif;fill:#262626;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}"
+                + "@media (prefers-color-scheme: dark){.xh-line{stroke:#c9d1d9}.xh-axis,.xh-edge{fill:#c9d1d9;stroke:#0d1117}"
+                + ".xh-dot{stroke:#0d1117}.xh-text{fill:#c9d1d9;stroke:#0d1117}}";
+        }
+        if (!responsive) {
+            return themed;
+        }
+        return themed
+            + ".grid,.axis,.tick,.curve,.mark,.arrow,.lbox{vector-effect:non-scaling-stroke}"
+            + "@media (max-width:399px){.tl,.ml,.al{display:none}.mark{r:6px}}"
+            + "@media (max-width:239px){.grid,.tick,.legend,.title{display:none}.curve{stroke-width:2.5px}.mark{r:9px}}"
+            + "@media (max-width:119px){.mark,.arrow{display:none}.bg{rx:22%;ry:22%}.axis{stroke-opacity:.35}"
+            + ".curve{stroke-width:4px}.dashed{stroke-width:2.5px}}";
     }
+
+    /** the overlay of {@link #crosshair()}: hidden groups, the data of the functions and the script that moves them */
+    private void crosshair(StringBuilder svg, Frame fr, double[] axisLines) {
+        int n = 400;
+        StringBuilder fs = new StringBuilder();
+        for (Series s : series) {
+            if (s.f == null || s.dashed) {
+                continue;
+            }
+            fs.append(fs.isEmpty() ? "" : ";").append(s.color).append('|');
+            for (int i = 0; i <= n; i++) {
+                double y = s.f.at(fr.xr[0] + (fr.xr[1] - fr.xr[0]) * i / n);
+                fs.append(i == 0 ? "" : ",").append(Double.isFinite(y) ? g6(y) : "");
+            }
+        }
+        svg.append("  <g class=\"cu-xh\" display=\"none\" data-frame=\"")
+            .append(String.join(" ", n(fr.x0), n(fr.y0), n(fr.w), n(fr.h), String.valueOf(fr.xr[0]), String.valueOf(fr.xr[1]),
+                String.valueOf(fr.yr[0]), String.valueOf(fr.yr[1]), n(axisLines[0]), n(axisLines[1])))
+            .append("\" data-parts=\"").append(String.join(" ", crosshair))
+            .append("\" data-fs=\"").append(fs).append("\"></g>\n");
+        svg.append("  <script><![CDATA[").append(CROSSHAIR_JS).append("]]></script>\n");
+    }
+
+    /** six significant digits, without trailing zeros: {@code 5}, {@code 0.333333}, {@code 1.23457e+06} */
+    static String g6(double v) {
+        String s = String.format(Locale.ROOT, "%.6g", v);
+        int e = s.indexOf('e');
+        String mantissa = e < 0 ? s : s.substring(0, e);
+        if (mantissa.contains(".")) {
+            mantissa = mantissa.replaceAll("0+$", "").replaceAll("\\.$", "");
+        }
+        return e < 0 ? mantissa : mantissa + s.substring(e);
+    }
+
+    /**
+     * The script of {@link #crosshair()}: it starts every overlay of the page that has not started yet, so one picture
+     * or ten pasted into a page work the same; no {@code <} followed by a letter, for {@link SvgScope}.
+     */
+    static final String CROSSHAIR_JS = """
+        (function () {
+          var NS = "http://www.w3.org/2000/svg";
+          var all = document.querySelectorAll("g.cu-xh");
+          for (var k = 0; k !== all.length; k++) { start(all[k]); }
+          function el(name, cls, parent) {
+            var e = document.createElementNS(NS, name); e.setAttribute("class", cls); parent.appendChild(e); return e;
+          }
+          function num(v) {
+            var a = Math.abs(v);
+            return (a !== 0 && (a >= 1e4 || a < 1e-3)) ? v.toExponential(2) : String(+v.toFixed(3)).replace("-", "\\u2212");
+          }
+          function start(g) {
+            if (g.getAttribute("data-on")) { return; }
+            g.setAttribute("data-on", "1");
+            var svg = g.ownerSVGElement, f = g.getAttribute("data-frame").split(" ").map(Number);
+            var x0 = f[0], y0 = f[1], w = f[2], h = f[3], xa = f[4], xb = f[5], ya = f[6], yb = f[7], ax = f[8], ay = f[9];
+            var parts = " " + g.getAttribute("data-parts") + " ";
+            var has = function (p) { return parts.indexOf(" " + p + " ") !== -1; };
+            var fs = g.getAttribute("data-fs") ? g.getAttribute("data-fs").split(";").map(function (s) {
+              var p = s.split("|");
+              return { color: p[0], ys: p[1].split(",").map(function (v) { return v === "" ? NaN : +v; }) };
+            }) : [];
+            var px = function (x) { return x0 + (x - xa) / (xb - xa) * w; };
+            var py = function (y) { return y0 + h - (y - ya) / (yb - ya) * h; };
+            var vx = function (p) { return xa + (p - x0) / w * (xb - xa); };
+            var vy = function (p) { return ya + (y0 + h - p) / h * (yb - ya); };
+            var lines = el("path", "xh-line", g), dots = el("g", "xh-dots", g), texts = el("g", "xh-texts", g);
+            svg.style.touchAction = "pan-y";
+            function at(F, x) {
+              var n = F.ys.length - 1, t = (x - xa) / (xb - xa) * n, i = Math.floor(t);
+              if (i === n) { return F.ys[n]; }
+              return F.ys[i] + (F.ys[i + 1] - F.ys[i]) * (t - i);
+            }
+            function dot(cls, x, y, color) {
+              var c = el("circle", cls, dots); c.setAttribute("cx", x); c.setAttribute("cy", y);
+              c.setAttribute("r", cls === "xh-dot" ? 5 : 3.5); if (color) { c.style.fill = color; }
+            }
+            function text(s, x, y, anchor, color) {
+              var t = el("text", "xh-text", texts); t.textContent = s;
+              t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", anchor);
+              if (color) { t.style.fill = color; }
+              return t;
+            }
+            function hide() { g.setAttribute("display", "none"); }
+            function move(ev) {
+              var m = svg.getScreenCTM(); if (!m) { return; }
+              var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; p = p.matrixTransform(m.inverse());
+              if (p.x < x0 || p.x > x0 + w || p.y < y0 || p.y > y0 + h) { hide(); return; }
+              g.removeAttribute("display");
+              dots.textContent = ""; texts.textContent = "";
+              lines.setAttribute("d", "M" + p.x + "," + y0 + " V" + (y0 + h) + " M" + x0 + "," + p.y + " H" + (x0 + w));
+              var x = vx(p.x), y = vy(p.y), right = p.x > x0 + w - 80, side = right ? "end" : "start", dx = right ? -8 : 8;
+              if (has("axes")) {
+                dot("xh-axis", p.x, ay); dot("xh-axis", ax, p.y);
+                text("x = " + num(x), p.x + dx, ay - 7, side);
+                text("y = " + num(y), ax + 7, p.y - 7, "start");
+              }
+              if (has("edges") && !(has("axes") && Math.abs(ay - y0 - h) < 2)) {
+                dot("xh-edge", p.x, y0 + h); text(num(x), p.x + dx, y0 + h - 6, side);
+              }
+              if (has("edges") && !(has("axes") && Math.abs(ax - x0) < 2)) {
+                dot("xh-edge", x0, p.y); text(num(y), x0 + 6, p.y - 7, "start");
+              }
+              var values = [], crossings = [];
+              fs.forEach(function (F) {
+                var fy = at(F, x);
+                if (has("curves") && isFinite(fy) && fy >= ya && fy <= yb) {
+                  dot("xh-dot", p.x, py(fy), F.color);
+                  values.push({ y: py(fy), s: num(fy), color: F.color });
+                }
+                if (!has("crossings")) { return; }
+                var n = F.ys.length - 1;
+                for (var i = 0; i !== n; i++) {
+                  var a = F.ys[i] - y, b = F.ys[i + 1] - y;
+                  if (isFinite(a) && isFinite(b) && a * b <= 0 && a !== b && Math.abs(F.ys[i + 1] - F.ys[i]) * 2 < (yb - ya)) {
+                    var cx = px(xa + (i + a / (a - b)) * (xb - xa) / n);
+                    if (Math.abs(cx - p.x) > 3) {
+                      dot("xh-dot", cx, p.y, F.color);
+                      crossings.push({ x: cx, s: num(vx(cx)), color: F.color });
+                    }
+                  }
+                }
+              });
+              crossings.sort(function (a, b) { return a.x - b.x; });
+              var left = -1e9;
+              crossings.forEach(function (c) {
+                if (c.x - left >= 44) { text(c.s, c.x, p.y + 18, "middle", c.color); left = c.x; }
+              });
+              values.sort(function (a, b) { return a.y - b.y; });
+              var last = -1e9;
+              values.forEach(function (v) {
+                var ty = Math.max(v.y + 4, last + 14); last = ty;
+                text(v.s, p.x + dx, ty, side, v.color);
+              });
+            }
+            svg.addEventListener("pointermove", move);
+            svg.addEventListener("pointerdown", move);
+            svg.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") { hide(); } });
+          }
+        })();
+        """;
 
     // -------------------------------------------------------------------------------- helpers ---
 

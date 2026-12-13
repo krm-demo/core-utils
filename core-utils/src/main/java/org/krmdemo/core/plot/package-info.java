@@ -1,9 +1,12 @@
 /**
- * Pictures and formulas as SVG with no fonts and no JavaScript: every letter is a path (Latin Modern, the Computer
+ * Pictures and formulas as SVG that need no fonts and no JavaScript: every letter is a path (Latin Modern, the Computer
  * Modern of LaTeX), so a picture looks the same in every browser, on GitHub, in any SVG viewer and in a PDF.
  * <ul>
  *   <li>{@link org.krmdemo.core.plot.CuPlot} - plots with the look of matplotlib: functions written the way people
- *       write them ({@link org.krmdemo.core.plot.MathExpr}), data points, intercepts and extrema labelled;</li>
+ *       write them ({@link org.krmdemo.core.plot.MathExpr}), data points, intercepts and extrema labelled; one file
+ *       for every size, from a full plot to an icon ({@link org.krmdemo.core.plot.CuPlot#responsive()}), and a
+ *       coordinate cross under the mouse pointer ({@link org.krmdemo.core.plot.CuPlot#crosshair(String...)}, the only
+ *       picture here with a script, and only when asked);</li>
  *   <li>{@link org.krmdemo.core.plot.CuSurface} - a surface {@code z = f(x, y)} in 3D, shaded, hidden lines
  *       removed;</li>
  *   <li>{@link org.krmdemo.core.plot.LaTeX} - one formula, written once, for SVG, HTML, GitHub Markdown and plain
@@ -18,7 +21,11 @@
  * <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#plots-like-matplotlib-in-pure-java">plots</a>
  * and
  * <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#latex-written-once-the-same-in-every-output">LaTeX</a>
- * in the examples, the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>,
+ * in the examples, <a href="https://krm-demo.github.io/core-utils/main/plot-steps/">a plot in four steps</a> (from
+ * one command line to the coordinate cross), the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>,
+ * the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a> (each picture next to its
+ * code), <a href="https://krm-demo.github.io/core-utils/main/viewport/">SVG and the viewport</a> (what a picture
+ * measures, live),
  * <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#latex-in-templates">LaTeX in
  * templates</a>.</p>
  */

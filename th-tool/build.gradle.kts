@@ -113,6 +113,8 @@ tasks.check { dependsOn(integrationTest) }
 // The demo tests (@Tag("demo")): templates, data, Java snippets and LaTeX next to the pictures they make, attached to
 // the test report (TestReporter.publishFile). Their report is written next to its XML and the attached files, so the
 // whole directory is the page: build/test-results/open-xml/demoTest -> GitHub Pages /main/th-tool/demo/.
+/** the title of the page of the demo tests (and its first heading, which the copy with the header drops) */
+val DEMO_TITLE = "th-tool demo: what th-tool and core-utils draw, each picture next to its source"
 val demoDir = layout.buildDirectory.dir("test-results/open-xml/demoTest")
 val demoTest = tasks.register<Test>("demoTest") {
     description = "Runs the demo tests (tagged 'demo'): what th-tool and core-utils draw, with the sources"
@@ -143,7 +145,7 @@ val demoHtml = tasks.register<JavaExec>("demoHtml") {
     classpath = configurations["badgesTool"]
     mainClass = "org.krmdemo.badges.report.Reports"
     // every group open, with its pictures and sources (org.krmdemo.badges.report.TestReportPage)
-    args("tests", reportDir.get().file("index.html").asFile.path, "th-tool demo", "--expand",
+    args("tests", reportDir.get().file("index.html").asFile.path, DEMO_TITLE, "--expand",
         "demoTest=" + reportDir.get().file("open-test-report.xml").asFile.path)
 }
 val headDemo = tasks.register<AddKrmHead>("headDemo") {
@@ -155,7 +157,10 @@ val headDemo = tasks.register<AddKrmHead>("headDemo") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool demo"
-    repeatedHeadings = setOf("th-tool demo")
+    repeatedHeadings = setOf(DEMO_TITLE)
+    metaDescription = "The demo tests of th-tool and core-utils (Java): plots, LaTeX formulas, colored JSON and YAML, " +
+        "terminal recordings and responsive SVG with a coordinate cross, each picture next to the template or the code " +
+        "that made it."
     aside = project.version.toString().let { v ->
         providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
     into = layout.buildDirectory.dir("headed/demo")
@@ -170,6 +175,8 @@ val headGallery = tasks.register<AddKrmHead>("headGallery") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool gallery"
+    metaDescription = "Plots of functions and LaTeX formulas as SVG, made by th-tool and core-utils (Java) from one JSON file and " +
+        "one-line templates: every letter a path, light and dark."
     dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
     into = layout.buildDirectory.dir("headed/gallery")
 }
@@ -183,7 +190,21 @@ val headViewport = tasks.register<AddKrmHead>("headViewport") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "svg viewport"
+    metaDescription = "SVG and the viewport, live: resize a picture and see which of its @media and @container rules match, and " +
+        "why; an <img> measures its box, an inline <svg> the window."
     into = layout.buildDirectory.dir("headed/viewport")
+}
+// a plot in four steps (examples/th-tool/plot-steps/rendered, checked by PlotStepsExampleTest): main-pages.yml puts
+// build/headed/plot-steps on /main/plot-steps/
+val headPlotSteps = tasks.register<AddKrmHead>("headPlotSteps") {
+    description = "A plot in four steps (examples/th-tool/plot-steps) with the krm-demo.org header, in build/headed/plot-steps"
+    group = "documentation"
+    from = rootProject.layout.projectDirectory.dir("examples/th-tool/plot-steps/rendered")
+    kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
+    projectName = "core-utils"
+    projectHome = "https://krm-demo.github.io/core-utils/"
+    page = "plot in four steps"
+    into = layout.buildDirectory.dir("headed/plot-steps")
 }
 val headRecord = tasks.register<AddKrmHead>("headRecord") {
     description = "The recordings of th-tool record (examples/th-tool/record) with the krm-demo.org header, in build/headed/record"
@@ -193,11 +214,13 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool record"
+    metaDescription = "th-tool record: a terminal pipe recorded and drawn as the terminal showed it, as SVG, an animated SVG, PNG, " +
+        "GIF and an HTML player."
     into = layout.buildDirectory.dir("headed/record")
 }
 tasks.named<Sync>("pages") {
     from(headDemo) { into("demo") }
-    dependsOn(headGallery, headRecord, headViewport)
+    dependsOn(headGallery, headRecord, headViewport, headPlotSteps)
 }
 
 tasks.named<JavaExec>("run") {

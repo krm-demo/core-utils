@@ -466,4 +466,62 @@ class ThToolDemoTest {
             publishSvg(reporter, "3-dark--" + skin.id + "-dark.svg", ansi.theme(org.krmdemo.core.dump.DumpTheme.DARK).svg());
         }
     }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Nested
+    @Order(8)
+    @DisplayName("8 · One more call each: a plain plot, a responsive one, one with a coordinate cross (CuPlot, examples/th-tool/plot-steps)")
+    class PlotSteps {
+
+        static CuPlot parabola() {
+            return CuPlot.plot().title("y = x^2 - 2x - 3").function("x^2 - 2x - 3").markIntercepts().markExtrema();
+        }
+
+        static final String JAVA = """
+            CuPlot.plot().title("y = x^2 - 2x - 3").function("x^2 - 2x - 3").markIntercepts().markExtrema()""";
+
+        /** the style rules that one picture has and the other has not, one per line, the id of the root as #cu */
+        static String addedRules(String before, String after) {
+            List<String> was = rules(before);
+            return rules(after).stream().filter(r -> !was.contains(r)).reduce("", (a, r) -> a + r + "\n");
+        }
+
+        static List<String> rules(String svg) {
+            String id = svg.replaceFirst("(?s).*?\\bid=\"(cu-[0-9a-f]+)\".*", "$1");
+            String style = svg.replaceFirst("(?s).*?<style>(.*?)</style>.*", "$1").replace(id, "cu");
+            return List.of(style.replace("}@media", "}\n@media").replace("}}", "}}\n").split("\n"));
+        }
+
+        @Test
+        @DisplayName("1 · The plot: svg()")
+        void plain(TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java.txt", JAVA + "\n    .svg();\n");
+            publishSvg(reporter, "2-picture--parabola.svg", parabola().svg());
+        }
+
+        @Test
+        @DisplayName("2 · responsive(): four levels of detail by the width of the picture, down to an icon")
+        void responsive(TestReporter reporter) throws Exception {
+            String svg = parabola().responsive().svg();
+            publishText(reporter, "1-java.txt", JAVA + "\n    .responsive().svg();\n");
+            publishSvg(reporter, "2-picture--parabola-responsive.svg", svg);
+            String added = addedRules(parabola().svg(), svg);
+            publishText(reporter, "3-what-responsive-adds--style.txt", added);
+            assertThat(added).contains("@media (max-width:399px)").contains("@media (max-width:119px)");
+        }
+
+        @Test
+        @DisplayName("3 · crosshair(): a coordinate cross under the mouse pointer (open the picture: an <img> runs no scripts)")
+        void crosshair(TestReporter reporter) throws Exception {
+            String svg = parabola().responsive().crosshair().svg();
+            publishText(reporter, "1-java.txt", JAVA + "\n    .responsive().crosshair().svg();\n");
+            publishSvg(reporter, "2-picture--parabola-crosshair.svg", svg);
+            String overlay = svg.replaceFirst("(?s).*(<g class=\"cu-xh\".*?</g>).*", "$1")
+                .replaceAll("(data-fs=\"[^|\"]*\\|[^,]*,[^,]*,[^,]*,)[^\"]*\"", "$1 … 401 values\"");
+            publishText(reporter, "3-the-cross--overlay.txt", overlay + "\n<script> … " + svg.replaceFirst("(?s).*<!\\[CDATA\\[(.*?)]]>.*", "$1").length()
+                + " characters, once per page …</script>\n");
+            assertThat(overlay).contains("data-parts=\"axes edges curves crossings\"");
+        }
+    }
 }

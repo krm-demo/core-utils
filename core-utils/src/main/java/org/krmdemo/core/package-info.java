@@ -34,7 +34,8 @@
  *       of every release (<a href="https://krm-demo.github.io/core-utils/latest/core-utils/">the latest</a>);</li>
  *   <li><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a> of plots, formulas and terminals,
  *       and <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a>, each next to its
- *       source.</li>
+ *       source; <a href="https://krm-demo.github.io/core-utils/main/plot-steps/">a plot in four steps</a>, from one
+ *       command line to a responsive SVG with a coordinate cross.</li>
  * </ul>
  * Every class page ends with a link to its source on GitHub and the results of its tests in the same build.
  */

@@ -6,6 +6,7 @@ import org.w3c.dom.Document;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -150,6 +151,71 @@ class CuPlotTest {
         assertThat(svg).contains("viewBox=\"0 0 640 480\"");
         // at most 8 marks per function, and labels never on top of each other
         assertThat(svg.split("class=\"mark\"").length - 1).isLessThanOrEqualTo(8);
+    }
+
+    @Test
+    void responsiveHidesDetailsBySizeAndKeepsThePngFull() throws Exception {
+        String plain = CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().svg();
+        String svg = CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().responsive().svg();
+        parse(svg);
+        assertThat(plain).doesNotContain("max-width").doesNotContain("vector-effect");
+        String id = svg.substring(svg.indexOf("id=\"cu-") + 4, svg.indexOf('"', svg.indexOf("id=\"cu-") + 4));
+        assertThat(svg)
+            .contains("@media (max-width:399px){#" + id + " .tl,#" + id + " .ml,#" + id + " .al{display:none}")
+            .contains("@media (max-width:239px){#" + id + " .grid,")
+            .contains("@media (max-width:119px){#" + id + " .mark,")
+            .contains("vector-effect:non-scaling-stroke")
+            .doesNotContain("<script");
+        // the raster skips @media: the PNG is the full picture, the same as without responsive()
+        assertThat(CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().responsive().png())
+            .isEqualTo(CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().png());
+    }
+
+    @Test
+    void crosshairCarriesItsDataAndScript() throws Exception {
+        String svg = CuPlot.plot().x(-2, 4).y(-5, 6).function("x^2 - 2x - 3").function("1/x").dashed()
+            .function("sqrt(x)").crosshair().svg();
+        Document doc = parse(svg);
+        assertThat(svg).contains("<g class=\"cu-xh\" display=\"none\" data-frame=\"")
+            .contains("data-parts=\"axes edges curves crossings\"")
+            .contains(".xh-line{").contains("<script><![CDATA[").contains("]]></script>")
+            .doesNotContain("<text");                              // the labels are made by the script, not before
+        assertThat(doc.getElementsByTagName("script").getLength()).isOne();
+        // the PNG is the picture before the script runs: the plain plot
+        assertThat(CuPlot.plot().function("x^2 - 2x - 3").responsive().crosshair().png())
+            .isEqualTo(CuPlot.plot().function("x^2 - 2x - 3").png());
+        String fs = svg.replaceAll("(?s).*data-fs=\"([^\"]*)\".*", "$1");
+        String[] functions = fs.split(";");
+        assertThat(functions).hasSize(2);                          // the dashed one takes no part
+        assertThat(functions[0]).startsWith("#1f77b4|5,");         // f(-2) = 5
+        assertThat(functions[0].split("\\|")[1].split(",", -1)).hasSize(401);
+        assertThat(functions[1]).contains("|,,");                  // sqrt of negative x: no value
+        assertThat(List.of(CuPlot.g6(5), CuPlot.g6(1 / 3.0), CuPlot.g6(1234567), CuPlot.g6(-0.0001), CuPlot.g6(100)))
+            .containsExactly("5", "0.333333", "1.23457e+06", "-0.0001", "100");
+        assertThat(CuPlot.CROSSHAIR_JS).doesNotContainPattern("<[a-zA-Z]");   // SvgScope reads "<letter" as a tag
+    }
+
+    @Test
+    void crosshairPartsFromJavaAndFromJson() {
+        Map<String, Object> spec = new LinkedHashMap<>(Map.of("functions", List.of(Map.of("f", "x^2"))));
+        assertThat(CuPlot.plot().function("x").crosshair("Axes", " curves").svg()).contains("data-parts=\"axes curves\"");
+        assertThat(CuPlot.plot().function("x").crosshair(new String[0]).svg()).contains("data-parts=\"\"");
+        spec.put("crosshair", true);
+        assertThat(CuPlot.plotOf(spec).svg()).contains("data-parts=\"axes edges curves crossings\"");
+        spec.put("crosshair", false);
+        assertThat(CuPlot.plotOf(spec).svg()).doesNotContain("cu-xh");
+        spec.put("crosshair", "edges, crossings");
+        assertThat(CuPlot.plotOf(spec).svg()).contains("data-parts=\"edges crossings\"");
+        spec.put("crosshair", " ");
+        assertThat(CuPlot.plotOf(spec).svg()).contains("data-parts=\"\"");
+        spec.put("crosshair", List.of("curves"));
+        spec.put("responsive", true);
+        assertThat(CuPlot.plotOf(spec).svg()).contains("data-parts=\"curves\"").contains("max-width:119px");
+        spec.put("crosshair", 1);
+        assertThatThrownBy(() -> CuPlot.plotOf(spec)).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("crosshair: true, false");
+        assertThatThrownBy(() -> CuPlot.plot().crosshair("axes", "ticks"))
+            .hasMessage("crosshair: unknown part 'ticks', expected some of [axes, edges, curves, crossings]");
     }
 
     private static Document parse(String svg) throws Exception {

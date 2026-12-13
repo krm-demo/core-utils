@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A plot in four steps: from one command line to a coordinate cross</title>
+  <meta name="description" content="Plot a function with th-tool and core-utils (Java) in four steps: one command line, a Thymeleaf template, a responsive SVG that turns into an icon when small, and an interactive coordinate cross.">
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --panel: #f6f8fa; --line: #d1d9e0; --accent: #8250df; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --panel: #161b22; --line: #3d444d; --accent: #a371f7; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+    main { margin: 0 auto; max-width: 980px; padding: 0 24px 48px; }
+    .krm-head { --krm-head-width: 1030px; }
+    h1 { font-size: 28px; margin: 24px 0 8px; line-height: 1.25; }
+    h2 { margin-top: 40px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    a { color: var(--accent); }
+    code, pre { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    nav.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 8px; font-size: 14px; }
+    nav.steps a { text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; color: var(--fg); }
+    nav.steps a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .next { margin-top: 32px; font-size: 18px; }
+    table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    figure { margin: 16px 0; } figcaption { color: var(--soft); font-size: 14px; }
+    figure.plot svg, figure.plot img { width: 100%; max-width: 720px; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }
+    .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+    .sizes figure { margin: 0; text-align: center; } .sizes img { display: block; border: 1px solid var(--line); border-radius: 6px; }
+    .resize { resize: horizontal; overflow: hidden; width: min(560px, 100%); min-width: 48px; max-width: 100%;
+              border: 2px dashed var(--accent); border-radius: 8px; padding: 4px; }
+    .resize img { width: 100%; display: block; }
+    .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .cards a { display: block; height: 100%; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    .cards a:hover { border-color: var(--accent); }
+    .cards img { width: 96px; display: block; margin-bottom: 8px; }
+    .cards b { display: block; font-size: 17px; } .cards span { color: var(--soft); font-size: 14px; }
+    .note { color: var(--soft); font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>A plot in four steps: from one command line to a coordinate cross</h1>
+  <nav class="steps">
+    <a href="index.html" class="here">Contents</a>
+    <a href="1-command-line.html">1 · One command line</a><a href="2-template.html">2 · Into a page</a><a href="3-responsive.html">3 · Responsive</a><a href="4-crosshair.html">4 · The coordinate cross</a>
+  </nav>
+  <p>The plot of a function, made by <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md">th-tool</a>
+     (a command line for <a href="https://www.thymeleaf.org/">Thymeleaf</a> templates) and the Java library
+     <a href="https://github.com/krm-demo/core-utils">core-utils</a> (<code>CuPlot</code>), in four steps from the
+     simplest to the most capable. Each step adds one call to the same line. Every picture on these pages is made by
+     that line; the pages themselves are th-tool templates of
+     <a href="https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/plot-steps">examples/th-tool/plot-steps</a>.</p>
+  <ol class="cards">
+    <li><a href="1-command-line.html">
+      <img src="parabola-responsive.svg" alt="the parabola as an icon">
+      <b>1 · One command line</b><span>th-tool eval writes an SVG file</span></a></li>
+    <li><a href="2-template.html">
+      <img src="parabola-responsive.svg" alt="the parabola as an icon">
+      <b>2 · Into a page</b><span>the same expression in an HTML template, or the plot as JSON</span></a></li>
+    <li><a href="3-responsive.html">
+      <img src="parabola-responsive.svg" alt="the parabola as an icon">
+      <b>3 · Responsive</b><span>one file: a full plot when big, an icon when small</span></a></li>
+    <li><a href="4-crosshair.html">
+      <img src="parabola-responsive.svg" alt="the parabola as an icon">
+      <b>4 · The coordinate cross</b><span>values under the mouse pointer or a finger</span></a></li>
+  </ol>
+  <p class="note">The small pictures above are the plot of step 3 itself: the same file, shown 96 pixels wide, draws
+     itself as an icon.</p>
+  <p class="next"><a href="1-command-line.html">Start: one command line →</a></p>
+</main>
+</body>
+</html>

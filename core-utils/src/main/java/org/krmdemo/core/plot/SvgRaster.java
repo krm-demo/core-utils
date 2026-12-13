@@ -1481,6 +1481,9 @@ public final class SvgRaster {
                          "radialGradient", "pattern", "marker", "mask", "filter" -> {
                         // not drawn by themselves
                     }
+                    case "script" -> {
+                        // a picture as it is before any script runs (the cross of CuPlot.crosshair() stays hidden)
+                    }
                     case "use" -> {
                         String href = node.attr("href") != null ? node.attr("href") : node.attr("xlink:href");
                         Node target = href != null && href.startsWith("#") ? ids.get(href.substring(1)) : null;
