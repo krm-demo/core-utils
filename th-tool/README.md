@@ -2,6 +2,7 @@
 
 [← core-utils](../README.md) · [Install JBang step by step](../docs/jbang-installation.md) ·
 [Templates and `cu` in detail](../docs/th-tool.md) · [Gallery](../examples/th-tool/gallery/rendered) ·
+[Notebook](../examples/th-tool/notebooks/README.md) ·
 [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
 [Native binaries](https://github.com/krm-demo/th-tool-native) ·
 [Gradle, Maven, GitHub workflow](../docs/th-tool-everywhere.md)

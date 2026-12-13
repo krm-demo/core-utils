@@ -45,6 +45,7 @@
       <a href="main/">Reports of main</a>
       <a href="main/th-test-site/processed/">Test site</a>
       <a href="main/gallery/">Gallery</a>
+      <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb">Notebook</a>
       <a href="main/th-tool/demo/">Demo tests</a>
       <a href="os-matrix/">Four systems</a>
       <a th:href="${p.mavenCentralUrl()}">Maven Central</a>
@@ -64,6 +65,7 @@
         <a href="main/">reports of main</a>
         <a href="main/th-test-site/processed/">test site</a>
         <a href="main/gallery/">gallery</a>
+        <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb">notebook</a>
       </div>
     </div>
     <div class="card" th:with="r=${p.internalAhead() ? p.latestInternal() : p.latestPublic()}">

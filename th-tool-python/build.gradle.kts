@@ -74,4 +74,30 @@ val pythonTest = tasks.register<Exec>("pythonTest") {
     outputs.upToDateWhen { false }  // it runs the launcher of :th-tool, whose inputs this task does not see
 }
 
-tasks.check { dependsOn(pythonTest) }
+// The notebooks of examples/th-tool/notebooks: run with nbclient against th-tool on the JVM, every output compared
+// with the saved one (tests/notebook.py); updateNotebook saves the new outputs after an intended change of th-tool.
+val notebooks = rootProject.layout.projectDirectory.dir("examples/th-tool/notebooks")
+val notebook = notebooks.file("th-tool-gallery.ipynb").asFile.path
+
+fun Exec.runNotebook(mode: String) {
+    dependsOn(pythonInstall, ":th-tool:installDist")
+    commandLine(venvPython.get(), "tests/notebook.py", mode, notebook)
+    environment("TH_TOOL_BIN", thToolBin.get())
+    environment("PYTHONDONTWRITEBYTECODE", "1")
+}
+
+val notebookTest = tasks.register<Exec>("notebookTest") {
+    description = "Runs examples/th-tool/notebooks/th-tool-gallery.ipynb and compares every output with the saved one"
+    group = "verification"
+    runNotebook("check")
+    inputs.files(notebooks, "tests/notebook.py")
+    outputs.upToDateWhen { false }  // like pythonTest: the launcher of :th-tool is not an input
+}
+
+tasks.register<Exec>("updateNotebook") {
+    description = "Runs examples/th-tool/notebooks/th-tool-gallery.ipynb and saves its outputs"
+    group = "documentation"
+    runNotebook("update")
+}
+
+tasks.check { dependsOn(pythonTest, notebookTest) }

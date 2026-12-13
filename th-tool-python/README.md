@@ -81,4 +81,6 @@ python -m th_tool eval '1 + 2 * 3'
 - [Templates and `cu` in detail](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md)
 
 The tests (`./gradlew :th-tool-python:pythonTest -Pcu.python=true`, on in CI) run every function and every example
-of the help in its Python form against th-tool on the JVM. License: Apache 2.0.
+of the help in its Python form against th-tool on the JVM. A notebook of the gallery, made from Python data:
+[th-tool-gallery.ipynb](https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb)
+(tested the same way, `notebookTest`). License: Apache 2.0.
