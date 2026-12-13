@@ -1,6 +1,7 @@
 """Tests of the package th-tool against a real th-tool: TH_TOOL_BIN (./gradlew :th-tool-python:pythonTest sets it to
 the launcher of ./gradlew :th-tool:installDist, th-tool on the JVM)."""
 
+import builtins
 import json
 import os
 import re
@@ -353,3 +354,25 @@ def test_every_example_of_the_help_in_python(ex, tmp_path):
         assert re.fullmatch(ex["check"], actual, re.DOTALL), f"{actual!r} should match {ex['check']!r}"
     if ex["file"]:
         assert (tmp_path / ex["file"]).stat().st_size > 0
+
+
+# ---- help() -----------------------------------------------------------------------------------------------------
+
+def test_help_documents_every_public_name():
+    import pydoc
+    for name in th.__all__:
+        if name != "__version__":
+            assert (getattr(th, name).__doc__ or "").strip(), name
+    page = pydoc.render_doc(th, renderer=pydoc.plaintext)
+    for text in ("import th_tool as th", ":param vars:", ":ivar text:", "TH_TOOL_BIN", "pip install"):
+        assert text in page, text
+
+
+def test_the_eval_lines_of_the_package_docstring_run():
+    lines = [line.split("#")[0].strip() for line in th.__doc__.splitlines() if line.strip().startswith("th.eval(")]
+    assert len(lines) >= 4
+    for line in lines:
+        result = builtins.eval(line, {"th": th})
+        assert str(result).strip(), line
+    assert repr(th.eval("person.name", vars={"person": {"name": "Ann"}})) == "Result('Ann')"
+

@@ -209,6 +209,19 @@ jbang app install --force th-tool@krm-demo/core-utils  # the command th-tool now
 plugin `io.github.krm-demo:th-tool-maven-plugin`, and the GitHub Action `krm-demo/core-utils/.github/actions/th-tool`;
 every example of th-tool in each of these forms: [docs/th-tool-everywhere.md](docs/th-tool-everywhere.md).
 
+**From Python and Jupyter**, the package [th-tool](th-tool-python/README.md) runs the installed th-tool (the native
+binary, or `TH_TOOL_BIN` set to any executable of th-tool); in Jupyter an SVG result shows as a picture, and
+`help(th)` documents it all:
+
+```python
+# pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"
+import th_tool as th
+th.eval("1 + 2 * 3").text                                   # '7'
+th.eval('cu.latex("x^2 - 1").svg()')                        # the formula, as a picture in Jupyter
+th.eval("person", format="yaml", vars={"person": {"name": "Ann", "age": 7}}).text
+th.process("page.html.th", output="page.html", vars={"items": [1, 2, 3]})
+```
+
 Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
 [th-tool/README.md, Install](th-tool/README.md#install). Every step, with what each command prints:
 [docs/jbang-installation.md](docs/jbang-installation.md).

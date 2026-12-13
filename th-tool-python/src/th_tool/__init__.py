@@ -5,12 +5,29 @@ command line of th-tool (``th-tool --help``)::
 
     import th_tool as th
     th.eval("1 + 2 * 3").text                                   # '7'
-    th.eval("person.name", vars={"person": {"name": "Ann"}})    # Result: Ann
+    th.eval("person.name", vars={"person": {"name": "Ann"}})    # Result('Ann')
+    th.eval("person", format="yaml", vars={"person": {"name": "Ann", "age": 7}}).text
     th.eval('cu.latex("x^2 - 1").svg()')                        # Jupyter shows the formula
+    th.eval('cu.plot().function("sin(x)").svg()')              # and the plot
     th.process("page.html.th", output="page.html", vars={"items": [1, 2, 3]})
     th.run("--version").stdout
 
-The executable is found by :func:`find_binary`.
+The functions:
+
+- :func:`eval`: an expression, like ``th-tool eval``; the result is a :class:`Result`;
+- :func:`process`: a template file, like ``th-tool process``; the result is a :class:`Result`;
+- :func:`run`: any command line of th-tool; the result is a ``subprocess.CompletedProcess``;
+- :func:`find_binary`: the th-tool that runs.
+
+When th-tool fails, they raise :class:`ThToolError` with its exit code and its message. ``python -m th_tool ARGS``
+is ``th-tool ARGS`` from the command line.
+
+Install: ``pip install th-tool`` (once its channel on PyPI is live; until then
+``pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"``), and th-tool
+itself, found by :func:`find_binary`: the native binary (``brew install krm-demo/native/th-tool``, Scoop, apt or
+dnf), or ``TH_TOOL_BIN`` set to any executable of th-tool.
+
+Every example of th-tool, also in Python: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md
 """
 
 import json
@@ -94,7 +111,13 @@ def process(template: PathLike, *, output: Optional[PathLike] = None, vars: Opti
 class Result:
     """What th-tool printed: the text, and how Jupyter shows it (an SVG as a picture, HTML as a page).
 
-    ``str(result)`` is the text; ``result.json()`` parses the text of ``format="json"``.
+    ``str(result)`` is the text; ``result.json()`` parses the text of ``format="json"``; in Jupyter the last
+    expression of a cell shows an SVG result as a picture and an HTML result as a page.
+
+    :ivar text: the standard output of th-tool, without the last line break
+    :ivar returncode: the exit code of th-tool
+    :ivar stderr: the standard error of th-tool (like ``wrote page.html``)
+    :ivar format: the ``--format`` of :func:`eval`, or ``None``
     """
 
     def __init__(self, text: str, returncode: int = 0, stderr: str = "", *, name: Optional[str] = None,
