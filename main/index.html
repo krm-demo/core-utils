@@ -92,9 +92,9 @@
   <a class="krm-page" href="./">main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-12 (Sat) 20:27 UTC by GitHub Actions, run 49021582768">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/49021582768">2026-12-12 Sat</a>
-  <span>20:27 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/61de72b8c1f87b798e8d5479154acfaaa796484e">61de72b8</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-13 (Sun) 00:32 UTC by GitHub Actions, run 49045578022">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/49045578022">2026-12-13 Sun</a>
+  <span>00:32 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/969073d1796f78896a169cbcc2523136c8dacb9c">969073d1</a></span></span></span>
 </div></header>
 
 <nav class="top"><div class="wrap">
@@ -115,7 +115,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.51-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/61de72b8c1f87b798e8d5479154acfaaa796484e">commit 61de72b8</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/969073d1796f78896a169cbcc2523136c8dacb9c">commit 969073d1</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="th-tool/demo/">Demo tests</a>
@@ -491,6 +491,16 @@ jbang app install --force th-tool@krm-demo/core-utils  # the command th-tool now
 <p><strong>In a build or a workflow</strong>, with the same command line: the Gradle plugin <code>io.github.krm-demo.th-tool</code>, the Maven
 plugin <code>io.github.krm-demo:th-tool-maven-plugin</code>, and the GitHub Action <code>krm-demo/core-utils/.github/actions/th-tool</code>;
 every example of th-tool in each of these forms: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md">docs/th-tool-everywhere.md</a>.</p>
+<p><strong>From Python and Jupyter</strong>, the package <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool-python/README.md">th-tool</a> runs the installed th-tool (the native
+binary, or <code>TH_TOOL_BIN</code> set to any executable of th-tool); in Jupyter an SVG result shows as a picture, and
+<code>help(th)</code> documents it all:</p>
+<pre><code class="language-python"># pip install &quot;git+https://github.com/krm-demo/core-utils@&lt;version&gt;#subdirectory=th-tool-python&quot;
+import th_tool as th
+th.eval(&quot;1 + 2 * 3&quot;).text                                   # '7'
+th.eval('cu.latex(&quot;x^2 - 1&quot;).svg()')                        # the formula, as a picture in Jupyter
+th.eval(&quot;person&quot;, format=&quot;yaml&quot;, vars={&quot;person&quot;: {&quot;name&quot;: &quot;Ann&quot;, &quot;age&quot;: 7}}).text
+th.process(&quot;page.html.th&quot;, output=&quot;page.html&quot;, vars={&quot;items&quot;: [1, 2, 3]})
+</code></pre>
 <p>Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
 <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md#install">th-tool/README.md, Install</a>. Every step, with what each command prints:
 <a href="https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md">docs/jbang-installation.md</a>.</p>
