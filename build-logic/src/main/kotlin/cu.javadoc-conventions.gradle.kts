@@ -64,6 +64,8 @@ tasks.javadoc {
         "<a href=\"https://krm-demo.github.io/core-utils/\">release catalog</a>" +
         "<a href=\"{@docRoot}/test-report/index.html\">test report</a>" +
         "<a href=\"{@docRoot}/coverage/index.html\">coverage</a>" +
+        "<a href=\"https://krm-demo.github.io/core-utils/main/th-tool/demo/\">demo tests</a>" +
+        "<a href=\"https://krm-demo.github.io/core-utils/main/gallery/\">gallery</a>" +
         "</nav>")
     opts.jFlags(
         "-Dcu.repo.url=https://github.com/krm-demo/core-utils",

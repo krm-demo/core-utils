@@ -61,6 +61,11 @@ abstract class AddKrmHead : DefaultTask() {
     @get:Optional
     abstract val repeatedHeadings: org.gradle.api.provider.SetProperty<String>
 
+    /** a `<meta name="description">` for the `index.html` at the top that has none (what a search engine shows) */
+    @get:Input
+    @get:Optional
+    abstract val metaDescription: Property<String>
+
     /** the copy with the header */
     @get:OutputDirectory
     abstract val into: DirectoryProperty
@@ -78,13 +83,18 @@ abstract class AddKrmHead : DefaultTask() {
         val asideText = aside.getOrElse("")
         val drop = dropFirstHeading.getOrElse(false)
         val repeated = repeatedHeadings.getOrElse(emptySet())
+        val meta = metaDescription.getOrElse("")
         dst.walkTopDown().filter { it.isFile && it.extension == "html" }.forEach { file ->
             val up = "../".repeat(file.relativeTo(dst).invariantSeparatorsPath.count { it == '/' })
             val text = file.readText().let { if (drop) H1.replaceFirst(it, "") else it }.let { page ->
                 if (repeated.isEmpty()) page
                 else H1.replace(page) { h -> if (plain(h.value) in repeated) "" else h.value }
             }
-            file.writeText(withHead(text, up + "krm-kit/head.css",
+            val described = if (meta.isEmpty() || file != dst.resolve("index.html") || text.contains("name=\"description\"")) text
+                else HEAD_END.find(text)?.let { h ->
+                    text.substring(0, h.range.first) + "<meta name=\"description\" content=\"${esc(meta)}\">\n" + text.substring(h.range.first)
+                } ?: text
+            file.writeText(withHead(described, up + "krm-kit/head.css",
                 header(projectName.get(), projectHome.get(), page.get(), up + "index.html",
                     if (asideText.isEmpty()) "" else "<span class=\"krm-aside\">${esc(asideText)}</span>")))
         }

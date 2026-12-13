@@ -1,0 +1,127 @@
+{
+  "title": "A plot in four steps: from one command line to a coordinate cross",
+  "steps": [
+    {
+      "page": "1-command-line.html",
+      "title": "One command line",
+      "about": "th-tool eval writes an SVG file"
+    },
+    {
+      "page": "2-template.html",
+      "title": "Into a page",
+      "about": "the same expression in an HTML template, or the plot as JSON"
+    },
+    {
+      "page": "3-responsive.html",
+      "title": "Responsive",
+      "about": "one file: a full plot when big, an icon when small"
+    },
+    {
+      "page": "4-crosshair.html",
+      "title": "The coordinate cross",
+      "about": "values under the mouse pointer or a finger"
+    }
+  ],
+  "code": {
+    "cli": "th-tool eval \"cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().svg()\" > parabola.svg",
+    "cliJson": "th-tool --var-file p=parabola.json eval \"cu.plotOf(p).svg()\" > parabola.svg",
+    "svgTemplate": "[(${cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().svg()})]",
+    "htmlTemplate": "<figure th:utext=\"${cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().svg()}\"></figure>",
+    "htmlJson": "<figure th:utext=\"${cu.plotOf(steps.sigmoids).svg()}\"></figure>",
+    "responsive": "cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().responsive().svg()",
+    "crosshair": "cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().responsive().crosshair().svg()",
+    "crosshairParts": "\"crosshair\": [\"edges\", \"crossings\"]   in the JSON of the plot, or .crosshair(\"edges\", \"crossings\") in Java",
+    "java": "String svg = CuPlot.plot().title(\"y = x^2 - 2x - 3\").function(\"x^2 - 2x - 3\")\n    .markIntercepts().markExtrema().responsive().crosshair().svg();",
+    "crosshairJson": "<figure th:utext=\"${cu.plotOf(steps.lognormal).svg()}\"></figure>"
+  },
+  "sigmoids": {
+    "title": "Sigmoids: three ways from -1 or 0 to 1",
+    "x": [
+      -6,
+      6
+    ],
+    "y": [
+      -1.25,
+      1.25
+    ],
+    "functions": [
+      {
+        "f": "1/(1 + e^(-x))",
+        "label": "\\sigma(x) = \\frac{1}{1 + e^{-x}}"
+      },
+      {
+        "f": "tanh(x)",
+        "label": "\\tanh x"
+      },
+      {
+        "f": "x/sqrt(1 + x^2)",
+        "label": "\\frac{x}{\\sqrt{1 + x^2}}"
+      }
+    ],
+    "markIntercepts": true,
+    "responsive": true
+  },
+  "lognormal": {
+    "title": "Log-normal densities (\\mu = 0)",
+    "x": [
+      0,
+      3.5
+    ],
+    "y": [
+      0,
+      1
+    ],
+    "functions": [
+      {
+        "f": "exp(-(ln(x))^2/(2*0.25)) / (x*0.5*sqrt(2pi))",
+        "label": "\\sigma = 0.5"
+      },
+      {
+        "f": "exp(-(ln(x))^2/2) / (x*sqrt(2pi))",
+        "label": "\\sigma = 1"
+      }
+    ],
+    "markExtrema": true,
+    "responsive": true,
+    "crosshair": [
+      "edges",
+      "crossings"
+    ]
+  },
+  "levels": [
+    {
+      "width": "400 px and more",
+      "shows": "everything: grid, ticks and their numbers, axis names, title, legend, the labels of the marks"
+    },
+    {
+      "width": "240 to 399 px",
+      "shows": "no numbers on the ticks, no labels of the marks, no axis names"
+    },
+    {
+      "width": "120 to 239 px",
+      "shows": "axes, curves and marks only: no grid, ticks, legend or title"
+    },
+    {
+      "width": "less than 120 px",
+      "shows": "an icon: a rounded tile, thick curves, faint axes"
+    }
+  ],
+  "parts": [
+    {
+      "part": "axes",
+      "shows": "where the two lines cross the axes, with x = … and y = …"
+    },
+    {
+      "part": "edges",
+      "shows": "the same values at the bottom and the left edge, for an axis that is far away or outside"
+    },
+    {
+      "part": "curves",
+      "shows": "the point of every function at the x of the pointer, its value in the color of its curve"
+    },
+    {
+      "part": "crossings",
+      "shows": "where the horizontal line meets the curves, with their x: the roots of f(x) = y"
+    }
+  ]
+}

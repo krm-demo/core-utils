@@ -16,6 +16,7 @@ zsh, through JBang, on [Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-re
 - [Mono and Flux](reactive.md): a recorded workload replayed in time, a value later; with core-utils and without it
 - [The gallery](#the-gallery): plots and formulas from one JSON file
 - [SVG and the viewport](#svg-and-the-viewport): what a picture sees at every size, and why it looks so
+- [A plot in four steps](#a-plot-in-four-steps): from one command line to a responsive SVG with a coordinate cross
 - [Tested on Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-red-hat-macos-and-windows): what th-tool sees on each
 
 ## th-tool in one line
@@ -179,6 +180,16 @@ Each section shows the size the picture sees (the box for an `<img>`, the window
 th-tool puts every SVG file into the one HTML page with `th:replace`. The same page for any SVG files, directories
 or URLs: `th-tool example svg-viewport a.svg https://example.org/b.svg --output page.html`
 ([th-tool README](../th-tool/README.md#any-svg-in-a-page-of-its-own)).
+
+## A plot in four steps
+
+[`th-tool/plot-steps`](th-tool/plot-steps): [live on GitHub Pages](https://krm-demo.github.io/core-utils/main/plot-steps/),
+one page per step, each adding one call to the same line: `svg()` from the command line, the same expression in an
+HTML template, `responsive()` (four levels of detail by the size the picture is shown at, down to an icon) and
+`crosshair()` (a coordinate cross under the mouse pointer with the values on the axes and the curves).
+
+<a href="th-tool/plot-steps/rendered/parabola-responsive.svg"><img src="th-tool/plot-steps/rendered/parabola-responsive.svg" width="49%" alt="The parabola y = x² − 2x − 3, responsive"></a>
+<a href="th-tool/plot-steps/rendered/parabola-responsive.svg"><img src="th-tool/plot-steps/rendered/parabola-responsive.svg" width="96" alt="The same file as an icon"></a>
 
 ## Tested on Ubuntu, Red Hat, macOS and Windows
 
