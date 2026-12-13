@@ -2,6 +2,7 @@ name: pages
 
 # The GitHub Pages site https://krm-demo.github.io/core-utils/ (branch gh-pages):
 #   /index.html              the release catalog, rendered by th-tool from site/th-templates/release-catalog.html.th
+#   /sitemap.xml, /google…html  Google Search Console: the sitemap and the verification file (site/search-console/)
 #   /<version>/core-utils/   JavaDoc with test-report/ and coverage/ of a release (and /<version>/th-tool/)
 #   /latest/                 a copy of the documentation of the newest release
 #   /core-utils-<version>/   documentation of the releases made before the Gradle build (kept as they are)
@@ -104,6 +105,8 @@ jobs:
           rm -rf krm-kit
           mkdir -p krm-kit
           cp -r ../src/site/kit/v1/head.css ../src/site/kit/v1/fonts krm-kit/
+          # Google Search Console: the verification file and the sitemap of the site (site/search-console/README.md)
+          cp ../src/site/search-console/googlee3f830f99932d6cf.html ../src/site/search-console/sitemap.xml .
           touch .nojekyll
 
       - name: Commit and push
