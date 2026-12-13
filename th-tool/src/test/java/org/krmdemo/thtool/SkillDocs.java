@@ -43,7 +43,8 @@ final class SkillDocs {
         return "# th-tool: the help of every command\n\n" + GENERATED
             + "Word for word what `th-tool --help` and `th-tool COMMAND --help` print. From Python the same command lines\n"
             + "go through the package th-tool (`import th_tool as th`): `th.run(\"eval\", \"1 + 2\")`, `th.eval(expr, vars=...)`,\n"
-            + "`th.process(template, output=...)`.\n\n" + ThToolDocs.help();
+            + "`th.process(template, output=...)`; from Node.js the npm package th-tool: `runSync([\"eval\", \"1 + 2\"])`,\n"
+            + "`await evaluate(expr, { vars })`, `await processTemplate(template, { output })`.\n\n" + ThToolDocs.help();
     }
 
     static String examples() {

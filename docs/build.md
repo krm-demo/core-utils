@@ -26,9 +26,9 @@ reports, a stale JavaDoc) gets into the result. Without it Gradle rebuilds only 
 usually right; use `clean build` before you trust a result, and after switching branches or updating Gradle.
 
 A local build leaves out the four modules of Gradle and Maven plugins (th-tool and cu-reports), `th-tool-python` (it
-needs Python and PyPI) and the CycloneDX SBOMs (their plugin is on the Gradle Plugin Portal only), and its JavaDoc does
+needs Python and PyPI), `th-tool-node` (it needs Node.js) and the CycloneDX SBOMs (their plugin is on the Gradle Plugin Portal only), and its JavaDoc does
 not link to docs.oracle.com, so it works on a corporate laptop too ([behind a corporate proxy?](corporate-laptop.md));
-`-Pcu.plugins=true` adds the plugins, `-Pcu.python=true` the Python package, `-Pcu.sbom=true` the SBOMs. CI
+`-Pcu.plugins=true` adds the plugins, `-Pcu.python=true` the Python package, `-Pcu.node=true` the npm package, `-Pcu.sbom=true` the SBOMs. CI
 (`CI=true`, set by GitHub Actions) builds everything: `CI=true ./gradlew clean build` is the build of CI on your machine.
 
 `build` does the same as the workflow [`build`](../.github/workflows/build.yml) on every pull request. For every

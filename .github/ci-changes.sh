@@ -21,9 +21,9 @@ fast_file() {
   case $1 in
     # generated sections, checked word for word by ThToolDocsTest (./gradlew :th-tool:updateDocs)
     th-tool/README.md|docs/jbang-installation.md|docs/th-tool-everywhere.md|docs/ansi-escape-sequences.md) return 1 ;;
-    # inputs of tests, of the gallery and of the sites; the skill of th-tool has evals; the README of th-tool-python
-    # is the page of its package, which pip install reads (pyproject.toml)
-    site/*|skills/*|examples/th-tool/*|th-tool-python/*|*/src/*|.github/*) return 1 ;;
+    # inputs of tests, of the gallery and of the sites; the skill of th-tool has evals; the READMEs of th-tool-python
+    # and th-tool-node are the pages of their packages (pip install and npm pack read them)
+    site/*|skills/*|examples/th-tool/*|th-tool-python/*|th-tool-node/*|*/src/*|.github/*) return 1 ;;
     *.md) return 0 ;;
   esac
   return 1

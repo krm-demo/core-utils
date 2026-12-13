@@ -127,6 +127,20 @@ pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=t
 It runs a th-tool installed in one of the ways above: the native binary, or `TH_TOOL_BIN` set to the path of any
 executable of th-tool. A shell alias is not a command that Python can see.
 
+### From Node.js
+
+The npm package [th-tool](../th-tool-node/README.md) does the same for Node.js 18+ (ES module or `require`, with
+TypeScript types): `await evaluate("1 + 2 * 3")`, `await processTemplate("page.html.th", { vars })`, `runSync([...])`
+for any command line. `npm install th-tool` works once its channel on npm is live; until then, from a checkout of a
+release tag:
+
+```bash
+git clone --depth 1 --branch <version> https://github.com/krm-demo/core-utils.git
+npm install ./core-utils/th-tool-node
+```
+
+It runs a th-tool installed in one of the ways above, or `TH_TOOL_BIN`, like the Python package.
+
 ## Where th-tool comes from
 
 - **Maven Central only.** The alias says `io.github.krm-demo:th-tool:RELEASE`, with no other repository, so JBang
