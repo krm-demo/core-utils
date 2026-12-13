@@ -92,9 +92,9 @@
   <a class="krm-page" href="./">main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-13 (Sun) 02:58 UTC by GitHub Actions, run 49057675010">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/49057675010">2026-12-13 Sun</a>
-  <span>02:58 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/6358328f0063697d7d0a38b0ce930b7f96a877c6">6358328f</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-13 (Sun) 05:41 UTC by GitHub Actions, run 49072217568">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/49072217568">2026-12-13 Sun</a>
+  <span>05:41 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/313dd971e42ae0a23271074760e4dc08ab7df01c">313dd971</a></span></span></span>
 </div></header>
 
 <nav class="top"><div class="wrap">
@@ -115,7 +115,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.52-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/6358328f0063697d7d0a38b0ce930b7f96a877c6">commit 6358328f</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/313dd971e42ae0a23271074760e4dc08ab7df01c">commit 313dd971</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="th-tool/demo/">Demo tests</a>
@@ -502,6 +502,15 @@ th.eval(&quot;1 + 2 * 3&quot;).text                                   # '7'
 th.eval('cu.latex(&quot;x^2 - 1&quot;).svg()')                        # the formula, as a picture in Jupyter
 th.eval(&quot;person&quot;, format=&quot;yaml&quot;, vars={&quot;person&quot;: {&quot;name&quot;: &quot;Ann&quot;, &quot;age&quot;: 7}}).text
 th.process(&quot;page.html.th&quot;, output=&quot;page.html&quot;, vars={&quot;items&quot;: [1, 2, 3]})
+</code></pre>
+<p><strong>From Node.js</strong>, the npm package <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool-node/README.md">th-tool</a> does the same, as an ES module or with <code>require</code>,
+with TypeScript types:</p>
+<pre><code class="language-js">// npm install ./core-utils/th-tool-node   (a checkout of a release tag; npm install th-tool once its channel is live)
+import { evaluate, processTemplate, runSync } from &quot;th-tool&quot;;
+(await evaluate(&quot;1 + 2 * 3&quot;)).text;                                 // '7'
+(await evaluate(&quot;person&quot;, { format: &quot;yaml&quot;, vars: { person: { name: &quot;Ann&quot;, age: 7 } } })).text;
+await processTemplate(&quot;page.html.th&quot;, { output: &quot;page.html&quot;, vars: { items: [1, 2, 3] } });
+runSync([&quot;--version&quot;]).stdout;
 </code></pre>
 <p>Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
 <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md#install">th-tool/README.md, Install</a>. Every step, with what each command prints:
