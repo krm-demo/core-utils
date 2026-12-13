@@ -1,0 +1,121 @@
+# Upgrading core-utils and th-tool
+
+[← core-utils](../README.md) · [th-tool](../th-tool/README.md) · [native binaries](https://github.com/krm-demo/th-tool-native)
+
+One release of core-utils reaches many places: Maven Central, the native binaries, Homebrew, Scoop, apt, dnf, PyPI,
+npm. This page says how a new version gets to each of them, and what you do to move to it.
+
+## How a new version travels
+
+| Step | Where | When, after the public release |
+|---|---|---|
+| 1 | [Maven Central](https://central.sonatype.com/artifact/io.github.krm-demo/th-tool/versions): the jars, the Gradle and Maven plugins; a [GitHub release](https://github.com/krm-demo/core-utils/releases) with signed assets | minutes |
+| 2 | [th-tool-native](https://github.com/krm-demo/th-tool-native/releases): the native binaries for 5 systems | within about an hour |
+| 3 | Homebrew, Scoop, apt, dnf, PyPI, npm: each channel packs the binaries of step 2 | shortly after step 2 |
+
+Each step happens by itself; nobody uploads anything by hand. Until the last step is done, the channels can serve
+different versions for a while. `scripts/sync-status.sh` in th-tool-native prints the newest version on Maven Central
+next to what Homebrew, Scoop, apt and dnf serve (PyPI and npm are being added), and an hourly check reports a channel
+that is still behind after 3 hours.
+
+**To hear about new versions:** **Watch → Custom → Releases** on this repository (step 1), on th-tool-native (step 2),
+or on the channel repository you use: each publishes a release `th-tool-<version>` when that version reaches it.
+
+**A published version never changes.** Maven Central, PyPI and npm do not let anyone replace a file. A broken release
+is fixed by the next version, not by overwriting this one; read the release notes before you move to a new version.
+
+## Which version do I have?
+
+| You use | Ask it |
+|---|---|
+| the command `th-tool` (any way of installing) | `th-tool --version`: its first line says `native binary` for the native binary, nothing like it for the JVM |
+| Python | `python -m th_tool --version` |
+| Node.js | `npx th-tool --version` |
+| a Gradle or Maven build | the version in your build file |
+
+## Upgrade, way by way
+
+### The Java library and the build plugins
+
+Change the version in your build file: the dependency `io.github.krm-demo:core-utils`, the Gradle plugins
+`io.github.krm-demo.th-tool` and `io.github.krm-demo.cu-reports`, the Maven plugins `th-tool-maven-plugin` and
+`cu-reports-maven-plugin`. Dependabot and Renovate open these pull requests for you.
+
+### JBang (alias or `jbang app install`)
+
+JBang remembers the version it found the first time and does not ask Maven Central again. After a new release:
+
+```bash
+jbang --fresh th-tool@krm-demo/core-utils --version          # the alias: asks Maven Central once more
+jbang app install --force th-tool@krm-demo/core-utils        # the installed command
+```
+
+For scripts and CI that must not change by themselves, name the version:
+`jbang io.github.krm-demo:th-tool:<version> --version`.
+
+### The GitHub Action
+
+`uses: krm-demo/core-utils/.github/actions/th-tool@main` runs the newest release on every run (input `version`,
+default `RELEASE`): a runner starts empty, so there is nothing to upgrade. For a workflow that must not change by
+itself, set `version: <version>`.
+
+### The native binary
+
+| Installed with | Upgrade |
+|---|---|
+| Homebrew | `brew update && brew upgrade krm-demo/native/th-tool` |
+| Scoop | `scoop update` then `scoop update th-tool` |
+| apt | `sudo apt update && sudo apt install --only-upgrade th-tool` |
+| dnf | `sudo dnf upgrade th-tool` |
+| `install.sh` | run the same `curl ... install.sh \| sh` again |
+| an archive unpacked by hand | download the new one from [th-tool-native releases](https://github.com/krm-demo/th-tool-native/releases) |
+
+The apt and dnf repositories keep the last 3 versions, so a recent older version stays installable for a while.
+
+### Python: `pip`
+
+```bash
+pip install -U th-tool               # in the virtual environment you use
+```
+
+With a pinned version (`th-tool==21.51.2` in `requirements.txt`), change the pin. The wheel brings its own native
+binary, so upgrading the package upgrades th-tool too. Two things decide which th-tool actually runs:
+
+- `TH_TOOL_BIN`, when set, wins: then that file's version runs, whatever the package's version is;
+- a th-tool from Homebrew or apt is used only when the package has no binary of its own; `pip` does not upgrade it.
+
+`th.find_binary()` tells which file runs.
+
+### Node.js: `npm`
+
+The npm package follows the same chain (step 3). Once a version of `th-tool` is there:
+
+```bash
+npm install th-tool@latest           # in your project; or: npm update th-tool
+npx th-tool@latest --version         # npx without @latest may keep an older copy in its cache
+```
+
+The package for your system (`@krm-demo/th-tool-<target>`) comes with it, always at exactly the same version.
+`TH_TOOL_BIN` wins here too.
+
+### Jupyter notebooks (`.ipynb`)
+
+- **Colab** starts every session on a fresh machine, and the first cell of the notebooks installs `th-tool` from
+  PyPI: you get the newest release each time, unless the notebook pins a version.
+- **Your own Jupyter**: `%pip install -U th-tool` in a cell, then **restart the kernel**, so Python loads the new
+  package.
+- **Saved pictures** in a notebook come from the version that last ran it. Run the notebook again to see what the new
+  version draws.
+
+## For the maintainers: after each release
+
+- The chain runs by itself (release bot): do not start the workflows of th-tool-native or of the channels by hand.
+  Check `scripts/sync-status.sh` in th-tool-native when a channel seems late.
+- **Notebooks with saved outputs** follow a release on purpose, not by themselves:
+  - the gallery notebook here (`examples/th-tool/notebooks/`) is checked against its saved outputs by
+    `notebookTest`; after an intended change of what th-tool draws, `./gradlew :th-tool-python:updateNotebook`
+    saves the new ones;
+  - the notebooks of krm-demo.org pin `th-tool==<version>` in their `requirements.txt`; raise the pin and run them
+    again to show a new version there.
+- Release notes that change behaviour or output deserve a line in the GitHub release: the people who pin a version
+  read them before they move.

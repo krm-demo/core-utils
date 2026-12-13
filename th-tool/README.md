@@ -152,6 +152,8 @@ It runs a th-tool installed in one of the ways above, or `TH_TOOL_BIN`, like the
   [new release](https://github.com/krm-demo/core-utils/releases/latest), ask again once:
   `jbang --fresh th-tool@krm-demo/core-utils --version` (and `jbang app install --force th-tool@krm-demo/core-utils`
   for the installed command).
+- **Upgrading** every way of installing (JBang, the native binary, `pip`, `npm`, notebooks, the GitHub Action):
+  [docs/upgrading.md](../docs/upgrading.md).
 - **An exact version**, for scripts and CI that must not change by themselves:
   `jbang io.github.krm-demo:th-tool:21.32.1 --version`. The versions are on
   [Maven Central](https://central.sonatype.com/artifact/io.github.krm-demo/th-tool/versions).
