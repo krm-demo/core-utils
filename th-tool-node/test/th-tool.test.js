@@ -47,12 +47,28 @@ describe("run", () => {
     assert.throws(() => th.runSync("--version"), /array of strings/);
   });
 
+  // a replay that waits 30 s: on the JVM and as a native binary (which ends itself on SIGTERM, exit code 143)
+  function slow() {
+    const dir = tempDir("slow");
+    fs.writeFileSync(path.join(dir, "slow.cast"), '{"version": 2}\n[30.0, "o", "late\\r\\n"]\n');
+    return { args: ["replay", "slow.cast"], cwd: dir };
+  }
+
   test("a timeout stops th-tool", async () => {
-    await assert.rejects(th.run(["--version"], { timeout: 1 }), (error) => {
+    const { args, cwd } = slow();
+    const started = Date.now();
+    await assert.rejects(th.run(args, { cwd, timeout: 2000 }), (error) => {
       assert.ok(error instanceof th.ThToolError);
-      assert.match(error.message, /stopped .* after 1 ms/);
+      assert.equal(error.message, "th-tool was stopped after 2000 ms (the timeout)");
       return true;
     });
+    assert.ok(Date.now() - started < 20000);
+  });
+
+  test("a timeout stops th-tool, without a Promise too", () => {
+    const { args, cwd } = slow();
+    assert.throws(() => th.runSync(args, { cwd, timeout: 2000 }),
+      /^ThToolError: th-tool was stopped after 2000 ms \(the timeout\)$/);
   });
 });
 
@@ -116,7 +132,8 @@ describe("evaluate", () => {
         if (value === undefined) delete process.env[key]; else process.env[key] = value;
       }
     }
-    assert.deepEqual(fs.readdirSync(mine), []);
+    // th-tool itself may keep files there (th-tool-logs on Windows): only the variable files count
+    assert.deepEqual(fs.readdirSync(mine).filter((name) => name.startsWith("th-tool-vars-")), []);
   });
 
   test("a variable is an object or an array", () => {

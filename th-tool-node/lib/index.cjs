@@ -55,14 +55,23 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 function run(args, options = {}) {
   const started = start(args, options);
   return new Promise((resolve, reject) => {
-    const child = childProcess.spawn(started.file, started.args, started.options);
+    const { timeout, ...spawnOptions } = started.options;
+    const child = childProcess.spawn(started.file, started.args, spawnOptions);
+    // the timeout by hand: the native binary ends itself on SIGTERM (exit code 143), with no signal to see
+    let timedOut = false;
+    const timer = timeout > 0 ? setTimeout(() => { timedOut = true; child.kill(); }, timeout) : null;
     const stdout = [];
     const stderr = [];
     child.stdout.on("data", (chunk) => stdout.push(chunk));
     child.stderr.on("data", (chunk) => stderr.push(chunk));
-    child.on("error", (error) => reject(notStarted(error, started.command)));
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(notStarted(error, started.command));
+    });
     child.on("close", (code, signal) => {
+      clearTimeout(timer);
       const done = completed(started.command, code, signal, Buffer.concat(stdout), Buffer.concat(stderr));
+      done.timedOut = timedOut;
       settle(done, options, resolve, reject);
     });
     child.stdin.on("error", () => {});  // th-tool may exit before it reads everything
@@ -84,10 +93,13 @@ function runSync(args, options = {}) {
     input: options.input === undefined ? "" : Buffer.from(String(options.input), "utf8"),
     maxBuffer: 1024 * 1024 * 1024,
   });
-  if (done.error) {
+  const timedOut = Boolean(done.error && done.error.code === "ETIMEDOUT");
+  if (done.error && !timedOut) {
     throw notStarted(done.error, started.command);
   }
-  const result = completed(started.command, done.status, done.signal, done.stdout, done.stderr);
+  const result = completed(started.command, done.status, done.signal, done.stdout || Buffer.alloc(0),
+    done.stderr || Buffer.alloc(0));
+  result.timedOut = timedOut;
   let value;
   settle(result, options, (ok) => { value = ok; }, (error) => { throw error; });
   return value;
@@ -127,9 +139,13 @@ function completed(command, code, signal, stdout, stderr) {
 }
 
 function settle(done, options, resolve, reject) {
-  if (done.signal) {
-    reject(new ThToolError(`th-tool was stopped (${done.signal})${options.timeout ? ` after ${options.timeout} ms` : ""}`,
+  const timedOut = done.timedOut;
+  delete done.timedOut;
+  if (timedOut) {
+    reject(new ThToolError(`th-tool was stopped after ${options.timeout} ms (the timeout)`,
       done.exitCode, done.stderr, done.command));
+  } else if (done.signal) {
+    reject(new ThToolError(`th-tool was stopped (${done.signal})`, done.exitCode, done.stderr, done.command));
   } else if (options.check !== false && done.exitCode !== 0) {
     reject(failure(done));
   } else {
