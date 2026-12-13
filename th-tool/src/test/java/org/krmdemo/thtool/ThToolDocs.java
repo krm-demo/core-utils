@@ -114,8 +114,9 @@ public final class ThToolDocs {
     }
 
     /**
-     * @return every example in each of its forms: the command line, JBang, a GitHub workflow, Gradle and Maven;
-     * the tests of the plugins run the Gradle and Maven forms ({@code exampleN})
+     * @return every example in each of its forms: the command line, JBang, a GitHub workflow, Gradle, Maven, Python and
+     * JavaScript; the tests of the plugins run the Gradle and Maven forms ({@code exampleN}), the tests of th-tool-python
+     * and th-tool-node the Python and JavaScript forms
      */
     static String everywhere() {
         StringBuilder sb = new StringBuilder();
@@ -135,7 +136,7 @@ public final class ThToolDocs {
                     .append(" | jbang th-tool@krm-demo/core-utils ").append(ex.argsLine()).append("\n```\n\n</details>\n");
                 continue;
             }
-            sb.append("```\n\n<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>\n\n");
+            sb.append("```\n\n<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>\n\n");
             if (!ex.setup().isEmpty()) {
                 sb.append("First the files it reads (in a shell, or check them in):\n\n```bash\n")
                     .append(ex.setup()).append("\n```\n\n");
@@ -155,6 +156,8 @@ public final class ThToolDocs {
             }
             sb.append("    </args>\n  </configuration>\n</execution>\n```\n\n");
             sb.append("Python ([th-tool-python](../th-tool-python/README.md)):\n\n```python\n").append(python(ex))
+                .append("```\n\n");
+            sb.append("JavaScript ([th-tool-node](../th-tool-node/README.md)):\n\n```js\n").append(javascript(ex))
                 .append("```\n\n</details>\n");
         }
         return sb.toString();
@@ -175,8 +178,23 @@ public final class ThToolDocs {
     }
 
     /**
+     * @param ex an example that does not read a pipe
+     * @return it as JavaScript (an ES module) with the npm package th-tool (th-tool-node), which its tests run
+     * ({@code th-tool-node/test/examples.json})
+     */
+    static String javascript(ThToolExamples.Example ex) {
+        String call = "runSync([" + ex.args().stream().map(ThToolDocs::pythonString)
+            .collect(java.util.stream.Collectors.joining(", ")) + "])";
+        String line = ex.output().isEmpty() && ex.file() != null
+            ? call + ";  // writes " + ex.file()
+            : "process.stdout.write(" + call + ".stdout);";
+        return "import { runSync } from \"th-tool\";\n" + line + "\n";
+    }
+
+    /**
      * @param text any text
-     * @return a Python string literal of it: in double quotes, or in single quotes when it has double quotes only
+     * @return a Python string literal of it: in double quotes, or in single quotes when it has double quotes only;
+     * the same text is a string literal of JavaScript too
      */
     static String pythonString(String text) {
         char quote = text.indexOf('"') >= 0 && text.indexOf('\'') < 0 ? '\'' : '"';
@@ -198,11 +216,30 @@ public final class ThToolDocs {
     /** the examples for the tests of th-tool-python, which run the Python form of each one */
     public static final Path PYTHON_EXAMPLES = Path.of("th-tool-python/tests/examples.json");
 
+    /** the examples for the tests of th-tool-node, which run the JavaScript form of each one */
+    public static final Path NODE_EXAMPLES = Path.of("th-tool-node/test/examples.json");
+
     /**
-     * @return every example as JSON: the command, the files it needs (setup), the arguments of th-tool, what it prints
-     * ({@code output}, or the regular expression {@code check}) and the file it writes
+     * @return every example as JSON for the tests of th-tool-python, with its Python form
      */
     static String pythonExamples() {
+        return examplesJson("python", ThToolDocs::python);
+    }
+
+    /**
+     * @return every example as JSON for the tests of th-tool-node, with its JavaScript form
+     */
+    static String nodeExamples() {
+        return examplesJson("javascript", ThToolDocs::javascript);
+    }
+
+    /**
+     * @param field the name of the field with the code
+     * @param code the example in that language
+     * @return every example as JSON: the command, the files it needs (setup), the arguments of th-tool, the code, what
+     * it prints ({@code output}, or the regular expression {@code check}) and the file it writes
+     */
+    static String examplesJson(String field, java.util.function.Function<ThToolExamples.Example, String> code) {
         List<Map<String, Object>> all = new java.util.ArrayList<>();
         int n = 0;
         for (ThToolExamples.Example ex : ThToolExamples.ALL) {
@@ -212,7 +249,7 @@ public final class ThToolDocs {
             item.put("piped", ex.piped());
             item.put("setup", ex.setup());
             item.put("args", ex.args());
-            item.put("python", python(ex));
+            item.put(field, code.apply(ex));
             item.put("output", ex.output());
             item.put("check", ex.check());
             item.put("file", ex.file());
@@ -270,6 +307,7 @@ public final class ThToolDocs {
         docs.putAll(SkinPictures.pictures());
         docs.putAll(SkillDocs.files());
         docs.put(PYTHON_EXAMPLES, pythonExamples());
+        docs.put(NODE_EXAMPLES, nodeExamples());
         return docs;
     }
 

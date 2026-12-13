@@ -28,3 +28,6 @@ out/
 # Python bytecode (th-tool-python)
 __pycache__/
 *.pyc
+
+# npm (th-tool-node installs into its build/ only)
+node_modules/

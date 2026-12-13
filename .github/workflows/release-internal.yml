@@ -45,6 +45,11 @@ jobs:
         with:
           python-version: '3.13'
 
+      # th-tool-node (cu.node, on in CI): node --test against th-tool on the JVM, the package packed and installed by npm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
       # The tests of the plugins run Maven and Gradle TestKit with dependency caches of their own: kept between runs,
       # so a build does not download them from Maven Central every time (which once answered 429 Too Many Requests)
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0

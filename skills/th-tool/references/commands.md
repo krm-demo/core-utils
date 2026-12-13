@@ -4,7 +4,8 @@
 
 Word for word what `th-tool --help` and `th-tool COMMAND --help` print. From Python the same command lines
 go through the package th-tool (`import th_tool as th`): `th.run("eval", "1 + 2")`, `th.eval(expr, vars=...)`,
-`th.process(template, output=...)`.
+`th.process(template, output=...)`; from Node.js the npm package th-tool: `runSync(["eval", "1 + 2"])`,
+`await evaluate(expr, { vars })`, `await processTemplate(template, { output })`.
 
 <details open><summary><code>th-tool --help</code></summary>
 

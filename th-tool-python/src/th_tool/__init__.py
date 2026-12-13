@@ -160,7 +160,8 @@ class Result:
 def _kind_of(name: Optional[str], text: str) -> str:
     """svg, html or text: by the name (a format like yaml-svg, a file like page.html), else by the start of the text.
 
-    Keep in step with ThToolClipboard.kindOf (th-tool), which decides the same for --clip-as=auto.
+    Keep in step with ThToolClipboard.kindOf (th-tool), which decides the same for --clip-as=auto, and with kindOf of
+    th-tool-node.
     """
     lower = (name or "").lower()
     if lower.endswith((".html", ".htm", "-html")):

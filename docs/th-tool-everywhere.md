@@ -1,11 +1,11 @@
-# th-tool everywhere: the command line, JBang, a GitHub workflow, Gradle, Maven, Python
+# th-tool everywhere: the command line, JBang, a GitHub workflow, Gradle, Maven, Python, JavaScript
 
 [← th-tool](../th-tool/README.md) · [core-utils](../README.md) ·
 [Native binaries](https://github.com/krm-demo/th-tool-native) · [Templates and `cu` in detail](th-tool.md)
 
-th-tool takes the same command line wherever it runs. Below, each example of `th-tool --help` is shown in all six
-forms. The Gradle, Maven and Python forms are tested too: the tests of the plugins and of th-tool-python run every one
-of them and check what it prints, as `ThToolExamplesIT` does for the command line.
+th-tool takes the same command line wherever it runs. Below, each example of `th-tool --help` is shown in all seven
+forms. The Gradle, Maven, Python and JavaScript forms are tested too: the tests of the plugins, of th-tool-python and of
+th-tool-node run every one of them and check what it prints, as `ThToolExamplesIT` does for the command line.
 
 ## Set up once
 
@@ -17,6 +17,7 @@ of them and check what it prints, as `ThToolExamplesIT` does for the command lin
 | **Gradle** | `plugins { id("io.github.krm-demo.th-tool") version "<version>" }` and `repositories { mavenCentral() }` | `gradle thTool --args="eval '1 + 2'"`, or a task `ThTool` with `args("eval", "1 + 2")` |
 | **Maven** | the plugin `io.github.krm-demo:th-tool-maven-plugin:<version>` in `pom.xml` (below) | `mvn th-tool:run -Dth-tool.args="eval '1 + 2'"`, or an execution with `<args>` |
 | **Python** | the package `th-tool` (below), and th-tool itself as for the command line | `th.run("eval", "1 + 2")`, or `th.eval("1 + 2")` |
+| **JavaScript** | the npm package `th-tool` (below), and th-tool itself as for the command line | `runSync(["eval", "1 + 2"])`, or `await evaluate("1 + 2")` |
 
 JBang keeps the newest version it saw for up to a day: right after a release, `jbang --fresh th-tool@krm-demo/core-utils --version`
 takes the new one ([more](../th-tool/README.md#where-th-tool-comes-from)).
@@ -121,6 +122,28 @@ th.process("page.html.th", output="page.html", vars={"items": [1, 2, 3]})
 shows as SVG or HTML. A failure raises `ThToolError` with the exit code and the message of th-tool. More:
 [th-tool-python/README.md](../th-tool-python/README.md).
 
+### JavaScript
+
+The npm package [th-tool](../th-tool-node/README.md) runs the command `th-tool` the same way (`TH_TOOL_BIN`, the
+native package `@krm-demo/th-tool-<platform>` of the npm channel, `PATH`), from Node.js 18+, as an ES module or with
+`require`. `npm install th-tool` works once its channel on npm is live; until then, from a checkout of this repository:
+
+```bash
+npm install /path/to/core-utils/th-tool-node
+```
+
+```js
+import { evaluate, processTemplate, runSync } from "th-tool";
+runSync(["eval", "1 + 2"]).stdout;              // any command line of th-tool, one argument each: '3\n'
+(await evaluate("person.name", { vars: { person: { name: "Ann" } } })).text;   // 'Ann'
+(await evaluate('cu.latex("x^2 - 1").svg()')).kind;                          // 'svg'
+await processTemplate("page.html.th", { output: "page.html", vars: { items: [1, 2, 3] } });
+```
+
+`run` and `runSync` give the finished process (`stdout`, `stderr`, `exitCode`); `evaluate` and `processTemplate` (and
+their `...Sync` forms) a `Result` with the text and its kind (`svg`, `html` or `text`). A failure throws `ThToolError`
+with the exit code and the message of th-tool. More: [th-tool-node/README.md](../th-tool-node/README.md).
+
 ## Examples
 
 Each example as on the command line, then (unfold it) in the other forms. The files an example reads are created by
@@ -134,7 +157,7 @@ $ th-tool eval '1 + 2 * 3'
 7
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -181,6 +204,13 @@ import th_tool as th
 print(th.run("eval", "1 + 2 * 3").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "1 + 2 * 3"]).stdout);
+```
+
 </details>
 
 ### 2. Text with an environment variable ("world" when USER is not set)
@@ -190,7 +220,7 @@ $ th-tool eval '"Hello, " + cu.env("USER", "world") + "."'
 Hello, ann.
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -237,6 +267,13 @@ import th_tool as th
 print(th.run("eval", '"Hello, " + cu.env("USER", "world") + "."').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", '"Hello, " + cu.env("USER", "world") + "."']).stdout);
+```
+
 </details>
 
 ### 3. An environment variable
@@ -246,7 +283,7 @@ $ th-tool eval cu.env.HOME
 /home/ann
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -293,6 +330,13 @@ import th_tool as th
 print(th.run("eval", "cu.env.HOME").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "cu.env.HOME"]).stdout);
+```
+
 </details>
 
 ### 4. The items of PATH, one per line
@@ -305,7 +349,7 @@ $ th-tool eval 'cu.env.PATH.split(cu.sys["path.separator"])'
 /bin
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -352,6 +396,13 @@ import th_tool as th
 print(th.run("eval", 'cu.env.PATH.split(cu.sys["path.separator"])').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", 'cu.env.PATH.split(cu.sys["path.separator"])']).stdout);
+```
+
 </details>
 
 ### 5. The items of PATH as a YAML sequence
@@ -364,7 +415,7 @@ $ th-tool eval --format yaml 'cu.env.PATH.split(cu.sys["path.separator"])'
 - /bin
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -413,6 +464,13 @@ import th_tool as th
 print(th.run("eval", "--format", "yaml", 'cu.env.PATH.split(cu.sys["path.separator"])').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--format", "yaml", 'cu.env.PATH.split(cu.sys["path.separator"])']).stdout);
+```
+
 </details>
 
 ### 6. The items of PATH as a JSON array
@@ -427,7 +485,7 @@ $ th-tool eval --format json 'cu.env.PATH.split(cu.sys["path.separator"])'
 ]
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -476,6 +534,13 @@ import th_tool as th
 print(th.run("eval", "--format", "json", 'cu.env.PATH.split(cu.sys["path.separator"])').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--format", "json", 'cu.env.PATH.split(cu.sys["path.separator"])']).stdout);
+```
+
 </details>
 
 ### 7. A few environment variables as YAML
@@ -487,7 +552,7 @@ user: ann
 shell: /bin/bash
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -536,6 +601,13 @@ import th_tool as th
 print(th.run("eval", "--format", "yaml", '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--format", "yaml", '#{"home": cu.env.HOME, "user": cu.env("USER", "nobody"), "shell": cu.env("SHELL", "none")}']).stdout);
+```
+
 </details>
 
 ### 8. System properties as JSON: path lists of cu.sys and cu.env are arrays (--no-split-paths: strings)
@@ -550,7 +622,7 @@ $ th-tool eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
 }
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -601,6 +673,13 @@ import th_tool as th
 print(th.run("eval", "--only", '$["java.class.path"]', "--only", '$["os.name"]', "cu.sys").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--only", '$["java.class.path"]', "--only", '$["os.name"]', "cu.sys"]).stdout);
+```
+
 </details>
 
 ### 9. System properties of the JVM
@@ -610,7 +689,7 @@ $ th-tool eval 'cu.sys["java.version"] + " on " + cu.sys["os.name"]'
 25.0.1 on Linux
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -657,6 +736,13 @@ import th_tool as th
 print(th.run("eval", 'cu.sys["java.version"] + " on " + cu.sys["os.name"]').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", 'cu.sys["java.version"] + " on " + cu.sys["os.name"]']).stdout);
+```
+
 </details>
 
 ### 10. A LaTeX formula as plain text
@@ -666,7 +752,7 @@ $ th-tool eval 'cu.latex("x^2 - 1")'
 x² − 1
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -713,6 +799,13 @@ import th_tool as th
 print(th.run("eval", 'cu.latex("x^2 - 1")').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", 'cu.latex("x^2 - 1")']).stdout);
+```
+
 </details>
 
 ### 11. A LaTeX formula as plain text (a LaTeX backslash is written twice)
@@ -722,7 +815,7 @@ $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
 e^(iπ) + 1 = 0
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -769,6 +862,13 @@ import th_tool as th
 print(th.run("eval", 'cu.latex("e^{i\\\\pi} + 1 = 0")').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", 'cu.latex("e^{i\\\\pi} + 1 = 0")']).stdout);
+```
+
 </details>
 
 ### 12. A map and a list as JSON (colored on a terminal)
@@ -784,7 +884,7 @@ $ th-tool eval --format json '#{"name": "Ann", "langs": {"Java", "Kotlin"}}'
 }
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -833,6 +933,13 @@ import th_tool as th
 print(th.run("eval", "--format", "json", '#{"name": "Ann", "langs": {"Java", "Kotlin"}}').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--format", "json", '#{"name": "Ann", "langs": {"Java", "Kotlin"}}']).stdout);
+```
+
 </details>
 
 ### 13. The runtime (Java, OS, host, CI) as YAML
@@ -846,7 +953,7 @@ javaVersion: 25.0.1+8-LTS
 ...
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -895,6 +1002,13 @@ import th_tool as th
 print(th.run("eval", "--format", "yaml", "cu.rt").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--format", "yaml", "cu.rt"]).stdout);
+```
+
 </details>
 
 ### 14. The same without colors (also when NO_COLOR is set, or the output is not a terminal)
@@ -905,7 +1019,7 @@ name: Ann
 age: 7
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -956,6 +1070,13 @@ import th_tool as th
 print(th.run("--color", "never", "eval", "--format", "yaml", '#{"name": "Ann", "age": 7}').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["--color", "never", "eval", "--format", "yaml", '#{"name": "Ann", "age": 7}']).stdout);
+```
+
 </details>
 
 ### 15. A YAML picture: SVG, the same in every browser and on GitHub
@@ -965,7 +1086,7 @@ $ th-tool eval --format yaml-svg --output person.svg '#{"name": "Ann", "age": 7}
 wrote person.svg
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -1016,6 +1137,13 @@ import th_tool as th
 th.run("eval", "--format", "yaml-svg", "--output", "person.svg", '#{"name": "Ann", "age": 7}')  # writes person.svg
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["eval", "--format", "yaml-svg", "--output", "person.svg", '#{"name": "Ann", "age": 7}']);  // writes person.svg
+```
+
 </details>
 
 ### 16. Colored JSON as an HTML page
@@ -1025,7 +1153,7 @@ $ th-tool eval --format json-html --output person.html '#{"name": "Ann", "age": 
 wrote person.html
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -1076,6 +1204,13 @@ import th_tool as th
 th.run("eval", "--format", "json-html", "--output", "person.html", '#{"name": "Ann", "age": 7}')  # writes person.html
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["eval", "--format", "json-html", "--output", "person.html", '#{"name": "Ann", "age": 7}']);  // writes person.html
+```
+
 </details>
 
 ### 17. Only what JsonPaths select (--except leaves it out)
@@ -1090,7 +1225,7 @@ $ th-tool eval --format json --only '$.name' --only '$.langs[0]' '#{"name": "Ann
 }
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -1143,6 +1278,13 @@ import th_tool as th
 print(th.run("eval", "--format", "json", "--only", "$.name", "--only", "$.langs[0]", '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "--format", "json", "--only", "$.name", "--only", "$.langs[0]", '#{"name": "Ann", "age": 7, "langs": {"Java", "Kotlin"}}']).stdout);
+```
+
 </details>
 
 ### 18. A picture with what a JsonPath selects highlighted
@@ -1152,7 +1294,7 @@ $ th-tool eval --format yaml-svg --output todo.svg --highlight '$.todo[?(@.done 
 wrote todo.svg
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -1205,6 +1347,13 @@ import th_tool as th
 th.run("eval", "--format", "yaml-svg", "--output", "todo.svg", "--highlight", "$.todo[?(@.done == false)].task", '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}')  # writes todo.svg
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["eval", "--format", "yaml-svg", "--output", "todo.svg", "--highlight", "$.todo[?(@.done == false)].task", '#{"todo": {#{"task": "build", "done": true}, #{"task": "deploy", "done": false}}}']);  // writes todo.svg
+```
+
 </details>
 
 ### 19. Where a name of cu comes from
@@ -1217,7 +1366,7 @@ cu.capitalize(...) picks by the arguments one of (earlier wins a tie):
 ...
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -1264,6 +1413,13 @@ import th_tool as th
 print(th.run("eval", 'cu.which("capitalize")').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", 'cu.which("capitalize")']).stdout);
+```
+
 </details>
 
 ### 20. Everything that cu has, with signatures
@@ -1275,7 +1431,7 @@ cu: 635 function names from 41 utility classes
 ...
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -1322,6 +1478,13 @@ import th_tool as th
 print(th.run("eval", "cu.help").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", "cu.help"]).stdout);
+```
+
 </details>
 
 ### 21. Render a template to the standard output
@@ -1331,7 +1494,7 @@ $ echo 'Hello, [(${cu.env("USER", "world")})]!' > hello.txt && th-tool process h
 Hello, ann!
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1384,6 +1547,13 @@ import th_tool as th
 print(th.run("process", "hello.txt").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["process", "hello.txt"]).stdout);
+```
+
 </details>
 
 ### 22. Render a template into a file
@@ -1393,7 +1563,7 @@ $ echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && th-to
 wrote page.html
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1448,6 +1618,13 @@ import th_tool as th
 th.run("process", "page.html.th", "--output", "page.html")  # writes page.html
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["process", "page.html.th", "--output", "page.html"]);  // writes page.html
+```
+
 </details>
 
 ### 23. A JSON file as the variable person
@@ -1457,7 +1634,7 @@ $ echo '{"name": "Ann"}' > person.json && th-tool --var-file person=person.json 
 Ann
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1512,6 +1689,13 @@ import th_tool as th
 print(th.run("--var-file", "person=person.json", "eval", "person.name").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["--var-file", "person=person.json", "eval", "person.name"]).stdout);
+```
+
 </details>
 
 ### 24. A YAML file as the variable person
@@ -1521,7 +1705,7 @@ $ echo '{name: Ann, langs: [Java, Kotlin]}' > person.yaml && th-tool --var-file 
 Kotlin
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1576,6 +1760,13 @@ import th_tool as th
 print(th.run("--var-file", "person=person.yaml", "eval", "person.langs[1]").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["--var-file", "person=person.yaml", "eval", "person.langs[1]"]).stdout);
+```
+
 </details>
 
 ### 25. An XML file: attributes and elements are properties, repeated elements a list
@@ -1585,7 +1776,7 @@ $ echo '<person name="Ann"><lang>Java</lang><lang>Kotlin</lang></person>' > pers
 Ann: Kotlin
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1640,6 +1831,13 @@ import th_tool as th
 print(th.run("--var-file", "person=person.xml", "eval", 'person.name + ": " + person.lang[1]').stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["--var-file", "person=person.xml", "eval", 'person.name + ": " + person.lang[1]']).stdout);
+```
+
 </details>
 
 ### 26. A template with a JSON variable, into a directory (without .th)
@@ -1649,7 +1847,7 @@ $ echo '{"name": "Ann"}' > person.json && echo '<p>[(${person.name})]</p>' > car
 wrote public/card.html
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1706,6 +1904,13 @@ import th_tool as th
 th.run("process", "--var-file", "person=person.json", "--output", "public/", "card.html.th")  # writes public/card.html
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["process", "--var-file", "person=person.json", "--output", "public/", "card.html.th"]);  // writes public/card.html
+```
+
 </details>
 
 ### 27. Render a directory of templates into another one
@@ -1715,7 +1920,7 @@ $ mkdir -p site && echo '<h1>[(${cu.env("USER", "world")})]</h1>' > site/index.h
 rendered 1 and copied 0 files: site -> public
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1771,6 +1976,13 @@ import th_tool as th
 print(th.run("process-dir", "--input-dir", "site", "--output-dir", "public").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["process-dir", "--input-dir", "site", "--output-dir", "public"]).stdout);
+```
+
 </details>
 
 ### 28. Reconcile two data files: YAML with JSON, as data (the order of the properties does not matter)
@@ -1784,7 +1996,7 @@ $ echo '{name: Ann, langs: [Java]}' > a.yaml && echo '{"langs": ["Java", "Kotlin
 + - Kotlin
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1838,6 +2050,13 @@ import th_tool as th
 print(th.run("diff", "a.yaml", "b.json").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["diff", "a.yaml", "b.json"]).stdout);
+```
+
 </details>
 
 ### 29. The changes with their JsonPaths, the items of the list matched by their id
@@ -1847,7 +2066,7 @@ $ echo '[{id: 1, name: Ann}, {id: 2, name: Bob}]' > a.yaml && echo '[{id: 2, nam
 ~ $[?(@.id == 1)].name: "Ann" -> "Anna"
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1905,6 +2124,13 @@ import th_tool as th
 print(th.run("diff", "--format", "changes", "--match-by", "$=id", "a.yaml", "b.yaml").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["diff", "--format", "changes", "--match-by", "$=id", "a.yaml", "b.yaml"]).stdout);
+```
+
 </details>
 
 ### 30. Colored output (ANSI escape sequences) without the colors
@@ -1914,7 +2140,7 @@ $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool
 This is a red fragment of text
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -1967,6 +2193,13 @@ import th_tool as th
 print(th.run("ansi", "out.txt").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["ansi", "out.txt"]).stdout);
+```
+
 </details>
 
 ### 31. Colored output as a picture of a terminal window (SVG)
@@ -1976,7 +2209,7 @@ $ printf 'This is a \033[31mred fragment\033[39m of text\n' > out.txt && th-tool
 wrote out.svg
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -2033,6 +2266,13 @@ import th_tool as th
 th.run("ansi", "--title", "$ ./demo.sh", "--output", "out.svg", "out.txt")  # writes out.svg
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["ansi", "--title", "$ ./demo.sh", "--output", "out.svg", "out.txt"]);  // writes out.svg
+```
+
 </details>
 
 ### 32. Colored output as an HTML page, on a dark background
@@ -2042,7 +2282,7 @@ $ printf '\033[1;32mPASS\033[0m 12  \033[1;31mFAIL\033[0m 1  \033[38;5;208mSKIP\
 wrote tests.html
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -2099,6 +2339,13 @@ import th_tool as th
 th.run("ansi", "--theme", "dark", "--output", "tests.html", "tests.txt")  # writes tests.html
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["ansi", "--theme", "dark", "--output", "tests.html", "tests.txt"]);  // writes tests.html
+```
+
 </details>
 
 ### 33. A recording of asciinema (asciinema rec demo.cast) as an SVG that plays it back
@@ -2108,7 +2355,7 @@ $ printf '{"version": 2}\n[0.5, "o", "$ make\\r\\n"]\n[1.5, "o", "\\u001b[32mdon
 wrote demo.svg
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -2165,6 +2412,13 @@ import th_tool as th
 th.run("ansi", "--title", "$ make", "--output", "demo.svg", "demo.cast")  # writes demo.svg
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["ansi", "--title", "$ make", "--output", "demo.svg", "demo.cast"]);  // writes demo.svg
+```
+
 </details>
 
 ### 34. Colored output as an SVG whose lines appear one by one
@@ -2174,7 +2428,7 @@ $ printf '\033[32mPASS\033[0m 12\n\033[31mFAIL\033[0m 1\n' > tests.txt && th-too
 wrote tests.svg
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -2229,6 +2483,13 @@ Python ([th-tool-python](../th-tool-python/README.md)):
 ```python
 import th_tool as th
 th.run("ansi", "--typed", "0.5", "--output", "tests.svg", "tests.txt")  # writes tests.svg
+```
+
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["ansi", "--typed", "0.5", "--output", "tests.svg", "tests.txt"]);  // writes tests.svg
 ```
 
 </details>
@@ -2286,7 +2547,7 @@ one
 two
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -2341,6 +2602,13 @@ import th_tool as th
 print(th.run("replay", "demo.cast", "--speed", "2").stdout, end="")
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["replay", "demo.cast", "--speed", "2"]).stdout);
+```
+
 </details>
 
 ### 39. A built-in page: this JVM and its host
@@ -2350,7 +2618,7 @@ $ th-tool example runtime-info --output runtime-info.html
 wrote runtime-info.html
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -2399,6 +2667,13 @@ import th_tool as th
 th.run("example", "runtime-info", "--output", "runtime-info.html")  # writes runtime-info.html
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["example", "runtime-info", "--output", "runtime-info.html"]);  // writes runtime-info.html
+```
+
 </details>
 
 ### 40. Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes
@@ -2408,7 +2683,7 @@ $ echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><circle cx="
 wrote dot.html
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 First the files it reads (in a shell, or check them in):
 
@@ -2464,6 +2739,13 @@ import th_tool as th
 th.run("example", "svg-viewport", "dot.svg", "--output", "dot.html")  # writes dot.html
 ```
 
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["example", "svg-viewport", "dot.svg", "--output", "dot.html"]);  // writes dot.html
+```
+
 </details>
 
 ### 41. The version of th-tool and of Java
@@ -2475,7 +2757,7 @@ built at 2026-12-04T10:00:00Z
 Java 25.0.1+8-LTS (Eclipse Adoptium)
 ```
 
-<details><summary>JBang · GitHub workflow · Gradle · Maven · Python</summary>
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
 
 JBang:
 
@@ -2519,6 +2801,13 @@ Python ([th-tool-python](../th-tool-python/README.md)):
 ```python
 import th_tool as th
 print(th.run("--version").stdout, end="")
+```
+
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["--version"]).stdout);
 ```
 
 </details>

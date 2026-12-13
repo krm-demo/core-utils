@@ -9,14 +9,17 @@ Install th-tool: `brew`, `scoop`, `apt` or `dnf` (native binaries, see th-tool-n
 `jbang th-tool@krm-demo/core-utils --help`. Try it: `th-tool eval '1 + 2 * 3'` prints `7`.
 From Python: the package th-tool (`import th_tool as th`; `th.run`, `th.eval`, `th.process`), installed from the
 repository (`pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"`).
+From Node.js: the npm package th-tool (`import { run, evaluate, processTemplate } from "th-tool"`, and `...Sync`
+forms), installed from a checkout (`npm install ./core-utils/th-tool-node`) until its npm channel is live.
 
 ## Docs
 
 - [README](https://github.com/krm-demo/core-utils/blob/main/README.md): what core-utils is, how to get it
 - [th-tool README](https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md): install, every command and option with working examples, errors, the Java API
 - [th-tool-python](https://github.com/krm-demo/core-utils/blob/main/th-tool-python/README.md): th-tool from Python and Jupyter
+- [th-tool-node](https://github.com/krm-demo/core-utils/blob/main/th-tool-node/README.md): th-tool from Node.js and TypeScript
 - [th-tool and `cu` in detail](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md): templates, LaTeX in templates, plots
-- [th-tool everywhere](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md): the same examples on the command line, with JBang, in a GitHub workflow, Gradle, Maven and Python
+- [th-tool everywhere](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md): the same examples on the command line, with JBang, in a GitHub workflow, Gradle, Maven, Python and JavaScript
 - [JBang step by step](https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md): a JDK, JBang and th-tool, with the expected output of every step
 - [ANSI escape sequences](https://github.com/krm-demo/core-utils/blob/main/docs/ansi-escape-sequences.md): colored command output turned into SVG and HTML
 

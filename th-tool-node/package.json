@@ -1,0 +1,28 @@
+{
+  "name": "th-tool",
+  "version": "0.0.0-dev",
+  "description": "th-tool from Node.js: Thymeleaf templates and expressions, plots, LaTeX formulas, colored JSON and YAML",
+  "keywords": ["thymeleaf", "templates", "svg", "latex", "jupyter", "cli"],
+  "homepage": "https://github.com/krm-demo/core-utils/tree/main/th-tool-node",
+  "bugs": "https://github.com/krm-demo/core-utils/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krm-demo/core-utils.git",
+    "directory": "th-tool-node"
+  },
+  "license": "Apache-2.0",
+  "author": "krm-demo",
+  "type": "module",
+  "main": "./lib/index.cjs",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
+      "require": { "types": "./lib/index.d.cts", "default": "./lib/index.cjs" }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": { "th-tool": "bin/th-tool.js" },
+  "files": ["lib/", "bin/"],
+  "engines": { "node": ">=18" }
+}

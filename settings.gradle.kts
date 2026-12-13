@@ -3,7 +3,7 @@
 // (an Artifactory mirror, no direct access to Maven Central) see docs/corporate-laptop.md.
 //
 // A local build is the light one by default, a CI build (the variable CI=true, set by GitHub Actions) the full one:
-// locally the plugins, th-tool-python and the SBOMs are left out and JavaDoc does not link to docs.oracle.com;
+// locally the plugins, th-tool-python, th-tool-node and the SBOMs are left out and JavaDoc does not link to docs.oracle.com;
 // a property given here wins.
 //
 //   cu.repo.url=<url>        one Maven repository (an Artifactory "virtual" one) instead of Maven Central and the
@@ -14,6 +14,9 @@
 //                            org.gradlex.maven-plugin-development and the Maven API, which a mirror may lack
 //   cu.python=true|false     th-tool-python, the Python package of th-tool, and its tests (pytest in build/venv, against
 //                            th-tool on the JVM): they need Python 3.9+ and PyPI; -Pcu.python.cmd=<python> picks it
+//   cu.node=true|false       th-tool-node, the npm package of th-tool, and its tests (node --test against th-tool on
+//                            the JVM, the package packed and installed in build/npm-test): they need Node.js 18+ and
+//                            npm, no registry; -Pcu.node.cmd=<node> picks it
 //   cu.sbom=true|false       the CycloneDX SBOM of every library (<artifact>-<version>-cyclonedx.json/.xml): its plugin
 //                            org.cyclonedx.bom is on the Gradle Plugin Portal only, which a mirror may lack (build-logic)
 //   cu.version.<name>=<v>    another version of a library or plugin of gradle/libs.versions.toml, like
@@ -95,4 +98,8 @@ if (providers.gradleProperty("cu.plugins").getOrElse(onCi.toString()) != "false"
 // th-tool from Python (source only, tested on the JVM; pypi-native publishes it): like the plugins, only in CI by default
 if (providers.gradleProperty("cu.python").getOrElse(onCi.toString()) != "false") {
     include("th-tool-python")
+}
+// th-tool from Node.js (source only, tested on the JVM; npm-native publishes it): the same, only in CI by default
+if (providers.gradleProperty("cu.node").getOrElse(onCi.toString()) != "false") {
+    include("th-tool-node")
 }

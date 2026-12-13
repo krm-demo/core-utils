@@ -224,6 +224,18 @@ th.eval("person", format="yaml", vars={"person": {"name": "Ann", "age": 7}}).tex
 th.process("page.html.th", output="page.html", vars={"items": [1, 2, 3]})
 ```
 
+**From Node.js**, the npm package [th-tool](th-tool-node/README.md) does the same, as an ES module or with `require`,
+with TypeScript types:
+
+```js
+// npm install ./core-utils/th-tool-node   (a checkout of a release tag; npm install th-tool once its channel is live)
+import { evaluate, processTemplate, runSync } from "th-tool";
+(await evaluate("1 + 2 * 3")).text;                                 // '7'
+(await evaluate("person", { format: "yaml", vars: { person: { name: "Ann", age: 7 } } })).text;
+await processTemplate("page.html.th", { output: "page.html", vars: { items: [1, 2, 3] } });
+runSync(["--version"]).stdout;
+```
+
 Windows, updates, an exact version, a GitHub workflow, and what to do when a check fails:
 [th-tool/README.md, Install](th-tool/README.md#install). Every step, with what each command prints:
 [docs/jbang-installation.md](docs/jbang-installation.md).

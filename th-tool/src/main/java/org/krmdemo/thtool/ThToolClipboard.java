@@ -103,7 +103,9 @@ public final class ThToolClipboard {
      * @param as      what was asked for
      * @param name    the name of the output (a template without {@code .th}, a format), or {@code null}
      * @param content the content
-     * @return what the content goes on the clipboard as: by the name ({@code .html}, {@code .svg}), else by its start
+     * @return what the content goes on the clipboard as: by the name ({@code .html}, {@code .svg}), else by its start;
+     * the packages for Python and Node.js decide the kind of a result the same way ({@code _kind_of} in th-tool-python,
+     * {@code kindOf} in th-tool-node): keep the three in step
      */
     static As kindOf(As as, String name, String content) {
         if (as != null && as != As.AUTO) {

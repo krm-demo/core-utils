@@ -35,6 +35,7 @@ Check first whether it is installed: `th-tool --version`. If not, prefer a way t
 | GitHub workflow | `uses: krm-demo/core-utils/.github/actions/th-tool@main` with `args: <args>` |
 | Gradle, Maven | plugin `io.github.krm-demo.th-tool`, Maven plugin `io.github.krm-demo:th-tool-maven-plugin` |
 | Python | `pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"` (a release tag as `<version>`), then `import th_tool as th`: `th.run(...)`, `th.eval(...)`, `th.process(...)`; it runs an installed th-tool |
+| Node.js | `npm install ./core-utils/th-tool-node` from a checkout of a release tag (`npm install th-tool` once its channel is live), then `import { runSync, evaluate, processTemplate } from "th-tool"`; it runs an installed th-tool |
 
 Ask the user before installing anything. `jbang app install` and `jbang app setup` edit the shell startup files
 (`~/.zshrc`, `~/.bash_profile`): do not run them on your own.
@@ -162,6 +163,6 @@ Fix what the message says; `--debug` adds the stack trace.
 ## More
 
 - Templates and `cu` in detail: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md
-- The same examples in JBang, a GitHub workflow, Gradle, Maven and Python: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md
+- The same examples in JBang, a GitHub workflow, Gradle, Maven, Python and JavaScript: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md
 - The gallery, rendered: https://krm-demo.github.io/core-utils/main/gallery/
 - Demo tests, every picture next to its source: https://krm-demo.github.io/core-utils/main/th-tool/demo/
