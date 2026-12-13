@@ -15,7 +15,7 @@ npm. This page says how a new version gets to each of them, and what you do to m
 
 Each step happens by itself; nobody uploads anything by hand. Until the last step is done, the channels can serve
 different versions for a while. `scripts/sync-status.sh` in th-tool-native prints the newest version on Maven Central
-next to what Homebrew, Scoop, apt and dnf serve (PyPI and npm are being added), and an hourly check reports a channel
+next to what th-tool-native, Homebrew, Scoop, apt, dnf, PyPI and npm serve, and an hourly check reports a channel
 that is still behind after 3 hours.
 
 **To hear about new versions:** **Watch → Custom → Releases** on this repository (step 1), on th-tool-native (step 2),
@@ -67,7 +67,7 @@ itself, set `version: <version>`.
 | Scoop | `scoop update` then `scoop update th-tool` |
 | apt | `sudo apt update && sudo apt install --only-upgrade th-tool` |
 | dnf | `sudo dnf upgrade th-tool` |
-| `install.sh` | run the same `curl ... install.sh \| sh` again |
+| `install.sh` | run the same `curl ... install.sh \| sh` again (an exact version: `sh -s -- <version>`) |
 | an archive unpacked by hand | download the new one from [th-tool-native releases](https://github.com/krm-demo/th-tool-native/releases) |
 
 The apt and dnf repositories keep the last 3 versions, so a recent older version stays installable for a while.
