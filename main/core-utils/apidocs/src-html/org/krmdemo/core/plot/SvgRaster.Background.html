@@ -1496,233 +1496,236 @@
 <span class="source-line-no">1481</span><span id="line-1481">                         "radialGradient", "pattern", "marker", "mask", "filter" -&gt; {</span>
 <span class="source-line-no">1482</span><span id="line-1482">                        // not drawn by themselves</span>
 <span class="source-line-no">1483</span><span id="line-1483">                    }</span>
-<span class="source-line-no">1484</span><span id="line-1484">                    case "use" -&gt; {</span>
-<span class="source-line-no">1485</span><span id="line-1485">                        String href = node.attr("href") != null ? node.attr("href") : node.attr("xlink:href");</span>
-<span class="source-line-no">1486</span><span id="line-1486">                        Node target = href != null &amp;&amp; href.startsWith("#") ? ids.get(href.substring(1)) : null;</span>
-<span class="source-line-no">1487</span><span id="line-1487">                        if (target == null) {</span>
-<span class="source-line-no">1488</span><span id="line-1488">                            throw new UnsupportedSvgException("&lt;use&gt;: '" + href + "' is not an element of this SVG");</span>
-<span class="source-line-no">1489</span><span id="line-1489">                        }</span>
-<span class="source-line-no">1490</span><span id="line-1490">                        Affine at = m.then(Affine.translate(len(node, "x", viewW), len(node, "y", viewH)));</span>
-<span class="source-line-no">1491</span><span id="line-1491">                        draw(target, at, computed(target, style), a, clip);</span>
-<span class="source-line-no">1492</span><span id="line-1492">                    }</span>
-<span class="source-line-no">1493</span><span id="line-1493">                    case "path", "rect", "circle", "ellipse", "line", "polyline", "polygon" -&gt;</span>
-<span class="source-line-no">1494</span><span id="line-1494">                        shape(node, geometry(node, m), style, a, clip);</span>
-<span class="source-line-no">1495</span><span id="line-1495">                    default -&gt; throw new UnsupportedSvgException("the SVG element &lt;" + node.name + "&gt; is not "</span>
-<span class="source-line-no">1496</span><span id="line-1496">                        + "supported by the PNG renderer" + (node.name.equals("text")</span>
-<span class="source-line-no">1497</span><span id="line-1497">                        ? " (text is drawn as paths in core-utils; a character without a glyph in its fonts?)" : ""));</span>
-<span class="source-line-no">1498</span><span id="line-1498">                }</span>
-<span class="source-line-no">1499</span><span id="line-1499">            } finally {</span>
-<span class="source-line-no">1500</span><span id="line-1500">                depth--;</span>
-<span class="source-line-no">1501</span><span id="line-1501">            }</span>
-<span class="source-line-no">1502</span><span id="line-1502">        }</span>
-<span class="source-line-no">1503</span><span id="line-1503"></span>
-<span class="source-line-no">1504</span><span id="line-1504">        private void children(Node node, Affine m, Map&lt;String, String&gt; style, double alpha, float[] mask) {</span>
-<span class="source-line-no">1505</span><span id="line-1505">            for (Node child : node.children) {</span>
-<span class="source-line-no">1506</span><span id="line-1506">                draw(child, m, computed(child, style), alpha, mask);</span>
-<span class="source-line-no">1507</span><span id="line-1507">            }</span>
-<span class="source-line-no">1508</span><span id="line-1508">        }</span>
-<span class="source-line-no">1509</span><span id="line-1509"></span>
-<span class="source-line-no">1510</span><span id="line-1510">        private static double opacity(String value) {</span>
-<span class="source-line-no">1511</span><span id="line-1511">            if (value == null) {</span>
-<span class="source-line-no">1512</span><span id="line-1512">                return 1;</span>
-<span class="source-line-no">1513</span><span id="line-1513">            }</span>
-<span class="source-line-no">1514</span><span id="line-1514">            double v = number(resolveVar(value));</span>
-<span class="source-line-no">1515</span><span id="line-1515">            return Math.max(0, Math.min(1, v));</span>
-<span class="source-line-no">1516</span><span id="line-1516">        }</span>
-<span class="source-line-no">1517</span><span id="line-1517"></span>
-<span class="source-line-no">1518</span><span id="line-1518">        private double len(Node node, String key, double reference) {</span>
-<span class="source-line-no">1519</span><span id="line-1519">            String v = node.attr(key);</span>
-<span class="source-line-no">1520</span><span id="line-1520">            if (v == null || v.isBlank()) {</span>
-<span class="source-line-no">1521</span><span id="line-1521">                return 0;</span>
-<span class="source-line-no">1522</span><span id="line-1522">            }</span>
-<span class="source-line-no">1523</span><span id="line-1523">            v = v.strip();</span>
-<span class="source-line-no">1524</span><span id="line-1524">            try {</span>
-<span class="source-line-no">1525</span><span id="line-1525">                return v.endsWith("%") ? number(v) * reference : number(v);</span>
-<span class="source-line-no">1526</span><span id="line-1526">            } catch (NumberFormatException ex) {</span>
-<span class="source-line-no">1527</span><span id="line-1527">                throw new UnsupportedSvgException("&lt;" + node.name + "&gt;: " + key + "=\"" + v + "\" is not supported");</span>
-<span class="source-line-no">1528</span><span id="line-1528">            }</span>
-<span class="source-line-no">1529</span><span id="line-1529">        }</span>
-<span class="source-line-no">1530</span><span id="line-1530"></span>
-<span class="source-line-no">1531</span><span id="line-1531">        private Shape geometry(Node node, Affine m) {</span>
-<span class="source-line-no">1532</span><span id="line-1532">            Shape shape = new Shape(m);</span>
-<span class="source-line-no">1533</span><span id="line-1533">            switch (node.name) {</span>
-<span class="source-line-no">1534</span><span id="line-1534">                case "path" -&gt; {</span>
-<span class="source-line-no">1535</span><span id="line-1535">                    String d = node.attr("d");</span>
-<span class="source-line-no">1536</span><span id="line-1536">                    if (d != null) {</span>
-<span class="source-line-no">1537</span><span id="line-1537">                        shape.path(d, "path");</span>
-<span class="source-line-no">1538</span><span id="line-1538">                    }</span>
-<span class="source-line-no">1539</span><span id="line-1539">                }</span>
-<span class="source-line-no">1540</span><span id="line-1540">                case "rect" -&gt; {</span>
-<span class="source-line-no">1541</span><span id="line-1541">                    double w = len(node, "width", viewW);</span>
-<span class="source-line-no">1542</span><span id="line-1542">                    double h = len(node, "height", viewH);</span>
-<span class="source-line-no">1543</span><span id="line-1543">                    if (w &gt; 0 &amp;&amp; h &gt; 0) {</span>
-<span class="source-line-no">1544</span><span id="line-1544">                        double rx = node.attr("rx") != null ? len(node, "rx", viewW) : len(node, "ry", viewH);</span>
-<span class="source-line-no">1545</span><span id="line-1545">                        double ry = node.attr("ry") != null ? len(node, "ry", viewH) : rx;</span>
-<span class="source-line-no">1546</span><span id="line-1546">                        shape.rect(len(node, "x", viewW), len(node, "y", viewH), w, h,</span>
-<span class="source-line-no">1547</span><span id="line-1547">                            Math.min(rx, w / 2), Math.min(ry, h / 2));</span>
-<span class="source-line-no">1548</span><span id="line-1548">                    }</span>
-<span class="source-line-no">1549</span><span id="line-1549">                }</span>
-<span class="source-line-no">1550</span><span id="line-1550">                case "circle" -&gt; {</span>
-<span class="source-line-no">1551</span><span id="line-1551">                    double r = len(node, "r", Math.hypot(viewW, viewH) / Math.sqrt(2));</span>
-<span class="source-line-no">1552</span><span id="line-1552">                    if (r &gt; 0) {</span>
-<span class="source-line-no">1553</span><span id="line-1553">                        shape.ellipse(len(node, "cx", viewW), len(node, "cy", viewH), r, r);</span>
-<span class="source-line-no">1554</span><span id="line-1554">                    }</span>
-<span class="source-line-no">1555</span><span id="line-1555">                }</span>
-<span class="source-line-no">1556</span><span id="line-1556">                case "ellipse" -&gt; {</span>
-<span class="source-line-no">1557</span><span id="line-1557">                    double rx = len(node, "rx", viewW);</span>
-<span class="source-line-no">1558</span><span id="line-1558">                    double ry = len(node, "ry", viewH);</span>
-<span class="source-line-no">1559</span><span id="line-1559">                    if (rx &gt; 0 &amp;&amp; ry &gt; 0) {</span>
-<span class="source-line-no">1560</span><span id="line-1560">                        shape.ellipse(len(node, "cx", viewW), len(node, "cy", viewH), rx, ry);</span>
-<span class="source-line-no">1561</span><span id="line-1561">                    }</span>
-<span class="source-line-no">1562</span><span id="line-1562">                }</span>
-<span class="source-line-no">1563</span><span id="line-1563">                case "line" -&gt; {</span>
-<span class="source-line-no">1564</span><span id="line-1564">                    shape.moveTo(len(node, "x1", viewW), len(node, "y1", viewH));</span>
-<span class="source-line-no">1565</span><span id="line-1565">                    shape.lineTo(len(node, "x2", viewW), len(node, "y2", viewH));</span>
-<span class="source-line-no">1566</span><span id="line-1566">                }</span>
-<span class="source-line-no">1567</span><span id="line-1567">                case "polyline", "polygon" -&gt; {</span>
-<span class="source-line-no">1568</span><span id="line-1568">                    double[] p = numbers(node.attr("points") == null ? "" : node.attr("points"));</span>
-<span class="source-line-no">1569</span><span id="line-1569">                    for (int k = 0; k + 1 &lt; p.length; k += 2) {</span>
-<span class="source-line-no">1570</span><span id="line-1570">                        if (k == 0) {</span>
-<span class="source-line-no">1571</span><span id="line-1571">                            shape.moveTo(p[0], p[1]);</span>
-<span class="source-line-no">1572</span><span id="line-1572">                        } else {</span>
-<span class="source-line-no">1573</span><span id="line-1573">                            shape.lineTo(p[k], p[k + 1]);</span>
-<span class="source-line-no">1574</span><span id="line-1574">                        }</span>
-<span class="source-line-no">1575</span><span id="line-1575">                    }</span>
-<span class="source-line-no">1576</span><span id="line-1576">                    if (node.name.equals("polygon") &amp;&amp; p.length &gt;= 2) {</span>
-<span class="source-line-no">1577</span><span id="line-1577">                        shape.close();</span>
+<span class="source-line-no">1484</span><span id="line-1484">                    case "script" -&gt; {</span>
+<span class="source-line-no">1485</span><span id="line-1485">                        // a picture as it is before any script runs (the cross of CuPlot.crosshair() stays hidden)</span>
+<span class="source-line-no">1486</span><span id="line-1486">                    }</span>
+<span class="source-line-no">1487</span><span id="line-1487">                    case "use" -&gt; {</span>
+<span class="source-line-no">1488</span><span id="line-1488">                        String href = node.attr("href") != null ? node.attr("href") : node.attr("xlink:href");</span>
+<span class="source-line-no">1489</span><span id="line-1489">                        Node target = href != null &amp;&amp; href.startsWith("#") ? ids.get(href.substring(1)) : null;</span>
+<span class="source-line-no">1490</span><span id="line-1490">                        if (target == null) {</span>
+<span class="source-line-no">1491</span><span id="line-1491">                            throw new UnsupportedSvgException("&lt;use&gt;: '" + href + "' is not an element of this SVG");</span>
+<span class="source-line-no">1492</span><span id="line-1492">                        }</span>
+<span class="source-line-no">1493</span><span id="line-1493">                        Affine at = m.then(Affine.translate(len(node, "x", viewW), len(node, "y", viewH)));</span>
+<span class="source-line-no">1494</span><span id="line-1494">                        draw(target, at, computed(target, style), a, clip);</span>
+<span class="source-line-no">1495</span><span id="line-1495">                    }</span>
+<span class="source-line-no">1496</span><span id="line-1496">                    case "path", "rect", "circle", "ellipse", "line", "polyline", "polygon" -&gt;</span>
+<span class="source-line-no">1497</span><span id="line-1497">                        shape(node, geometry(node, m), style, a, clip);</span>
+<span class="source-line-no">1498</span><span id="line-1498">                    default -&gt; throw new UnsupportedSvgException("the SVG element &lt;" + node.name + "&gt; is not "</span>
+<span class="source-line-no">1499</span><span id="line-1499">                        + "supported by the PNG renderer" + (node.name.equals("text")</span>
+<span class="source-line-no">1500</span><span id="line-1500">                        ? " (text is drawn as paths in core-utils; a character without a glyph in its fonts?)" : ""));</span>
+<span class="source-line-no">1501</span><span id="line-1501">                }</span>
+<span class="source-line-no">1502</span><span id="line-1502">            } finally {</span>
+<span class="source-line-no">1503</span><span id="line-1503">                depth--;</span>
+<span class="source-line-no">1504</span><span id="line-1504">            }</span>
+<span class="source-line-no">1505</span><span id="line-1505">        }</span>
+<span class="source-line-no">1506</span><span id="line-1506"></span>
+<span class="source-line-no">1507</span><span id="line-1507">        private void children(Node node, Affine m, Map&lt;String, String&gt; style, double alpha, float[] mask) {</span>
+<span class="source-line-no">1508</span><span id="line-1508">            for (Node child : node.children) {</span>
+<span class="source-line-no">1509</span><span id="line-1509">                draw(child, m, computed(child, style), alpha, mask);</span>
+<span class="source-line-no">1510</span><span id="line-1510">            }</span>
+<span class="source-line-no">1511</span><span id="line-1511">        }</span>
+<span class="source-line-no">1512</span><span id="line-1512"></span>
+<span class="source-line-no">1513</span><span id="line-1513">        private static double opacity(String value) {</span>
+<span class="source-line-no">1514</span><span id="line-1514">            if (value == null) {</span>
+<span class="source-line-no">1515</span><span id="line-1515">                return 1;</span>
+<span class="source-line-no">1516</span><span id="line-1516">            }</span>
+<span class="source-line-no">1517</span><span id="line-1517">            double v = number(resolveVar(value));</span>
+<span class="source-line-no">1518</span><span id="line-1518">            return Math.max(0, Math.min(1, v));</span>
+<span class="source-line-no">1519</span><span id="line-1519">        }</span>
+<span class="source-line-no">1520</span><span id="line-1520"></span>
+<span class="source-line-no">1521</span><span id="line-1521">        private double len(Node node, String key, double reference) {</span>
+<span class="source-line-no">1522</span><span id="line-1522">            String v = node.attr(key);</span>
+<span class="source-line-no">1523</span><span id="line-1523">            if (v == null || v.isBlank()) {</span>
+<span class="source-line-no">1524</span><span id="line-1524">                return 0;</span>
+<span class="source-line-no">1525</span><span id="line-1525">            }</span>
+<span class="source-line-no">1526</span><span id="line-1526">            v = v.strip();</span>
+<span class="source-line-no">1527</span><span id="line-1527">            try {</span>
+<span class="source-line-no">1528</span><span id="line-1528">                return v.endsWith("%") ? number(v) * reference : number(v);</span>
+<span class="source-line-no">1529</span><span id="line-1529">            } catch (NumberFormatException ex) {</span>
+<span class="source-line-no">1530</span><span id="line-1530">                throw new UnsupportedSvgException("&lt;" + node.name + "&gt;: " + key + "=\"" + v + "\" is not supported");</span>
+<span class="source-line-no">1531</span><span id="line-1531">            }</span>
+<span class="source-line-no">1532</span><span id="line-1532">        }</span>
+<span class="source-line-no">1533</span><span id="line-1533"></span>
+<span class="source-line-no">1534</span><span id="line-1534">        private Shape geometry(Node node, Affine m) {</span>
+<span class="source-line-no">1535</span><span id="line-1535">            Shape shape = new Shape(m);</span>
+<span class="source-line-no">1536</span><span id="line-1536">            switch (node.name) {</span>
+<span class="source-line-no">1537</span><span id="line-1537">                case "path" -&gt; {</span>
+<span class="source-line-no">1538</span><span id="line-1538">                    String d = node.attr("d");</span>
+<span class="source-line-no">1539</span><span id="line-1539">                    if (d != null) {</span>
+<span class="source-line-no">1540</span><span id="line-1540">                        shape.path(d, "path");</span>
+<span class="source-line-no">1541</span><span id="line-1541">                    }</span>
+<span class="source-line-no">1542</span><span id="line-1542">                }</span>
+<span class="source-line-no">1543</span><span id="line-1543">                case "rect" -&gt; {</span>
+<span class="source-line-no">1544</span><span id="line-1544">                    double w = len(node, "width", viewW);</span>
+<span class="source-line-no">1545</span><span id="line-1545">                    double h = len(node, "height", viewH);</span>
+<span class="source-line-no">1546</span><span id="line-1546">                    if (w &gt; 0 &amp;&amp; h &gt; 0) {</span>
+<span class="source-line-no">1547</span><span id="line-1547">                        double rx = node.attr("rx") != null ? len(node, "rx", viewW) : len(node, "ry", viewH);</span>
+<span class="source-line-no">1548</span><span id="line-1548">                        double ry = node.attr("ry") != null ? len(node, "ry", viewH) : rx;</span>
+<span class="source-line-no">1549</span><span id="line-1549">                        shape.rect(len(node, "x", viewW), len(node, "y", viewH), w, h,</span>
+<span class="source-line-no">1550</span><span id="line-1550">                            Math.min(rx, w / 2), Math.min(ry, h / 2));</span>
+<span class="source-line-no">1551</span><span id="line-1551">                    }</span>
+<span class="source-line-no">1552</span><span id="line-1552">                }</span>
+<span class="source-line-no">1553</span><span id="line-1553">                case "circle" -&gt; {</span>
+<span class="source-line-no">1554</span><span id="line-1554">                    double r = len(node, "r", Math.hypot(viewW, viewH) / Math.sqrt(2));</span>
+<span class="source-line-no">1555</span><span id="line-1555">                    if (r &gt; 0) {</span>
+<span class="source-line-no">1556</span><span id="line-1556">                        shape.ellipse(len(node, "cx", viewW), len(node, "cy", viewH), r, r);</span>
+<span class="source-line-no">1557</span><span id="line-1557">                    }</span>
+<span class="source-line-no">1558</span><span id="line-1558">                }</span>
+<span class="source-line-no">1559</span><span id="line-1559">                case "ellipse" -&gt; {</span>
+<span class="source-line-no">1560</span><span id="line-1560">                    double rx = len(node, "rx", viewW);</span>
+<span class="source-line-no">1561</span><span id="line-1561">                    double ry = len(node, "ry", viewH);</span>
+<span class="source-line-no">1562</span><span id="line-1562">                    if (rx &gt; 0 &amp;&amp; ry &gt; 0) {</span>
+<span class="source-line-no">1563</span><span id="line-1563">                        shape.ellipse(len(node, "cx", viewW), len(node, "cy", viewH), rx, ry);</span>
+<span class="source-line-no">1564</span><span id="line-1564">                    }</span>
+<span class="source-line-no">1565</span><span id="line-1565">                }</span>
+<span class="source-line-no">1566</span><span id="line-1566">                case "line" -&gt; {</span>
+<span class="source-line-no">1567</span><span id="line-1567">                    shape.moveTo(len(node, "x1", viewW), len(node, "y1", viewH));</span>
+<span class="source-line-no">1568</span><span id="line-1568">                    shape.lineTo(len(node, "x2", viewW), len(node, "y2", viewH));</span>
+<span class="source-line-no">1569</span><span id="line-1569">                }</span>
+<span class="source-line-no">1570</span><span id="line-1570">                case "polyline", "polygon" -&gt; {</span>
+<span class="source-line-no">1571</span><span id="line-1571">                    double[] p = numbers(node.attr("points") == null ? "" : node.attr("points"));</span>
+<span class="source-line-no">1572</span><span id="line-1572">                    for (int k = 0; k + 1 &lt; p.length; k += 2) {</span>
+<span class="source-line-no">1573</span><span id="line-1573">                        if (k == 0) {</span>
+<span class="source-line-no">1574</span><span id="line-1574">                            shape.moveTo(p[0], p[1]);</span>
+<span class="source-line-no">1575</span><span id="line-1575">                        } else {</span>
+<span class="source-line-no">1576</span><span id="line-1576">                            shape.lineTo(p[k], p[k + 1]);</span>
+<span class="source-line-no">1577</span><span id="line-1577">                        }</span>
 <span class="source-line-no">1578</span><span id="line-1578">                    }</span>
-<span class="source-line-no">1579</span><span id="line-1579">                }</span>
-<span class="source-line-no">1580</span><span id="line-1580">                default -&gt; throw new IllegalStateException("not a shape: " + node.name);</span>
-<span class="source-line-no">1581</span><span id="line-1581">            }</span>
-<span class="source-line-no">1582</span><span id="line-1582">            return shape;</span>
-<span class="source-line-no">1583</span><span id="line-1583">        }</span>
-<span class="source-line-no">1584</span><span id="line-1584"></span>
-<span class="source-line-no">1585</span><span id="line-1585">        private void shape(Node node, Shape shape, Map&lt;String, String&gt; style, double alpha, float[] mask) {</span>
-<span class="source-line-no">1586</span><span id="line-1586">            if (shape.polys.isEmpty()) {</span>
-<span class="source-line-no">1587</span><span id="line-1587">                return;</span>
-<span class="source-line-no">1588</span><span id="line-1588">            }</span>
-<span class="source-line-no">1589</span><span id="line-1589">            String color = style.getOrDefault("color", "#000000");</span>
-<span class="source-line-no">1590</span><span id="line-1590">            Paint fill = paint(style.getOrDefault("fill", "#000000"), color, node.name);</span>
-<span class="source-line-no">1591</span><span id="line-1591">            Paint stroke = paint(style.getOrDefault("stroke", "none"), color, node.name);</span>
-<span class="source-line-no">1592</span><span id="line-1592">            double fillAlpha = alpha * fill.alpha() * opacity(style.get("fill-opacity"));</span>
-<span class="source-line-no">1593</span><span id="line-1593">            double strokeAlpha = alpha * stroke.alpha() * opacity(style.get("stroke-opacity"));</span>
-<span class="source-line-no">1594</span><span id="line-1594">            boolean strokeFirst = style.getOrDefault("paint-order", "normal").strip().startsWith("stroke");</span>
-<span class="source-line-no">1595</span><span id="line-1595">            if (strokeFirst) {</span>
-<span class="source-line-no">1596</span><span id="line-1596">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
-<span class="source-line-no">1597</span><span id="line-1597">            }</span>
-<span class="source-line-no">1598</span><span id="line-1598">            if (!fill.none() &amp;&amp; fillAlpha &gt; 0) {</span>
-<span class="source-line-no">1599</span><span id="line-1599">                boolean evenOdd = "evenodd".equals(style.get("fill-rule"));</span>
-<span class="source-line-no">1600</span><span id="line-1600">                fill(shape.polys, evenOdd, fill.rgb(), fillAlpha, mask);</span>
-<span class="source-line-no">1601</span><span id="line-1601">            }</span>
-<span class="source-line-no">1602</span><span id="line-1602">            if (!strokeFirst) {</span>
-<span class="source-line-no">1603</span><span id="line-1603">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
+<span class="source-line-no">1579</span><span id="line-1579">                    if (node.name.equals("polygon") &amp;&amp; p.length &gt;= 2) {</span>
+<span class="source-line-no">1580</span><span id="line-1580">                        shape.close();</span>
+<span class="source-line-no">1581</span><span id="line-1581">                    }</span>
+<span class="source-line-no">1582</span><span id="line-1582">                }</span>
+<span class="source-line-no">1583</span><span id="line-1583">                default -&gt; throw new IllegalStateException("not a shape: " + node.name);</span>
+<span class="source-line-no">1584</span><span id="line-1584">            }</span>
+<span class="source-line-no">1585</span><span id="line-1585">            return shape;</span>
+<span class="source-line-no">1586</span><span id="line-1586">        }</span>
+<span class="source-line-no">1587</span><span id="line-1587"></span>
+<span class="source-line-no">1588</span><span id="line-1588">        private void shape(Node node, Shape shape, Map&lt;String, String&gt; style, double alpha, float[] mask) {</span>
+<span class="source-line-no">1589</span><span id="line-1589">            if (shape.polys.isEmpty()) {</span>
+<span class="source-line-no">1590</span><span id="line-1590">                return;</span>
+<span class="source-line-no">1591</span><span id="line-1591">            }</span>
+<span class="source-line-no">1592</span><span id="line-1592">            String color = style.getOrDefault("color", "#000000");</span>
+<span class="source-line-no">1593</span><span id="line-1593">            Paint fill = paint(style.getOrDefault("fill", "#000000"), color, node.name);</span>
+<span class="source-line-no">1594</span><span id="line-1594">            Paint stroke = paint(style.getOrDefault("stroke", "none"), color, node.name);</span>
+<span class="source-line-no">1595</span><span id="line-1595">            double fillAlpha = alpha * fill.alpha() * opacity(style.get("fill-opacity"));</span>
+<span class="source-line-no">1596</span><span id="line-1596">            double strokeAlpha = alpha * stroke.alpha() * opacity(style.get("stroke-opacity"));</span>
+<span class="source-line-no">1597</span><span id="line-1597">            boolean strokeFirst = style.getOrDefault("paint-order", "normal").strip().startsWith("stroke");</span>
+<span class="source-line-no">1598</span><span id="line-1598">            if (strokeFirst) {</span>
+<span class="source-line-no">1599</span><span id="line-1599">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
+<span class="source-line-no">1600</span><span id="line-1600">            }</span>
+<span class="source-line-no">1601</span><span id="line-1601">            if (!fill.none() &amp;&amp; fillAlpha &gt; 0) {</span>
+<span class="source-line-no">1602</span><span id="line-1602">                boolean evenOdd = "evenodd".equals(style.get("fill-rule"));</span>
+<span class="source-line-no">1603</span><span id="line-1603">                fill(shape.polys, evenOdd, fill.rgb(), fillAlpha, mask);</span>
 <span class="source-line-no">1604</span><span id="line-1604">            }</span>
-<span class="source-line-no">1605</span><span id="line-1605">        }</span>
-<span class="source-line-no">1606</span><span id="line-1606"></span>
-<span class="source-line-no">1607</span><span id="line-1607">        private void stroke(Shape shape, Map&lt;String, String&gt; style, Paint stroke, double alpha, float[] mask,</span>
-<span class="source-line-no">1608</span><span id="line-1608">                            String where) {</span>
-<span class="source-line-no">1609</span><span id="line-1609">            if (stroke.none() || alpha &lt;= 0) {</span>
-<span class="source-line-no">1610</span><span id="line-1610">                return;</span>
-<span class="source-line-no">1611</span><span id="line-1611">            }</span>
-<span class="source-line-no">1612</span><span id="line-1612">            double k = shape.ctm.scale();</span>
-<span class="source-line-no">1613</span><span id="line-1613">            double w = number(resolveVar(style.getOrDefault("stroke-width", "1"))) * k;</span>
-<span class="source-line-no">1614</span><span id="line-1614">            if (w &lt;= 0) {</span>
-<span class="source-line-no">1615</span><span id="line-1615">                return;</span>
-<span class="source-line-no">1616</span><span id="line-1616">            }</span>
-<span class="source-line-no">1617</span><span id="line-1617">            double[] dashes = null;</span>
-<span class="source-line-no">1618</span><span id="line-1618">            String dash = style.get("stroke-dasharray");</span>
-<span class="source-line-no">1619</span><span id="line-1619">            if (dash != null &amp;&amp; !dash.isBlank() &amp;&amp; !dash.strip().equals("none")) {</span>
-<span class="source-line-no">1620</span><span id="line-1620">                double[] d = numbers(resolveVar(dash));</span>
-<span class="source-line-no">1621</span><span id="line-1621">                if (d.length &gt; 0 &amp;&amp; Arrays.stream(d).anyMatch(v -&gt; v &gt; 0) &amp;&amp; Arrays.stream(d).noneMatch(v -&gt; v &lt; 0)) {</span>
-<span class="source-line-no">1622</span><span id="line-1622">                    dashes = d.length % 2 == 0 ? d : concat(d, d);</span>
-<span class="source-line-no">1623</span><span id="line-1623">                    for (int i = 0; i &lt; dashes.length; i++) {</span>
-<span class="source-line-no">1624</span><span id="line-1624">                        dashes[i] *= k;</span>
-<span class="source-line-no">1625</span><span id="line-1625">                    }</span>
-<span class="source-line-no">1626</span><span id="line-1626">                }</span>
-<span class="source-line-no">1627</span><span id="line-1627">            }</span>
-<span class="source-line-no">1628</span><span id="line-1628">            double offset = style.get("stroke-dashoffset") == null ? 0</span>
-<span class="source-line-no">1629</span><span id="line-1629">                : number(resolveVar(style.get("stroke-dashoffset"))) * k;</span>
-<span class="source-line-no">1630</span><span id="line-1630">            String join = style.getOrDefault("stroke-linejoin", "miter").strip();</span>
-<span class="source-line-no">1631</span><span id="line-1631">            String cap = style.getOrDefault("stroke-linecap", "butt").strip();</span>
-<span class="source-line-no">1632</span><span id="line-1632">            if (!Set.of("miter", "miter-clip", "round", "bevel", "arcs").contains(join)</span>
-<span class="source-line-no">1633</span><span id="line-1633">                    || !Set.of("butt", "round", "square").contains(cap)) {</span>
-<span class="source-line-no">1634</span><span id="line-1634">                throw new UnsupportedSvgException("&lt;" + where + "&gt;: stroke-linejoin '" + join + "' or stroke-linecap '"</span>
-<span class="source-line-no">1635</span><span id="line-1635">                    + cap + "' is not supported");</span>
-<span class="source-line-no">1636</span><span id="line-1636">            }</span>
-<span class="source-line-no">1637</span><span id="line-1637">            double limit = number(style.getOrDefault("stroke-miterlimit", "4"));</span>
-<span class="source-line-no">1638</span><span id="line-1638">            fill(strokeOutline(shape.polys, w / 2, join, cap, limit, dashes, offset), false, stroke.rgb(), alpha, mask);</span>
-<span class="source-line-no">1639</span><span id="line-1639">        }</span>
-<span class="source-line-no">1640</span><span id="line-1640"></span>
-<span class="source-line-no">1641</span><span id="line-1641">        private static double[] concat(double[] a, double[] b) {</span>
-<span class="source-line-no">1642</span><span id="line-1642">            double[] r = Arrays.copyOf(a, a.length + b.length);</span>
-<span class="source-line-no">1643</span><span id="line-1643">            System.arraycopy(b, 0, r, a.length, b.length);</span>
-<span class="source-line-no">1644</span><span id="line-1644">            return r;</span>
-<span class="source-line-no">1645</span><span id="line-1645">        }</span>
-<span class="source-line-no">1646</span><span id="line-1646"></span>
-<span class="source-line-no">1647</span><span id="line-1647">        private void fill(List&lt;Poly&gt; polys, boolean evenOdd, int rgb, double alpha, float[] mask) {</span>
-<span class="source-line-no">1648</span><span id="line-1648">            float r = (rgb &gt;&gt; 16 &amp; 0xFF) / 255f;</span>
-<span class="source-line-no">1649</span><span id="line-1649">            float g = (rgb &gt;&gt; 8 &amp; 0xFF) / 255f;</span>
-<span class="source-line-no">1650</span><span id="line-1650">            float b = (rgb &amp; 0xFF) / 255f;</span>
-<span class="source-line-no">1651</span><span id="line-1651">            float a = (float) alpha;</span>
-<span class="source-line-no">1652</span><span id="line-1652">            scan(polys, evenOdd, width, height, (y, x0, coverage, length) -&gt; {</span>
-<span class="source-line-no">1653</span><span id="line-1653">                int base = y * width + x0;</span>
-<span class="source-line-no">1654</span><span id="line-1654">                for (int k = 0; k &lt; length; k++) {</span>
-<span class="source-line-no">1655</span><span id="line-1655">                    float c = coverage[k];</span>
-<span class="source-line-no">1656</span><span id="line-1656">                    if (c &lt;= 0) {</span>
-<span class="source-line-no">1657</span><span id="line-1657">                        continue;</span>
-<span class="source-line-no">1658</span><span id="line-1658">                    }</span>
-<span class="source-line-no">1659</span><span id="line-1659">                    int at = base + k;</span>
-<span class="source-line-no">1660</span><span id="line-1660">                    float s = c * a * (mask == null ? 1 : mask[at]);</span>
-<span class="source-line-no">1661</span><span id="line-1661">                    red[at] += (r - red[at]) * s;      // source over, premultiplied: on white the same as</span>
-<span class="source-line-no">1662</span><span id="line-1662">                    green[at] += (g - green[at]) * s;  // mixing with white, on nothing the color with alpha s</span>
-<span class="source-line-no">1663</span><span id="line-1663">                    blue[at] += (b - blue[at]) * s;</span>
-<span class="source-line-no">1664</span><span id="line-1664">                    cover[at] += (1 - cover[at]) * s;</span>
-<span class="source-line-no">1665</span><span id="line-1665">                }</span>
-<span class="source-line-no">1666</span><span id="line-1666">            });</span>
-<span class="source-line-no">1667</span><span id="line-1667">        }</span>
-<span class="source-line-no">1668</span><span id="line-1668"></span>
-<span class="source-line-no">1669</span><span id="line-1669">        /** the coverage of a clipPath, multiplied by the clip of the parent */</span>
-<span class="source-line-no">1670</span><span id="line-1670">        private float[] clip(String value, Affine m, float[] parentMask, String where) {</span>
-<span class="source-line-no">1671</span><span id="line-1671">            if (value == null || value.isBlank() || value.strip().equals("none")) {</span>
-<span class="source-line-no">1672</span><span id="line-1672">                return parentMask;</span>
-<span class="source-line-no">1673</span><span id="line-1673">            }</span>
-<span class="source-line-no">1674</span><span id="line-1674">            Matcher url = Pattern.compile("url\\(\\s*['\"]?#([^)'\"]+)['\"]?\\s*\\)").matcher(value.strip());</span>
-<span class="source-line-no">1675</span><span id="line-1675">            Node clipPath = url.matches() ? ids.get(url.group(1)) : null;</span>
-<span class="source-line-no">1676</span><span id="line-1676">            if (clipPath == null || !clipPath.name.equals("clipPath")) {</span>
-<span class="source-line-no">1677</span><span id="line-1677">                throw new UnsupportedSvgException("&lt;" + where + "&gt;: clip-path '" + value + "' is not a &lt;clipPath&gt; of "</span>
-<span class="source-line-no">1678</span><span id="line-1678">                    + "this SVG");</span>
-<span class="source-line-no">1679</span><span id="line-1679">            }</span>
-<span class="source-line-no">1680</span><span id="line-1680">            if ("objectBoundingBox".equals(clipPath.attr("clipPathUnits"))) {</span>
-<span class="source-line-no">1681</span><span id="line-1681">                throw new UnsupportedSvgException("&lt;clipPath&gt;: clipPathUnits=\"objectBoundingBox\" is not supported");</span>
+<span class="source-line-no">1605</span><span id="line-1605">            if (!strokeFirst) {</span>
+<span class="source-line-no">1606</span><span id="line-1606">                stroke(shape, style, stroke, strokeAlpha, mask, node.name);</span>
+<span class="source-line-no">1607</span><span id="line-1607">            }</span>
+<span class="source-line-no">1608</span><span id="line-1608">        }</span>
+<span class="source-line-no">1609</span><span id="line-1609"></span>
+<span class="source-line-no">1610</span><span id="line-1610">        private void stroke(Shape shape, Map&lt;String, String&gt; style, Paint stroke, double alpha, float[] mask,</span>
+<span class="source-line-no">1611</span><span id="line-1611">                            String where) {</span>
+<span class="source-line-no">1612</span><span id="line-1612">            if (stroke.none() || alpha &lt;= 0) {</span>
+<span class="source-line-no">1613</span><span id="line-1613">                return;</span>
+<span class="source-line-no">1614</span><span id="line-1614">            }</span>
+<span class="source-line-no">1615</span><span id="line-1615">            double k = shape.ctm.scale();</span>
+<span class="source-line-no">1616</span><span id="line-1616">            double w = number(resolveVar(style.getOrDefault("stroke-width", "1"))) * k;</span>
+<span class="source-line-no">1617</span><span id="line-1617">            if (w &lt;= 0) {</span>
+<span class="source-line-no">1618</span><span id="line-1618">                return;</span>
+<span class="source-line-no">1619</span><span id="line-1619">            }</span>
+<span class="source-line-no">1620</span><span id="line-1620">            double[] dashes = null;</span>
+<span class="source-line-no">1621</span><span id="line-1621">            String dash = style.get("stroke-dasharray");</span>
+<span class="source-line-no">1622</span><span id="line-1622">            if (dash != null &amp;&amp; !dash.isBlank() &amp;&amp; !dash.strip().equals("none")) {</span>
+<span class="source-line-no">1623</span><span id="line-1623">                double[] d = numbers(resolveVar(dash));</span>
+<span class="source-line-no">1624</span><span id="line-1624">                if (d.length &gt; 0 &amp;&amp; Arrays.stream(d).anyMatch(v -&gt; v &gt; 0) &amp;&amp; Arrays.stream(d).noneMatch(v -&gt; v &lt; 0)) {</span>
+<span class="source-line-no">1625</span><span id="line-1625">                    dashes = d.length % 2 == 0 ? d : concat(d, d);</span>
+<span class="source-line-no">1626</span><span id="line-1626">                    for (int i = 0; i &lt; dashes.length; i++) {</span>
+<span class="source-line-no">1627</span><span id="line-1627">                        dashes[i] *= k;</span>
+<span class="source-line-no">1628</span><span id="line-1628">                    }</span>
+<span class="source-line-no">1629</span><span id="line-1629">                }</span>
+<span class="source-line-no">1630</span><span id="line-1630">            }</span>
+<span class="source-line-no">1631</span><span id="line-1631">            double offset = style.get("stroke-dashoffset") == null ? 0</span>
+<span class="source-line-no">1632</span><span id="line-1632">                : number(resolveVar(style.get("stroke-dashoffset"))) * k;</span>
+<span class="source-line-no">1633</span><span id="line-1633">            String join = style.getOrDefault("stroke-linejoin", "miter").strip();</span>
+<span class="source-line-no">1634</span><span id="line-1634">            String cap = style.getOrDefault("stroke-linecap", "butt").strip();</span>
+<span class="source-line-no">1635</span><span id="line-1635">            if (!Set.of("miter", "miter-clip", "round", "bevel", "arcs").contains(join)</span>
+<span class="source-line-no">1636</span><span id="line-1636">                    || !Set.of("butt", "round", "square").contains(cap)) {</span>
+<span class="source-line-no">1637</span><span id="line-1637">                throw new UnsupportedSvgException("&lt;" + where + "&gt;: stroke-linejoin '" + join + "' or stroke-linecap '"</span>
+<span class="source-line-no">1638</span><span id="line-1638">                    + cap + "' is not supported");</span>
+<span class="source-line-no">1639</span><span id="line-1639">            }</span>
+<span class="source-line-no">1640</span><span id="line-1640">            double limit = number(style.getOrDefault("stroke-miterlimit", "4"));</span>
+<span class="source-line-no">1641</span><span id="line-1641">            fill(strokeOutline(shape.polys, w / 2, join, cap, limit, dashes, offset), false, stroke.rgb(), alpha, mask);</span>
+<span class="source-line-no">1642</span><span id="line-1642">        }</span>
+<span class="source-line-no">1643</span><span id="line-1643"></span>
+<span class="source-line-no">1644</span><span id="line-1644">        private static double[] concat(double[] a, double[] b) {</span>
+<span class="source-line-no">1645</span><span id="line-1645">            double[] r = Arrays.copyOf(a, a.length + b.length);</span>
+<span class="source-line-no">1646</span><span id="line-1646">            System.arraycopy(b, 0, r, a.length, b.length);</span>
+<span class="source-line-no">1647</span><span id="line-1647">            return r;</span>
+<span class="source-line-no">1648</span><span id="line-1648">        }</span>
+<span class="source-line-no">1649</span><span id="line-1649"></span>
+<span class="source-line-no">1650</span><span id="line-1650">        private void fill(List&lt;Poly&gt; polys, boolean evenOdd, int rgb, double alpha, float[] mask) {</span>
+<span class="source-line-no">1651</span><span id="line-1651">            float r = (rgb &gt;&gt; 16 &amp; 0xFF) / 255f;</span>
+<span class="source-line-no">1652</span><span id="line-1652">            float g = (rgb &gt;&gt; 8 &amp; 0xFF) / 255f;</span>
+<span class="source-line-no">1653</span><span id="line-1653">            float b = (rgb &amp; 0xFF) / 255f;</span>
+<span class="source-line-no">1654</span><span id="line-1654">            float a = (float) alpha;</span>
+<span class="source-line-no">1655</span><span id="line-1655">            scan(polys, evenOdd, width, height, (y, x0, coverage, length) -&gt; {</span>
+<span class="source-line-no">1656</span><span id="line-1656">                int base = y * width + x0;</span>
+<span class="source-line-no">1657</span><span id="line-1657">                for (int k = 0; k &lt; length; k++) {</span>
+<span class="source-line-no">1658</span><span id="line-1658">                    float c = coverage[k];</span>
+<span class="source-line-no">1659</span><span id="line-1659">                    if (c &lt;= 0) {</span>
+<span class="source-line-no">1660</span><span id="line-1660">                        continue;</span>
+<span class="source-line-no">1661</span><span id="line-1661">                    }</span>
+<span class="source-line-no">1662</span><span id="line-1662">                    int at = base + k;</span>
+<span class="source-line-no">1663</span><span id="line-1663">                    float s = c * a * (mask == null ? 1 : mask[at]);</span>
+<span class="source-line-no">1664</span><span id="line-1664">                    red[at] += (r - red[at]) * s;      // source over, premultiplied: on white the same as</span>
+<span class="source-line-no">1665</span><span id="line-1665">                    green[at] += (g - green[at]) * s;  // mixing with white, on nothing the color with alpha s</span>
+<span class="source-line-no">1666</span><span id="line-1666">                    blue[at] += (b - blue[at]) * s;</span>
+<span class="source-line-no">1667</span><span id="line-1667">                    cover[at] += (1 - cover[at]) * s;</span>
+<span class="source-line-no">1668</span><span id="line-1668">                }</span>
+<span class="source-line-no">1669</span><span id="line-1669">            });</span>
+<span class="source-line-no">1670</span><span id="line-1670">        }</span>
+<span class="source-line-no">1671</span><span id="line-1671"></span>
+<span class="source-line-no">1672</span><span id="line-1672">        /** the coverage of a clipPath, multiplied by the clip of the parent */</span>
+<span class="source-line-no">1673</span><span id="line-1673">        private float[] clip(String value, Affine m, float[] parentMask, String where) {</span>
+<span class="source-line-no">1674</span><span id="line-1674">            if (value == null || value.isBlank() || value.strip().equals("none")) {</span>
+<span class="source-line-no">1675</span><span id="line-1675">                return parentMask;</span>
+<span class="source-line-no">1676</span><span id="line-1676">            }</span>
+<span class="source-line-no">1677</span><span id="line-1677">            Matcher url = Pattern.compile("url\\(\\s*['\"]?#([^)'\"]+)['\"]?\\s*\\)").matcher(value.strip());</span>
+<span class="source-line-no">1678</span><span id="line-1678">            Node clipPath = url.matches() ? ids.get(url.group(1)) : null;</span>
+<span class="source-line-no">1679</span><span id="line-1679">            if (clipPath == null || !clipPath.name.equals("clipPath")) {</span>
+<span class="source-line-no">1680</span><span id="line-1680">                throw new UnsupportedSvgException("&lt;" + where + "&gt;: clip-path '" + value + "' is not a &lt;clipPath&gt; of "</span>
+<span class="source-line-no">1681</span><span id="line-1681">                    + "this SVG");</span>
 <span class="source-line-no">1682</span><span id="line-1682">            }</span>
-<span class="source-line-no">1683</span><span id="line-1683">            float[] mask = new float[width * height];</span>
-<span class="source-line-no">1684</span><span id="line-1684">            Affine cm = clipPath.attr("transform") == null ? m : m.then(transform(clipPath.attr("transform"), "clipPath"));</span>
-<span class="source-line-no">1685</span><span id="line-1685">            List&lt;Poly&gt; polys = new ArrayList&lt;&gt;();</span>
-<span class="source-line-no">1686</span><span id="line-1686">            for (Node child : clipPath.children) {</span>
-<span class="source-line-no">1687</span><span id="line-1687">                switch (child.name) {</span>
-<span class="source-line-no">1688</span><span id="line-1688">                    case "path", "rect", "circle", "ellipse", "polygon" -&gt; {</span>
-<span class="source-line-no">1689</span><span id="line-1689">                        Affine at = child.attr("transform") == null ? cm : cm.then(transform(child.attr("transform"),</span>
-<span class="source-line-no">1690</span><span id="line-1690">                            child.name));</span>
-<span class="source-line-no">1691</span><span id="line-1691">                        polys.addAll(geometry(child, at).polys);</span>
-<span class="source-line-no">1692</span><span id="line-1692">                    }</span>
-<span class="source-line-no">1693</span><span id="line-1693">                    case "title", "desc" -&gt; {</span>
-<span class="source-line-no">1694</span><span id="line-1694">                        // nothing to draw</span>
+<span class="source-line-no">1683</span><span id="line-1683">            if ("objectBoundingBox".equals(clipPath.attr("clipPathUnits"))) {</span>
+<span class="source-line-no">1684</span><span id="line-1684">                throw new UnsupportedSvgException("&lt;clipPath&gt;: clipPathUnits=\"objectBoundingBox\" is not supported");</span>
+<span class="source-line-no">1685</span><span id="line-1685">            }</span>
+<span class="source-line-no">1686</span><span id="line-1686">            float[] mask = new float[width * height];</span>
+<span class="source-line-no">1687</span><span id="line-1687">            Affine cm = clipPath.attr("transform") == null ? m : m.then(transform(clipPath.attr("transform"), "clipPath"));</span>
+<span class="source-line-no">1688</span><span id="line-1688">            List&lt;Poly&gt; polys = new ArrayList&lt;&gt;();</span>
+<span class="source-line-no">1689</span><span id="line-1689">            for (Node child : clipPath.children) {</span>
+<span class="source-line-no">1690</span><span id="line-1690">                switch (child.name) {</span>
+<span class="source-line-no">1691</span><span id="line-1691">                    case "path", "rect", "circle", "ellipse", "polygon" -&gt; {</span>
+<span class="source-line-no">1692</span><span id="line-1692">                        Affine at = child.attr("transform") == null ? cm : cm.then(transform(child.attr("transform"),</span>
+<span class="source-line-no">1693</span><span id="line-1693">                            child.name));</span>
+<span class="source-line-no">1694</span><span id="line-1694">                        polys.addAll(geometry(child, at).polys);</span>
 <span class="source-line-no">1695</span><span id="line-1695">                    }</span>
-<span class="source-line-no">1696</span><span id="line-1696">                    default -&gt; throw new UnsupportedSvgException("&lt;clipPath&gt;: &lt;" + child.name + "&gt; inside is not "</span>
-<span class="source-line-no">1697</span><span id="line-1697">                        + "supported");</span>
-<span class="source-line-no">1698</span><span id="line-1698">                }</span>
-<span class="source-line-no">1699</span><span id="line-1699">            }</span>
-<span class="source-line-no">1700</span><span id="line-1700">            scan(polys, false, width, height, (y, x0, coverage, length) -&gt;</span>
-<span class="source-line-no">1701</span><span id="line-1701">                System.arraycopy(coverage, 0, mask, y * width + x0, length));</span>
-<span class="source-line-no">1702</span><span id="line-1702">            if (parentMask != null) {</span>
-<span class="source-line-no">1703</span><span id="line-1703">                for (int k = 0; k &lt; mask.length; k++) {</span>
-<span class="source-line-no">1704</span><span id="line-1704">                    mask[k] *= parentMask[k];</span>
-<span class="source-line-no">1705</span><span id="line-1705">                }</span>
-<span class="source-line-no">1706</span><span id="line-1706">            }</span>
-<span class="source-line-no">1707</span><span id="line-1707">            return mask;</span>
-<span class="source-line-no">1708</span><span id="line-1708">        }</span>
-<span class="source-line-no">1709</span><span id="line-1709">    }</span>
-<span class="source-line-no">1710</span><span id="line-1710">}</span>
+<span class="source-line-no">1696</span><span id="line-1696">                    case "title", "desc" -&gt; {</span>
+<span class="source-line-no">1697</span><span id="line-1697">                        // nothing to draw</span>
+<span class="source-line-no">1698</span><span id="line-1698">                    }</span>
+<span class="source-line-no">1699</span><span id="line-1699">                    default -&gt; throw new UnsupportedSvgException("&lt;clipPath&gt;: &lt;" + child.name + "&gt; inside is not "</span>
+<span class="source-line-no">1700</span><span id="line-1700">                        + "supported");</span>
+<span class="source-line-no">1701</span><span id="line-1701">                }</span>
+<span class="source-line-no">1702</span><span id="line-1702">            }</span>
+<span class="source-line-no">1703</span><span id="line-1703">            scan(polys, false, width, height, (y, x0, coverage, length) -&gt;</span>
+<span class="source-line-no">1704</span><span id="line-1704">                System.arraycopy(coverage, 0, mask, y * width + x0, length));</span>
+<span class="source-line-no">1705</span><span id="line-1705">            if (parentMask != null) {</span>
+<span class="source-line-no">1706</span><span id="line-1706">                for (int k = 0; k &lt; mask.length; k++) {</span>
+<span class="source-line-no">1707</span><span id="line-1707">                    mask[k] *= parentMask[k];</span>
+<span class="source-line-no">1708</span><span id="line-1708">                }</span>
+<span class="source-line-no">1709</span><span id="line-1709">            }</span>
+<span class="source-line-no">1710</span><span id="line-1710">            return mask;</span>
+<span class="source-line-no">1711</span><span id="line-1711">        }</span>
+<span class="source-line-no">1712</span><span id="line-1712">    }</span>
+<span class="source-line-no">1713</span><span id="line-1713">}</span>
 
 
 

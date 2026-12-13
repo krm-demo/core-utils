@@ -1,0 +1,2 @@
+<g class="cu-xh" display="none" data-frame="48 52 568 392 -2.0 4.0 -5.0 6.0 237.33 265.82" data-parts="axes edges curves crossings" data-fs="#1f77b4|5,4.91023,4.8209, … 401 values"></g>
+<script> … 4969 characters, once per page …</script>

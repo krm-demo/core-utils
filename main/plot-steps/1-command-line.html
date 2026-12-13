@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One command line · A plot in four steps: from one command line to a coordinate cross</title>
+  <meta name="description" content="Plot y = x^2 - 2x - 3 to an SVG file with one th-tool command line: intercepts and the vertex found and labelled, LaTeX labels, light and dark.">
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --panel: #f6f8fa; --line: #d1d9e0; --accent: #8250df; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --panel: #161b22; --line: #3d444d; --accent: #a371f7; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+    main { margin: 0 auto; max-width: 980px; padding: 0 24px 48px; }
+    .krm-head { --krm-head-width: 1030px; }
+    h1 { font-size: 28px; margin: 24px 0 8px; line-height: 1.25; }
+    h2 { margin-top: 40px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    a { color: var(--accent); }
+    code, pre { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    nav.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 8px; font-size: 14px; }
+    nav.steps a { text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; color: var(--fg); }
+    nav.steps a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .next { margin-top: 32px; font-size: 18px; }
+    table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    figure { margin: 16px 0; } figcaption { color: var(--soft); font-size: 14px; }
+    figure.plot svg, figure.plot img { width: 100%; max-width: 720px; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }
+    .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+    .sizes figure { margin: 0; text-align: center; } .sizes img { display: block; border: 1px solid var(--line); border-radius: 6px; }
+    .resize { resize: horizontal; overflow: hidden; width: min(560px, 100%); min-width: 48px; max-width: 100%;
+              border: 2px dashed var(--accent); border-radius: 8px; padding: 4px; }
+    .resize img { width: 100%; display: block; }
+    .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .cards a { display: block; height: 100%; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    .cards a:hover { border-color: var(--accent); }
+    .cards img { width: 96px; display: block; margin-bottom: 8px; }
+    .cards b { display: block; font-size: 17px; } .cards span { color: var(--soft); font-size: 14px; }
+    .note { color: var(--soft); font-size: 14px; }
+  </style>
+<link rel="stylesheet" href="krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">plot in four steps</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span></div></header>
+<main>
+  <h1>1 · One command line</h1>
+  <nav class="steps">
+    <a href="index.html">Contents</a>
+    <a href="1-command-line.html" class="here">1 · One command line</a><a href="2-template.html">2 · Into a page</a><a href="3-responsive.html">3 · Responsive</a><a href="4-crosshair.html">4 · The coordinate cross</a>
+  </nav>
+  <p>One command line writes the plot of a function to an SVG file. <code>cu</code> is th-tool's one variable for
+     every utility of core-utils; <code>cu.plot()</code> starts a plot, each call adds to it, <code>svg()</code> draws it:</p>
+  <pre><code>th-tool eval &quot;cu.plot().title(&#39;y = x^2 - 2x - 3&#39;).function(&#39;x^2 - 2x - 3&#39;).markIntercepts().markExtrema().svg()&quot; &gt; parabola.svg</code></pre>
+  <figure class="plot"><img src="parabola.svg" alt="the plot of y = x^2 - 2x - 3 with its intercepts and vertex" width="640" height="480">
+    <figcaption>parabola.svg: the roots (−1, 0) and (3, 0), the intercept (0, −3) and the vertex (1, −4) are found
+      and labelled by <code>markIntercepts()</code> and <code>markExtrema()</code>; the picture follows the light or
+      dark mode of the viewer.</figcaption></figure>
+  <p>The same plot from a description in JSON, so the data can live in a file of its own
+     (<a href="parabola.json">parabola.json</a>):</p>
+  <pre><code>th-tool --var-file p=parabola.json eval &quot;cu.plotOf(p).svg()&quot; &gt; parabola.svg</code></pre>
+  <p>And in Java, without th-tool, the same calls on <code>CuPlot</code> of core-utils (Maven Central
+     <code>io.github.krm-demo:core-utils</code>), with <code>.png()</code> for a raster:</p>
+  <pre><code>String svg = CuPlot.plot().title(&quot;y = x^2 - 2x - 3&quot;).function(&quot;x^2 - 2x - 3&quot;)
+    .markIntercepts().markExtrema().responsive().crosshair().svg();</code></pre>
+  <p class="note">Every letter of a label is a path, so the file looks the same everywhere: in a browser, on GitHub,
+     in a Markdown viewer, with no font installed.</p>
+  <p class="next"><a href="2-template.html">Next: the same plot inside a page →</a></p>
+</main>
+</body>
+</html>
