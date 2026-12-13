@@ -24,3 +24,7 @@ out/
 .vscode/
 .DS_Store
 *.log
+
+# Python bytecode (th-tool-python)
+__pycache__/
+*.pyc

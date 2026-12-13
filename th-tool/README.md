@@ -113,6 +113,19 @@ Nothing to install but JBang (step 1 above): one line in the startup file of you
   th-tool@krm-demo/core-utils --version` shows the newest one. The alias itself never changes.
 - **Remove it**: delete the line, and open a new terminal.
 
+### From Python and Jupyter
+
+The package [th-tool](../th-tool-python/README.md) (`import th_tool as th`) runs th-tool from Python:
+`th.eval("1 + 2 * 3")`, `th.process("page.html.th", vars={...})`, `th.run(...)` for any command line; in Jupyter
+an SVG result shows as a picture. `pip install th-tool` works once its channel on PyPI is live; until then:
+
+```bash
+pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"
+```
+
+It runs a th-tool installed in one of the ways above: the native binary, or `TH_TOOL_BIN` set to the path of any
+executable of th-tool. A shell alias is not a command that Python can see.
+
 ## Where th-tool comes from
 
 - **Maven Central only.** The alias says `io.github.krm-demo:th-tool:RELEASE`, with no other repository, so JBang

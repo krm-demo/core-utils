@@ -1,0 +1,32 @@
+# The Python package th-tool (import th_tool): th-tool from Python. It runs the executable th-tool, found by
+# th_tool.find_binary(); the version comes from setup.py. No dependencies.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "th-tool"
+dynamic = ["version"]
+description = "th-tool from Python: Thymeleaf templates and expressions, plots, LaTeX formulas, colored JSON and YAML; SVG and HTML results show in Jupyter"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+authors = [{ name = "krm-demo" }]
+keywords = ["thymeleaf", "templates", "svg", "latex", "jupyter", "cli"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Framework :: Jupyter",
+    "Topic :: Text Processing :: Markup",
+]
+
+[project.urls]
+Homepage = "https://github.com/krm-demo/core-utils/tree/main/th-tool-python"
+Source = "https://github.com/krm-demo/core-utils/tree/main/th-tool-python"
+Issues = "https://github.com/krm-demo/core-utils/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

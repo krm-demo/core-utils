@@ -40,6 +40,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
+      # th-tool-python (cu.python, on in CI): pytest in build/venv against th-tool on the JVM
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
       # The tests of the plugins run Maven and Gradle TestKit with dependency caches of their own: kept between runs,
       # so a build does not download them from Maven Central every time (which once answered 429 Too Many Requests)
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
