@@ -959,9 +959,9 @@ public final class CuPlot {
                 dot("xh-edge", p.x, y0 + h); text(num(x), p.x + dx, y0 + h - 6, side);
               }
               if (has("edges") && !(has("axes") && Math.abs(ax - x0) < 2)) {
-                dot("xh-edge", x0, p.y); text(num(y), x0 + 6, p.y + 15, "start");
+                dot("xh-edge", x0, p.y); text(num(y), x0 + 6, p.y - 7, "start");
               }
-              var values = [];
+              var values = [], crossings = [];
               fs.forEach(function (F) {
                 var fy = at(F, x);
                 if (has("curves") && isFinite(fy) && fy >= ya && fy <= yb) {
@@ -976,10 +976,15 @@ public final class CuPlot {
                     var cx = px(xa + (i + a / (a - b)) * (xb - xa) / n);
                     if (Math.abs(cx - p.x) > 3) {
                       dot("xh-dot", cx, p.y, F.color);
-                      text(num(vx(cx)), cx, p.y + 18, "middle", F.color);
+                      crossings.push({ x: cx, s: num(vx(cx)), color: F.color });
                     }
                   }
                 }
+              });
+              crossings.sort(function (a, b) { return a.x - b.x; });
+              var left = -1e9;
+              crossings.forEach(function (c) {
+                if (c.x - left >= 44) { text(c.s, c.x, p.y + 18, "middle", c.color); left = c.x; }
               });
               values.sort(function (a, b) { return a.y - b.y; });
               var last = -1e9;
