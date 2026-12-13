@@ -102,11 +102,21 @@ describe("evaluate", () => {
   });
 
   test("the variable files are deleted", async () => {
-    const before = new Set(varDirs());
-    await th.evaluate("p.x", { vars: { p: { x: 1 } } });
-    await assert.rejects(th.evaluate("p.x +", { vars: { p: { x: 1 } } }), th.ThToolError);
-    assert.throws(() => th.evaluateSync("p.x +", { vars: { p: { x: 1 } } }), th.ThToolError);
-    assert.deepEqual(varDirs().filter((dir) => !before.has(dir)), []);
+    // a temporary directory of its own: other tests (th-tool-python in the same build) make th-tool-vars-* too
+    const mine = tempDir("tmp");
+    const saved = { TMPDIR: process.env.TMPDIR, TMP: process.env.TMP, TEMP: process.env.TEMP };
+    Object.assign(process.env, { TMPDIR: mine, TMP: mine, TEMP: mine });
+    try {
+      assert.equal(os.tmpdir(), mine);
+      await th.evaluate("p.x", { vars: { p: { x: 1 } } });
+      await assert.rejects(th.evaluate("p.x +", { vars: { p: { x: 1 } } }), th.ThToolError);
+      assert.throws(() => th.evaluateSync("p.x +", { vars: { p: { x: 1 } } }), th.ThToolError);
+    } finally {
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[key]; else process.env[key] = value;
+      }
+    }
+    assert.deepEqual(fs.readdirSync(mine), []);
   });
 
   test("a variable is an object or an array", () => {
@@ -129,10 +139,6 @@ describe("evaluate", () => {
     assert.throws(() => th.evaluateSync("d", { vars: { d: { f() {} } } }), /must be JSON data/);
   });
 });
-
-function varDirs() {
-  return fs.readdirSync(os.tmpdir()).filter((name) => name.startsWith("th-tool-vars-"));
-}
 
 // ---- errors -----------------------------------------------------------------------------------------------------
 
