@@ -32,7 +32,8 @@ class GalleryExampleTest {
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
         List<String> names = List.of("README.md", "index.html", "euler.svg", "euler.ru.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
-            "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg", "gauss-bells.svg", "gauss-bells-spin.svg");
+            "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg", "gauss-bells.svg", "gauss-bells-spin.svg",
+            "radicals.svg", "radicals.txt", "radicals-test-card.txt", "radicals-test-card.ansi.txt");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
             if (name.endsWith(".svg")) {
@@ -72,6 +73,17 @@ class GalleryExampleTest {
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
             .doesNotContain("@font-face");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
+        // radicals in the terminal: the bar of a root in every text form, the time and the speed of one fall
+        assertThat(readme).contains("## Radicals in the terminal").contains("     ‾‾‾‾\nt = √2h/g\n")
+            .contains("t = 2.02 s, v = 19.81 m/s").contains("(radicals.svg)");
+        assertThat(Files.readString(RENDERED.resolve("radicals.txt"))).contains("  t = √2̅h̅/̅g̅\n")
+            .contains("  φ = (1 + √5̅)/2\n");
+        assertThat(Files.readString(RENDERED.resolve("radicals-test-card.txt")))
+            .contains("Cyrillic\n  √а̅б̅в̅г̅д̅Ж̅Я̅\n   ‾‾‾‾‾‾‾\n  √абвгдЖЯ\n");
+        assertThat(Files.readString(RENDERED.resolve("radicals-test-card.ansi.txt")))
+            .contains("the mix               √\u001B[53mb² − 4ac\u001B[55m\n");
+        assertThat(Files.readString(RENDERED.resolve("radicals.svg"))).contains("aria-label=\"$ th-tool eval")
+            .containsPattern("<rect x=\"[0-9.]+\" y=\"[0-9.]+\" width=\"[0-9.]+\" height=\"[0-9.]+\"");
 
         // the committed pages are exactly what the templates give today (ProcessDirGoldenTest renders them in parallel too)
         ProcessDirGolden.Demo gallery = ProcessDirGolden.DEMOS.getFirst();

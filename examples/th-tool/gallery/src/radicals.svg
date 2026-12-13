@@ -1,0 +1,1 @@
+[(${cu.ansi(cu.latex(gallery.radicals.formulas[0].latex).ansi() + #strings.unescapeJava('\n') + cu.latex(gallery.radicals.formulas[1].latex).ansi() + #strings.unescapeJava('\n') + cu.latex(gallery.radicals.formulas[2].latex).ansi()).terminal('$ th-tool eval "cu.latex(f).ansi()"').svg()})]

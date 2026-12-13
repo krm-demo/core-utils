@@ -1,0 +1,10 @@
+[(${gallery.radicals.title})]: the bar of a root in plain text (cu.latex(f).overline() and .twoLine())
+[# th:with="R=${gallery.radicals}, t=${cu.Math.sqrt(2 * R.h / R.g)}, v=${cu.Math.sqrt(2 * R.g * R.h)}"][# th:each="f : ${R.formulas}"]
+[(${f.name})]
+
+  [(${cu.latex(f.latex).overline()})]
+
+[(${cu.latex(f.latex).twoLine().indent(2).stripTrailing()})]
+
+[/]For h = [(${R.h})] m and g = [(${R.g})] m/s²: t = [(${#numbers.formatDecimal(t, 1, 'NONE', 2, 'POINT')})] s, v = [(${#numbers.formatDecimal(v, 1, 'NONE', 2, 'POINT')})] m/s.
+[/]

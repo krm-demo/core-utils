@@ -107,7 +107,7 @@ final class AnsiDocs {
     private static String attributes() {
         String[][] rows = {
             {"1", "bold"}, {"2", "dim"}, {"3", "italic"}, {"4", "underline"}, {"7", "inverse"},
-            {"9", "strike-through"}, {"1;3;4;35", "bold, italic, underlined, magenta"},
+            {"9", "strike-through"}, {"53", "overline"}, {"1;3;4;35", "bold, italic, underlined, magenta"},
         };
         StringBuilder sb = new StringBuilder();
         for (String[] row : rows) {

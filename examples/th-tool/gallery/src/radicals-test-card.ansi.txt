@@ -1,0 +1,2 @@
+[# th:each="c : ${gallery.radicals.card}"][(${#strings.substring(c.group + '                      ', 0, 22)})][(${cu.latex(c.latex).ansi()})]
+[/]

@@ -155,6 +155,38 @@ th-tool eval --output build/bell.svg "cu.surface('e^(-(x^2 + y^2)/2)').disc(3.38
 th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35).zScale(1.5).svg()"
 ```
 </th:block>
+
+## [(${gallery.radicals.title})]
+
+A root in a terminal, with a real bar over everything under it, not only `√(...)`. The same LaTeX as the cards above,
+three more text forms next to the plain text (`cu.latex(f)` gives `[(${cu.latex(gallery.radicals.formulas[1].latex)})]`):
+`.ansi()` lets the terminal draw the bar (SGR 53, even and solid), `.overline()` puts U+0305 COMBINING OVERLINE after
+every character under the root (one line to copy; the font draws the bar), `.twoLine()` draws it as a line of `‾`
+above (even in any font, in a chat too). The formulas of `radicals` in [`vars/var-gallery.json`](../vars/var-gallery.json),
+through [`src/radicals.svg`](../src/radicals.svg) (`cu.ansi(...)` draws the terminal):
+
+![a terminal: the golden ratio, the time of a fall and the speed, a bar over each root](radicals.svg)
+
+The time of a fall from the height $h$ and the speed at its end, for the same $h$ ([`radicals.txt`](radicals.txt),
+from [`src/radicals.txt`](../src/radicals.txt)):
+
+<th:block th:with="R=${gallery.radicals}">```text
+<th:block th:each="f : ${R.formulas}">[(${cu.latex(f.latex).twoLine()})]
+</th:block>
+h = [(${R.h})] m, g = [(${R.g})] m/s²: t = [(${#numbers.formatDecimal(cu.Math.sqrt(2 * R.h / R.g), 1, 'NONE', 2, 'POINT')})] s, v = [(${#numbers.formatDecimal(cu.Math.sqrt(2 * R.g * R.h), 1, 'NONE', 2, 'POINT')})] m/s
+```</th:block>
+
+How do your font and your terminal draw it? The test card [`radicals-test-card.txt`](radicals-test-card.txt) has one
+line per group of letters (x-height, ascenders, descenders, capitals, digits, superscripts, operators and spaces,
+Cyrillic) in `overline()` and `twoLine()`; `cat radicals-test-card.ansi.txt` shows the same in `ansi()`.
+U+0305 is placed by the font: high over digits, capitals and superscripts, low over `a` and `c`, sometimes with gaps
+over spaces and operators. SGR 53 is drawn by kitty, WezTerm, VTE (GNOME Terminal), Konsole, Windows Terminal, foot,
+mintty and recent iTerm2; xterm, the Linux console and the old Windows console show the text without it.
+
+```shell
+th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").ansi()'
+th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").twoLine()'
+```
 ````
 
 ## src/dampedSinc.svg
@@ -342,6 +374,47 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
 
 ```xml
 [(${cu.yaml(gallery.plots.parabola).terminal('plots.parabola of var-gallery.json').svg()})]
+```
+
+## src/radicals-test-card.ansi.txt
+
+```txt
+[# th:each="c : ${gallery.radicals.card}"][(${#strings.substring(c.group + '                      ', 0, 22)})][(${cu.latex(c.latex).ansi()})]
+[/]
+```
+
+## src/radicals-test-card.txt
+
+```txt
+A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overline()) and the line of ‾ above
+(cu.latex(f).twoLine()); `cat radicals-test-card.ansi.txt` shows the same lines with SGR 53, drawn by the terminal.
+[# th:each="c : ${gallery.radicals.card}"]
+[(${c.group})]
+  [(${cu.latex(c.latex).overline()})]
+[(${cu.latex(c.latex).twoLine().indent(2).stripTrailing()})]
+
+[/]
+```
+
+## src/radicals.svg
+
+```xml
+[(${cu.ansi(cu.latex(gallery.radicals.formulas[0].latex).ansi() + #strings.unescapeJava('\n') + cu.latex(gallery.radicals.formulas[1].latex).ansi() + #strings.unescapeJava('\n') + cu.latex(gallery.radicals.formulas[2].latex).ansi()).terminal('$ th-tool eval "cu.latex(f).ansi()"').svg()})]
+```
+
+## src/radicals.txt
+
+```txt
+[(${gallery.radicals.title})]: the bar of a root in plain text (cu.latex(f).overline() and .twoLine())
+[# th:with="R=${gallery.radicals}, t=${cu.Math.sqrt(2 * R.h / R.g)}, v=${cu.Math.sqrt(2 * R.g * R.h)}"][# th:each="f : ${R.formulas}"]
+[(${f.name})]
+
+  [(${cu.latex(f.latex).overline()})]
+
+[(${cu.latex(f.latex).twoLine().indent(2).stripTrailing()})]
+
+[/]For h = [(${R.h})] m and g = [(${R.g})] m/s²: t = [(${#numbers.formatDecimal(t, 1, 'NONE', 2, 'POINT')})] s, v = [(${#numbers.formatDecimal(v, 1, 'NONE', 2, 'POINT')})] m/s.
+[/]
 ```
 
 ## src/sigmoids.svg
@@ -693,6 +766,27 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
         "volume": "\\text{the volume under the bell } e^{-(x^2+y^2)/2} \\text{ is } I^2 \\text{ by slices and } \\color{C0}{2\\pi} \\text{ by cylindrical shells}"
       }
     }
+  },
+  "radicals": {
+    "title": "Radicals in the terminal",
+    "h": 20,
+    "g": 9.81,
+    "formulas": [
+      {"name": "The golden ratio", "latex": "\\varphi = \\frac{1 + \\sqrt{5}}{2}"},
+      {"name": "The time of a fall from the height h", "latex": "t = \\sqrt{\\frac{2h}{g}}"},
+      {"name": "The speed at the end of that fall", "latex": "v = \\sqrt{2gh}"}
+    ],
+    "card": [
+      {"group": "lowercase, x-height", "latex": "\\sqrt{\\text{aceomnrsuvwxz}}"},
+      {"group": "ascenders", "latex": "\\sqrt{\\text{bdfhiklt}}"},
+      {"group": "descenders", "latex": "\\sqrt{\\text{gjpqy}}"},
+      {"group": "capitals", "latex": "\\sqrt{\\text{ABCHMXZ}}"},
+      {"group": "digits", "latex": "\\sqrt{0123456789}"},
+      {"group": "superscripts", "latex": "\\sqrt{x^2y^3n^4}"},
+      {"group": "operators and spaces", "latex": "\\sqrt{a + b - c = d / (e)}"},
+      {"group": "the mix", "latex": "\\sqrt{b^2 - 4ac}"},
+      {"group": "Cyrillic", "latex": "\\sqrt{\\text{абвгдЖЯ}}"}
+    ]
   }
 }
 ```

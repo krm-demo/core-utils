@@ -81,6 +81,7 @@ Useful parts of `cu` (`th-tool eval cu.help` lists everything; `th-tool eval "cu
 | Expression | Gives |
 |---|---|
 | `cu.latex('e^{i\\pi} + 1 = 0').svg()` | a standalone SVG of the formula; `.html()` inline SVG, `.md()` `$…$` for GitHub, `.paths(x, y, 'middle')` the `<path>`s for an SVG of your own; `cu.latex(f)` alone is plain Unicode text |
+| `cu.latex(f).ansi()`, `.overline()`, `.twoLine()` | a root with a real bar in text: drawn by the terminal (SGR 53), by the font (U+0305), or as a line of `‾` above (any font, chats) |
 | `cu.text('any words').bold().size(14).paths(x, y)` | plain text as paths, in any language |
 | `cu.plotOf(spec).svg()` | a plot from a JSON spec (below) |
 | `cu.surface('e^(-(x^2+y^2)/2)').square(-3, 3).svg()` | a 3D surface z = f(x, y), shaded, light and dark; `.disc(r)` over a disc, `.view(azimuth, elevation)`, `.spin(24, 12)` an SVG that turns (CSS only); `cu.surfaceOf(spec)` from JSON |
