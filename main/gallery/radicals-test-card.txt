@@ -1,0 +1,48 @@
+A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overline()) and the line of ‾ above
+(cu.latex(f).twoLine()); `cat radicals-test-card.ansi.txt` shows the same lines with SGR 53, drawn by the terminal.
+
+lowercase, x-height
+  √a̅c̅e̅o̅m̅n̅r̅s̅u̅v̅w̅x̅z̅
+   ‾‾‾‾‾‾‾‾‾‾‾‾‾
+  √aceomnrsuvwxz
+
+ascenders
+  √b̅d̅f̅h̅i̅k̅l̅t̅
+   ‾‾‾‾‾‾‾‾
+  √bdfhiklt
+
+descenders
+  √g̅j̅p̅q̅y̅
+   ‾‾‾‾‾
+  √gjpqy
+
+capitals
+  √A̅B̅C̅H̅M̅X̅Z̅
+   ‾‾‾‾‾‾‾
+  √ABCHMXZ
+
+digits
+  √0̅1̅2̅3̅4̅5̅6̅7̅8̅9̅
+   ‾‾‾‾‾‾‾‾‾‾
+  √0123456789
+
+superscripts
+  √x̅²̅y̅³̅n̅⁴̅
+   ‾‾‾‾‾‾
+  √x²y³n⁴
+
+operators and spaces
+  √a̅ ̅+̅ ̅b̅ ̅−̅ ̅c̅ ̅=̅ ̅d̅ ̅/̅ ̅(̅e̅)̅
+   ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
+  √a + b − c = d / (e)
+
+the mix
+  √b̅²̅ ̅−̅ ̅4̅a̅c̅
+   ‾‾‾‾‾‾‾‾
+  √b² − 4ac
+
+Cyrillic
+  √а̅б̅в̅г̅д̅Ж̅Я̅
+   ‾‾‾‾‾‾‾
+  √абвгдЖЯ
+

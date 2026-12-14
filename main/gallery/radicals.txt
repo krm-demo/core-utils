@@ -1,0 +1,25 @@
+Radicals in the terminal: the bar of a root in plain text (cu.latex(f).overline() and .twoLine())
+
+The golden ratio
+
+  φ = (1 + √5̅)/2
+
+            ‾
+  φ = (1 + √5)/2
+
+The time of a fall from the height h
+
+  t = √2̅h̅/̅g̅
+
+       ‾‾‾‾
+  t = √2h/g
+
+The speed at the end of that fall
+
+  v = √2̅g̅h̅
+
+       ‾‾‾
+  v = √2gh
+
+For h = 20 m and g = 9.81 m/s²: t = 2.02 s, v = 19.81 m/s.
+

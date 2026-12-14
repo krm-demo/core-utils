@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/ced7aaa8fe02082654749670be08c9f42a3ff885">21.53-SNAPSHOT &middot; sources at ced7aaa8fe02</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/30ea5ac3b6b8c271df780498f68a4a47fbe2ad1e">21.53-SNAPSHOT &middot; sources at 30ea5ac3b6b8</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -86,6 +86,12 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/krmdemo/core/dump/DumpTheme.html#ansi()" class="member-name-link">ansi()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpTheme.html" title="class in org.krmdemo.core.dump">DumpTheme</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/DumpTheme.html#param-ansi"><code>ansi</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/LaTeX.html#ansi()" class="member-name-link">ansi()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
+<dd>
+<div class="block">The formula for a terminal: the text of <a href="org/krmdemo/core/plot/LaTeX.html#overline()"><code>LaTeX.overline()</code></a> without U+0305; the terminal draws the bar of a
+root at the top of the cells with SGR 53 (off: 55), one even line (<code>√ESC[53m1 + x²ESC[55m</code>); an inner
+root is under the bar of the outer one.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/DumpUtils.html#ansi(java.lang.String)" class="member-name-link">ansi(String)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/DumpUtils.html" title="class in org.krmdemo.core.dump">DumpUtils</a></dt>
 <dd>&nbsp;</dd>
@@ -1734,6 +1740,16 @@ Apache Commons <code>StringUtils</code>.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-osVersion"><code>osVersion</code></a> record component.</div>
 </dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Style.html#overline()" class="member-name-link">overline()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Style.html" title="class in org.krmdemo.core.dump">CuAnsi.Style</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuAnsi.Style.html#param-overline"><code>overline</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/LaTeX.html#overline()" class="member-name-link">overline()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
+<dd>
+<div class="block">The root with a real bar, as one line of text to copy and paste: U+0305 COMBINING OVERLINE after every character
+under the root, spaces included (<code>\sqrt{1 + x^2}</code> is <code>√1̅ ̅+̅ ̅x̅²̅</code>); the bar of an inner root is a
+part of the outer one.</div>
+</dd>
 <dt><a href="org/krmdemo/core/collect/MergeFunction.html#OVERWRITE" class="member-name-link">OVERWRITE</a> - Enum constant in enum class org.krmdemo.core.collect.<a href="org/krmdemo/core/collect/MergeFunction.html" title="enum class in org.krmdemo.core.collect">MergeFunction</a></dt>
 <dd>
 <div class="block">The default merging-function, that emulates the behaviour of consecutive invocation
@@ -2234,6 +2250,10 @@ and it's also used by other classes of the current package.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.Style.html#%3Cinit%3E(org.krmdemo.core.dump.CuAnsi.Color,org.krmdemo.core.dump.CuAnsi.Color,boolean,boolean,boolean,boolean,boolean,boolean)" class="member-name-link">Style(CuAnsi.Color, CuAnsi.Color, boolean, boolean, boolean, boolean, boolean, boolean)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Style.html" title="class in org.krmdemo.core.dump">CuAnsi.Style</a></dt>
 <dd>
+<div class="block">The style without an overline (the constructor of the versions before <a href="org/krmdemo/core/dump/CuAnsi.Style.html#overline()"><code>CuAnsi.Style.overline()</code></a>).</div>
+</dd>
+<dt><a href="org/krmdemo/core/dump/CuAnsi.Style.html#%3Cinit%3E(org.krmdemo.core.dump.CuAnsi.Color,org.krmdemo.core.dump.CuAnsi.Color,boolean,boolean,boolean,boolean,boolean,boolean,boolean)" class="member-name-link">Style(CuAnsi.Color, CuAnsi.Color, boolean, boolean, boolean, boolean, boolean, boolean, boolean)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Style.html" title="class in org.krmdemo.core.dump">CuAnsi.Style</a></dt>
+<dd>
 <div class="block">Creates an instance of a <code>Style</code> record class.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.html#styleSheet()" class="member-name-link">styleSheet()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
@@ -2564,6 +2584,11 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <dt><a href="org/krmdemo/core/dump/CuRecorder.Summary.html#truncated()" class="member-name-link">truncated()</a> - Method in record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuRecorder.Summary.html" title="class in org.krmdemo.core.dump">CuRecorder.Summary</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuRecorder.Summary.html#param-truncated"><code>truncated</code></a> record component.</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/LaTeX.html#twoLine()" class="member-name-link">twoLine()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
+<dd>
+<div class="block">The formula in two lines of text: a line of <code>‾</code> (U+203E) over the radicand of every root, the formula
+below it, so the bar is even in any font, in a chat too:</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.html#typed(double)" class="member-name-link">typed(double)</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
 <dd>&nbsp;</dd>
