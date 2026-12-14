@@ -1,0 +1,8 @@
+A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overline()) and the line of ‾ above
+(cu.latex(f).twoLine()); `cat radicals-test-card.ansi.txt` shows the same lines with SGR 53, drawn by the terminal.
+[# th:each="c : ${gallery.radicals.card}"]
+[(${c.group})]
+  [(${cu.latex(c.latex).overline()})]
+[(${cu.latex(c.latex).twoLine().indent(2).stripTrailing()})]
+
+[/]

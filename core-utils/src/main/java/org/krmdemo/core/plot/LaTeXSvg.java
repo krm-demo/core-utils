@@ -95,11 +95,106 @@ public final class LaTeXSvg {
      * @return the same label as plain Unicode text (for a {@code <title>} or a width estimate)
      */
     public static String toPlain(String latex) {
+        return render(latex, Mode.PLAIN);
+    }
+
+    /** the text forms of a formula: what {@code \sqrt} looks like in each */
+    enum Mode {
+        /** {@code √(1 + x²)}: no bar, any font */
+        PLAIN,
+        /** {@code √1̅ ̅+̅ ̅x̅²̅}: U+0305 COMBINING OVERLINE after every character under the root */
+        OVERLINE,
+        /** {@code √ESC[53m1 + x²ESC[55m}: the terminal draws the bar (SGR 53); colors as 24-bit SGR */
+        ANSI,
+        /** a line of {@code ‾} over the radicand, the formula below */
+        TWO_LINE
+    }
+
+    /** where the radicand of an outer root starts and ends in {@link Mode#TWO_LINE} (private use characters) */
+    private static final char BAR_START = '\uE000';
+    private static final char BAR_END = '\uE001';
+    private static final char OVERLINE = '\u0305';
+    private static final String ESC = "\u001B[";
+
+    /**
+     * @param latex a label with LaTeX math
+     * @param mode  the text form
+     * @return the label as text in that form
+     */
+    static String render(String latex, Mode mode) {
         StringBuilder out = new StringBuilder();
-        Renderer renderer = new Renderer(latex == null ? "" : latex.replace("$", ""), out);
+        Renderer renderer = new Renderer(latex == null ? "" : latex.replace("$", ""), out, mode);
         renderer.group(false, 0);
-        return out.toString().replaceAll("<[^>]+>", "").replace("\u200B", "")
+        String text = out.toString().replaceAll("<[^>]+>", "").replace("\u200B", "")
             .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
+        return mode == Mode.TWO_LINE ? twoLines(text) : text;
+    }
+
+    /** the bar line over the formula line: columns in terminal cells ({@link SvgText#cellWidth(int)}) */
+    private static String twoLines(String marked) {
+        StringBuilder formula = new StringBuilder();
+        StringBuilder bar = new StringBuilder();
+        boolean under = false;
+        boolean any = false;
+        for (int i = 0; i < marked.length(); ) {
+            int cp = marked.codePointAt(i);
+            i += Character.charCount(cp);
+            if (cp == BAR_START || cp == BAR_END) {
+                under = cp == BAR_START;
+                any = true;
+                continue;
+            }
+            formula.appendCodePoint(cp);
+            bar.append((under ? "\u203E" : " ").repeat(SvgText.cellWidth(cp)));
+        }
+        return any ? bar.toString().stripTrailing() + "\n" + formula : formula.toString();
+    }
+
+    /** @return {@code text} with U+0305 after every character that has none yet (combining marks stay with theirs) */
+    private static String overlined(String text) {
+        StringBuilder sb = new StringBuilder();
+        boolean open = false;                                  // a base character without its bar yet
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            int type = Character.getType(cp);
+            boolean mark = type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK;
+            if (!mark && open) {
+                sb.append(OVERLINE);
+            }
+            if (cp == OVERLINE) {
+                open = false;
+            } else if (!mark) {
+                open = true;
+            }
+            sb.appendCodePoint(cp);
+        }
+        if (open) {
+            sb.append(OVERLINE);
+        }
+        return sb.toString();
+    }
+
+    /** the eight basic colors of a terminal, for {@code \color{red}} in {@link Mode#ANSI} */
+    private static final java.util.List<String> ANSI_NAMES = java.util.List.of(
+        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white");
+
+    /**
+     * @param color a color of {@code \color{...}}
+     * @return the SGR parameters of that foreground color: 24-bit for C0..C9 and #hex (the same color as the SVG),
+     * 30..37 for the eight basic names; {@code null} for other names (the text keeps the color of the terminal)
+     */
+    static String ansiColor(String color) {
+        String css = cssColor(color);
+        if (css.matches("#[0-9a-fA-F]{6}") || css.matches("#[0-9a-fA-F]{3}")) {
+            String hex = css.length() == 4
+                ? "" + css.charAt(1) + css.charAt(1) + css.charAt(2) + css.charAt(2) + css.charAt(3) + css.charAt(3)
+                : css.substring(1);
+            int rgb = Integer.parseInt(hex, 16);
+            return "38;2;" + (rgb >> 16 & 0xFF) + ";" + (rgb >> 8 & 0xFF) + ";" + (rgb & 0xFF);
+        }
+        int basic = ANSI_NAMES.indexOf(css.toLowerCase(java.util.Locale.ROOT));
+        return basic < 0 ? null : String.valueOf(30 + basic);
     }
 
     /**
@@ -182,11 +277,17 @@ public final class LaTeXSvg {
     private static final class Renderer {
         private final String src;
         private final StringBuilder out;
+        private final Mode mode;
         private int pos;
+        /** how many roots are open: only the outermost draws its bar ({@link Mode#ANSI}, {@link Mode#TWO_LINE}) */
+        private int roots;
+        /** the SGR colors that are open in {@link Mode#ANSI}, innermost last */
+        private final java.util.Deque<String> colors = new java.util.ArrayDeque<>();
 
-        Renderer(String src, StringBuilder out) {
+        Renderer(String src, StringBuilder out, Mode mode) {
             this.src = src;
             this.out = out;
+            this.mode = mode;
         }
 
         /** appends text (escaped) */
@@ -249,19 +350,34 @@ public final class LaTeXSvg {
             String inner = out.substring(mark).replaceAll("<[^>]+>", "");
             String table = sup ? SUPER : SUB;
             StringBuilder mapped = new StringBuilder();
-            for (char c : inner.toCharArray()) {
+            int shown = 0;                                       // the characters, not the colors, bars and marks
+            boolean fits = true;
+            for (int k = 0; k < inner.length(); k++) {
+                char c = inner.charAt(k);
+                if (c == '\u001B') {                             // SGR of ansi(): kept as it is
+                    int end = inner.indexOf('m', k);
+                    end = end < 0 ? inner.length() - 1 : end;
+                    mapped.append(inner, k, end + 1);
+                    k = end;
+                    continue;
+                }
+                if (c == OVERLINE || c == BAR_START || c == BAR_END) {
+                    mapped.append(c);
+                    continue;
+                }
+                shown++;
                 int i = PLAIN.indexOf(c);
                 if (i < 0 || i >= table.length()) {
-                    mapped = null;
-                    break;
+                    fits = false;
+                } else {
+                    mapped.append(table.charAt(i));
                 }
-                mapped.append(table.charAt(i));
             }
             out.setLength(mark);
-            if (mapped != null) {
+            if (fits) {
                 out.append(mapped);                                  // x², e⁻ⁿ, a₁
             } else {
-                out.append(sup ? '^' : '_').append(inner.length() == 1 ? inner : "(" + inner + ")");
+                out.append(sup ? '^' : '_').append(shown == 1 ? inner : "(" + inner + ")");
             }
         }
 
@@ -290,12 +406,40 @@ public final class LaTeXSvg {
                 case "color", "textcolor" -> {
                     String color = rawBraced();
                     cssColor(color);                                // a wrong color is an error in every output
-                    braced(level);
+                    String sgr = mode == Mode.ANSI ? ansiColor(color) : null;
+                    if (sgr == null) {
+                        braced(level);
+                    } else {
+                        emit(ESC + sgr + "m");
+                        colors.push(sgr);
+                        braced(level);
+                        colors.pop();
+                        emit(ESC + (colors.isEmpty() ? "39" : colors.peek()) + "m");   // back to the outer color
+                    }
                 }
                 case "sqrt" -> {
-                    // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
-                    emit("√");
-                    fracPart(level);
+                    // \sqrt[3]{x} is ∛x, \sqrt[4]{x} is ∜x, \sqrt[5]{x} is ⁵√x, in every mode
+                    emit(radicalSign(rawBracket()));
+                    switch (mode) {
+                        // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere
+                        case PLAIN -> fracPart(level);
+                        case OVERLINE -> {                         // the inner bar is a part of the outer one
+                            int mark = out.length();
+                            braced(level);
+                            String radicand = overlined(out.substring(mark));
+                            out.setLength(mark);
+                            out.append(radicand);
+                        }
+                        case ANSI, TWO_LINE -> {                   // one bar: the outermost root's
+                            if (roots++ == 0) {
+                                emit(mode == Mode.ANSI ? ESC + "53m" : String.valueOf(BAR_START));
+                            }
+                            braced(level);
+                            if (--roots == 0) {
+                                emit(mode == Mode.ANSI ? ESC + "55m" : String.valueOf(BAR_END));
+                            }
+                        }
+                    }
                 }
                 case "text", "mathrm", "operatorname" -> {
                     if (pos < src.length() && src.charAt(pos) == '{') {
@@ -345,6 +489,45 @@ public final class LaTeXSvg {
                 out.insert(mark, '(');
                 emit(")");
             }
+        }
+
+        /** the text of an optional [...] argument (the index of a root), not rendered; {@code null} - none */
+        private String rawBracket() {
+            int p = pos;
+            while (p < src.length() && src.charAt(p) == ' ') {
+                p++;
+            }
+            if (p < src.length() && src.charAt(p) == '[') {
+                int end = src.indexOf(']', p);
+                if (end > 0) {
+                    pos = end + 1;
+                    return src.substring(p + 1, end).strip();
+                }
+            }
+            return null;
+        }
+
+        /** √, ∛, ∜, or the index as a superscript before √ (⁵√, ⁿ√) */
+        private static String radicalSign(String index) {
+            if (index == null || index.isEmpty() || index.equals("2")) {
+                return "√";
+            }
+            if (index.equals("3")) {
+                return "∛";
+            }
+            if (index.equals("4")) {
+                return "∜";
+            }
+            String text = render(index, Mode.PLAIN);
+            StringBuilder sup = new StringBuilder();
+            for (char c : text.toCharArray()) {
+                int i = PLAIN.indexOf(c);
+                if (i < 0) {
+                    return "(" + text + ")√";                  // no superscript for it
+                }
+                sup.append(SUPER.charAt(i));
+            }
+            return sup + "√";
         }
 
         /** the text of a {...} argument, not rendered */

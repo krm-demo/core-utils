@@ -18,7 +18,7 @@ forms), installed from a checkout (`npm install ./core-utils/th-tool-node`) unti
 - [th-tool README](https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md): install, every command and option with working examples, errors, the Java API
 - [th-tool-python](https://github.com/krm-demo/core-utils/blob/main/th-tool-python/README.md): th-tool from Python and Jupyter
 - [th-tool-node](https://github.com/krm-demo/core-utils/blob/main/th-tool-node/README.md): th-tool from Node.js and TypeScript
-- [th-tool and `cu` in detail](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md): templates, LaTeX in templates, plots
+- [th-tool and `cu` in detail](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md): templates, LaTeX in templates (a root with a real bar in the terminal: `cu.latex(f).ansi()`, `.twoLine()`), plots
 - [th-tool everywhere](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md): the same examples on the command line, with JBang, in a GitHub workflow, Gradle, Maven, Python and JavaScript
 - [JBang step by step](https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md): a JDK, JBang and th-tool, with the expected output of every step
 - [ANSI escape sequences](https://github.com/krm-demo/core-utils/blob/main/docs/ansi-escape-sequences.md): colored command output turned into SVG and HTML

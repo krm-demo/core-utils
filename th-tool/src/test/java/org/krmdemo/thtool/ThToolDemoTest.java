@@ -385,7 +385,7 @@ class ThToolDemoTest {
 
     @Nested
     @Order(6)
-    @DisplayName("6 · One formula, every output: SVG, HTML, Markdown, plain text, the command line (cu.latex)")
+    @DisplayName("6 · One formula, every output: SVG, HTML, Markdown, plain text, a real radical in text, the command line (cu.latex)")
     class EveryOutput {
 
         final StringBuilderOut out = StringBuilderOut.create();
@@ -400,12 +400,33 @@ class ThToolDemoTest {
             publishText(reporter, "3-html--cu.latex(f).html().txt", latex.html() + "\n");
             publishText(reporter, "4-markdown--cu.latex(f).md().txt", latex.md() + "\n\n" + latex.mdBlock() + "\n");
             publishText(reporter, "5-plain--cu.latex(f).txt", latex + "\n");
+            publishText(reporter, "5a-overline--cu.latex(f).overline().txt", latex.overline() + "\n");
+            publishSvg(reporter, "5b-ansi--cu.latex(f).ansi().svg",
+                org.krmdemo.core.dump.CuAnsi.of(latex.ansi()).terminal("cu.latex(f).ansi()").svg());
+            publishText(reporter, "5c-two-line--cu.latex(f).twoLine().txt", latex.twoLine() + "\n");
+
+            // the text forms show the same symbols as plain(), once the bars are taken away (U+0305, SGR, the ‾ line)
+            // and the parentheses that plain() puts around a radicand
+            for (String form : List.of(latex.overline(), latex.ansi(), latex.twoLine())) {
+                String symbols = form.replace("\u0305", "").replaceAll("\u001B\\[[0-9;]*m", "")
+                    .replaceAll("(?m)^[‾ ]*\n", "");
+                assertThat(symbols.replaceAll("[()]", "")).isEqualTo(latex.plain().replaceAll("[()]", ""));
+            }
+            // a root has its bar in every new form, and the terminal picture of ansi() draws it
+            if (latex.source().contains("\\sqrt")) {
+                assertThat(latex.overline()).contains("\u0305");
+                assertThat(latex.ansi()).contains("\u001B[53m", "\u001B[55m");
+                assertThat(latex.twoLine()).contains("‾\n");
+                assertThat(org.krmdemo.core.dump.CuAnsi.of(latex.ansi()).html()).contains("text-decoration:overline");
+            }
 
             // the same colors everywhere
             for (String color : latex.colors()) {
                 assertThat(latex.svg()).contains("style=\"fill:" + color + "\"");
                 assertThat(latex.html()).contains("style=\"fill:" + color + "\"");
                 assertThat(latex.md()).contains(color);
+                int rgb = Integer.parseInt(color.substring(1), 16);      // and in the terminal, as 24-bit SGR
+                assertThat(latex.ansi()).contains("38;2;" + (rgb >> 16) + ";" + (rgb >> 8 & 0xFF) + ";" + (rgb & 0xFF) + "m");
             }
             // HTML is the same SVG; both are paths only: no text, no font to get lost
             assertThat(latex.html()).isEqualTo(latex.svg().strip());

@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  *   "lines of spans" -> svg }}
  * <p>
  * The text is read the way a terminal shows it: SGR sequences ({@code ESC[...m}) give the style of the text that
- * follows (bold, dim, italic, underline, strike-through, inverse, 16 colors and their bright variants, 256 colors and
+ * follows (bold, dim, italic, underline, strike-through, overline, inverse, 16 colors and their bright variants, 256 colors and
  * 24-bit colors, for the text and its background); cursor moves ({@code ESC[nA}, {@code B}, {@code C}, {@code D},
  * {@code G}, {@code H}) and erasing ({@code ESC[K}, {@code ESC[J}) redraw lines the way progress bars need; every other
  * escape sequence (titles and links of OSC, modes) is skipped safely. {@code \r\n} and {@code \n} end a line, a lone {@code \r} returns to the start of
@@ -129,12 +129,30 @@ public final class CuAnsi {
      * @param underline  underlined (SGR 4, 21)
      * @param strike     struck through (SGR 9)
      * @param inverse    the colors of the text and the background swapped (SGR 7)
+     * @param overline   a line over the text (SGR 53, off with 55): the bar of a radical in {@code LaTeX.ansi()}
      */
     public record Style(Color foreground, Color background, boolean bold, boolean dim, boolean italic,
-                        boolean underline, boolean strike, boolean inverse) {
+                        boolean underline, boolean strike, boolean inverse, boolean overline) {
 
         /** no colors, no attributes: what {@code ESC[0m} gives */
-        public static final Style PLAIN = new Style(null, null, false, false, false, false, false, false);
+        public static final Style PLAIN = new Style(null, null, false, false, false, false, false, false, false);
+
+        /**
+         * The style without an overline (the constructor of the versions before {@link #overline()}).
+         *
+         * @param foreground the color of the text, {@code null} for the default one
+         * @param background the color of the background, {@code null} for the default one
+         * @param bold       bold (SGR 1)
+         * @param dim        dim, faint (SGR 2)
+         * @param italic     italic (SGR 3)
+         * @param underline  underlined (SGR 4, 21)
+         * @param strike     struck through (SGR 9)
+         * @param inverse    the colors of the text and the background swapped (SGR 7)
+         */
+        public Style(Color foreground, Color background, boolean bold, boolean dim, boolean italic,
+                     boolean underline, boolean strike, boolean inverse) {
+            this(foreground, background, bold, dim, italic, underline, strike, inverse, false);
+        }
 
         /**
          * @return {@code true} if this style shows nothing special
@@ -144,31 +162,35 @@ public final class CuAnsi {
         }
 
         Style fg(Color color) {
-            return new Style(color, background, bold, dim, italic, underline, strike, inverse);
+            return new Style(color, background, bold, dim, italic, underline, strike, inverse, overline);
         }
 
         Style bg(Color color) {
-            return new Style(foreground, color, bold, dim, italic, underline, strike, inverse);
+            return new Style(foreground, color, bold, dim, italic, underline, strike, inverse, overline);
         }
 
         Style intensity(boolean bold, boolean dim) {
-            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse, overline);
         }
 
         Style italic(boolean italic) {
-            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse, overline);
         }
 
         Style underline(boolean underline) {
-            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse, overline);
         }
 
         Style strike(boolean strike) {
-            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse, overline);
         }
 
         Style inverse(boolean inverse) {
-            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse);
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse, overline);
+        }
+
+        Style overline(boolean overline) {
+            return new Style(foreground, background, bold, dim, italic, underline, strike, inverse, overline);
         }
     }
 
@@ -511,6 +533,8 @@ public final class CuAnsi {
                 case 29 -> style = style.strike(false);
                 case 39 -> style = style.fg(null);
                 case 49 -> style = style.bg(null);
+                case 53 -> style = style.overline(true);
+                case 55 -> style = style.overline(false);
                 case 38, 48, 58 -> {
                     ExtColor ext = sub.length > 1 ? extColor(sub, 1, true) : extColor(parts, k + 1, false);
                     if (sub.length == 1) {
@@ -809,6 +833,9 @@ public final class CuAnsi {
         if (style.strike()) {
             p.add("9");
         }
+        if (style.overline()) {
+            p.add("53");
+        }
         color(p, style.foreground(), 30, 90, 38);
         color(p, style.background(), 40, 100, 48);
         return String.join(";", p);
@@ -887,6 +914,9 @@ public final class CuAnsi {
             if (style.strike()) {
                 names.add("cu-ansi-strike");
             }
+            if (style.overline()) {
+                names.add("cu-ansi-overline");
+            }
         }
         return new Look(fg, bg, names);
     }
@@ -909,7 +939,7 @@ public final class CuAnsi {
     /**
      * The style sheet of {@link DumpTheme.Mode#CSS_CLASSES}: the classes {@code cu-ansi-fg-0} ...
      * {@code cu-ansi-fg-15}, {@code cu-ansi-bg-0} ... {@code cu-ansi-bg-15}, {@code cu-ansi-bold}, {@code cu-ansi-dim},
-     * {@code cu-ansi-italic}, {@code cu-ansi-underline}, {@code cu-ansi-strike} with the colors of this theme and
+     * {@code cu-ansi-italic}, {@code cu-ansi-underline}, {@code cu-ansi-strike}, {@code cu-ansi-overline} with the colors of this theme and
      * palette, for HTML and for SVG.
      *
      * @return CSS rules
@@ -937,6 +967,11 @@ public final class CuAnsi {
         sb.append(".cu-ansi span.cu-ansi-underline{text-decoration:underline}\n");
         sb.append(".cu-ansi span.cu-ansi-strike{text-decoration:line-through}\n");
         sb.append(".cu-ansi span.cu-ansi-underline.cu-ansi-strike{text-decoration:underline line-through}\n");
+        sb.append(".cu-ansi span.cu-ansi-overline{text-decoration:overline}\n");
+        sb.append(".cu-ansi span.cu-ansi-overline.cu-ansi-underline{text-decoration:overline underline}\n");
+        sb.append(".cu-ansi span.cu-ansi-overline.cu-ansi-strike{text-decoration:overline line-through}\n");
+        sb.append(".cu-ansi span.cu-ansi-overline.cu-ansi-underline.cu-ansi-strike")
+            .append("{text-decoration:overline underline line-through}\n");
         return sb.toString();
     }
 
@@ -981,11 +1016,18 @@ public final class CuAnsi {
                     if (style.italic()) {
                         css.append(css.isEmpty() ? "" : ";").append("font-style:italic");
                     }
-                    if (style.underline() || style.strike()) {
-                        css.append(css.isEmpty() ? "" : ";").append("text-decoration:")
-                            .append(style.underline() ? "underline" : "")
-                            .append(style.underline() && style.strike() ? " " : "")
-                            .append(style.strike() ? "line-through" : "");
+                    if (style.underline() || style.strike() || style.overline()) {
+                        List<String> lines = new ArrayList<>();
+                        if (style.overline()) {
+                            lines.add("overline");
+                        }
+                        if (style.underline()) {
+                            lines.add("underline");
+                        }
+                        if (style.strike()) {
+                            lines.add("line-through");
+                        }
+                        css.append(css.isEmpty() ? "" : ";").append("text-decoration:").append(String.join(" ", lines));
                     }
                 }
                 StringBuilder attrs = new StringBuilder();
@@ -1188,6 +1230,9 @@ public final class CuAnsi {
             }
             if (style.strike()) {
                 sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));
+            }
+            if (style.overline()) {                          // at the top of the cell, like the underline at its bottom
+                sb.append(line(x, y - fontSize * 0.9, w, fontSize, look, textClasses, classes));
             }
             column += span.length();
         }

@@ -86,7 +86,7 @@ the command; `m` is **SGR**, Select Graphic Rendition: the colors and the styles
 
 ## 4. Styles of text (SGR)
 
-![the codes 1, 2, 3, 4, 7, 9 and a combination, each followed by a word in that style](images/ansi/attributes.svg)
+![the codes 1, 2, 3, 4, 7, 9, 53 and a combination, each followed by a word in that style](images/ansi/attributes.svg)
 
 | Code | Style | Reset by |
 |---|---|---|
@@ -100,9 +100,27 @@ the command; `m` is **SGR**, Select Graphic Rendition: the colors and the styles
 | `8` | hidden | `28` |
 | `9` | strike-through | `29` |
 | `21` | double underline in most terminals (bold off in some old ones) | `24` |
+| `53` | overline: a line above the text (kitty, WezTerm, VTE, Konsole, Windows Terminal, foot, mintty, recent iTerm2; not xterm) | `55` |
 
 Several codes go into one sequence: `ESC[1;3;4;35m` is bold, italic, underlined and magenta. A code changes only
 its own style: after `ESC[1m` and `ESC[3m` the text is bold and italic, `ESC[22m` then leaves it italic only.
+
+### Lines over, under and through text
+
+The same three lines come in two ways: as SGR codes, drawn by the terminal, or as combining characters, which are a
+part of the text and drawn by the font:
+
+| Line | SGR (the terminal draws it, even) | Combining character (in the text, the font draws it) |
+|---|---|---|
+| over | `53` / `55` | U+0305 COMBINING OVERLINE `a̅` |
+| under | `4` / `24` (`21` double) | U+0332 COMBINING LOW LINE `a̲` |
+| through | `9` / `29` | U+0336 COMBINING LONG STROKE OVERLAY `a̶` |
+
+SGR is for a terminal: one solid line, and the text stays clean for `grep` and copying. Combining characters are for
+text pasted elsewhere: the line travels with the text, but its height and the gaps between letters depend on the
+font. The bar of a root in a formula uses both, and a third way, a line of `‾` above: see
+[A real radical in the terminal](th-tool.md#a-real-radical-in-the-terminal) (`cu.latex(f).ansi()`, `.overline()`,
+`.twoLine()`).
 
 ## 5. Colors
 

@@ -18,6 +18,9 @@ import java.util.regex.Pattern;
  *   [(${ cu.latex(f.latex).mdBlock() })]             $$...$$ on a line of its own
  *   [(${ cu.latex(f.latex).katex() })]               the LaTeX for KaTeX or MathJax in your own page
  *   [(${ cu.latex(f.latex) })]                       plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
+ *   [(${ cu.latex(f.latex).ansi() })]                for a terminal: the bar of a root drawn by the terminal (SGR 53)
+ *   [(${ cu.latex(f.latex).overline() })]            one line to copy: the bar of a root as U+0305 (drawn by the font)
+ *   [(${ cu.latex(f.latex).twoLine() })]             two lines: the bar of a root as a line of ‾ above, in any font
  * </pre>
  * SVG and HTML come from one layout ({@link LaTeXLayout}: LaTeX's rules, Latin Modern glyphs as paths) and are identical
  * in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same LaTeX, in the same
@@ -123,6 +126,51 @@ public final class LaTeX {
     /** @return plain Unicode text: x², α₁, 1/(1 + e^(−x)) */
     public String plain() {
         return textFont != null ? source : LaTeXSvg.toPlain(source);
+    }
+
+    /**
+     * The root with a real bar, as one line of text to copy and paste: U+0305 COMBINING OVERLINE after every character
+     * under the root, spaces included ({@code \sqrt{1 + x^2}} is {@code √1̅ ̅+̅ ̅x̅²̅}); the bar of an inner root is a
+     * part of the outer one. The font draws the bar: its height follows the letters (higher over digits, capitals and
+     * superscripts than over {@code a}, {@code c}) and some fonts leave gaps over spaces and operators. For a
+     * terminal {@link #ansi()} is even; for a chat or a file, {@link #twoLine()}. Colors are dropped, as in
+     * {@link #plain()}.
+     *
+     * @return the text of {@link #plain()} with the bars and without the parentheses around a radicand
+     */
+    public String overline() {
+        return textFont != null ? source : LaTeXSvg.render(source, LaTeXSvg.Mode.OVERLINE);
+    }
+
+    /**
+     * The formula for a terminal: the text of {@link #overline()} without U+0305; the terminal draws the bar of a
+     * root at the top of the cells with SGR 53 (off: 55), one even line ({@code √ESC[53m1 + x²ESC[55m}); an inner
+     * root is under the bar of the outer one. Colors {@code C0..C9} and {@code #hex} are 24-bit SGR colors (the same
+     * as in the SVG), the eight basic names ({@code red}, {@code blue} ...) the terminal's own; others are dropped.
+     * SGR 53 is drawn by kitty, WezTerm, VTE (GNOME Terminal), Konsole, Windows Terminal, foot, mintty and recent
+     * iTerm2; xterm, the Linux console and the old Windows console show the text without the bar.
+     *
+     * @return the formula with ANSI escape sequences
+     */
+    public String ansi() {
+        return textFont != null ? source : LaTeXSvg.render(source, LaTeXSvg.Mode.ANSI);
+    }
+
+    /**
+     * The formula in two lines of text: a line of {@code ‾} (U+203E) over the radicand of every root, the formula
+     * below it, so the bar is even in any font, in a chat too:
+     * <pre>
+     *          ‾‾‾‾‾‾‾‾
+     * x = (−b ± √b² − 4ac)/2a
+     * </pre>
+     * One bar line: an inner root is under the bar of the outer one, as in {@link #overline()}. The columns are
+     * terminal cells ({@link SvgText#cellWidth(int)}: a combining mark takes none, an East Asian wide character two).
+     * A formula without a root is one line, the same as {@link #overline()}.
+     *
+     * @return the bar line, {@code \n} and the formula line; or the formula alone
+     */
+    public String twoLine() {
+        return textFont != null ? source : LaTeXSvg.render(source, LaTeXSvg.Mode.TWO_LINE);
     }
 
     /** @return the LaTeX for MathJax and KaTeX: the same formula, colors C0..C9 as #hex */

@@ -78,7 +78,8 @@ class ThToolPluginExamplesTest {
                 // without the notes of a JVM about its options ("Picked up JAVA_TOOL_OPTIONS: ..."), which a corporate
                 // laptop often sets for its proxy and truststore
                 String output = result.getOutput().replace("\r\n", "\n").replace('\\', '/').lines()
-                    .filter(line -> !line.startsWith("Picked up ")).collect(java.util.stream.Collectors.joining("\n")).strip();
+                    .filter(line -> !line.startsWith("Picked up ")).collect(java.util.stream.Collectors.joining("\n"))
+                    .replaceFirst("^\\s*\\n", "").stripTrailing();   // the leading spaces of a first line are output (twoLine())
                 if (ex.output().isEmpty()) {
                     assertThat(output).as(task).isEqualTo(ex.file() == null ? "" : "wrote " + ex.file());
                 } else {

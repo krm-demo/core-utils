@@ -297,6 +297,14 @@ $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
 e^(iπ) + 1 = 0
 ```
 
+A root with a real bar: a line of ‾ above (.ansi() lets the terminal draw it, .overline() the font):
+
+```console
+$ th-tool eval 'cu.latex("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}").twoLine()'
+           ‾‾‾‾‾‾‾‾
+x = (−b ± √b² − 4ac)/2a
+```
+
 A map and a list as JSON (colored on a terminal):
 
 ```console

@@ -349,7 +349,11 @@ final class LaTeXLayout {
                 Box den = argument(part);
                 atoms.add(fraction(num, den, st, display));
             }
-            case "sqrt" -> atoms.add(radical(argument(st), st));
+            case "sqrt" -> {
+                Box index = rootIndex(st);
+                Box root = radical(argument(st), st);
+                atoms.add(index == null ? root : indexed(index, root, st));
+            }
             case "color", "textcolor" -> {
                 String color = rawArgument();
                 atoms.add(argument(st.color(LaTeXSvg.cssColor(color))));
@@ -586,6 +590,34 @@ final class LaTeXLayout {
         rule.color = st.color;
         box.items.add(rule);
         box.w = inner + 2 * pad;
+        return box;
+    }
+
+    /** the index of {@code \sqrt[3]{x}}, in scriptscript size; {@code null} when there is none */
+    private Box rootIndex(Style st) {
+        int p = pos;
+        while (p < src.length() && src.charAt(p) == ' ') {
+            p++;
+        }
+        int end = p < src.length() && src.charAt(p) == '[' ? src.indexOf(']', p) : -1;
+        if (end < 0) {
+            return null;
+        }
+        pos = end + 1;
+        return new LaTeXLayout(src.substring(p + 1, end)).row(false, new Style(2, st.font(), st.text(), st.color()));
+    }
+
+    /** the index before the sign, as TeX's {@code \root}: kerns of 5/18 and -10/18 em, raised to 60% of the sign */
+    private static Box indexed(Box index, Box root, Style st) {
+        double s = st.scale();
+        double before = 5 / 18.0 * s;
+        double after = -10 / 18.0 * s;
+        double raise = 0.6 * (root.h + root.d) - root.d;
+        double x = Math.max(0, before + index.w + after);
+        Box box = new Box();
+        box.add(index, x - after - index.w, -raise);
+        box.add(root, x, 0);
+        box.w = x + root.w;
         return box;
     }
 

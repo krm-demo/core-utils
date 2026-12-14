@@ -89,7 +89,22 @@ class CuAnsiTest {
         assertThat(CuAnsi.sgr(Style.PLAIN, "4:0")).isEqualTo(Style.PLAIN);
         assertThat(CuAnsi.sgr(Style.PLAIN, "4:3").underline()).isTrue();
         assertThat(CuAnsi.sgr(Style.PLAIN, "21").underline()).isTrue();
-        assertThat(CuAnsi.sgr(Style.PLAIN, "5;8;10;53")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(Style.PLAIN, "5;8;10")).isEqualTo(Style.PLAIN);
+    }
+
+    @Test
+    void overline_onAndOff() {
+        Style over = CuAnsi.sgr(Style.PLAIN, "53");
+        assertThat(over.overline()).isTrue();
+        assertThat(over).isEqualTo(new Style(null, null, false, false, false, false, false, false, true));
+        assertThat(CuAnsi.sgr(over, "55")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(over, "0")).isEqualTo(Style.PLAIN);
+        assertThat(CuAnsi.sgr(over, "4;24").overline()).as("underline off keeps the overline").isTrue();
+        // the constructor of the versions before overline
+        assertThat(new Style(null, null, false, false, false, true, false, false).overline()).isFalse();
+        assertThat(CuAnsi.of("√\u001B[53m1 + x²\u001B[55m").text()).isEqualTo("√1 + x²");
+        assertThat(CuAnsi.of("√\u001B[53m1 + x²\u001B[55m").lines().getFirst()).containsExactly(
+            new Span("√", Style.PLAIN), new Span("1 + x²", over));
     }
 
     @Test
@@ -202,6 +217,14 @@ class CuAnsiTest {
         assertThat(CuAnsi.of("\u001B[4mu\u001B[24;9ms").html())
             .contains("<span style=\"text-decoration:underline\">u</span>")
             .contains("<span style=\"text-decoration:line-through\">s</span>");
+        assertThat(CuAnsi.of("\u001B[53mo\u001B[55m \u001B[4;9;53mall").html())
+            .contains("<span style=\"text-decoration:overline\">o</span>")
+            .contains("<span style=\"text-decoration:overline underline line-through\">all</span>");
+        CuAnsi classes = CuAnsi.of("\u001B[53;4mx").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES));
+        assertThat(classes.html()).contains("<span class=\"cu-ansi-underline cu-ansi-overline\">x</span>");
+        assertThat(classes.styleSheet())
+            .contains(".cu-ansi span.cu-ansi-overline{text-decoration:overline}")
+            .contains(".cu-ansi span.cu-ansi-overline.cu-ansi-underline{text-decoration:overline underline}");
         assertThat(CuAnsi.of("\u001B[1;2;3;4;9;41mx").theme(DumpTheme.LIGHT.withMode(DumpTheme.Mode.CSS_CLASSES)).html())
             .contains("<span class=\"cu-ansi-bg-1 cu-ansi-bold cu-ansi-dim cu-ansi-italic cu-ansi-underline "
                 + "cu-ansi-strike\">x</span>");
@@ -250,6 +273,25 @@ class CuAnsiTest {
             .contains("<g class=\"cu-ansi-fg-1 cu-ansi-bold cu-ansi-underline\"><use href=\"#cu-mono-14-58\"")
             .contains("<defs><path id=\"cu-mono-14-58\" d=\"M")
             .doesNotContainPattern("style=\"[^\"]*stroke:");
+    }
+
+    @Test
+    void svg_overlineAtTheTopOfTheCell() {
+        // the bar of LaTeX.ansi(): a rect over the radicand, like the underline under the text
+        String over = CuAnsi.of("√\u001B[53m2gh\u001B[55m").fontSize(10).svg();
+        String under = CuAnsi.of("√\u001B[4m2gh\u001B[24m").fontSize(10).svg();
+        String plain = CuAnsi.of("√2gh").fontSize(10).svg();
+        java.util.regex.Pattern bar = java.util.regex.Pattern.compile(
+            "<rect x=\"([0-9.]+)\" y=\"([0-9.]+)\" width=\"([0-9.]+)\" height=\"0\\.70\"/>");
+        assertThat(bar.matcher(plain).find()).isFalse();
+        java.util.regex.Matcher o = bar.matcher(over);
+        java.util.regex.Matcher u = bar.matcher(under);
+        assertThat(o.find()).isTrue();
+        assertThat(u.find()).isTrue();
+        assertThat(o.group(1)).as("the same x").isEqualTo(u.group(1));
+        assertThat(o.group(3)).as("the same width: three cells").isEqualTo(u.group(3));
+        assertThat(Double.parseDouble(u.group(2)) - Double.parseDouble(o.group(2))).isCloseTo(10.5,
+            org.assertj.core.data.Offset.offset(0.01));
     }
 
     @Test

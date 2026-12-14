@@ -338,5 +338,26 @@
         "volume": "\\text{the volume under the bell } e^{-(x^2+y^2)/2} \\text{ is } I^2 \\text{ by slices and } \\color{C0}{2\\pi} \\text{ by cylindrical shells}"
       }
     }
+  },
+  "radicals": {
+    "title": "Radicals in the terminal",
+    "h": 20,
+    "g": 9.81,
+    "formulas": [
+      {"name": "The golden ratio", "latex": "\\varphi = \\frac{1 + \\sqrt{5}}{2}"},
+      {"name": "The time of a fall from the height h", "latex": "t = \\sqrt{\\frac{2h}{g}}"},
+      {"name": "The speed at the end of that fall", "latex": "v = \\sqrt{2gh}"}
+    ],
+    "card": [
+      {"group": "lowercase, x-height", "latex": "\\sqrt{\\text{aceomnrsuvwxz}}"},
+      {"group": "ascenders", "latex": "\\sqrt{\\text{bdfhiklt}}"},
+      {"group": "descenders", "latex": "\\sqrt{\\text{gjpqy}}"},
+      {"group": "capitals", "latex": "\\sqrt{\\text{ABCHMXZ}}"},
+      {"group": "digits", "latex": "\\sqrt{0123456789}"},
+      {"group": "superscripts", "latex": "\\sqrt{x^2y^3n^4}"},
+      {"group": "operators and spaces", "latex": "\\sqrt{a + b - c = d / (e)}"},
+      {"group": "the mix", "latex": "\\sqrt{b^2 - 4ac}"},
+      {"group": "Cyrillic", "latex": "\\sqrt{\\text{абвгдЖЯ}}"}
+    ]
   }
 }

@@ -360,6 +360,14 @@ $ th-tool eval 'cu.latex("e^{i\\pi} + 1 = 0")'
 e^(iπ) + 1 = 0
 ```
 
+A root with a real bar: a line of ‾ above (.ansi() lets the terminal draw it, .overline() the font):
+
+```console
+$ th-tool eval 'cu.latex("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}").twoLine()'
+           ‾‾‾‾‾‾‾‾
+x = (−b ± √b² − 4ac)/2a
+```
+
 A map and a list as JSON (colored on a terminal):
 
 ```console
@@ -672,7 +680,7 @@ Examples:
   $ th-tool process page.html.th --output page.html
   $ th-tool --var-file person=person.json eval person.name
 
-  More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (23), process (3),
+  More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (24), process (3),
         process-dir (1), diff (2), ansi (5), record (3), replay (1), example (2)
 
 Exit codes:
@@ -761,7 +769,7 @@ Options of th-tool (before or after the command):
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-More: th-tool eval --help-ex (help with 23 examples and their output)
+More: th-tool eval --help-ex (help with 24 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -1428,7 +1436,7 @@ Examples:
   $ th-tool example runtime-info --output runtime-info.html
   wrote runtime-info.html
 
-More in the help of each command: th-tool eval --help-ex (23), process (3), process-dir (1),
+More in the help of each command: th-tool eval --help-ex (24), process (3), process-dir (1),
   diff (2), ansi (5), record (3), replay (1), example (2)
 
 Exit codes:

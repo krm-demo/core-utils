@@ -136,8 +136,71 @@ Write a formula once in LaTeX, and ask each output for its form, with the same c
 | `cu.text(s).bold().size(14).fit(140).paths(...)` | plain text in any language (no LaTeX in it), the same letters | core-utils |
 | `cu.latex(f).md()`, `.mdBlock()` | `$…$` and `$$…$$` for GitHub Markdown, colors `C0`…`C9` as `#hex` | GitHub's MathJax: the same symbols, colors and Computer Modern letters |
 | `cu.latex(f)` | plain Unicode text: `e^(iπ) + 1 = 0`, `x²`, `α₁` | alt texts, the terminal, `th-tool eval "cu.latex('x^2')"` |
+| `cu.latex(f).ansi()`, `.overline()`, `.twoLine()` | text with a real bar over a root: [below](#a-real-radical-in-the-terminal) | the terminal, the font, or a line of `‾` |
 
 For a formula that must look exactly the same in Markdown too, put the SVG in: `![formula](formula.svg)`.
+
+### A real radical in the terminal
+
+Plain text writes a root as `√(1 + x²)`: safe everywhere, but the parentheses are not a radical. Three more text forms
+of the same formula draw the bar over everything under the root:
+
+| Method | `\sqrt{1 + x^2}` | The bar | For |
+|---|---|---|---|
+| `cu.latex(f)` (`plain()`) | `√(1 + x²)` | none | files, pipes, `<title>`, any font |
+| `.ansi()` | `√` `ESC[53m` `1 + x²` `ESC[55m` | drawn by the terminal at the top of the cells: even, solid | a terminal |
+| `.overline()` | `√1̅ ̅+̅ ̅x̅²̅`: U+0305 after every character under the root | drawn by the font: its height and gaps vary | one line of text to copy |
+| `.twoLine()` | a line of `‾` over the radicand, the formula below | a line of its own: even in any font | chats, files, any font |
+
+```console
+$ th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").overline()'
+t = √2̅h̅/̅g̅
+$ th-tool eval 'cu.latex("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}").twoLine()'
+           ‾‾‾‾‾‾‾‾
+x = (−b ± √b² − 4ac)/2a
+$ th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").ansi()'
+```
+
+![a terminal: the golden ratio, the time of a fall and the speed, a bar over each root](../examples/th-tool/gallery/rendered/radicals.svg)
+
+`ansi()` is for a terminal: one solid line, and the text itself stays clean for `grep` and copying. SGR 53 is drawn by
+kitty, WezTerm, VTE (GNOME Terminal), Konsole, Windows Terminal, foot, mintty and recent iTerm2; xterm, the Linux
+console and the old Windows console show the text without the bar. Colors `C0`…`C9` and `#hex` become 24-bit SGR
+colors, the same as in the SVG. `overline()` is for one line of text pasted elsewhere: the bar travels with the text,
+but the font places U+0305 by each letter (high over digits, capitals and superscripts, low over `a` and `c`) and may
+leave gaps over spaces and operators. `twoLine()` is even in any font; its columns are terminal cells (a combining
+mark takes none, an East Asian wide character two). `overline()` and `twoLine()` drop colors, as plain text does.
+The [`ANSI page`](ansi-escape-sequences.md#lines-over-under-and-through-text) puts SGR 53 next to underline and
+strike-through.
+
+- **Nested roots** are under one bar: the bar of `\sqrt{1 + \sqrt{x}}` covers the inner root (`√1̅ ̅+̅ ̅√̅x̅`, one
+  `53m … 55m`, one line of `‾`).
+- **An index**: `\sqrt[3]{x}` is `∛x`, `\sqrt[4]{x}` is `∜x`, any other index a superscript before the sign (`⁵√x`),
+  in every text form; the SVG puts the index in the crook of the sign, as LaTeX does.
+- **A fraction under a root** stays on one line: `\sqrt{\frac{2h}{g}}` is `√2̅h̅/̅g̅`.
+
+**A test card** for your font and terminal, in the gallery: [`radicals-test-card.txt`](../examples/th-tool/gallery/rendered/radicals-test-card.txt)
+(`overline()` and `twoLine()`, one group of letters per line: x-height, ascenders, descenders, capitals, digits,
+superscripts, operators and spaces, Cyrillic) and `cat radicals-test-card.ansi.txt` for `ansi()`:
+
+```text
+the mix
+  √b̅²̅ ̅−̅ ̅4̅a̅c̅
+   ‾‾‾‾‾‾‾‾
+  √b² − 4ac
+```
+
+**Prior art.** Others turn LaTeX into terminal text too, each with its own aim.
+[LaTeX2Unicode](https://github.com/tomtung/latex2unicode) (Scala and Java, on the JVM) writes one line of Unicode and
+puts U+0305 over the radicand (`∜ξ̅ᶿ̅⁺̅¹̅` in its README); [UnicodeIt](https://pypi.org/project/unicodeit/) (Python)
+replaces LaTeX symbols with Unicode ones. Two-dimensional layout, with stacked fractions and big operators:
+[termtex](https://github.com/doug/termtex) (Go, in the terminal), [libtexprintf and its `utftex`](https://github.com/bartp5/libtexprintf)
+(C, UTF-8 text) and [Hyades](https://apology-is-policy.github.io/hyades/) (in the browser, WebAssembly).
+What core-utils adds is one formula and one parser for SVG, HTML, Markdown, plain text, overline text, two-line text
+and ANSI, with the same symbols and colors in each (the demo tests check it); the SGR 53 form, which we have not found
+in the projects above; and the formula inside templates and `th-tool eval`, from Java, JBang, Python, Node.js and the
+native binary. It does not lay out in two dimensions: a fraction stays `a/b`. For stacked fractions in a terminal,
+use termtex or `utftex`.
 
 ### LaTeX and KaTeX
 
