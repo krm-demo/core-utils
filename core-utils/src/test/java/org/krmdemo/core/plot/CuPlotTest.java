@@ -161,14 +161,23 @@ class CuPlotTest {
         assertThat(plain).doesNotContain("max-width").doesNotContain("vector-effect");
         String id = svg.substring(svg.indexOf("id=\"cu-") + 4, svg.indexOf('"', svg.indexOf("id=\"cu-") + 4));
         assertThat(svg)
-            .contains("@media (max-width:399px){#" + id + " .tl,#" + id + " .ml,#" + id + " .al{display:none}")
-            .contains("@media (max-width:239px){#" + id + " .grid,")
+            .contains("@media (max-width:479px){#" + id + " .tl,#" + id + " .ml,#" + id + " .al,#" + id + " .legend{display:none}")
+            .contains("@media (max-width:319px){#" + id + " .grid,")
             .contains("@media (max-width:119px){#" + id + " .mark,")
             .contains("vector-effect:non-scaling-stroke")
             .doesNotContain("<script");
         // the raster skips @media: the PNG is the full picture, the same as without responsive()
         assertThat(CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().responsive().png())
             .isEqualTo(CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().png());
+    }
+
+    @Test
+    void responsiveLevelsFollowTheScaleOfThePicture() {
+        // the text shrinks with the picture: a plot half as wide switches at half the widths
+        assertThat(CuPlot.plot(320, 240).function("x").responsive().svg())
+            .contains("@media (max-width:239px)").contains("@media (max-width:159px)").contains("@media (max-width:59px)");
+        assertThat(CuPlot.plot(1280, 960).function("x").responsive().svg())
+            .contains("@media (max-width:959px)").contains("@media (max-width:639px)").contains("@media (max-width:239px)");
     }
 
     @Test

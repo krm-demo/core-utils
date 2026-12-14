@@ -31,16 +31,21 @@
     table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
     figure { margin: 16px 0; } figcaption { color: var(--soft); font-size: 14px; }
     figure.plot svg, figure.plot img { width: 100%; max-width: 720px; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }
-    .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
-    .sizes figure { margin: 0; text-align: center; } .sizes img { display: block; border: 1px solid var(--line); border-radius: 6px; }
-    .resize { resize: horizontal; overflow: hidden; width: min(560px, 100%); min-width: 48px; max-width: 100%;
-              border: 2px dashed var(--accent); border-radius: 8px; padding: 4px; }
+    .resize { resize: horizontal; overflow: hidden; width: min(648px, 100%); min-width: 48px; max-width: 100%;
+              border: 2px dashed var(--accent); border-radius: 8px; padding: 4px; margin: 12px 0 16px; }
     .resize img { width: 100%; display: block; }
     .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
     .cards a { display: block; height: 100%; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
     .cards a:hover { border-color: var(--accent); }
     .cards img { width: 96px; display: block; margin-bottom: 8px; }
     .cards b { display: block; font-size: 17px; } .cards span { color: var(--soft); font-size: 14px; }
+    .try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 15px; }
+    .try input { vertical-align: middle; width: min(320px, 60vw); } .try b { display: inline-block; min-width: 4.5em; }
+    .presets button { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--line);
+                      border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+    .presets button:hover { border-color: var(--accent); }
+    table.levels tr.on td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+    table.levels tr.on td:first-child { box-shadow: inset 3px 0 var(--accent); font-weight: 600; }
     .note { color: var(--soft); font-size: 14px; }
   </style>
 </head>

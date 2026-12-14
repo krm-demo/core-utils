@@ -149,9 +149,11 @@ public final class CuPlot {
     }
 
     /**
-     * The picture shows as much as its size allows: in full from 400 pixels wide, without the numbers of the ticks
-     * and the labels of the marks below that, with only the axes, the curves and the marks below 240 pixels, and as an
-     * icon (thick curves on a tile) below 120. Lines keep their width on the screen however the picture is scaled.
+     * The picture shows as much as its size allows, by how much it is scaled down, since its text shrinks with it:
+     * in full from 3/4 of its width (480 pixels for 640 x 480); without the numbers of the ticks, the names of the
+     * axes, the labels of the marks and the legend below that; with only the axes, the curves and the marks below
+     * half of its width (320 pixels); and as an icon (thick curves on a tile) below 120 pixels (for 640 x 480).
+     * Lines keep their width on the screen however the picture is scaled.
      * <p>
      * The sizes are those of the picture itself when it is shown as an image: {@code <img>}, Markdown
      * {@code ![](plot.svg)} on GitHub, an output of a Jupyter cell. A picture pasted into an HTML page as
@@ -854,10 +856,23 @@ public final class CuPlot {
         }
         return themed
             + ".grid,.axis,.tick,.curve,.mark,.arrow,.lbox{vector-effect:non-scaling-stroke}"
-            + "@media (max-width:399px){.tl,.ml,.al{display:none}.mark{r:6px}}"
-            + "@media (max-width:239px){.grid,.tick,.legend,.title{display:none}.curve{stroke-width:2.5px}.mark{r:9px}}"
-            + "@media (max-width:119px){.mark,.arrow{display:none}.bg{rx:22%;ry:22%}.axis{stroke-opacity:.35}"
-            + ".curve{stroke-width:4px}.dashed{stroke-width:2.5px}}";
+            + "@media (max-width:" + (levelWidth(COMPACT) - 1) + "px){.tl,.ml,.al,.legend{display:none}.mark{r:7px}}"
+            + "@media (max-width:" + (levelWidth(MINI) - 1) + "px){.grid,.tick,.title{display:none}"
+            + ".curve{stroke-width:2.5px}.mark{r:11px}}"
+            + "@media (max-width:" + (levelWidth(ICON) - 1) + "px){.mark,.arrow{display:none}.bg{rx:22%;ry:22%}"
+            + ".axis{stroke-opacity:.35}.curve{stroke-width:4px}.dashed{stroke-width:2.5px}}";
+    }
+
+    // The text of a plot is drawn in the units of the plot, so it shrinks with the picture: the tick numbers (12 units)
+    // stay readable (9 px) down to 3/4 of the width, the title (17 units) down to 1/2. The levels follow the scale,
+    // not fixed pixels, so a plot of any size switches at the same look; for 640 x 480 at 480, 320 and 120 px.
+    private static final double COMPACT = 0.75;
+    private static final double MINI = 0.5;
+    private static final double ICON = 0.1875;
+
+    /** the width of the picture on the screen, in pixels, below which the level of {@code scale} is left */
+    private int levelWidth(double scale) {
+        return (int) Math.round(width * scale);
     }
 
     /** the overlay of {@link #crosshair()}: hidden groups, the data of the functions and the script that moves them */

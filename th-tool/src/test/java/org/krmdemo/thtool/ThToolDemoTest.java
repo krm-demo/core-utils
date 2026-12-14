@@ -529,7 +529,7 @@ class ThToolDemoTest {
             publishSvg(reporter, "2-picture--parabola-responsive.svg", svg);
             String added = addedRules(parabola().svg(), svg);
             publishText(reporter, "3-what-responsive-adds--style.txt", added);
-            assertThat(added).contains("@media (max-width:399px)").contains("@media (max-width:119px)");
+            assertThat(added).contains("@media (max-width:479px)").contains("@media (max-width:119px)");
         }
 
         @Test

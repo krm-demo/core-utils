@@ -15,24 +15,45 @@
   <p>One more call, <code>responsive()</code> (or <code>"responsive": true</code> in the JSON), and the picture
      decides how much to show by the size it is shown at:</p>
   <pre><code th:text="${steps.code.responsive}">responsive()</code></pre>
-  <table>
-    <tr><th>Width of the picture</th><th>What it shows</th></tr>
-    <tr th:each="l : ${steps.levels}"><td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
-  </table>
-  <h2>The same file at four widths</h2>
-  <div class="sizes">
-    <figure><img src="parabola-responsive.svg" width="96" alt="as an icon"><figcaption>96 px</figcaption></figure>
-    <figure><img src="parabola-responsive.svg" width="200" alt="mini"><figcaption>200 px</figcaption></figure>
-    <figure><img src="parabola-responsive.svg" width="320" alt="compact"><figcaption>320 px</figcaption></figure>
-    <figure><img src="parabola-responsive.svg" width="480" alt="full"><figcaption>480 px</figcaption></figure>
-  </div>
   <h2>Resize it yourself</h2>
-  <p>Drag the corner of the dashed box (on a phone: turn it, or zoom the page). Width now: <b id="w">…</b></p>
-  <div class="resize" id="box"><img src="parabola-responsive.svg" alt="the responsive parabola"></div>
+  <p>One file in one frame. Drag the corner of the dashed frame, move the slider or pick a width, and watch the
+     picture change its level; the row of the table that is on now is marked.</p>
+  <div class="try">
+    <label>Width <input type="range" id="slider" min="64" max="720" step="1" value="640"> <b id="w">…</b></label>
+    <span class="presets">
+      <button type="button" th:each="l : ${steps.levels}" th:data-w="${l.min == 0 ? 96 : l.min + 40}"
+              th:text="${l.name}">level</button>
+    </span>
+  </div>
+  <div class="resize" id="box"><img src="parabola-responsive.svg" alt="the responsive parabola, its level by its width"></div>
+  <table class="levels">
+    <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+    <tr th:each="l : ${steps.levels}" th:data-min="${l.min}"><td th:text="${l.name}">name</td>
+      <td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
+  </table>
+  <p class="note">The widths are those of a plot of 640 × 480, the size of <code>cu.plot()</code>. The text of a
+     plot shrinks with the picture, so the levels follow the scale, not fixed pixels: the numbers of the ticks go
+     below 3/4 of the plot's own width, where they would be smaller than 9 px, the title below 1/2. A plot of
+     <code>cu.plot(320, 240)</code> switches at 240, 160 and 60 px and looks the same at each level.</p>
   <script>
     (function () {
-      var box = document.getElementById("box"), out = document.getElementById("w");
-      new ResizeObserver(function () { out.textContent = Math.round(box.querySelector("img").clientWidth) + " px"; }).observe(box);
+      var box = document.getElementById("box"), img = box.querySelector("img"), out = document.getElementById("w"),
+          slider = document.getElementById("slider"), rows = document.querySelectorAll("table.levels tr[data-min]"),
+          extra = box.offsetWidth - box.clientWidth + 8;   // the border and the padding of the frame
+      function setWidth(w) { box.style.width = (w + extra) + "px"; }
+      new ResizeObserver(function () {
+        var w = Math.round(img.clientWidth);
+        out.textContent = w + " px";
+        slider.value = w;
+        var on = null;
+        rows.forEach(function (r) { if (on == null && w >= +r.dataset.min) { on = r; } });
+        rows.forEach(function (r) { r.classList.toggle("on", r === on); });
+      }).observe(box);
+      slider.addEventListener("input", function () { setWidth(+slider.value); });
+      document.querySelectorAll(".presets button").forEach(function (b) {
+        b.addEventListener("click", function () { setWidth(+b.dataset.w); });
+      });
+      setWidth(Math.min(640, box.parentElement.clientWidth - extra));
     })();
   </script>
   <h2>How it works</h2>

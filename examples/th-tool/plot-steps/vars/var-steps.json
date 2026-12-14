@@ -90,18 +90,26 @@
   },
   "levels": [
     {
-      "width": "400 px and more",
+      "name": "full",
+      "min": 480,
+      "width": "480 px and more",
       "shows": "everything: grid, ticks and their numbers, axis names, title, legend, the labels of the marks"
     },
     {
-      "width": "240 to 399 px",
-      "shows": "no numbers on the ticks, no labels of the marks, no axis names"
+      "name": "compact",
+      "min": 320,
+      "width": "320 to 479 px",
+      "shows": "grid, ticks and title, bigger marks: no numbers on the ticks, no axis names, no legend, no labels of the marks"
     },
     {
-      "width": "120 to 239 px",
-      "shows": "axes, curves and marks only: no grid, ticks, legend or title"
+      "name": "mini",
+      "min": 120,
+      "width": "120 to 319 px",
+      "shows": "axes, curves and big marks only: no grid, ticks or title"
     },
     {
+      "name": "icon",
+      "min": 0,
       "width": "less than 120 px",
       "shows": "an icon: a rounded tile, thick curves, faint axes"
     }
