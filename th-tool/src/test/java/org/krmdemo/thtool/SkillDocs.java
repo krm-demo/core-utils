@@ -56,15 +56,16 @@ final class SkillDocs {
     static String gallery() {
         StringBuilder sb = new StringBuilder("# th-tool: the gallery, a directory of templates\n\n").append(GENERATED);
         sb.append("""
-            Plots, formulas, Euler's identity (in English and Russian) and the Gaussian bell in 3D, still and turning, all
-            drawn from one JSON file, and a README
-            that shows them. Rendered with one command:
+            Plots, formulas, Euler's identity (in English and Russian), the Gaussian bell in 3D, still and turning, and
+            a plot in five steps up to a responsive SVG with a coordinate cross, drawn from JSON files, with an HTML page
+            of collapsible sections and a README that show them. Rendered with one command:
 
             ```bash
             th-tool --vars-dir vars process-dir --input-dir src --output-dir rendered --clean-output
             ```
 
-            `vars/var-gallery.json` is the variable `gallery`. The result:
+            `vars/var-gallery.json` is the variable `gallery`, `vars/var-steps.json` is `steps` (the templates of the five
+            steps are one line each, in `src/steps/`). The result:
             https://krm-demo.github.io/core-utils/main/gallery/ (the sources:
             https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/gallery).
             """);

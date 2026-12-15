@@ -8,7 +8,7 @@
  * {@link org.krmdemo.thtool.ThymeleafTool} is the command line and its Java API.
  * <p>See what it makes, each picture next to the template or the code that made it:</p>
  * <ul>
- *   <li><a href="https://krm-demo.github.io/core-utils/main/plot-steps/">a plot in five steps</a>: one command line,
+ *   <li><a href="https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps">a plot in five steps</a>: one command line,
  *       a template, a responsive SVG, a coordinate cross;</li>
  *   <li>the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a> of plots, formulas and
  *       terminals, and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a>;</li>

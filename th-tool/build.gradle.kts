@@ -175,8 +175,8 @@ val headGallery = tasks.register<AddKrmHead>("headGallery") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool gallery"
-    metaDescription = "Plots of functions and LaTeX formulas as SVG, made by th-tool and core-utils (Java) from one JSON file and " +
-        "one-line templates: every letter a path, light and dark."
+    metaDescription = "Plots, formulas and SVG that adapts, made by th-tool and core-utils (Java): plots of functions, LaTeX " +
+        "formulas as paths, a plot in five steps up to a responsive picture with a coordinate cross, SVG and the viewport, recordings."
     dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
     into = layout.buildDirectory.dir("headed/gallery")
 }
@@ -194,18 +194,6 @@ val headViewport = tasks.register<AddKrmHead>("headViewport") {
         "why; an <img> measures its box, an inline <svg> the window."
     into = layout.buildDirectory.dir("headed/viewport")
 }
-// a plot in five steps (examples/th-tool/plot-steps/rendered, checked by PlotStepsExampleTest): main-pages.yml puts
-// build/headed/plot-steps on /main/plot-steps/
-val headPlotSteps = tasks.register<AddKrmHead>("headPlotSteps") {
-    description = "A plot in five steps (examples/th-tool/plot-steps) with the krm-demo.org header, in build/headed/plot-steps"
-    group = "documentation"
-    from = rootProject.layout.projectDirectory.dir("examples/th-tool/plot-steps/rendered")
-    kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
-    projectName = "core-utils"
-    projectHome = "https://krm-demo.github.io/core-utils/"
-    page = "plot in five steps"
-    into = layout.buildDirectory.dir("headed/plot-steps")
-}
 val headRecord = tasks.register<AddKrmHead>("headRecord") {
     description = "The recordings of th-tool record (examples/th-tool/record) with the krm-demo.org header, in build/headed/record"
     group = "documentation"
@@ -220,7 +208,7 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
 }
 tasks.named<Sync>("pages") {
     from(headDemo) { into("demo") }
-    dependsOn(headGallery, headRecord, headViewport, headPlotSteps)
+    dependsOn(headGallery, headRecord, headViewport)
 }
 
 tasks.named<JavaExec>("run") {

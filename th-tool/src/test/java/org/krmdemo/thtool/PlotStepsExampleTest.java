@@ -17,62 +17,64 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
 
 /**
- * Renders {@code examples/th-tool/plot-steps} (a plot in five steps on one page: a command line, a template,
- * responsive, the coordinate cross, both at once) into {@code build/examples/plot-steps} and checks that the code the pages show is the code that
- * made their pictures, and that the committed pages are what the templates give today.
+ * The plot in five steps, a section of the gallery ({@code examples/th-tool/gallery}: {@code src/steps},
+ * {@code vars/var-steps.json}): renders the gallery into {@code build/examples/gallery-steps} and checks that the code
+ * the section shows is the code that made its pictures, and that the old addresses of the steps lead to their place.
+ * {@link GalleryExampleTest} checks that the committed gallery is what the templates give today.
  */
 class PlotStepsExampleTest {
 
-    static final Path STEPS = Path.of("examples/th-tool/plot-steps");
-    static final Path RENDERED = Path.of("build/examples/plot-steps");
-    static final Map<String, String> OLD_PAGES = Map.of("1-command-line.html", "command-line", "2-template.html", "template",
-        "3-responsive.html", "responsive", "4-crosshair.html", "crosshair");
-    static final List<String> FILES = List.of("parabola.svg", "parabola-responsive.svg", "parabola-crosshair.svg",
-        "parabola.json");
+    static final Path GALLERY = Path.of("examples/th-tool/gallery");
+    static final Path RENDERED = Path.of("build/examples/gallery-steps");
+    static final Path REDIRECTS = Path.of("site/redirects/plot-steps");
+    static final Map<String, String> OLD_PAGES = Map.of("index.html", "five-steps", "1-command-line.html", "command-line",
+        "2-template.html", "template", "3-responsive.html", "responsive", "4-crosshair.html", "crosshair");
+    static final List<String> FILES = List.of("steps/parabola.svg", "steps/parabola-responsive.svg",
+        "steps/parabola-crosshair.svg", "steps/parabola.json");
 
     @Test
     void stepsRenderAndShowTheirOwnCode() throws Exception {
-        int exitCode = ThymeleafTool.executeMain("--vars-dir", STEPS.resolve("vars").toString(),
-            "process-dir", "--input-dir", STEPS.resolve("src").toString(), "--output-dir", RENDERED.toString(), "--clean-output");
+        int exitCode = ThymeleafTool.executeMain("--vars-dir", GALLERY.resolve("vars").toString(),
+            "process-dir", "--input-dir", GALLERY.resolve("src").toString(), "--output-dir", RENDERED.toString(), "--clean-output");
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();
 
         String page = Files.readString(RENDERED.resolve("index.html"));
         assertThat(page)
             .doesNotContainPattern("<[a-z]+\\s[^>]*\\bth:[a-z]+=").doesNotContain("<th:block")
-            .contains("<meta name=\"description\" content=\"").contains("nav.steps a.here");
-        // one section per step, each in the navigation; the pages of the earlier version lead to their section
+            .contains("<details class=\"sec\" id=\"five-steps\">");
+        // one collapsible step per step of var-steps.json; the old pages lead to their step in the gallery
         @SuppressWarnings("unchecked")
-        List<Map<String, Object>> steps = (List<Map<String, Object>>) jsonObjFromFile(STEPS.resolve("vars/var-steps.json").toFile()).get("steps");
+        List<Map<String, Object>> steps = (List<Map<String, Object>>) jsonObjFromFile(GALLERY.resolve("vars/var-steps.json").toFile()).get("steps");
         assertThat(steps).hasSize(5);
         for (Map<String, Object> step : steps) {
-            assertThat(page).contains("<section id=\"" + step.get("id") + "\">").contains("href=\"#" + step.get("id") + "\"");
+            assertThat(page).containsPattern("<details class=\"step\" id=\"" + step.get("id") + "\"( open)?>");
         }
         for (Map.Entry<String, String> old : OLD_PAGES.entrySet()) {
-            assertThat(steps).anyMatch(step -> old.getKey().equals(step.get("old")) && old.getValue().equals(step.get("id")));
-            assertThat(Files.readString(RENDERED.resolve(old.getKey()))).contains("url=index.html#" + old.getValue() + "\"");
+            assertThat(page).contains("id=\"" + old.getValue() + "\"");
+            assertThat(Files.readString(REDIRECTS.resolve(old.getKey())))
+                .contains("url=../gallery/index.html#" + old.getValue() + "\"");
         }
         for (String name : FILES) {
             assertThat(RENDERED.resolve(name)).exists();
         }
-        for (String svg : List.of("parabola.svg", "parabola-responsive.svg", "parabola-crosshair.svg")) {
+        for (String svg : FILES.subList(0, 3)) {
             DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(RENDERED.resolve(svg).toFile());
         }
-        assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).doesNotContain("max-width").doesNotContain("cu-xh");
-        assertThat(Files.readString(RENDERED.resolve("parabola-responsive.svg"))).contains("max-width:119px").doesNotContain("cu-xh");
-        assertThat(Files.readString(RENDERED.resolve("parabola-crosshair.svg"))).contains("max-width:119px").contains("cu-xh");
-        // inline: two plain plots (step 2) and two with the cross (step 4); step 5 shows the file in an <object>
-        assertThat(count(page, "<svg id=\"cu-")).isEqualTo(4);
+        assertThat(Files.readString(RENDERED.resolve("steps/parabola.svg"))).doesNotContain("max-width").doesNotContain("cu-xh");
+        assertThat(Files.readString(RENDERED.resolve("steps/parabola-responsive.svg"))).contains("max-width:119px").doesNotContain("cu-xh");
+        String cross = Files.readString(RENDERED.resolve("steps/parabola-crosshair.svg"));
+        assertThat(cross).contains("max-width:119px").contains("cu-xh").contains(" .cu-xh{display:none}}");
+        // inline: two plots with the cross (step 4); step 5 shows the file in an <object>
         assertThat(count(page, "<g class=\"cu-xh\"")).isEqualTo(2);
-        assertThat(page).contains("<object data=\"parabola-crosshair.svg\" type=\"image/svg+xml\"");
-        assertThat(Files.readString(RENDERED.resolve("parabola-crosshair.svg"))).contains(" .cu-xh{display:none}}");
+        assertThat(page).contains("<object data=\"steps/parabola-crosshair.svg\" type=\"image/svg+xml\"");
         assertThat(page).contains("data-parts=\"axes edges curves crossings\"").contains("data-parts=\"edges crossings\"");
 
-        // the code on the pages is the code of the templates
+        // the code on the page is the code of the templates
         @SuppressWarnings("unchecked")
-        Map<String, String> code = (Map<String, String>) jsonObjFromFile(STEPS.resolve("vars/var-steps.json").toFile()).get("code");
-        assertThat(src("parabola.svg").strip()).isEqualTo(code.get("svgTemplate"));
+        Map<String, String> code = (Map<String, String>) jsonObjFromFile(GALLERY.resolve("vars/var-steps.json").toFile()).get("code");
+        assertThat(src("steps/parabola.svg").strip()).isEqualTo(code.get("svgTemplate"));
         assertThat(src("index.html")).contains(code.get("htmlTemplate").replaceFirst("^<figure ", "").replace("></figure>", ""));
-        assertThat(src("parabola-responsive.svg")).contains(code.get("responsive").replace(".svg()", ""));
+        assertThat(src("steps/parabola-responsive.svg")).contains(code.get("responsive").replace(".svg()", ""));
         assertThat(src("index.html")).contains(code.get("crosshair").replace(".svg()", ""));
         assertThat(code.get("cli")).contains(code.get("svgTemplate").replace("[(${", "").replace("})]", ""));
 
@@ -80,14 +82,11 @@ class PlotStepsExampleTest {
         String expr = code.get("cli").replaceFirst("^th-tool eval \"(.*)\" > parabola\\.svg$", "$1");
         sbOut.clear();
         assertThat(ThymeleafTool.executeMain("eval", expr)).as("stderr: %s", sbErr).isZero();
-        assertThat(sbOut.toString().strip()).isEqualTo(Files.readString(RENDERED.resolve("parabola.svg")).strip());
-
-        ProcessDirGolden.Demo demo = ProcessDirGolden.DEMOS.stream().filter(d -> d.name().equals("plot-steps")).findFirst().orElseThrow();
-        ProcessDirGolden.assertSameFiles(demo.expected(), RENDERED, demo.command());
+        assertThat(sbOut.toString().strip()).isEqualTo(Files.readString(RENDERED.resolve("steps/parabola.svg")).strip());
     }
 
     static String src(String name) throws Exception {
-        return Files.readString(STEPS.resolve("src").resolve(name));
+        return Files.readString(GALLERY.resolve("src").resolve(name));
     }
 
     static long count(String text, String what) {

@@ -492,7 +492,7 @@ class ThToolDemoTest {
 
     @Nested
     @Order(8)
-    @DisplayName("8 · One more call each: a plain plot, a responsive one, one with a coordinate cross (CuPlot, examples/th-tool/plot-steps)")
+    @DisplayName("8 · One more call each: a plain plot, a responsive one, one with a coordinate cross (CuPlot, examples/th-tool/gallery, a plot in five steps)")
     class PlotSteps {
 
         static CuPlot parabola() {

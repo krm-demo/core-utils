@@ -183,14 +183,15 @@ or URLs: `th-tool example svg-viewport a.svg https://example.org/b.svg --output 
 
 ## A plot in five steps
 
-[`th-tool/plot-steps`](th-tool/plot-steps): [live on GitHub Pages](https://krm-demo.github.io/core-utils/main/plot-steps/),
-one page, each step adding one call to the same line: `svg()` from the command line, the same expression in an
+A section of the [gallery](th-tool/gallery) (sources in [`th-tool/gallery/src/steps`](th-tool/gallery/src/steps)):
+[live on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps), each step adding one
+call to the same line: `svg()` from the command line, the same expression in an
 HTML template, `responsive()` (four levels of detail by the size the picture is shown at, down to an icon),
 `crosshair()` (a coordinate cross under the mouse pointer with the values on the axes and the curves), and both at
 once in a resizable frame, where the cross follows the levels too.
 
-<a href="th-tool/plot-steps/rendered/parabola-responsive.svg"><img src="th-tool/plot-steps/rendered/parabola-responsive.svg" width="49%" alt="The parabola y = x² − 2x − 3, responsive"></a>
-<a href="th-tool/plot-steps/rendered/parabola-responsive.svg"><img src="th-tool/plot-steps/rendered/parabola-responsive.svg" width="96" alt="The same file as an icon"></a>
+<a href="th-tool/gallery/rendered/steps/parabola-responsive.svg"><img src="th-tool/gallery/rendered/steps/parabola-responsive.svg" width="49%" alt="The parabola y = x² − 2x − 3, responsive"></a>
+<a href="th-tool/gallery/rendered/steps/parabola-responsive.svg"><img src="th-tool/gallery/rendered/steps/parabola-responsive.svg" width="96" alt="The same file as an icon"></a>
 
 ## Tested on Ubuntu, Red Hat, macOS and Windows
 
