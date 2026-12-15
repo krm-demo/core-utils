@@ -36,7 +36,7 @@ import java.util.function.DoubleUnaryOperator;
  *     <li>{@link #crosshair(String...)}: a coordinate cross under the mouse pointer, with the values on the axes,
  *         on the curves and where the curves are crossed.</li>
  * </ul>
- * <p>See them drawn: <a href="https://krm-demo.github.io/core-utils/main/plot-steps/">a plot in four
+ * <p>See them drawn: <a href="https://krm-demo.github.io/core-utils/main/plot-steps/">a plot in five
  * steps</a> (from one command line to the cross), the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>
  * and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a> (each picture next to the
  * code that made it). The plot of the example above, with {@link #responsive()}:
@@ -158,7 +158,7 @@ public final class CuPlot {
      * The sizes are those of the picture itself when it is shown as an image: {@code <img>}, Markdown
      * {@code ![](plot.svg)} on GitHub, an output of a Jupyter cell. A picture pasted into an HTML page as
      * {@code <svg>} measures the window instead. The four levels side by side:
-     * <a href="https://krm-demo.github.io/core-utils/main/plot-steps/3-responsive.html">a plot in four steps</a>, step 3.
+     * <a href="https://krm-demo.github.io/core-utils/main/plot-steps/index.html#responsive">a plot in five steps</a>, step 3.
      *
      * @return this plot
      */
@@ -196,8 +196,8 @@ public final class CuPlot {
      * {@code <object>} or {@code <iframe>}. An {@code <img>} runs no scripts and shows the plain plot, as does
      * {@link #png()}. Dashed curves (asymptotes, envelopes) take no part.
      * <p>
-     * The step-by-step guide shows every part: <a href="https://krm-demo.github.io/core-utils/main/plot-steps/4-crosshair.html">
-     * a plot in four steps</a>, step 4.
+     * The step-by-step guide shows every part: <a href="https://krm-demo.github.io/core-utils/main/plot-steps/index.html#crosshair">
+     * a plot in five steps</a>, steps 4 and 5.
      *
      * @param parts some of {@link #CROSSHAIR_PARTS}; none means the lines alone
      * @return this plot
@@ -860,7 +860,15 @@ public final class CuPlot {
             + "@media (max-width:" + (levelWidth(MINI) - 1) + "px){.grid,.tick,.title{display:none}"
             + ".curve{stroke-width:2.5px}.mark{r:11px}}"
             + "@media (max-width:" + (levelWidth(ICON) - 1) + "px){.mark,.arrow{display:none}.bg{rx:22%;ry:22%}"
-            + ".axis{stroke-opacity:.35}.curve{stroke-width:4px}.dashed{stroke-width:2.5px}}";
+            + ".axis{stroke-opacity:.35}.curve{stroke-width:4px}.dashed{stroke-width:2.5px}}"
+            + (crosshair == null ? "" : crosshairLevels());
+    }
+
+    /** the cross follows the levels: bigger text when compact, lines and points only when mini, none on an icon */
+    private String crosshairLevels() {
+        return "@media (max-width:" + (levelWidth(COMPACT) - 1) + "px){.xh-text{font-size:17px}.xh-dot{r:7px}}"
+            + "@media (max-width:" + (levelWidth(MINI) - 1) + "px){.xh-text,.xh-axis,.xh-edge{display:none}.xh-dot{r:11px}}"
+            + "@media (max-width:" + (levelWidth(ICON) - 1) + "px){.cu-xh{display:none}}";
     }
 
     // The text of a plot is drawn in the units of the plot, so it shrinks with the picture: the tick numbers (12 units)

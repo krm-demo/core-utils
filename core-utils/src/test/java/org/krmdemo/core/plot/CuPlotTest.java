@@ -178,6 +178,9 @@ class CuPlotTest {
             .contains("@media (max-width:239px)").contains("@media (max-width:159px)").contains("@media (max-width:59px)");
         assertThat(CuPlot.plot(1280, 960).function("x").responsive().svg())
             .contains("@media (max-width:959px)").contains("@media (max-width:639px)").contains("@media (max-width:239px)");
+        // the cross follows the levels: no cross on an icon, and none of its rules without crosshair()
+        assertThat(CuPlot.plot().function("x").responsive().crosshair().svg()).contains(" .cu-xh{display:none}}");
+        assertThat(CuPlot.plot().function("x").responsive().svg()).doesNotContain(".xh-text{font-size");
     }
 
     @Test

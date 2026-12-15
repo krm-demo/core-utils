@@ -1,33 +1,14 @@
 <!DOCTYPE html>
-<!--/* step 1 of examples/th-tool/plot-steps: the style and the navigation come from index.html */-->
+<!--/* a page of the earlier version, one page per step: it leads to its section of index.html */-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${'One command line · ' + steps.title}">One command line</title>
-  <meta name="description" content="Plot y = x^2 - 2x - 3 to an SVG file with one th-tool command line: intercepts and the vertex found and labelled, LaTeX labels, light and dark.">
-  <style th:replace="~{${tth.sibling('index.html')} :: style}"></style>
+  <title>One command line · A plot in five steps</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=index.html#command-line">
 </head>
 <body>
-<main>
-  <h1>1 · One command line</h1>
-  <nav th:replace="~{${tth.sibling('index.html')} :: nav(1)}"></nav>
-  <p>One command line writes the plot of a function to an SVG file. <code>cu</code> is th-tool's one variable for
-     every utility of core-utils; <code>cu.plot()</code> starts a plot, each call adds to it, <code>svg()</code> draws it:</p>
-  <pre><code th:text="${steps.code.cli}">th-tool eval ...</code></pre>
-  <figure class="plot"><img src="parabola.svg" alt="the plot of y = x^2 - 2x - 3 with its intercepts and vertex" width="640" height="480">
-    <figcaption>parabola.svg: the roots (−1, 0) and (3, 0), the intercept (0, −3) and the vertex (1, −4) are found
-      and labelled by <code>markIntercepts()</code> and <code>markExtrema()</code>; the picture follows the light or
-      dark mode of the viewer.</figcaption></figure>
-  <p>The same plot from a description in JSON, so the data can live in a file of its own
-     (<a href="parabola.json">parabola.json</a>):</p>
-  <pre><code th:text="${steps.code.cliJson}">th-tool eval cu.plotOf</code></pre>
-  <p>And in Java, without th-tool, the same calls on <code>CuPlot</code> of core-utils (Maven Central
-     <code>io.github.krm-demo:core-utils</code>), with <code>.png()</code> for a raster:</p>
-  <pre><code th:text="${steps.code.java}">CuPlot.plot()</code></pre>
-  <p class="note">Every letter of a label is a path, so the file looks the same everywhere: in a browser, on GitHub,
-     in a Markdown viewer, with no font installed.</p>
-  <p class="next"><a href="2-template.html">Next: the same plot inside a page →</a></p>
-</main>
+<p>All the steps are on one page now: <a href="index.html#command-line">One command line</a>.</p>
 </body>
 </html>
