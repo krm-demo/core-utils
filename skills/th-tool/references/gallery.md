@@ -336,6 +336,8 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
     h3 { font-size: 19px; margin: 28px 0 8px; } h4 { font-size: 16px; margin: 22px 0 6px; }
     a { color: var(--accent); }
     code, pre { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    code { overflow-wrap: anywhere; }      /* a long expression in a sentence wraps instead of running out of the card */
+    td code { overflow-wrap: normal; }
     pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto;
           white-space: pre-wrap; word-break: break-word; }
     pre.term { white-space: pre; word-break: normal; font-size: 15px; line-height: 1.35; }
@@ -399,6 +401,19 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
     .resize object { aspect-ratio: 4 / 3; border: 0; }
     table.levels tr.on td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     table.levels tr.on td:first-child { box-shadow: inset 3px 0 var(--accent); font-weight: 600; }
+
+    /* a phone: the same page, less room around the cards; the values of Euler's table are on the card below it */
+    @media (max-width: 640px) {
+      main { padding: 0 12px 40px; }
+      h1 { font-size: 24px; margin-top: 20px; }
+      details.sec > summary { grid-template-columns: 14px minmax(0, 1fr); gap: 4px 8px; padding: 12px; }
+      .body { padding: 0 12px 16px; }
+      details.step { padding-left: 10px; }
+      td, th { padding: 6px; }
+      table.euler td:nth-child(3), table.euler th:nth-child(3) { display: none; }
+      .try { gap: 6px 10px; }
+      .resize { margin: 8px 0 12px; }
+    }
   </style>
 </head>
 <body>
@@ -442,7 +457,7 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
       <th:block th:with="L=${gallery.euler.lang.en}">
       <h3 th:text="${L.title}">Euler's identity</h3>
       <div class="formula" th:utext="${cu.latex(gallery.euler.latex).size(48).html()}">e^(i pi) + 1 = 0</div>
-      <table>
+      <table class="euler">
         <tr><th></th><th>constant</th><th>value</th><th>what it is</th></tr>
         <tr th:each="c, s : ${gallery.euler.constants}">
           <td class="sym" th:utext="${cu.latex(cu.colored(c.color, c.latex)).size(26).html()}">e</td>
