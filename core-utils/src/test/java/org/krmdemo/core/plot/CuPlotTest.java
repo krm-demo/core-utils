@@ -158,12 +158,14 @@ class CuPlotTest {
         String plain = CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().svg();
         String svg = CuPlot.plot().function("x^2 - 2x - 3").markIntercepts().responsive().svg();
         parse(svg);
-        assertThat(plain).doesNotContain("max-width").doesNotContain("vector-effect");
+        assertThat(plain).doesNotContain("max-width").doesNotContain("vector-effect").doesNotContain("fine");
         String id = svg.substring(svg.indexOf("id=\"cu-") + 4, svg.indexOf('"', svg.indexOf("id=\"cu-") + 4));
         assertThat(svg)
             .contains("@media (max-width:479px){#" + id + " .tl,#" + id + " .ml,#" + id + " .al,#" + id + " .legend{display:none}")
             .contains("@media (max-width:319px){#" + id + " .grid,")
             .contains("@media (max-width:119px){#" + id + " .mark,")
+            .contains("@media (min-width:800px){#" + id + " .fine{display:inline}}")
+            .contains("<path class=\"grid fine\"").contains("<path class=\"tick fine\"")
             .contains("vector-effect:non-scaling-stroke")
             .doesNotContain("<script");
         // the raster skips @media: the PNG is the full picture, the same as without responsive()
@@ -174,7 +176,7 @@ class CuPlotTest {
     @Test
     void responsiveLevelsFollowTheScaleOfThePicture() {
         // the text shrinks with the picture: a plot half as wide switches at half the widths
-        assertThat(CuPlot.plot(320, 240).function("x").responsive().svg())
+        assertThat(CuPlot.plot(320, 240).function("x").responsive().svg()).contains("@media (min-width:400px)")
             .contains("@media (max-width:239px)").contains("@media (max-width:159px)").contains("@media (max-width:59px)");
         assertThat(CuPlot.plot(1280, 960).function("x").responsive().svg())
             .contains("@media (max-width:959px)").contains("@media (max-width:639px)").contains("@media (max-width:239px)");

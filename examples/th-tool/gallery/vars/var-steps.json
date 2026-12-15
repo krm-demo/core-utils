@@ -99,9 +99,15 @@
   },
   "levels": [
     {
+      "name": "detailed",
+      "min": 800,
+      "width": "800 px and more",
+      "shows": "everything, and the grid gets finer: grid lines and ticks at half the step"
+    },
+    {
       "name": "full",
       "min": 480,
-      "width": "480 px and more",
+      "width": "480 to 799 px",
       "shows": "everything: grid, ticks and their numbers, axis names, title, legend, the labels of the marks"
     },
     {

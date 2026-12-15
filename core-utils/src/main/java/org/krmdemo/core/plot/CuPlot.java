@@ -31,7 +31,7 @@ import java.util.function.DoubleUnaryOperator;
  *     <li>axes through the origin when it is visible (like a math textbook), a box otherwise;</li>
  *     <li>{@link #theme(String) theme} {@code auto} (default) follows the light or dark mode of the viewer,
  *         GitHub included; {@code light} and {@code dark} fix it;</li>
- *     <li>{@link #responsive()}: one file, four levels of detail, chosen by the size the picture is shown at, down
+ *     <li>{@link #responsive()}: one file, five levels of detail (a finer grid when big), chosen by the size the picture is shown at, down
  *         to an icon;</li>
  *     <li>{@link #crosshair(String...)}: a coordinate cross under the mouse pointer, with the values on the axes,
  *         on the curves and where the curves are crossed.</li>
@@ -149,15 +149,16 @@ public final class CuPlot {
     }
 
     /**
-     * The picture shows as much as its size allows, by how much it is scaled down, since its text shrinks with it:
-     * in full from 3/4 of its width (480 pixels for 640 x 480); without the numbers of the ticks, the names of the
+     * The picture shows as much as its size allows, by how much it is scaled, since its text scales with it:
+     * from 5/4 of its width (800 pixels for 640 x 480) with a grid and ticks at half the step;
+     * in full from 3/4 of its width (480 pixels); without the numbers of the ticks, the names of the
      * axes, the labels of the marks and the legend below that; with only the axes, the curves and the marks below
      * half of its width (320 pixels); and as an icon (thick curves on a tile) below 120 pixels (for 640 x 480).
      * Lines keep their width on the screen however the picture is scaled.
      * <p>
      * The sizes are those of the picture itself when it is shown as an image: {@code <img>}, Markdown
      * {@code ![](plot.svg)} on GitHub, an output of a Jupyter cell. A picture pasted into an HTML page as
-     * {@code <svg>} measures the window instead. The four levels side by side:
+     * {@code <svg>} measures the window instead. The five levels in a frame to resize:
      * <a href="https://krm-demo.github.io/core-utils/main/gallery/index.html#responsive">a plot in five steps</a>, step 3.
      *
      * @return this plot
@@ -765,6 +766,27 @@ public final class CuPlot {
         if (grid) {
             svg.append("  <path class=\"grid\" d=\"").append(gridLines.toString().strip()).append("\"/>\n");
         }
+        StringBuilder fineTicks = new StringBuilder();
+        if (responsive) {                                      // the detailed level: a grid and ticks at half the step
+            StringBuilder fineLines = new StringBuilder();
+            for (double v = (Math.floor(fr.xr[0] / xStep) + 0.5) * xStep; v <= fr.xr[1] + 1e-9; v += xStep) {
+                if (v >= fr.xr[0] - 1e-9) {
+                    double px = fr.px(snap(v));
+                    fineLines.append(" M").append(n(px)).append(',').append(fr.y0).append(" V").append(fr.y0 + fr.h);
+                    fineTicks.append(" M").append(n(px)).append(',').append(n(axisY - 2)).append(" v4");
+                }
+            }
+            for (double v = (Math.floor(fr.yr[0] / yStep) + 0.5) * yStep; v <= fr.yr[1] + 1e-9; v += yStep) {
+                if (v >= fr.yr[0] - 1e-9) {
+                    double py = fr.py(snap(v));
+                    fineLines.append(" M").append(fr.x0).append(',').append(n(py)).append(" H").append(fr.x0 + fr.w);
+                    fineTicks.append(" M").append(n(axisX - 2)).append(',').append(n(py)).append(" h4");
+                }
+            }
+            if (grid && !fineLines.isEmpty()) {
+                svg.append("  <path class=\"grid fine\" d=\"").append(fineLines.toString().strip()).append("\"/>\n");
+            }
+        }
         double xEnd = fr.x0 + fr.w + 10;
         double yEnd = fr.y0 - 10;
         svg.append("  <path class=\"axis\" d=\"M").append(fr.x0).append(',').append(n(axisY)).append(" H").append(n(xEnd))
@@ -772,6 +794,9 @@ public final class CuPlot {
         svg.append("  <path class=\"arrow\" d=\"M").append(n(xEnd + 2)).append(',').append(n(axisY)).append(" l-9,-4 v8 z M")
             .append(n(axisX)).append(',').append(n(yEnd - 2)).append(" l-4,9 h8 z\"/>\n");
         svg.append("  <path class=\"tick\" d=\"").append(ticks.toString().strip()).append("\"/>\n");
+        if (!fineTicks.isEmpty()) {
+            svg.append("  <path class=\"tick fine\" d=\"").append(fineTicks.toString().strip()).append("\"/>\n");
+        }
         svg.append("  <g class=\"tl\">\n").append(labels).append("  </g>\n");
         svg.append("  ").append(label("al", xLabel, xEnd + 2, axisY - 9, 15, "end"));
         svg.append("  ").append(label("al", yLabel, axisX + 9, yEnd + 8, 15, "start"));
@@ -856,6 +881,8 @@ public final class CuPlot {
         }
         return themed
             + ".grid,.axis,.tick,.curve,.mark,.arrow,.lbox{vector-effect:non-scaling-stroke}"
+            + ".fine{display:none}.grid.fine{stroke-dasharray:3 3}"
+            + "@media (min-width:" + levelWidth(DETAILED) + "px){.fine{display:inline}}"
             + "@media (max-width:" + (levelWidth(COMPACT) - 1) + "px){.tl,.ml,.al,.legend{display:none}.mark{r:7px}}"
             + "@media (max-width:" + (levelWidth(MINI) - 1) + "px){.grid,.tick,.title{display:none}"
             + ".curve{stroke-width:2.5px}.mark{r:11px}}"
@@ -874,6 +901,8 @@ public final class CuPlot {
     // The text of a plot is drawn in the units of the plot, so it shrinks with the picture: the tick numbers (12 units)
     // stay readable (9 px) down to 3/4 of the width, the title (17 units) down to 1/2. The levels follow the scale,
     // not fixed pixels, so a plot of any size switches at the same look; for 640 x 480 at 480, 320 and 120 px.
+    // Above 5/4 of the width the cells of the grid are big enough to be halved: 800 px for 640 x 480.
+    private static final double DETAILED = 1.25;
     private static final double COMPACT = 0.75;
     private static final double MINI = 0.5;
     private static final double ICON = 0.1875;

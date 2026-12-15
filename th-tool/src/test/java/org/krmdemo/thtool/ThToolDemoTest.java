@@ -522,7 +522,7 @@ class ThToolDemoTest {
         }
 
         @Test
-        @DisplayName("2 · responsive(): four levels of detail by the width of the picture, down to an icon")
+        @DisplayName("2 · responsive(): five levels of detail by the width of the picture, from a finer grid down to an icon")
         void responsive(TestReporter reporter) throws Exception {
             String svg = parabola().responsive().svg();
             publishText(reporter, "1-java.txt", JAVA + "\n    .responsive().svg();\n");
