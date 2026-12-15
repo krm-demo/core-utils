@@ -1,55 +1,14 @@
 <!DOCTYPE html>
-<!--/* step 3 of examples/th-tool/plot-steps: the style and the navigation come from index.html */-->
+<!--/* a page of the earlier version, one page per step: it leads to its section of index.html */-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${'Responsive · ' + steps.title}">Responsive</title>
-  <meta name="description" content="A responsive SVG plot from Java: one file shows the full plot when it is big and turns into an icon when it is small, by @media rules inside the SVG.">
-  <style th:replace="~{${tth.sibling('index.html')} :: style}"></style>
+  <title>Responsive · A plot in five steps</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=index.html#responsive">
 </head>
 <body>
-<main>
-  <h1>3 · Responsive</h1>
-  <nav th:replace="~{${tth.sibling('index.html')} :: nav(3)}"></nav>
-  <p>One more call, <code>responsive()</code> (or <code>"responsive": true</code> in the JSON), and the picture
-     decides how much to show by the size it is shown at:</p>
-  <pre><code th:text="${steps.code.responsive}">responsive()</code></pre>
-  <table>
-    <tr><th>Width of the picture</th><th>What it shows</th></tr>
-    <tr th:each="l : ${steps.levels}"><td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
-  </table>
-  <h2>The same file at four widths</h2>
-  <div class="sizes">
-    <figure><img src="parabola-responsive.svg" width="96" alt="as an icon"><figcaption>96 px</figcaption></figure>
-    <figure><img src="parabola-responsive.svg" width="200" alt="mini"><figcaption>200 px</figcaption></figure>
-    <figure><img src="parabola-responsive.svg" width="320" alt="compact"><figcaption>320 px</figcaption></figure>
-    <figure><img src="parabola-responsive.svg" width="480" alt="full"><figcaption>480 px</figcaption></figure>
-  </div>
-  <h2>Resize it yourself</h2>
-  <p>Drag the corner of the dashed box (on a phone: turn it, or zoom the page). Width now: <b id="w">…</b></p>
-  <div class="resize" id="box"><img src="parabola-responsive.svg" alt="the responsive parabola"></div>
-  <script>
-    (function () {
-      var box = document.getElementById("box"), out = document.getElementById("w");
-      new ResizeObserver(function () { out.textContent = Math.round(box.querySelector("img").clientWidth) + " px"; }).observe(box);
-    })();
-  </script>
-  <h2>How it works</h2>
-  <p>A plot of <code>CuPlot</code> is drawn in layers, each a CSS class: the background (<code>.bg</code>), the grid
-     (<code>.grid</code>), the ticks (<code>.tick</code>) and their numbers (<code>.tl</code>), the axes
-     (<code>.axis</code>, <code>.arrow</code>) and their names (<code>.al</code>), the curves (<code>.curve</code>), the
-     marks (<code>.mark</code>) and their labels (<code>.ml</code>), the legend (<code>.legend</code>) and the title
-     (<code>.title</code>). <code>responsive()</code> adds three <code>@media (max-width)</code> rules inside the SVG,
-     each hiding a few more layers, so the four levels exclude each other: exactly one is on at any size. Two more
-     things make a small picture good, not just smaller: the lines keep their width on the screen
-     (<code>vector-effect: non-scaling-stroke</code>), and the icon gets its own look (a rounded tile, thicker curves).</p>
-  <p>The rules measure the picture only when it is shown <b>as an image</b>: <code>&lt;img&gt;</code>, Markdown
-     <code>![](plot.svg)</code> on GitHub, the output of a Jupyter cell. Pasted into a page as <code>&lt;svg&gt;</code>,
-     the same rules measure the window. Light and dark is a second, independent choice (<code>prefers-color-scheme</code>),
-     so one file has 4 × 2 looks, and <code>png()</code> draws the full one. To see what an SVG measures, and why,
-     open <a href="../viewport/index.html">SVG and the viewport</a>.</p>
-  <p class="next"><a href="4-crosshair.html">Next: the coordinate cross →</a></p>
-</main>
+<p>All the steps are on one page now: <a href="index.html#responsive">Responsive</a>.</p>
 </body>
 </html>

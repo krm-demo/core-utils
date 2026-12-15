@@ -1,31 +1,14 @@
 <!DOCTYPE html>
-<!--/* step 2 of examples/th-tool/plot-steps: the style and the navigation come from index.html */-->
+<!--/* a page of the earlier version, one page per step: it leads to its section of index.html */-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${'Into a page · ' + steps.title}">Into a page</title>
-  <meta name="description" content="Put a plot of a function into an HTML page with a Thymeleaf template rendered by th-tool: an inline expression, or a plot described in JSON.">
-  <style th:replace="~{${tth.sibling('index.html')} :: style}"></style>
+  <title>Into a page · A plot in five steps</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=index.html#template">
 </head>
 <body>
-<main>
-  <h1>2 · Into a page</h1>
-  <nav th:replace="~{${tth.sibling('index.html')} :: nav(2)}"></nav>
-  <p>The expression of step 1 goes into a template as it is. In an HTML template <code>th:utext</code> puts the SVG
-     into the page:</p>
-  <pre><code th:text="${steps.code.htmlTemplate}">figure th:utext</code></pre>
-  <figure class="plot" th:utext="${cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().svg()}">the parabola</figure>
-  <p>A template of an SVG file is one line: the file <code>parabola.svg</code> of step 1 is rendered from</p>
-  <pre><code th:text="${steps.code.svgTemplate}">[(${cu.plot()...})]</code></pre>
-  <h2>The plot as data</h2>
-  <p>When the plots are many, or other people edit them, describe each in JSON and keep the template to one line. This
-     page reads <code>vars/var-steps.json</code> (th-tool <code>--vars-dir</code>), where <code>sigmoids</code> is a plot:</p>
-  <pre><code th:text="${steps.code.htmlJson}">figure th:utext plotOf</code></pre>
-  <figure class="plot" th:utext="${cu.plotOf(steps.sigmoids).svg()}">the sigmoids</figure>
-  <p class="note">Several plots in one page do not mix: every style rule of a picture is written under the id of
-     its root, so the CSS of one plot reaches neither the page nor the plot next to it.</p>
-  <p class="next"><a href="3-responsive.html">Next: one file for every size →</a></p>
-</main>
+<p>All the steps are on one page now: <a href="index.html#template">Into a page</a>.</p>
 </body>
 </html>

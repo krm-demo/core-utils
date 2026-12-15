@@ -1,25 +1,34 @@
 {
-  "title": "A plot in four steps: from one command line to a coordinate cross",
+  "title": "A plot in five steps: from one command line to an adaptive plot with a coordinate cross",
   "steps": [
     {
-      "page": "1-command-line.html",
+      "id": "command-line",
+      "old": "1-command-line.html",
       "title": "One command line",
       "about": "th-tool eval writes an SVG file"
     },
     {
-      "page": "2-template.html",
+      "id": "template",
+      "old": "2-template.html",
       "title": "Into a page",
       "about": "the same expression in an HTML template, or the plot as JSON"
     },
     {
-      "page": "3-responsive.html",
+      "id": "responsive",
+      "old": "3-responsive.html",
       "title": "Responsive",
       "about": "one file: a full plot when big, an icon when small"
     },
     {
-      "page": "4-crosshair.html",
+      "id": "crosshair",
+      "old": "4-crosshair.html",
       "title": "The coordinate cross",
       "about": "values under the mouse pointer or a finger"
+    },
+    {
+      "id": "both",
+      "title": "Both at once",
+      "about": "the cross in a picture that adapts to its size"
     }
   ],
   "code": {
@@ -90,18 +99,26 @@
   },
   "levels": [
     {
-      "width": "400 px and more",
+      "name": "full",
+      "min": 480,
+      "width": "480 px and more",
       "shows": "everything: grid, ticks and their numbers, axis names, title, legend, the labels of the marks"
     },
     {
-      "width": "240 to 399 px",
-      "shows": "no numbers on the ticks, no labels of the marks, no axis names"
+      "name": "compact",
+      "min": 320,
+      "width": "320 to 479 px",
+      "shows": "grid, ticks and title, bigger marks: no numbers on the ticks, no axis names, no legend, no labels of the marks"
     },
     {
-      "width": "120 to 239 px",
-      "shows": "axes, curves and marks only: no grid, ticks, legend or title"
+      "name": "mini",
+      "min": 120,
+      "width": "120 to 319 px",
+      "shows": "axes, curves and big marks only: no grid, ticks or title"
     },
     {
+      "name": "icon",
+      "min": 0,
       "width": "less than 120 px",
       "shows": "an icon: a rounded tile, thick curves, faint axes"
     }

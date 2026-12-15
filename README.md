@@ -14,7 +14,7 @@
 [![release catalog](https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&logo=github)](https://krm-demo.github.io/core-utils/)
 [![demo tests](https://img.shields.io/badge/demo-sources_%E2%86%92_pictures-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
 [![gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_terminals-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/)
-[![a plot in four steps](https://img.shields.io/badge/plot_in_4_steps-responsive_SVG_%C2%B7_coordinate_cross-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/plot-steps/)
+[![a plot in five steps](https://img.shields.io/badge/plot_in_5_steps-responsive_SVG_%C2%B7_coordinate_cross-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/plot-steps/)
 [![notebook](https://img.shields.io/badge/notebook-Python_%C2%B7_Jupyter_%C2%B7_Colab-f37626?labelColor=555&logo=jupyter)](examples/th-tool/notebooks/README.md)
 [![native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-d97a00?labelColor=555&logo=homebrew)](https://github.com/krm-demo/th-tool-native)
 [![th-tool everywhere](https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-02303a?labelColor=555&logo=gradle)](docs/th-tool-everywhere.md)
@@ -33,7 +33,7 @@ language, from one template: the same card [in Russian](examples/th-tool/gallery
 
 Every picture on this page and in the [gallery](examples/th-tool/gallery/rendered) is made by the code shown next to it; the
 [demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) show dozens more, each next to its source;
-[a plot in four steps](https://krm-demo.github.io/core-utils/main/plot-steps/) goes from one command line to a
+[a plot in five steps](https://krm-demo.github.io/core-utils/main/plot-steps/) goes from one command line to a
 responsive SVG (a full plot when big, an icon when small) with a coordinate cross under the mouse pointer.
 Docs and usage of every release: the **[release catalog](https://krm-demo.github.io/core-utils/)**.
 

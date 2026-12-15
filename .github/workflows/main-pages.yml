@@ -12,7 +12,7 @@ run-name: reports of main ${{ github.sha }}
 #   https://krm-demo.github.io/core-utils/main/gallery/                 examples/th-tool/gallery/rendered (plots, formulas)
 #   https://krm-demo.github.io/core-utils/main/record/                  examples/th-tool/record (th-tool record: pipes recorded)
 #   https://krm-demo.github.io/core-utils/main/viewport/                examples/th-tool/viewport (SVG and the viewport, live)
-#   https://krm-demo.github.io/core-utils/main/plot-steps/              examples/th-tool/plot-steps (a plot in four steps)
+#   https://krm-demo.github.io/core-utils/main/plot-steps/              examples/th-tool/plot-steps (a plot in five steps)
 # Built by ./gradlew pages (see build-logic: cu.java-conventions). With failing tests the reports and red badges are
 # published all the same, and then this workflow fails.
 
@@ -72,7 +72,7 @@ jobs:
           cp -r src/th-tool/build/headed/gallery gh-pages/main/gallery   # the rendered gallery with the krm-demo.org header
           cp -r src/th-tool/build/headed/record gh-pages/main/record     # recordings of th-tool record, with the header
           cp -r src/th-tool/build/headed/viewport gh-pages/main/viewport # SVG and the viewport, with the header
-          cp -r src/th-tool/build/headed/plot-steps gh-pages/main/plot-steps   # a plot in four steps, with the header
+          cp -r src/th-tool/build/headed/plot-steps gh-pages/main/plot-steps   # a plot in five steps, with the header
           # the landing page (index.html, with krm-kit/ and the pictures of the README): README.md, every module with its
           # tests and coverage, the demos above; the same script makes build/site/index.html of scripts/site-local.sh
           src/scripts/main-index.sh "$GITHUB_WORKSPACE/gh-pages/main"

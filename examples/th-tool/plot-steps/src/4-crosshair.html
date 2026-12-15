@@ -1,47 +1,14 @@
 <!DOCTYPE html>
-<!--/* step 4 of examples/th-tool/plot-steps: the style and the navigation come from index.html */-->
+<!--/* a page of the earlier version, one page per step: it leads to its section of index.html */-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${'The coordinate cross · ' + steps.title}">The coordinate cross</title>
-  <meta name="description" content="An interactive SVG plot from Java: a coordinate cross under the mouse pointer shows the values on the axes, on every curve and where the curves are crossed.">
-  <style th:replace="~{${tth.sibling('index.html')} :: style}"></style>
+  <title>The coordinate cross · A plot in five steps</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=index.html#crosshair">
 </head>
 <body>
-<main>
-  <h1>4 · The coordinate cross</h1>
-  <nav th:replace="~{${tth.sibling('index.html')} :: nav(4)}"></nav>
-  <p>Every library has a cross to bear. <code>CuPlot</code> carries a coordinate one: one more call,
-     <code>crosshair()</code>, and the plot answers the mouse pointer (or a finger). Move over the plot:</p>
-  <pre><code th:text="${steps.code.crosshair}">crosshair()</code></pre>
-  <figure class="plot" th:utext="${cu.plot().title('y = x^2 - 2x - 3').function('x^2 - 2x - 3').markIntercepts().markExtrema().responsive().crosshair().svg()}">the parabola with the cross</figure>
-  <p class="note">The same plot as a file of its own: <a href="parabola-crosshair.svg">parabola-crosshair.svg</a>
-     (open it in a browser and move over it; as an <code>&lt;img&gt;</code> it is a responsive picture).</p>
-  <h2>What the cross shows</h2>
-  <p><code>crosshair()</code> shows every part; name the ones you want, in Java or in the JSON of the plot:</p>
-  <pre><code th:text="${steps.code.crosshairParts}">crosshair parts</code></pre>
-  <table>
-    <tr><th>Part</th><th>What it shows</th></tr>
-    <tr th:each="p : ${steps.parts}"><td><code th:text="${p.part}">part</code></td><td th:text="${p.shows}">shows</td></tr>
-  </table>
-  <p>Here only <code>edges</code> and <code>crossings</code>: the values on the frame, and where a level meets the two
-     densities (move up and down):</p>
-  <pre><code th:text="${steps.code.crosshairJson}">figure th:utext lognormal</code></pre>
-  <figure class="plot" th:utext="${cu.plotOf(steps.lognormal).svg()}">the log-normal densities</figure>
-  <h2>How it works</h2>
-  <p>The cross is one more layer on top of the others, a group that stays hidden until the pointer comes. The SVG
-     carries what it needs: the frame and the ranges of the plot, and 401 values of every function (dashed curves,
-     such as asymptotes, are left out). A small script inside the picture finds every such group of the page, follows
-     the pointer, and draws the lines, the points and the labels; values close to each other are pushed apart. On a
-     phone a tap places the cross and a sideways drag moves it, while an up-and-down drag still scrolls the page.</p>
-  <p>Where it works: the SVG must be a document of its own, so that its script runs: <code>&lt;svg&gt;</code> in a page
-     (as here), the file opened in a browser, <code>&lt;object&gt;</code> or <code>&lt;iframe&gt;</code>. An
-     <code>&lt;img&gt;</code> runs no scripts and shows the plain plot, so a picture with <code>responsive()</code> and
-     <code>crosshair()</code> is right everywhere: an icon in a list, a full plot in a README, a live one in a page.</p>
-  <p class="next"><a href="index.html">Back to the contents</a> · more plots: the
-     <a href="../gallery/index.html">gallery</a> and the <a href="../th-tool/demo/index.html">demo tests</a>, each
-     picture next to the code that made it.</p>
-</main>
+<p>All the steps are on one page now: <a href="index.html#crosshair">The coordinate cross</a>.</p>
 </body>
 </html>
