@@ -91,6 +91,11 @@
     font-style: italic; font-weight: 500; font-size: 0.6em; margin-right: 0.25em;
 }
 
+/* A breadcrumb: a level between the project and the page, [( core-utils / main / gallery )]; it keeps its width, the
+   page after it gives way first. */
+.krm-page.krm-up { flex: none; opacity: 0.75; }
+.krm-head a.krm-page:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+
 /* After the wordmark, outside the brackets (krm-demo.org: the section of an article). */
 .krm-section { font-style: italic; opacity: 0.85; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .krm-section::before { content: "/"; margin-right: 0.6rem; font-style: normal; opacity: 0.5; }
@@ -132,6 +137,9 @@
     .krm-aside { font-size: 0.8rem; max-width: 35%; }
     .krm-aside.krm-stamp { font-size: 0.68rem; }
     .krm-head .krm-opt { display: none; }
+}
+@media (max-width: 30rem) {
+    .krm-page.krm-up, .krm-page.krm-up + .krm-sep { display: none; }   /* the page keeps the room, the level above goes */
 }
 @media (max-width: 22.5rem) {
     .krm-brand { font-size: 1.05rem; }

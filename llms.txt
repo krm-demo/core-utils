@@ -34,7 +34,8 @@ forms), installed from a checkout (`npm install ./core-utils/th-tool-node`) unti
 
 ## Optional
 
-- [Release catalog](https://krm-demo.github.io/core-utils/): every release, its commits, JavaDoc and test reports
+- [Site map](https://krm-demo.github.io/core-utils/): every page of the site as a clickable miniature
+- [Release catalog](https://krm-demo.github.io/core-utils/releases/): every release, its commits, JavaDoc and test reports
 - [Native binaries](https://github.com/krm-demo/th-tool-native): th-tool for five platforms
 - [Structure, build, releases](https://github.com/krm-demo/core-utils/blob/main/docs/structure.md)
 - [How it is built](https://github.com/krm-demo/core-utils/blob/main/docs/how-it-is-built.md): GitHub issues as tasks for AI coding agents, CI, releases approved by the owner
