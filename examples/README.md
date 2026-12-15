@@ -186,7 +186,7 @@ or URLs: `th-tool example svg-viewport a.svg https://example.org/b.svg --output 
 A section of the [gallery](th-tool/gallery) (sources in [`th-tool/gallery/src/steps`](th-tool/gallery/src/steps)):
 [live on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps), each step adding one
 call to the same line: `svg()` from the command line, the same expression in an
-HTML template, `responsive()` (four levels of detail by the size the picture is shown at, down to an icon),
+HTML template, `responsive()` (five levels of detail by the size the picture is shown at, from a finer grid down to an icon),
 `crosshair()` (a coordinate cross under the mouse pointer with the values on the axes and the curves), and both at
 once in a resizable frame, where the cross follows the levels too.
 

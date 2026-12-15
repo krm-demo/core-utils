@@ -393,6 +393,9 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
     .resize { resize: horizontal; overflow: hidden; width: min(648px, 100%); min-width: 48px; max-width: 100%;
               border: 2px dashed var(--accent); border-radius: 8px; padding: 4px; margin: 12px 0 16px; }
     .resize img, .resize object { width: 100%; display: block; }
+    .resize.zoomed { resize: none; }      /* wider than the screen: shown smaller, the picture still measures its width */
+    .resize.zoomed img, .resize.zoomed object { transform-origin: 0 0; }
+    .try .zoom { font-style: normal; font-size: 13px; color: var(--muted); }
     .resize object { aspect-ratio: 4 / 3; border: 0; }
     table.levels tr.on td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     table.levels tr.on td:first-child { box-shadow: inset 3px 0 var(--accent); font-weight: 600; }
@@ -516,10 +519,13 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
       <details class="step" id="responsive">
         <summary>3 · Responsive <span>· one file: a full plot when big, an icon when small</span></summary>
         <p>One more call, <code>responsive()</code> (or <code>"responsive": true</code> in the JSON), and the picture
-           decides how much to show by the size it is shown at. Drag the corner of the frame, move the slider or pick a level:</p>
+           decides how much to show by the size it is shown at: the grid gets finer when it is big, the numbers and the
+           names go when it is small, and at the end it is an icon. Drag the corner of the frame, move the slider or
+           pick a level. A width wider than your screen is shown zoomed out: the picture still has that width, so its
+           level is the one of that width (try <i>detailed</i> on a phone).</p>
         <pre><code th:text="${steps.code.responsive}">responsive()</code></pre>
         <div class="try" data-frame="frame-responsive">
-          <label>Width <input type="range" min="64" max="720" step="1" value="640"> <b>…</b></label>
+          <label>Width <input type="range" min="64" max="1040" step="1" value="640"> <b>…</b></label> <i class="zoom"></i>
           <span class="presets">
             <button type="button" th:each="l : ${steps.levels}" th:data-w="${l.min == 0 ? 96 : l.min + 40}"
                     th:data-min="${l.min}" th:text="${l.name}">level</button>
@@ -532,9 +538,10 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
             <td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
         </table>
         <p class="note">The widths are those of a plot of 640 × 480. The text of a plot shrinks with the picture, so the
-           levels follow the scale: the tick numbers go below 3/4 of the plot's own width, the title below 1/2;
-           <code>cu.plot(320, 240)</code> switches at 240, 160 and 60 px. Each level is a few layers (CSS classes)
-           hidden by an <code>@media (max-width)</code> rule inside the SVG; lines keep their width on the screen
+           levels follow the scale: the half steps come above 5/4 of the plot's own width, the tick numbers go below
+           3/4, the title below 1/2; <code>cu.plot(320, 240)</code> switches at 400, 240, 160 and 60 px. Each level is
+           a few layers (CSS classes) shown or hidden by an <code>@media (min-width)</code> or <code>(max-width)</code>
+           rule inside the SVG; lines keep their width on the screen
            (<code>vector-effect: non-scaling-stroke</code>). The rules measure the picture when it is a document of its
            own (<code>&lt;img&gt;</code>, <code>&lt;object&gt;</code>, Markdown on GitHub); pasted as
            <code>&lt;svg&gt;</code> they measure the window: see <a href="#viewport">SVG and the viewport</a>.</p>
@@ -564,11 +571,12 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
         <summary>5 · Both at once <span>· the cross in a picture that adapts to its size</span></summary>
         <p>Inline <code>&lt;svg&gt;</code> (step 4) runs the script but measures the window. Shown as a document of its
            own with <code>&lt;object&gt;</code>, the same file <a href="steps/parabola-crosshair.svg">parabola-crosshair.svg</a>
-           has both: the cross, and the levels by the size of the picture. Resize it and move over it: when compact
-           the values of the cross are bigger, when mini only its lines and points are left, an icon has none.</p>
+           has both: the cross, and the levels by the size of the picture. Resize it and move over it: when detailed
+           the cross moves over a finer grid, when compact its values are bigger, when mini only its lines and
+           points are left, an icon has none.</p>
         <pre><code>&lt;object data="parabola-crosshair.svg" type="image/svg+xml"&gt;&lt;/object&gt;</code></pre>
         <div class="try" data-frame="frame-both">
-          <label>Width <input type="range" min="64" max="720" step="1" value="640"> <b>…</b></label>
+          <label>Width <input type="range" min="64" max="1040" step="1" value="640"> <b>…</b></label> <i class="zoom"></i>
           <span class="presets">
             <button type="button" th:each="l : ${steps.levels}" th:data-w="${l.min == 0 ? 96 : l.min + 40}"
                     th:data-min="${l.min}" th:text="${l.name}">level</button>
@@ -648,25 +656,58 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
         });
       });
 
-      // the frames of the five steps: the slider, the buttons and the dragged corner set the width; the level is marked
+      // the frames of the five steps: the slider, the buttons and the dragged corner set the width of the picture; a
+      // width wider than the frame can be is shown zoomed out (the picture keeps that width, so its level is right)
       document.querySelectorAll(".try[data-frame]").forEach(function (tr) {
         var box = document.getElementById(tr.dataset.frame), pic = box.firstElementChild,
-            slider = tr.querySelector("input"), out = tr.querySelector("b"), buttons = tr.querySelectorAll("button"),
-            rows = document.querySelectorAll("table.levels[data-frame='" + tr.dataset.frame + "'] tr[data-min]");
+            slider = tr.querySelector("input"), out = tr.querySelector("b"), zoom = tr.querySelector(".zoom"),
+            buttons = tr.querySelectorAll("button"),
+            rows = document.querySelectorAll("table.levels[data-frame='" + tr.dataset.frame + "'] tr[data-min]"),
+            wanted = 0, boxWidth = 0;
         function extra() { return box.offsetWidth - box.clientWidth + 8; }   // the border and the padding of the frame
-        function setWidth(w) { box.style.width = (w + extra()) + "px"; }
+        function room() {                                                     // the widest picture without a zoom
+          var st = getComputedStyle(box.parentElement);
+          return box.parentElement.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - extra();
+        }
+        function unzoom() {
+          wanted = 0;
+          box.classList.remove("zoomed");
+          pic.style.width = pic.style.transform = pic.style.marginBottom = "";
+        }
+        function setWidth(w) {
+          var a = room();
+          unzoom();
+          if (w <= a) {
+            box.style.width = (w + extra()) + "px";
+            return;
+          }
+          var k = a / w;
+          wanted = w;
+          box.classList.add("zoomed");
+          box.style.width = (a + extra()) + "px";
+          pic.style.width = w + "px";
+          pic.style.transform = "scale(" + k + ")";
+          pic.style.marginBottom = (-pic.offsetHeight * (1 - k)) + "px";
+          boxWidth = box.offsetWidth;
+          show();
+        }
         function mark(list, w) {
           var on = null;
           list.forEach(function (e) { if (on == null && w >= +e.dataset.min) { on = e; } });
           list.forEach(function (e) { e.classList.toggle("on", e === on); });
         }
-        new ResizeObserver(function () {
-          var w = Math.round(pic.clientWidth);
+        function show() {
+          var w = wanted || Math.round(pic.clientWidth);
           if (!w) { return; }                                                   // a closed section
           out.textContent = w + " px";
+          zoom.textContent = wanted ? "shown at " + Math.round(100 * room() / wanted) + "%" : "";
           slider.value = w;
           mark(buttons, w);
           mark(rows, w);
+        }
+        new ResizeObserver(function () {
+          if (wanted && box.offsetWidth !== boxWidth) { unzoom(); }           // the corner dragged, or a new window
+          show();
         }).observe(box);
         slider.addEventListener("input", function () { setWidth(+slider.value); });
         buttons.forEach(function (b) { b.addEventListener("click", function () { setWidth(+b.dataset.w); }); });
@@ -1215,9 +1256,15 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
   },
   "levels": [
     {
+      "name": "detailed",
+      "min": 800,
+      "width": "800 px and more",
+      "shows": "everything, and the grid gets finer: grid lines and ticks at half the step"
+    },
+    {
       "name": "full",
       "min": 480,
-      "width": "480 px and more",
+      "width": "480 to 799 px",
       "shows": "everything: grid, ticks and their numbers, axis names, title, legend, the labels of the marks"
     },
     {
