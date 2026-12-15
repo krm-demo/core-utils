@@ -26,6 +26,7 @@ public class ThymeleafToolTest {
 
     // what th-tool writes goes into build/ of th-tool (tests run in the root directory), never next to the templates
     private static final String RELEASE_CATALOG = "th-tool/build/test-output/th-release-catalog/index.html";
+    private static final String SITE_MAP = "th-tool/build/test-output/th-site-map/index.html";
     private static final String TEST_SITE_PROCESSED = "th-tool/build/test-output/th-test-site/processed";
 
     @Test
@@ -58,6 +59,19 @@ public class ThymeleafToolTest {
         assertThat(loadFileAsText(RELEASE_CATALOG))
             .contains("core-utils · release catalog")
             .contains("https://github.com/krm-demo/core-utils/commit/");
+    }
+
+    @Test
+    void testProcess_SiteMap() {
+        int exitCode = ThymeleafTool.executeMain("process", "--output", SITE_MAP, "site/th-templates/site-map.html.th");
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isZero();
+        // the home page of GitHub Pages: a row of demos, the build of main and the releases, each page a miniature
+        assertThat(loadFileAsText(SITE_MAP))
+            .contains("core-utils · site map")
+            .contains("href=\"main/gallery/index.html\"").contains("href=\"main/index.html\"")
+            .contains("href=\"releases/index.html\"").contains("href=\"os-matrix/index.html\"")
+            .contains("location.replace(\"releases/index.html\" + location.hash)")
+            .doesNotContain("th-test-site");
     }
 
     @Test

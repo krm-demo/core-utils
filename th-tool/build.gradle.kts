@@ -157,6 +157,8 @@ val headDemo = tasks.register<AddKrmHead>("headDemo") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "th-tool demo"
+    parent = "main"                       // main/th-tool/demo: the build of main is two levels up
+    parentHref = "../../index.html"
     repeatedHeadings = setOf(DEMO_TITLE)
     metaDescription = "The demo tests of th-tool and core-utils (Java): plots, LaTeX formulas, colored JSON and YAML, " +
         "terminal recordings and responsive SVG with a coordinate cross, each picture next to the template or the code " +
@@ -174,7 +176,8 @@ val headGallery = tasks.register<AddKrmHead>("headGallery") {
     kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
-    page = "th-tool gallery"
+    page = "gallery"
+    parent = "main"
     metaDescription = "Plots, formulas and SVG that adapts, made by th-tool and core-utils (Java): plots of functions, LaTeX " +
         "formulas as paths, a plot in five steps up to a responsive picture with a coordinate cross, SVG and the viewport, recordings."
     dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
@@ -190,6 +193,7 @@ val headViewport = tasks.register<AddKrmHead>("headViewport") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "svg viewport"
+    parent = "main"
     metaDescription = "SVG and the viewport, live: resize a picture and see which of its @media and @container rules match, and " +
         "why; an <img> measures its box, an inline <svg> the window."
     into = layout.buildDirectory.dir("headed/viewport")
@@ -201,7 +205,9 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
     kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
-    page = "th-tool record"
+    page = "recordings"
+    pageHref = "../gallery/index.html#recordings"   // the folder has no index: its section of the gallery shows them all
+    parent = "main"
     metaDescription = "th-tool record: a terminal pipe recorded and drawn as the terminal showed it, as SVG, an animated SVG, PNG, " +
         "GIF and an HTML player."
     into = layout.buildDirectory.dir("headed/record")

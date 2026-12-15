@@ -1,14 +1,15 @@
 name: pages
 
 # The GitHub Pages site https://krm-demo.github.io/core-utils/ (branch gh-pages):
-#   /index.html              the release catalog, rendered by th-tool from site/th-templates/release-catalog.html.th
+#   /index.html              the site map: every page as a miniature, rendered by th-tool from site/th-templates/site-map.html.th
+#   /releases/index.html     the release catalog, rendered by th-tool from site/th-templates/release-catalog.html.th
 #   /sitemap.xml, /google…html  Google Search Console: the sitemap and the verification file (site/search-console/)
 #   /<version>/core-utils/   JavaDoc with test-report/ and coverage/ of a release (and /<version>/th-tool/)
 #   /latest/                 a copy of the documentation of the newest release
-#   /core-utils-<version>/   documentation of the releases made before the Gradle build (kept as they are)
+# The documentation of releases older than the catalog lists (CatalogHelper.SINCE_LINE, 21.46) is removed: no page links it.
 #
 # release-internal.yml calls it with the version and the documentation of a new release;
-# every push to main re-renders only the catalog (its "next release" card follows main), and so does a manual run.
+# every push to main re-renders only the map and the catalog (their "next release" follows main), and so does a manual run.
 # main-pages.yml writes /main/ and os-matrix.yml /os-matrix/ of the same branch, at the same time: each workflow has a
 # concurrency group of its own, and .github/gh-pages-push.sh rebases and pushes again when another one pushed first.
 # The docs of a release have a group of their own, so a later catalog run never cancels them (#108).
@@ -87,17 +88,29 @@ jobs:
           ./gradlew :th-tool:run --quiet --args="\
             --var-file pagesDirs=build/catalog/var-pagesDirs.json \
             --var-file ghReleases=build/catalog/var-ghReleases.json \
-            process site/th-templates/release-catalog.html.th --output build/catalog/index.html"
-          grep -q 'release catalog' build/catalog/index.html
+            process site/th-templates/release-catalog.html.th --output build/catalog/releases/index.html"
+          grep -q 'release catalog' build/catalog/releases/index.html
+          ./gradlew :th-tool:run --quiet --args="\
+            --var-file pagesDirs=build/catalog/var-pagesDirs.json \
+            --var-file ghReleases=build/catalog/var-ghReleases.json \
+            process site/th-templates/site-map.html.th --output build/catalog/index.html"
+          grep -q 'the site map' build/catalog/index.html
 
-      - name: Put the catalog on the site
+      - name: Put the map and the catalog on the site
         run: |
           set -euo pipefail
           cd gh-pages
-          # the files of the previous catalog page
+          # the files of the previous catalog page, and pages nothing links to (the old error page and its demo)
           rm -f a.txt git-log.txt release-catalog.css stylesheet.css up-down-triangle--jd-navbar.svg \
-                git-hub-logo--white.svg git-hub-logo--white-inv.svg
+                git-hub-logo--white.svg git-hub-logo--white-inv.svg error.html krm-demo.html
+          # the documentation of the releases older than the catalog lists (and of those before the Gradle build)
+          rm -rf core-utils-21.28*
+          for dir in 21.*; do
+            if [ -d "$dir" ] && [ "$(printf '%s\n' "$dir" 21.46 | sort -V | head -1)" != 21.46 ]; then rm -rf "$dir"; fi
+          done
           cp ../src/build/catalog/index.html index.html
+          rm -rf releases
+          cp -r ../src/build/catalog/releases releases
           rm -rf resource-files
           mkdir -p resource-files
           cp ../src/site/th-release-catalog/resource-files/catalog.css resource-files/

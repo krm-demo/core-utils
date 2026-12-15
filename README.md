@@ -11,7 +11,7 @@
 <!-- where to go: a grey label, one color for each kind of place -->
 [![docs](https://img.shields.io/badge/docs-th--tool_%26_cu_%C2%B7_structure-0969da?labelColor=555&logo=markdown)](docs/th-tool.md)
 [![JavaDoc](https://img.shields.io/badge/JavaDoc-latest_release-5382a1?labelColor=555&logo=openjdk)](https://krm-demo.github.io/core-utils/latest/core-utils/)
-[![release catalog](https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&logo=github)](https://krm-demo.github.io/core-utils/)
+[![release catalog](https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&logo=github)](https://krm-demo.github.io/core-utils/releases/)
 [![demo tests](https://img.shields.io/badge/demo-sources_%E2%86%92_pictures-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
 [![gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_terminals-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/)
 [![a plot in five steps](https://img.shields.io/badge/plot_in_5_steps-responsive_SVG_%C2%B7_coordinate_cross-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps)
@@ -35,7 +35,8 @@ Every picture on this page and in the [gallery](examples/th-tool/gallery/rendere
 [demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) show dozens more, each next to its source;
 [a plot in five steps](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps) goes from one command line to a
 responsive SVG (a full plot when big, an icon when small) with a coordinate cross under the mouse pointer.
-Docs and usage of every release: the **[release catalog](https://krm-demo.github.io/core-utils/)**.
+Docs and usage of every release: the **[release catalog](https://krm-demo.github.io/core-utils/releases/)**; every page of
+the site: the **[site map](https://krm-demo.github.io/core-utils/)**.
 
 ## Get it
 

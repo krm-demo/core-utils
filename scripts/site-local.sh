@@ -37,12 +37,6 @@ for pages in */build/pages; do
 done
 $found || { echo "site-local: no */build/pages: run ./gradlew pages first (or this script without --no-build)" >&2; exit 1; }
 
-# the test site, rendered by th-tool of these sources
-if $GRADLE -q :th-tool:run --args="process-dir --input-dir site/th-test-site/original --output-dir $PWD/$SITE/th-test-site/processed --clean-output" "$@"; then
-  cp -r site/th-test-site/original "$SITE/th-test-site/original"
-else
-  warn "the test site (th-tool process-dir failed)"
-fi
 for demo in gallery record viewport; do   # viewport (examples/th-tool/viewport, task headViewport): only in a build that has it
   if [ -d "th-tool/build/headed/$demo" ]; then cp -r "th-tool/build/headed/$demo" "$SITE/$demo"; else warn "th-tool/build/headed/$demo"; fi
 done
