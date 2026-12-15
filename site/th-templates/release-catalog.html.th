@@ -6,15 +6,15 @@
   <meta name="generator" content="th-tool">
   <title>[[${p.project()}]] · release catalog</title>
   <meta name="description" content="All releases of core-utils: internal and public versions, their commits, documentation and test reports">
-  <link rel="stylesheet" href="resource-files/catalog.css">
+  <link rel="stylesheet" href="../resource-files/catalog.css">
   <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page: the fonts of
        krm-demo.org are not served to other sites; the skin follows the system's light/dark -->
-  <link rel="stylesheet" href="krm-kit/head.css">
+  <link rel="stylesheet" href="../krm-kit/head.css">
 </head>
 <body>
 <header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
   <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
-  <a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a>
+  <a class="krm-name" href="../">core-utils</a>
   <span class="krm-sep" aria-hidden="true">/</span>
   <a class="krm-page" href="./">releases</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
@@ -41,13 +41,11 @@
       <a th:href="${p.repoUrl()}"><svg><use href="#github"/></svg>Sources</a>
       <a th:href="${p.repoUrl() + '/releases'}">GitHub releases</a>
       <a th:href="${p.repoUrl() + '#get-it'}">Usage</a>
-      <a href="latest/core-utils/">Latest docs</a>
-      <a href="main/">Reports of main</a>
-      <a href="main/th-test-site/processed/">Test site</a>
-      <a href="main/gallery/">Gallery</a>
-      <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb">Notebook</a>
-      <a href="main/th-tool/demo/">Demo tests</a>
-      <a href="os-matrix/">Four systems</a>
+      <a href="../">Site map</a>
+      <a href="../latest/core-utils/">Latest docs</a>
+      <a href="../main/">Build of main</a>
+      <a href="../main/gallery/">Gallery</a>
+      <a href="../os-matrix/">Four systems</a>
       <a th:href="${p.mavenCentralUrl()}">Maven Central</a>
     </nav>
   </div>
@@ -62,10 +60,8 @@
       <div class="links">
         <a th:href="${p.repoUrl() + '/commits/main'}"
            th:text="${p.unreleased().isEmpty()} ? 'no unreleased commits' : ${#lists.size(p.unreleased()) + ' unreleased commits'}">3 unreleased commits</a>
-        <a href="main/">reports of main</a>
-        <a href="main/th-test-site/processed/">test site</a>
-        <a href="main/gallery/">gallery</a>
-        <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb">notebook</a>
+        <a href="../main/">build of main</a>
+        <a href="../main/gallery/">gallery</a>
       </div>
     </div>
     <div class="card" th:with="r=${p.internalAhead() ? p.latestInternal() : p.latestPublic()}">
@@ -74,8 +70,8 @@
       <div class="value" th:if="${r == null}" th:text="${p.since() == null ? 'none yet' : 'none yet in ' + p.since() + '+'}">none yet</div>
       <div class="links" th:if="${r != null and !p.internalAhead()}"><span>promoted to public: no newer internal one</span></div>
       <div class="links" th:if="${r != null and p.internalAhead()}">
-        <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
-        <a th:if="${r.testsUrl() != null}" th:href="${r.testsUrl()}">tests</a>
+        <a th:if="${r.docsUrl() != null}" th:href="${'../' + r.docsUrl()}">docs</a>
+        <a th:if="${r.testsUrl() != null}" th:href="${'../' + r.testsUrl()}">tests</a>
         <a th:if="${r.releaseUrl() != null}" th:href="${r.releaseUrl()}">GitHub release</a>
       </div>
     </div>
@@ -85,7 +81,7 @@
       <div class="value" th:if="${r == null}" th:text="${p.since() == null ? 'none yet' : 'none yet in ' + p.since() + '+'}">none yet</div>
       <div class="links" th:if="${r != null}">
         <a th:href="${r.mavenCentralUrl()}">Maven Central</a>
-        <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
+        <a th:if="${r.docsUrl() != null}" th:href="${'../' + r.docsUrl()}">docs</a>
       </div>
     </div>
   </section>
@@ -128,8 +124,8 @@
         <span class="pill" th:classappend="${r.isPublic()} ? 'public' : 'internal'" th:text="${r.isPublic()} ? 'public' : 'internal'">internal</span>
         <span class="meta" th:text="${r.date() + ' ' + r.time() + ' · ' + #lists.size(r.commits()) + (#lists.size(r.commits()) == 1 ? ' commit' : ' commits')}">2026-12-03 15:20 · 14 commits</span>
         <span class="links">
-          <a th:if="${r.docsUrl() != null}" th:href="${r.docsUrl()}">docs</a>
-          <a th:if="${r.testsUrl() != null}" th:href="${r.testsUrl()}">tests</a>
+          <a th:if="${r.docsUrl() != null}" th:href="${'../' + r.docsUrl()}">docs</a>
+          <a th:if="${r.testsUrl() != null}" th:href="${'../' + r.testsUrl()}">tests</a>
           <a th:href="${r.treeUrl()}">sources</a>
           <a th:if="${r.releaseUrl() != null}" th:href="${r.releaseUrl()}">release</a>
           <a th:if="${r.mavenCentralUrl() != null}" th:href="${r.mavenCentralUrl()}">Maven Central</a>

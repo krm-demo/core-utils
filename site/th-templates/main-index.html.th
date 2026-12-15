@@ -115,7 +115,7 @@
   <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
   <a class="krm-name" th:href="${pages}" href="https://krm-demo.github.io/core-utils/">core-utils</a>
   <span class="krm-sep" aria-hidden="true">/</span>
-  <a class="krm-page" href="./" th:text="${page.local ? 'this build' : 'main'}">main</a>
+  <a class="krm-page" href="./" th:text="${page.local ? 'this build' : 'build of main'}">build of main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
 <span class="krm-aside krm-stamp" th:with="runId=${cu.env('GITHUB_RUN_ID', '')}, now=${cu.now}"
@@ -136,7 +136,8 @@
   <a href="#more">Docs</a>
   <a href="#install-th-tool">Install th-tool</a>
   <a class="ext" th:href="${repo}" href="https://github.com/krm-demo/core-utils">GitHub</a>
-  <a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">Releases</a>
+  <a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">Site map</a>
+  <a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">Releases</a>
   <a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
 </div></nav>
 
@@ -204,20 +205,15 @@
         <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
         <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/gradle-build.gif">a GIF</a></div>
       </div>
-      <div class="card demo" th:if="${files.exists(page.site + '/th-test-site/processed/index.html')}">
-        <h3><a href="th-test-site/processed/">test site</a></h3>
-        <p>A small site processed by th-tool of this commit from its original templates: layouts, fragments, Markdown.</p>
-        <div class="links"><a href="th-test-site/processed/">processed</a><a href="th-test-site/original/">the original templates</a></div>
-      </div>
       <div class="card demo">
         <h3><a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">four systems</a></h3>
         <p>What th-tool sees on Ubuntu, Red Hat, macOS and Windows, from the jars on a Maven repository, renewed after every push.</p>
         <div class="links"><a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">open</a></div>
       </div>
       <div class="card demo">
-        <h3><a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">release catalog</a></h3>
+        <h3><a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">release catalog</a></h3>
         <p>Every internal and public release: its commits, JavaDoc, test and coverage reports, and the next one.</p>
-        <div class="links"><a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">releases</a><a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc of the latest release</a></div>
+        <div class="links"><a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">releases</a><a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc of the latest release</a></div>
       </div>
     </div>
   </section>

@@ -10,7 +10,9 @@ and `head.js` cannot read the skin cookie of krm-demo.org on another site anyway
 
 To update: copy the files of the kit again (`v1` never breaks its markup; a new major version is `kit/v2/`).
 
-This copy is ahead of the kit by one additive piece, the stamp `krm-aside krm-stamp` (when the page was made and the
+This copy is ahead of the kit by two additive pieces. A breadcrumb level between the project and the page,
+`<a class="krm-page krm-up" href="../index.html">main</a><span class="krm-sep">/</span>` before the page, keeps its
+width while the page gives way. And the stamp `krm-aside krm-stamp` (when the page was made and the
 CI run that made it, in two small lines; on phones it gets shorter, on the narrowest screens it goes): the markup is
 in the comment above it in `head.css`. A plain `krm-aside` now gives way (an ellipsis) instead of running over the
 wordmark on narrow screens. Old markup looks as before.

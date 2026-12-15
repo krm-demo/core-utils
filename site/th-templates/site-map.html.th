@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org/" th:with="p=${catalog.page}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="th-tool">
+  <title>[[${p.project()}]] · site map</title>
+  <meta name="description" content="core-utils (Java 21) and th-tool: every page of the site on one map: the gallery of plots, formulas and adaptive SVG, the build of main with its tests, coverage and JavaDoc, and every release.">
+  <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page -->
+  <link rel="stylesheet" href="krm-kit/head.css">
+  <script>
+    // the anchors of the release catalog, when it was the home page (#v21.53.1, #line-21.53): they live in releases/ now
+    if (/^#(v\d|line-|unreleased)/.test(location.hash)) location.replace("releases/index.html" + location.hash);
+  </script>
+  <style th:inline="none">
+    :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --panel: #f6f8fa; --line: #d1d9e0;
+            --accent: #8250df; --ink: #57606a; --a1: #1f77b4; --a2: #2ca02c; --a3: #d62728; --a4: #ff7f0e; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --panel: #161b22; --line: #3d444d; --accent: #a371f7; --ink: #9198a1; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+    .krm-head { --krm-head-width: 1140px; }
+    main { max-width: 1140px; margin: 0 auto; padding: 8px 24px 48px; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 24px 0 6px; }
+    .lead { color: var(--soft); margin: 0 0 8px; max-width: 80ch; }
+    .lead a, footer a { color: var(--accent); }
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+    .jump a { font-size: 14px; color: var(--fg); text-decoration: none; background: var(--panel); border: 1px solid var(--line);
+              border-radius: 999px; padding: 4px 14px; }
+    .jump a:hover { border-color: var(--accent); }
+
+    /* a row of the map: the hub (the page you land on) and, after an arrow, the pages it leads to */
+    section.row { display: grid; grid-template-columns: 250px 56px minmax(0, 1fr); align-items: center; margin: 26px 0;
+                  padding-top: 18px; border-top: 1px solid var(--line); }
+    section.row > h2 { grid-column: 1 / -1; font-size: 20px; margin: 0 0 12px; }
+    section.row > h2 span { font-size: 15px; font-weight: 400; color: var(--soft); }
+    .arrow { justify-self: center; color: var(--accent); }
+    .arrow svg { width: 44px; height: 44px; display: block; }
+    .kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; position: relative; }
+    .kids::before { content: ""; position: absolute; left: -10px; top: 12px; bottom: 12px; border-left: 3px solid var(--accent);
+                    border-radius: 3px; opacity: .45; }
+
+    /* a page: its miniature, its name, one line of what is on it */
+    a.page { display: block; color: inherit; text-decoration: none; border: 1px solid var(--line); border-radius: 12px;
+             background: var(--bg); overflow: hidden; transition: border-color .15s, transform .15s; }
+    a.page:hover, a.page:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+    a.page:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    a.page .mini { display: block; aspect-ratio: 16 / 10; background: var(--panel); border-bottom: 1px solid var(--line);
+                   overflow: hidden; position: relative; }
+    a.page .mini img, a.page .mini svg { width: 100%; height: 100%; display: block; object-fit: contain; }
+    a.page .mini img { background: #fff; }
+    a.page .mini .bar { position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #123a73; }
+    a.page b { display: block; padding: 8px 12px 0; font-size: 15px; }
+    a.page span.about { display: block; padding: 0 12px 10px; font-size: 13px; color: var(--soft); line-height: 1.4; }
+    a.hub { border-width: 2px; border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    a.hub b { font-size: 17px; }
+    .sk { color: var(--ink); }               /* the sketches: drawn in the color of the text, the accents in plot colors */
+    .sk .f { fill: currentColor; opacity: .18; } .sk .s { fill: none; stroke: currentColor; stroke-width: 2; opacity: .55; }
+    .sk .t { fill: currentColor; opacity: .45; }
+    .pill { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 8px; margin-left: 6px;
+            background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); vertical-align: 1px; }
+    footer { color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 14px; }
+
+    /* a phone: the hub over its pages, the arrow pointing down */
+    @media (max-width: 760px) {
+      main { padding: 4px 12px 32px; }
+      h1 { font-size: 23px; }
+      section.row { grid-template-columns: minmax(0, 1fr); }
+      .arrow svg { transform: rotate(90deg); width: 36px; height: 36px; }
+      .kids { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kids::before { display: none; }
+      a.page span.about { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+<header class="krm-head"><div class="krm-head-row"><span class="krm-brand">
+  <a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a>
+  <a class="krm-name" href="./">core-utils</a>
+  <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
+</span>
+<span class="krm-aside krm-stamp" th:with="runId=${cu.env('GITHUB_RUN_ID', '')}, now=${cu.now}"
+  th:title="${'generated ' + #temporals.format(now, 'yyyy-MM-dd (EEE) HH:mm z') + (runId.isEmpty() ? ' by a local build' : ' by GitHub Actions, run ' + runId)}"><!--/*
+  the stamp of the kit (site/kit/v1/head.css): the date, a link to the run that made the page; the time and the rest */-->
+  <a th:if="${!runId.isEmpty()}" th:href="${p.repoUrl() + '/actions/runs/' + runId}"
+     th:text="${#temporals.format(now, 'yyyy-MM-dd EEE')}">2026-12-15 Tue</a><span th:if="${runId.isEmpty()}"
+     th:text="${#temporals.format(now, 'yyyy-MM-dd EEE')}">2026-12-15 Tue</span>
+  <span>[[${#temporals.format(now, 'HH:mm z')}]]<th:block th:if="${runId.isEmpty()}"> · local</th:block></span></span>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="to" viewBox="0 0 44 44"><path d="M4 22 H36 M26 12 L37 22 L26 32" fill="none" stroke="currentColor"
+    stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main>
+  <h1>core-utils: the site map</h1>
+  <p class="lead">Utilities for Java 21 (<a th:href="${p.mavenCentralUrl()}">on Maven Central</a>) and
+     <a th:href="${p.repoUrl() + '/blob/main/th-tool/README.md'}">th-tool</a>, the command line of Thymeleaf. Every page of
+     this site is a picture below: click one to open it. Each row starts with the page you land on, and the arrow points to
+     where it leads. The header of every page leads back: <i>core-utils</i> to this map, the middle part one level up.</p>
+  <nav class="jump"><a href="#demos">Demos</a><a href="#build">Build of main</a><a href="#releases">Releases</a>
+     <a th:href="${p.repoUrl()}">GitHub</a></nav>
+
+  <!-- ============================================================ demos -->
+  <section class="row" id="demos">
+    <h2>Demos <span>· pictures made by th-tool and core-utils, renewed on every push to main</span></h2>
+    <a class="page hub" href="main/gallery/index.html">
+      <span class="mini"><img src="main/gallery/steps/parabola-responsive.svg" alt="" loading="lazy"></span>
+      <b>Gallery</b><span class="about">plots, formulas, a plot in five steps, adaptive SVG, recordings: one page of sections</span>
+    </a>
+    <span class="arrow" aria-hidden="true"><svg><use href="#to"/></svg></span>
+    <div class="kids">
+      <a class="page" href="main/gallery/index.html#plots">
+        <span class="mini"><img src="main/gallery/dampedSinc.svg" alt="" loading="lazy"></span>
+        <b>Plots</b><span class="about">functions, intercepts and extrema, LaTeX labels</span></a>
+      <a class="page" href="main/gallery/index.html#formulas">
+        <span class="mini"><img src="main/gallery/euler.svg" alt="" loading="lazy"></span>
+        <b>Formulas</b><span class="about">Euler's identity, the Gaussian integral in 3D, radicals</span></a>
+      <a class="page" href="main/gallery/index.html#five-steps">
+        <span class="mini"><img src="main/gallery/steps/parabola-crosshair.svg" alt="" loading="lazy"></span>
+        <b>A plot in five steps</b><span class="about">resize it: from a finer grid down to an icon</span></a>
+      <a class="page" href="main/viewport/index.html">
+        <span class="mini"><img src="main/viewport/svg/tiers.svg" alt="" loading="lazy"></span>
+        <b>SVG and the viewport</b><span class="about">what an SVG measures: live, in panes you resize</span></a>
+      <a class="page" href="main/gallery/index.html#recordings">
+        <span class="mini"><img src="main/record/ls-color.svg" alt="" loading="lazy"></span>
+        <b>Recordings</b><span class="about">th-tool record: a terminal pipe as SVG, GIF and a player</span></a>
+      <a class="page" href="main/th-tool/demo/index.html">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="10" y="12" width="140" height="10" rx="3"/>
+          <rect class="f" x="10" y="30" width="62" height="58" rx="4"/><path d="M18 78 Q40 30 64 70" fill="none" stroke="var(--a1)" stroke-width="3"/>
+          <rect class="t" x="82" y="32" width="66" height="6" rx="2"/><rect class="t" x="82" y="44" width="54" height="6" rx="2"/>
+          <rect class="t" x="82" y="56" width="60" height="6" rx="2"/><rect class="t" x="82" y="68" width="40" height="6" rx="2"/></svg></span>
+        <b>Demo tests</b><span class="about">every picture next to the code that made it</span></a>
+    </div>
+  </section>
+
+  <!-- ============================================================ build of main -->
+  <section class="row" id="build">
+    <h2>Build of main <span>· the latest push: README, modules, tests, coverage, JavaDoc</span></h2>
+    <a class="page hub" href="main/index.html">
+      <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="12" fill="#123a73"/>
+        <rect class="t" x="12" y="22" width="90" height="9" rx="2"/><rect class="f" x="12" y="38" width="40" height="22" rx="3"/>
+        <rect class="f" x="60" y="38" width="40" height="22" rx="3"/><rect class="f" x="108" y="38" width="40" height="22" rx="3"/>
+        <rect x="16" y="52" width="14" height="4" rx="2" fill="var(--a2)"/><rect x="64" y="52" width="14" height="4" rx="2" fill="var(--a2)"/>
+        <rect x="112" y="52" width="14" height="4" rx="2" fill="var(--a2)"/>
+        <rect class="t" x="12" y="70" width="136" height="5" rx="2"/><rect class="t" x="12" y="80" width="110" height="5" rx="2"/></svg></span>
+      <b>Build of main</b><span class="about">README, the modules with their badges, the demos</span>
+    </a>
+    <span class="arrow" aria-hidden="true"><svg><use href="#to"/></svg></span>
+    <div class="kids">
+      <a class="page" href="main/core-utils/tests/index.html">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect x="12" y="14" width="136" height="12" rx="3" fill="var(--a2)" opacity=".75"/>
+          <rect class="t" x="12" y="36" width="100" height="6" rx="2"/><rect class="t" x="12" y="50" width="120" height="6" rx="2"/>
+          <rect class="t" x="12" y="64" width="90" height="6" rx="2"/><rect class="t" x="12" y="78" width="110" height="6" rx="2"/>
+          <circle cx="142" cy="39" r="4" fill="var(--a2)"/><circle cx="142" cy="53" r="4" fill="var(--a2)"/>
+          <circle cx="142" cy="67" r="4" fill="var(--a2)"/><circle cx="142" cy="81" r="4" fill="var(--a2)"/></svg></span>
+        <b>Tests</b><span class="about">of core-utils, one page; th-tool's from the build of main</span></a>
+      <a class="page" href="main/core-utils/coverage/index.html">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="t" x="12" y="16" width="60" height="6" rx="2"/>
+          <rect x="84" y="15" width="54" height="8" rx="2" fill="var(--a2)" opacity=".7"/><rect class="t" x="12" y="32" width="70" height="6" rx="2"/>
+          <rect x="84" y="31" width="46" height="8" rx="2" fill="var(--a2)" opacity=".7"/><rect class="t" x="12" y="48" width="50" height="6" rx="2"/>
+          <rect x="84" y="47" width="30" height="8" rx="2" fill="var(--a4)" opacity=".7"/><rect class="t" x="12" y="64" width="64" height="6" rx="2"/>
+          <rect x="84" y="63" width="58" height="8" rx="2" fill="var(--a2)" opacity=".7"/><rect class="t" x="12" y="80" width="56" height="6" rx="2"/>
+          <rect x="84" y="79" width="50" height="8" rx="2" fill="var(--a2)" opacity=".7"/></svg></span>
+        <b>Coverage</b><span class="about">of core-utils, every source line; th-tool's from the build of main</span></a>
+      <a class="page" href="main/core-utils/apidocs/index.html">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="0" y="0" width="160" height="14"/>
+          <rect class="f" x="10" y="24" width="38" height="66" rx="3"/><rect class="t" x="58" y="26" width="80" height="8" rx="2"/>
+          <rect class="t" x="58" y="42" width="92" height="5" rx="2"/><rect class="t" x="58" y="52" width="84" height="5" rx="2"/>
+          <rect class="t" x="58" y="62" width="90" height="5" rx="2"/><rect class="t" x="58" y="72" width="60" height="5" rx="2"/></svg></span>
+        <b>JavaDoc</b><span class="about">of core-utils, with pictures; th-tool's from the build of main</span></a>
+      <a class="page" href="os-matrix/index.html">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="12" y="12" width="64" height="36" rx="4"/>
+          <rect class="f" x="84" y="12" width="64" height="36" rx="4"/><rect class="f" x="12" y="54" width="64" height="36" rx="4"/>
+          <rect class="f" x="84" y="54" width="64" height="36" rx="4"/><circle cx="26" cy="30" r="6" fill="var(--a4)"/>
+          <circle cx="98" cy="30" r="6" fill="var(--a3)"/><circle cx="26" cy="72" r="6" fill="var(--ink)"/>
+          <circle cx="98" cy="72" r="6" fill="var(--a1)"/></svg></span>
+        <b>Four systems</b><span class="about">what th-tool sees on Ubuntu, Red Hat, macOS and Windows</span></a>
+    </div>
+  </section>
+
+  <!-- ============================================================ releases -->
+  <section class="row" id="releases">
+    <h2>Releases <span>· every internal and public version, its commits and its documentation</span></h2>
+    <a class="page hub" href="releases/index.html">
+      <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="12" fill="#123a73"/>
+        <rect class="f" x="12" y="20" width="42" height="22" rx="3"/><rect class="f" x="59" y="20" width="42" height="22" rx="3"/>
+        <rect class="f" x="106" y="20" width="42" height="22" rx="3"/>
+        <path class="s" d="M14 54 l4 4 l-4 4"/><rect class="t" x="24" y="55" width="40" height="6" rx="2"/><rect x="70" y="55" width="22" height="6" rx="3" fill="var(--a2)" opacity=".7"/>
+        <path class="s" d="M14 70 l4 4 l-4 4"/><rect class="t" x="24" y="71" width="40" height="6" rx="2"/><rect x="70" y="71" width="22" height="6" rx="3" fill="var(--accent)" opacity=".6"/>
+        <path class="s" d="M14 86 l4 4 l-4 4"/><rect class="t" x="24" y="87" width="40" height="6" rx="2"/></svg></span>
+      <b>Release catalog</b><span class="about" th:text="${'next internal ' + p.nextVersion() + (p.unreleased().isEmpty() ? '' : ' · ' + #lists.size(p.unreleased()) + ' commits after the latest release')}">next internal 21.54.1</span>
+    </a>
+    <span class="arrow" aria-hidden="true"><svg><use href="#to"/></svg></span>
+    <div class="kids">
+      <a class="page" href="latest/core-utils/index.html" th:with="r=${p.latestPublic()}">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="0" y="0" width="160" height="14"/>
+          <rect class="f" x="10" y="24" width="38" height="66" rx="3"/><rect class="t" x="58" y="26" width="80" height="8" rx="2"/>
+          <rect class="t" x="58" y="42" width="92" height="5" rx="2"/><rect class="t" x="58" y="52" width="84" height="5" rx="2"/>
+          <rect class="t" x="58" y="62" width="90" height="5" rx="2"/></svg></span>
+        <b>Latest docs</b><span class="about">JavaDoc, tests and coverage of the newest release</span></a>
+      <a class="page" th:with="r=${p.internalAhead() ? p.latestInternal() : p.latestPublic()}"
+         th:href="${r == null ? 'releases/index.html' : 'releases/index.html#' + r.anchor()}" href="releases/index.html">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="20" y="22" width="120" height="56" rx="8"/>
+          <path d="M44 50 h72" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/></svg></span>
+        <b>Latest internal<span class="pill" th:if="${p.internalAhead() and p.latestInternal() != null}" th:text="${p.latestInternal().version()}">21.53.2</span></b>
+        <span class="about">its commits, documentation and GitHub release</span></a>
+      <a class="page" th:href="${p.mavenCentralUrl()}" href="https://central.sonatype.com/">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><path d="M80 14 L124 38 V68 L80 92 L36 68 V38 Z" class="f"/>
+          <path d="M80 14 L124 38 L80 62 L36 38 Z M80 62 V92" class="s"/></svg></span>
+        <b>Maven Central<span class="pill" th:if="${p.latestPublic() != null}" th:text="${p.latestPublic().version()}">21.53.1</span></b>
+        <span class="about">the public release: <code>io.github.krm-demo:core-utils</code></span></a>
+    </div>
+  </section>
+
+  <footer>
+    th-tool rendered this page from <a th:href="${p.repoUrl() + '/blob/main/site/th-templates/site-map.html.th'}">a template</a>
+    on every push to main. For AI tools: <a href="llms.txt">llms.txt</a>.
+  </footer>
+</main>
+</body>
+</html>

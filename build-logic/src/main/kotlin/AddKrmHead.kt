@@ -12,7 +12,8 @@ import java.io.File
 
 /**
  * Copies a folder of HTML pages that a tool wrote (the test report, the JaCoCo report) and puts the header of
- * krm-demo.org on top of every page: `[( core-utils / th-tool tests )]` (the header kit, `site/kit/v1/`).
+ * krm-demo.org on top of every page: `[( core-utils / main / th-tool tests )]` (the header kit, `site/kit/v1/`), a
+ * breadcrumb: the name leads to the site map, the parent (optional) one level up, the page to its start.
  *
  * The page does not repeat its header under it (the rule of the kit): what the wordmark cannot hold (the version, the
  * commit) goes into `krm-aside` at the right end of the header, and a copy of a page whose first heading is its name
@@ -45,6 +46,21 @@ abstract class AddKrmHead : DefaultTask() {
     /** the page in the header: `th-tool tests` */
     @get:Input
     abstract val page: Property<String>
+
+    /** where the page in the header leads, relative to the folder: `index.html` (the default) */
+    @get:Input
+    @get:Optional
+    abstract val pageHref: Property<String>
+
+    /** the level between the project and the page: `main` (the build of main); empty: none */
+    @get:Input
+    @get:Optional
+    abstract val parent: Property<String>
+
+    /** where [parent] leads, relative to the folder: `../index.html` */
+    @get:Input
+    @get:Optional
+    abstract val parentHref: Property<String>
 
     /** the right end of the header (`krm-aside`): the version, the commit; empty: none */
     @get:Input
@@ -84,6 +100,9 @@ abstract class AddKrmHead : DefaultTask() {
         val drop = dropFirstHeading.getOrElse(false)
         val repeated = repeatedHeadings.getOrElse(emptySet())
         val meta = metaDescription.getOrElse("")
+        val target = pageHref.getOrElse("index.html")
+        val parentName = parent.getOrElse("")
+        val parentTarget = parentHref.getOrElse("../index.html")
         dst.walkTopDown().filter { it.isFile && it.extension == "html" }.forEach { file ->
             val up = "../".repeat(file.relativeTo(dst).invariantSeparatorsPath.count { it == '/' })
             val text = file.readText().let { if (drop) H1.replaceFirst(it, "") else it }.let { page ->
@@ -95,8 +114,9 @@ abstract class AddKrmHead : DefaultTask() {
                     text.substring(0, h.range.first) + "<meta name=\"description\" content=\"${esc(meta)}\">\n" + text.substring(h.range.first)
                 } ?: text
             file.writeText(withHead(described, up + "krm-kit/head.css",
-                header(projectName.get(), projectHome.get(), page.get(), up + "index.html",
-                    if (asideText.isEmpty()) "" else "<span class=\"krm-aside\">${esc(asideText)}</span>")))
+                header(projectName.get(), projectHome.get(), page.get(), up + target,
+                    if (asideText.isEmpty()) "" else "<span class=\"krm-aside\">${esc(asideText)}</span>",
+                    parentName, if (parentName.isEmpty()) "" else up + parentTarget)))
         }
     }
 
@@ -109,11 +129,14 @@ abstract class AddKrmHead : DefaultTask() {
          * the markup of the kit: brackets to krm-demo.org, the name to the project's home, the page to itself, and
          * after them `asideHtml` (a `krm-aside`, or empty)
          */
-        fun header(project: String, home: String, page: String, pageHref: String, asideHtml: String = ""): String =
+        fun header(project: String, home: String, page: String, pageHref: String, asideHtml: String = "",
+                   parent: String = "", parentHref: String = ""): String =
             "<header class=\"krm-head\"><div class=\"krm-head-row\"><span class=\"krm-brand\">" +
                 "<a class=\"krm-br\" href=\"https://krm-demo.org/\" aria-label=\"krm-demo.org\">[(</a>" +
                 "<a class=\"krm-name\" href=\"${esc(home)}\">${esc(project)}</a>" +
                 "<span class=\"krm-sep\" aria-hidden=\"true\">/</span>" +
+                (if (parent.isEmpty()) "" else "<a class=\"krm-page krm-up\" href=\"${esc(parentHref)}\">${esc(parent)}</a>" +
+                    "<span class=\"krm-sep\" aria-hidden=\"true\">/</span>") +
                 "<a class=\"krm-page\" href=\"${esc(pageHref)}\">${esc(page)}</a>" +
                 "<a class=\"krm-br\" href=\"https://krm-demo.org/\" aria-hidden=\"true\" tabindex=\"-1\">)]</a>" +
                 "</span>" + asideHtml + "</div></header>"

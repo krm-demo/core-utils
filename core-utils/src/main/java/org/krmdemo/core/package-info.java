@@ -30,7 +30,8 @@
  *   <li><a href="https://github.com/krm-demo/core-utils#readme">README</a> and
  *       <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md">examples</a>
  *       with the code and what it makes;</li>
- *   <li><a href="https://krm-demo.github.io/core-utils/">release catalog</a>: the JavaDoc, test report and coverage
+ *   <li><a href="https://krm-demo.github.io/core-utils/">the site map</a> of every page, and the
+ *       <a href="https://krm-demo.github.io/core-utils/releases/">release catalog</a>: the JavaDoc, test report and coverage
  *       of every release (<a href="https://krm-demo.github.io/core-utils/latest/core-utils/">the latest</a>);</li>
  *   <li><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a> of plots, formulas and terminals,
  *       and <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a>, each next to its
