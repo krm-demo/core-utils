@@ -65,8 +65,6 @@ final class ProcessDirGolden {
             Path.of("examples/th-tool/gallery/rendered")),
         new Demo("viewport", Path.of("examples/th-tool/viewport/vars"), Path.of("examples/th-tool/viewport/src"),
             Path.of("examples/th-tool/viewport/rendered")),
-        new Demo("plot-steps", Path.of("examples/th-tool/plot-steps/vars"), Path.of("examples/th-tool/plot-steps/src"),
-            Path.of("examples/th-tool/plot-steps/rendered")),
         new Demo("th-test-site", Path.of("site/th-vars"), Path.of("site/th-test-site/original"), null));
 
     /**

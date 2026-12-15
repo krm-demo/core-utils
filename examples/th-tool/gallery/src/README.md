@@ -168,3 +168,14 @@ mintty and recent iTerm2; xterm, the Linux console and the old Windows console s
 th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").ansi()'
 th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").twoLine()'
 ```
+
+## [(${steps.title})]
+
+One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,
+`responsive()` makes one file a full plot when big and an icon when small, `crosshair()` adds a coordinate cross
+under the mouse pointer, and both at once in an `<object>`. The templates are one line each, in
+[`src/steps/`](../src/steps), the code and the plots of the page in [`vars/var-steps.json`](../vars/var-steps.json);
+live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps).
+
+<a href="steps/parabola-responsive.svg"><img src="steps/parabola-responsive.svg" width="49%" alt="The parabola y = x² − 2x − 3, responsive"></a>
+<a href="steps/parabola-responsive.svg"><img src="steps/parabola-responsive.svg" width="96" alt="The same file as an icon"></a>

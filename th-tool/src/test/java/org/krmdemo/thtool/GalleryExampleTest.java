@@ -33,7 +33,8 @@ class GalleryExampleTest {
 
         List<String> names = List.of("README.md", "index.html", "euler.svg", "euler.ru.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
             "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg", "gauss-bells.svg", "gauss-bells-spin.svg",
-            "radicals.svg", "radicals.txt", "radicals-test-card.txt", "radicals-test-card.ansi.txt");
+            "radicals.svg", "radicals.txt", "radicals-test-card.txt", "radicals-test-card.ansi.txt",
+            "steps/parabola.svg", "steps/parabola-responsive.svg", "steps/parabola-crosshair.svg", "steps/parabola.json");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
             if (name.endsWith(".svg")) {
@@ -70,6 +71,11 @@ class GalleryExampleTest {
         String spin = Files.readString(RENDERED.resolve("gauss-bells-spin.svg"));   // 24 frames, by CSS only
         assertThat(spin).contains("<g class=\"cu-f cu-f23\">").doesNotContain("<g class=\"cu-f cu-f24\">")
             .contains("prefers-reduced-motion").doesNotContain("<script").doesNotContain("<animate");
+        // one page, a collapsible section per kind of picture
+        assertThat(Files.readString(RENDERED.resolve("index.html")))
+            .contains("<details class=\"sec\" id=\"plots\" open>").contains("<details class=\"sec\" id=\"formulas\">")
+            .contains("<details class=\"sec\" id=\"five-steps\">").contains("<details class=\"sec\" id=\"viewport\">")
+            .contains("<details class=\"sec\" id=\"recordings\">");
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")
             .doesNotContain("@font-face");
         assertThat(Files.readString(RENDERED.resolve("parabola.svg"))).contains("(1, −4)");
