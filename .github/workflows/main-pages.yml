@@ -51,9 +51,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
+      # The same dependency cache of the plugin tests as build.yml and release-internal.yml: without it every run
+      # downloaded the Maven and TestKit dependencies from Maven Central, got 429 Too Many Requests and ran into
+      # the timeout (21.54-SNAPSHOT, #132). The checkout is in src/, hence the prefix of the patterns.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/cu-test-repository
+            /tmp/.gradle-test-kit-runner/caches/modules-2
+          key: plugin-tests-${{ hashFiles('src/gradle/libs.versions.toml', 'src/**/src/test/**/*PluginTest.java', 'src/**/src/test/**/*ExamplesTest.java') }}
+          restore-keys: plugin-tests-
+
       - name: Build, test, reports
         working-directory: src
-        run: ./gradlew pages -PignoreTestFailures
+        run: ./gradlew pages -PignoreTestFailures -Pcu.test.m2="$HOME/.m2/cu-test-repository"
 
       - name: Put the reports into main/
         run: |
