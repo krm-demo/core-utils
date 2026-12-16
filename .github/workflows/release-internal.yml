@@ -120,16 +120,27 @@ jobs:
             echo "- CI \`$wf\`: [$CONCLUSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$ID)" >> "$GITHUB_STEP_SUMMARY"
             if [ "$wf" = build.yml ]; then BUILD_RUN=$ID; fi
           done
-          # the results of the tests of that build; none on the CI fast path (only Markdown changed): then they run here
+          # The artifact is trusted only from a push to main of this repository (write access), never from a pull
+          # request or a fork: the release checks that, not only the filter of the query above.
+          ORIGIN=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" \
+            -q '"\(.event) \(.head_branch) \(.head_repository.full_name) \(.path)"')
+          if [ "$ORIGIN" != "push main $GITHUB_REPOSITORY .github/workflows/build.yml" ]; then
+            echo "::error::run $BUILD_RUN is not a push to main of $GITHUB_REPOSITORY: $ORIGIN"; exit 1
+          fi
+          # the results of the tests of that build; none on the CI fast path (only Markdown changed): then they run here.
+          # It is data only: outside the workspace first, then only regular files of the known kinds are copied
+          # (test results, coverage data, the pictures and pages of the demo tests), nothing that runs.
           if gh run download "$BUILD_RUN" --name reports --dir "$RUNNER_TEMP/ci-reports" \
                && compgen -G "$RUNNER_TEMP/ci-reports/*/build/jacoco/*.exec" > /dev/null; then
             for dir in "$RUNNER_TEMP"/ci-reports/*/build; do
               module=$(basename "$(dirname "$dir")")
               [ -f "$module/build.gradle.kts" ] || continue
-              mkdir -p "$module/build"
-              for part in test-results jacoco; do
-                [ -d "$dir/$part" ] && cp -R "$dir/$part" "$module/build/"
-              done
+              (cd "$dir" && find test-results jacoco -type f \( -name '*.xml' -o -name '*.exec' -o -name '*.txt' \
+                  -o -name '*.svg' -o -name '*.gif' -o -name '*.png' -o -name '*.html' \) 2>/dev/null) |
+                while IFS= read -r file; do
+                  mkdir -p "$module/build/$(dirname "$file")"
+                  cp "$dir/$file" "$module/build/$file"
+                done
             done
             echo "reused=true" >> "$GITHUB_OUTPUT"
             echo "- tests: the results of [the CI build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN) of this commit" >> "$GITHUB_STEP_SUMMARY"
