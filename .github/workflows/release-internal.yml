@@ -8,6 +8,15 @@ run-name: internal release by ${{ github.actor }} (#${{ github.run_number }})
 #   - its documentation (JavaDoc + test report + coverage) to GitHub Pages under /<version>/.
 # Nothing is committed: the version lives in the tag. release-public.yml promotes one of these pre-releases
 # to Maven Central without building again.
+#
+# When a run fails (#195):
+#   - before "Build, test, sign and publish" uploaded anything (a test, the signing key): run it again;
+#   - in the upload to GitHub Packages: the modules already uploaded keep that version, and GitHub Packages
+#     never accepts a version twice. No tag was made, so a new run takes the same version and stops at the check
+#     .github/github-packages-absent.sh with the list of these modules. Delete their versions
+#     (gh api /users/krm-demo/packages/maven/<package>/versions, then gh api -X DELETE .../versions/<id>),
+#     then start a new run;
+#   - after the tag: the version is out; fix what failed and make the next internal release.
 
 on:
   workflow_dispatch:
@@ -77,7 +86,27 @@ jobs:
       - name: Import the signing key
         env:
           GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
-        run: echo -n "$GPG_SIGNING_KEY" | base64 --decode | gpg --batch --import
+          GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          mkdir -p -m 700 ~/.gnupg
+          echo allow-loopback-pinentry >> ~/.gnupg/gpg-agent.conf
+          echo -n "$GPG_SIGNING_KEY" | base64 --decode | gpg --batch --import
+          # Unlock the key once with a test signature, so the later steps meet an agent that already has it.
+          # With the same secrets, gpg-agent once answered "Bad passphrase" right after the import (#195):
+          # a fresh agent and a second try, and a clear error if the passphrase is really wrong.
+          for try in 1 2 3; do
+            if echo check | gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+                 --local-user "$GPG_KEY_ID" --armor --detach-sign > /dev/null; then
+              echo "the signing key works (try $try)"; exit 0
+            fi
+            echo "::warning::gpg could not sign with the key (try $try), restarting gpg-agent"
+            gpgconf --kill gpg-agent
+            sleep $(( try * 3 ))
+          done
+          echo "::error::gpg cannot sign with $GPG_KEY_ID: check the secrets GPG_SIGNING_KEY, GPG_PASSPHRASE and vars.GPG_KEY_ID"
+          exit 1
 
       - name: Build, test, sign and publish
         env:
@@ -97,7 +126,13 @@ jobs:
           # Publishing starts only after every test passed: in one Gradle call, a failing test left the modules that
           # were already published in GitHub Packages (21.38.1), and a version there cannot be published again.
           ./gradlew build docs
-          ./gradlew publishAllPublicationsToStagingRepository publishAllPublicationsToGitHubPackagesRepository
+          ./gradlew publishAllPublicationsToStagingRepository
+          # Nothing of this version may be in GitHub Packages yet: after a partial upload a run would fail with
+          # 409 Conflict half-way, so this fails first and names what to delete (#195)
+          GITHUB_PACKAGES_TOKEN="$ORG_GRADLE_PROJECT_GitHubPackagesPassword" .github/github-packages-absent.sh build/staging-deploy
+          # One upload at a time: parallel uploads of several modules got 409 Conflict on their checksums (#195).
+          # The configuration cache runs tasks in parallel even without org.gradle.parallel, hence --max-workers=1.
+          ./gradlew --no-parallel --max-workers=1 publishAllPublicationsToGitHubPackagesRepository
 
       - name: Maven Central bundle
         env:
