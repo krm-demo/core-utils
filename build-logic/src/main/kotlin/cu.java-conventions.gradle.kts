@@ -63,6 +63,15 @@ tasks.test {
     finalizedBy(tasks.jacocoTestReport)
 }
 
+// -Pcu.tests.reused: the internal release takes the results of the green CI build of its commit (build/test-results,
+// build/jacoco) instead of running the same tests again (#132). Every test task is skipped and keeps those files,
+// so the test and coverage reports of the docs are made from them.
+val testsReused = providers.gradleProperty("cu.tests.reused").isPresent
+tasks.withType<Test>().configureEach {
+    val reused = testsReused   // a plain Boolean in the lambda: the configuration cache keeps no script object
+    onlyIf("the results come from the green CI build of this commit (-Pcu.tests.reused)") { !reused }
+}
+
 // every test task (also integration tests) shows the whole failure in the build log
 tasks.withType<Test>().configureEach {
     testLogging {
