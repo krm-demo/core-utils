@@ -146,6 +146,8 @@ jobs:
               done
             done
             echo "reused=true" >> "$GITHUB_OUTPUT"
+            # for every later Gradle call of this job (publishing and JBang build the docs too)
+            echo "CU_TESTS_REUSED=true" >> "$GITHUB_ENV"
             echo "- tests: the results of [the CI build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN) of this commit" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::notice::no test results of CI for $SHA (the fast path?): the tests run here"
