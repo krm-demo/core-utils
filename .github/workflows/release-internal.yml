@@ -1,7 +1,7 @@
 name: release-internal
 run-name: internal release by ${{ github.actor }} (#${{ github.run_number }})
 
-# STAGING. Builds and tests main once, signs it, and publishes the result as the next internal version
+# STAGING. Builds main once, signs it, and publishes the result as the next internal version
 # (line from gradle.properties + next build number, like 21.30.4):
 #   - to GitHub Packages (Maven);
 #   - as a GitHub pre-release with the signed Maven Central bundle, the th-tool jar and the docs;
@@ -9,8 +9,14 @@ run-name: internal release by ${{ github.actor }} (#${{ github.run_number }})
 # Nothing is committed: the version lives in the tag. release-public.yml promotes one of these pre-releases
 # to Maven Central without building again.
 #
+# The tests (#132): the release starts only when CI passed on this very commit (build, os-matrix, os-matrix-macos),
+# and does not run the same tests again: the test results and the coverage data of that build (its artifact
+# "reports") become the test and coverage reports of this version, and the coverage made here must equal the one of
+# CI (.github/coverage-same.py). A commit without that artifact (the CI fast path) runs the tests here, as before.
+# The JBang end-to-end tests of the released jars always run here.
+#
 # When a run fails (#195):
-#   - before "Build, test, sign and publish" uploaded anything (a test, the signing key): run it again;
+#   - before "Build, sign and publish" uploaded anything (CI not green, a test, the signing key): run it again;
 #   - in the upload to GitHub Packages: the modules already uploaded keep that version, and GitHub Packages
 #     never accepts a version twice. No tag was made, so a new run takes the same version and stops at the check
 #     .github/github-packages-absent.sh with the list of these modules. Delete their versions
@@ -34,6 +40,7 @@ jobs:
     permissions:
       contents: write       # the tag and the GitHub release
       packages: write       # GitHub Packages
+      actions: read         # the runs of CI on this commit and their artifact "reports"
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -83,6 +90,55 @@ jobs:
           echo "ORG_GRADLE_PROJECT_cu.test.m2=$HOME/.m2/cu-test-repository" >> "$GITHUB_ENV"
           echo "### Internal release \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: The green CI of this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse HEAD)
+          # the latest run of a workflow for this commit, pushed to main: "id status conclusion"
+          run_of() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?head_sha=$SHA&event=push&per_page=1" \
+              -q '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion)"'
+          }
+          for wf in build.yml os-matrix.yml os-matrix-macos.yml; do
+            for minute in $(seq 1 60); do      # a release started right after a merge waits for its CI
+              read -r ID STATUS CONCLUSION <<< "$(run_of "$wf")"
+              if [ -z "$ID" ] || [ "$ID" = null ]; then
+                echo "::error::no run of $wf for $SHA yet: start the release when CI of main has started"; exit 1
+              fi
+              [ "$STATUS" = completed ] && break
+              echo "$wf (run $ID) is $STATUS: waiting"; sleep 60
+            done
+            case "$wf:$STATUS:$CONCLUSION" in
+              *:completed:success) ;;
+              # the watchdog cancels macOS when GitHub has no runner for it: not a failed test
+              os-matrix-macos.yml:completed:cancelled) echo "::warning::$wf (run $ID) was cancelled: no macOS runner" ;;
+              *) echo "::error::$wf (run $ID) on $SHA: $STATUS $CONCLUSION. Release only a commit with a green CI."; exit 1 ;;
+            esac
+            echo "- CI \`$wf\`: [$CONCLUSION]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$ID)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$wf" = build.yml ]; then BUILD_RUN=$ID; fi
+          done
+          # the results of the tests of that build; none on the CI fast path (only Markdown changed): then they run here
+          if gh run download "$BUILD_RUN" --name reports --dir "$RUNNER_TEMP/ci-reports" \
+               && compgen -G "$RUNNER_TEMP/ci-reports/*/build/jacoco/*.exec" > /dev/null; then
+            for dir in "$RUNNER_TEMP"/ci-reports/*/build; do
+              module=$(basename "$(dirname "$dir")")
+              [ -f "$module/build.gradle.kts" ] || continue
+              mkdir -p "$module/build"
+              for part in test-results jacoco; do
+                [ -d "$dir/$part" ] && cp -R "$dir/$part" "$module/build/"
+              done
+            done
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+            echo "- tests: the results of [the CI build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN) of this commit" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::no test results of CI for $SHA (the fast path?): the tests run here"
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+            echo "- tests: run here (CI has no test results for this commit)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Import the signing key
         env:
           GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
@@ -108,9 +164,10 @@ jobs:
           echo "::error::gpg cannot sign with $GPG_KEY_ID: check the secrets GPG_SIGNING_KEY, GPG_PASSPHRASE and vars.GPG_KEY_ID"
           exit 1
 
-      - name: Build, test, sign and publish
+      - name: Build, sign and publish
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          TESTS_REUSED: ${{ steps.ci.outputs.reused }}
           GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           ORG_GRADLE_PROJECT_GitHubPackagesUsername: ${{ github.actor }}
@@ -125,7 +182,13 @@ jobs:
           export GPG_SIGNING_KEY_ARMORED
           # Publishing starts only after every test passed: in one Gradle call, a failing test left the modules that
           # were already published in GitHub Packages (21.38.1), and a version there cannot be published again.
-          ./gradlew build docs
+          if [ "$TESTS_REUSED" = true ]; then
+            # the tests passed in CI on this commit: their results make the reports, and the coverage must be the same
+            ./gradlew assemble docs -Pcu.tests.reused
+            python3 -I .github/coverage-same.py "$RUNNER_TEMP/ci-reports"
+          else
+            ./gradlew build docs
+          fi
           ./gradlew publishAllPublicationsToStagingRepository
           # Nothing of this version may be in GitHub Packages yet: after a partial upload a run would fail with
           # 409 Conflict half-way, so this fails first and names what to delete (#195)
