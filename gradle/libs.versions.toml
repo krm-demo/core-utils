@@ -14,7 +14,7 @@
 #   tests of all        junit, assertj, mockito
 
 [versions]
-jackson = "2.23.0"
+jackson = "2.23.1"
 commons-lang3 = "3.22.0"
 commons-text = "1.15.0"
 commons-io = "2.22.0"
