@@ -135,12 +135,15 @@ jobs:
             for dir in "$RUNNER_TEMP"/ci-reports/*/build; do
               module=$(basename "$(dirname "$dir")")
               [ -f "$module/build.gradle.kts" ] || continue
-              (cd "$dir" && find test-results jacoco -type f \( -name '*.xml' -o -name '*.exec' -o -name '*.txt' \
-                  -o -name '*.svg' -o -name '*.gif' -o -name '*.png' -o -name '*.html' \) 2>/dev/null) |
-                while IFS= read -r file; do
-                  mkdir -p "$module/build/$(dirname "$file")"
-                  cp "$dir/$file" "$module/build/$file"
-                done
+              for part in test-results jacoco; do
+                [ -d "$dir/$part" ] || continue     # not every module has both (find would fail under pipefail)
+                (cd "$dir" && find "$part" -type f \( -name '*.xml' -o -name '*.exec' -o -name '*.txt' \
+                    -o -name '*.svg' -o -name '*.gif' -o -name '*.png' -o -name '*.html' \)) |
+                  while IFS= read -r file; do
+                    mkdir -p "$module/build/$(dirname "$file")"
+                    cp "$dir/$file" "$module/build/$file"
+                  done
+              done
             done
             echo "reused=true" >> "$GITHUB_OUTPUT"
             echo "- tests: the results of [the CI build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN) of this commit" >> "$GITHUB_STEP_SUMMARY"
