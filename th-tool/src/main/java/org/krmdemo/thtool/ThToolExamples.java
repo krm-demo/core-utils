@@ -307,6 +307,18 @@ public final class ThToolExamples {
                 + " && th-tool replay demo.cast --speed 2",
             "play a recording back in the terminal, twice as fast (a pipe gets it without colors)",
             "one\ntwo", null, null, MAIN, "replay"),
+        ex("th-tool banner --font small th-tool",
+            "a word in big letters of a FIGlet font (on a terminal in colors with --gradient)",
+            " _   _       _            _\n"
+                + "| |_| |_ ___| |_ ___  ___| |\n"
+                + "|  _| ' \\___|  _/ _ \\/ _ \\ |\n"
+                + " \\__|_||_|   \\__\\___/\\___/_|", null, null, MAIN, "banner"),
+        ex("th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils",
+            "a wordmark in a gradient from left to right, as a picture",
+            "", null, "core-utils.svg", "banner"),
+        ex("th-tool eval 'cu.banner(\"ok\", \"small\")'",
+            "the same big letters in a template or an expression",
+            "     _\n ___| |__\n/ _ \\ / /\n\\___/_\\_\\", null, null, "banner", "eval"),
         ex("th-tool example runtime-info --output runtime-info.html",
             "a built-in page: this JVM and its host",
             "", null, "runtime-info.html", MAIN, "example"),

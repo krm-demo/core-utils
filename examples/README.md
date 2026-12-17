@@ -39,6 +39,9 @@ jbang th-tool@krm-demo/core-utils eval --format yaml '#{"home": cu.env.HOME, "us
 
 # a template into a file: prints "wrote page.html"
 echo '<h1>Hello, [(${cu.env("USER", "world")})]!</h1>' > page.html.th && jbang th-tool@krm-demo/core-utils process page.html.th --output page.html
+
+# a word in big letters (FIGlet fonts; on a terminal in colors with --gradient rainbow)
+jbang th-tool@krm-demo/core-utils banner --font small th-tool
 ```
 
 [th-tool/README.md](../th-tool/README.md#examples) has every example with its output. In a GitHub workflow:

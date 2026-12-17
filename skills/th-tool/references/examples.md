@@ -323,6 +323,33 @@ one
 two
 ```
 
+A word in big letters of a FIGlet font (on a terminal in colors with --gradient):
+
+```console
+$ th-tool banner --font small th-tool
+ _   _       _            _
+| |_| |_ ___| |_ ___  ___| |
+|  _| ' \___|  _/ _ \/ _ \ |
+ \__|_||_|   \__\___/\___/_|
+```
+
+A wordmark in a gradient from left to right, as a picture:
+
+```console
+$ th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+wrote core-utils.svg
+```
+
+The same big letters in a template or an expression:
+
+```console
+$ th-tool eval 'cu.banner("ok", "small")'
+     _
+ ___| |__
+/ _ \ / /
+\___/_\_\
+```
+
 A built-in page: this JVM and its host:
 
 ```console

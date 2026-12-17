@@ -66,7 +66,7 @@ import static org.krmdemo.thtool.ThymeleafToolCtx.DEFAULT_VARS_DIR;
     versionProvider = ThymeleafTool.Version.class,
     subcommands = {
         ThymeleafToolEval.class, ThymeleafToolProc.class, ThymeleafToolProcDir.class, ThymeleafToolDiff.class,
-        ThymeleafToolAnsi.class, ThymeleafToolRecord.class, ThymeleafToolReplay.class,
+        ThymeleafToolAnsi.class, ThymeleafToolRecord.class, ThymeleafToolReplay.class, ThymeleafToolBanner.class,
         ThymeleafToolExample.class,
         HelpCommand.class
     },

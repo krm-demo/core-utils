@@ -583,6 +583,33 @@ one
 two
 ```
 
+A word in big letters of a FIGlet font (on a terminal in colors with --gradient):
+
+```console
+$ th-tool banner --font small th-tool
+ _   _       _            _
+| |_| |_ ___| |_ ___  ___| |
+|  _| ' \___|  _/ _ \/ _ \ |
+ \__|_||_|   \__\___/\___/_|
+```
+
+A wordmark in a gradient from left to right, as a picture:
+
+```console
+$ th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+wrote core-utils.svg
+```
+
+The same big letters in a template or an expression:
+
+```console
+$ th-tool eval 'cu.banner("ok", "small")'
+     _
+ ___| |__
+/ _ \ / /
+\___/_\_\
+```
+
 A built-in page: this JVM and its host:
 
 ```console
@@ -634,6 +661,7 @@ Commands:
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
   replay           Play a recording back in the terminal, with its timing
+  banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
@@ -680,8 +708,8 @@ Examples:
   $ th-tool process page.html.th --output page.html
   $ th-tool --var-file person=person.json eval person.name
 
-  More: th-tool --help-ex (help with 18 examples), th-tool eval --help-ex (24), process (3),
-        process-dir (1), diff (2), ansi (5), record (3), replay (1), example (2)
+  More: th-tool --help-ex (help with 19 examples), th-tool eval --help-ex (25), process (3),
+        process-dir (1), diff (2), ansi (5), record (3), replay (1), banner (3), example (2)
 
 Exit codes:
   0   success
@@ -769,7 +797,7 @@ Options of th-tool (before or after the command):
       --debug                errors with the chain of causes and the stack trace
                              (the same: TH_TOOL_DEBUG=1)
 
-More: th-tool eval --help-ex (help with 24 examples and their output)
+More: th-tool eval --help-ex (help with 25 examples and their output)
       https://github.com/krm-demo/core-utils/tree/main/th-tool
 ```
 
@@ -1216,6 +1244,70 @@ More: th-tool replay --help-ex (help with 1 example and their output)
 
 </details>
 
+<details><summary><code>th-tool banner --help</code></summary>
+
+```text
+$ th-tool banner --help
+Write a word in big letters (FIGlet fonts), in one color or a gradient
+
+Usage: th-tool banner [OPTIONS] TEXT...
+
+Sets a short text in big letters made of characters, the way figlet does, with one of the
+FIGlet fonts that come with th-tool: standard (the default), small, slant, big.
+Colors (on a terminal, see --color): one color for all letters, or a gradient from
+left to right. For a wordmark, the title of a script or the banner of a tool: short words
+look best. With --output it is a picture (SVG, PNG), an HTML page or plain text.
+
+Parameters:
+      TEXT...                the text; several words are joined with spaces, \n starts a new line
+
+Options:
+  -f, --font=FONT            standard (default), small, slant or big
+  -g, --gradient=COLORS      one color, or several from left to right, separated by commas:
+                             '#2b6cb0,#38b2ac', red,yellow, orange; or a gradient by name:
+                             rainbow, sunset, ocean, forest, fire, krm
+  -w, --width=COLUMNS        the widest line: words that do not fit go on the next line
+                             (default: 80; 0: no limit)
+      --theme=THEME          the background of a picture or a page: light (default) or dark
+  -o, --output=FILE          write it into this file instead of the standard output;
+                             its extension picks the format: .svg, .png, .html, else text
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Exit codes:
+  0   done
+  1   an error while writing a file
+  2   a wrong command line
+
+More: th-tool banner --help-ex (help with 3 examples and their output)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
 <details><summary><code>th-tool example --help</code></summary>
 
 ```text
@@ -1301,6 +1393,7 @@ Commands:
   ansi             Turn colored output of a command into a picture (SVG), HTML or plain text
   record           Record the output of a pipe and render it as the terminal showed it
   replay           Play a recording back in the terminal, with its timing
+  banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
@@ -1432,12 +1525,19 @@ Examples:
   one
   two
 
+  # a word in big letters of a FIGlet font (on a terminal in colors with --gradient)
+  $ th-tool banner --font small th-tool
+   _   _       _            _
+  | |_| |_ ___| |_ ___  ___| |
+  |  _| ' \___|  _/ _ \/ _ \ |
+   \__|_||_|   \__\___/\___/_|
+
   # a built-in page: this JVM and its host
   $ th-tool example runtime-info --output runtime-info.html
   wrote runtime-info.html
 
-More in the help of each command: th-tool eval --help-ex (24), process (3), process-dir (1),
-  diff (2), ansi (5), record (3), replay (1), example (2)
+More in the help of each command: th-tool eval --help-ex (25), process (3), process-dir (1),
+  diff (2), ansi (5), record (3), replay (1), banner (3), example (2)
 
 Exit codes:
   0   success
