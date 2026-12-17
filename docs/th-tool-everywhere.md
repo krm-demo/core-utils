@@ -2743,10 +2743,10 @@ process.stdout.write(runSync(["banner", "--font", "small", "th-tool"]).stdout);
 
 </details>
 
-### 41. A wordmark in a gradient from left to right, as a picture
+### 41. A ready style (classic, wordmark, neon, compact): a wordmark as a picture
 
 ```console
-$ th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+$ th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils
 wrote core-utils.svg
 ```
 
@@ -2755,7 +2755,7 @@ wrote core-utils.svg
 JBang:
 
 ```bash
-jbang th-tool@krm-demo/core-utils banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+jbang th-tool@krm-demo/core-utils banner --style wordmark --theme dark --output core-utils.svg core-utils
 ```
 
 A GitHub workflow:
@@ -2764,14 +2764,14 @@ A GitHub workflow:
 - uses: krm-demo/core-utils/.github/actions/th-tool@main
   with:
     args: >-
-      banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+      banner --style wordmark --theme dark --output core-utils.svg core-utils
 ```
 
 Gradle (`build.gradle.kts`), then `./gradlew -q example41`:
 
 ```kotlin
 tasks.register<org.krmdemo.thtool.gradle.ThTool>("example41") {
-    args("banner", "--font", "slant", "--gradient", "#2b6cb0,#38b2ac", "--theme", "dark", "--output", "core-utils.svg", "core-utils")
+    args("banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils")
 }
 ```
 
@@ -2784,10 +2784,8 @@ Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@exampl
   <configuration>
     <args>
       <arg>banner</arg>
-      <arg>--font</arg>
-      <arg>slant</arg>
-      <arg>--gradient</arg>
-      <arg>#2b6cb0,#38b2ac</arg>
+      <arg>--style</arg>
+      <arg>wordmark</arg>
       <arg>--theme</arg>
       <arg>dark</arg>
       <arg>--output</arg>
@@ -2802,14 +2800,14 @@ Python ([th-tool-python](../th-tool-python/README.md)):
 
 ```python
 import th_tool as th
-th.run("banner", "--font", "slant", "--gradient", "#2b6cb0,#38b2ac", "--theme", "dark", "--output", "core-utils.svg", "core-utils")  # writes core-utils.svg
+th.run("banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils")  # writes core-utils.svg
 ```
 
 JavaScript ([th-tool-node](../th-tool-node/README.md)):
 
 ```js
 import { runSync } from "th-tool";
-runSync(["banner", "--font", "slant", "--gradient", "#2b6cb0,#38b2ac", "--theme", "dark", "--output", "core-utils.svg", "core-utils"]);  // writes core-utils.svg
+runSync(["banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils"]);  // writes core-utils.svg
 ```
 
 </details>

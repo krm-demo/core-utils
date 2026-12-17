@@ -313,8 +313,8 @@ public final class ThToolExamples {
                 + "| |_| |_ ___| |_ ___  ___| |\n"
                 + "|  _| ' \\___|  _/ _ \\/ _ \\ |\n"
                 + " \\__|_||_|   \\__\\___/\\___/_|", null, null, MAIN, "banner"),
-        ex("th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils",
-            "a wordmark in a gradient from left to right, as a picture",
+        ex("th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils",
+            "a ready style (classic, wordmark, neon, compact): a wordmark as a picture",
             "", null, "core-utils.svg", "banner"),
         ex("th-tool eval 'cu.banner(\"ok\", \"small\")'",
             "the same big letters in a template or an expression",

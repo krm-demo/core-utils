@@ -52,6 +52,21 @@ public class CuBannerTest {
     }
 
     @Test
+    void styles() {
+        assertThat(CuBanner.bannerStyles()).containsExactly("classic", "wordmark", "neon", "compact");
+        CuBanner.STYLES.values().forEach(style -> assertThat(CuBanner.bannerFonts()).contains(style.font()));
+        assertThat(CuBanner.banner("Hi").gradient("red").style("classic").ansi()).isEqualTo(CuBanner.banner("Hi").text());
+        assertThat(CuBanner.banner("Hi").style("WORDMARK").ansi())
+            .isEqualTo(CuBanner.banner("Hi", "slant").gradient("krm").ansi());
+        assertThat(CuBanner.banner("Hi").style("neon").ansi()).isEqualTo(CuBanner.banner("Hi", "big").gradient("rainbow").ansi());
+        assertThat(CuBanner.banner("Hi").style("compact").text()).isEqualTo(CuBanner.banner("Hi", "small").text());
+        assertThat(CuBanner.banner("core utils").width(20).style("compact").lines())
+            .allSatisfy(line -> assertThat(line.length()).isLessThanOrEqualTo(20));
+        assertThatIllegalArgumentException().isThrownBy(() -> CuBanner.banner("x").style("noen"))
+            .withMessageContaining("classic, wordmark, neon, compact");
+    }
+
+    @Test
     void fonts() {
         assertThat(CuBanner.bannerFonts()).containsExactly("standard", "small", "slant", "big");
         assertThat(FigFont.of("STANDARD").height()).isEqualTo(6);

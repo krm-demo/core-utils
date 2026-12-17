@@ -27,6 +27,7 @@ import java.util.concurrent.Callable;
     description = {
         "Sets a short text in big letters made of characters, the way @|bold figlet|@ does, with one of the",
         "FIGlet fonts that come with th-tool: @|yellow standard|@ (the default), @|yellow small|@, @|yellow slant|@, @|yellow big|@.",
+        "The quickest way: pick a ready style, @|bold --style|@ @|yellow wordmark|@ (or classic, neon, compact).",
         "Colors (on a terminal, see @|bold --color|@): one color for all letters, or a gradient from",
         "left to right. For a wordmark, the title of a script or the banner of a tool: short words",
         "look best. With @|bold --output|@ it is a picture (SVG, PNG), an HTML page or plain text."
@@ -49,7 +50,13 @@ public class ThymeleafToolBanner implements Callable<Integer> {
         description = {"the text; several words are joined with spaces, @|yellow \\n|@ starts a new line"})
     List<String> words;
 
-    @Option(names = {"-f", "--font"}, paramLabel = "FONT", defaultValue = "standard",
+    @Option(names = {"-s", "--style"}, paramLabel = "STYLE", completionCandidates = StyleNames.class,
+        description = {"a ready look, a font with its colors: @|yellow classic|@ (standard, no colors),",
+            "@|yellow wordmark|@ (slant, navy to purple), @|yellow neon|@ (big, rainbow), @|yellow compact|@ (small, ocean);",
+            "@|bold --font|@ and @|bold --gradient|@ change one part of it"})
+    String style;
+
+    @Option(names = {"-f", "--font"}, paramLabel = "FONT",
         completionCandidates = FontNames.class,
         description = {"@|yellow standard|@ (default), @|yellow small|@, @|yellow slant|@ or @|yellow big|@"})
     String font;
@@ -77,6 +84,14 @@ public class ThymeleafToolBanner implements Callable<Integer> {
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help message and exit.")
     boolean usageHelpRequested;
+
+    /** the names of the styles, for the completion */
+    static class StyleNames implements Iterable<String> {
+        @Override
+        public java.util.Iterator<String> iterator() {
+            return CuBanner.bannerStyles().iterator();
+        }
+    }
 
     /** the names of the fonts, for the help and the completion */
     static class FontNames implements Iterable<String> {
@@ -120,7 +135,13 @@ public class ThymeleafToolBanner implements Callable<Integer> {
      * @return the banner as the options say
      */
     CuBanner banner(String text) {
-        if (!FigFont.BUNDLED.contains(font.toLowerCase(Locale.ROOT))) {
+        if (style != null && !CuBanner.STYLES.containsKey(style.toLowerCase(Locale.ROOT))) {
+            List<String> similar = CuRegistry.suggest(style, CuBanner.bannerStyles());
+            throw ThToolException.usage("banner --style '" + style + "': no such style"
+                    + (similar.isEmpty() ? "" : " (did you mean '" + String.join("' or '", similar) + "'?)"),
+                "the styles are: " + String.join(", ", CuBanner.bannerStyles()));
+        }
+        if (font != null && !FigFont.BUNDLED.contains(font.toLowerCase(Locale.ROOT))) {
             List<String> similar = CuRegistry.suggest(font, FigFont.BUNDLED);
             throw ThToolException.usage("banner --font '" + font + "': no such font"
                     + (similar.isEmpty() ? "" : " (did you mean '" + String.join("' or '", similar) + "'?)"),
@@ -130,7 +151,13 @@ public class ThymeleafToolBanner implements Callable<Integer> {
             throw ThToolException.usage("banner --width " + width + ": the width must be 0 (no limit) or positive",
                 "for example: --width 80");
         }
-        CuBanner banner = CuBanner.banner(text, font).width(width);
+        CuBanner banner = CuBanner.banner(text).width(width);
+        if (style != null) {
+            banner = banner.style(style);
+        }
+        if (font != null) {
+            banner = banner.font(font);
+        }
         if (gradient != null) {
             try {
                 banner = banner.gradient(gradient);

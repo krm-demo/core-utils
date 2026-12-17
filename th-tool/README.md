@@ -592,10 +592,10 @@ $ th-tool banner --font small th-tool
  \__|_||_|   \__\___/\___/_|
 ```
 
-A wordmark in a gradient from left to right, as a picture:
+A ready style (classic, wordmark, neon, compact): a wordmark as a picture:
 
 ```console
-$ th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+$ th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils
 wrote core-utils.svg
 ```
 
@@ -1253,6 +1253,7 @@ Usage: th-tool banner [OPTIONS] TEXT...
 
 Sets a short text in big letters made of characters, the way figlet does, with one of the
 FIGlet fonts that come with th-tool: standard (the default), small, slant, big.
+The quickest way: pick a ready style, --style wordmark (or classic, neon, compact).
 Colors (on a terminal, see --color): one color for all letters, or a gradient from
 left to right. For a wordmark, the title of a script or the banner of a tool: short words
 look best. With --output it is a picture (SVG, PNG), an HTML page or plain text.
@@ -1261,6 +1262,10 @@ Parameters:
       TEXT...                the text; several words are joined with spaces, \n starts a new line
 
 Options:
+  -s, --style=STYLE          a ready look, a font with its colors: classic (standard, no colors),
+                             wordmark (slant, navy to purple), neon (big, rainbow), compact (small,
+                               ocean);
+                             --font and --gradient change one part of it
   -f, --font=FONT            standard (default), small, slant or big
   -g, --gradient=COLORS      one color, or several from left to right, separated by commas:
                              '#2b6cb0,#38b2ac', red,yellow, orange; or a gradient by name:

@@ -4,10 +4,13 @@ import org.krmdemo.core.dump.CuAnsi;
 import org.krmdemo.cu.CU;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.SequencedMap;
 
 /**
  * Big letters for a plain terminal: a wordmark, the title of a script, the banner of a command-line tool.
@@ -23,6 +26,7 @@ import java.util.Objects;
  * CuBanner.banner("th-tool").text();                                   // the letters above, plain text
  * CuBanner.banner("core-utils").font("slant").gradient("#2b6cb0", "#38b2ac").ansi();   // colored, for a terminal
  * CuBanner.banner("th-tool").gradient("rainbow").svg();                // a picture of it (CuAnsi)
+ * CuBanner.banner("th-tool").style("wordmark").ansi();                 // a ready style: classic, wordmark, neon, compact
  * }
  * In a template of th-tool: {@code [(${cu.banner('th-tool')})]} and
  * {@code [(${cu.banner('th-tool', 'small').gradient('sunset').ansi()})]}.
@@ -68,6 +72,27 @@ public final class CuBanner {
         Map.entry("pink", "#ff5f9e"), Map.entry("white", "#ffffff"), Map.entry("grey", "#8c959f"),
         Map.entry("gray", "#8c959f"), Map.entry("black", "#000000"));
 
+    /**
+     * A ready look: a font and its colors that go well together, for {@link #style(String)}.
+     *
+     * @param font     one of {@link #bannerFonts()}
+     * @param gradient a gradient or a color for {@link #gradient(String)}, or {@code null}: no colors
+     */
+    public record Style(String font, String gradient) {
+    }
+
+    /** the styles, from the plainest one: {@code banner("th-tool").style("wordmark")} */
+    public static final SequencedMap<String, Style> STYLES = styles();
+
+    private static SequencedMap<String, Style> styles() {
+        SequencedMap<String, Style> styles = new LinkedHashMap<>();
+        styles.put("classic", new Style("standard", null));     // figlet as it is: no colors
+        styles.put("wordmark", new Style("slant", "krm"));       // a logo: slanted letters, navy to purple
+        styles.put("neon", new Style("big", "rainbow"));         // big and bright, for a title
+        styles.put("compact", new Style("small", "ocean"));      // small letters for a narrow terminal
+        return Collections.unmodifiableSequencedMap(styles);
+    }
+
     private final String text;
     private final FigFont font;
     private final int width;
@@ -102,6 +127,27 @@ public final class CuBanner {
      */
     public static List<String> bannerFonts() {
         return FigFont.BUNDLED;
+    }
+
+    /**
+     * @return the names of the {@link #STYLES}, the plainest first
+     */
+    public static List<String> bannerStyles() {
+        return List.copyOf(STYLES.keySet());
+    }
+
+    /**
+     * @param name one of {@link #bannerStyles()}: {@code classic}, {@code wordmark}, {@code neon}, {@code compact}
+     * @return the same text in the font and the colors of that style
+     */
+    public CuBanner style(String name) {
+        Style style = STYLES.get(Objects.requireNonNull(name, "style").toLowerCase(Locale.ROOT));
+        if (style == null) {
+            throw new IllegalArgumentException("no such style: '" + name + "'; the styles are: "
+                + String.join(", ", STYLES.keySet()));
+        }
+        CuBanner plain = new CuBanner(text, FigFont.of(style.font()), width, List.of());
+        return style.gradient() == null ? plain : plain.gradient(style.gradient());
     }
 
     /**

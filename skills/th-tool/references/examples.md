@@ -333,10 +333,10 @@ $ th-tool banner --font small th-tool
  \__|_||_|   \__\___/\___/_|
 ```
 
-A wordmark in a gradient from left to right, as a picture:
+A ready style (classic, wordmark, neon, compact): a wordmark as a picture:
 
 ```console
-$ th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils
+$ th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils
 wrote core-utils.svg
 ```
 

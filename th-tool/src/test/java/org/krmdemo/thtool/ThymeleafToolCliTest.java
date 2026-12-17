@@ -846,6 +846,14 @@ class ThymeleafToolCliTest {
         Path txt = tmp.resolve("banner.txt");
         assertThat(run("banner", "-g", "rainbow", "-o", txt.toString(), "ok")).isZero();
         assertThat(Files.readString(txt)).isEqualTo(org.krmdemo.core.text.CuBanner.banner("ok").text() + "\n");
+        // a ready style, and --font or --gradient change one part of it
+        assertThat(run("--color", "always", "banner", "--style", "wordmark", "Hi")).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("Hi").style("wordmark")
+            .ansi(org.krmdemo.core.text.CuBanner.Depth.of(System.getenv())) + "\n");
+        assertThat(run("banner", "-s", "neon", "--font", "small", "Hi")).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("Hi", "small").text() + "\n");
+        assertThat(run("banner", "--style", "noen", "x")).isEqualTo(2);
+        assertThat(err()).contains("no such style", "did you mean 'neon'", "classic, wordmark, neon, compact");
         // errors: what is wrong, and what is right
         assertThat(run("banner", "--font", "slnat", "x")).isEqualTo(2);
         assertThat(err()).startsWith("error: banner --font 'slnat': no such font (did you mean 'slant'?)\n");

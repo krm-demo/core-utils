@@ -400,11 +400,11 @@
   "file" : null
 }, {
   "n" : 41,
-  "command" : "th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' --theme dark --output core-utils.svg core-utils",
+  "command" : "th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils",
   "piped" : false,
   "setup" : "",
-  "args" : [ "banner", "--font", "slant", "--gradient", "#2b6cb0,#38b2ac", "--theme", "dark", "--output", "core-utils.svg", "core-utils" ],
-  "javascript" : "import { runSync } from \"th-tool\";\nrunSync([\"banner\", \"--font\", \"slant\", \"--gradient\", \"#2b6cb0,#38b2ac\", \"--theme\", \"dark\", \"--output\", \"core-utils.svg\", \"core-utils\"]);  // writes core-utils.svg\n",
+  "args" : [ "banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils" ],
+  "javascript" : "import { runSync } from \"th-tool\";\nrunSync([\"banner\", \"--style\", \"wordmark\", \"--theme\", \"dark\", \"--output\", \"core-utils.svg\", \"core-utils\"]);  // writes core-utils.svg\n",
   "output" : "",
   "check" : null,
   "file" : "core-utils.svg"
