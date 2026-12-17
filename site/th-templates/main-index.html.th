@@ -52,9 +52,17 @@
     nav.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
               backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
     nav.top .wrap { display: flex; gap: 0.25rem 1.1rem; flex-wrap: wrap; padding-top: 0.5rem; padding-bottom: 0.5rem; font-size: 0.93rem; }
+    nav.top .wrap { align-items: center; }
+    nav.top .group { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
     nav.top a { color: var(--muted); }
     nav.top a:hover { color: var(--link); text-decoration: none; }
     nav.top .ext { margin-left: auto; }
+    /* the way to every other page: one solid button, unlike the links next to it */
+    nav.top a.sitemap { display: inline-flex; align-items: center; gap: 0.4rem; color: #fff; background: var(--accent);
+                        border-radius: 8px; padding: 0.22rem 0.75rem 0.22rem 0.55rem; font-weight: 600; }
+    nav.top a.sitemap:hover { color: #fff; filter: brightness(1.1); }
+    nav.top a.sitemap svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2;
+                            stroke-linejoin: round; }
 
     .hero { padding: 2rem 0 0.5rem; }
     .hero .kicker { font: 600 0.8rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
@@ -65,7 +73,9 @@
     .btn { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.95rem; color: var(--fg); background: var(--panel); font-weight: 500; }
     .btn:hover { border-color: var(--link); text-decoration: none; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .readme > p:first-of-type, .readme > p:nth-of-type(2) { line-height: 1.9; }
+    /* the site-map button of README.md: here the bar above has it */
+    .hero .readme a:has(> img[src$="site-map.svg"]) { display: none; }
+    @media (min-width: 760px) { .readme td:first-child { white-space: nowrap; } }
 
     h2 { font-size: 1.55rem; margin: 2.6rem 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
     h2 small { font-size: 0.9rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem; }
@@ -128,17 +138,14 @@
     th:text="${#strings.substring(sha + '        ', 0, 8)}">abcdef12</a></span></span></span>
 </div></header>
 
-<nav class="top"><div class="wrap">
-  <a href="#modules">Modules</a>
-  <a href="#demos">Demos</a>
-  <a href="#get-it">Get it</a>
-  <a href="#what-it-can-do">What it can do</a>
-  <a href="#more">Docs</a>
-  <a href="#install-th-tool">Install th-tool</a>
-  <a class="ext" th:href="${repo}" href="https://github.com/krm-demo/core-utils">GitHub</a>
-  <a th:href="${pages}" href="https://krm-demo.github.io/core-utils/">Site map</a>
-  <a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">Releases</a>
-  <a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
+<nav class="top" aria-label="this page and the site"><div class="wrap">
+  <a class="sitemap" th:href="${pages}" href="https://krm-demo.github.io/core-utils/" title="every page of core-utils on one map"><svg
+    viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6 L8.5 4 L15 6 L21 4 V18 L15 20 L8.5 18 L3 20 Z M8.5 4 V18 M15 6 V20"/></svg>Site map</a>
+  <span class="group"><a href="#demos">Demos</a><a href="#get-it">Get it</a><a href="#install-th-tool">Install th-tool</a>
+    <a href="#what-it-can-do">What it can do</a><a href="#docs">Docs</a><a href="#modules">Tests and coverage</a></span>
+  <span class="group ext"><a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">Releases</a>
+    <a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
+    <a th:href="${repo}" href="https://github.com/krm-demo/core-utils">GitHub</a></span>
 </div></nav>
 
 <main class="wrap">
@@ -150,36 +157,10 @@
       <a th:href="${repo + '/commit/' + sha}" th:text="${'commit ' + #strings.substring(sha + '        ', 0, 8)}">commit abcdef12</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
-      <a class="btn" href="th-tool/demo/">Demo tests</a>
-      <a class="btn" href="gallery/">Gallery</a>
-      <a class="btn" th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
-      <a class="btn" th:href="${repo}" href="https://github.com/krm-demo/core-utils">Sources on GitHub</a>
+      <a class="btn" href="#install-th-tool">Install th-tool</a>
+      <a class="btn" href="#demos">Demos</a>
     </div>
     <div class="readme" th:utext="${intro}">the beginning of README.md: badges, what it is, two pictures</div>
-  </section>
-
-  <section id="modules">
-    <h2>Modules <small>the tests and the coverage of this build, from the same files as the badges</small></h2>
-    <div class="grid">
-      <div class="card" th:each="m : ${modules}" th:if="${files.exists(m + '/build/pages/badges/tests.json')}"
-           th:with="tj=${files.json(m + '/build/pages/badges/tests.json')},
-                    cj=${files.exists(m + '/build/pages/badges/coverage.json') ? files.json(m + '/build/pages/badges/coverage.json') : null},
-                    gradleKts=${files.exists(m + '/build.gradle.kts') ? files.text(m + '/build.gradle.kts') : ''},
-                    desc=${gradleKts.replaceAll('(?s)^.*?\ndescription = &quot;([^&quot;]*)&quot;.*$', '$1')}">
-        <h3><a th:href="${repo + '/tree/main/' + m}" th:text="${m}" href="#">core-utils</a></h3>
-        <p th:text="${desc.length() < 400 ? desc : ''}">Java utilities</p>
-        <div class="stats">
-          <a class="pill" th:href="${m + '/tests/'}" href="#" th:style="${'--c: ' + (tj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + tj.color : tj.color)}"><b>tests</b><span th:text="${tj.message}">123 passed</span></a>
-          <a class="pill" th:if="${cj != null}" th:href="${m + '/coverage/'}" href="#" th:style="${'--c: ' + (cj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + cj.color : cj.color)}"><b>coverage</b><span th:text="${cj.message}">87%</span></a>
-        </div>
-        <div class="links">
-          <a th:href="${m + '/tests/'}" href="#">tests</a>
-          <a th:href="${m + '/coverage/'}" href="#">coverage</a>
-          <a th:if="${files.exists(m + '/build/pages/apidocs/index.html')}" th:href="${m + '/apidocs/'}" href="#">JavaDoc of main</a>
-          <a th:href="${repo + '/blob/main/' + m + '/README.md'}" th:if="${files.exists(m + '/README.md')}" href="#">README</a>
-        </div>
-      </div>
-    </div>
   </section>
 
   <section id="demos">
@@ -205,20 +186,36 @@
         <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
         <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/gradle-build.gif">a GIF</a></div>
       </div>
-      <div class="card demo">
-        <h3><a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">four systems</a></h3>
-        <p>What th-tool sees on Ubuntu, Red Hat, macOS and Windows, from the jars on a Maven repository, renewed after every push.</p>
-        <div class="links"><a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">open</a></div>
-      </div>
-      <div class="card demo">
-        <h3><a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">release catalog</a></h3>
-        <p>Every internal and public release: its commits, JavaDoc, test and coverage reports, and the next one.</p>
-        <div class="links"><a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">releases</a><a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc of the latest release</a></div>
+    </div>
+  </section>
+
+  <article class="readme" th:utext="${rest}">the rest of README.md: Get it, What it can do, Docs, Security, License, Build, Install th-tool</article>
+
+  <section id="modules">
+    <h2>Tests and coverage <small>of every module in this build, from the same files as the badges; th-tool on four systems:
+      <a th:href="${pages + 'os-matrix/'}" href="https://krm-demo.github.io/core-utils/os-matrix/">Ubuntu, Red Hat, macOS, Windows</a></small></h2>
+    <div class="grid">
+      <div class="card" th:each="m : ${modules}" th:if="${files.exists(m + '/build/pages/badges/tests.json')}"
+           th:with="tj=${files.json(m + '/build/pages/badges/tests.json')},
+                    cj=${files.exists(m + '/build/pages/badges/coverage.json') ? files.json(m + '/build/pages/badges/coverage.json') : null},
+                    gradleKts=${files.exists(m + '/build.gradle.kts') ? files.text(m + '/build.gradle.kts') : ''},
+                    desc=${gradleKts.replaceAll('(?s)^.*?\ndescription = &quot;([^&quot;]*)&quot;.*$', '$1')}">
+        <h3><a th:href="${repo + '/tree/main/' + m}" th:text="${m}" href="#">core-utils</a></h3>
+        <p th:text="${desc.length() < 400 ? desc : ''}">Java utilities</p>
+        <div class="stats">
+          <a class="pill" th:href="${m + '/tests/'}" href="#" th:style="${'--c: ' + (tj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + tj.color : tj.color)}"><b>tests</b><span th:text="${tj.message}">123 passed</span></a>
+          <a class="pill" th:if="${cj != null}" th:href="${m + '/coverage/'}" href="#" th:style="${'--c: ' + (cj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + cj.color : cj.color)}"><b>coverage</b><span th:text="${cj.message}">87%</span></a>
+        </div>
+        <div class="links">
+          <a th:href="${m + '/tests/'}" href="#">tests</a>
+          <a th:href="${m + '/coverage/'}" href="#">coverage</a>
+          <a th:if="${files.exists(m + '/build/pages/apidocs/index.html')}" th:href="${m + '/apidocs/'}" href="#">JavaDoc of main</a>
+          <a th:href="${repo + '/blob/main/' + m + '/README.md'}" th:if="${files.exists(m + '/README.md')}" href="#">README</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <article class="readme" th:utext="${rest}">the rest of README.md: Get it, What it can do, More, License, Build, Install th-tool</article>
 
 </main>
 

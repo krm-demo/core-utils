@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="44" viewBox="0 0 300 44" role="img" aria-label="Site map: every page of core-utils on one map">
+  <title>Site map: every page of core-utils on one map</title>
+  <!-- the button that leads to https://krm-demo.github.io/core-utils/ (README.md, the docs, the pages of the site):
+       one solid color, so it reads the same on a light and a dark page -->
+  <rect x="0.5" y="0.5" width="299" height="43" rx="10" fill="#8250df"/>
+  <!-- a folded map with a pin -->
+  <g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 13 L22 10 L30 13 L38 10 V31 L30 34 L22 31 L14 34 Z" fill="#fff" fill-opacity=".18"/>
+    <path d="M22 10 V31 M30 13 V34"/>
+  </g>
+  <circle cx="34" cy="17" r="4.2" fill="#fff"/><circle cx="34" cy="17" r="1.6" fill="#8250df"/>
+  <text x="50" y="27.5" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="17" font-weight="700">Site map</text>
+  <text x="134" y="27" fill="#fff" fill-opacity=".85" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="13.5">every page on one map</text>
+</svg>

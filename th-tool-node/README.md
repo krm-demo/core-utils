@@ -1,5 +1,7 @@
 # th-tool from Node.js
 
+[core-utils](https://github.com/krm-demo/core-utils/blob/main/README.md) › [Use it](https://github.com/krm-demo/core-utils/blob/main/README.md#docs) › **th-tool from Node.js** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)
+
 The npm package `th-tool` runs [th-tool](https://github.com/krm-demo/core-utils/tree/main/th-tool) from Node.js:
 Thymeleaf templates and expressions, LaTeX formulas and plots as SVG, any data as colored JSON or YAML. The package is
 small and has no dependencies: th-tool does the work, and anything not covered here is `run([...])` with a command

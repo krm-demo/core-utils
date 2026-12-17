@@ -1,5 +1,7 @@
 # What core-utils and th-tool are for
 
+[core-utils](../README.md) › [See it](../README.md#docs) › **Examples** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)
+
 Examples of every kind of use, each one tested: the th-tool lines below are examples that a test runs in bash and
 zsh, through JBang, on [Ubuntu, Red Hat, macOS and Windows](#tested-on-ubuntu-red-hat-macos-and-windows).
 
@@ -119,7 +121,7 @@ Your own utilities: `@CU` on the class (and `core-utils-index` as annotation pro
 `th-tool eval cu.help` lists everything; the [th-tool reference](../docs/th-tool.md) has the rules.
 For whole sites: `md.file(...)` (Markdown to HTML), `files.jsonAll('docs/*.json')` and
 `git.pathHistory(...)` (created, updated and released dates) — [pages from Markdown, data files and git](../docs/th-tool.md#pages-from-markdown-data-files-and-git).
-The [release catalog](https://krm-demo.github.io/core-utils/) and the
+The [release catalog](https://krm-demo.github.io/core-utils/releases/) and the
 [page of the four systems](https://krm-demo.github.io/core-utils/os-matrix/) are made that way.
 
 ## A typo is easy to find

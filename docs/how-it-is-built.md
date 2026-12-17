@@ -1,6 +1,7 @@
 # How core-utils is built
 
-[← core-utils](../README.md) · [Structure, build, releases](structure.md) · [krm-demo.org](https://krm-demo.org)
+[core-utils](../README.md) › [Project](../README.md#docs) › **How it is built** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[Structure, build, releases](structure.md) · [krm-demo.org](https://krm-demo.org)
 
 core-utils and th-tool are written by AI coding agents ([Claude Code](https://claude.com/claude-code)) working for
 the GitHub account **krm-demo**, which decides what is built and approves every release. This page describes how
@@ -49,7 +50,7 @@ They all follow the same rules, written in [CLAUDE.md](../CLAUDE.md) at the root
   gallery picture that differs from its template, fails the build.
 - **Releases are approved by the owner, each time.** An internal release is a tag and a GitHub release; a public
   release goes to Maven Central and the Gradle Plugin Portal. The
-  [release catalog](https://krm-demo.github.io/core-utils/) lists every release with its commits, documentation
+  [release catalog](https://krm-demo.github.io/core-utils/releases/) lists every release with its commits, documentation
   and test reports.
 
 ## Where the results go
