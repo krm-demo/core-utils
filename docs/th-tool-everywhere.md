@@ -1,7 +1,7 @@
 # th-tool everywhere: the command line, JBang, a GitHub workflow, Gradle, Maven, Python, JavaScript
 
-[← th-tool](../th-tool/README.md) · [core-utils](../README.md) ·
-[Native binaries](https://github.com/krm-demo/th-tool-native) · [Templates and `cu` in detail](th-tool.md)
+[core-utils](../README.md) › [Use it](../README.md#docs) › **th-tool everywhere** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[th-tool commands](../th-tool/README.md) · [Native binaries](https://github.com/krm-demo/th-tool-native) · [Templates and `cu` in detail](th-tool.md)
 
 th-tool takes the same command line wherever it runs. Below, each example of `th-tool --help` is shown in all seven
 forms. The Gradle, Maven, Python and JavaScript forms are tested too: the tests of the plugins, of th-tool-python and of

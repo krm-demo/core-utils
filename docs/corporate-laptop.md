@@ -1,6 +1,7 @@
 # core-utils: building on a corporate laptop
 
-[← Build](build.md) · [README](../README.md)
+[core-utils](../README.md) › [Project](../README.md#docs) › **On a corporate laptop** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[Build](build.md)
 
 An ordinary build needs none of this page: `./gradlew build` works the same on any machine. Read on when a corporate
 network (an Artifactory mirror, a proxy, blocked installers) gets in the way.

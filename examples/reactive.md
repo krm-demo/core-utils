@@ -1,6 +1,7 @@
 # Mono and Flux with core-utils
 
-[← examples](README.md) · JavaDoc: [`CuFlux`](https://krm-demo.github.io/core-utils/latest/core-utils/org/krmdemo/core/reactive/CuFlux.html),
+[core-utils](../README.md) › [See it](../README.md#docs) › **Mono and Flux** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[examples](README.md) · JavaDoc: [`CuFlux`](https://krm-demo.github.io/core-utils/latest/core-utils/org/krmdemo/core/reactive/CuFlux.html),
 [`CuMono`](https://krm-demo.github.io/core-utils/latest/core-utils/org/krmdemo/core/reactive/CuMono.html)
 
 core-utils brings [Project Reactor](https://projectreactor.io) with it, the library of `Mono` (one value, later)

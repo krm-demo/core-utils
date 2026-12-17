@@ -1,6 +1,7 @@
 # core-utils: structure, build and releases
 
-[← README](../README.md) · [Build](build.md) · [Release catalog](https://krm-demo.github.io/core-utils/) · [th-tool reference](th-tool.md)
+[core-utils](../README.md) › [Project](../README.md#docs) › **Structure** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[Build](build.md) · [Release catalog](https://krm-demo.github.io/core-utils/releases/) · [Templates and `cu` in detail](th-tool.md)
 
 ## Modules
 

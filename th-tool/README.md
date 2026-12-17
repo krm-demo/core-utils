@@ -1,11 +1,10 @@
 # th-tool
 
-[← core-utils](../README.md) · [Install JBang step by step](../docs/jbang-installation.md) ·
-[Templates and `cu` in detail](../docs/th-tool.md) · [Gallery](../examples/th-tool/gallery/rendered) ·
-[Notebook](../examples/th-tool/notebooks/README.md) ·
-[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
-[Native binaries](https://github.com/krm-demo/th-tool-native) ·
-[Gradle, Maven, GitHub workflow](../docs/th-tool-everywhere.md)
+[core-utils](../README.md) › [Use it](../README.md#docs) › **th-tool commands** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[Install JBang step by step](../docs/jbang-installation.md) · [Templates and `cu` in detail](../docs/th-tool.md) ·
+[Gradle, Maven, GitHub workflow](../docs/th-tool-everywhere.md) · [Native binaries](https://github.com/krm-demo/th-tool-native) ·
+[Gallery](../examples/th-tool/gallery/rendered) · [Notebook](../examples/th-tool/notebooks/README.md) ·
+[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
 
 th-tool renders [Thymeleaf](https://www.thymeleaf.org/) templates (Markdown, HTML, SVG, any text) and evaluates
 expressions from the command line. Variables come from JSON and `.properties` files, and helpers cover text, files,
