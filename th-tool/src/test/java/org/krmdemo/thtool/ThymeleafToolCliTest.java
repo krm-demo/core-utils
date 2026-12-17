@@ -823,6 +823,47 @@ class ThymeleafToolCliTest {
     }
 
     @Test
+    void banner_bigLettersColoredOnRequest() throws IOException {
+        // to a pipe: plain text, the same as cu.banner
+        assertThat(run("banner", "th-tool")).as(err()).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("th-tool").text() + "\n");
+        assertThat(run("banner", "--font", "small", "Hi", "there")).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("Hi there", "small").text() + "\n");
+        assertThat(run("banner", "-f", "slant", "a\\nb")).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("a\nb", "slant").text() + "\n");
+        // colors: only when asked for (or on a terminal)
+        assertThat(run("banner", "--gradient", "#2b6cb0,#38b2ac", "Hi")).isZero();
+        assertThat(out()).doesNotContain("\u001B[");
+        assertThat(run("--color", "always", "banner", "--gradient", "red", "Hi")).isZero();
+        assertThat(out()).contains("\u001B[38;").contains("\u001B[0m");
+        // a narrow width wraps the words
+        assertThat(run("banner", "--font", "small", "--width", "20", "core", "utils")).isZero();
+        assertThat(out().lines()).allSatisfy(line -> assertThat(line.length()).isLessThanOrEqualTo(20));
+        // into files: a picture with the colors, plain text
+        Path svg = tmp.resolve("pics/th-tool.svg");
+        assertThat(run("banner", "-g", "rainbow", "--theme", "dark", "-o", svg.toString(), "th-tool")).as(err()).isZero();
+        assertThat(Files.readString(svg)).startsWith("<svg").contains("#e6261f");
+        Path txt = tmp.resolve("banner.txt");
+        assertThat(run("banner", "-g", "rainbow", "-o", txt.toString(), "ok")).isZero();
+        assertThat(Files.readString(txt)).isEqualTo(org.krmdemo.core.text.CuBanner.banner("ok").text() + "\n");
+        // a ready style, and --font or --gradient change one part of it
+        assertThat(run("--color", "always", "banner", "--style", "wordmark", "Hi")).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("Hi").style("wordmark")
+            .ansi(org.krmdemo.core.text.CuBanner.Depth.of(System.getenv())) + "\n");
+        assertThat(run("banner", "-s", "neon", "--font", "small", "Hi")).isZero();
+        assertThat(out()).isEqualTo(org.krmdemo.core.text.CuBanner.banner("Hi", "small").text() + "\n");
+        assertThat(run("banner", "--style", "noen", "x")).isEqualTo(2);
+        assertThat(err()).contains("no such style", "did you mean 'neon'", "classic, wordmark, neon, compact");
+        // errors: what is wrong, and what is right
+        assertThat(run("banner", "--font", "slnat", "x")).isEqualTo(2);
+        assertThat(err()).startsWith("error: banner --font 'slnat': no such font (did you mean 'slant'?)\n");
+        assertThat(run("banner", "--gradient", "bleu", "x")).isEqualTo(2);
+        assertThat(err()).startsWith("error: banner --gradient 'bleu': 'bleu' is not a color");
+        assertThat(run("banner", "--width", "-1", "x")).isEqualTo(2);
+        assertThat(run("banner")).isEqualTo(2);
+    }
+
+    @Test
     void recordErrors() {
         assertThat(runWithInput("x", "record", "--here", "--dir", tmp.toString())).isEqualTo(2);
         assertThat(err()).startsWith("error: record: --here and --dir both say where to save; give one of them\n");

@@ -2675,7 +2675,210 @@ process.stdout.write(runSync(["replay", "demo.cast", "--speed", "2"]).stdout);
 
 </details>
 
-### 40. A built-in page: this JVM and its host
+### 40. A word in big letters of a FIGlet font (on a terminal in colors with --gradient)
+
+```console
+$ th-tool banner --font small th-tool
+ _   _       _            _
+| |_| |_ ___| |_ ___  ___| |
+|  _| ' \___|  _/ _ \/ _ \ |
+ \__|_||_|   \__\___/\___/_|
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils banner --font small th-tool
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      banner --font small th-tool
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example40`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example40") {
+    args("banner", "--font", "small", "th-tool")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example40`:
+
+```xml
+<execution>
+  <id>example40</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>banner</arg>
+      <arg>--font</arg>
+      <arg>small</arg>
+      <arg>th-tool</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+Python ([th-tool-python](../th-tool-python/README.md)):
+
+```python
+import th_tool as th
+print(th.run("banner", "--font", "small", "th-tool").stdout, end="")
+```
+
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["banner", "--font", "small", "th-tool"]).stdout);
+```
+
+</details>
+
+### 41. A ready style (classic, wordmark, neon, compact): a wordmark as a picture
+
+```console
+$ th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils
+wrote core-utils.svg
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils banner --style wordmark --theme dark --output core-utils.svg core-utils
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      banner --style wordmark --theme dark --output core-utils.svg core-utils
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example41`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example41") {
+    args("banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example41`:
+
+```xml
+<execution>
+  <id>example41</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>banner</arg>
+      <arg>--style</arg>
+      <arg>wordmark</arg>
+      <arg>--theme</arg>
+      <arg>dark</arg>
+      <arg>--output</arg>
+      <arg>core-utils.svg</arg>
+      <arg>core-utils</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+Python ([th-tool-python](../th-tool-python/README.md)):
+
+```python
+import th_tool as th
+th.run("banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils")  # writes core-utils.svg
+```
+
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+runSync(["banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils"]);  // writes core-utils.svg
+```
+
+</details>
+
+### 42. The same big letters in a template or an expression
+
+```console
+$ th-tool eval 'cu.banner("ok", "small")'
+     _
+ ___| |__
+/ _ \ / /
+\___/_\_\
+```
+
+<details><summary>JBang · GitHub workflow · Gradle · Maven · Python · JavaScript</summary>
+
+JBang:
+
+```bash
+jbang th-tool@krm-demo/core-utils eval 'cu.banner("ok", "small")'
+```
+
+A GitHub workflow:
+
+```yaml
+- uses: krm-demo/core-utils/.github/actions/th-tool@main
+  with:
+    args: >-
+      eval 'cu.banner("ok", "small")'
+```
+
+Gradle (`build.gradle.kts`), then `./gradlew -q example42`:
+
+```kotlin
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example42") {
+    args("eval", "cu.banner(\"ok\", \"small\")")
+}
+```
+
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example42`:
+
+```xml
+<execution>
+  <id>example42</id>
+  <goals><goal>run</goal></goals>
+  <configuration>
+    <args>
+      <arg>eval</arg>
+      <arg>cu.banner("ok", "small")</arg>
+    </args>
+  </configuration>
+</execution>
+```
+
+Python ([th-tool-python](../th-tool-python/README.md)):
+
+```python
+import th_tool as th
+print(th.run("eval", 'cu.banner("ok", "small")').stdout, end="")
+```
+
+JavaScript ([th-tool-node](../th-tool-node/README.md)):
+
+```js
+import { runSync } from "th-tool";
+process.stdout.write(runSync(["eval", 'cu.banner("ok", "small")']).stdout);
+```
+
+</details>
+
+### 43. A built-in page: this JVM and its host
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
@@ -2699,19 +2902,19 @@ A GitHub workflow:
       example runtime-info --output runtime-info.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example40`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example43`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example40") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example43") {
     args("example", "runtime-info", "--output", "runtime-info.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example40`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example43`:
 
 ```xml
 <execution>
-  <id>example40</id>
+  <id>example43</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2740,7 +2943,7 @@ runSync(["example", "runtime-info", "--output", "runtime-info.html"]);  // write
 
 </details>
 
-### 41. Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes
+### 44. Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes
 
 ```console
 $ echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><circle cx="10" cy="10" r="8"/></svg>' > dot.svg && th-tool example svg-viewport dot.svg --output dot.html
@@ -2770,19 +2973,19 @@ A GitHub workflow:
       example svg-viewport dot.svg --output dot.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example41`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example44`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example41") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example44") {
     args("example", "svg-viewport", "dot.svg", "--output", "dot.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example41`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example44`:
 
 ```xml
 <execution>
-  <id>example41</id>
+  <id>example44</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2812,7 +3015,7 @@ runSync(["example", "svg-viewport", "dot.svg", "--output", "dot.html"]);  // wri
 
 </details>
 
-### 42. The version of th-tool and of Java
+### 45. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -2838,19 +3041,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example42`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example45`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example42") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example45") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example42`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example45`:
 
 ```xml
 <execution>
-  <id>example42</id>
+  <id>example45</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>

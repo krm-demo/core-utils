@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.krmdemo.core.dump.CuDump;
@@ -543,6 +544,35 @@ class ThToolDemoTest {
             publishText(reporter, "3-the-cross--overlay.txt", overlay + "\n<script> … " + svg.replaceFirst("(?s).*<!\\[CDATA\\[(.*?)]]>.*", "$1").length()
                 + " characters, once per page …</script>\n");
             assertThat(overlay).contains("data-parts=\"axes edges curves crossings\"");
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    static Stream<Arguments> banners() {
+        return Stream.of(
+            Arguments.of("[( th-tool )]", "standard", "rainbow"),
+            Arguments.of("[( core-utils )]", "small", "krm"),
+            Arguments.of("core-utils", "slant", "#2b6cb0,#38b2ac"),
+            Arguments.of("th-tool", "big", "sunset"));
+    }
+
+    @Nested
+    @Order(9)
+    @DisplayName("9 · Big letters for a wordmark (th-tool banner, cu.banner): a FIGlet font and a gradient")
+    class Banners {
+
+        @ParameterizedTest(name = "th-tool banner --font {1} --gradient ''{2}'' ''{0}''")
+        @MethodSource("org.krmdemo.thtool.ThToolDemoTest#banners")
+        void banner(String text, String font, String gradient, TestReporter reporter) throws Exception {
+            org.krmdemo.core.text.CuBanner banner = org.krmdemo.core.text.CuBanner.banner(text, font).gradient(gradient);
+            publishText(reporter, "1-text.txt", "$ th-tool banner --font " + font + " --gradient '" + gradient + "' '"
+                + text + "'\n\n" + banner.text() + "\n");
+            String command = "th-tool banner --font " + font + " '" + text + "'";
+            publishSvg(reporter, "2-light.svg", banner.cuAnsi().terminal("$ " + command).svg());
+            publishSvg(reporter, "3-dark.svg",
+                banner.cuAnsi().theme(org.krmdemo.core.dump.DumpTheme.DARK).terminal("$ " + command).svg());
+            assertThat(org.krmdemo.core.dump.CuAnsi.strip(banner.ansi())).isEqualTo(banner.text());
         }
     }
 }

@@ -66,6 +66,9 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
   terminal; in the window of macOS, Windows or a Linux web console ([three real recordings](examples/th-tool/record)).
 
   ![a Gradle build recorded by th-tool record, played back](examples/th-tool/record/gradle-build-play.svg)
+- [**Big letters for a wordmark**](docs/th-tool.md#big-letters-th-tool-banner): `th-tool banner --style wordmark '[( th-tool )]'`
+  in a FIGlet font; pick a ready style (`classic`, `wordmark`, `neon`, `compact`) or your own font and gradient,
+  on a terminal or as a picture; `cu.banner(...)` in templates.
 - [**Templates with no Java code**](examples/README.md#templates-with-no-java-code-one-variable-cu): one variable,
   `cu`, with every utility, the environment and the system properties; whole sites from Markdown, data files and git.
 - [**A typo is easy to find**](examples/README.md#a-typo-is-easy-to-find): every error at its line and column,

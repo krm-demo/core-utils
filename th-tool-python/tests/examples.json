@@ -390,6 +390,36 @@
   "file" : null
 }, {
   "n" : 40,
+  "command" : "th-tool banner --font small th-tool",
+  "piped" : false,
+  "setup" : "",
+  "args" : [ "banner", "--font", "small", "th-tool" ],
+  "python" : "import th_tool as th\nprint(th.run(\"banner\", \"--font\", \"small\", \"th-tool\").stdout, end=\"\")\n",
+  "output" : " _   _       _            _\n| |_| |_ ___| |_ ___  ___| |\n|  _| ' \\___|  _/ _ \\/ _ \\ |\n \\__|_||_|   \\__\\___/\\___/_|",
+  "check" : null,
+  "file" : null
+}, {
+  "n" : 41,
+  "command" : "th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils",
+  "piped" : false,
+  "setup" : "",
+  "args" : [ "banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils" ],
+  "python" : "import th_tool as th\nth.run(\"banner\", \"--style\", \"wordmark\", \"--theme\", \"dark\", \"--output\", \"core-utils.svg\", \"core-utils\")  # writes core-utils.svg\n",
+  "output" : "",
+  "check" : null,
+  "file" : "core-utils.svg"
+}, {
+  "n" : 42,
+  "command" : "th-tool eval 'cu.banner(\"ok\", \"small\")'",
+  "piped" : false,
+  "setup" : "",
+  "args" : [ "eval", "cu.banner(\"ok\", \"small\")" ],
+  "python" : "import th_tool as th\nprint(th.run(\"eval\", 'cu.banner(\"ok\", \"small\")').stdout, end=\"\")\n",
+  "output" : "     _\n ___| |__\n/ _ \\ / /\n\\___/_\\_\\",
+  "check" : null,
+  "file" : null
+}, {
+  "n" : 43,
   "command" : "th-tool example runtime-info --output runtime-info.html",
   "piped" : false,
   "setup" : "",
@@ -399,7 +429,7 @@
   "check" : null,
   "file" : "runtime-info.html"
 }, {
-  "n" : 41,
+  "n" : 44,
   "command" : "echo '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 20\"><circle cx=\"10\" cy=\"10\" r=\"8\"/></svg>' > dot.svg && th-tool example svg-viewport dot.svg --output dot.html",
   "piped" : false,
   "setup" : "echo '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 20\"><circle cx=\"10\" cy=\"10\" r=\"8\"/></svg>' > dot.svg",
@@ -409,7 +439,7 @@
   "check" : null,
   "file" : "dot.html"
 }, {
-  "n" : 42,
+  "n" : 45,
   "command" : "th-tool --version",
   "piped" : false,
   "setup" : "",

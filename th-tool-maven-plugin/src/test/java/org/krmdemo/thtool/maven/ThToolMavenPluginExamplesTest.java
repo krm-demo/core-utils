@@ -130,7 +130,9 @@ class ThToolMavenPluginExamplesTest {
                 if (ex.output().isEmpty()) {
                     assertThat(output).as(id).isEqualTo(ex.file() == null ? "" : "wrote " + ex.file());
                 } else {
-                    assertThat(ex.matches(output)).as(id + " printed:\n" + output).isTrue();
+                    // the output has / for \ (paths of Windows): so has the expected one (the big letters of banner)
+                    assertThat(ex.matches(output) || output.equals(ex.output().replace('\\', '/')))
+                        .as(id + " printed:\n" + output).isTrue();
                 }
                 if (ex.file() != null) {
                     assertThat(projectDir.resolve(id).resolve(ex.file())).as(id).isNotEmptyFile();

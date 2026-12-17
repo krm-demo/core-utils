@@ -2,7 +2,8 @@
 
 [core-utils](../README.md) › [Use it](../README.md#docs) › **Templates and `cu` in detail** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
 [th-tool commands](../th-tool/README.md) · [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
-[Gallery](https://krm-demo.github.io/core-utils/main/gallery/) · [Recording a command](#recording-a-command-th-tool-record-and-th-tool-replay)
+[Gallery](https://krm-demo.github.io/core-utils/main/gallery/) · [Recording a command](#recording-a-command-th-tool-record-and-th-tool-replay) ·
+[Big letters](#big-letters-th-tool-banner)
 
 
 In a th-tool template, `cu` is the only reserved name. It has every public static method of every registered
@@ -330,3 +331,45 @@ gives the same outputs: `svg()`, `still().svg()`, `gif()`, `htmlPlayer(title)`, 
 `skin(TerminalSkin)`, `theme(DumpTheme)`, `speed(x)`, `typed(seconds)`, `loop(boolean)`. `CuGif.encode(...)` writes an animated GIF
 from frames of pixels in pure Java (no AWT), and `SvgRaster` draws any of the pictures as pixels. Three real
 recordings with all their outputs: [examples/th-tool/record](../examples/th-tool/record).
+
+## Big letters: `th-tool banner`
+
+A word in big letters made of characters, the way `figlet` does it, for a wordmark, the title of a script or the
+banner of a command-line tool. Four FIGlet fonts come with core-utils: `standard` (the default), `small`, `slant` and
+`big` (FIGlet 2.2.5, New BSD License). On a terminal the letters get one color or a gradient from left to right; a
+pipe or a file gets plain text.
+
+The quickest way is a ready style, a font with its colors:
+
+| `--style` | font | colors | for |
+|---|---|---|---|
+| `classic` | standard | none | figlet as it is |
+| `wordmark` | slant | navy to purple (`krm`) | a logo |
+| `neon` | big | `rainbow` | a title |
+| `compact` | small | `ocean` | a narrow terminal |
+
+```bash
+th-tool banner --style wordmark '[( th-tool )]'                      # a ready style; --font or --gradient change one part
+th-tool banner '[( th-tool )]'                                       # the letters below, in the font standard
+th-tool banner --font slant --gradient '#2b6cb0,#38b2ac' core-utils   # a gradient: two colors or more, or a name
+th-tool banner --gradient rainbow --theme dark -o th-tool.svg th-tool # a picture of the colored letters (.png too)
+```
+
+```
+ __ __  _   _           _              _  __ __
+| _/ / | |_| |__       | |_ ___   ___ | | \ \_ |
+| | |  | __| '_ \ _____| __/ _ \ / _ \| |  | | |
+| | |  | |_| | | |_____| || (_) | (_) | |  | | |
+| | |   \__|_| |_|      \__\___/ \___/|_|  | | |
+|__\_\                                    /_/__|
+```
+
+Named gradients: `rainbow`, `sunset`, `ocean`, `forest`, `fire`, `krm`; named colors: `red`, `orange`, `blue`,
+`purple` and a few more. A text wider than `--width` (80 by default) goes on in the next line of big letters, word
+by word.
+
+**In templates and Java.** `[(${cu.banner('th-tool')})]` gives the plain letters,
+`cu.banner('th-tool', 'small').gradient('sunset').ansi()` the colored ones. In Java:
+`CuBanner.banner("core-utils").font("slant").gradient("ocean").ansi()`, `.text()`, `.lines()`, `.svg()`;
+`FigFont.parse(name, text)` reads any other `.flf` font. Pictures as letters (images in blocks or braille) are out
+of its scope on purpose: short words look good, everything else rarely does.

@@ -83,7 +83,9 @@ class ThToolPluginExamplesTest {
                 if (ex.output().isEmpty()) {
                     assertThat(output).as(task).isEqualTo(ex.file() == null ? "" : "wrote " + ex.file());
                 } else {
-                    assertThat(ex.matches(output)).as(task + " printed:\n" + output).isTrue();
+                    // the output has / for \ (paths of Windows): so has the expected one (the big letters of banner)
+                    assertThat(ex.matches(output) || output.equals(ex.output().replace('\\', '/')))
+                        .as(task + " printed:\n" + output).isTrue();
                 }
                 if (ex.file() != null) {
                     assertThat(projectDir.resolve(ex.file())).as(task).isNotEmptyFile();

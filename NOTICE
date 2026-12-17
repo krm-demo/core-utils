@@ -6,3 +6,7 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 The core-utils jar bundles subsets of the DejaVu fonts
 (org/krmdemo/core/plot/fonts), which are distributed under their own license:
 see LICENSE-DejaVu.txt next to the font files.
+
+The core-utils jar bundles four FIGlet fonts (org/krmdemo/core/text/figlet: standard,
+small, slant and big, from FIGlet 2.2.5), which are distributed under the New BSD License:
+see LICENSE-FIGlet.txt next to the font files.
