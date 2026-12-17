@@ -11,11 +11,13 @@ npm. This page says how a new version gets to each of them, and what you do to m
 | Step | Where | When, after the public release |
 |---|---|---|
 | 1 | [Maven Central](https://central.sonatype.com/artifact/io.github.krm-demo/th-tool/versions): the jars, the Gradle and Maven plugins; a [GitHub release](https://github.com/krm-demo/core-utils/releases) with signed assets | minutes |
-| 2 | [th-tool-native](https://github.com/krm-demo/th-tool-native/releases): the native binaries for 5 systems | within about an hour |
-| 3 | Homebrew, Scoop, apt, dnf, PyPI, npm: each channel packs the binaries of step 2 | shortly after step 2 |
+| 2 | [th-tool-native](https://github.com/krm-demo/th-tool-native/releases): the native binaries for 5 systems, built from the signed bundle of the GitHub release while step 1 runs; public once Maven Central serves the same th-tool jar | about 20 minutes |
+| 3 | Homebrew, Scoop, apt, dnf, PyPI, npm: each channel packs the binaries of step 2 | about 10 minutes after step 2 |
 
-Each step happens by itself; nobody uploads anything by hand. Until the last step is done, the channels can serve
-different versions for a while. `scripts/sync-status.sh` in th-tool-native prints the newest version on Maven Central
+Each step happens by itself; nobody uploads anything by hand. One run of `release-public` conducts all three: it
+starts each step, waits until each channel serves the new version, and ends with a timeline of every stage in its
+summary; a step that failed opens an issue. Until the last step is done, the channels can serve different versions
+for a while. `scripts/sync-status.sh` in th-tool-native prints the newest version on Maven Central
 next to what th-tool-native, Homebrew, Scoop, apt, dnf, PyPI and npm serve, and an hourly check reports a channel
 that is still behind after 3 hours.
 
