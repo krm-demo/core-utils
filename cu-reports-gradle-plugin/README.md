@@ -1,6 +1,7 @@
 # cu-reports-gradle-plugin
 
-[← core-utils](../README.md) · [the same for Maven](../cu-reports-maven-plugin)
+[core-utils](../README.md) › [Use it](../README.md#docs) › **cu-reports for Gradle** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[the same for Maven](../cu-reports-maven-plugin)
 
 The test and coverage reports of any Gradle project as **single HTML pages without JavaScript**: the same pages as
 [the reports of core-utils itself](https://krm-demo.github.io/core-utils/main/). A page opens from the disk, from a
@@ -16,7 +17,7 @@ plugins {
 ```
 
 The versions: [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.krm-demo.cu-reports), or the
-[release catalog](https://krm-demo.github.io/core-utils/).
+[release catalog](https://krm-demo.github.io/core-utils/releases/).
 
 Nothing else to configure. The plugin reads the XML that the build writes anyway:
 

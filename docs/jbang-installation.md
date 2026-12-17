@@ -1,7 +1,7 @@
 # JBang and th-tool, step by step
 
-[← README](../README.md) · [th-tool](../th-tool/README.md) · [Templates and `cu` in detail](th-tool.md) ·
-[Gallery](../examples/th-tool/gallery/rendered)
+[core-utils](../README.md) › [Use it](../README.md#docs) › **JBang step by step** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[th-tool commands](../th-tool/README.md) · [Templates and `cu` in detail](th-tool.md) · [Gallery](../examples/th-tool/gallery/rendered)
 
 [JBang](https://www.jbang.dev/) runs a Java program, a script or a tool from Maven Central with one command: no
 project, no build, no `pom.xml`. It is new for most people, even for those who know Java. This page installs

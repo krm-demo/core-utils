@@ -1,6 +1,7 @@
 # core-utils: how to build it
 
-[← README](../README.md) · [Structure](structure.md) · [th-tool reference](th-tool.md)
+[core-utils](../README.md) › [Project](../README.md#docs) › **Build** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[Structure](structure.md) · [On a corporate laptop](corporate-laptop.md)
 
 ## What you need
 

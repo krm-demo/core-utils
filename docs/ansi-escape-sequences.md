@@ -1,6 +1,7 @@
 # ANSI escape sequences: colored output of commands, in a terminal and in documentation
 
-[← core-utils](../README.md) · [th-tool](../th-tool/README.md) · [th-tool and `cu` in detail](th-tool.md)
+[core-utils](../README.md) › [See it](../README.md#docs) › **ANSI escape sequences** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[th-tool commands](../th-tool/README.md) · [Templates and `cu` in detail](th-tool.md)
 
 Many command-line tools print colors: `ls`, `git`, `grep`, test runners, build tools, th-tool itself. This page
 explains how these colors are written in the text (escape sequences), and how to bring such output into

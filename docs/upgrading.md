@@ -1,6 +1,7 @@
 # Upgrading core-utils and th-tool
 
-[← core-utils](../README.md) · [th-tool](../th-tool/README.md) · [native binaries](https://github.com/krm-demo/th-tool-native)
+[core-utils](../README.md) › [Use it](../README.md#docs) › **Upgrading** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[th-tool commands](../th-tool/README.md) · [Native binaries](https://github.com/krm-demo/th-tool-native)
 
 One release of core-utils reaches many places: Maven Central, the native binaries, Homebrew, Scoop, apt, dnf, PyPI,
 npm. This page says how a new version gets to each of them, and what you do to move to it.

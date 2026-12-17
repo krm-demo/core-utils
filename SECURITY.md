@@ -1,5 +1,7 @@
 # Security policy
 
+[core-utils](README.md) › [Project](README.md#docs) › **Security** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)
+
 ## Supported versions
 
 Only the **latest release** on Maven Central is supported:

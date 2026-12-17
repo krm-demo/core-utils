@@ -1,8 +1,8 @@
 # th-tool: templates with one variable, `cu`
 
-[← README](../README.md) · [Release catalog](https://krm-demo.github.io/core-utils/) · [Structure](structure.md) ·
-[Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) · [Gallery](https://krm-demo.github.io/core-utils/main/gallery/) ·
-[Recording a command](#recording-a-command-th-tool-record-and-th-tool-replay)
+[core-utils](../README.md) › [Use it](../README.md#docs) › **Templates and `cu` in detail** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
+[th-tool commands](../th-tool/README.md) · [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
+[Gallery](https://krm-demo.github.io/core-utils/main/gallery/) · [Recording a command](#recording-a-command-th-tool-record-and-th-tool-replay)
 
 
 In a th-tool template, `cu` is the only reserved name. It has every public static method of every registered

@@ -1,5 +1,7 @@
 # th-tool from Python
 
+[core-utils](https://github.com/krm-demo/core-utils/blob/main/README.md) › [Use it](https://github.com/krm-demo/core-utils/blob/main/README.md#docs) › **th-tool from Python** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)
+
 The package `th-tool` (`import th_tool`) runs [th-tool](https://github.com/krm-demo/core-utils/tree/main/th-tool)
 from Python: Thymeleaf templates and expressions, LaTeX formulas and plots as SVG, any data as colored JSON or YAML.
 In Jupyter an SVG result shows as a picture and an HTML result as a page. The package is small and has no

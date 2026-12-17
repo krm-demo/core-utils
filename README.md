@@ -1,27 +1,17 @@
 # core-utils
 
-<!-- status: live, the color says how things are -->
-[![build](https://github.com/krm-demo/core-utils/actions/workflows/build.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/build.yml)
-[![tested on Ubuntu, Red Hat, macOS, Windows](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/os-matrix/badge.json)](https://krm-demo.github.io/core-utils/os-matrix/)
-[![core-utils tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json&label=tests)](https://krm-demo.github.io/core-utils/main/core-utils/tests/)
-[![core-utils coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json&label=coverage)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/)
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/krm-demo/core-utils/badge)](https://scorecard.dev/viewer/?uri=github.com/krm-demo/core-utils)
-
-<!-- where to go: a grey label, one color for each kind of place -->
-[![docs](https://img.shields.io/badge/docs-th--tool_%26_cu_%C2%B7_structure-0969da?labelColor=555&logo=markdown)](docs/th-tool.md)
-[![JavaDoc](https://img.shields.io/badge/JavaDoc-latest_release-5382a1?labelColor=555&logo=openjdk)](https://krm-demo.github.io/core-utils/latest/core-utils/)
-[![release catalog](https://img.shields.io/badge/releases-catalog-24292f?labelColor=555&logo=github)](https://krm-demo.github.io/core-utils/releases/)
-[![demo tests](https://img.shields.io/badge/demo-sources_%E2%86%92_pictures-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/th-tool/demo/)
-[![gallery](https://img.shields.io/badge/gallery-plots_%C2%B7_formulas_%C2%B7_terminals-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/)
-[![a plot in five steps](https://img.shields.io/badge/plot_in_5_steps-responsive_SVG_%C2%B7_coordinate_cross-8250df?labelColor=555&logo=svg)](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps)
-[![notebook](https://img.shields.io/badge/notebook-Python_%C2%B7_Jupyter_%C2%B7_Colab-f37626?labelColor=555&logo=jupyter)](examples/th-tool/notebooks/README.md)
-[![native binaries](https://img.shields.io/badge/native-brew_%C2%B7_scoop_%C2%B7_apt_%C2%B7_dnf-d97a00?labelColor=555&logo=homebrew)](https://github.com/krm-demo/th-tool-native)
-[![th-tool everywhere](https://img.shields.io/badge/th--tool-CLI_%C2%B7_JBang_%C2%B7_Action_%C2%B7_Gradle_%C2%B7_Maven-02303a?labelColor=555&logo=gradle)](docs/th-tool-everywhere.md)
+<a href="https://krm-demo.github.io/core-utils/"><img src="docs/images/nav/site-map.svg" height="44" alt="Site map: every page of core-utils on one map"></a>
 
 **Java utilities that draw, dump and document**, and **th-tool**, a template tool built on them: plots like
 matplotlib in pure Java, LaTeX written once for SVG, HTML and Markdown, any object as colored JSON or YAML, and
 templates that call any utility through one variable, `cu`, with no Java code. Java 21 or newer.
+
+| | Every page of the site is also on the [site map](https://krm-demo.github.io/core-utils/) |
+|---|---|
+| **See it**<br>pictures and examples | [Gallery](https://krm-demo.github.io/core-utils/main/gallery/) · [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): every picture next to its source · [A plot in five steps](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps) · [Examples of every use](examples/README.md) · [Notebook: Python, Jupyter, Colab](examples/th-tool/notebooks/README.md) |
+| **Use it**<br>install and usage | [Get it](#get-it): the dependency, th-tool through JBang · [Install th-tool](#install-th-tool): native binary, JBang · [JBang step by step](docs/jbang-installation.md) · [th-tool commands](th-tool/README.md) · [Templates and `cu`](docs/th-tool.md) · [In Gradle, Maven, a workflow, Python, Node.js](docs/th-tool-everywhere.md) · [From an AI agent](#use-th-tool-from-an-ai-agent) · [Upgrading](docs/upgrading.md) |
+| **Project**<br>releases and quality | [Releases](https://krm-demo.github.io/core-utils/releases/) · [JavaDoc](https://krm-demo.github.io/core-utils/latest/core-utils/) · [Maven Central](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils) · [Sources](https://github.com/krm-demo/core-utils) · [Structure](docs/structure.md) · [Build](docs/build.md) · [Security](#security) · [How it is built](docs/how-it-is-built.md) |
+| **Status**<br>of main, live | [![build](https://github.com/krm-demo/core-utils/actions/workflows/build.yml/badge.svg)](https://github.com/krm-demo/core-utils/actions/workflows/build.yml) [![tested on Ubuntu, Red Hat, macOS, Windows](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/os-matrix/badge.json)](https://krm-demo.github.io/core-utils/os-matrix/) [![core-utils tests](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/tests.json&label=tests)](https://krm-demo.github.io/core-utils/main/core-utils/tests/) [![core-utils coverage](https://img.shields.io/endpoint?url=https://krm-demo.github.io/core-utils/main/core-utils/badges/coverage.json&label=coverage)](https://krm-demo.github.io/core-utils/main/core-utils/coverage/) [![Maven Central](https://img.shields.io/maven-central/v/io.github.krm-demo/core-utils?logo=apachemaven)](https://central.sonatype.com/artifact/io.github.krm-demo/core-utils) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/krm-demo/core-utils/badge)](https://scorecard.dev/viewer/?uri=github.com/krm-demo/core-utils) |
 
 <a href="examples/th-tool/gallery/rendered/parabola.svg"><img src="examples/th-tool/gallery/rendered/parabola.svg" width="49%" alt="The most beautiful parabola: y = x² − 2x − 3"></a>
 <a href="examples/th-tool/gallery/rendered/euler.svg"><img src="examples/th-tool/gallery/rendered/euler.svg" width="49%" alt="Euler's identity, every constant in its color"></a>
@@ -29,14 +19,7 @@ templates that call any utility through one variable, `cu`, with no Java code. J
 No fonts in any picture: every letter is a path (Latin Modern, the Computer Modern of LaTeX), laid out with LaTeX's own
 rules, so a formula looks like LaTeX in every browser, on GitHub and in any SVG viewer or editor. Words in any
 language, from one template: the same card [in Russian](examples/th-tool/gallery/rendered/euler.ru.svg)
-(Тождество Эйлера).
-
-Every picture on this page and in the [gallery](examples/th-tool/gallery/rendered) is made by the code shown next to it; the
-[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) show dozens more, each next to its source;
-[a plot in five steps](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps) goes from one command line to a
-responsive SVG (a full plot when big, an icon when small) with a coordinate cross under the mouse pointer.
-Docs and usage of every release: the **[release catalog](https://krm-demo.github.io/core-utils/releases/)**; every page of
-the site: the **[site map](https://krm-demo.github.io/core-utils/)**.
+(Тождество Эйлера). Every picture is made by the code shown next to it.
 
 ## Get it
 
@@ -99,20 +82,31 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 - [**Tested on Ubuntu, Red Hat, macOS and Windows**](examples/README.md#tested-on-ubuntu-red-hat-macos-and-windows):
   [what th-tool sees on each system](https://krm-demo.github.io/core-utils/os-matrix/), renewed after every push.
 
-## More
+## Docs
+
+**Use it**: install and usage
+
+- [th-tool/README.md](th-tool/README.md): the help of every command, examples, errors and the Java API
+- [docs/jbang-installation.md](docs/jbang-installation.md): JBang and th-tool step by step, with what each command prints
+- [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, LaTeX in templates
+- [docs/th-tool-everywhere.md](docs/th-tool-everywhere.md): every example of th-tool on the command line, through
+  JBang, in a GitHub workflow, Gradle, Maven, Python and JavaScript
+- [docs/upgrading.md](docs/upgrading.md): a newer release of core-utils and th-tool, in every place it reaches
+
+**See it**: pictures and examples
+
+- [examples/README.md](examples/README.md): what core-utils and th-tool are for, an example of every use;
+  [the gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file, also
+  [as a Jupyter notebook](examples/th-tool/notebooks/README.md) made from Python data
+- [docs/ansi-escape-sequences.md](docs/ansi-escape-sequences.md): colored output of commands (ANSI escape
+  sequences) explained, and turned into SVG pictures and HTML for documentation with `CuAnsi` and `th-tool ansi`
+
+**Project**: how it is made
 
 - [docs/structure.md](docs/structure.md): the modules and their test and coverage badges, packages,
   dependencies, versions and releases
 - [docs/build.md](docs/build.md): how to build it: one module, one kind of test, reports, th-tool from the sources,
   the end-to-end tests through JBang
-- [th-tool/README.md](th-tool/README.md): the help of every command, examples, errors and the Java API;
-  [docs/jbang-installation.md](docs/jbang-installation.md): JBang and th-tool step by step
-- [docs/th-tool.md](docs/th-tool.md): th-tool and `cu` in detail, LaTeX in templates
-- [docs/ansi-escape-sequences.md](docs/ansi-escape-sequences.md): colored output of commands (ANSI escape
-  sequences) explained, and turned into SVG pictures and HTML for documentation with `CuAnsi` and `th-tool ansi`
-- [examples/README.md](examples/README.md): what core-utils and th-tool are for, an example of every use;
-  [the gallery](examples/th-tool/gallery/rendered): plots and formulas from one JSON file, also
-  [as a Jupyter notebook](examples/th-tool/notebooks/README.md) made from Python data
 - [docs/how-it-is-built.md](docs/how-it-is-built.md): how core-utils is built with AI coding agents: GitHub issues
   as tasks, parallel sessions under one set of rules, CI, releases approved by the owner;
   [llms.txt](llms.txt): an index of these docs for AI tools

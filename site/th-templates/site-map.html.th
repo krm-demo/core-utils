@@ -29,6 +29,17 @@
     .jump a { font-size: 14px; color: var(--fg); text-decoration: none; background: var(--panel); border: 1px solid var(--line);
               border-radius: 999px; padding: 4px 14px; }
     .jump a:hover { border-color: var(--accent); }
+    .jump a b { color: var(--accent); font-weight: 600; margin-right: 4px; }
+    .jump a.ext { margin-left: auto; }
+    h1 .maplogo { width: 30px; height: 30px; vertical-align: -5px; margin-right: 10px; fill: none; stroke: var(--accent);
+                  stroke-width: 2; stroke-linejoin: round; }
+    section.row > h2 .grp { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+                  color: #fff; background: var(--accent); border-radius: 6px; padding: 1px 8px; margin-right: 8px; vertical-align: 3px; }
+    a.page b code { font-size: 14px; }
+    /* the three parts of the site, each in its color: the demos, install and usage, the project */
+    .see { --g: var(--accent); } .use { --g: #1a7f37; } .proj { --g: #0969da; }
+    section.row > h2 .grp { background: var(--g); }
+    .jump a b { color: var(--g); }
 
     /* a row of the map: the hub (the page you land on) and, after an arrow, the pages it leads to */
     section.row { display: grid; grid-template-columns: 250px 56px minmax(0, 1fr); align-items: center; margin: 26px 0;
@@ -95,17 +106,19 @@
 </svg>
 
 <main>
-  <h1>core-utils: the site map</h1>
+  <h1><svg class="maplogo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6 L8.5 4 L15 6 L21 4 V18 L15 20 L8.5 18 L3 20 Z M8.5 4 V18 M15 6 V20"/></svg>core-utils: the site map</h1>
   <p class="lead">Utilities for Java 21 (<a th:href="${p.mavenCentralUrl()}">on Maven Central</a>) and
      <a th:href="${p.repoUrl() + '/blob/main/th-tool/README.md'}">th-tool</a>, the command line of Thymeleaf. Every page of
-     this site is a picture below: click one to open it. Each row starts with the page you land on, and the arrow points to
+     this site is a picture below, in three parts: <b>See it</b> (the demos), <b>Use it</b> (install and usage) and
+     <b>Project</b> (the build, its reports and the releases): click one to open it. Each row starts with the page you land on, and the arrow points to
      where it leads. The header of every page leads back: <i>core-utils</i> to this map, the middle part one level up.</p>
-  <nav class="jump"><a href="#demos">Demos</a><a href="#build">Build of main</a><a href="#releases">Releases</a>
-     <a th:href="${p.repoUrl()}">GitHub</a></nav>
+  <nav class="jump" aria-label="the parts of the site"><a href="#demos"><b class="see">See it</b> demos</a><a href="#use"><b class="use">Use it</b> install and usage</a>
+     <a href="#build"><b class="proj">Project</b> build of main</a><a href="#releases"><b class="proj">Project</b> releases</a>
+     <a class="ext" th:href="${p.repoUrl()}" href="https://github.com/krm-demo/core-utils">Sources on GitHub</a></nav>
 
   <!-- ============================================================ demos -->
   <section class="row" id="demos">
-    <h2>Demos <span>· pictures made by th-tool and core-utils, renewed on every push to main</span></h2>
+    <h2><span class="grp see">See it</span> Demos <span>· pictures made by th-tool and core-utils, renewed on every push to main</span></h2>
     <a class="page hub" href="main/gallery/index.html">
       <span class="mini"><img src="main/gallery/steps/parabola-responsive.svg" alt="" loading="lazy"></span>
       <b>Gallery</b><span class="about">plots, formulas, a plot in five steps, adaptive SVG, recordings: one page of sections</span>
@@ -136,9 +149,43 @@
     </div>
   </section>
 
+  <!-- ============================================================ use it -->
+  <section class="row" id="use">
+    <h2><span class="grp use">Use it</span> Install and usage <span>· the library, the command th-tool and where it runs</span></h2>
+    <a class="page hub" href="main/index.html#get-it">
+      <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="8" y="10" width="144" height="80" rx="6"/><path class="s" d="M18 22 l5 4 l-5 4"/><rect class="t" x="30" y="23" width="90" height="6" rx="2"/><path class="s" d="M18 40 l5 4 l-5 4"/><rect class="t" x="30" y="41" width="70" height="6" rx="2"/><path class="s" d="M18 58 l5 4 l-5 4"/><rect class="t" x="30" y="59" width="104" height="6" rx="2"/></svg></span>
+      <b>Get it</b><span class="about">the Maven dependency, and th-tool with nothing installed but JBang</span>
+    </a>
+    <span class="arrow" aria-hidden="true"><svg><use href="#to"/></svg></span>
+    <div class="kids">
+      <a class="page" href="main/index.html#install-th-tool">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="8" y="10" width="144" height="80" rx="6"/><path class="s" d="M18 22 l5 4 l-5 4"/><rect class="t" x="30" y="23" width="60" height="6" rx="2"/><path class="s" d="M18 40 l5 4 l-5 4"/><rect class="t" x="30" y="41" width="84" height="6" rx="2"/><path class="s" d="M18 58 l5 4 l-5 4"/><rect class="t" x="30" y="59" width="50" height="6" rx="2"/></svg></span>
+        <b>Install th-tool</b><span class="about">a native binary: brew, scoop, apt, dnf; or JBang</span></a>
+      <a class="page" th:href="${p.repoUrl() + '/blob/main/docs/jbang-installation.md'}" href="https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="8" y="10" width="144" height="80" rx="6"/><path class="s" d="M18 22 l5 4 l-5 4"/><rect class="t" x="30" y="23" width="40" height="6" rx="2"/><path class="s" d="M18 40 l5 4 l-5 4"/><rect class="t" x="30" y="41" width="96" height="6" rx="2"/><path class="s" d="M18 58 l5 4 l-5 4"/><rect class="t" x="30" y="59" width="70" height="6" rx="2"/><path class="s" d="M18 76 l5 4 l-5 4"/><rect class="t" x="30" y="77" width="30" height="6" rx="2"/></svg></span>
+        <b>JBang step by step</b><span class="about">every command with what it prints</span></a>
+      <a class="page" th:href="${p.repoUrl() + '/blob/main/th-tool/README.md'}" href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="8" y="10" width="144" height="80" rx="6"/><path class="s" d="M18 22 l5 4 l-5 4"/><rect class="t" x="30" y="23" width="100" height="6" rx="2"/><path class="s" d="M18 40 l5 4 l-5 4"/><rect class="t" x="30" y="41" width="100" height="6" rx="2"/><path class="s" d="M18 58 l5 4 l-5 4"/><rect class="t" x="30" y="59" width="100" height="6" rx="2"/><path class="s" d="M18 76 l5 4 l-5 4"/><rect class="t" x="30" y="77" width="60" height="6" rx="2"/></svg></span>
+        <b>th-tool commands</b><span class="about">the help of every command, with examples</span></a>
+      <a class="page" th:href="${p.repoUrl() + '/blob/main/docs/th-tool.md'}" href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="t" x="14" y="16" width="70" height="8" rx="2"/>
+          <rect class="f" x="14" y="32" width="132" height="54" rx="4"/><text x="24" y="66" class="t" font-size="20" font-family="monospace">${cu.…}</text></svg></span>
+        <b>Templates and <code>cu</code></b><span class="about">one variable with every utility, LaTeX in templates</span></a>
+      <a class="page" th:href="${p.repoUrl() + '/blob/main/docs/th-tool-everywhere.md'}" href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="12" y="14" width="40" height="30" rx="4"/><rect class="f" x="60" y="14" width="40" height="30" rx="4"/>
+          <rect class="f" x="108" y="14" width="40" height="30" rx="4"/><rect class="f" x="36" y="56" width="40" height="30" rx="4"/><rect class="f" x="84" y="56" width="40" height="30" rx="4"/>
+          <circle cx="32" cy="29" r="5" fill="var(--a1)"/><circle cx="80" cy="29" r="5" fill="var(--a2)"/><circle cx="128" cy="29" r="5" fill="var(--a4)"/>
+          <circle cx="56" cy="71" r="5" fill="var(--a3)"/><circle cx="104" cy="71" r="5" fill="var(--accent)"/></svg></span>
+        <b>th-tool everywhere</b><span class="about">Gradle, Maven, a GitHub workflow, Python, Node.js</span></a>
+      <a class="page" th:href="${p.repoUrl() + '/blob/main/README.md#use-th-tool-from-an-ai-agent'}" href="https://github.com/krm-demo/core-utils/blob/main/README.md#use-th-tool-from-an-ai-agent">
+        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="8" y="10" width="144" height="80" rx="6"/><path class="s" d="M18 22 l5 4 l-5 4"/><rect class="t" x="30" y="23" width="76" height="6" rx="2"/><path class="s" d="M18 40 l5 4 l-5 4"/><rect class="t" x="30" y="41" width="56" height="6" rx="2"/><path class="s" d="M18 58 l5 4 l-5 4"/><rect class="t" x="30" y="59" width="90" height="6" rx="2"/></svg></span>
+        <b>From an AI agent</b><span class="about">the Agent Skill for Claude Code and other agents</span></a>
+    </div>
+  </section>
+
   <!-- ============================================================ build of main -->
   <section class="row" id="build">
-    <h2>Build of main <span>· the latest push: README, modules, tests, coverage, JavaDoc</span></h2>
+    <h2><span class="grp proj">Project</span> Build of main <span>· the latest push: README, modules, tests, coverage, JavaDoc</span></h2>
     <a class="page hub" href="main/index.html">
       <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="12" fill="#123a73"/>
         <rect class="t" x="12" y="22" width="90" height="9" rx="2"/><rect class="f" x="12" y="38" width="40" height="22" rx="3"/>
@@ -183,7 +230,7 @@
 
   <!-- ============================================================ releases -->
   <section class="row" id="releases">
-    <h2>Releases <span>· every internal and public version, its commits and its documentation</span></h2>
+    <h2><span class="grp proj">Project</span> Releases <span>· every internal and public version, its commits and its documentation</span></h2>
     <a class="page hub" href="releases/index.html">
       <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="12" fill="#123a73"/>
         <rect class="f" x="12" y="20" width="42" height="22" rx="3"/><rect class="f" x="59" y="20" width="42" height="22" rx="3"/>
