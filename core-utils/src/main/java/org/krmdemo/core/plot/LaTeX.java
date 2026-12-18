@@ -234,6 +234,27 @@ public final class LaTeX {
         return svg().strip();
     }
 
+    /**
+     * The formula for a line of HTML text, as {@code md.svg()} of th-tool draws the {@code $…$} of Markdown: an SVG
+     * sized in {@code em}, so it grows with the text around it, standing on the baseline of that text
+     * ({@code vertical-align}), in its color ({@code currentColor}, so light and dark follow the page). Paths only:
+     * nothing to load, no fonts, no scripts.
+     *
+     * @return an inline {@code <svg>} element
+     */
+    public String inline() {
+        LaTeXLayout.Box box = box();
+        double pad = fontSize * 0.08;
+        double w = box.w * fontSize + 2 * pad;
+        double h = (box.h + box.d) * fontSize + 2 * pad;
+        // not scoped (SvgScope): its reset would turn currentColor black; paths and rules only, no ids or classes
+        return String.format(Locale.ROOT,
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.3fem\" height=\"%.3fem\" viewBox=\"0 0 %.2f %.2f\" "
+                + "style=\"vertical-align: %.3fem\" role=\"img\" aria-label=\"%s\"><g fill=\"currentColor\">%s</g></svg>",
+            w / fontSize, h / fontSize, w, h, -(box.d * fontSize + pad) / fontSize, LaTeXSvg.escape(plain()),
+            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start").strip());
+    }
+
     /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.latex('x^2')"}) */
     @Override
     public String toString() {

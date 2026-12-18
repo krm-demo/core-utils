@@ -45,7 +45,10 @@ public final class LaTeXSvg {
         Map.entry("equiv", "≡"), Map.entry("infty", "∞"), Map.entry("to", "→"), Map.entry("rightarrow", "→"),
         Map.entry("Rightarrow", "⇒"), Map.entry("in", "∈"), Map.entry("sum", "∑"), Map.entry("prod", "∏"),
         Map.entry("int", "∫"), Map.entry("partial", "∂"), Map.entry("circ", "∘"), Map.entry("degree", "°"),
-        Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("quad", " "), Map.entry(",", " "),
+        Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("dots", "…"),
+        Map.entry("vert", "|"), Map.entry("lvert", "|"), Map.entry("rvert", "|"), Map.entry("mid", " | "),
+        Map.entry("Vert", "‖"), Map.entry("lVert", "‖"), Map.entry("rVert", "‖"), Map.entry("|", "‖"),
+        Map.entry("bmod", "mod"), Map.entry("quad", " "), Map.entry(",", " "),
         Map.entry(" ", " "), Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"));
 
     /** two-letter English words, upright in a label; any other run of one or two letters is a product: 4ac */
@@ -397,7 +400,7 @@ public final class LaTeXSvg {
             }
             String name = src.substring(start, pos);
             switch (name) {
-                case "frac" -> {
+                case "frac", "tfrac", "dfrac", "cfrac" -> {
                     // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)
                     fracPart(level);
                     emit("/");                                       // the fraction slash is missing in many fonts
@@ -449,7 +452,8 @@ public final class LaTeXSvg {
                         pos = Math.min(src.length(), end + 1);
                     }
                 }
-                case "left", "right", "displaystyle", "big", "Big" -> {   // sizing: ignored
+                case "left", "right", "displaystyle", "textstyle", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl",
+                     "Bigr", "biggl", "biggr", "Biggl", "Biggr" -> {   // sizing: ignored
                     if ((name.equals("left") || name.equals("right")) && pos < src.length() && src.charAt(pos) == '.') {
                         pos++;                                    // \left. : nothing, as in the layout
                     }
