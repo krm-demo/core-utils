@@ -249,20 +249,41 @@
 <span class="source-line-no">234</span><span id="line-234">        return svg().strip();</span>
 <span class="source-line-no">235</span><span id="line-235">    }</span>
 <span class="source-line-no">236</span><span id="line-236"></span>
-<span class="source-line-no">237</span><span id="line-237">    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.latex('x^2')"}) */</span>
-<span class="source-line-no">238</span><span id="line-238">    @Override</span>
-<span class="source-line-no">239</span><span id="line-239">    public String toString() {</span>
-<span class="source-line-no">240</span><span id="line-240">        return plain();</span>
-<span class="source-line-no">241</span><span id="line-241">    }</span>
-<span class="source-line-no">242</span><span id="line-242"></span>
-<span class="source-line-no">243</span><span id="line-243">    /**</span>
-<span class="source-line-no">244</span><span id="line-244">     * @param latex formulas</span>
-<span class="source-line-no">245</span><span id="line-245">     * @return them, for one template loop</span>
-<span class="source-line-no">246</span><span id="line-246">     */</span>
-<span class="source-line-no">247</span><span id="line-247">    public static List&lt;LaTeX&gt; all(List&lt;String&gt; latex) {</span>
-<span class="source-line-no">248</span><span id="line-248">        return latex.stream().map(LaTeX::of).toList();</span>
-<span class="source-line-no">249</span><span id="line-249">    }</span>
-<span class="source-line-no">250</span><span id="line-250">}</span>
+<span class="source-line-no">237</span><span id="line-237">    /**</span>
+<span class="source-line-no">238</span><span id="line-238">     * The formula for a line of HTML text, as {@code md.svg()} of th-tool draws the {@code $…$} of Markdown: an SVG</span>
+<span class="source-line-no">239</span><span id="line-239">     * sized in {@code em}, so it grows with the text around it, standing on the baseline of that text</span>
+<span class="source-line-no">240</span><span id="line-240">     * ({@code vertical-align}), in its color ({@code currentColor}, so light and dark follow the page). Paths only:</span>
+<span class="source-line-no">241</span><span id="line-241">     * nothing to load, no fonts, no scripts.</span>
+<span class="source-line-no">242</span><span id="line-242">     *</span>
+<span class="source-line-no">243</span><span id="line-243">     * @return an inline {@code &lt;svg&gt;} element</span>
+<span class="source-line-no">244</span><span id="line-244">     */</span>
+<span class="source-line-no">245</span><span id="line-245">    public String inline() {</span>
+<span class="source-line-no">246</span><span id="line-246">        LaTeXLayout.Box box = box();</span>
+<span class="source-line-no">247</span><span id="line-247">        double pad = fontSize * 0.08;</span>
+<span class="source-line-no">248</span><span id="line-248">        double w = box.w * fontSize + 2 * pad;</span>
+<span class="source-line-no">249</span><span id="line-249">        double h = (box.h + box.d) * fontSize + 2 * pad;</span>
+<span class="source-line-no">250</span><span id="line-250">        // not scoped (SvgScope): its reset would turn currentColor black; paths and rules only, no ids or classes</span>
+<span class="source-line-no">251</span><span id="line-251">        return String.format(Locale.ROOT,</span>
+<span class="source-line-no">252</span><span id="line-252">            "&lt;svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.3fem\" height=\"%.3fem\" viewBox=\"0 0 %.2f %.2f\" "</span>
+<span class="source-line-no">253</span><span id="line-253">                + "style=\"vertical-align: %.3fem\" role=\"img\" aria-label=\"%s\"&gt;&lt;g fill=\"currentColor\"&gt;%s&lt;/g&gt;&lt;/svg&gt;",</span>
+<span class="source-line-no">254</span><span id="line-254">            w / fontSize, h / fontSize, w, h, -(box.d * fontSize + pad) / fontSize, LaTeXSvg.escape(plain()),</span>
+<span class="source-line-no">255</span><span id="line-255">            LaTeXLayout.svg(box, pad, pad + box.h * fontSize, fontSize, "start").strip());</span>
+<span class="source-line-no">256</span><span id="line-256">    }</span>
+<span class="source-line-no">257</span><span id="line-257"></span>
+<span class="source-line-no">258</span><span id="line-258">    /** @return the plain text, so a formula reads well in a terminal ({@code th-tool eval "cu.latex('x^2')"}) */</span>
+<span class="source-line-no">259</span><span id="line-259">    @Override</span>
+<span class="source-line-no">260</span><span id="line-260">    public String toString() {</span>
+<span class="source-line-no">261</span><span id="line-261">        return plain();</span>
+<span class="source-line-no">262</span><span id="line-262">    }</span>
+<span class="source-line-no">263</span><span id="line-263"></span>
+<span class="source-line-no">264</span><span id="line-264">    /**</span>
+<span class="source-line-no">265</span><span id="line-265">     * @param latex formulas</span>
+<span class="source-line-no">266</span><span id="line-266">     * @return them, for one template loop</span>
+<span class="source-line-no">267</span><span id="line-267">     */</span>
+<span class="source-line-no">268</span><span id="line-268">    public static List&lt;LaTeX&gt; all(List&lt;String&gt; latex) {</span>
+<span class="source-line-no">269</span><span id="line-269">        return latex.stream().map(LaTeX::of).toList();</span>
+<span class="source-line-no">270</span><span id="line-270">    }</span>
+<span class="source-line-no">271</span><span id="line-271">}</span>
 
 
 

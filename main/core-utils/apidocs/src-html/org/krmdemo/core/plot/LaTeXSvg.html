@@ -60,519 +60,523 @@
 <span class="source-line-no">045</span><span id="line-45">        Map.entry("equiv", "≡"), Map.entry("infty", "∞"), Map.entry("to", "→"), Map.entry("rightarrow", "→"),</span>
 <span class="source-line-no">046</span><span id="line-46">        Map.entry("Rightarrow", "⇒"), Map.entry("in", "∈"), Map.entry("sum", "∑"), Map.entry("prod", "∏"),</span>
 <span class="source-line-no">047</span><span id="line-47">        Map.entry("int", "∫"), Map.entry("partial", "∂"), Map.entry("circ", "∘"), Map.entry("degree", "°"),</span>
-<span class="source-line-no">048</span><span id="line-48">        Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("quad", " "), Map.entry(",", " "),</span>
-<span class="source-line-no">049</span><span id="line-49">        Map.entry(" ", " "), Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"));</span>
-<span class="source-line-no">050</span><span id="line-50"></span>
-<span class="source-line-no">051</span><span id="line-51">    /** two-letter English words, upright in a label; any other run of one or two letters is a product: 4ac */</span>
-<span class="source-line-no">052</span><span id="line-52">    private static final java.util.Set&lt;String&gt; ENGLISH = java.util.Set.of(</span>
-<span class="source-line-no">053</span><span id="line-53">        "of", "to", "in", "is", "it", "at", "by", "or", "if", "on", "as", "an", "be", "do", "no", "so", "up", "we",</span>
-<span class="source-line-no">054</span><span id="line-54">        "vs", "my", "me", "he", "us", "go", "am");</span>
-<span class="source-line-no">055</span><span id="line-55"></span>
-<span class="source-line-no">056</span><span id="line-56">    /** words that are written upright, like in LaTeX: \sin, \cos, \ln ... */</span>
-<span class="source-line-no">057</span><span id="line-57">    private static final java.util.Set&lt;String&gt; OPERATOR_NAMES = java.util.Set.of(</span>
-<span class="source-line-no">058</span><span id="line-58">        "sin", "cos", "tan", "cot", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",</span>
-<span class="source-line-no">059</span><span id="line-59">        "exp", "ln", "log", "lg", "min", "max", "lim", "det", "gcd");</span>
-<span class="source-line-no">060</span><span id="line-60"></span>
-<span class="source-line-no">061</span><span id="line-61">    private LaTeXSvg() {</span>
-<span class="source-line-no">062</span><span id="line-62">    }</span>
+<span class="source-line-no">048</span><span id="line-48">        Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("dots", "…"),</span>
+<span class="source-line-no">049</span><span id="line-49">        Map.entry("vert", "|"), Map.entry("lvert", "|"), Map.entry("rvert", "|"), Map.entry("mid", " | "),</span>
+<span class="source-line-no">050</span><span id="line-50">        Map.entry("Vert", "‖"), Map.entry("lVert", "‖"), Map.entry("rVert", "‖"), Map.entry("|", "‖"),</span>
+<span class="source-line-no">051</span><span id="line-51">        Map.entry("bmod", "mod"), Map.entry("quad", " "), Map.entry(",", " "),</span>
+<span class="source-line-no">052</span><span id="line-52">        Map.entry(" ", " "), Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"));</span>
+<span class="source-line-no">053</span><span id="line-53"></span>
+<span class="source-line-no">054</span><span id="line-54">    /** two-letter English words, upright in a label; any other run of one or two letters is a product: 4ac */</span>
+<span class="source-line-no">055</span><span id="line-55">    private static final java.util.Set&lt;String&gt; ENGLISH = java.util.Set.of(</span>
+<span class="source-line-no">056</span><span id="line-56">        "of", "to", "in", "is", "it", "at", "by", "or", "if", "on", "as", "an", "be", "do", "no", "so", "up", "we",</span>
+<span class="source-line-no">057</span><span id="line-57">        "vs", "my", "me", "he", "us", "go", "am");</span>
+<span class="source-line-no">058</span><span id="line-58"></span>
+<span class="source-line-no">059</span><span id="line-59">    /** words that are written upright, like in LaTeX: \sin, \cos, \ln ... */</span>
+<span class="source-line-no">060</span><span id="line-60">    private static final java.util.Set&lt;String&gt; OPERATOR_NAMES = java.util.Set.of(</span>
+<span class="source-line-no">061</span><span id="line-61">        "sin", "cos", "tan", "cot", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",</span>
+<span class="source-line-no">062</span><span id="line-62">        "exp", "ln", "log", "lg", "min", "max", "lim", "det", "gcd");</span>
 <span class="source-line-no">063</span><span id="line-63"></span>
-<span class="source-line-no">064</span><span id="line-64">    /**</span>
-<span class="source-line-no">065</span><span id="line-65">     * @param latex    a label with LaTeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}</span>
-<span class="source-line-no">066</span><span id="line-66">     * @param x      where the label starts (its middle, its end: after {@code anchor})</span>
-<span class="source-line-no">067</span><span id="line-67">     * @param y      its baseline</span>
-<span class="source-line-no">068</span><span id="line-68">     * @param size   the font size, px</span>
-<span class="source-line-no">069</span><span id="line-69">     * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}</span>
-<span class="source-line-no">070</span><span id="line-70">     * @return SVG {@code &lt;path&gt;} elements (no text, no font): the fill of the default color comes from the parent</span>
-<span class="source-line-no">071</span><span id="line-71">     */</span>
-<span class="source-line-no">072</span><span id="line-72">    public static String toPaths(String latex, double x, double y, double size, String anchor) {</span>
-<span class="source-line-no">073</span><span id="line-73">        return LaTeXLayout.svg(LaTeXLayout.layout(latex, null), x, y, size, anchor);</span>
-<span class="source-line-no">074</span><span id="line-74">    }</span>
-<span class="source-line-no">075</span><span id="line-75"></span>
-<span class="source-line-no">076</span><span id="line-76">    /**</span>
-<span class="source-line-no">077</span><span id="line-77">     * @param latex  a label with LaTeX math</span>
-<span class="source-line-no">078</span><span id="line-78">     * @param size the font size, px</span>
-<span class="source-line-no">079</span><span id="line-79">     * @return its width, px</span>
-<span class="source-line-no">080</span><span id="line-80">     */</span>
-<span class="source-line-no">081</span><span id="line-81">    public static double width(String latex, double size) {</span>
-<span class="source-line-no">082</span><span id="line-82">        return LaTeXLayout.layout(latex, null).w * size;</span>
-<span class="source-line-no">083</span><span id="line-83">    }</span>
-<span class="source-line-no">084</span><span id="line-84"></span>
-<span class="source-line-no">085</span><span id="line-85">    /**</span>
-<span class="source-line-no">086</span><span id="line-86">     * @param text plain text, in any language: no LaTeX in it</span>
-<span class="source-line-no">087</span><span id="line-87">     * @return it, for every output: {@code cu.text('Euler’s number').size(14).bold().paths(75, 84, 'middle')}</span>
-<span class="source-line-no">088</span><span id="line-88">     */</span>
-<span class="source-line-no">089</span><span id="line-89">    public static LaTeX text(String text) {</span>
-<span class="source-line-no">090</span><span id="line-90">        return LaTeX.text(text);</span>
-<span class="source-line-no">091</span><span id="line-91">    }</span>
-<span class="source-line-no">092</span><span id="line-92"></span>
-<span class="source-line-no">093</span><span id="line-93">    /**</span>
-<span class="source-line-no">094</span><span id="line-94">     * @param latex a label with LaTeX math</span>
-<span class="source-line-no">095</span><span id="line-95">     * @return the same label as plain Unicode text (for a {@code &lt;title&gt;} or a width estimate)</span>
-<span class="source-line-no">096</span><span id="line-96">     */</span>
-<span class="source-line-no">097</span><span id="line-97">    public static String toPlain(String latex) {</span>
-<span class="source-line-no">098</span><span id="line-98">        return render(latex, Mode.PLAIN);</span>
-<span class="source-line-no">099</span><span id="line-99">    }</span>
-<span class="source-line-no">100</span><span id="line-100"></span>
-<span class="source-line-no">101</span><span id="line-101">    /** the text forms of a formula: what {@code \sqrt} looks like in each */</span>
-<span class="source-line-no">102</span><span id="line-102">    enum Mode {</span>
-<span class="source-line-no">103</span><span id="line-103">        /** {@code √(1 + x²)}: no bar, any font */</span>
-<span class="source-line-no">104</span><span id="line-104">        PLAIN,</span>
-<span class="source-line-no">105</span><span id="line-105">        /** {@code √1̅ ̅+̅ ̅x̅²̅}: U+0305 COMBINING OVERLINE after every character under the root */</span>
-<span class="source-line-no">106</span><span id="line-106">        OVERLINE,</span>
-<span class="source-line-no">107</span><span id="line-107">        /** {@code √ESC[53m1 + x²ESC[55m}: the terminal draws the bar (SGR 53); colors as 24-bit SGR */</span>
-<span class="source-line-no">108</span><span id="line-108">        ANSI,</span>
-<span class="source-line-no">109</span><span id="line-109">        /** a line of {@code ‾} over the radicand, the formula below */</span>
-<span class="source-line-no">110</span><span id="line-110">        TWO_LINE</span>
-<span class="source-line-no">111</span><span id="line-111">    }</span>
-<span class="source-line-no">112</span><span id="line-112"></span>
-<span class="source-line-no">113</span><span id="line-113">    /** where the radicand of an outer root starts and ends in {@link Mode#TWO_LINE} (private use characters) */</span>
-<span class="source-line-no">114</span><span id="line-114">    private static final char BAR_START = '\uE000';</span>
-<span class="source-line-no">115</span><span id="line-115">    private static final char BAR_END = '\uE001';</span>
-<span class="source-line-no">116</span><span id="line-116">    private static final char OVERLINE = '\u0305';</span>
-<span class="source-line-no">117</span><span id="line-117">    private static final String ESC = "\u001B[";</span>
-<span class="source-line-no">118</span><span id="line-118"></span>
-<span class="source-line-no">119</span><span id="line-119">    /**</span>
-<span class="source-line-no">120</span><span id="line-120">     * @param latex a label with LaTeX math</span>
-<span class="source-line-no">121</span><span id="line-121">     * @param mode  the text form</span>
-<span class="source-line-no">122</span><span id="line-122">     * @return the label as text in that form</span>
-<span class="source-line-no">123</span><span id="line-123">     */</span>
-<span class="source-line-no">124</span><span id="line-124">    static String render(String latex, Mode mode) {</span>
-<span class="source-line-no">125</span><span id="line-125">        StringBuilder out = new StringBuilder();</span>
-<span class="source-line-no">126</span><span id="line-126">        Renderer renderer = new Renderer(latex == null ? "" : latex.replace("$", ""), out, mode);</span>
-<span class="source-line-no">127</span><span id="line-127">        renderer.group(false, 0);</span>
-<span class="source-line-no">128</span><span id="line-128">        String text = out.toString().replaceAll("&lt;[^&gt;]+&gt;", "").replace("\u200B", "")</span>
-<span class="source-line-no">129</span><span id="line-129">            .replace("&amp;lt;", "&lt;").replace("&amp;gt;", "&gt;").replace("&amp;quot;", "\"").replace("&amp;amp;", "&amp;");</span>
-<span class="source-line-no">130</span><span id="line-130">        return mode == Mode.TWO_LINE ? twoLines(text) : text;</span>
-<span class="source-line-no">131</span><span id="line-131">    }</span>
-<span class="source-line-no">132</span><span id="line-132"></span>
-<span class="source-line-no">133</span><span id="line-133">    /** the bar line over the formula line: columns in terminal cells ({@link SvgText#cellWidth(int)}) */</span>
-<span class="source-line-no">134</span><span id="line-134">    private static String twoLines(String marked) {</span>
-<span class="source-line-no">135</span><span id="line-135">        StringBuilder formula = new StringBuilder();</span>
-<span class="source-line-no">136</span><span id="line-136">        StringBuilder bar = new StringBuilder();</span>
-<span class="source-line-no">137</span><span id="line-137">        boolean under = false;</span>
-<span class="source-line-no">138</span><span id="line-138">        boolean any = false;</span>
-<span class="source-line-no">139</span><span id="line-139">        for (int i = 0; i &lt; marked.length(); ) {</span>
-<span class="source-line-no">140</span><span id="line-140">            int cp = marked.codePointAt(i);</span>
-<span class="source-line-no">141</span><span id="line-141">            i += Character.charCount(cp);</span>
-<span class="source-line-no">142</span><span id="line-142">            if (cp == BAR_START || cp == BAR_END) {</span>
-<span class="source-line-no">143</span><span id="line-143">                under = cp == BAR_START;</span>
-<span class="source-line-no">144</span><span id="line-144">                any = true;</span>
-<span class="source-line-no">145</span><span id="line-145">                continue;</span>
-<span class="source-line-no">146</span><span id="line-146">            }</span>
-<span class="source-line-no">147</span><span id="line-147">            formula.appendCodePoint(cp);</span>
-<span class="source-line-no">148</span><span id="line-148">            bar.append((under ? "\u203E" : " ").repeat(SvgText.cellWidth(cp)));</span>
-<span class="source-line-no">149</span><span id="line-149">        }</span>
-<span class="source-line-no">150</span><span id="line-150">        return any ? bar.toString().stripTrailing() + "\n" + formula : formula.toString();</span>
-<span class="source-line-no">151</span><span id="line-151">    }</span>
-<span class="source-line-no">152</span><span id="line-152"></span>
-<span class="source-line-no">153</span><span id="line-153">    /** @return {@code text} with U+0305 after every character that has none yet (combining marks stay with theirs) */</span>
-<span class="source-line-no">154</span><span id="line-154">    private static String overlined(String text) {</span>
-<span class="source-line-no">155</span><span id="line-155">        StringBuilder sb = new StringBuilder();</span>
-<span class="source-line-no">156</span><span id="line-156">        boolean open = false;                                  // a base character without its bar yet</span>
-<span class="source-line-no">157</span><span id="line-157">        for (int i = 0; i &lt; text.length(); ) {</span>
-<span class="source-line-no">158</span><span id="line-158">            int cp = text.codePointAt(i);</span>
-<span class="source-line-no">159</span><span id="line-159">            i += Character.charCount(cp);</span>
-<span class="source-line-no">160</span><span id="line-160">            int type = Character.getType(cp);</span>
-<span class="source-line-no">161</span><span id="line-161">            boolean mark = type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK;</span>
-<span class="source-line-no">162</span><span id="line-162">            if (!mark &amp;&amp; open) {</span>
-<span class="source-line-no">163</span><span id="line-163">                sb.append(OVERLINE);</span>
-<span class="source-line-no">164</span><span id="line-164">            }</span>
-<span class="source-line-no">165</span><span id="line-165">            if (cp == OVERLINE) {</span>
-<span class="source-line-no">166</span><span id="line-166">                open = false;</span>
-<span class="source-line-no">167</span><span id="line-167">            } else if (!mark) {</span>
-<span class="source-line-no">168</span><span id="line-168">                open = true;</span>
-<span class="source-line-no">169</span><span id="line-169">            }</span>
-<span class="source-line-no">170</span><span id="line-170">            sb.appendCodePoint(cp);</span>
-<span class="source-line-no">171</span><span id="line-171">        }</span>
-<span class="source-line-no">172</span><span id="line-172">        if (open) {</span>
-<span class="source-line-no">173</span><span id="line-173">            sb.append(OVERLINE);</span>
+<span class="source-line-no">064</span><span id="line-64">    private LaTeXSvg() {</span>
+<span class="source-line-no">065</span><span id="line-65">    }</span>
+<span class="source-line-no">066</span><span id="line-66"></span>
+<span class="source-line-no">067</span><span id="line-67">    /**</span>
+<span class="source-line-no">068</span><span id="line-68">     * @param latex    a label with LaTeX math, like {@code y = x^2 - 2x - 3} or {@code \alpha_1 \le \frac{\pi}{2}}</span>
+<span class="source-line-no">069</span><span id="line-69">     * @param x      where the label starts (its middle, its end: after {@code anchor})</span>
+<span class="source-line-no">070</span><span id="line-70">     * @param y      its baseline</span>
+<span class="source-line-no">071</span><span id="line-71">     * @param size   the font size, px</span>
+<span class="source-line-no">072</span><span id="line-72">     * @param anchor {@code start}, {@code middle} or {@code end}, like SVG's {@code text-anchor}</span>
+<span class="source-line-no">073</span><span id="line-73">     * @return SVG {@code &lt;path&gt;} elements (no text, no font): the fill of the default color comes from the parent</span>
+<span class="source-line-no">074</span><span id="line-74">     */</span>
+<span class="source-line-no">075</span><span id="line-75">    public static String toPaths(String latex, double x, double y, double size, String anchor) {</span>
+<span class="source-line-no">076</span><span id="line-76">        return LaTeXLayout.svg(LaTeXLayout.layout(latex, null), x, y, size, anchor);</span>
+<span class="source-line-no">077</span><span id="line-77">    }</span>
+<span class="source-line-no">078</span><span id="line-78"></span>
+<span class="source-line-no">079</span><span id="line-79">    /**</span>
+<span class="source-line-no">080</span><span id="line-80">     * @param latex  a label with LaTeX math</span>
+<span class="source-line-no">081</span><span id="line-81">     * @param size the font size, px</span>
+<span class="source-line-no">082</span><span id="line-82">     * @return its width, px</span>
+<span class="source-line-no">083</span><span id="line-83">     */</span>
+<span class="source-line-no">084</span><span id="line-84">    public static double width(String latex, double size) {</span>
+<span class="source-line-no">085</span><span id="line-85">        return LaTeXLayout.layout(latex, null).w * size;</span>
+<span class="source-line-no">086</span><span id="line-86">    }</span>
+<span class="source-line-no">087</span><span id="line-87"></span>
+<span class="source-line-no">088</span><span id="line-88">    /**</span>
+<span class="source-line-no">089</span><span id="line-89">     * @param text plain text, in any language: no LaTeX in it</span>
+<span class="source-line-no">090</span><span id="line-90">     * @return it, for every output: {@code cu.text('Euler’s number').size(14).bold().paths(75, 84, 'middle')}</span>
+<span class="source-line-no">091</span><span id="line-91">     */</span>
+<span class="source-line-no">092</span><span id="line-92">    public static LaTeX text(String text) {</span>
+<span class="source-line-no">093</span><span id="line-93">        return LaTeX.text(text);</span>
+<span class="source-line-no">094</span><span id="line-94">    }</span>
+<span class="source-line-no">095</span><span id="line-95"></span>
+<span class="source-line-no">096</span><span id="line-96">    /**</span>
+<span class="source-line-no">097</span><span id="line-97">     * @param latex a label with LaTeX math</span>
+<span class="source-line-no">098</span><span id="line-98">     * @return the same label as plain Unicode text (for a {@code &lt;title&gt;} or a width estimate)</span>
+<span class="source-line-no">099</span><span id="line-99">     */</span>
+<span class="source-line-no">100</span><span id="line-100">    public static String toPlain(String latex) {</span>
+<span class="source-line-no">101</span><span id="line-101">        return render(latex, Mode.PLAIN);</span>
+<span class="source-line-no">102</span><span id="line-102">    }</span>
+<span class="source-line-no">103</span><span id="line-103"></span>
+<span class="source-line-no">104</span><span id="line-104">    /** the text forms of a formula: what {@code \sqrt} looks like in each */</span>
+<span class="source-line-no">105</span><span id="line-105">    enum Mode {</span>
+<span class="source-line-no">106</span><span id="line-106">        /** {@code √(1 + x²)}: no bar, any font */</span>
+<span class="source-line-no">107</span><span id="line-107">        PLAIN,</span>
+<span class="source-line-no">108</span><span id="line-108">        /** {@code √1̅ ̅+̅ ̅x̅²̅}: U+0305 COMBINING OVERLINE after every character under the root */</span>
+<span class="source-line-no">109</span><span id="line-109">        OVERLINE,</span>
+<span class="source-line-no">110</span><span id="line-110">        /** {@code √ESC[53m1 + x²ESC[55m}: the terminal draws the bar (SGR 53); colors as 24-bit SGR */</span>
+<span class="source-line-no">111</span><span id="line-111">        ANSI,</span>
+<span class="source-line-no">112</span><span id="line-112">        /** a line of {@code ‾} over the radicand, the formula below */</span>
+<span class="source-line-no">113</span><span id="line-113">        TWO_LINE</span>
+<span class="source-line-no">114</span><span id="line-114">    }</span>
+<span class="source-line-no">115</span><span id="line-115"></span>
+<span class="source-line-no">116</span><span id="line-116">    /** where the radicand of an outer root starts and ends in {@link Mode#TWO_LINE} (private use characters) */</span>
+<span class="source-line-no">117</span><span id="line-117">    private static final char BAR_START = '\uE000';</span>
+<span class="source-line-no">118</span><span id="line-118">    private static final char BAR_END = '\uE001';</span>
+<span class="source-line-no">119</span><span id="line-119">    private static final char OVERLINE = '\u0305';</span>
+<span class="source-line-no">120</span><span id="line-120">    private static final String ESC = "\u001B[";</span>
+<span class="source-line-no">121</span><span id="line-121"></span>
+<span class="source-line-no">122</span><span id="line-122">    /**</span>
+<span class="source-line-no">123</span><span id="line-123">     * @param latex a label with LaTeX math</span>
+<span class="source-line-no">124</span><span id="line-124">     * @param mode  the text form</span>
+<span class="source-line-no">125</span><span id="line-125">     * @return the label as text in that form</span>
+<span class="source-line-no">126</span><span id="line-126">     */</span>
+<span class="source-line-no">127</span><span id="line-127">    static String render(String latex, Mode mode) {</span>
+<span class="source-line-no">128</span><span id="line-128">        StringBuilder out = new StringBuilder();</span>
+<span class="source-line-no">129</span><span id="line-129">        Renderer renderer = new Renderer(latex == null ? "" : latex.replace("$", ""), out, mode);</span>
+<span class="source-line-no">130</span><span id="line-130">        renderer.group(false, 0);</span>
+<span class="source-line-no">131</span><span id="line-131">        String text = out.toString().replaceAll("&lt;[^&gt;]+&gt;", "").replace("\u200B", "")</span>
+<span class="source-line-no">132</span><span id="line-132">            .replace("&amp;lt;", "&lt;").replace("&amp;gt;", "&gt;").replace("&amp;quot;", "\"").replace("&amp;amp;", "&amp;");</span>
+<span class="source-line-no">133</span><span id="line-133">        return mode == Mode.TWO_LINE ? twoLines(text) : text;</span>
+<span class="source-line-no">134</span><span id="line-134">    }</span>
+<span class="source-line-no">135</span><span id="line-135"></span>
+<span class="source-line-no">136</span><span id="line-136">    /** the bar line over the formula line: columns in terminal cells ({@link SvgText#cellWidth(int)}) */</span>
+<span class="source-line-no">137</span><span id="line-137">    private static String twoLines(String marked) {</span>
+<span class="source-line-no">138</span><span id="line-138">        StringBuilder formula = new StringBuilder();</span>
+<span class="source-line-no">139</span><span id="line-139">        StringBuilder bar = new StringBuilder();</span>
+<span class="source-line-no">140</span><span id="line-140">        boolean under = false;</span>
+<span class="source-line-no">141</span><span id="line-141">        boolean any = false;</span>
+<span class="source-line-no">142</span><span id="line-142">        for (int i = 0; i &lt; marked.length(); ) {</span>
+<span class="source-line-no">143</span><span id="line-143">            int cp = marked.codePointAt(i);</span>
+<span class="source-line-no">144</span><span id="line-144">            i += Character.charCount(cp);</span>
+<span class="source-line-no">145</span><span id="line-145">            if (cp == BAR_START || cp == BAR_END) {</span>
+<span class="source-line-no">146</span><span id="line-146">                under = cp == BAR_START;</span>
+<span class="source-line-no">147</span><span id="line-147">                any = true;</span>
+<span class="source-line-no">148</span><span id="line-148">                continue;</span>
+<span class="source-line-no">149</span><span id="line-149">            }</span>
+<span class="source-line-no">150</span><span id="line-150">            formula.appendCodePoint(cp);</span>
+<span class="source-line-no">151</span><span id="line-151">            bar.append((under ? "\u203E" : " ").repeat(SvgText.cellWidth(cp)));</span>
+<span class="source-line-no">152</span><span id="line-152">        }</span>
+<span class="source-line-no">153</span><span id="line-153">        return any ? bar.toString().stripTrailing() + "\n" + formula : formula.toString();</span>
+<span class="source-line-no">154</span><span id="line-154">    }</span>
+<span class="source-line-no">155</span><span id="line-155"></span>
+<span class="source-line-no">156</span><span id="line-156">    /** @return {@code text} with U+0305 after every character that has none yet (combining marks stay with theirs) */</span>
+<span class="source-line-no">157</span><span id="line-157">    private static String overlined(String text) {</span>
+<span class="source-line-no">158</span><span id="line-158">        StringBuilder sb = new StringBuilder();</span>
+<span class="source-line-no">159</span><span id="line-159">        boolean open = false;                                  // a base character without its bar yet</span>
+<span class="source-line-no">160</span><span id="line-160">        for (int i = 0; i &lt; text.length(); ) {</span>
+<span class="source-line-no">161</span><span id="line-161">            int cp = text.codePointAt(i);</span>
+<span class="source-line-no">162</span><span id="line-162">            i += Character.charCount(cp);</span>
+<span class="source-line-no">163</span><span id="line-163">            int type = Character.getType(cp);</span>
+<span class="source-line-no">164</span><span id="line-164">            boolean mark = type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK;</span>
+<span class="source-line-no">165</span><span id="line-165">            if (!mark &amp;&amp; open) {</span>
+<span class="source-line-no">166</span><span id="line-166">                sb.append(OVERLINE);</span>
+<span class="source-line-no">167</span><span id="line-167">            }</span>
+<span class="source-line-no">168</span><span id="line-168">            if (cp == OVERLINE) {</span>
+<span class="source-line-no">169</span><span id="line-169">                open = false;</span>
+<span class="source-line-no">170</span><span id="line-170">            } else if (!mark) {</span>
+<span class="source-line-no">171</span><span id="line-171">                open = true;</span>
+<span class="source-line-no">172</span><span id="line-172">            }</span>
+<span class="source-line-no">173</span><span id="line-173">            sb.appendCodePoint(cp);</span>
 <span class="source-line-no">174</span><span id="line-174">        }</span>
-<span class="source-line-no">175</span><span id="line-175">        return sb.toString();</span>
-<span class="source-line-no">176</span><span id="line-176">    }</span>
-<span class="source-line-no">177</span><span id="line-177"></span>
-<span class="source-line-no">178</span><span id="line-178">    /** the eight basic colors of a terminal, for {@code \color{red}} in {@link Mode#ANSI} */</span>
-<span class="source-line-no">179</span><span id="line-179">    private static final java.util.List&lt;String&gt; ANSI_NAMES = java.util.List.of(</span>
-<span class="source-line-no">180</span><span id="line-180">        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white");</span>
-<span class="source-line-no">181</span><span id="line-181"></span>
-<span class="source-line-no">182</span><span id="line-182">    /**</span>
-<span class="source-line-no">183</span><span id="line-183">     * @param color a color of {@code \color{...}}</span>
-<span class="source-line-no">184</span><span id="line-184">     * @return the SGR parameters of that foreground color: 24-bit for C0..C9 and #hex (the same color as the SVG),</span>
-<span class="source-line-no">185</span><span id="line-185">     * 30..37 for the eight basic names; {@code null} for other names (the text keeps the color of the terminal)</span>
-<span class="source-line-no">186</span><span id="line-186">     */</span>
-<span class="source-line-no">187</span><span id="line-187">    static String ansiColor(String color) {</span>
-<span class="source-line-no">188</span><span id="line-188">        String css = cssColor(color);</span>
-<span class="source-line-no">189</span><span id="line-189">        if (css.matches("#[0-9a-fA-F]{6}") || css.matches("#[0-9a-fA-F]{3}")) {</span>
-<span class="source-line-no">190</span><span id="line-190">            String hex = css.length() == 4</span>
-<span class="source-line-no">191</span><span id="line-191">                ? "" + css.charAt(1) + css.charAt(1) + css.charAt(2) + css.charAt(2) + css.charAt(3) + css.charAt(3)</span>
-<span class="source-line-no">192</span><span id="line-192">                : css.substring(1);</span>
-<span class="source-line-no">193</span><span id="line-193">            int rgb = Integer.parseInt(hex, 16);</span>
-<span class="source-line-no">194</span><span id="line-194">            return "38;2;" + (rgb &gt;&gt; 16 &amp; 0xFF) + ";" + (rgb &gt;&gt; 8 &amp; 0xFF) + ";" + (rgb &amp; 0xFF);</span>
-<span class="source-line-no">195</span><span id="line-195">        }</span>
-<span class="source-line-no">196</span><span id="line-196">        int basic = ANSI_NAMES.indexOf(css.toLowerCase(java.util.Locale.ROOT));</span>
-<span class="source-line-no">197</span><span id="line-197">        return basic &lt; 0 ? null : String.valueOf(30 + basic);</span>
-<span class="source-line-no">198</span><span id="line-198">    }</span>
-<span class="source-line-no">199</span><span id="line-199"></span>
-<span class="source-line-no">200</span><span id="line-200">    /**</span>
-<span class="source-line-no">201</span><span id="line-201">     * @param texts     labels with LaTeX math, like the lines of a caption</span>
-<span class="source-line-no">202</span><span id="line-202">     * @param separator what goes between them</span>
-<span class="source-line-no">203</span><span id="line-203">     * @return the labels as plain Unicode text, joined</span>
-<span class="source-line-no">204</span><span id="line-204">     */</span>
-<span class="source-line-no">205</span><span id="line-205">    public static String toPlain(java.util.Collection&lt;?&gt; texts, String separator) {</span>
-<span class="source-line-no">206</span><span id="line-206">        return texts.stream().map(t -&gt; toPlain(String.valueOf(t)))</span>
-<span class="source-line-no">207</span><span id="line-207">            .collect(java.util.stream.Collectors.joining(separator));</span>
-<span class="source-line-no">208</span><span id="line-208">    }</span>
-<span class="source-line-no">209</span><span id="line-209"></span>
-<span class="source-line-no">210</span><span id="line-210">    private static final String PLAIN = "0123456789+\u2212=()ni";</span>
-<span class="source-line-no">211</span><span id="line-211">    private static final String SUPER = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207C\u207D\u207E\u207F\u2071";</span>
-<span class="source-line-no">212</span><span id="line-212">    private static final String SUB = "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208C\u208D\u208E";</span>
-<span class="source-line-no">213</span><span id="line-213"></span>
-<span class="source-line-no">214</span><span id="line-214">    /**</span>
-<span class="source-line-no">215</span><span id="line-215">     * @param color a CSS color name, {@code #hex}, or matplotlib's {@code C0 ... C9}</span>
-<span class="source-line-no">216</span><span id="line-216">     * @return the color for SVG and CSS</span>
-<span class="source-line-no">217</span><span id="line-217">     * @throws IllegalArgumentException for anything that is not a color</span>
-<span class="source-line-no">218</span><span id="line-218">     */</span>
-<span class="source-line-no">219</span><span id="line-219">    public static String cssColor(String color) {</span>
-<span class="source-line-no">220</span><span id="line-220">        String c = color == null ? "" : color.strip();</span>
-<span class="source-line-no">221</span><span id="line-221">        if (c.matches("C[0-9]")) {</span>
-<span class="source-line-no">222</span><span id="line-222">            return CuPlot.COLORS.get(c.charAt(1) - '0');</span>
-<span class="source-line-no">223</span><span id="line-223">        }</span>
-<span class="source-line-no">224</span><span id="line-224">        if (!COLOR.matcher(c).matches()) {</span>
-<span class="source-line-no">225</span><span id="line-225">            throw new IllegalArgumentException("'" + color + "' is not a color: use a CSS name, #hex, or C0 ... C9");</span>
+<span class="source-line-no">175</span><span id="line-175">        if (open) {</span>
+<span class="source-line-no">176</span><span id="line-176">            sb.append(OVERLINE);</span>
+<span class="source-line-no">177</span><span id="line-177">        }</span>
+<span class="source-line-no">178</span><span id="line-178">        return sb.toString();</span>
+<span class="source-line-no">179</span><span id="line-179">    }</span>
+<span class="source-line-no">180</span><span id="line-180"></span>
+<span class="source-line-no">181</span><span id="line-181">    /** the eight basic colors of a terminal, for {@code \color{red}} in {@link Mode#ANSI} */</span>
+<span class="source-line-no">182</span><span id="line-182">    private static final java.util.List&lt;String&gt; ANSI_NAMES = java.util.List.of(</span>
+<span class="source-line-no">183</span><span id="line-183">        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white");</span>
+<span class="source-line-no">184</span><span id="line-184"></span>
+<span class="source-line-no">185</span><span id="line-185">    /**</span>
+<span class="source-line-no">186</span><span id="line-186">     * @param color a color of {@code \color{...}}</span>
+<span class="source-line-no">187</span><span id="line-187">     * @return the SGR parameters of that foreground color: 24-bit for C0..C9 and #hex (the same color as the SVG),</span>
+<span class="source-line-no">188</span><span id="line-188">     * 30..37 for the eight basic names; {@code null} for other names (the text keeps the color of the terminal)</span>
+<span class="source-line-no">189</span><span id="line-189">     */</span>
+<span class="source-line-no">190</span><span id="line-190">    static String ansiColor(String color) {</span>
+<span class="source-line-no">191</span><span id="line-191">        String css = cssColor(color);</span>
+<span class="source-line-no">192</span><span id="line-192">        if (css.matches("#[0-9a-fA-F]{6}") || css.matches("#[0-9a-fA-F]{3}")) {</span>
+<span class="source-line-no">193</span><span id="line-193">            String hex = css.length() == 4</span>
+<span class="source-line-no">194</span><span id="line-194">                ? "" + css.charAt(1) + css.charAt(1) + css.charAt(2) + css.charAt(2) + css.charAt(3) + css.charAt(3)</span>
+<span class="source-line-no">195</span><span id="line-195">                : css.substring(1);</span>
+<span class="source-line-no">196</span><span id="line-196">            int rgb = Integer.parseInt(hex, 16);</span>
+<span class="source-line-no">197</span><span id="line-197">            return "38;2;" + (rgb &gt;&gt; 16 &amp; 0xFF) + ";" + (rgb &gt;&gt; 8 &amp; 0xFF) + ";" + (rgb &amp; 0xFF);</span>
+<span class="source-line-no">198</span><span id="line-198">        }</span>
+<span class="source-line-no">199</span><span id="line-199">        int basic = ANSI_NAMES.indexOf(css.toLowerCase(java.util.Locale.ROOT));</span>
+<span class="source-line-no">200</span><span id="line-200">        return basic &lt; 0 ? null : String.valueOf(30 + basic);</span>
+<span class="source-line-no">201</span><span id="line-201">    }</span>
+<span class="source-line-no">202</span><span id="line-202"></span>
+<span class="source-line-no">203</span><span id="line-203">    /**</span>
+<span class="source-line-no">204</span><span id="line-204">     * @param texts     labels with LaTeX math, like the lines of a caption</span>
+<span class="source-line-no">205</span><span id="line-205">     * @param separator what goes between them</span>
+<span class="source-line-no">206</span><span id="line-206">     * @return the labels as plain Unicode text, joined</span>
+<span class="source-line-no">207</span><span id="line-207">     */</span>
+<span class="source-line-no">208</span><span id="line-208">    public static String toPlain(java.util.Collection&lt;?&gt; texts, String separator) {</span>
+<span class="source-line-no">209</span><span id="line-209">        return texts.stream().map(t -&gt; toPlain(String.valueOf(t)))</span>
+<span class="source-line-no">210</span><span id="line-210">            .collect(java.util.stream.Collectors.joining(separator));</span>
+<span class="source-line-no">211</span><span id="line-211">    }</span>
+<span class="source-line-no">212</span><span id="line-212"></span>
+<span class="source-line-no">213</span><span id="line-213">    private static final String PLAIN = "0123456789+\u2212=()ni";</span>
+<span class="source-line-no">214</span><span id="line-214">    private static final String SUPER = "\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207C\u207D\u207E\u207F\u2071";</span>
+<span class="source-line-no">215</span><span id="line-215">    private static final String SUB = "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208C\u208D\u208E";</span>
+<span class="source-line-no">216</span><span id="line-216"></span>
+<span class="source-line-no">217</span><span id="line-217">    /**</span>
+<span class="source-line-no">218</span><span id="line-218">     * @param color a CSS color name, {@code #hex}, or matplotlib's {@code C0 ... C9}</span>
+<span class="source-line-no">219</span><span id="line-219">     * @return the color for SVG and CSS</span>
+<span class="source-line-no">220</span><span id="line-220">     * @throws IllegalArgumentException for anything that is not a color</span>
+<span class="source-line-no">221</span><span id="line-221">     */</span>
+<span class="source-line-no">222</span><span id="line-222">    public static String cssColor(String color) {</span>
+<span class="source-line-no">223</span><span id="line-223">        String c = color == null ? "" : color.strip();</span>
+<span class="source-line-no">224</span><span id="line-224">        if (c.matches("C[0-9]")) {</span>
+<span class="source-line-no">225</span><span id="line-225">            return CuPlot.COLORS.get(c.charAt(1) - '0');</span>
 <span class="source-line-no">226</span><span id="line-226">        }</span>
-<span class="source-line-no">227</span><span id="line-227">        return c;</span>
-<span class="source-line-no">228</span><span id="line-228">    }</span>
-<span class="source-line-no">229</span><span id="line-229"></span>
-<span class="source-line-no">230</span><span id="line-230">    /**</span>
-<span class="source-line-no">231</span><span id="line-231">     * @param latex LaTeX math as this class takes it</span>
-<span class="source-line-no">232</span><span id="line-232">     * @return the same LaTeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}</span>
-<span class="source-line-no">233</span><span id="line-233">     */</span>
-<span class="source-line-no">234</span><span id="line-234">    public static String mathJax(String latex) {</span>
-<span class="source-line-no">235</span><span id="line-235">        return java.util.regex.Pattern.compile("\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}").matcher(latex == null ? "" : latex)</span>
-<span class="source-line-no">236</span><span id="line-236">            .replaceAll(m -&gt; java.util.regex.Matcher.quoteReplacement("\\" + m.group(1) + "{" + cssColor(m.group(2)) + "}"));</span>
-<span class="source-line-no">237</span><span id="line-237">    }</span>
-<span class="source-line-no">238</span><span id="line-238"></span>
-<span class="source-line-no">239</span><span id="line-239">    /**</span>
-<span class="source-line-no">240</span><span id="line-240">     * @param latex a formula in LaTeX</span>
-<span class="source-line-no">241</span><span id="line-241">     * @return the formula for every output: {@code cu.latex(f).svg()}, {@code .md()}, {@code .html()}, plain text</span>
-<span class="source-line-no">242</span><span id="line-242">     */</span>
-<span class="source-line-no">243</span><span id="line-243">    public static LaTeX latex(String latex) {</span>
-<span class="source-line-no">244</span><span id="line-244">        return LaTeX.of(latex);</span>
-<span class="source-line-no">245</span><span id="line-245">    }</span>
-<span class="source-line-no">246</span><span id="line-246"></span>
-<span class="source-line-no">247</span><span id="line-247">    /**</span>
-<span class="source-line-no">248</span><span id="line-248">     * @param color a CSS color, {@code #hex} or {@code C0 ... C9}</span>
-<span class="source-line-no">249</span><span id="line-249">     * @param latex   LaTeX math</span>
-<span class="source-line-no">250</span><span id="line-250">     * @return {@code \color{#hex}{latex}}, for templates (expression strings cannot hold a backslash command)</span>
-<span class="source-line-no">251</span><span id="line-251">     */</span>
-<span class="source-line-no">252</span><span id="line-252">    public static String colored(String color, String latex) {</span>
-<span class="source-line-no">253</span><span id="line-253">        return "\\color{" + cssColor(color) + "}{" + latex + "}";</span>
-<span class="source-line-no">254</span><span id="line-254">    }</span>
-<span class="source-line-no">255</span><span id="line-255"></span>
-<span class="source-line-no">256</span><span id="line-256">    /**</span>
-<span class="source-line-no">257</span><span id="line-257">     * @param text any text</span>
-<span class="source-line-no">258</span><span id="line-258">     * @return the text escaped for SVG/XML content and attributes</span>
-<span class="source-line-no">259</span><span id="line-259">     */</span>
-<span class="source-line-no">260</span><span id="line-260">    public static String escape(String text) {</span>
-<span class="source-line-no">261</span><span id="line-261">        StringBuilder sb = new StringBuilder();</span>
-<span class="source-line-no">262</span><span id="line-262">        for (char c : text.toCharArray()) {</span>
-<span class="source-line-no">263</span><span id="line-263">            switch (c) {</span>
-<span class="source-line-no">264</span><span id="line-264">                case '&lt;' -&gt; sb.append("&amp;lt;");</span>
-<span class="source-line-no">265</span><span id="line-265">                case '&gt;' -&gt; sb.append("&amp;gt;");</span>
-<span class="source-line-no">266</span><span id="line-266">                case '&amp;' -&gt; sb.append("&amp;amp;");</span>
-<span class="source-line-no">267</span><span id="line-267">                case '"' -&gt; sb.append("&amp;quot;");</span>
-<span class="source-line-no">268</span><span id="line-268">                default -&gt; sb.append(c);</span>
-<span class="source-line-no">269</span><span id="line-269">            }</span>
-<span class="source-line-no">270</span><span id="line-270">        }</span>
-<span class="source-line-no">271</span><span id="line-271">        return sb.toString();</span>
-<span class="source-line-no">272</span><span id="line-272">    }</span>
-<span class="source-line-no">273</span><span id="line-273"></span>
-<span class="source-line-no">274</span><span id="line-274">    // --------------------------------------------------------------------------------------------</span>
-<span class="source-line-no">275</span><span id="line-275"></span>
-<span class="source-line-no">276</span><span id="line-276">    /** LaTeX as plain Unicode text: x², α₁, 1/(1 + e^(−x)) */</span>
-<span class="source-line-no">277</span><span id="line-277">    private static final class Renderer {</span>
-<span class="source-line-no">278</span><span id="line-278">        private final String src;</span>
-<span class="source-line-no">279</span><span id="line-279">        private final StringBuilder out;</span>
-<span class="source-line-no">280</span><span id="line-280">        private final Mode mode;</span>
-<span class="source-line-no">281</span><span id="line-281">        private int pos;</span>
-<span class="source-line-no">282</span><span id="line-282">        /** how many roots are open: only the outermost draws its bar ({@link Mode#ANSI}, {@link Mode#TWO_LINE}) */</span>
-<span class="source-line-no">283</span><span id="line-283">        private int roots;</span>
-<span class="source-line-no">284</span><span id="line-284">        /** the SGR colors that are open in {@link Mode#ANSI}, innermost last */</span>
-<span class="source-line-no">285</span><span id="line-285">        private final java.util.Deque&lt;String&gt; colors = new java.util.ArrayDeque&lt;&gt;();</span>
-<span class="source-line-no">286</span><span id="line-286"></span>
-<span class="source-line-no">287</span><span id="line-287">        Renderer(String src, StringBuilder out, Mode mode) {</span>
-<span class="source-line-no">288</span><span id="line-288">            this.src = src;</span>
-<span class="source-line-no">289</span><span id="line-289">            this.out = out;</span>
-<span class="source-line-no">290</span><span id="line-290">            this.mode = mode;</span>
-<span class="source-line-no">291</span><span id="line-291">        }</span>
-<span class="source-line-no">292</span><span id="line-292"></span>
-<span class="source-line-no">293</span><span id="line-293">        /** appends text (escaped) */</span>
-<span class="source-line-no">294</span><span id="line-294">        private void emit(String text) {</span>
-<span class="source-line-no">295</span><span id="line-295">            out.append(text);</span>
-<span class="source-line-no">296</span><span id="line-296">        }</span>
-<span class="source-line-no">297</span><span id="line-297"></span>
-<span class="source-line-no">298</span><span id="line-298">        /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */</span>
-<span class="source-line-no">299</span><span id="line-299">        void group(boolean inBraces, int level) {</span>
-<span class="source-line-no">300</span><span id="line-300">            while (pos &lt; src.length()) {</span>
-<span class="source-line-no">301</span><span id="line-301">                char c = src.charAt(pos);</span>
-<span class="source-line-no">302</span><span id="line-302">                if (c == '}' &amp;&amp; inBraces) {</span>
-<span class="source-line-no">303</span><span id="line-303">                    pos++;</span>
-<span class="source-line-no">304</span><span id="line-304">                    return;</span>
-<span class="source-line-no">305</span><span id="line-305">                }</span>
-<span class="source-line-no">306</span><span id="line-306">                if (c == '{') {</span>
-<span class="source-line-no">307</span><span id="line-307">                    pos++;</span>
-<span class="source-line-no">308</span><span id="line-308">                    group(true, level);</span>
-<span class="source-line-no">309</span><span id="line-309">                } else if (c == '^' || c == '_') {</span>
+<span class="source-line-no">227</span><span id="line-227">        if (!COLOR.matcher(c).matches()) {</span>
+<span class="source-line-no">228</span><span id="line-228">            throw new IllegalArgumentException("'" + color + "' is not a color: use a CSS name, #hex, or C0 ... C9");</span>
+<span class="source-line-no">229</span><span id="line-229">        }</span>
+<span class="source-line-no">230</span><span id="line-230">        return c;</span>
+<span class="source-line-no">231</span><span id="line-231">    }</span>
+<span class="source-line-no">232</span><span id="line-232"></span>
+<span class="source-line-no">233</span><span id="line-233">    /**</span>
+<span class="source-line-no">234</span><span id="line-234">     * @param latex LaTeX math as this class takes it</span>
+<span class="source-line-no">235</span><span id="line-235">     * @return the same LaTeX for MathJax and KaTeX (GitHub Markdown, HTML pages): matplotlib colors become {@code #hex}</span>
+<span class="source-line-no">236</span><span id="line-236">     */</span>
+<span class="source-line-no">237</span><span id="line-237">    public static String mathJax(String latex) {</span>
+<span class="source-line-no">238</span><span id="line-238">        return java.util.regex.Pattern.compile("\\\\(color|textcolor)\\{\\s*(C[0-9])\\s*}").matcher(latex == null ? "" : latex)</span>
+<span class="source-line-no">239</span><span id="line-239">            .replaceAll(m -&gt; java.util.regex.Matcher.quoteReplacement("\\" + m.group(1) + "{" + cssColor(m.group(2)) + "}"));</span>
+<span class="source-line-no">240</span><span id="line-240">    }</span>
+<span class="source-line-no">241</span><span id="line-241"></span>
+<span class="source-line-no">242</span><span id="line-242">    /**</span>
+<span class="source-line-no">243</span><span id="line-243">     * @param latex a formula in LaTeX</span>
+<span class="source-line-no">244</span><span id="line-244">     * @return the formula for every output: {@code cu.latex(f).svg()}, {@code .md()}, {@code .html()}, plain text</span>
+<span class="source-line-no">245</span><span id="line-245">     */</span>
+<span class="source-line-no">246</span><span id="line-246">    public static LaTeX latex(String latex) {</span>
+<span class="source-line-no">247</span><span id="line-247">        return LaTeX.of(latex);</span>
+<span class="source-line-no">248</span><span id="line-248">    }</span>
+<span class="source-line-no">249</span><span id="line-249"></span>
+<span class="source-line-no">250</span><span id="line-250">    /**</span>
+<span class="source-line-no">251</span><span id="line-251">     * @param color a CSS color, {@code #hex} or {@code C0 ... C9}</span>
+<span class="source-line-no">252</span><span id="line-252">     * @param latex   LaTeX math</span>
+<span class="source-line-no">253</span><span id="line-253">     * @return {@code \color{#hex}{latex}}, for templates (expression strings cannot hold a backslash command)</span>
+<span class="source-line-no">254</span><span id="line-254">     */</span>
+<span class="source-line-no">255</span><span id="line-255">    public static String colored(String color, String latex) {</span>
+<span class="source-line-no">256</span><span id="line-256">        return "\\color{" + cssColor(color) + "}{" + latex + "}";</span>
+<span class="source-line-no">257</span><span id="line-257">    }</span>
+<span class="source-line-no">258</span><span id="line-258"></span>
+<span class="source-line-no">259</span><span id="line-259">    /**</span>
+<span class="source-line-no">260</span><span id="line-260">     * @param text any text</span>
+<span class="source-line-no">261</span><span id="line-261">     * @return the text escaped for SVG/XML content and attributes</span>
+<span class="source-line-no">262</span><span id="line-262">     */</span>
+<span class="source-line-no">263</span><span id="line-263">    public static String escape(String text) {</span>
+<span class="source-line-no">264</span><span id="line-264">        StringBuilder sb = new StringBuilder();</span>
+<span class="source-line-no">265</span><span id="line-265">        for (char c : text.toCharArray()) {</span>
+<span class="source-line-no">266</span><span id="line-266">            switch (c) {</span>
+<span class="source-line-no">267</span><span id="line-267">                case '&lt;' -&gt; sb.append("&amp;lt;");</span>
+<span class="source-line-no">268</span><span id="line-268">                case '&gt;' -&gt; sb.append("&amp;gt;");</span>
+<span class="source-line-no">269</span><span id="line-269">                case '&amp;' -&gt; sb.append("&amp;amp;");</span>
+<span class="source-line-no">270</span><span id="line-270">                case '"' -&gt; sb.append("&amp;quot;");</span>
+<span class="source-line-no">271</span><span id="line-271">                default -&gt; sb.append(c);</span>
+<span class="source-line-no">272</span><span id="line-272">            }</span>
+<span class="source-line-no">273</span><span id="line-273">        }</span>
+<span class="source-line-no">274</span><span id="line-274">        return sb.toString();</span>
+<span class="source-line-no">275</span><span id="line-275">    }</span>
+<span class="source-line-no">276</span><span id="line-276"></span>
+<span class="source-line-no">277</span><span id="line-277">    // --------------------------------------------------------------------------------------------</span>
+<span class="source-line-no">278</span><span id="line-278"></span>
+<span class="source-line-no">279</span><span id="line-279">    /** LaTeX as plain Unicode text: x², α₁, 1/(1 + e^(−x)) */</span>
+<span class="source-line-no">280</span><span id="line-280">    private static final class Renderer {</span>
+<span class="source-line-no">281</span><span id="line-281">        private final String src;</span>
+<span class="source-line-no">282</span><span id="line-282">        private final StringBuilder out;</span>
+<span class="source-line-no">283</span><span id="line-283">        private final Mode mode;</span>
+<span class="source-line-no">284</span><span id="line-284">        private int pos;</span>
+<span class="source-line-no">285</span><span id="line-285">        /** how many roots are open: only the outermost draws its bar ({@link Mode#ANSI}, {@link Mode#TWO_LINE}) */</span>
+<span class="source-line-no">286</span><span id="line-286">        private int roots;</span>
+<span class="source-line-no">287</span><span id="line-287">        /** the SGR colors that are open in {@link Mode#ANSI}, innermost last */</span>
+<span class="source-line-no">288</span><span id="line-288">        private final java.util.Deque&lt;String&gt; colors = new java.util.ArrayDeque&lt;&gt;();</span>
+<span class="source-line-no">289</span><span id="line-289"></span>
+<span class="source-line-no">290</span><span id="line-290">        Renderer(String src, StringBuilder out, Mode mode) {</span>
+<span class="source-line-no">291</span><span id="line-291">            this.src = src;</span>
+<span class="source-line-no">292</span><span id="line-292">            this.out = out;</span>
+<span class="source-line-no">293</span><span id="line-293">            this.mode = mode;</span>
+<span class="source-line-no">294</span><span id="line-294">        }</span>
+<span class="source-line-no">295</span><span id="line-295"></span>
+<span class="source-line-no">296</span><span id="line-296">        /** appends text (escaped) */</span>
+<span class="source-line-no">297</span><span id="line-297">        private void emit(String text) {</span>
+<span class="source-line-no">298</span><span id="line-298">            out.append(text);</span>
+<span class="source-line-no">299</span><span id="line-299">        }</span>
+<span class="source-line-no">300</span><span id="line-300"></span>
+<span class="source-line-no">301</span><span id="line-301">        /** renders until the end, or until '}' when {@code inBraces}; {@code level} is the script depth */</span>
+<span class="source-line-no">302</span><span id="line-302">        void group(boolean inBraces, int level) {</span>
+<span class="source-line-no">303</span><span id="line-303">            while (pos &lt; src.length()) {</span>
+<span class="source-line-no">304</span><span id="line-304">                char c = src.charAt(pos);</span>
+<span class="source-line-no">305</span><span id="line-305">                if (c == '}' &amp;&amp; inBraces) {</span>
+<span class="source-line-no">306</span><span id="line-306">                    pos++;</span>
+<span class="source-line-no">307</span><span id="line-307">                    return;</span>
+<span class="source-line-no">308</span><span id="line-308">                }</span>
+<span class="source-line-no">309</span><span id="line-309">                if (c == '{') {</span>
 <span class="source-line-no">310</span><span id="line-310">                    pos++;</span>
-<span class="source-line-no">311</span><span id="line-311">                    script(c == '^', level);</span>
-<span class="source-line-no">312</span><span id="line-312">                } else if (c == '\\') {</span>
-<span class="source-line-no">313</span><span id="line-313">                    command(level);</span>
-<span class="source-line-no">314</span><span id="line-314">                } else if (Character.isLetter(c)) {</span>
-<span class="source-line-no">315</span><span id="line-315">                    int start = pos;</span>
-<span class="source-line-no">316</span><span id="line-316">                    while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
-<span class="source-line-no">317</span><span id="line-317">                        pos++;</span>
-<span class="source-line-no">318</span><span id="line-318">                    }</span>
-<span class="source-line-no">319</span><span id="line-319">                    String word = src.substring(start, pos);</span>
-<span class="source-line-no">320</span><span id="line-320">                    if (OPERATOR_NAMES.contains(word) || word.length() &gt; 2 || ENGLISH.contains(word.toLowerCase())) {</span>
-<span class="source-line-no">321</span><span id="line-321">                        emit(escape(word));                             // sin, cos, words: upright</span>
-<span class="source-line-no">322</span><span id="line-322">                    } else {</span>
-<span class="source-line-no">323</span><span id="line-323">                        emit(escape(word));                             // x, ac, dx</span>
-<span class="source-line-no">324</span><span id="line-324">                    }</span>
-<span class="source-line-no">325</span><span id="line-325">                } else {</span>
-<span class="source-line-no">326</span><span id="line-326">                    pos++;</span>
-<span class="source-line-no">327</span><span id="line-327">                    emit(switch (c) {</span>
-<span class="source-line-no">328</span><span id="line-328">                        case '-' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
-<span class="source-line-no">329</span><span id="line-329">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? "-" : "−";   // log-normal keeps its hyphen</span>
-<span class="source-line-no">330</span><span id="line-330">                        case '*' -&gt; "·";</span>
-<span class="source-line-no">331</span><span id="line-331">                        case '\'' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
-<span class="source-line-no">332</span><span id="line-332">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? "’" : "′";   // Euler's, but f'</span>
-<span class="source-line-no">333</span><span id="line-333">                        default -&gt; escape(String.valueOf(c));</span>
-<span class="source-line-no">334</span><span id="line-334">                    });</span>
-<span class="source-line-no">335</span><span id="line-335">                }</span>
-<span class="source-line-no">336</span><span id="line-336">            }</span>
-<span class="source-line-no">337</span><span id="line-337">        }</span>
-<span class="source-line-no">338</span><span id="line-338"></span>
-<span class="source-line-no">339</span><span id="line-339">        private void plainScript(boolean sup, int level) {</span>
-<span class="source-line-no">340</span><span id="line-340">            int mark = out.length();</span>
-<span class="source-line-no">341</span><span id="line-341">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="source-line-no">342</span><span id="line-342">                pos++;</span>
-<span class="source-line-no">343</span><span id="line-343">                group(true, level + 1);</span>
-<span class="source-line-no">344</span><span id="line-344">            } else if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '\\') {</span>
-<span class="source-line-no">345</span><span id="line-345">                command(level + 1);</span>
-<span class="source-line-no">346</span><span id="line-346">            } else if (pos &lt; src.length()) {</span>
-<span class="source-line-no">347</span><span id="line-347">                char c = src.charAt(pos++);</span>
-<span class="source-line-no">348</span><span id="line-348">                out.append(c == '-' ? "\u2212" : escape(String.valueOf(c)));</span>
-<span class="source-line-no">349</span><span id="line-349">            }</span>
-<span class="source-line-no">350</span><span id="line-350">            String inner = out.substring(mark).replaceAll("&lt;[^&gt;]+&gt;", "");</span>
-<span class="source-line-no">351</span><span id="line-351">            String table = sup ? SUPER : SUB;</span>
-<span class="source-line-no">352</span><span id="line-352">            StringBuilder mapped = new StringBuilder();</span>
-<span class="source-line-no">353</span><span id="line-353">            int shown = 0;                                       // the characters, not the colors, bars and marks</span>
-<span class="source-line-no">354</span><span id="line-354">            boolean fits = true;</span>
-<span class="source-line-no">355</span><span id="line-355">            for (int k = 0; k &lt; inner.length(); k++) {</span>
-<span class="source-line-no">356</span><span id="line-356">                char c = inner.charAt(k);</span>
-<span class="source-line-no">357</span><span id="line-357">                if (c == '\u001B') {                             // SGR of ansi(): kept as it is</span>
-<span class="source-line-no">358</span><span id="line-358">                    int end = inner.indexOf('m', k);</span>
-<span class="source-line-no">359</span><span id="line-359">                    end = end &lt; 0 ? inner.length() - 1 : end;</span>
-<span class="source-line-no">360</span><span id="line-360">                    mapped.append(inner, k, end + 1);</span>
-<span class="source-line-no">361</span><span id="line-361">                    k = end;</span>
-<span class="source-line-no">362</span><span id="line-362">                    continue;</span>
-<span class="source-line-no">363</span><span id="line-363">                }</span>
-<span class="source-line-no">364</span><span id="line-364">                if (c == OVERLINE || c == BAR_START || c == BAR_END) {</span>
-<span class="source-line-no">365</span><span id="line-365">                    mapped.append(c);</span>
-<span class="source-line-no">366</span><span id="line-366">                    continue;</span>
-<span class="source-line-no">367</span><span id="line-367">                }</span>
-<span class="source-line-no">368</span><span id="line-368">                shown++;</span>
-<span class="source-line-no">369</span><span id="line-369">                int i = PLAIN.indexOf(c);</span>
-<span class="source-line-no">370</span><span id="line-370">                if (i &lt; 0 || i &gt;= table.length()) {</span>
-<span class="source-line-no">371</span><span id="line-371">                    fits = false;</span>
-<span class="source-line-no">372</span><span id="line-372">                } else {</span>
-<span class="source-line-no">373</span><span id="line-373">                    mapped.append(table.charAt(i));</span>
-<span class="source-line-no">374</span><span id="line-374">                }</span>
-<span class="source-line-no">375</span><span id="line-375">            }</span>
-<span class="source-line-no">376</span><span id="line-376">            out.setLength(mark);</span>
-<span class="source-line-no">377</span><span id="line-377">            if (fits) {</span>
-<span class="source-line-no">378</span><span id="line-378">                out.append(mapped);                                  // x², e⁻ⁿ, a₁</span>
-<span class="source-line-no">379</span><span id="line-379">            } else {</span>
-<span class="source-line-no">380</span><span id="line-380">                out.append(sup ? '^' : '_').append(shown == 1 ? inner : "(" + inner + ")");</span>
-<span class="source-line-no">381</span><span id="line-381">            }</span>
-<span class="source-line-no">382</span><span id="line-382">        }</span>
-<span class="source-line-no">383</span><span id="line-383"></span>
-<span class="source-line-no">384</span><span id="line-384">        private void script(boolean sup, int level) {</span>
-<span class="source-line-no">385</span><span id="line-385">            plainScript(sup, level);</span>
-<span class="source-line-no">386</span><span id="line-386">        }</span>
-<span class="source-line-no">387</span><span id="line-387"></span>
-<span class="source-line-no">388</span><span id="line-388">        private void command(int level) {</span>
-<span class="source-line-no">389</span><span id="line-389">            pos++; // backslash</span>
-<span class="source-line-no">390</span><span id="line-390">            int start = pos;</span>
-<span class="source-line-no">391</span><span id="line-391">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
-<span class="source-line-no">392</span><span id="line-392">                pos++;                                              // \, \{ \} \% ...</span>
-<span class="source-line-no">393</span><span id="line-393">            } else {</span>
-<span class="source-line-no">394</span><span id="line-394">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
-<span class="source-line-no">395</span><span id="line-395">                    pos++;</span>
-<span class="source-line-no">396</span><span id="line-396">                }</span>
-<span class="source-line-no">397</span><span id="line-397">            }</span>
-<span class="source-line-no">398</span><span id="line-398">            String name = src.substring(start, pos);</span>
-<span class="source-line-no">399</span><span id="line-399">            switch (name) {</span>
-<span class="source-line-no">400</span><span id="line-400">                case "frac" -&gt; {</span>
-<span class="source-line-no">401</span><span id="line-401">                    // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)</span>
-<span class="source-line-no">402</span><span id="line-402">                    fracPart(level);</span>
-<span class="source-line-no">403</span><span id="line-403">                    emit("/");                                       // the fraction slash is missing in many fonts</span>
-<span class="source-line-no">404</span><span id="line-404">                    fracPart(level);</span>
-<span class="source-line-no">405</span><span id="line-405">                }</span>
-<span class="source-line-no">406</span><span id="line-406">                case "color", "textcolor" -&gt; {</span>
-<span class="source-line-no">407</span><span id="line-407">                    String color = rawBraced();</span>
-<span class="source-line-no">408</span><span id="line-408">                    cssColor(color);                                // a wrong color is an error in every output</span>
-<span class="source-line-no">409</span><span id="line-409">                    String sgr = mode == Mode.ANSI ? ansiColor(color) : null;</span>
-<span class="source-line-no">410</span><span id="line-410">                    if (sgr == null) {</span>
-<span class="source-line-no">411</span><span id="line-411">                        braced(level);</span>
-<span class="source-line-no">412</span><span id="line-412">                    } else {</span>
-<span class="source-line-no">413</span><span id="line-413">                        emit(ESC + sgr + "m");</span>
-<span class="source-line-no">414</span><span id="line-414">                        colors.push(sgr);</span>
-<span class="source-line-no">415</span><span id="line-415">                        braced(level);</span>
-<span class="source-line-no">416</span><span id="line-416">                        colors.pop();</span>
-<span class="source-line-no">417</span><span id="line-417">                        emit(ESC + (colors.isEmpty() ? "39" : colors.peek()) + "m");   // back to the outer color</span>
-<span class="source-line-no">418</span><span id="line-418">                    }</span>
-<span class="source-line-no">419</span><span id="line-419">                }</span>
-<span class="source-line-no">420</span><span id="line-420">                case "sqrt" -&gt; {</span>
-<span class="source-line-no">421</span><span id="line-421">                    // \sqrt[3]{x} is ∛x, \sqrt[4]{x} is ∜x, \sqrt[5]{x} is ⁵√x, in every mode</span>
-<span class="source-line-no">422</span><span id="line-422">                    emit(radicalSign(rawBracket()));</span>
-<span class="source-line-no">423</span><span id="line-423">                    switch (mode) {</span>
-<span class="source-line-no">424</span><span id="line-424">                        // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere</span>
-<span class="source-line-no">425</span><span id="line-425">                        case PLAIN -&gt; fracPart(level);</span>
-<span class="source-line-no">426</span><span id="line-426">                        case OVERLINE -&gt; {                         // the inner bar is a part of the outer one</span>
-<span class="source-line-no">427</span><span id="line-427">                            int mark = out.length();</span>
-<span class="source-line-no">428</span><span id="line-428">                            braced(level);</span>
-<span class="source-line-no">429</span><span id="line-429">                            String radicand = overlined(out.substring(mark));</span>
-<span class="source-line-no">430</span><span id="line-430">                            out.setLength(mark);</span>
-<span class="source-line-no">431</span><span id="line-431">                            out.append(radicand);</span>
-<span class="source-line-no">432</span><span id="line-432">                        }</span>
-<span class="source-line-no">433</span><span id="line-433">                        case ANSI, TWO_LINE -&gt; {                   // one bar: the outermost root's</span>
-<span class="source-line-no">434</span><span id="line-434">                            if (roots++ == 0) {</span>
-<span class="source-line-no">435</span><span id="line-435">                                emit(mode == Mode.ANSI ? ESC + "53m" : String.valueOf(BAR_START));</span>
-<span class="source-line-no">436</span><span id="line-436">                            }</span>
-<span class="source-line-no">437</span><span id="line-437">                            braced(level);</span>
-<span class="source-line-no">438</span><span id="line-438">                            if (--roots == 0) {</span>
-<span class="source-line-no">439</span><span id="line-439">                                emit(mode == Mode.ANSI ? ESC + "55m" : String.valueOf(BAR_END));</span>
-<span class="source-line-no">440</span><span id="line-440">                            }</span>
-<span class="source-line-no">441</span><span id="line-441">                        }</span>
-<span class="source-line-no">442</span><span id="line-442">                    }</span>
-<span class="source-line-no">443</span><span id="line-443">                }</span>
-<span class="source-line-no">444</span><span id="line-444">                case "text", "mathrm", "operatorname" -&gt; {</span>
-<span class="source-line-no">445</span><span id="line-445">                    if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="source-line-no">446</span><span id="line-446">                        int end = src.indexOf('}', pos);</span>
-<span class="source-line-no">447</span><span id="line-447">                        end = end &lt; 0 ? src.length() : end;</span>
-<span class="source-line-no">448</span><span id="line-448">                        emit(escape(src.substring(pos + 1, end)));</span>
-<span class="source-line-no">449</span><span id="line-449">                        pos = Math.min(src.length(), end + 1);</span>
-<span class="source-line-no">450</span><span id="line-450">                    }</span>
-<span class="source-line-no">451</span><span id="line-451">                }</span>
-<span class="source-line-no">452</span><span id="line-452">                case "left", "right", "displaystyle", "big", "Big" -&gt; {   // sizing: ignored</span>
-<span class="source-line-no">453</span><span id="line-453">                    if ((name.equals("left") || name.equals("right")) &amp;&amp; pos &lt; src.length() &amp;&amp; src.charAt(pos) == '.') {</span>
-<span class="source-line-no">454</span><span id="line-454">                        pos++;                                    // \left. : nothing, as in the layout</span>
-<span class="source-line-no">455</span><span id="line-455">                    }</span>
-<span class="source-line-no">456</span><span id="line-456">                }</span>
-<span class="source-line-no">457</span><span id="line-457">                default -&gt; {</span>
-<span class="source-line-no">458</span><span id="line-458">                    String symbol = SYMBOLS.get(name);</span>
-<span class="source-line-no">459</span><span id="line-459">                    if (symbol != null) {</span>
-<span class="source-line-no">460</span><span id="line-460">                        emit(escape(symbol));</span>
-<span class="source-line-no">461</span><span id="line-461">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
-<span class="source-line-no">462</span><span id="line-462">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
-<span class="source-line-no">463</span><span id="line-463">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
-<span class="source-line-no">464</span><span id="line-464">                        emit((before ? " " : "") + name + (after ? " " : ""));   // i\sin\theta is i sin θ</span>
-<span class="source-line-no">465</span><span id="line-465"></span>
-<span class="source-line-no">466</span><span id="line-466">                    } else {</span>
-<span class="source-line-no">467</span><span id="line-467">                        emit(escape("\\" + name));                 // unknown: shown as written</span>
-<span class="source-line-no">468</span><span id="line-468">                    }</span>
-<span class="source-line-no">469</span><span id="line-469">                }</span>
-<span class="source-line-no">470</span><span id="line-470">            }</span>
-<span class="source-line-no">471</span><span id="line-471">        }</span>
-<span class="source-line-no">472</span><span id="line-472"></span>
-<span class="source-line-no">473</span><span id="line-473">        private void fracPart(int level) {</span>
-<span class="source-line-no">474</span><span id="line-474">            int mark = out.length();</span>
-<span class="source-line-no">475</span><span id="line-475">            braced(level);</span>
-<span class="source-line-no">476</span><span id="line-476">            String part = out.substring(mark).replaceAll("&lt;[^&gt;]+&gt;", "");</span>
-<span class="source-line-no">477</span><span id="line-477">            int depth = 0;</span>
-<span class="source-line-no">478</span><span id="line-478">            boolean compound = false;</span>
-<span class="source-line-no">479</span><span id="line-479">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
-<span class="source-line-no">480</span><span id="line-480">                if (c == '(') {</span>
-<span class="source-line-no">481</span><span id="line-481">                    depth++;</span>
-<span class="source-line-no">482</span><span id="line-482">                } else if (c == ')') {</span>
-<span class="source-line-no">483</span><span id="line-483">                    depth--;</span>
-<span class="source-line-no">484</span><span id="line-484">                } else if (depth == 0 &amp;&amp; "+−=· ".indexOf(c) &gt;= 0) {</span>
-<span class="source-line-no">485</span><span id="line-485">                    compound = true;</span>
-<span class="source-line-no">486</span><span id="line-486">                }</span>
-<span class="source-line-no">487</span><span id="line-487">            }</span>
-<span class="source-line-no">488</span><span id="line-488">            if (compound) {</span>
-<span class="source-line-no">489</span><span id="line-489">                out.insert(mark, '(');</span>
-<span class="source-line-no">490</span><span id="line-490">                emit(")");</span>
+<span class="source-line-no">311</span><span id="line-311">                    group(true, level);</span>
+<span class="source-line-no">312</span><span id="line-312">                } else if (c == '^' || c == '_') {</span>
+<span class="source-line-no">313</span><span id="line-313">                    pos++;</span>
+<span class="source-line-no">314</span><span id="line-314">                    script(c == '^', level);</span>
+<span class="source-line-no">315</span><span id="line-315">                } else if (c == '\\') {</span>
+<span class="source-line-no">316</span><span id="line-316">                    command(level);</span>
+<span class="source-line-no">317</span><span id="line-317">                } else if (Character.isLetter(c)) {</span>
+<span class="source-line-no">318</span><span id="line-318">                    int start = pos;</span>
+<span class="source-line-no">319</span><span id="line-319">                    while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="source-line-no">320</span><span id="line-320">                        pos++;</span>
+<span class="source-line-no">321</span><span id="line-321">                    }</span>
+<span class="source-line-no">322</span><span id="line-322">                    String word = src.substring(start, pos);</span>
+<span class="source-line-no">323</span><span id="line-323">                    if (OPERATOR_NAMES.contains(word) || word.length() &gt; 2 || ENGLISH.contains(word.toLowerCase())) {</span>
+<span class="source-line-no">324</span><span id="line-324">                        emit(escape(word));                             // sin, cos, words: upright</span>
+<span class="source-line-no">325</span><span id="line-325">                    } else {</span>
+<span class="source-line-no">326</span><span id="line-326">                        emit(escape(word));                             // x, ac, dx</span>
+<span class="source-line-no">327</span><span id="line-327">                    }</span>
+<span class="source-line-no">328</span><span id="line-328">                } else {</span>
+<span class="source-line-no">329</span><span id="line-329">                    pos++;</span>
+<span class="source-line-no">330</span><span id="line-330">                    emit(switch (c) {</span>
+<span class="source-line-no">331</span><span id="line-331">                        case '-' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="source-line-no">332</span><span id="line-332">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? "-" : "−";   // log-normal keeps its hyphen</span>
+<span class="source-line-no">333</span><span id="line-333">                        case '*' -&gt; "·";</span>
+<span class="source-line-no">334</span><span id="line-334">                        case '\'' -&gt; pos &gt;= 2 &amp;&amp; pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos - 2))</span>
+<span class="source-line-no">335</span><span id="line-335">                            &amp;&amp; Character.isLetter(src.charAt(pos)) ? "’" : "′";   // Euler's, but f'</span>
+<span class="source-line-no">336</span><span id="line-336">                        default -&gt; escape(String.valueOf(c));</span>
+<span class="source-line-no">337</span><span id="line-337">                    });</span>
+<span class="source-line-no">338</span><span id="line-338">                }</span>
+<span class="source-line-no">339</span><span id="line-339">            }</span>
+<span class="source-line-no">340</span><span id="line-340">        }</span>
+<span class="source-line-no">341</span><span id="line-341"></span>
+<span class="source-line-no">342</span><span id="line-342">        private void plainScript(boolean sup, int level) {</span>
+<span class="source-line-no">343</span><span id="line-343">            int mark = out.length();</span>
+<span class="source-line-no">344</span><span id="line-344">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="source-line-no">345</span><span id="line-345">                pos++;</span>
+<span class="source-line-no">346</span><span id="line-346">                group(true, level + 1);</span>
+<span class="source-line-no">347</span><span id="line-347">            } else if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '\\') {</span>
+<span class="source-line-no">348</span><span id="line-348">                command(level + 1);</span>
+<span class="source-line-no">349</span><span id="line-349">            } else if (pos &lt; src.length()) {</span>
+<span class="source-line-no">350</span><span id="line-350">                char c = src.charAt(pos++);</span>
+<span class="source-line-no">351</span><span id="line-351">                out.append(c == '-' ? "\u2212" : escape(String.valueOf(c)));</span>
+<span class="source-line-no">352</span><span id="line-352">            }</span>
+<span class="source-line-no">353</span><span id="line-353">            String inner = out.substring(mark).replaceAll("&lt;[^&gt;]+&gt;", "");</span>
+<span class="source-line-no">354</span><span id="line-354">            String table = sup ? SUPER : SUB;</span>
+<span class="source-line-no">355</span><span id="line-355">            StringBuilder mapped = new StringBuilder();</span>
+<span class="source-line-no">356</span><span id="line-356">            int shown = 0;                                       // the characters, not the colors, bars and marks</span>
+<span class="source-line-no">357</span><span id="line-357">            boolean fits = true;</span>
+<span class="source-line-no">358</span><span id="line-358">            for (int k = 0; k &lt; inner.length(); k++) {</span>
+<span class="source-line-no">359</span><span id="line-359">                char c = inner.charAt(k);</span>
+<span class="source-line-no">360</span><span id="line-360">                if (c == '\u001B') {                             // SGR of ansi(): kept as it is</span>
+<span class="source-line-no">361</span><span id="line-361">                    int end = inner.indexOf('m', k);</span>
+<span class="source-line-no">362</span><span id="line-362">                    end = end &lt; 0 ? inner.length() - 1 : end;</span>
+<span class="source-line-no">363</span><span id="line-363">                    mapped.append(inner, k, end + 1);</span>
+<span class="source-line-no">364</span><span id="line-364">                    k = end;</span>
+<span class="source-line-no">365</span><span id="line-365">                    continue;</span>
+<span class="source-line-no">366</span><span id="line-366">                }</span>
+<span class="source-line-no">367</span><span id="line-367">                if (c == OVERLINE || c == BAR_START || c == BAR_END) {</span>
+<span class="source-line-no">368</span><span id="line-368">                    mapped.append(c);</span>
+<span class="source-line-no">369</span><span id="line-369">                    continue;</span>
+<span class="source-line-no">370</span><span id="line-370">                }</span>
+<span class="source-line-no">371</span><span id="line-371">                shown++;</span>
+<span class="source-line-no">372</span><span id="line-372">                int i = PLAIN.indexOf(c);</span>
+<span class="source-line-no">373</span><span id="line-373">                if (i &lt; 0 || i &gt;= table.length()) {</span>
+<span class="source-line-no">374</span><span id="line-374">                    fits = false;</span>
+<span class="source-line-no">375</span><span id="line-375">                } else {</span>
+<span class="source-line-no">376</span><span id="line-376">                    mapped.append(table.charAt(i));</span>
+<span class="source-line-no">377</span><span id="line-377">                }</span>
+<span class="source-line-no">378</span><span id="line-378">            }</span>
+<span class="source-line-no">379</span><span id="line-379">            out.setLength(mark);</span>
+<span class="source-line-no">380</span><span id="line-380">            if (fits) {</span>
+<span class="source-line-no">381</span><span id="line-381">                out.append(mapped);                                  // x², e⁻ⁿ, a₁</span>
+<span class="source-line-no">382</span><span id="line-382">            } else {</span>
+<span class="source-line-no">383</span><span id="line-383">                out.append(sup ? '^' : '_').append(shown == 1 ? inner : "(" + inner + ")");</span>
+<span class="source-line-no">384</span><span id="line-384">            }</span>
+<span class="source-line-no">385</span><span id="line-385">        }</span>
+<span class="source-line-no">386</span><span id="line-386"></span>
+<span class="source-line-no">387</span><span id="line-387">        private void script(boolean sup, int level) {</span>
+<span class="source-line-no">388</span><span id="line-388">            plainScript(sup, level);</span>
+<span class="source-line-no">389</span><span id="line-389">        }</span>
+<span class="source-line-no">390</span><span id="line-390"></span>
+<span class="source-line-no">391</span><span id="line-391">        private void command(int level) {</span>
+<span class="source-line-no">392</span><span id="line-392">            pos++; // backslash</span>
+<span class="source-line-no">393</span><span id="line-393">            int start = pos;</span>
+<span class="source-line-no">394</span><span id="line-394">            if (pos &lt; src.length() &amp;&amp; !Character.isLetter(src.charAt(pos))) {</span>
+<span class="source-line-no">395</span><span id="line-395">                pos++;                                              // \, \{ \} \% ...</span>
+<span class="source-line-no">396</span><span id="line-396">            } else {</span>
+<span class="source-line-no">397</span><span id="line-397">                while (pos &lt; src.length() &amp;&amp; Character.isLetter(src.charAt(pos))) {</span>
+<span class="source-line-no">398</span><span id="line-398">                    pos++;</span>
+<span class="source-line-no">399</span><span id="line-399">                }</span>
+<span class="source-line-no">400</span><span id="line-400">            }</span>
+<span class="source-line-no">401</span><span id="line-401">            String name = src.substring(start, pos);</span>
+<span class="source-line-no">402</span><span id="line-402">            switch (name) {</span>
+<span class="source-line-no">403</span><span id="line-403">                case "frac", "tfrac", "dfrac", "cfrac" -&gt; {</span>
+<span class="source-line-no">404</span><span id="line-404">                    // a/b, with parentheses around a compound part: \frac{1}{1+e^{-x}} is 1/(1+e^-x)</span>
+<span class="source-line-no">405</span><span id="line-405">                    fracPart(level);</span>
+<span class="source-line-no">406</span><span id="line-406">                    emit("/");                                       // the fraction slash is missing in many fonts</span>
+<span class="source-line-no">407</span><span id="line-407">                    fracPart(level);</span>
+<span class="source-line-no">408</span><span id="line-408">                }</span>
+<span class="source-line-no">409</span><span id="line-409">                case "color", "textcolor" -&gt; {</span>
+<span class="source-line-no">410</span><span id="line-410">                    String color = rawBraced();</span>
+<span class="source-line-no">411</span><span id="line-411">                    cssColor(color);                                // a wrong color is an error in every output</span>
+<span class="source-line-no">412</span><span id="line-412">                    String sgr = mode == Mode.ANSI ? ansiColor(color) : null;</span>
+<span class="source-line-no">413</span><span id="line-413">                    if (sgr == null) {</span>
+<span class="source-line-no">414</span><span id="line-414">                        braced(level);</span>
+<span class="source-line-no">415</span><span id="line-415">                    } else {</span>
+<span class="source-line-no">416</span><span id="line-416">                        emit(ESC + sgr + "m");</span>
+<span class="source-line-no">417</span><span id="line-417">                        colors.push(sgr);</span>
+<span class="source-line-no">418</span><span id="line-418">                        braced(level);</span>
+<span class="source-line-no">419</span><span id="line-419">                        colors.pop();</span>
+<span class="source-line-no">420</span><span id="line-420">                        emit(ESC + (colors.isEmpty() ? "39" : colors.peek()) + "m");   // back to the outer color</span>
+<span class="source-line-no">421</span><span id="line-421">                    }</span>
+<span class="source-line-no">422</span><span id="line-422">                }</span>
+<span class="source-line-no">423</span><span id="line-423">                case "sqrt" -&gt; {</span>
+<span class="source-line-no">424</span><span id="line-424">                    // \sqrt[3]{x} is ∛x, \sqrt[4]{x} is ∜x, \sqrt[5]{x} is ⁵√x, in every mode</span>
+<span class="source-line-no">425</span><span id="line-425">                    emit(radicalSign(rawBracket()));</span>
+<span class="source-line-no">426</span><span id="line-426">                    switch (mode) {</span>
+<span class="source-line-no">427</span><span id="line-427">                        // \sqrt{x} is √x, \sqrt{1 + x^2} is √(1 + x²): an overline is not drawn the same everywhere</span>
+<span class="source-line-no">428</span><span id="line-428">                        case PLAIN -&gt; fracPart(level);</span>
+<span class="source-line-no">429</span><span id="line-429">                        case OVERLINE -&gt; {                         // the inner bar is a part of the outer one</span>
+<span class="source-line-no">430</span><span id="line-430">                            int mark = out.length();</span>
+<span class="source-line-no">431</span><span id="line-431">                            braced(level);</span>
+<span class="source-line-no">432</span><span id="line-432">                            String radicand = overlined(out.substring(mark));</span>
+<span class="source-line-no">433</span><span id="line-433">                            out.setLength(mark);</span>
+<span class="source-line-no">434</span><span id="line-434">                            out.append(radicand);</span>
+<span class="source-line-no">435</span><span id="line-435">                        }</span>
+<span class="source-line-no">436</span><span id="line-436">                        case ANSI, TWO_LINE -&gt; {                   // one bar: the outermost root's</span>
+<span class="source-line-no">437</span><span id="line-437">                            if (roots++ == 0) {</span>
+<span class="source-line-no">438</span><span id="line-438">                                emit(mode == Mode.ANSI ? ESC + "53m" : String.valueOf(BAR_START));</span>
+<span class="source-line-no">439</span><span id="line-439">                            }</span>
+<span class="source-line-no">440</span><span id="line-440">                            braced(level);</span>
+<span class="source-line-no">441</span><span id="line-441">                            if (--roots == 0) {</span>
+<span class="source-line-no">442</span><span id="line-442">                                emit(mode == Mode.ANSI ? ESC + "55m" : String.valueOf(BAR_END));</span>
+<span class="source-line-no">443</span><span id="line-443">                            }</span>
+<span class="source-line-no">444</span><span id="line-444">                        }</span>
+<span class="source-line-no">445</span><span id="line-445">                    }</span>
+<span class="source-line-no">446</span><span id="line-446">                }</span>
+<span class="source-line-no">447</span><span id="line-447">                case "text", "mathrm", "operatorname" -&gt; {</span>
+<span class="source-line-no">448</span><span id="line-448">                    if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="source-line-no">449</span><span id="line-449">                        int end = src.indexOf('}', pos);</span>
+<span class="source-line-no">450</span><span id="line-450">                        end = end &lt; 0 ? src.length() : end;</span>
+<span class="source-line-no">451</span><span id="line-451">                        emit(escape(src.substring(pos + 1, end)));</span>
+<span class="source-line-no">452</span><span id="line-452">                        pos = Math.min(src.length(), end + 1);</span>
+<span class="source-line-no">453</span><span id="line-453">                    }</span>
+<span class="source-line-no">454</span><span id="line-454">                }</span>
+<span class="source-line-no">455</span><span id="line-455">                case "left", "right", "displaystyle", "textstyle", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl",</span>
+<span class="source-line-no">456</span><span id="line-456">                     "Bigr", "biggl", "biggr", "Biggl", "Biggr" -&gt; {   // sizing: ignored</span>
+<span class="source-line-no">457</span><span id="line-457">                    if ((name.equals("left") || name.equals("right")) &amp;&amp; pos &lt; src.length() &amp;&amp; src.charAt(pos) == '.') {</span>
+<span class="source-line-no">458</span><span id="line-458">                        pos++;                                    // \left. : nothing, as in the layout</span>
+<span class="source-line-no">459</span><span id="line-459">                    }</span>
+<span class="source-line-no">460</span><span id="line-460">                }</span>
+<span class="source-line-no">461</span><span id="line-461">                default -&gt; {</span>
+<span class="source-line-no">462</span><span id="line-462">                    String symbol = SYMBOLS.get(name);</span>
+<span class="source-line-no">463</span><span id="line-463">                    if (symbol != null) {</span>
+<span class="source-line-no">464</span><span id="line-464">                        emit(escape(symbol));</span>
+<span class="source-line-no">465</span><span id="line-465">                    } else if (OPERATOR_NAMES.contains(name)) {</span>
+<span class="source-line-no">466</span><span id="line-466">                        boolean before = out.length() &gt; 0 &amp;&amp; !Character.isWhitespace(out.charAt(out.length() - 1));</span>
+<span class="source-line-no">467</span><span id="line-467">                        boolean after = pos &lt; src.length() &amp;&amp; (Character.isLetter(src.charAt(pos)) || src.charAt(pos) == '\\');</span>
+<span class="source-line-no">468</span><span id="line-468">                        emit((before ? " " : "") + name + (after ? " " : ""));   // i\sin\theta is i sin θ</span>
+<span class="source-line-no">469</span><span id="line-469"></span>
+<span class="source-line-no">470</span><span id="line-470">                    } else {</span>
+<span class="source-line-no">471</span><span id="line-471">                        emit(escape("\\" + name));                 // unknown: shown as written</span>
+<span class="source-line-no">472</span><span id="line-472">                    }</span>
+<span class="source-line-no">473</span><span id="line-473">                }</span>
+<span class="source-line-no">474</span><span id="line-474">            }</span>
+<span class="source-line-no">475</span><span id="line-475">        }</span>
+<span class="source-line-no">476</span><span id="line-476"></span>
+<span class="source-line-no">477</span><span id="line-477">        private void fracPart(int level) {</span>
+<span class="source-line-no">478</span><span id="line-478">            int mark = out.length();</span>
+<span class="source-line-no">479</span><span id="line-479">            braced(level);</span>
+<span class="source-line-no">480</span><span id="line-480">            String part = out.substring(mark).replaceAll("&lt;[^&gt;]+&gt;", "");</span>
+<span class="source-line-no">481</span><span id="line-481">            int depth = 0;</span>
+<span class="source-line-no">482</span><span id="line-482">            boolean compound = false;</span>
+<span class="source-line-no">483</span><span id="line-483">            for (char c : part.toCharArray()) {               // only a sum at the top level needs parentheses</span>
+<span class="source-line-no">484</span><span id="line-484">                if (c == '(') {</span>
+<span class="source-line-no">485</span><span id="line-485">                    depth++;</span>
+<span class="source-line-no">486</span><span id="line-486">                } else if (c == ')') {</span>
+<span class="source-line-no">487</span><span id="line-487">                    depth--;</span>
+<span class="source-line-no">488</span><span id="line-488">                } else if (depth == 0 &amp;&amp; "+−=· ".indexOf(c) &gt;= 0) {</span>
+<span class="source-line-no">489</span><span id="line-489">                    compound = true;</span>
+<span class="source-line-no">490</span><span id="line-490">                }</span>
 <span class="source-line-no">491</span><span id="line-491">            }</span>
-<span class="source-line-no">492</span><span id="line-492">        }</span>
-<span class="source-line-no">493</span><span id="line-493"></span>
-<span class="source-line-no">494</span><span id="line-494">        /** the text of an optional [...] argument (the index of a root), not rendered; {@code null} - none */</span>
-<span class="source-line-no">495</span><span id="line-495">        private String rawBracket() {</span>
-<span class="source-line-no">496</span><span id="line-496">            int p = pos;</span>
-<span class="source-line-no">497</span><span id="line-497">            while (p &lt; src.length() &amp;&amp; src.charAt(p) == ' ') {</span>
-<span class="source-line-no">498</span><span id="line-498">                p++;</span>
-<span class="source-line-no">499</span><span id="line-499">            }</span>
-<span class="source-line-no">500</span><span id="line-500">            if (p &lt; src.length() &amp;&amp; src.charAt(p) == '[') {</span>
-<span class="source-line-no">501</span><span id="line-501">                int end = src.indexOf(']', p);</span>
-<span class="source-line-no">502</span><span id="line-502">                if (end &gt; 0) {</span>
-<span class="source-line-no">503</span><span id="line-503">                    pos = end + 1;</span>
-<span class="source-line-no">504</span><span id="line-504">                    return src.substring(p + 1, end).strip();</span>
-<span class="source-line-no">505</span><span id="line-505">                }</span>
-<span class="source-line-no">506</span><span id="line-506">            }</span>
-<span class="source-line-no">507</span><span id="line-507">            return null;</span>
-<span class="source-line-no">508</span><span id="line-508">        }</span>
-<span class="source-line-no">509</span><span id="line-509"></span>
-<span class="source-line-no">510</span><span id="line-510">        /** √, ∛, ∜, or the index as a superscript before √ (⁵√, ⁿ√) */</span>
-<span class="source-line-no">511</span><span id="line-511">        private static String radicalSign(String index) {</span>
-<span class="source-line-no">512</span><span id="line-512">            if (index == null || index.isEmpty() || index.equals("2")) {</span>
-<span class="source-line-no">513</span><span id="line-513">                return "√";</span>
-<span class="source-line-no">514</span><span id="line-514">            }</span>
-<span class="source-line-no">515</span><span id="line-515">            if (index.equals("3")) {</span>
-<span class="source-line-no">516</span><span id="line-516">                return "∛";</span>
-<span class="source-line-no">517</span><span id="line-517">            }</span>
-<span class="source-line-no">518</span><span id="line-518">            if (index.equals("4")) {</span>
-<span class="source-line-no">519</span><span id="line-519">                return "∜";</span>
-<span class="source-line-no">520</span><span id="line-520">            }</span>
-<span class="source-line-no">521</span><span id="line-521">            String text = render(index, Mode.PLAIN);</span>
-<span class="source-line-no">522</span><span id="line-522">            StringBuilder sup = new StringBuilder();</span>
-<span class="source-line-no">523</span><span id="line-523">            for (char c : text.toCharArray()) {</span>
-<span class="source-line-no">524</span><span id="line-524">                int i = PLAIN.indexOf(c);</span>
-<span class="source-line-no">525</span><span id="line-525">                if (i &lt; 0) {</span>
-<span class="source-line-no">526</span><span id="line-526">                    return "(" + text + ")√";                  // no superscript for it</span>
-<span class="source-line-no">527</span><span id="line-527">                }</span>
-<span class="source-line-no">528</span><span id="line-528">                sup.append(SUPER.charAt(i));</span>
-<span class="source-line-no">529</span><span id="line-529">            }</span>
-<span class="source-line-no">530</span><span id="line-530">            return sup + "√";</span>
-<span class="source-line-no">531</span><span id="line-531">        }</span>
-<span class="source-line-no">532</span><span id="line-532"></span>
-<span class="source-line-no">533</span><span id="line-533">        /** the text of a {...} argument, not rendered */</span>
-<span class="source-line-no">534</span><span id="line-534">        private String rawBraced() {</span>
-<span class="source-line-no">535</span><span id="line-535">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
-<span class="source-line-no">536</span><span id="line-536">                pos++;</span>
-<span class="source-line-no">537</span><span id="line-537">            }</span>
-<span class="source-line-no">538</span><span id="line-538">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="source-line-no">539</span><span id="line-539">                int end = src.indexOf('}', pos);</span>
-<span class="source-line-no">540</span><span id="line-540">                end = end &lt; 0 ? src.length() : end;</span>
-<span class="source-line-no">541</span><span id="line-541">                String text = src.substring(pos + 1, end).strip();</span>
-<span class="source-line-no">542</span><span id="line-542">                pos = Math.min(src.length(), end + 1);</span>
-<span class="source-line-no">543</span><span id="line-543">                return text;</span>
-<span class="source-line-no">544</span><span id="line-544">            }</span>
-<span class="source-line-no">545</span><span id="line-545">            return "";</span>
-<span class="source-line-no">546</span><span id="line-546">        }</span>
-<span class="source-line-no">547</span><span id="line-547"></span>
-<span class="source-line-no">548</span><span id="line-548">        private void braced(int level) {</span>
-<span class="source-line-no">549</span><span id="line-549">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
-<span class="source-line-no">550</span><span id="line-550">                pos++;</span>
-<span class="source-line-no">551</span><span id="line-551">            }</span>
-<span class="source-line-no">552</span><span id="line-552">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
-<span class="source-line-no">553</span><span id="line-553">                pos++;</span>
-<span class="source-line-no">554</span><span id="line-554">                group(true, level);</span>
-<span class="source-line-no">555</span><span id="line-555">            } else if (pos &lt; src.length()) {</span>
-<span class="source-line-no">556</span><span id="line-556">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
-<span class="source-line-no">557</span><span id="line-557">            }</span>
-<span class="source-line-no">558</span><span id="line-558">        }</span>
-<span class="source-line-no">559</span><span id="line-559">    }</span>
-<span class="source-line-no">560</span><span id="line-560">}</span>
+<span class="source-line-no">492</span><span id="line-492">            if (compound) {</span>
+<span class="source-line-no">493</span><span id="line-493">                out.insert(mark, '(');</span>
+<span class="source-line-no">494</span><span id="line-494">                emit(")");</span>
+<span class="source-line-no">495</span><span id="line-495">            }</span>
+<span class="source-line-no">496</span><span id="line-496">        }</span>
+<span class="source-line-no">497</span><span id="line-497"></span>
+<span class="source-line-no">498</span><span id="line-498">        /** the text of an optional [...] argument (the index of a root), not rendered; {@code null} - none */</span>
+<span class="source-line-no">499</span><span id="line-499">        private String rawBracket() {</span>
+<span class="source-line-no">500</span><span id="line-500">            int p = pos;</span>
+<span class="source-line-no">501</span><span id="line-501">            while (p &lt; src.length() &amp;&amp; src.charAt(p) == ' ') {</span>
+<span class="source-line-no">502</span><span id="line-502">                p++;</span>
+<span class="source-line-no">503</span><span id="line-503">            }</span>
+<span class="source-line-no">504</span><span id="line-504">            if (p &lt; src.length() &amp;&amp; src.charAt(p) == '[') {</span>
+<span class="source-line-no">505</span><span id="line-505">                int end = src.indexOf(']', p);</span>
+<span class="source-line-no">506</span><span id="line-506">                if (end &gt; 0) {</span>
+<span class="source-line-no">507</span><span id="line-507">                    pos = end + 1;</span>
+<span class="source-line-no">508</span><span id="line-508">                    return src.substring(p + 1, end).strip();</span>
+<span class="source-line-no">509</span><span id="line-509">                }</span>
+<span class="source-line-no">510</span><span id="line-510">            }</span>
+<span class="source-line-no">511</span><span id="line-511">            return null;</span>
+<span class="source-line-no">512</span><span id="line-512">        }</span>
+<span class="source-line-no">513</span><span id="line-513"></span>
+<span class="source-line-no">514</span><span id="line-514">        /** √, ∛, ∜, or the index as a superscript before √ (⁵√, ⁿ√) */</span>
+<span class="source-line-no">515</span><span id="line-515">        private static String radicalSign(String index) {</span>
+<span class="source-line-no">516</span><span id="line-516">            if (index == null || index.isEmpty() || index.equals("2")) {</span>
+<span class="source-line-no">517</span><span id="line-517">                return "√";</span>
+<span class="source-line-no">518</span><span id="line-518">            }</span>
+<span class="source-line-no">519</span><span id="line-519">            if (index.equals("3")) {</span>
+<span class="source-line-no">520</span><span id="line-520">                return "∛";</span>
+<span class="source-line-no">521</span><span id="line-521">            }</span>
+<span class="source-line-no">522</span><span id="line-522">            if (index.equals("4")) {</span>
+<span class="source-line-no">523</span><span id="line-523">                return "∜";</span>
+<span class="source-line-no">524</span><span id="line-524">            }</span>
+<span class="source-line-no">525</span><span id="line-525">            String text = render(index, Mode.PLAIN);</span>
+<span class="source-line-no">526</span><span id="line-526">            StringBuilder sup = new StringBuilder();</span>
+<span class="source-line-no">527</span><span id="line-527">            for (char c : text.toCharArray()) {</span>
+<span class="source-line-no">528</span><span id="line-528">                int i = PLAIN.indexOf(c);</span>
+<span class="source-line-no">529</span><span id="line-529">                if (i &lt; 0) {</span>
+<span class="source-line-no">530</span><span id="line-530">                    return "(" + text + ")√";                  // no superscript for it</span>
+<span class="source-line-no">531</span><span id="line-531">                }</span>
+<span class="source-line-no">532</span><span id="line-532">                sup.append(SUPER.charAt(i));</span>
+<span class="source-line-no">533</span><span id="line-533">            }</span>
+<span class="source-line-no">534</span><span id="line-534">            return sup + "√";</span>
+<span class="source-line-no">535</span><span id="line-535">        }</span>
+<span class="source-line-no">536</span><span id="line-536"></span>
+<span class="source-line-no">537</span><span id="line-537">        /** the text of a {...} argument, not rendered */</span>
+<span class="source-line-no">538</span><span id="line-538">        private String rawBraced() {</span>
+<span class="source-line-no">539</span><span id="line-539">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="source-line-no">540</span><span id="line-540">                pos++;</span>
+<span class="source-line-no">541</span><span id="line-541">            }</span>
+<span class="source-line-no">542</span><span id="line-542">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="source-line-no">543</span><span id="line-543">                int end = src.indexOf('}', pos);</span>
+<span class="source-line-no">544</span><span id="line-544">                end = end &lt; 0 ? src.length() : end;</span>
+<span class="source-line-no">545</span><span id="line-545">                String text = src.substring(pos + 1, end).strip();</span>
+<span class="source-line-no">546</span><span id="line-546">                pos = Math.min(src.length(), end + 1);</span>
+<span class="source-line-no">547</span><span id="line-547">                return text;</span>
+<span class="source-line-no">548</span><span id="line-548">            }</span>
+<span class="source-line-no">549</span><span id="line-549">            return "";</span>
+<span class="source-line-no">550</span><span id="line-550">        }</span>
+<span class="source-line-no">551</span><span id="line-551"></span>
+<span class="source-line-no">552</span><span id="line-552">        private void braced(int level) {</span>
+<span class="source-line-no">553</span><span id="line-553">            while (pos &lt; src.length() &amp;&amp; src.charAt(pos) == ' ') {</span>
+<span class="source-line-no">554</span><span id="line-554">                pos++;</span>
+<span class="source-line-no">555</span><span id="line-555">            }</span>
+<span class="source-line-no">556</span><span id="line-556">            if (pos &lt; src.length() &amp;&amp; src.charAt(pos) == '{') {</span>
+<span class="source-line-no">557</span><span id="line-557">                pos++;</span>
+<span class="source-line-no">558</span><span id="line-558">                group(true, level);</span>
+<span class="source-line-no">559</span><span id="line-559">            } else if (pos &lt; src.length()) {</span>
+<span class="source-line-no">560</span><span id="line-560">                emit(escape(String.valueOf(src.charAt(pos++))));</span>
+<span class="source-line-no">561</span><span id="line-561">            }</span>
+<span class="source-line-no">562</span><span id="line-562">        }</span>
+<span class="source-line-no">563</span><span id="line-563">    }</span>
+<span class="source-line-no">564</span><span id="line-564">}</span>
 
 
 
