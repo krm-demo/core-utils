@@ -1,3 +1,5 @@
+import java.util.zip.ZipFile
+
 plugins {
     id("cu.library-conventions")
     id("cu.javadoc-conventions")
@@ -230,7 +232,7 @@ val checkRuntimeJava by tasks.registering {
     inputs.files(jars)
     doLast {
         val tooNew = jars.files.filter { it.name.endsWith(".jar") }.mapNotNull { jar ->
-            java.util.zip.ZipFile(jar).use { zip ->
+            ZipFile(jar).use { zip ->
                 val newest = zip.entries().asSequence()
                     .filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/") }
                     .maxOfOrNull { entry ->
