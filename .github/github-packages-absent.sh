@@ -19,7 +19,9 @@ FOUND=()
 UNKNOWN=()
 while IFS= read -r pom; do
   path="${pom#"$STAGING"/}"
-  code=$(curl -s -I -o /dev/null -w '%{http_code}' -u "x:$GITHUB_PACKAGES_TOKEN" "$BASE/$path")
+  # --retry: 429, 5xx and timeouts are asked again (HEAD changes nothing), up to 5 minutes for one module
+  code=$(curl -s -I -o /dev/null -w '%{http_code}' --retry 8 --retry-delay 5 --retry-max-time 300 \
+           -u "x:$GITHUB_PACKAGES_TOKEN" "$BASE/$path")
   case "$code" in
     404) ;;
     200) FOUND+=("$path") ;;

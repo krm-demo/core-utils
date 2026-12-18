@@ -17,7 +17,8 @@ run-name: internal release by ${{ github.actor }} (#${{ github.run_number }})
 #
 # When a run fails (#195):
 #   - before "Build, sign and publish" uploaded anything (CI not green, a test, the signing key): run it again;
-#   - in the upload to GitHub Packages: the modules already uploaded keep that version, and GitHub Packages
+#   - in the upload to GitHub Packages (rare since .github/github-packages-upload.sh retries every file on 429,
+#     5xx and timeouts, #214): the modules already uploaded keep that version, and GitHub Packages
 #     never accepts a version twice. No tag was made, so a new run takes the same version and stops at the check
 #     .github/github-packages-absent.sh with the list of these modules. Delete their versions
 #     (gh api /users/krm-demo/packages/maven/<package>/versions, then gh api -X DELETE .../versions/<id>),
@@ -209,9 +210,10 @@ jobs:
           # Nothing of this version may be in GitHub Packages yet: after a partial upload a run would fail with
           # 409 Conflict half-way, so this fails first and names what to delete (#195)
           GITHUB_PACKAGES_TOKEN="$ORG_GRADLE_PROJECT_GitHubPackagesPassword" .github/github-packages-absent.sh build/staging-deploy
-          # One upload at a time: parallel uploads of several modules got 409 Conflict on their checksums (#195).
-          # The configuration cache runs tasks in parallel even without org.gradle.parallel, hence --max-workers=1.
-          ./gradlew --no-parallel --max-workers=1 publishAllPublicationsToGitHubPackagesRepository
+          # File by file from the staging dir, each one retried on 429, 5xx and timeouts; a 409 is fine when what is
+          # there has our bytes (an attempt whose answer was lost). Gradle's own upload stopped half-way on such a
+          # 409 (th-tool-21.56.1-javadoc.jar, #214) and, in parallel, on checksums (#195).
+          GITHUB_PACKAGES_TOKEN="$ORG_GRADLE_PROJECT_GitHubPackagesPassword" .github/github-packages-upload.sh build/staging-deploy
 
       - name: Maven Central bundle
         env:

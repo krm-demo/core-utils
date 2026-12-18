@@ -17,18 +17,36 @@ MODE="${3:-}"
 TYPE=AUTOMATIC
 [ "$MODE" = "--validate-only" ] && TYPE=USER_MANAGED
 : "${MAVEN_CENTRAL_USERNAME:?not set}" "${MAVEN_CENTRAL_PASSWORD:?not set}"
-API=https://central.sonatype.com/api/v1/publisher
+API="${CENTRAL_API:-https://central.sonatype.com/api/v1/publisher}"   # CENTRAL_API: tests
 AUTH="Authorization: Bearer $(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
-ID=$(curl -sS --fail-with-body -X POST -H "$AUTH" \
-  -F "bundle=@$BUNDLE;type=application/zip" \
-  "$API/upload?publishingType=$TYPE&name=$(jq -rn --arg n "$NAME" '$n|@uri')")
+# The upload is not repeated blindly (a lost answer would make a second deployment): only when Central refused it
+# before taking it (429, 503) or no connection was made (curl exit 6 or 7: the bundle was never sent), with a pause
+# that doubles.
+UPLOAD_URL="$API/upload?publishingType=$TYPE&name=$(jq -rn --arg n "$NAME" '$n|@uri')"
+for attempt in 1 2 3 4 5 6; do
+  rc=0
+  code=$(curl -sS -o upload.out -w '%{http_code}' -X POST -H "$AUTH" \
+           -F "bundle=@$BUNDLE;type=application/zip" "$UPLOAD_URL") || rc=$?
+  case "$rc:$code" in
+    0:2??) break ;;
+    0:429|0:503|6:*|7:*)
+      pause=$(( 15 << (attempt - 1) ))
+      echo "upload: HTTP $code, curl exit $rc (attempt $attempt): again in $pause s"
+      sleep "$pause" ;;
+    *) echo "::error::upload: HTTP $code, curl exit $rc: $(head -c 500 upload.out 2>/dev/null)"; exit 1 ;;
+  esac
+done
+[ "$rc" = 0 ] && [[ "$code" == 2?? ]] || { echo "::error::upload: HTTP $code after $attempt attempts"; exit 1; }
+ID=$(cat upload.out)
+rm -f upload.out
 echo "deployment id: $ID"
 echo "- Maven Central deployment \`$ID\`" >> "$SUMMARY"
 
 for i in $(seq 1 360); do
-  STATUS=$(curl -sS --fail-with-body -X POST -H "$AUTH" "$API/status?id=$ID")
+  # a status call changes nothing: 429, 5xx and timeouts are asked again
+  STATUS=$(curl -sS --fail-with-body --retry 6 --retry-all-errors --retry-delay 10 -X POST -H "$AUTH" "$API/status?id=$ID")
   STATE=$(echo "$STATUS" | jq -r .deploymentState)
   echo "$(date -u +%H:%M:%S) $STATE"
   case "$STATE" in
