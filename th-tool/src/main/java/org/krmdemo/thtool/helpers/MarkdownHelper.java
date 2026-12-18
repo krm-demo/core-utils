@@ -14,6 +14,7 @@ import com.vladsch.flexmark.util.ast.Node;
 import com.vladsch.flexmark.util.data.MutableDataSet;
 import com.vladsch.flexmark.util.html.MutableAttributes;
 import org.apache.commons.text.StringEscapeUtils;
+import org.krmdemo.core.plot.LaTeX;
 import org.krmdemo.thtool.ThymeleafToolCtx;
 
 import java.io.IOException;
@@ -37,14 +38,17 @@ import java.util.regex.Pattern;
  *         gets the id {@code s3} / {@code s1-4}, the same in every language;</li>
  *     <li><b>math</b>: {@code $...$} and {@code $$...$$} are left untouched by Markdown (no emphasis, no backslash
  *         escapes inside) and come out as {@code <span class="math inline">} / {@code <div class="math display">}
- *         with the LaTeX source (HTML-escaped), ready for KaTeX or MathJax;</li>
+ *         with the LaTeX source (HTML-escaped), ready for KaTeX or MathJax; or, from {@link #svg()}, drawn
+ *         right away by core-utils ({@code LaTeX.inline()}): paths in the color of the text, no script, no
+ *         fonts, nothing to load, so the page works from the disk and offline;</li>
  *     <li><b>links to Markdown pages</b> next to the document or above it ({@code other.md#s2},
  *         {@code ../docs/x.md}) become links to pages ({@code other.html#s2}); a link into a subfolder
  *         ({@code projects/x/summary.md}) is a file of its own and stays as it is, and so do absolute URLs;</li>
  *     <li><b>aligned table columns</b> get {@code style="text-align: right;"} (as Python-Markdown writes it, and
  *         CSS can select it), not the obsolete {@code align} attribute.</li>
  * </ul>
- * In a template: {@code [(${md.html(text)})]} or {@code [(${md.file('docs/article.md')})]}.
+ * In a template: {@code [(${md.html(text)})]} or {@code [(${md.file('docs/article.md')})]}; with the formulas
+ * drawn: {@code [(${md.svg().file('docs/article.md')})]}.
  */
 public class MarkdownHelper {
 
@@ -64,6 +68,7 @@ public class MarkdownHelper {
 
     private final Parser parser;
     private final HtmlRenderer renderer;
+    private final boolean drawMath;
 
     /**
      * Context-registering method, see {@link CoreUtilsHelper#register(ThymeleafToolCtx)}.
@@ -78,6 +83,11 @@ public class MarkdownHelper {
      * Creates the parser and the renderer (both are thread-safe and reused).
      */
     public MarkdownHelper() {
+        this(false);
+    }
+
+    private MarkdownHelper(boolean drawMath) {
+        this.drawMath = drawMath;
         MutableDataSet options = new MutableDataSet();
         options.set(Parser.EXTENSIONS, List.of(
             TablesExtension.create(), StrikethroughExtension.create(), AttributesExtension.create()));
@@ -87,6 +97,18 @@ public class MarkdownHelper {
         options.set(HtmlRenderer.FENCED_CODE_LANGUAGE_CLASS_PREFIX, "language-");
         this.parser = Parser.builder(options).build();
         this.renderer = HtmlRenderer.builder(options).attributeProviderFactory(new SectionIds.Factory()).build();
+    }
+
+    /**
+     * The same Markdown, with every formula drawn as an inline SVG ({@code LaTeX.inline()} of core-utils) instead of
+     * left for KaTeX or MathJax: {@code md.svg().file('docs/article.md')}. The {@code <span class="math inline">} and
+     * {@code <div class="math display">} around them stay, for the page's CSS (a display formula centered, say).
+     * core-utils draws a subset of LaTeX: what it does not know is shown as written.
+     *
+     * @return a helper that draws the formulas
+     */
+    public MarkdownHelper svg() {
+        return drawMath ? this : new MarkdownHelper(true);
     }
 
     /**
@@ -105,7 +127,7 @@ public class MarkdownHelper {
             ? m.group()
             : "href=\"" + m.group(1) + ".html" + (m.group(2) == null ? "" : m.group(2)) + "\""));
         html = TABLE_ALIGN.matcher(html).replaceAll("$1 style=\"text-align: $2;\"");
-        return restoreMath(html, formulas);
+        return restoreMath(html, formulas, drawMath);
     }
 
     /**
@@ -155,21 +177,29 @@ public class MarkdownHelper {
      * replaces that paragraph.
      */
     static String restoreMath(String html, List<String> formulas) {
-        String blocks = Pattern.compile("<p>MDMATH(\\d+)X</p>").matcher(html).replaceAll(m -> {
-            String f = formulas.get(Integer.parseInt(m.group(1)));
-            return f.startsWith("$$") ? Matcher.quoteReplacement(math(f)) : m.group();
-        });
-        return PLACEHOLDER.matcher(blocks)
-            .replaceAll(m -> Matcher.quoteReplacement(math(formulas.get(Integer.parseInt(m.group(1))))));
+        return restoreMath(html, formulas, false);
     }
 
-    private static String math(String formula) {
+    /**
+     * The same, with the formulas drawn ({@code draw}) or as their escaped LaTeX source.
+     */
+    static String restoreMath(String html, List<String> formulas, boolean draw) {
+        String blocks = Pattern.compile("<p>MDMATH(\\d+)X</p>").matcher(html).replaceAll(m -> {
+            String f = formulas.get(Integer.parseInt(m.group(1)));
+            return f.startsWith("$$") ? Matcher.quoteReplacement(math(f, draw)) : m.group();
+        });
+        return PLACEHOLDER.matcher(blocks)
+            .replaceAll(m -> Matcher.quoteReplacement(math(formulas.get(Integer.parseInt(m.group(1))), draw)));
+    }
+
+    private static String math(String formula, boolean draw) {
         boolean display = formula.startsWith("$$");
-        String latex = display ? formula.substring(2, formula.length() - 2) : formula.substring(1, formula.length() - 1);
-        String escaped = StringEscapeUtils.escapeHtml4(latex.strip());
+        String latex = (display ? formula.substring(2, formula.length() - 2)
+            : formula.substring(1, formula.length() - 1)).strip();
+        String inner = draw ? LaTeX.of(latex).inline() : StringEscapeUtils.escapeHtml4(latex);
         return display
-            ? "<div class=\"math display\">" + escaped + "</div>"
-            : "<span class=\"math inline\">" + escaped + "</span>";
+            ? "<div class=\"math display\">" + inner + "</div>"
+            : "<span class=\"math inline\">" + inner + "</span>";
     }
 
     /**

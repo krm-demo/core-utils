@@ -77,6 +77,26 @@ public class MarkdownHelperTest {
     }
 
     @Test
+    void testMathDrawnBySvg() {
+        String text = """
+            Inline $a_i + b_i < c^{*}$ and *emphasis*.
+
+            $$
+            \\frac{1}{2} \\le \\lvert x \\rvert
+            $$
+
+            Code `$not math$` stays code.
+            """;
+        String html = md.svg().html(text);
+        assertThat(html).contains("<span class=\"math inline\"><svg ").contains("<div class=\"math display\"><svg ")
+            .contains("fill=\"currentColor\"").contains("<em>emphasis</em>").contains("<code>$not math$</code>")
+            .doesNotContain("MDMATH").doesNotContain("\\frac");
+        MarkdownHelper drawing = md.svg();
+        assertThat(drawing.svg()).as("one helper is enough").isSameAs(drawing);
+        assertThat(md.html(text)).as("md itself still leaves the formulas for KaTeX").contains("\\frac{1}{2}");
+    }
+
+    @Test
     void testDetailsWithMarkdownInside() {
         String html = md.html("""
             <details markdown="1"><summary>Proof</summary>

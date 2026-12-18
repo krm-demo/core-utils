@@ -118,4 +118,36 @@ class LaTeXCommandsTest {
         assertThat(LaTeXSvg.toPlain(List.of("x^2", "\\alpha"), ", ")).isEqualTo("x², α");
         assertThat(LaTeXSvg.escape("<a href=\"x\">&</a>")).isEqualTo("&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;");
     }
+
+    @Test
+    void barsDotsAndModAreDrawnWithoutAnyText() {
+        for (String f : List.of("\\lvert x \\rvert", "|x|", "\\vert x", "a \\mid b", "\\lVert x \\rVert", "\\|x\\|",
+            "0, 1, \\dots", "a \\bmod b", "\\cfrac{1}{1 + x}")) {
+            String svg = LaTeX.of(f).svg();
+            assertThat(svg).as(f).doesNotContain("<text").doesNotContain("\\");
+        }
+        assertThat(width("\\lVert x \\rVert")).as("two bars are wider than one").isGreaterThan(width("\\lvert x \\rvert"));
+        assertThat(width("|x|")).isEqualTo(width("\\vert x\\vert"));
+        assertThat(width("a \\bmod b")).as("mod with a space on each side").isGreaterThan(width("a\\text{mod}b"));
+        assertThat(width("\\bigl( x \\bigr) \\Bigl( x \\Biggr)")).isEqualTo(width("( x ) ( x )"));
+        assertThat(LaTeX.of("\\cfrac{1}{2}").size(20).ascent()).as("cfrac is a display fraction")
+            .isEqualTo(LaTeX.of("\\dfrac{1}{2}").size(20).ascent());
+    }
+
+    @Test
+    void barsDotsAndModInPlainText() {
+        assertThat(LaTeX.of("\\bigl\\lvert A - n \\bigr\\rvert").plain()).isEqualTo("| A − n |");
+        assertThat(LaTeX.of("\\lVert x \\rVert").plain()).isEqualTo("‖ x ‖");
+        assertThat(LaTeX.of("0, \\tfrac12, \\dots").plain()).isEqualTo("0, 1/2, …");
+        assertThat(LaTeX.of("\\cfrac{1}{1 + s}").plain()).isEqualTo("1/(1 + s)");
+        assertThat(LaTeX.of("k \\bmod n").plain()).isEqualTo("k mod n");
+    }
+
+    @Test
+    void inlineSvgStandsOnTheBaselineInTheColorOfTheText() {
+        String svg = LaTeX.of("x_k^2").inline();
+        assertThat(svg).startsWith("<svg").endsWith("</svg>").contains("em\"").contains("vertical-align: -")
+            .contains("fill=\"currentColor\"").contains("aria-label=\"x_k²\"").doesNotContain("<style");
+        assertThat(LaTeX.of("x").inline()).doesNotContain("vertical-align: -0.000em\" ");
+    }
 }

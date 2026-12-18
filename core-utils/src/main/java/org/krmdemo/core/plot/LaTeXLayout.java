@@ -85,7 +85,9 @@ final class LaTeXLayout {
         Map.entry("subseteq", "⊆"), Map.entry("cup", "∪"), Map.entry("cap", "∩"), Map.entry("land", "∧"),
         Map.entry("lor", "∨"), Map.entry("sum", "∑"), Map.entry("prod", "∏"), Map.entry("int", "∫"),
         Map.entry("partial", "∂"), Map.entry("nabla", "∇"), Map.entry("circ", "∘"), Map.entry("degree", "°"),
-        Map.entry("ldots", "…"), Map.entry("cdots", "⋯"), Map.entry("prime", "′"), Map.entry("forall", "∀"),
+        Map.entry("ldots", "…"), Map.entry("dots", "…"), Map.entry("cdots", "⋯"),
+        Map.entry("vert", "|"), Map.entry("lvert", "|"), Map.entry("rvert", "|"), Map.entry("Vert", "‖"),
+        Map.entry("lVert", "‖"), Map.entry("rVert", "‖"), Map.entry("|", "‖"), Map.entry("prime", "′"), Map.entry("forall", "∀"),
         Map.entry("exists", "∃"), Map.entry("emptyset", "∅"),
         Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"), Map.entry("#", "#"),
         Map.entry("&", "&"), Map.entry("_", "_"));
@@ -342,8 +344,8 @@ final class LaTeXLayout {
     private void command(List<Object> atoms, Style st) {
         String name = name();
         switch (name) {
-            case "frac", "tfrac", "dfrac" -> {
-                boolean display = name.equals("dfrac");
+            case "frac", "tfrac", "dfrac", "cfrac" -> {
+                boolean display = name.equals("dfrac") || name.equals("cfrac");
                 Style part = display ? st : st.smaller();
                 Box num = argument(part);
                 Box den = argument(part);
@@ -377,7 +379,18 @@ final class LaTeXLayout {
             case " " -> atoms.add(WORD * st.scale());
             case "quad" -> atoms.add(1.0 * st.scale());
             case "qquad" -> atoms.add(2.0 * st.scale());
-            case "left", "right", "big", "Big", "bigg", "Bigg", "displaystyle", "textstyle", "limits", "nolimits" -> {
+            case "mid" -> {                                   // a | between two sides: a relation
+                Box bar = glyphBox('|', st, false);
+                bar.kind = Kind.REL;
+                atoms.add(bar);
+            }
+            case "bmod" -> {                                  // a mod b: upright, with a space on each side
+                atoms.add(THICK * st.scale());
+                atoms.add(text("mod", st, false));
+                atoms.add(THICK * st.scale());
+            }
+            case "left", "right", "big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr",
+                 "Biggl", "Biggr", "displaystyle", "textstyle", "limits", "nolimits" -> {
                 if ((name.equals("left") || name.equals("right")) && pos < src.length() && src.charAt(pos) == '.') {
                     pos++;                                    // \left. : nothing
                 }

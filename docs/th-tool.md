@@ -105,6 +105,7 @@ Three more variables build a site from Markdown articles and JSON profiles, with
 | In a template | Gives |
 |---|---|
 | `md.file('docs/fft.en.md')`, `md.html(text)` | HTML from Markdown (see below) |
+| `md.svg().file(...)`, `md.svg().html(text)` | the same, with every formula drawn as an inline SVG: no KaTeX, no script, no fonts |
 | `files.jsonAll('docs/*.json')` | every matching JSON object, in path order, each with its path under `_file` |
 | `files.list('docs/**/*.svg')`, `files.text(path)`, `files.json(path)`, `files.exists(path)` | globs and plain reading; paths are relative to the working directory |
 | `git.pathHistory('docs/fft{.json,.md,.*.md}')` | `first` and `last`: commit times of the oldest and newest change of the matching files; `tag`, `tagged`: the earliest `v*` tag that contains the first change, and when it was made; `isKnown()` |
@@ -116,6 +117,8 @@ The Markdown is CommonMark with GitHub tables, strikethrough, fenced code (`<cod
 - ids of numbered sections the same in every language: `## 3. Title` → `id="s3"`, `### 1.4 Title` → `id="s1-4"`;
 - math left for KaTeX or MathJax (or draw it with `cu.latex(...)`, see [LaTeX and KaTeX](#latex-and-katex)): `$…$` → `<span class="math inline">`, `$$…$$` → `<div class="math display">`, with the
   LaTeX source unchanged (no emphasis, no backslash escapes inside a formula; code spans stay code);
+  with `md.svg()` the same elements hold the formula already drawn (`cu.latex(f).inline()`): an SVG sized in `em`
+  on the baseline of the text, in its color (`currentColor`), so the page needs no script and opens from the disk;
 - links to Markdown files become links to pages: `[§2](fft.en.md#s2)` → `href="fft.en.html#s2"`;
 - `<details markdown="1">` with a blank line after `<summary>`: the inside is Markdown too.
 
@@ -133,6 +136,7 @@ Write a formula once in LaTeX, and ask each output for its form, with the same c
 |---|---|---|
 | `cu.latex(f).svg()` | a standalone SVG: every letter a path, no fonts | core-utils: the same picture in every browser, on GitHub and in viewers |
 | `cu.latex(f).html()` | the same SVG inline in a page | core-utils |
+| `cu.latex(f).inline()` | an SVG for a line of text: sized in `em`, on the baseline, in the color of the text (what `md.svg()` uses) | core-utils |
 | `<g th:utext="${cu.latex(f).size(28).paths(x, y, 'middle')}"/>` | the `<path>`s for an SVG template of your own (the fill of the `<g>` is the default color) | core-utils |
 | `cu.text(s).bold().size(14).fit(140).paths(...)` | plain text in any language (no LaTeX in it), the same letters | core-utils |
 | `cu.latex(f).md()`, `.mdBlock()` | `$…$` and `$$…$$` for GitHub Markdown, colors `C0`…`C9` as `#hex` | GitHub's MathJax: the same symbols, colors and Computer Modern letters |
@@ -214,7 +218,7 @@ for different places:
 | Result | SVG paths, plain Unicode text, `$…$` for GitHub | HTML + CSS with KaTeX's fonts |
 | Needs | nothing: no JavaScript, fonts or CDN | its JavaScript, CSS and fonts |
 | Works in | `.svg` files, GitHub READMEs, HTML, offline JavaDoc, the terminal | HTML pages with JavaScript |
-| LaTeX | a subset: scripts, `\frac`, `\sqrt`, Greek, operators and relations, `\text`, `\mathrm`, `\mathbf`, colors | almost all of LaTeX math: matrices, `aligned`, accents, `\binom`, … |
+| LaTeX | a subset: scripts, `\frac` (`\tfrac`, `\dfrac`, `\cfrac`), `\sqrt`, Greek, operators and relations, bars (`\lvert`, `\rvert`, `\mid`, `\lVert`, `\|`), `\dots`, `\bmod`, `\text`, `\mathrm`, `\mathbf`, colors; sizing (`\left`, `\bigl`, …) is ignored | almost all of LaTeX math: matrices, `aligned`, accents, `\binom`, … |
 
 Our decision: core-utils and th-tool draw their own formulas, and KaTeX is not used here anymore (JavaDoc used it
 until December 2026). KaTeX stays an option for pages of yours that need all of LaTeX: `cu.latex(f).katex()` gives
