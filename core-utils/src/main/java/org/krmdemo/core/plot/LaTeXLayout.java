@@ -85,7 +85,9 @@ final class LaTeXLayout {
         Map.entry("subseteq", "⊆"), Map.entry("cup", "∪"), Map.entry("cap", "∩"), Map.entry("land", "∧"),
         Map.entry("lor", "∨"), Map.entry("sum", "∑"), Map.entry("prod", "∏"), Map.entry("int", "∫"),
         Map.entry("partial", "∂"), Map.entry("nabla", "∇"), Map.entry("circ", "∘"), Map.entry("degree", "°"),
-        Map.entry("ldots", "…"), Map.entry("dots", "…"), Map.entry("cdots", "⋯"), Map.entry("prime", "′"), Map.entry("forall", "∀"),
+        Map.entry("ldots", "…"), Map.entry("dots", "…"), Map.entry("cdots", "⋯"),
+        Map.entry("vert", "|"), Map.entry("lvert", "|"), Map.entry("rvert", "|"), Map.entry("Vert", "‖"),
+        Map.entry("lVert", "‖"), Map.entry("rVert", "‖"), Map.entry("|", "‖"), Map.entry("prime", "′"), Map.entry("forall", "∀"),
         Map.entry("exists", "∃"), Map.entry("emptyset", "∅"),
         Map.entry("{", "{"), Map.entry("}", "}"), Map.entry("%", "%"), Map.entry("$", "$"), Map.entry("#", "#"),
         Map.entry("&", "&"), Map.entry("_", "_"));
@@ -212,9 +214,6 @@ final class LaTeXLayout {
         }
         boolean betweenLetters = pos >= 2 && pos < src.length() && Character.isLetter(src.charAt(pos - 2))
             && Character.isLetter(src.charAt(pos));
-        if (cp == '|') {
-            return bars(1, st, "vert");                // no glyph of it in the fonts: a rule
-        }
         int c = switch (cp) {
             case '-' -> '−';
             case '*' -> '·';
@@ -380,8 +379,11 @@ final class LaTeXLayout {
             case " " -> atoms.add(WORD * st.scale());
             case "quad" -> atoms.add(1.0 * st.scale());
             case "qquad" -> atoms.add(2.0 * st.scale());
-            case "vert", "lvert", "rvert", "mid" -> atoms.add(bars(1, st, name));
-            case "Vert", "lVert", "rVert", "|" -> atoms.add(bars(2, st, name));
+            case "mid" -> {                                   // a | between two sides: a relation
+                Box bar = glyphBox('|', st, false);
+                bar.kind = Kind.REL;
+                atoms.add(bar);
+            }
             case "bmod" -> {                                  // a mod b: upright, with a space on each side
                 atoms.add(THICK * st.scale());
                 atoms.add(text("mod", st, false));
@@ -424,38 +426,6 @@ final class LaTeXLayout {
     }
 
     // ----------------------------------------------------------------------------------------- boxes ---
-
-    /**
-     * {@code |} or {@code ‖} drawn as one or two vertical rules, as tall as a parenthesis: the fonts have no glyph of
-     * the bar. {@code \lvert} opens, {@code \rvert} closes, {@code \mid} is a relation, the rest are ordinary.
-     */
-    private static Box bars(int count, Style st, String name) {
-        double s = st.scale();
-        double t = SvgGlyphs.constant("FractionRuleThickness") * s;
-        double side = 0.11 * s;
-        double gap = 0.12 * s;
-        Box box = new Box();
-        box.h = 0.75 * s;
-        box.d = 0.25 * s;
-        box.w = 2 * side + count * t + (count - 1) * gap;
-        for (int i = 0; i < count; i++) {
-            Item rule = new Item();
-            rule.rule = true;
-            rule.x = side + i * (t + gap);
-            rule.y = -box.h;
-            rule.scale = t;
-            rule.height = box.h + box.d;
-            rule.color = st.color;
-            box.items.add(rule);
-        }
-        box.kind = switch (name) {
-            case "lvert", "lVert" -> Kind.OPEN;
-            case "rvert", "rVert" -> Kind.CLOSE;
-            case "mid" -> Kind.REL;
-            default -> Kind.ORD;
-        };
-        return box;
-    }
 
     private static Box glyphBox(int cp, Style st, boolean italic) {
         String font = st.font != null ? st.font : italic ? SvgGlyphs.IT : SvgGlyphs.RM;
