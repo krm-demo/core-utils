@@ -18,6 +18,10 @@ updates:
       minor-and-patch:
         patterns: [ "*" ]
         update-types: [ minor, patch ]
+    ignore:
+      # JGit 8 needs Java 25, and th-tool runs on Java 21 (th-tool:checkRuntimeJava fails such an update anyway)
+      - dependency-name: "org.eclipse.jgit:*"
+        versions: [ ">= 8" ]
     commit-message:
       prefix: deps
 

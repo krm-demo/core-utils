@@ -220,3 +220,31 @@ tasks.named<Sync>("pages") {
 tasks.named<JavaExec>("run") {
     workingDir = rootDir
 }
+
+// th-tool runs on Java 21, the minimal release of core-utils: no library on its runtime classpath may need a newer
+// JVM. JGit 8 (class file version 69, Java 25) came in with a Dependabot update, whose build on JDK 25 passed, and
+// th-tool 21.53 to 21.56.1 failed on Java 21 with UnsupportedClassVersionError (#217). Part of "check".
+val checkRuntimeJava by tasks.registering {
+    description = "Fails when a library on the runtime classpath of th-tool needs a newer Java than 21"
+    val jars = configurations.runtimeClasspath.get().incoming.artifacts.artifactFiles
+    inputs.files(jars)
+    doLast {
+        val tooNew = jars.files.filter { it.name.endsWith(".jar") }.mapNotNull { jar ->
+            java.util.zip.ZipFile(jar).use { zip ->
+                val newest = zip.entries().asSequence()
+                    .filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/") }
+                    .maxOfOrNull { entry ->
+                        zip.getInputStream(entry).use { input ->
+                            val head = input.readNBytes(8)
+                            if (head.size < 8) 0 else ((head[6].toInt() and 0xff) shl 8) or (head[7].toInt() and 0xff)
+                        }
+                    } ?: 0
+                if (newest > 65) "${jar.name}: class file version $newest (Java ${newest - 44})" else null
+            }
+        }
+        check(tooNew.isEmpty()) {
+            "th-tool must run on Java 21, but these libraries need a newer Java:\n  " + tooNew.joinToString("\n  ")
+        }
+    }
+}
+tasks.named("check") { dependsOn(checkRuntimeJava) }
