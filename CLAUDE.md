@@ -80,6 +80,8 @@ krm-demo. Several sessions often work at the same time, sometimes in one reposit
   branch needs the owner's approval (above).
 - After a public release (`release-public.yml`), main moves to the next line by a pull request: its summary gives
   the command (`version=21.46-SNAPSHOT` in `gradle.properties`, commit "Next line after the public release ...").
+  The same pull request adds the row of the release on top of [docs/release-log.md](docs/release-log.md): start,
+  time to every channel, what failed, what fixed it. When the release pipeline fails, read that log first.
 - The native binaries of th-tool and their channels (th-tool-native, homebrew-native, scoop-native, linux-native) are
   updated by the GitHub App `krm-demo-release-bot`: do not run or edit their release workflows by hand.
 

@@ -101,7 +101,7 @@ a local build leaves it out, `-Pcu.sbom=true` adds it).
 | every push to `main` and every PR | [`os-matrix`](../.github/workflows/os-matrix.yml) with [`os-test`](../.github/workflows/os-test.yml) | the tests and the JBang examples on Ubuntu, Red Hat and Windows; [the page of the systems](https://krm-demo.github.io/core-utils/os-matrix/) |
 | every push to `main` and every PR | [`os-matrix-macos`](../.github/workflows/os-matrix-macos.yml) | the same on macOS, in its own workflow: the job `macos` of `os-matrix` waits for a runner at most `MACOS_QUEUE_LIMIT_MINUTES` (a repository variable, default 10; 0 skips macOS), then cancels it and stays green with a warning |
 | **internal release** (staging) | [`release-internal`](../.github/workflows/release-internal.yml), run by hand | the next `21.30.N`: one signed build in GitHub Packages, a GitHub pre-release with the Maven Central bundle, docs on GitHub Pages |
-| **public release** (production) | [`release-public`](../.github/workflows/release-public.yml), run by hand | the chosen internal release, byte for byte, on Maven Central; `main` moves to the next line `21.31`; the same run conducts the native binaries and every channel and ends with a timeline of the release in its summary |
+| **public release** (production) | [`release-public`](../.github/workflows/release-public.yml), run by hand | the chosen internal release, byte for byte, on Maven Central; `main` moves to the next line `21.31`; the same run conducts the native binaries and every channel and ends with a timeline of the release in its summary; each release and what failed in it: [release-log.md](release-log.md) |
 
 Nothing is built twice: what reaches Maven Central is exactly what was tested as an internal release.
 

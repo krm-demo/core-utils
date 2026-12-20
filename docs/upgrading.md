@@ -17,7 +17,8 @@ npm. This page says how a new version gets to each of them, and what you do to m
 Each step happens by itself; nobody uploads anything by hand. One run of `release-public` conducts all three: it
 starts each step, waits until each channel serves the new version, and ends with a timeline of every stage in its
 summary; a step that failed opens an issue. A failed native build is tried again up to 3 times; when th-tool-native
-gives up, the run stops within minutes instead of waiting out its time limit. Until the last step is done, the channels can serve different versions
+gives up, the run stops within minutes instead of waiting out its time limit. Past releases and what failed in them:
+[release-log.md](release-log.md). Until the last step is done, the channels can serve different versions
 for a while. `scripts/sync-status.sh` in th-tool-native prints the newest version on Maven Central
 next to what th-tool-native, Homebrew, Scoop, apt, dnf, PyPI and npm serve, and an hourly check reports a channel
 that is still behind after 3 hours.
