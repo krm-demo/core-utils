@@ -209,11 +209,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # the build takes about 20 min, the gate waits for Maven Central, a failed run is tried up to 3 times
+          # the build takes about 20 min, the gate waits for Maven Central, a failed run is tried up to 3 times.
+          # It stops waiting as soon as th-tool-native gave up: no poll run is queued or running, and the last run
+          # of this version ended 3 minutes ago without a public release (in 21.56.1 it waited 1 h 20 min for nothing).
+          since=$(date -u -d '-2 min' +%FT%TZ)
+          runs="repos/krm-demo/th-tool-native/actions/workflows/poll.yml/runs?per_page=30&created=%3E%3D$since"
           for attempt in $(seq 1 140); do
             if [ "$(gh release view "$VERSION" --repo krm-demo/th-tool-native --json isDraft -q .isDraft 2>/dev/null)" = false ]; then
               echo "- th-tool-native $VERSION is public: https://github.com/krm-demo/th-tool-native/releases/tag/$VERSION" >> "$GITHUB_STEP_SUMMARY"
               exit 0
+            fi
+            if state=$(gh api "$runs" -q '.workflow_runs as $r
+                | ([$r[] | select(.status != "completed")] | length) as $busy
+                | ([$r[] | select(.display_title | startswith("th-tool \(env.VERSION) "))] | first) as $last
+                | if $busy > 0 or $last == null then "busy"
+                  else "\($last.status) \($last.conclusion) \($last.updated_at) \($last.html_url)" end'); then
+              if [ "${state%% *}" = completed ]; then
+                read -r _ conclusion ended url <<< "$state"
+                if [ $(( $(date -u +%s) - $(date -u -d "$ended" +%s) )) -ge 180 ]; then
+                  echo "- th-tool-native gave up on $VERSION: the last run ended $ended ($conclusion), no try is queued: $url" >> "$GITHUB_STEP_SUMMARY"
+                  echo "::error::th-tool-native gave up on $VERSION ($conclusion): $url"; exit 1
+                fi
+              fi
             fi
             sleep 60
           done
