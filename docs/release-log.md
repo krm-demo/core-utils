@@ -1,0 +1,25 @@
+# Release log
+
+Every public release of core-utils and how it travelled to every channel: what failed and which change fixed it.
+When the pipeline fails, look here first: the same failure may have happened before.
+
+- **Start:** the start of the internal release (`release-internal.yml`), New York time, UTC in brackets.
+- **Every channel:** time from the start until the last channel served the version.
+- The full timeline of each release is in the summary of its `release-public` run (job `timeline`).
+- New rows go on top, one per public release, added with the pull request that moves `main` to the next line.
+
+| Version | Start | Every channel | What went wrong | Fixed by |
+|---|---|---|---|---|
+| 21.57.1 | Fri 18 Dec 2026, 13:05 EST (18:05 UTC) | +2 h 42 min | Native try 1: downloads from Maven Central failed (+0 h 44 min). Try 2: Central did not serve the th-tool jar within the 45 minutes of the gate (+2 h 00 min). Try 3 passed (+2 h 19 min); nothing by hand. | the retries of th-tool-native ([#10](https://github.com/krm-demo/th-tool-native/pull/10)) |
+| 21.56.1 | Fri 18 Dec 2026, 10:19 EST (15:19 UTC) | never: replaced by 21.57.1 | The macOS arm64 native build got no runner (+0 h 33 min); the retry was skipped because it looked at the build result, not at the release; the conductor waited until it was cancelled (+1 h 38 min, [#220](https://github.com/krm-demo/core-utils/issues/220)). Also: th-tool failed on Java 21 ([#217](https://github.com/krm-demo/core-utils/issues/217)). | retry on the outcome ([th-tool-native#12](https://github.com/krm-demo/th-tool-native/pull/12)); the conductor stops when th-tool-native gives up ([#222](https://github.com/krm-demo/core-utils/pull/222)); Java 21 ([#218](https://github.com/krm-demo/core-utils/pull/218)) |
+| 21.55.1 | Thu 17 Dec 2026, 13:30 EST (18:30 UTC) | +0 h 59 min | First release by the conductor. The Homebrew test on macOS arm64 got no runner and was cancelled (+0 h 49 min); the hourly schedule of homebrew-native rescued it (+0 h 59 min). The next-line merge at +0 h 40 min took macOS runners during the channels. | open in [#208](https://github.com/krm-demo/core-utils/issues/208): retries for the channels, the next-line PR after the channels |
+| 21.54.2 | Thu 17 Dec 2026, 01:42 EST (06:42 UTC) | +11 h 31 min | Each step started the next one. Native: the build missed the POM on Maven Central 9 s after the publish, and nothing tried again until a late cron (pause of 1 h 14 min). apt/dnf: gpg failed, waited 4 h 48 min for a late cron. PyPI and npm were off; npm published by hand after its trusted publishers had expired. | retries ([th-tool-native#10](https://github.com/krm-demo/th-tool-native/pull/10), [linux-native#6](https://github.com/krm-demo/linux-native/pull/6)); the conductor ([#209](https://github.com/krm-demo/core-utils/pull/209), [th-tool-native#11](https://github.com/krm-demo/th-tool-native/pull/11)); npm ([npm-native#3](https://github.com/krm-demo/npm-native/pull/3)) |
+
+## Lessons that hold
+
+- Wait on the **outcome** (is the release public, does the channel serve the version), never on the result of a run:
+  GitHub reports a job without a runner as "cancelled", and conditions on results miss it.
+- Maven Central and the npm and PyPI registries say "published" before they serve every file: retry until they do.
+- macOS arm64 runners are scarce and shared by every repository of the account: start nothing else that needs them
+  while a release runs.
+- A step that gives up opens an issue (label `claude-code`); nothing may fail silently or wait for a schedule.
