@@ -630,12 +630,14 @@ class ThToolDemoTest {
                     .place("London", 51.5, -0.1).place("Delhi", 28.6, 77.2).place("Sydney", -33.9, 151.2)
                     .tunnel(new double[]{51.5, -0.1, 0}, new double[]{28.6, 77.2, 0})     // latitude, longitude, depth in km
                     .tunnel(new double[]{28.6, 77.2, 0}, new double[]{-33.9, 151.2, 0})
+                    .shadows()                          // a light in the center: how deep the tunnels are
                     .spin();
                 """);
             String svg = CuGlobe.globe().center(20, 40).transparent(0.75)
                 .place("London", 51.5, -0.1).place("Delhi", 28.6, 77.2).place("Sydney", -33.9, 151.2)
                 .tunnel(new double[]{51.5, -0.1, 0}, new double[]{28.6, 77.2, 0})
                 .tunnel(new double[]{28.6, 77.2, 0}, new double[]{-33.9, 151.2, 0})
+                .shadows()
                 .spin();
             publishSvg(reporter, "4-picture--globe-tunnels.svg", svg);
             assertThat(svg).contains("@keyframes").doesNotContain("<script");

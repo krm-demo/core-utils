@@ -9,10 +9,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -100,6 +102,7 @@ public final class CuGlobe {
     private boolean responsive;
     private final List<Place> places = new ArrayList<>();
     private final List<Tunnel> tunnels = new ArrayList<>();
+    private boolean shadows;
     /** a frame of {@link #spin()}: coarser coasts, because there are many of them */
     private boolean moving;
 
@@ -120,7 +123,7 @@ public final class CuGlobe {
      *  "places": [{"name": "London", "at": [51.5, -0.1]}, {"name": "Sydney", "at": [-33.9, 151.2]}],
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
-     * The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
+     * {@code "shadows": true} is {@link #shadows()}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
      *
      * @param spec the description
      * @return the globe
@@ -146,6 +149,12 @@ public final class CuGlobe {
                     }
                     globe.responsive = on;
                 }
+                case "shadows" -> {
+                    if (!(value instanceof Boolean on)) {
+                        throw new IllegalArgumentException("\"shadows\" must be true or false, not '" + value + "'");
+                    }
+                    globe.shadows = on;
+                }
                 case "places" -> {
                     for (Object item : list(value, "places")) {
                         if (!(item instanceof Map<?, ?> place) || place.get("name") == null) {
@@ -165,7 +174,7 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, grid, transparent, style, size, responsive, places, tunnels");
+                    + "center, grid, transparent, style, size, responsive, places, tunnels, shadows");
             }
         }
         return globe;
@@ -302,6 +311,18 @@ public final class CuGlobe {
         return this;
     }
 
+    /**
+     * Shows how deep the tunnels are: a light in the center of the Earth, its rays through the ends of every tunnel, and
+     * the shadow of the tunnel on the surface. The shadow of a straight line is an arc of a great circle, the shortest
+     * way over the surface between the same places.
+     *
+     * @return this globe
+     */
+    public CuGlobe shadows() {
+        this.shadows = true;
+        return this;
+    }
+
     private static double[] inside(double[] p, String what) {
         if (p.length != 3 || !(Math.abs(p[0]) <= 90) || !(Math.abs(p[1]) <= 180) || !(p[2] >= 0 && p[2] <= EARTH)) {
             throw new IllegalArgumentException(what + ": the latitude is from -90 to 90, the longitude from -180 to 180, "
@@ -364,13 +385,15 @@ public final class CuGlobe {
                 if (lines) {
                     behind.append(use(meridians, "grid back", frame.meridians(true)));
                 }
+                path(behind, "shadow dim", frame.shadow(true));
                 behind.append("</g>\n");
             }
-            front.append(open).append(frame.tunnels(level));
+            front.append(open).append(frame.rays()).append(frame.tunnels(level));
             path(front, level == Level.ICON ? "land bare" : "land", compact(frame.land(level, false)));
             if (lines) {
                 front.append(use(meridians, "grid", frame.meridians(false)));
             }
+            path(front, "shadow", frame.shadow(false));
             front.append(frame.places(level)).append("</g>\n");
         }
         StringBuilder sb = new StringBuilder(256 * 1024);
@@ -397,6 +420,7 @@ public final class CuGlobe {
         frame.transparency = transparency;
         frame.places.addAll(places);
         frame.tunnels.addAll(tunnels);
+        frame.shadows = shadows;
         frame.moving = true;
         return frame;
     }
@@ -515,6 +539,12 @@ public final class CuGlobe {
                 .append(".case{stroke:#fff}.t0{stroke-width:1.8;stroke-opacity:.75}.t1{stroke-width:2.6}.t2{stroke-width:3.6}")
                 .append(".c0{stroke-width:3.2;stroke-opacity:.6}.c1{stroke-width:4.4}.c2{stroke-width:5.6}");
         }
+        if (lit()) {
+            sb.append(".shadow{fill:none;stroke:").append(c[6]).append(";stroke-width:2.4;stroke-opacity:.6;stroke-linecap:round}")
+                .append(".dim{stroke-width:1.8;stroke-opacity:.35}.veil{fill:#f2a900;fill-opacity:.13}")
+                .append(".ray{fill:none;stroke:#d99400;stroke-width:.9;stroke-opacity:.75;stroke-dasharray:3 3}")
+                .append(".glow{fill:#ffc933;fill-opacity:.4}.lamp{fill:#ffb300;stroke:#fff;stroke-width:1}");
+        }
         if (!places.isEmpty()) {
             sb.append(".dot{fill:").append(c[6]).append(";stroke:#fff;stroke-width:1.5}.pale{fill-opacity:.45;stroke:none}")
                 .append(".name{fill:").append(c[6]).append(";stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}");
@@ -538,8 +568,9 @@ public final class CuGlobe {
             if (lines) {
                 path(sb, "grid back", gridLines(grid, true));
             }
+            path(sb, "shadow dim", shadow(true));
         }
-        sb.append(circle("sea")).append(tunnels(level));
+        sb.append(circle("sea")).append(rays()).append(tunnels(level));
         path(sb, level == Level.ICON ? "land bare" : "land", land(level, false));
         if (lines) {
             int fine = grid % 3 == 0 ? grid / 3 : grid / 2;
@@ -548,6 +579,7 @@ public final class CuGlobe {
             }
             path(sb, "grid", gridLines(grid, false));
         }
+        path(sb, "shadow", shadow(false));
         return sb.append(shadeAndEdge(level)).append(places(level)).toString();
     }
 
@@ -583,6 +615,85 @@ public final class CuGlobe {
             path(sb, "tube t" + i, layers[i].toString());
         }
         return sb.toString();
+    }
+
+    /** the ends of a tunnel as the light throws them on the surface; {@code null} for a tunnel through the center */
+    private double[][] thrown(Tunnel tunnel) {
+        double[] a = turn(tunnel.from());
+        double[] b = turn(tunnel.to());
+        double ra = Math.sqrt(dot(a, a));
+        double rb = Math.sqrt(dot(b, b));
+        if (ra < 1e-6 || rb < 1e-6) {
+            return null;
+        }
+        for (int i = 0; i < 3; i++) {
+            a[i] /= ra;
+            b[i] /= rb;
+        }
+        double cos = dot(a, b);
+        double sin = Math.sqrt(Math.max(0, 1 - cos * cos));
+        if (sin < 1e-6) {
+            return null;
+        }
+        double[] side = new double[3];   // at a right angle to a, towards b
+        for (int i = 0; i < 3; i++) {
+            side[i] = (b[i] - cos * a[i]) / sin;
+        }
+        return new double[][]{a, side, {Math.atan2(sin, cos)}, b};
+    }
+
+    private static double dot(double[] a, double[] b) {
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+
+    private boolean lit() {
+        return shadows && transparency > 0 && !tunnels.isEmpty();
+    }
+
+    private String shadow(boolean far) {
+        StringBuilder sb = new StringBuilder();
+        if (lit()) {
+            for (Tunnel tunnel : tunnels) {
+                double[][] t = thrown(tunnel);
+                if (t != null) {
+                    circle(sb, new double[3], t[0], t[1], 0, t[2][0], far);
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    /** the light in the center, its rays through the ends of the tunnels, and the space between a tunnel and its shadow */
+    private String rays() {
+        if (!lit()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        StringBuilder rays = new StringBuilder();
+        Set<String> drawn = new HashSet<>();
+        for (Tunnel tunnel : tunnels) {
+            double[][] t = thrown(tunnel);
+            if (t == null) {
+                continue;
+            }
+            StringBuilder d = new StringBuilder();
+            arc(d, new double[3], t[0], t[1], 0, t[2][0], true);
+            double[] a = turn(tunnel.from());
+            double[] b = turn(tunnel.to());
+            xy(d.append('L'), b[0], b[1]);
+            xy(d.append('L'), a[0], a[1]);
+            path(sb, "veil", d.append('Z').toString());
+            for (double[] end : new double[][]{t[0], t[3]}) {
+                StringBuilder ray = new StringBuilder("M240 240L");
+                xy(ray, end[0], end[1]);
+                if (drawn.add(ray.toString())) {
+                    rays.append(ray);
+                }
+            }
+        }
+        path(sb, "ray", rays.toString());
+        return sb.append("<circle class=\"glow\" cx=\"240\" cy=\"240\" r=\"11\"/>\n<circle class=\"lamp\" cx=\"240\" cy=\"240\" r=\"5\"/>\n")
+            .toString();
     }
 
     /** the names of the places, drawn once: {@link #places(Level)} only puts them where they are now */

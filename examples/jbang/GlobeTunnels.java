@@ -22,7 +22,11 @@ import java.util.Locale;
  * The network is a Steiner tree: besides the cities it has junctions, where three tunnels meet at 120 degrees. Every way
  * to connect the cities is grown one city at a time, by a new junction in the middle of a tunnel (W. D. Smith, 1992).
  * A new city never makes the best network of a scheme shorter, so a scheme that is already too long is dropped with
- * everything that grows from it. The drawing is core-utils' CuGlobe.
+ * everything that grows from it.
+ * <p>
+ * The drawing is core-utils' CuGlobe. The dark arcs are the shadows of the tunnels on the surface, from a light in the
+ * center of the Earth: each is the shortest way over the surface between the ends of its tunnel. All of them together are
+ * not the shortest network of roads: that is another problem.
  */
 public class GlobeTunnels {
 
@@ -54,7 +58,7 @@ public class GlobeTunnels {
         }
         Network network = shortest(cities);
 
-        CuGlobe globe = CuGlobe.globe().center(20, 40).transparent(0.75);
+        CuGlobe globe = CuGlobe.globe().center(20, 40).transparent(0.75).shadows();
         cities.forEach(city -> globe.place(city.name(), city.latitude(), city.longitude()));
         for (int[] t : network.tunnels()) {
             globe.tunnel(place(network.points()[t[0]]), place(network.points()[t[1]]));
