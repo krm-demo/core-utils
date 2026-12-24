@@ -1,0 +1,132 @@
+package org.krmdemo.core.plot;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import javax.imageio.ImageIO;
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+class CuGlobeTest {
+
+    /** places far from any coast: latitude, longitude */
+    static final double[][] LAND = {{23, 10}, {40, -100}, {-10, -52}, {62, 100}, {-25, 134}, {-82, 60}, {72, -40}, {50, 25}};
+    static final double[][] SEA = {{0, -30}, {0, -150}, {30, -50}, {-30, 80}, {-45, -120}, {88, 0}, {42, 51}, {35, 18}, {20, 180}};
+
+    /** the land must be land and the sea sea from everywhere: also where a coast is cut by the horizon */
+    @Test
+    void landAndSeaFromEverywhere() throws Exception {
+        int checked = 0;
+        for (int latitude = -90; latitude <= 90; latitude += 30) {
+            for (int longitude = -180; longitude < 180; longitude += 40) {
+                CuGlobe globe = CuGlobe.globe().center(latitude, longitude).grid(0).size(200);
+                BufferedImage picture = ImageIO.read(new ByteArrayInputStream(globe.png()));
+                for (double[][] places : List.of(LAND, SEA)) {
+                    for (double[] place : places) {
+                        double[] p = globe.pixel(place[0], place[1]);
+                        if (p[2] < 0.25) {   // behind the horizon, or too near to it
+                            continue;
+                        }
+                        int rgb = picture.getRGB((int) (p[0] * 2), (int) (p[1] * 2));
+                        boolean green = (rgb >> 8 & 0xff) > (rgb & 0xff);
+                        assertThat(green).as("%s, %s from above %s, %s is land", place[0], place[1], latitude, longitude)
+                            .isEqualTo(places == LAND);
+                        checked++;
+                    }
+                }
+            }
+        }
+        assertThat(checked).isGreaterThan(300);
+    }
+
+    @Test
+    void theCenterIsInTheMiddleAndNorthIsUp() {
+        CuGlobe globe = CuGlobe.globe().center(48, 2).size(480);
+        assertThat(globe.pixel(48, 2)).satisfies(p -> {
+            assertThat(p[0]).isBetween(239.9, 240.1);
+            assertThat(p[1]).isBetween(239.9, 240.1);
+        });
+        assertThat(globe.pixel(58, 2)[1]).as("the north is up").isLessThan(240);
+        assertThat(globe.pixel(48, 12)[0]).as("the east is right").isGreaterThan(240);
+        assertThat(globe.pixel(-48, -178)[2]).as("the other side").isLessThan(-0.99);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"720, detailed", "480, full", "200, full", "199, mini", "96, mini", "95, icon", "16, icon"})
+    void theSizeChoosesTheLevel(int size, String level) {
+        assertThat(CuGlobe.globe().size(size).svg()).contains("<g class=\"level " + level + "\">").containsOnlyOnce("<g ");
+    }
+
+    @Test
+    void aSmallerPictureIsASmallerFile() {
+        assertThat(CuGlobe.globe().size(720).svg()).hasSizeLessThan(64 * 1024);
+        assertThat(CuGlobe.globe().size(480).svg()).hasSizeLessThan(32 * 1024);
+        assertThat(CuGlobe.globe().size(48).svg()).hasSizeLessThan(6 * 1024);
+    }
+
+    @Test
+    void responsiveHasEveryLevel() throws Exception {
+        String svg = CuGlobe.globe().responsive().svg();
+        assertThat(svg).contains("<g class=\"level icon\">").contains("<g class=\"level mini\">").contains("<g class=\"level full\">")
+            .contains("<g class=\"level detailed\">").contains("@media (min-width:0px)").contains("@media (min-width:96px)")
+            .contains("@media (min-width:200px)").contains("@media (min-width:600px)").hasSizeLessThan(120 * 1024);
+        // a PNG has no viewport: the level of its size
+        assertThat(CuGlobe.globe().responsive().png()).isEqualTo(CuGlobe.globe().png());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"atlas", "paper", "ink"})
+    void oneLookNoScriptNoFont(String style) throws Exception {
+        String svg = CuGlobe.globe().style(style).transparent(0.5).responsive().svg();
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+        assertThat(svg).doesNotContain("<script").doesNotContain("<text").doesNotContain("NaN")
+            .doesNotContain("prefers-color-scheme");
+    }
+
+    @Test
+    void theFarSideOnlyThroughGlass() {
+        assertThat(CuGlobe.globe().svg()).doesNotContain("\"land far\"").contains("fill-opacity:1}");
+        assertThat(CuGlobe.globe().transparent(0.4).svg()).contains("\"land far\"").contains("\"grid back\"")
+            .contains("fill-opacity:0.6}");
+        assertThat(CuGlobe.globe().transparent(0.4).grid(0).svg()).contains("\"land far\"").doesNotContain("class=\"grid");
+    }
+
+    @Test
+    void fromJson() {
+        assertThat(CuGlobe.globeOf(Map.of()).svg()).isEqualTo(CuGlobe.globe().svg());
+        assertThat(CuGlobe.globeOf(Map.of("center", List.of(20, -80), "grid", 30, "transparent", 0.4, "style", "paper", "size", 240,
+            "responsive", true)).svg())
+            .isEqualTo(CuGlobe.globe().center(20, -80).grid(30).transparent(0.4).style("paper").size(240).responsive().svg());
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("centre", List.of(1, 2))))
+            .withMessageContaining("unknown key \"centre\"");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("center", 5)))
+            .withMessageContaining("[latitude, longitude]");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("size", "big")))
+            .withMessageContaining("must be a number");
+    }
+
+    @Test
+    void wrongSettings() {
+        CuGlobe globe = CuGlobe.globe();
+        assertThatIllegalArgumentException().isThrownBy(() -> globe.center(91, 0));
+        assertThatIllegalArgumentException().isThrownBy(() -> globe.center(0, 181));
+        assertThatIllegalArgumentException().isThrownBy(() -> globe.grid(7));
+        assertThatIllegalArgumentException().isThrownBy(() -> globe.transparent(1.1));
+        assertThatIllegalArgumentException().isThrownBy(() -> globe.size(8));
+        assertThatIllegalArgumentException().isThrownBy(() -> globe.style("neon")).withMessageContaining("atlas, paper, ink");
+    }
+
+    @Test
+    void theNameSaysWhere() {
+        assertThat(CuGlobe.globe().center(-33.9, 0)).hasToString("The Earth from above 33.9°S, 0°");
+    }
+}

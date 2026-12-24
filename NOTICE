@@ -10,3 +10,6 @@ see LICENSE-DejaVu.txt next to the font files.
 The core-utils jar bundles four FIGlet fonts (org/krmdemo/core/text/figlet: standard,
 small, slant and big, from FIGlet 2.2.5), which are distributed under the New BSD License:
 see LICENSE-FIGlet.txt next to the font files.
+
+The core-utils jar bundles the coastlines of Natural Earth (org/krmdemo/core/plot/globe:
+the 1:110m land), which are in the public domain: https://www.naturalearthdata.com.

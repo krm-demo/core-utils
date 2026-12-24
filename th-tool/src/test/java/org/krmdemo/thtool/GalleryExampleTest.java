@@ -34,6 +34,7 @@ class GalleryExampleTest {
         List<String> names = List.of("README.md", "index.html", "euler.svg", "euler.ru.svg", "euler-formula.svg", "parabola.svg", "parabola.yaml.svg",
             "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg", "gauss-bells.svg", "gauss-bells-spin.svg",
             "radicals.svg", "radicals.txt", "radicals-test-card.txt", "radicals-test-card.ansi.txt",
+            "globe/responsive.svg", "globe/atlas.svg", "globe/paper.svg", "globe/ink.svg",
             "steps/parabola.svg", "steps/parabola-responsive.svg", "steps/parabola-crosshair.svg", "steps/parabola.json");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();
@@ -74,6 +75,7 @@ class GalleryExampleTest {
         // one page, a collapsible section per kind of picture
         assertThat(Files.readString(RENDERED.resolve("index.html")))
             .contains("<details class=\"sec\" id=\"plots\" open>").contains("<details class=\"sec\" id=\"formulas\">")
+            .contains("<details class=\"sec\" id=\"globe\">")
             .contains("<details class=\"sec\" id=\"five-steps\">").contains("<details class=\"sec\" id=\"viewport\">")
             .contains("<details class=\"sec\" id=\"recordings\">");
         assertThat(Files.readString(RENDERED.resolve("index.html"))).doesNotContain("katex").contains("<svg")

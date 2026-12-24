@@ -1,0 +1,25 @@
+{
+  "title": "The Earth as a globe",
+  "pictures": {
+    "responsive": {"center": [25, 15], "transparent": 0.4, "responsive": true},
+    "atlas": {"center": [35, 100]},
+    "paper": {"center": [20, -80], "style": "paper"},
+    "ink": {"center": [10, 20], "style": "ink", "transparent": 0.7}
+  },
+  "styles": [
+    {"name": "atlas", "about": "atlas: a blue ocean and green land, solid (the default)"},
+    {"name": "paper", "about": "paper: an old map"},
+    {"name": "ink", "about": "ink: one color, transparent, for a background"}
+  ],
+  "levels": [
+    {"name": "detailed", "min": 600, "width": "600 px and more", "shows": "the finest coasts, small islands, faint lines between those of the grid"},
+    {"name": "full", "min": 200, "width": "200 to 599 px", "shows": "coasts, the grid and the far side"},
+    {"name": "mini", "min": 96, "width": "96 to 199 px", "shows": "simpler coasts and the far side, no grid"},
+    {"name": "icon", "min": 0, "width": "less than 96 px", "shows": "an icon: the continents in a few strokes, no outline"}
+  ],
+  "code": {
+    "cli": "th-tool eval --output globe.svg \"cu.globe().center(25, 15).transparent(0.4).responsive().svg()\"",
+    "java": "CuGlobe.globe().center(25, 15).transparent(0.4).responsive().svg()",
+    "json": "[(${cu.globeOf(globe.pictures.paper).svg()})]     {\"center\": [20, -80], \"style\": \"paper\"}"
+  }
+}
