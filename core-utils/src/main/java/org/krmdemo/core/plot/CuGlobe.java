@@ -541,7 +541,7 @@ public final class CuGlobe {
         }
         if (lit()) {
             sb.append(".shadow{fill:none;stroke:").append(c[6]).append(";stroke-width:2.4;stroke-opacity:.6;stroke-linecap:round}")
-                .append(".dim{stroke-width:1.8;stroke-opacity:.35}.veil{fill:#f2a900;fill-opacity:.13}")
+                .append(".dim{stroke-width:1.8;stroke-opacity:.35}.veil{fill:#f5a623;fill-opacity:.55}.deep{fill-opacity:.28}")
                 .append(".ray{fill:none;stroke:#d99400;stroke-width:.9;stroke-opacity:.75;stroke-dasharray:3 3}")
                 .append(".glow{fill:#ffc933;fill-opacity:.4}.lamp{fill:#ffb300;stroke:#fff;stroke-width:1}");
         }
@@ -671,7 +671,9 @@ public final class CuGlobe {
         StringBuilder sb = new StringBuilder();
         StringBuilder rays = new StringBuilder();
         Set<String> drawn = new HashSet<>();
-        for (Tunnel tunnel : tunnels) {
+        List<Tunnel> farFirst = tunnels.stream()
+            .sorted(Comparator.comparingDouble(t -> turn(t.from())[2] + turn(t.to())[2])).toList();
+        for (Tunnel tunnel : farFirst) {
             double[][] t = thrown(tunnel);
             if (t == null) {
                 continue;
@@ -682,7 +684,7 @@ public final class CuGlobe {
             double[] b = turn(tunnel.to());
             xy(d.append('L'), b[0], b[1]);
             xy(d.append('L'), a[0], a[1]);
-            path(sb, "veil", d.append('Z').toString());
+            path(sb, a[2] + b[2] < 0 ? "veil deep" : "veil", d.append('Z').toString());
             for (double[] end : new double[][]{t[0], t[3]}) {
                 StringBuilder ray = new StringBuilder("M240 240L");
                 xy(ray, end[0], end[1]);

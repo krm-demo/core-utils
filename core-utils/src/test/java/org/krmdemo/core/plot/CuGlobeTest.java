@@ -193,11 +193,11 @@ class CuGlobeTest {
         CuGlobe globe = tunnel().transparent(0.7).shadows();
         assertThat(tunnel().transparent(0.7).svg()).doesNotContain("shadow").doesNotContain("lamp");
         assertThat(tunnel().shadows().svg()).as("nothing through a solid globe").doesNotContain("class=\"lamp\"");
-        assertThat(globe.svg()).contains("class=\"shadow\"").contains("class=\"veil\"").contains("class=\"lamp\"");
+        assertThat(globe.svg()).contains("class=\"shadow\"").contains("class=\"veil").contains("class=\"lamp\"");
         assertThat(globe.spin(24, 12)).contains("class=\"shadow dim\"").doesNotContain("NaN");
         // the ends in the center, or a tunnel straight through it: there is no one shadow
         assertThat(CuGlobe.globe().transparent(0.7).shadows().tunnel(new double[]{0, 0, 6371}, new double[]{10, 10, 0})
-            .tunnel(new double[]{0, 0, 0}, new double[]{0, 180, 0}).svg()).doesNotContain("NaN").doesNotContain("class=\"veil\"");
+            .tunnel(new double[]{0, 0, 0}, new double[]{0, 180, 0}).svg()).doesNotContain("NaN").doesNotContain("class=\"veil");
         assertThat(CuGlobe.globeOf(Map.of("shadows", true)).svg()).isEqualTo(CuGlobe.globe().svg());
     }
 }
