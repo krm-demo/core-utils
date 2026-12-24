@@ -169,6 +169,26 @@ th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").ansi()'
 th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").twoLine()'
 ```
 
+## [(${globe.title})]
+
+Land, ocean and a grid, for a background or an icon: `cu.globe()`, or `cu.globeOf(...)` with the entries of `pictures` in
+[`vars/var-globe.json`](../vars/var-globe.json). With `responsive()` one file shows small islands when big and the
+continents in a few strokes when small; `transparent(0.4)` lets the far side shine through:
+
+<a href="globe/responsive.svg"><img src="globe/responsive.svg" width="49%" alt="The Earth, transparent, with a grid"></a>
+<a href="globe/responsive.svg"><img src="globe/responsive.svg" width="140" alt="The same file, smaller: no grid"></a>
+<a href="globe/responsive.svg"><img src="globe/responsive.svg" width="48" alt="The same file as an icon"></a>
+
+The styles `atlas`, `paper` and `ink`:
+
+<img src="globe/atlas.svg" width="32%" alt="The style atlas"> <img src="globe/paper.svg" width="32%" alt="The style paper"> <img src="globe/ink.svg" width="32%" alt="The style ink">
+
+```shell
+[(${globe.code.cli})]
+```
+
+Live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#globe).
+
 ## [(${steps.title})]
 
 One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,

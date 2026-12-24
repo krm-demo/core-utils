@@ -85,6 +85,7 @@ Useful parts of `cu` (`th-tool eval cu.help` lists everything; `th-tool eval "cu
 | `cu.text('any words').bold().size(14).paths(x, y)` | plain text as paths, in any language |
 | `cu.plotOf(spec).svg()` | a plot from a JSON spec (below) |
 | `cu.surface('e^(-(x^2+y^2)/2)').square(-3, 3).svg()` | a 3D surface z = f(x, y), shaded, light and dark; `.disc(r)` over a disc, `.view(azimuth, elevation)`, `.spin(24, 12)` an SVG that turns (CSS only); `cu.surfaceOf(spec)` from JSON |
+| `cu.globe().center(25, 15).responsive().svg()` | the Earth as a globe (land, ocean, grid; no countries); `.transparent(0.4)` shows the far side, `.style('atlas'\|'paper'\|'ink')`, `.grid(15)`, `.size(480)`; `cu.globeOf(spec)` from JSON |
 | `cu.json(obj).svg()`, `cu.yaml(obj).html()` | colored JSON or YAML as SVG or HTML |
 | `cu.env.HOME`, `cu.env('USER', 'default')`, `cu.sys['os.name']`, `cu.rt`, `cu.now` | the environment, system properties, runtime, time |
 | `cu.capitalize(s)`, `cu.Math.max(a, b)`, `cu.Arrays.asList(...)` | Apache Commons and the JDK by their usual names |

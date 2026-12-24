@@ -10,8 +10,8 @@ of collapsible sections and a README that show them. Rendered with one command:
 th-tool --vars-dir vars process-dir --input-dir src --output-dir rendered --clean-output
 ```
 
-`vars/var-gallery.json` is the variable `gallery`, `vars/var-steps.json` is `steps` (the templates of the five
-steps are one line each, in `src/steps/`). The result:
+`vars/var-gallery.json` is the variable `gallery`, `vars/var-globe.json` is `globe`, `vars/var-steps.json` is `steps`
+(the templates of the globes and of the five steps are one line each, in `src/globe/` and `src/steps/`). The result:
 https://krm-demo.github.io/core-utils/main/gallery/ (the sources:
 https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/gallery).
 
@@ -189,6 +189,26 @@ th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").ansi()'
 th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").twoLine()'
 ```
 
+## [(${globe.title})]
+
+Land, ocean and a grid, for a background or an icon: `cu.globe()`, or `cu.globeOf(...)` with the entries of `pictures` in
+[`vars/var-globe.json`](../vars/var-globe.json). With `responsive()` one file shows small islands when big and the
+continents in a few strokes when small; `transparent(0.4)` lets the far side shine through:
+
+<a href="globe/responsive.svg"><img src="globe/responsive.svg" width="49%" alt="The Earth, transparent, with a grid"></a>
+<a href="globe/responsive.svg"><img src="globe/responsive.svg" width="140" alt="The same file, smaller: no grid"></a>
+<a href="globe/responsive.svg"><img src="globe/responsive.svg" width="48" alt="The same file as an icon"></a>
+
+The styles `atlas`, `paper` and `ink`:
+
+<img src="globe/atlas.svg" width="32%" alt="The style atlas"> <img src="globe/paper.svg" width="32%" alt="The style paper"> <img src="globe/ink.svg" width="32%" alt="The style ink">
+
+```shell
+[(${globe.code.cli})]
+```
+
+Live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#globe).
+
 ## [(${steps.title})]
 
 One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,
@@ -309,12 +329,12 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
 <!DOCTYPE html>
 <!--/*
   The th-tool gallery: one page, a collapsible section per kind of picture. th-tool renders it with the variables of
-  vars/ (var-gallery.json is "gallery", var-steps.json is "steps"):
+  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-steps.json is "steps"):
 
     th-tool --vars-dir examples/th-tool/gallery/vars \
             process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered --clean-output
 
-  Deep links open their section: index.html#plots, #formulas, #five-steps (and each step: #command-line, #template,
+  Deep links open their section: index.html#plots, #formulas, #globe, #five-steps (and each step: #command-line, #template,
   #responsive, #crosshair, #both), #viewport, #recordings. The viewport demo and the recordings are folders of their
   own next to this one on GitHub Pages (../viewport/, ../record/).
 */-->
@@ -427,7 +447,7 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -493,6 +513,43 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
       <img class="card" src="radicals.svg" alt="a terminal: the golden ratio, the time of a fall and the speed, a bar over each root">
       <p class="note">How do your font and terminal draw it? The test card <a href="radicals-test-card.txt">radicals-test-card.txt</a>;
          <code>cat <a href="radicals-test-card.ansi.txt">radicals-test-card.ansi.txt</a></code> for <code>ansi()</code>.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ globe -->
+  <details class="sec" id="globe">
+    <summary><span><b th:text="${globe.title}">The Earth as a globe</b><span class="about">Land, ocean and grid as one SVG,
+      solid or of glass, from a picture with small islands down to an icon</span></span>
+      <span class="thumbs"><img src="globe/responsive.svg" alt=""><img src="globe/paper.svg" alt=""></span></summary>
+    <div class="body">
+      <p>For a background, a logo or an icon, not a map to find a street on. <code>center(latitude, longitude)</code>
+         turns it, <code>transparent(0.4)</code> makes it of glass, and with <code>responsive()</code> one file shows
+         more or less by the width it is shown at. Drag the corner of the frame, move the slider or pick a level:</p>
+      <pre><code th:text="${globe.code.cli}">th-tool eval ...</code></pre>
+      <div class="try" data-frame="frame-globe">
+        <label>Width <input type="range" min="24" max="1040" step="1" value="480"> <b>…</b></label> <i class="zoom"></i>
+        <span class="presets">
+          <button type="button" th:each="l : ${globe.levels}" th:data-w="${l.min == 0 ? 64 : l.min + 40}"
+                  th:data-min="${l.min}" th:text="${l.name}">level</button>
+        </span>
+      </div>
+      <div class="resize" id="frame-globe"><img src="globe/responsive.svg" alt="the globe, its level by its width"></div>
+      <table class="levels" data-frame="frame-globe">
+        <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+        <tr th:each="l : ${globe.levels}" th:data-min="${l.min}"><td th:text="${l.name}">name</td>
+          <td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
+      </table>
+      <p>Three styles, each picture one entry of <code>pictures</code> in <code>vars/var-globe.json</code>:</p>
+      <div class="cards">
+        <figure th:each="s : ${globe.styles}"><img th:src="${'globe/' + s.name + '.svg'}" th:alt="${s.about}" src="globe/atlas.svg" alt="a globe">
+          <figcaption th:text="${s.about}">style</figcaption></figure>
+      </div>
+      <p>In Java, and in a template from the JSON:</p>
+      <pre><code th:text="${globe.code.java}">CuGlobe.globe()</code></pre>
+      <pre><code th:text="${globe.code.json}">cu.globeOf</code></pre>
+      <p class="note">The land is the 1:110m land of <a href="https://www.naturalearthdata.com">Natural Earth</a> (public
+         domain), without countries and borders. The same globe at fixed sizes:
+         <a href="../th-tool/demo/index.html">demo tests</a>, group 10.</p>
     </div>
   </details>
 
@@ -1163,6 +1220,36 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       {"group": "the mix", "latex": "\\sqrt{b^2 - 4ac}"},
       {"group": "Cyrillic", "latex": "\\sqrt{\\text{абвгдЖЯ}}"}
     ]
+  }
+}
+```
+
+## vars/var-globe.json
+
+```json
+{
+  "title": "The Earth as a globe",
+  "pictures": {
+    "responsive": {"center": [25, 15], "transparent": 0.4, "responsive": true},
+    "atlas": {"center": [35, 100]},
+    "paper": {"center": [20, -80], "style": "paper"},
+    "ink": {"center": [10, 20], "style": "ink", "transparent": 0.7}
+  },
+  "styles": [
+    {"name": "atlas", "about": "atlas: a blue ocean and green land, solid (the default)"},
+    {"name": "paper", "about": "paper: an old map"},
+    {"name": "ink", "about": "ink: one color, transparent, for a background"}
+  ],
+  "levels": [
+    {"name": "detailed", "min": 600, "width": "600 px and more", "shows": "the finest coasts, small islands, faint lines between those of the grid"},
+    {"name": "full", "min": 200, "width": "200 to 599 px", "shows": "coasts, the grid and the far side"},
+    {"name": "mini", "min": 96, "width": "96 to 199 px", "shows": "simpler coasts and the far side, no grid"},
+    {"name": "icon", "min": 0, "width": "less than 96 px", "shows": "an icon: the continents in a few strokes, no outline"}
+  ],
+  "code": {
+    "cli": "th-tool eval --output globe.svg \"cu.globe().center(25, 15).transparent(0.4).responsive().svg()\"",
+    "java": "CuGlobe.globe().center(25, 15).transparent(0.4).responsive().svg()",
+    "json": "[(${cu.globeOf(globe.pictures.paper).svg()})]     {\"center\": [20, -80], \"style\": \"paper\"}"
   }
 }
 ```

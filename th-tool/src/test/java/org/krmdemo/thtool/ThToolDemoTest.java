@@ -18,6 +18,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.krmdemo.core.dump.CuDump;
 import org.krmdemo.core.dump.StringBuilderOut;
 import org.krmdemo.core.dump.DumpTheme;
+import org.krmdemo.core.plot.CuGlobe;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.LaTeX;
 import org.krmdemo.core.plot.LaTeXSvg;
@@ -29,6 +30,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -573,6 +575,58 @@ class ThToolDemoTest {
             publishSvg(reporter, "3-dark.svg",
                 banner.cuAnsi().theme(org.krmdemo.core.dump.DumpTheme.DARK).terminal("$ " + command).svg());
             assertThat(org.krmdemo.core.dump.CuAnsi.strip(banner.ansi())).isEqualTo(banner.text());
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Nested
+    @Order(10)
+    @DisplayName("10 · The Earth as a globe (cu.globe, CuGlobe): sizes, styles, transparency (examples/th-tool/gallery, the section Globe)")
+    class Globes {
+
+        @ParameterizedTest(name = "size({0}): {1}")
+        @CsvSource({
+            "720, 'the finest coasts, faint lines between those of the grid'",
+            "480, 'coasts, the grid and the far side'",
+            "240, 'the same level, half as wide'",
+            "120, 'no grid, simpler coasts'",
+            "64, 'an icon: the continents in a few strokes'",
+            "24, 'the same icon, as small as a favicon'"})
+        void size(int size, String shows, TestReporter reporter) throws Exception {
+            CuGlobe globe = CuGlobe.globe().transparent(0.4).size(size);
+            publishText(reporter, "1-java.txt", "CuGlobe.globe().transparent(0.4).size(" + size + ").svg();\n");
+            publishSvg(reporter, "2-picture--globe-" + size + ".svg", globe.svg());
+            assertThat(globe.svg()).contains("width=\"" + size + "\"");
+        }
+
+        @Test
+        @DisplayName("responsive(): one file, shown here 600, 240, 120, 48 and 24 pixels wide")
+        void responsive(TestReporter reporter) throws Exception {
+            String svg = CuGlobe.globe().transparent(0.4).responsive().svg();
+            String uri = "data:image/svg+xml;base64," + Base64.getEncoder().encodeToString(svg.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sheet = new StringBuilder("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"600\">\n");
+            int x = 0;
+            for (int width : new int[]{600, 240, 120, 48, 24}) {   // an <image> is a document of its own: it measures itself
+                sheet.append("<image x=\"").append(x).append("\" y=\"").append(600 - width).append("\" width=\"").append(width)
+                    .append("\" height=\"").append(width).append("\" href=\"").append(uri).append("\"/>\n");
+                x += width + 12;
+            }
+            publishText(reporter, "1-java.txt", "CuGlobe.globe().transparent(0.4).responsive().svg();\n");
+            publishSvg(reporter, "2-the-same-file-at-five-widths.svg", sheet.append("</svg>\n").toString());
+            publishSvg(reporter, "3-the-file--globe-responsive.svg", svg);
+            assertThat(svg).contains("@media (min-width:600px)").contains("@media (min-width:96px)");
+        }
+
+        @ParameterizedTest(name = "style(\"{0}\").transparent({1}).center({2}, {3})")
+        @CsvSource({"atlas, 0, 35, 100", "atlas, 0.4, 0, 180", "paper, 0, 20, -80", "paper, 0.5, 50, 10", "ink, 0.7, 10, 20",
+            "ink, 1, -90, 0"})
+        void style(String style, double transparent, double latitude, double longitude, TestReporter reporter) throws Exception {
+            CuGlobe globe = CuGlobe.globe().style(style).transparent(transparent).center(latitude, longitude);
+            publishText(reporter, "1-java.txt", "CuGlobe.globe().style(\"" + style + "\").transparent(" + transparent
+                + ").center(" + latitude + ", " + longitude + ").svg();\n");
+            publishSvg(reporter, "2-picture--globe-" + style + ".svg", globe.svg());
+            assertThat(globe.svg()).contains("class=\"sea\"");
         }
     }
 }

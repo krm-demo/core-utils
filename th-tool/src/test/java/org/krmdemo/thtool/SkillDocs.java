@@ -64,8 +64,8 @@ final class SkillDocs {
             th-tool --vars-dir vars process-dir --input-dir src --output-dir rendered --clean-output
             ```
 
-            `vars/var-gallery.json` is the variable `gallery`, `vars/var-steps.json` is `steps` (the templates of the five
-            steps are one line each, in `src/steps/`). The result:
+            `vars/var-gallery.json` is the variable `gallery`, `vars/var-globe.json` is `globe`, `vars/var-steps.json` is `steps`
+            (the templates of the globes and of the five steps are one line each, in `src/globe/` and `src/steps/`). The result:
             https://krm-demo.github.io/core-utils/main/gallery/ (the sources:
             https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/gallery).
             """);

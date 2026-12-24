@@ -1,5 +1,6 @@
 {
   "resources": [
-    { "glob": "org/krmdemo/core/text/figlet/*.flf" }
+    { "glob": "org/krmdemo/core/text/figlet/*.flf" },
+    { "glob": "org/krmdemo/core/plot/globe/*.txt" }
   ]
 }

@@ -9,6 +9,8 @@
  *       picture here with a script, and only when asked);</li>
  *   <li>{@link org.krmdemo.core.plot.CuSurface} - a surface {@code z = f(x, y)} in 3D, shaded, hidden lines
  *       removed;</li>
+ *   <li>{@link org.krmdemo.core.plot.CuGlobe} - the Earth as a globe: land, ocean and grid, solid or transparent, from
+ *       a detailed picture to an icon;</li>
  *   <li>{@link org.krmdemo.core.plot.LaTeX} - one formula, written once, for SVG, HTML, GitHub Markdown and plain
  *       text; {@link org.krmdemo.core.plot.LaTeXSvg} lays it out with the rules of LaTeX;</li>
  *   <li>{@link org.krmdemo.core.plot.SvgText} - plain and monospace text as paths;

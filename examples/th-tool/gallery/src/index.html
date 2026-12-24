@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--/*
   The th-tool gallery: one page, a collapsible section per kind of picture. th-tool renders it with the variables of
-  vars/ (var-gallery.json is "gallery", var-steps.json is "steps"):
+  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-steps.json is "steps"):
 
     th-tool --vars-dir examples/th-tool/gallery/vars \
             process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered --clean-output
 
-  Deep links open their section: index.html#plots, #formulas, #five-steps (and each step: #command-line, #template,
+  Deep links open their section: index.html#plots, #formulas, #globe, #five-steps (and each step: #command-line, #template,
   #responsive, #crosshair, #both), #viewport, #recordings. The viewport demo and the recordings are folders of their
   own next to this one on GitHub Pages (../viewport/, ../record/).
 */-->
@@ -119,7 +119,7 @@
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -185,6 +185,43 @@
       <img class="card" src="radicals.svg" alt="a terminal: the golden ratio, the time of a fall and the speed, a bar over each root">
       <p class="note">How do your font and terminal draw it? The test card <a href="radicals-test-card.txt">radicals-test-card.txt</a>;
          <code>cat <a href="radicals-test-card.ansi.txt">radicals-test-card.ansi.txt</a></code> for <code>ansi()</code>.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ globe -->
+  <details class="sec" id="globe">
+    <summary><span><b th:text="${globe.title}">The Earth as a globe</b><span class="about">Land, ocean and grid as one SVG,
+      solid or of glass, from a picture with small islands down to an icon</span></span>
+      <span class="thumbs"><img src="globe/responsive.svg" alt=""><img src="globe/paper.svg" alt=""></span></summary>
+    <div class="body">
+      <p>For a background, a logo or an icon, not a map to find a street on. <code>center(latitude, longitude)</code>
+         turns it, <code>transparent(0.4)</code> makes it of glass, and with <code>responsive()</code> one file shows
+         more or less by the width it is shown at. Drag the corner of the frame, move the slider or pick a level:</p>
+      <pre><code th:text="${globe.code.cli}">th-tool eval ...</code></pre>
+      <div class="try" data-frame="frame-globe">
+        <label>Width <input type="range" min="24" max="1040" step="1" value="480"> <b>…</b></label> <i class="zoom"></i>
+        <span class="presets">
+          <button type="button" th:each="l : ${globe.levels}" th:data-w="${l.min == 0 ? 64 : l.min + 40}"
+                  th:data-min="${l.min}" th:text="${l.name}">level</button>
+        </span>
+      </div>
+      <div class="resize" id="frame-globe"><img src="globe/responsive.svg" alt="the globe, its level by its width"></div>
+      <table class="levels" data-frame="frame-globe">
+        <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+        <tr th:each="l : ${globe.levels}" th:data-min="${l.min}"><td th:text="${l.name}">name</td>
+          <td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
+      </table>
+      <p>Three styles, each picture one entry of <code>pictures</code> in <code>vars/var-globe.json</code>:</p>
+      <div class="cards">
+        <figure th:each="s : ${globe.styles}"><img th:src="${'globe/' + s.name + '.svg'}" th:alt="${s.about}" src="globe/atlas.svg" alt="a globe">
+          <figcaption th:text="${s.about}">style</figcaption></figure>
+      </div>
+      <p>In Java, and in a template from the JSON:</p>
+      <pre><code th:text="${globe.code.java}">CuGlobe.globe()</code></pre>
+      <pre><code th:text="${globe.code.json}">cu.globeOf</code></pre>
+      <p class="note">The land is the 1:110m land of <a href="https://www.naturalearthdata.com">Natural Earth</a> (public
+         domain), without countries and borders. The same globe at fixed sizes:
+         <a href="../th-tool/demo/index.html">demo tests</a>, group 10.</p>
     </div>
   </details>
 

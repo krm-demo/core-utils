@@ -245,6 +245,10 @@ Surfaces `z = f(x, y)` (`cu.surface(f)`, `cu.surfaceOf(spec)`, the class `CuSurf
 classes `.cu-s0` to `.cu-s11` with a dark palette, and `.spin()` turns them by CSS `@keyframes`, with no script, so the
 picture turns in an `<img>` and on GitHub.
 
+The Earth as a globe (`cu.globe()`, `cu.globeOf(spec)`, the class `CuGlobe`): land, ocean and a grid,
+`.center(latitude, longitude)`, `.transparent(0.4)`, `.style('paper')`; `.responsive()` makes one file a detailed picture
+when big and an icon when small.
+
 **The same picture in any page.** An SVG of core-utils looks the same as a file, in an `<img>` and pasted into an HTML
 page. Its root gets an id of its own (`cu-` and a hash of the picture, the same on every build), and every rule of its
 `<style>` is written under that id (`#cu-1a2b3c4d .ink`), as are the names of its `@keyframes` and its inner ids
