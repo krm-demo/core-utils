@@ -74,4 +74,9 @@ echo "$OUT"
 echo "$OUT" | grep -q '43,093 km of tunnels' || { echo "not the shortest network"; exit 1; }
 grep -q '@keyframes' build/jbang-globe.svg || { echo "no animated SVG"; exit 1; }
 
+echo "== core-utils: the shortest network of a cube (CubeNetwork.java)"
+OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/CubeNetwork.java build/jbang-cube.svg)
+echo "$OUT"
+echo "$OUT" | grep -q 'network 6.1962' || { echo "not the shortest network"; exit 1; }
+
 echo "all JBang end-to-end tests passed for $VERSION"

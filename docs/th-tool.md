@@ -251,6 +251,9 @@ when big and an icon when small. `.spin()` turns it (CSS only), `.place('London'
 `.tunnel(from, to)` draws a straight line inside a transparent one, `.shadows()` its shadow on the surface: see
 [`GlobeTunnels.java`](../examples/jbang/GlobeTunnels.java).
 
+A body of glass with lines inside (`cu.space()`, `cu.spaceOf(spec)`, the class `CuSpace`): `cu.space().cube().spin()`, or any
+convex body by its faces: see [`CubeNetwork.java`](../examples/jbang/CubeNetwork.java).
+
 **The same picture in any page.** An SVG of core-utils looks the same as a file, in an `<img>` and pasted into an HTML
 page. Its root gets an id of its own (`cu-` and a hash of the picture, the same on every build), and every rule of its
 `<style>` is written under that id (`#cu-1a2b3c4d .ink`), as are the names of its `@keyframes` and its inner ids
