@@ -16,7 +16,7 @@ import java.util.Locale;
  * The shortest network of straight tunnels between cities, inside a turning transparent globe: one animated SVG,
  * no JavaScript, so it also turns in an {@code <img>} and in a README on GitHub.
  * <pre>
- *   jbang examples/jbang/GlobeTunnels.java                          # nine cities -> globe-tunnels.svg
+ *   jbang examples/jbang/GlobeTunnels.java                          # ten cities -> globe-tunnels.svg
  *   jbang examples/jbang/GlobeTunnels.java my.svg my-cities.csv     # your own: from 3 to 10 lines "name,latitude,longitude"
  * </pre>
  * The network is a Steiner tree: besides the cities it has junctions, where three tunnels meet at 120 degrees. Every way
@@ -43,7 +43,8 @@ public class GlobeTunnels {
     static final List<City> CITIES = List.of(
         new City("Moscow", 55.76, 37.62), new City("New York", 40.71, -74.01), new City("Beijing", 39.90, 116.41),
         new City("Delhi", 28.61, 77.21), new City("Johannesburg", -26.20, 28.05), new City("London", 51.51, -0.13),
-        new City("Istanbul", 41.01, 28.98), new City("Rio de Janeiro", -22.91, -43.17), new City("Sydney", -33.87, 151.21));
+        new City("Istanbul", 41.01, 28.98), new City("Rio de Janeiro", -22.91, -43.17), new City("Sydney", -33.87, 151.21),
+        new City("Honolulu", 21.31, -157.86));
 
     /** a network: the cities and then the junctions, and the tunnels as pairs of their numbers */
     record Network(double length, double[][] points, int[][] tunnels) {

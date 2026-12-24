@@ -68,10 +68,10 @@ grep -q '<svg' build/jbang-cubic.svg || { echo "no SVG"; exit 1; }
 grep -q '(1, −2)' build/jbang-cubic.svg || { echo 'no minimum (1, −2)'; exit 1; }
 echo "build/jbang-cubic.svg: $(wc -c < build/jbang-cubic.svg) bytes"
 
-echo "== core-utils: tunnels between nine cities inside a turning globe (GlobeTunnels.java)"
+echo "== core-utils: tunnels between ten cities inside a turning globe (GlobeTunnels.java)"
 OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/GlobeTunnels.java build/jbang-globe.svg)
 echo "$OUT"
-echo "$OUT" | grep -q '37,667 km of tunnels' || { echo "not the shortest network"; exit 1; }
+echo "$OUT" | grep -q '43,093 km of tunnels' || { echo "not the shortest network"; exit 1; }
 grep -q '@keyframes' build/jbang-globe.svg || { echo "no animated SVG"; exit 1; }
 
 echo "all JBang end-to-end tests passed for $VERSION"
