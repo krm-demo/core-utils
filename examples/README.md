@@ -160,6 +160,7 @@ The sources are in [`jbang/`](jbang); the first two also have short names in the
 | [`SysInfo.java`](jbang/SysInfo.java) | a short report about this JVM and host, as colored YAML (or JSON) | `jbang sysinfo@krm-demo/core-utils` |
 | [`DumpJson.java`](jbang/DumpJson.java) | a JSON file or standard input as colored JSON or YAML, or saved as SVG or HTML | `jbang dump@krm-demo/core-utils data.json --yaml` |
 | [`PlotSvg.java`](jbang/PlotSvg.java) | th-tool's Java API from a script: a plot of any function into an SVG file | `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg` |
+| [`GlobeTunnels.java`](jbang/GlobeTunnels.java) | the shortest network of straight tunnels between cities (a Steiner tree) inside a turning transparent globe, [an animated SVG](jbang/globe-tunnels.svg) without JavaScript | `jbang examples/jbang/GlobeTunnels.java globe-tunnels.svg` |
 | [`TimedReplay.java`](jbang/TimedReplay.java) | replays recorded events (JSON Lines or a JSON array) at the moments they happened, or faster; [the same without core-utils](jbang/TimedReplayPlain.java), compared in [reactive.md](reactive.md) | `jbang examples/jbang/TimedReplay.java examples/jbang/orders.jsonl 10` |
 | [`ValueLater.java`](jbang/ValueLater.java) | one value later, as `Optional`, `Stream`, `CompletableFuture` and `Flux`; lazy and cached | `jbang examples/jbang/ValueLater.java` |
 | [`Retries.java`](jbang/Retries.java) | retries, backoff and timeouts on a service that fails on purpose, each attempt in real time | `jbang examples/jbang/Retries.java` |

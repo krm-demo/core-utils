@@ -247,7 +247,9 @@ picture turns in an `<img>` and on GitHub.
 
 The Earth as a globe (`cu.globe()`, `cu.globeOf(spec)`, the class `CuGlobe`): land, ocean and a grid,
 `.center(latitude, longitude)`, `.transparent(0.4)`, `.style('paper')`; `.responsive()` makes one file a detailed picture
-when big and an icon when small.
+when big and an icon when small. `.spin()` turns it (CSS only), `.place('London', 51.5, -0.1)` puts a name on it, and
+`.tunnel(from, to)` draws a straight line inside a transparent one: see
+[`GlobeTunnels.java`](../examples/jbang/GlobeTunnels.java).
 
 **The same picture in any page.** An SVG of core-utils looks the same as a file, in an `<img>` and pasted into an HTML
 page. Its root gets an id of its own (`cu-` and a hash of the picture, the same on every build), and every rule of its

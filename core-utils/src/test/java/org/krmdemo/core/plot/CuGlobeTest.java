@@ -129,4 +129,62 @@ class CuGlobeTest {
     void theNameSaysWhere() {
         assertThat(CuGlobe.globe().center(-33.9, 0)).hasToString("The Earth from above 33.9°S, 0°");
     }
+
+    /** London and Sydney, and a tunnel between them */
+    static CuGlobe tunnel() {
+        return CuGlobe.globe().place("London", 51.5, -0.1).place("Sydney", -33.9, 151.2)
+            .tunnel(new double[]{51.5, -0.1, 0}, new double[]{-33.9, 151.2, 0});
+    }
+
+    @Test
+    void spinTurnsByCssAlone() throws Exception {
+        String svg = tunnel().transparent(0.7).spin(24, 12);
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+        assertThat(svg).contains("@keyframes").contains("prefers-reduced-motion").contains("class=\"f f23\"")
+            .doesNotContain("class=\"f f24\"").doesNotContain("<script").doesNotContain("<animate").doesNotContain("NaN")
+            .hasSizeLessThan(500 * 1024);
+    }
+
+    /** a turn of 45 degrees is three steps of the grid: the meridians of every frame are the same lines */
+    @Test
+    void theMeridiansAreDrawnOnce() {
+        assertThat(CuGlobe.globe().spin(8, 8).split("<path id=")).hasSize(2);
+        assertThat(CuGlobe.globe().spin(48, 24).split("<path id=")).hasSize(3);
+    }
+
+    @Test
+    void theFirstFrameIsThePicture() throws Exception {
+        // the frames after the first are hidden without CSS animations, so the PNG has the center in the middle: the Sahara
+        BufferedImage picture = ImageIO.read(new ByteArrayInputStream(SvgRaster.png(CuGlobe.globe().center(23, 10).grid(0).spin(4, 4))));
+        int rgb = picture.getRGB(480, 480);
+        assertThat(rgb >> 8 & 0xff).as("green").isGreaterThan(rgb & 0xff);
+    }
+
+    @Test
+    void aTunnelOnlyThroughGlass() {
+        assertThat(tunnel().svg()).doesNotContain("class=\"tube");
+        assertThat(tunnel().transparent(0.7).svg()).contains("class=\"tube").contains("class=\"name\"").contains("dot pale");
+        assertThat(tunnel().size(120).transparent(0.7).svg()).contains("class=\"tube").doesNotContain("class=\"name\"");
+    }
+
+    @Test
+    void aNameNeverCoversAnother() {
+        String svg = CuGlobe.globe().center(50, 0).place("London", 51.5, -0.1).place("Greenwich", 51.5, 0).svg();
+        assertThat(svg).contains("class=\"dot\"").containsOnlyOnce("class=\"name\"");
+    }
+
+    @Test
+    void placesAndTunnelsFromJson() {
+        assertThat(CuGlobe.globeOf(Map.of("transparent", 0.7,
+            "places", List.of(Map.of("name", "London", "at", List.of(51.5, -0.1)), Map.of("name", "Sydney", "at", List.of(-33.9, 151.2))),
+            "tunnels", List.of(List.of(List.of(51.5, -0.1, 0), List.of(-33.9, 151.2, 0))))).svg())
+            .isEqualTo(tunnel().transparent(0.7).svg());
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("responsive", "yes")))
+            .withMessageContaining("true or false");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("tunnels", List.of(List.of(1)))))
+            .withMessageContaining("two ends");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().spin(3, 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> tunnel().tunnel(new double[]{0, 0, 7000}, new double[]{0, 0, 0}))
+            .withMessageContaining("depth");
+    }
 }
