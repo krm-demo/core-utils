@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/90fc5dccba162c3c007960a1f322510e5836e350">21.57-SNAPSHOT &middot; sources at 90fc5dccba16</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/a83c0ba0f750a925b85076540751d97e8087d2d6">21.57-SNAPSHOT &middot; sources at a83c0ba0f750</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -191,6 +191,8 @@ version 2 or 3: <code>asciinema rec demo.cast</code>), to be played back as an a
 <dt><a href="org/krmdemo/core/plot/SvgText.html#cellWidth(int)" class="member-name-link">cellWidth(int)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/SvgText.html#cellWidth(java.lang.String)" class="member-name-link">cellWidth(String)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#center(double,double)" class="member-name-link">center(double, double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuReconcile.Change.html#%3Cinit%3E(org.krmdemo.core.dump.CuReconcile.Kind,java.lang.String,com.fasterxml.jackson.databind.JsonNode,com.fasterxml.jackson.databind.JsonNode)" class="member-name-link">Change(CuReconcile.Kind, String, JsonNode, JsonNode)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuReconcile.Change.html" title="class in org.krmdemo.core.dump">CuReconcile.Change</a></dt>
 <dd>
@@ -433,6 +435,11 @@ native image and on a server without a display.</div>
 <dt><a href="org/krmdemo/core/dump/CuGif.Frame.html" class="type-name-link" title="class in org.krmdemo.core.dump">CuGif.Frame</a> - Record Class in <a href="org/krmdemo/core/dump/package-summary.html">org.krmdemo.core.dump</a></dt>
 <dd>
 <div class="block">One picture of the animation.</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html" class="type-name-link" title="class in org.krmdemo.core.plot">CuGlobe</a> - Class in <a href="org/krmdemo/core/plot/package-summary.html">org.krmdemo.core.plot</a></dt>
+<dd>
+<div class="block">The Earth as a globe, drawn as SVG with no fonts and no JavaScript: the ocean, the land and the grid of parallels
+and meridians, seen from far away (the orthographic projection).</div>
 </dd>
 <dt><a href="org/krmdemo/core/json/CuJson.html" class="type-name-link" title="class in org.krmdemo.core.json">CuJson</a> - Class in <a href="org/krmdemo/core/json/package-summary.html">org.krmdemo.core.json</a></dt>
 <dd>
@@ -1023,6 +1030,12 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 <dd>
 <div class="block">An animated GIF of the playback (pure Java: <a href="org/krmdemo/core/dump/CuGif.html" title="class in org.krmdemo.core.dump"><code>CuGif</code></a>), for places that show no SVG: mail, chats, slides.</div>
 </dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#globe()" class="member-name-link">globe()</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#globeOf(java.util.Map)" class="member-name-link">globeOf(Map)</a> - Static method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">A globe from a description, as a JSON file gives it; every key may be left out:</div>
+</dd>
 <dt><a href="org/krmdemo/core/text/CuBanner.Style.html#gradient()" class="member-name-link">gradient()</a> - Method in record class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuBanner.Style.html" title="class in org.krmdemo.core.text">CuBanner.Style</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/text/CuBanner.Style.html#param-gradient"><code>gradient</code></a> record component.</div>
@@ -1034,6 +1047,8 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 <div class="block">the named gradients: <code>gradient("rainbow")</code></div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#grid(boolean)" class="member-name-link">grid(boolean)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#grid(int)" class="member-name-link">grid(int)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#grid(int,int)" class="member-name-link">grid(int, int)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
 <dd>&nbsp;</dd>
@@ -1954,6 +1969,8 @@ back to original instance of <a href="org/krmdemo/core/time/DateTimeParts.html" 
 <dd>
 <div class="block">A plot from a description, as a JSON file gives it, so the same data feeds Markdown, HTML and SVG:</div>
 </dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#png()" class="member-name-link">png()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#png()" class="member-name-link">png()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#png()" class="member-name-link">png()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
@@ -2158,6 +2175,10 @@ but in addition to valid non-<code>null</code> reference the passed string requi
 (it's allowed to use for text-resources only) and throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>
 if the resource could not be located or its content could not be loaded for any reason.</div>
 </dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#responsive()" class="member-name-link">responsive()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">One file for every size.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#responsive()" class="member-name-link">responsive()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>
 <div class="block">The picture shows as much as its size allows, by how much it is scaled, since its text scales with it:
@@ -2243,6 +2264,8 @@ anything else - <a href="org/krmdemo/core/dump/CuAnsi.html#text()"><code>CuAnsi.
 <div class="block">the sign of the kind in a list of changes</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/LaTeX.html#size(double)" class="member-name-link">size(double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#size(int)" class="member-name-link">size(int)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#size(int,int)" class="member-name-link">size(int, int)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
 <dd>&nbsp;</dd>
@@ -2352,6 +2375,8 @@ and it's also used by other classes of the current package.</div>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/dump/CuAnsi.Span.html#param-style"><code>style</code></a> record component.</div>
 </dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#style(java.lang.String)" class="member-name-link">style(String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/text/CuBanner.html#style(java.lang.String)" class="member-name-link">style(String)</a> - Method in class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuBanner.html" title="class in org.krmdemo.core.text">CuBanner</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/text/CuBanner.Style.html#%3Cinit%3E(java.lang.String,java.lang.String)" class="member-name-link">Style(String, String)</a> - Constructor for record class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuBanner.Style.html" title="class in org.krmdemo.core.text">CuBanner.Style</a></dt>
@@ -2365,6 +2390,10 @@ and it's also used by other classes of the current package.</div>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.Style.html#%3Cinit%3E(org.krmdemo.core.dump.CuAnsi.Color,org.krmdemo.core.dump.CuAnsi.Color,boolean,boolean,boolean,boolean,boolean,boolean,boolean)" class="member-name-link">Style(CuAnsi.Color, CuAnsi.Color, boolean, boolean, boolean, boolean, boolean, boolean, boolean)</a> - Constructor for record class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.Style.html" title="class in org.krmdemo.core.dump">CuAnsi.Style</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>Style</code> record class.</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#STYLES" class="member-name-link">STYLES</a> - Static variable in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">the names for <a href="org/krmdemo/core/plot/CuGlobe.html#style(java.lang.String)"><code>CuGlobe.style(String)</code></a>, the first one is the default</div>
 </dd>
 <dt><a href="org/krmdemo/core/text/CuBanner.html#STYLES" class="member-name-link">STYLES</a> - Static variable in class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuBanner.html" title="class in org.krmdemo.core.text">CuBanner</a></dt>
 <dd>
@@ -2399,6 +2428,8 @@ and it's also used by other classes of the current package.</div>
 <dt><a href="org/krmdemo/core/dump/CuAnsi.html#svg()" class="member-name-link">svg()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuAnsi.html" title="class in org.krmdemo.core.dump">CuAnsi</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.html#svg()" class="member-name-link">svg()</a> - Method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#svg()" class="member-name-link">svg()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#svg()" class="member-name-link">svg()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
@@ -2663,6 +2694,8 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/dump/TerminalSkin.html#toString()" class="member-name-link">toString()</a> - Method in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/TerminalSkin.html" title="enum class in org.krmdemo.core.dump">TerminalSkin</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#toString()" class="member-name-link">toString()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#toString()" class="member-name-link">toString()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#toString()" class="member-name-link">toString()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
@@ -2702,6 +2735,8 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/sysinfo/CuSystemInfo.html#param-totalMemoryMb"><code>totalMemoryMb</code></a> record component.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/CuDump.html#toTree(java.lang.Object)" class="member-name-link">toTree(Object)</a> - Static method in class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/CuDump.html" title="class in org.krmdemo.core.dump">CuDump</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#transparent(double)" class="member-name-link">transparent(double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/SvgRaster.Background.html#TRANSPARENT" class="member-name-link">TRANSPARENT</a> - Enum constant in enum class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/SvgRaster.Background.html" title="enum class in org.krmdemo.core.plot">SvgRaster.Background</a></dt>
 <dd>

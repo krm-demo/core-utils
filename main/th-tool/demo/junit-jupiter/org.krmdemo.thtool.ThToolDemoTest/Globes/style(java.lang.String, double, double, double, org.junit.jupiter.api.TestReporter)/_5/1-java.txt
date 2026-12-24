@@ -1,0 +1,1 @@
+CuGlobe.globe().style("ink").transparent(0.7).center(10.0, 20.0).svg();

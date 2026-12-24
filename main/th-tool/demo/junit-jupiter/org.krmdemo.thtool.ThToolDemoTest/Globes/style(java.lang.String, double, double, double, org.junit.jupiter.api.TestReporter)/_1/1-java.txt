@@ -1,0 +1,1 @@
+CuGlobe.globe().style("atlas").transparent(0.0).center(35.0, 100.0).svg();

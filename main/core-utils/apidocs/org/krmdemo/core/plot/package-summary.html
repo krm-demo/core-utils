@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/90fc5dccba162c3c007960a1f322510e5836e350">21.57-SNAPSHOT &middot; sources at 90fc5dccba16</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/a83c0ba0f750a925b85076540751d97e8087d2d6">21.57-SNAPSHOT &middot; sources at a83c0ba0f750</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -77,6 +77,8 @@ Modern of LaTeX), so a picture looks the same in every browser, on GitHub, in an
       picture here with a script, and only when asked);</li>
   <li><a href="CuSurface.html" title="class in org.krmdemo.core.plot"><code>CuSurface</code></a> - a surface <code>z = f(x, y)</code> in 3D, shaded, hidden lines
       removed;</li>
+  <li><a href="CuGlobe.html" title="class in org.krmdemo.core.plot"><code>CuGlobe</code></a> - the Earth as a globe: land, ocean and grid, solid or transparent, from
+      a detailed picture to an icon;</li>
   <li><a href="LaTeX.html" title="class in org.krmdemo.core.plot"><code>LaTeX</code></a> - one formula, written once, for SVG, HTML, GitHub Markdown and plain
       text; <a href="LaTeXSvg.html" title="class in org.krmdemo.core.plot"><code>LaTeXSvg</code></a> lays it out with the rules of LaTeX;</li>
   <li><a href="SvgText.html" title="class in org.krmdemo.core.plot"><code>SvgText</code></a> - plain and monospace text as paths;
@@ -120,8 +122,13 @@ templates</a>.</p></div>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">The Earth as a globe, drawn as SVG with no fonts and no JavaScript: the ocean, the land and the grid of parallels
+and meridians, seen from far away (the orthographic projection).</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Simple math plots as SVG, with the look of matplotlib's defaults, from Java or from a th-tool template:
 <div class="snippet-container"><button class="copy snippet-copy" aria-label="Copy snippet" onclick="copySnippet(this)"><span data-copied="Copied!">Copy</span><img src="../../../../resource-files/copy.svg" alt="Copy snippet"></button>
 <pre class="snippet" id="snippet-org.krmdemo.core.plot.CuPlot2"><code class="language-java">String svg = CuPlot.plot()
@@ -134,59 +141,59 @@ templates</a>.</p></div>
 
 In a template: <code>[(${ cu.plot().function('x^2 - 2x - 3').markIntercepts().svg() })]</code>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">A surface <code>z = f(x, y)</code> in 3D, drawn as SVG with no fonts and no JavaScript: over a square (a cartesian grid)
 or over a disc (rings and radii), shaded by a light, the grid lines on top with their hidden parts removed.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LaTeX.html" title="class in org.krmdemo.core.plot">LaTeX</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">One formula, written once in LaTeX, for every output, so LaTeX stays transparent: the template or the code says
 what the formula is, and each output asks for its own form, with the same colors, symbols and text everywhere.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="LaTeXSvg.html" title="class in org.krmdemo.core.plot">LaTeXSvg</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">LaTeX math for SVG, HTML and Markdown, with no fonts and no JavaScript: every letter of an SVG formula is a
 <code>&lt;path&gt;</code> (Latin Modern, the Computer Modern of LaTeX), so it looks like LaTeX and the same everywhere.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MathExpr.html" title="class in org.krmdemo.core.plot">MathExpr</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">A function of one variable <code>x</code> (or of <code>x</code> and <code>y</code>: <a href="MathExpr.html#parseXY(java.lang.String)"><code>MathExpr.parseXY(String)</code></a>), parsed from the way people
 write it: <code>x^2 - 2x - 3</code>,
 <code>2 sin(x) + 1</code>, <code>(x - 1)(x + 3)</code>, <code>e^(-x^2/2)</code>.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="Png.html" title="class in org.krmdemo.core.plot">Png</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Png.html" title="class in org.krmdemo.core.plot">Png</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">A PNG encoder without AWT and <code>javax.imageio</code>: 8-bit RGBA, rows filtered by the best of the five PNG filters,
 compressed by <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/Deflater.html" title="class or interface in java.util.zip" class="external-link"><code>Deflater</code></a>, chunks checked by <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/CRC32.html" title="class or interface in java.util.zip" class="external-link"><code>CRC32</code></a>.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgRaster.html" title="class in org.krmdemo.core.plot">SvgRaster</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgRaster.html" title="class in org.krmdemo.core.plot">SvgRaster</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">SVG to pixels (and <a href="Png.html" title="class in org.krmdemo.core.plot"><code>PNG</code></a>) without AWT, so that the same code works in a GraalVM native binary.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="SvgRaster.Background.html" title="enum class in org.krmdemo.core.plot">SvgRaster.Background</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="col-first even-row-color class-summary class-summary-tab3"><a href="SvgRaster.Background.html" title="enum class in org.krmdemo.core.plot">SvgRaster.Background</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab3">
 <div class="block">what the picture is drawn on</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="SvgRaster.Image.html" title="class in org.krmdemo.core.plot">SvgRaster.Image</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
+<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="SvgRaster.Image.html" title="class in org.krmdemo.core.plot">SvgRaster.Image</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab4">
 <div class="block">Pixels.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab5"><a href="SvgRaster.UnsupportedSvgException.html" title="class in org.krmdemo.core.plot">SvgRaster.UnsupportedSvgException</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab5">
+<div class="col-first even-row-color class-summary class-summary-tab5"><a href="SvgRaster.UnsupportedSvgException.html" title="class in org.krmdemo.core.plot">SvgRaster.UnsupportedSvgException</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab5">
 <div class="block">An SVG that this renderer cannot draw (an element or a feature out of its subset), or one that is not SVG.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgScope.html" title="class in org.krmdemo.core.plot">SvgScope</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgScope.html" title="class in org.krmdemo.core.plot">SvgScope</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Makes an SVG picture look the same in an <code>&lt;img&gt;</code>, as a file, and pasted into any HTML page.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgText.html" title="class in org.krmdemo.core.plot">SvgText</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">Text for SVG pictures without fonts: the letters are paths (Latin Modern, the Computer Modern of LaTeX), so a
 picture looks the same in every browser, on GitHub, in Inkscape and in a PDF, and nothing can get lost.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SvgText.MonoGlyphs.html" title="class in org.krmdemo.core.plot">SvgText.MonoGlyphs</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SvgText.MonoGlyphs.html" title="class in org.krmdemo.core.plot">SvgText.MonoGlyphs</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">Monospace text for long pictures (a terminal, a log): each character is drawn once, in <code>&lt;defs&gt;</code>, and
 placed with <code>&lt;use&gt;</code> wherever it occurs, so the picture grows by a short element per character, not by
 the outline of its glyph.</div>
