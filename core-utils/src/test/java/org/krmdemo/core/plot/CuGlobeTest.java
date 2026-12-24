@@ -193,11 +193,28 @@ class CuGlobeTest {
         CuGlobe globe = tunnel().transparent(0.7).shadows();
         assertThat(tunnel().transparent(0.7).svg()).doesNotContain("shadow").doesNotContain("lamp");
         assertThat(tunnel().shadows().svg()).as("nothing through a solid globe").doesNotContain("class=\"lamp\"");
-        assertThat(globe.svg()).contains("class=\"shadow\"").contains("class=\"veil").contains("class=\"lamp\"");
+        assertThat(globe.svg()).contains("class=\"shadow\"").contains("class=\"shaft\"").contains("class=\"lamp\"");
         assertThat(globe.spin(24, 12)).contains("class=\"shadow dim\"").doesNotContain("NaN");
         // the ends in the center, or a tunnel straight through it: there is no one shadow
         assertThat(CuGlobe.globe().transparent(0.7).shadows().tunnel(new double[]{0, 0, 6371}, new double[]{10, 10, 0})
-            .tunnel(new double[]{0, 0, 0}, new double[]{0, 180, 0}).svg()).doesNotContain("NaN").doesNotContain("class=\"veil");
+            .tunnel(new double[]{0, 0, 0}, new double[]{0, 180, 0}).svg()).doesNotContain("NaN").doesNotContain("class=\"shaft");
         assertThat(CuGlobe.globeOf(Map.of("shadows", true)).svg()).isEqualTo(CuGlobe.globe().svg());
+    }
+
+    @Test
+    void theShaftsAsDenseAsYouLike() {
+        String none = tunnel().transparent(0.7).shadows(0).svg();
+        assertThat(none).contains("class=\"shadow").doesNotContain("class=\"shaft");
+        assertThat(tunnel().transparent(0.7).shadows(1).svg().length()).isGreaterThan(tunnel().transparent(0.7).shadows().svg().length());
+        assertThat(CuGlobe.globeOf(Map.of("shadows", 5, "coast", 4, "transparent", 0.7)).spin(4, 1))
+            .isEqualTo(CuGlobe.globe().shadows(5).coast(4).transparent(0.7).spin(4, 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().shadows(0.1));
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().coast(0));
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("shadows", "yes")));
+    }
+
+    @Test
+    void simplerCoastsMakeASmallerFile() {
+        assertThat(CuGlobe.globe().coast(5).spin(12, 6)).hasSizeLessThan(CuGlobe.globe().coast(1).spin(12, 6).length() * 2 / 3);
     }
 }

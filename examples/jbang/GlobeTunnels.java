@@ -64,7 +64,7 @@ public class GlobeTunnels {
         for (int[] t : network.tunnels()) {
             globe.tunnel(place(network.points()[t[0]]), place(network.points()[t[1]]));
         }
-        Files.writeString(out, globe.spin());
+        Files.writeString(out, globe.coast(3).spin(150, 15));
 
         double direct = spanningTree(cities.stream().map(City::point).toArray(double[][]::new));
         System.out.printf(Locale.ROOT, "%d cities: %,.0f km of tunnels; %,.0f km without junctions%n",

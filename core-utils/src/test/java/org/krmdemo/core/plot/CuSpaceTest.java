@@ -73,4 +73,18 @@ class CuSpaceTest {
         assertThatIllegalArgumentException().isThrownBy(() -> space.size(1));
         assertThatIllegalArgumentException().isThrownBy(() -> space.spin(361, 1));
     }
+
+    @Test
+    void aHatchedPlane() {
+        double[] a = {0, 0, 0};
+        double[] b = {0, 0, 1};
+        double[] c = {1, 1, 1};
+        String svg = CuSpace.space().cube().hatch(a, b, a, c, 8).svg();
+        String hatch = svg.substring(svg.indexOf("<path class=\"hatch"), svg.indexOf("class=\"glass", svg.indexOf("<path class=\"hatch")));
+        assertThat(count(hatch, "L")).as("lines").isEqualTo(8);
+        assertThat(CuSpace.spaceOf(Map.of("cube", true, "hatches", List.of(Map.of("from", List.of(List.of(0, 0, 0), List.of(0, 0, 1)),
+            "to", List.of(List.of(0, 0, 0), List.of(1, 1, 1)), "lines", 8)))).svg()).isEqualTo(svg);
+        assertThatIllegalArgumentException().isThrownBy(() -> CuSpace.space().hatch(a, b, a, c, 0));
+        assertThatIllegalArgumentException().isThrownBy(() -> CuSpace.spaceOf(Map.of("hatches", List.of(Map.of("lines", 3)))));
+    }
 }

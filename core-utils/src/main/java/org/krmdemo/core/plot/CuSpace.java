@@ -39,6 +39,7 @@ public final class CuSpace {
 
     private final List<double[][]> faces = new ArrayList<>();
     private final List<Line> lines = new ArrayList<>();
+    private final List<Line> strokes = new ArrayList<>();
     private final List<double[]> points = new ArrayList<>();
     private double azimuth = 25;
     private double elevation = 22;
@@ -58,7 +59,7 @@ public final class CuSpace {
      * A body from a description, as a JSON file gives it; every key may be left out:
      * <pre>
      * {"cube": true, "faces": [[[0,0,0], [1,0,0], [0,1,0]]], "lines": [[[0,0,0], [1,1,1]]], "points": [[0.5,0.5,0.5]],
-     *  "view": [25, 22], "size": 480}
+     *  "hatches": [{"from": [[0,0,0], [0,0,1]], "to": [[0,0,0], [1,1,1]], "lines": 8}], "view": [25, 22], "size": 480}
      * </pre>
      *
      * @param spec the description
@@ -88,6 +89,18 @@ public final class CuSpace {
                         space.line(numbers(ends.get(0), "lines"), numbers(ends.get(1), "lines"));
                     }
                 }
+                case "hatches" -> {
+                    for (Object item : list(value, "hatches")) {
+                        if (!(item instanceof Map<?, ?> hatch) || !(hatch.get("lines") instanceof Number count)
+                            || list(hatch.get("from"), "from").size() != 2 || list(hatch.get("to"), "to").size() != 2) {
+                            throw new IllegalArgumentException("a hatch is {\"from\": [a, b], \"to\": [c, d], \"lines\": 8}, not " + item);
+                        }
+                        List<?> from = list(hatch.get("from"), "from");
+                        List<?> to = list(hatch.get("to"), "to");
+                        space.hatch(numbers(from.get(0), "from"), numbers(from.get(1), "from"),
+                            numbers(to.get(0), "to"), numbers(to.get(1), "to"), count.intValue());
+                    }
+                }
                 case "points" -> list(value, "points").forEach(p -> space.point(numbers(p, "points")));
                 case "view" -> {
                     double[] view = numbers(value, "view");
@@ -98,7 +111,7 @@ public final class CuSpace {
                 }
                 case "size" -> space.size((int) numbers(List.of(value), "size")[0]);
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a space: "
-                    + "cube, faces, lines, points, view, size");
+                    + "cube, faces, lines, hatches, points, view, size");
             }
         }
         return space;
@@ -166,6 +179,32 @@ public final class CuSpace {
     public CuSpace line(double[] from, double[] to) {
         lines.add(new Line(checked(from), checked(to)));
         return this;
+    }
+
+    /**
+     * Shows a plane inside the body by thin lines: each goes from a point of the segment a-b to the point of the segment
+     * c-d that is as far along it. Two segments with a common end make a hatched triangle.
+     *
+     * @param a     the beginning of the first segment: x, y, z
+     * @param b     its end
+     * @param c     the beginning of the second segment
+     * @param d     its end
+     * @param count how many lines, from 1 to 200, at equal steps, none on the ends themselves
+     * @return this space
+     */
+    public CuSpace hatch(double[] a, double[] b, double[] c, double[] d, int count) {
+        if (count < 1 || count > 200) {
+            throw new IllegalArgumentException("hatch: from 1 to 200 lines, not " + count);
+        }
+        for (int i = 1; i <= count; i++) {
+            double t = (double) i / (count + 1);
+            strokes.add(new Line(between(checked(a), checked(b), t), between(checked(c), checked(d), t)));
+        }
+        return this;
+    }
+
+    private static double[] between(double[] a, double[] b, double t) {
+        return new double[]{a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])};
     }
 
     /**
@@ -269,6 +308,7 @@ public final class CuSpace {
             + ".glass{stroke:none}.g0{fill:#cbe3f6;fill-opacity:.22}.g1{fill:#8fbfe6;fill-opacity:.26}.g2{fill:#5b93c4;fill-opacity:.3}"
             + ".rib{fill:none;stroke:#3f739f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
             + ".hid{stroke-width:1.4;stroke-opacity:.6;stroke-dasharray:5 5}"
+            + ".hatch{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-opacity:.95}.deep{stroke-width:1;stroke-opacity:.5}"
             + ".tube{fill:none;stroke:#d1490b;stroke-linecap:round;stroke-linejoin:round}.case{stroke:#fff}"
             + ".t0{stroke-width:2.8}.t1{stroke-width:3.8}.t2{stroke-width:4.8}"
             + ".c0{stroke-width:5}.c1{stroke-width:6.2}.c2{stroke-width:7.4}"
@@ -280,6 +320,7 @@ public final class CuSpace {
         List<double[]> all = new ArrayList<>(points);
         faces.forEach(face -> Collections.addAll(all, face));
         lines.forEach(line -> Collections.addAll(all, line.from(), line.to()));
+        strokes.forEach(line -> Collections.addAll(all, line.from(), line.to()));
         if (all.isEmpty()) {
             return "";
         }
@@ -321,6 +362,15 @@ public final class CuSpace {
         path(behind, "rib hid", ribs.toString());
         behind.append(corners);
 
+        StringBuilder deep = new StringBuilder();
+        StringBuilder close = new StringBuilder();
+        for (Line line : strokes) {
+            double[] a = view.see(line.from());
+            double[] b = view.see(line.to());
+            (a[2] + b[2] < 0 ? deep : close).append('M').append(xy(a)).append('L').append(xy(b));
+        }
+        path(behind, "hatch deep", deep.toString());
+        path(behind, "hatch", close.toString());
         List<StringBuilder> layers = List.of(new StringBuilder(), new StringBuilder(), new StringBuilder());
         for (Line line : lines) {
             double[] a = view.see(line.from());

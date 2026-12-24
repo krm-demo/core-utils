@@ -9,12 +9,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -103,6 +101,13 @@ public final class CuGlobe {
     private final List<Place> places = new ArrayList<>();
     private final List<Tunnel> tunnels = new ArrayList<>();
     private boolean shadows;
+    /** a shaft from a tunnel up to the surface every so many degrees, 0 for none */
+    private double shafts = 3;
+    /** how far the coast of a turning globe may be from the real one, for a globe 480 units wide */
+    private double coast = 2.5;
+    /** the coasts in front and on the far side */
+    private List<double[]> near = Land.RINGS;
+    private List<double[]> back = Land.RINGS;
     /** a frame of {@link #spin()}: coarser coasts, because there are many of them */
     private boolean moving;
 
@@ -123,7 +128,8 @@ public final class CuGlobe {
      *  "places": [{"name": "London", "at": [51.5, -0.1]}, {"name": "Sydney", "at": [-33.9, 151.2]}],
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
-     * {@code "shadows": true} is {@link #shadows()}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
+     * {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
+     * and {@code "coast": 2} is {@link #coast(double)}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
      *
      * @param spec the description
      * @return the globe
@@ -150,11 +156,15 @@ public final class CuGlobe {
                     globe.responsive = on;
                 }
                 case "shadows" -> {
-                    if (!(value instanceof Boolean on)) {
-                        throw new IllegalArgumentException("\"shadows\" must be true or false, not '" + value + "'");
+                    if (value instanceof Number degrees) {
+                        globe.shadows(degrees.doubleValue());
+                    } else if (value instanceof Boolean on) {
+                        globe.shadows = on;
+                    } else {
+                        throw new IllegalArgumentException("\"shadows\" must be true, false or degrees, not '" + value + "'");
                     }
-                    globe.shadows = on;
                 }
+                case "coast" -> globe.coast(num(value, "coast"));
                 case "places" -> {
                     for (Object item : list(value, "places")) {
                         if (!(item instanceof Map<?, ?> place) || place.get("name") == null) {
@@ -174,7 +184,7 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, grid, transparent, style, size, responsive, places, tunnels, shadows");
+                    + "center, grid, transparent, style, size, responsive, places, tunnels, shadows, coast");
             }
         }
         return globe;
@@ -312,14 +322,44 @@ public final class CuGlobe {
     }
 
     /**
-     * Shows how deep the tunnels are: a light in the center of the Earth, its rays through the ends of every tunnel, and
-     * the shadow of the tunnel on the surface. The shadow of a straight line is an arc of a great circle, the shortest
-     * way over the surface between the same places.
+     * Shows how deep the tunnels are: a light in the center of the Earth, the shadow of every tunnel on the surface, and
+     * shafts from the tunnel straight up to its shadow, one every 3 degrees. The shadow of a straight line is an arc of a
+     * great circle, the shortest way over the surface between the same places.
      *
      * @return this globe
      */
     public CuGlobe shadows() {
+        return shadows(3);
+    }
+
+    /**
+     * {@link #shadows()} with shafts as dense as you like.
+     *
+     * @param degrees a shaft every so many degrees, seen from the center of the Earth: from 0.5 to 90, or 0 for no shafts
+     * @return this globe
+     */
+    public CuGlobe shadows(double degrees) {
+        if (degrees != 0 && !(degrees >= 0.5 && degrees <= 90)) {
+            throw new IllegalArgumentException("shadows(" + degrees + "): from 0.5 to 90 degrees, or 0 for no shafts");
+        }
         this.shadows = true;
+        this.shafts = degrees;
+        return this;
+    }
+
+    /**
+     * How simple the coasts of {@link #spin()} are. A turning globe is a drawing for every frame, and most of it is the
+     * coasts: simpler ones make room for more frames, so the turn is smoother in a file of the same size.
+     *
+     * @param tolerance how far a coast may be from the real one: from 0.5 (fine) to 10 (a few strokes), in units of a
+     *                  picture 480 units wide; default 2.5
+     * @return this globe
+     */
+    public CuGlobe coast(double tolerance) {
+        if (!(tolerance >= 0.5 && tolerance <= 10)) {
+            throw new IllegalArgumentException("coast(" + tolerance + "): from 0.5 to 10");
+        }
+        this.coast = tolerance;
         return this;
     }
 
@@ -351,24 +391,24 @@ public final class CuGlobe {
     }
 
     /**
-     * @return a turning globe: 48 frames of a full turn in 24 seconds
+     * @return a turning globe: 120 frames of a full turn in 15 seconds
      */
     public String spin() {
-        return spin(48, 24);
+        return spin(120, 15);
     }
 
     /**
      * The globe turns as the Earth does, to the east; the first frame has {@link #center(double, double)} in the middle.
-     * The coasts are a little coarser than in {@link #svg()}, and {@link #responsive()} is not used: every frame has
+     * The coasts are coarser than in {@link #svg()}, see {@link #coast(double)}, and {@link #responsive()} is not used: every frame has
      * the level of {@link #size(int)}. The size of the file grows with the frames.
      *
-     * @param frames  the frames of one turn (from 4 to 120)
+     * @param frames  the frames of one turn (from 4 to 360); 10 and more in a second look smooth
      * @param seconds how long one turn takes
      * @return an animated SVG: each frame a {@code <g>}, shown in turn by CSS {@code @keyframes}
      */
     public String spin(int frames, double seconds) {
-        if (frames < 4 || frames > 120 || !(seconds > 0)) {
-            throw new IllegalArgumentException("spin: from 4 to 120 frames and a positive time, not " + frames + ", " + seconds);
+        if (frames < 4 || frames > 360 || !(seconds > 0)) {
+            throw new IllegalArgumentException("spin: from 4 to 360 frames and a positive time, not " + frames + ", " + seconds);
         }
         Level level = Level.of(Math.min(size, Level.DETAILED.minWidth - 1));
         boolean lines = grid > 0 && level == Level.FULL;
@@ -376,8 +416,12 @@ public final class CuGlobe {
         StringBuilder behind = new StringBuilder();
         StringBuilder front = new StringBuilder();
         Map<String, String> meridians = new LinkedHashMap<>();   // the same again after every step of the grid
+        List<double[]> nearCoasts = simpler(Land.RINGS, Math.max(coast, level.tolerance), Math.max(4, level.island));
+        List<double[]> farCoasts = simpler(Land.RINGS, 2 * Math.max(coast, level.tolerance), 12);
         for (int i = 0; i < frames; i++) {
             CuGlobe frame = frame(longitude - 360.0 * i / frames);
+            frame.near = nearCoasts;
+            frame.back = farCoasts;
             String open = "<g class=\"f f" + i + "\">\n";
             if (far) {
                 behind.append(open);
@@ -421,6 +465,7 @@ public final class CuGlobe {
         frame.places.addAll(places);
         frame.tunnels.addAll(tunnels);
         frame.shadows = shadows;
+        frame.shafts = shafts;
         frame.moving = true;
         return frame;
     }
@@ -541,8 +586,7 @@ public final class CuGlobe {
         }
         if (lit()) {
             sb.append(".shadow{fill:none;stroke:").append(c[6]).append(";stroke-width:2.4;stroke-opacity:.6;stroke-linecap:round}")
-                .append(".dim{stroke-width:1.8;stroke-opacity:.35}.veil{fill:#f5a623;fill-opacity:.55}.deep{fill-opacity:.28}")
-                .append(".ray{fill:none;stroke:#d99400;stroke-width:.9;stroke-opacity:.75;stroke-dasharray:3 3}")
+                .append(".dim{stroke-width:1.8;stroke-opacity:.35}.shaft{fill:none;stroke:#e08a00;stroke-width:1.3;stroke-opacity:.9}.deep{stroke-width:1;stroke-opacity:.45}")
                 .append(".glow{fill:#ffc933;fill-opacity:.4}.lamp{fill:#ffb300;stroke:#fff;stroke-width:1}");
         }
         if (!places.isEmpty()) {
@@ -663,39 +707,65 @@ public final class CuGlobe {
         return sb.toString();
     }
 
-    /** the light in the center, its rays through the ends of the tunnels, and the space between a tunnel and its shadow */
+    /** the light in the center, and the shafts from the tunnels to their shadows: every one points at the light */
     private String rays() {
         if (!lit()) {
             return "";
         }
-        StringBuilder sb = new StringBuilder();
-        StringBuilder rays = new StringBuilder();
-        Set<String> drawn = new HashSet<>();
-        List<Tunnel> farFirst = tunnels.stream()
-            .sorted(Comparator.comparingDouble(t -> turn(t.from())[2] + turn(t.to())[2])).toList();
-        for (Tunnel tunnel : farFirst) {
+        List<long[]> deep = new ArrayList<>();
+        List<long[]> close = new ArrayList<>();
+        for (Tunnel tunnel : tunnels) {
             double[][] t = thrown(tunnel);
-            if (t == null) {
+            if (t == null || shafts == 0) {
                 continue;
             }
-            StringBuilder d = new StringBuilder();
-            arc(d, new double[3], t[0], t[1], 0, t[2][0], true);
             double[] a = turn(tunnel.from());
             double[] b = turn(tunnel.to());
-            xy(d.append('L'), b[0], b[1]);
-            xy(d.append('L'), a[0], a[1]);
-            path(sb, a[2] + b[2] < 0 ? "veil deep" : "veil", d.append('Z').toString());
-            for (double[] end : new double[][]{t[0], t[3]}) {
-                StringBuilder ray = new StringBuilder("M240 240L");
-                xy(ray, end[0], end[1]);
-                if (drawn.add(ray.toString())) {
-                    rays.append(ray);
+            double ra = Math.sqrt(dot(a, a));
+            double rb = Math.sqrt(dot(b, b));
+            double whole = t[2][0];
+            int n = Math.max(1, (int) Math.round(Math.toDegrees(whole) / shafts));
+            for (int i = 0; i <= n; i++) {
+                double angle = whole * i / n;
+                double[] up = new double[3];
+                for (int k = 0; k < 3; k++) {
+                    up[k] = t[0][k] * Math.cos(angle) + t[1][k] * Math.sin(angle);
+                }
+                // the tunnel crosses the ray at this angle at the depth r (the area of a triangle in two ways)
+                double r = ra * rb * Math.sin(whole) / (ra * Math.sin(angle) + rb * Math.sin(whole - angle));
+                if (1 - r > 0.004) {
+                    (up[2] < 0 ? deep : close).add(new long[]{Math.round(10 * RADIUS * up[0] * r), Math.round(-10 * RADIUS * up[1] * r),
+                        Math.round(10 * RADIUS * up[0]), Math.round(-10 * RADIUS * up[1])});
                 }
             }
         }
-        path(sb, "ray", rays.toString());
-        return sb.append("<circle class=\"glow\" cx=\"240\" cy=\"240\" r=\"11\"/>\n<circle class=\"lamp\" cx=\"240\" cy=\"240\" r=\"5\"/>\n")
-            .toString();
+        StringBuilder sb = new StringBuilder();
+        path(sb, "shaft deep", strokes(deep));
+        sb.append("<circle class=\"glow\" cx=\"240\" cy=\"240\" r=\"11\"/>\n<circle class=\"lamp\" cx=\"240\" cy=\"240\" r=\"5\"/>\n");
+        path(sb, "shaft", strokes(close));
+        return sb.toString();
+    }
+
+    /** short lines x1, y1, x2, y2 in tenths from the center of the picture, each written from the end of the one before */
+    private static String strokes(List<long[]> lines) {
+        StringBuilder sb = new StringBuilder();
+        long x = Math.round(-10 * BOX / 2);
+        long y = x;
+        for (long[] line : lines) {
+            if (line[0] == line[2] && line[1] == line[3]) {
+                continue;
+            }
+            step(sb.append(sb.isEmpty() ? 'M' : 'm'), line[0] - x, line[1] - y);
+            step(sb.append('l'), line[2] - line[0], line[3] - line[1]);
+            x = line[2];
+            y = line[3];
+        }
+        return sb.toString();
+    }
+
+    private static void step(StringBuilder sb, long dx, long dy) {
+        String second = tenth(dy);
+        sb.append(tenth(dx)).append(second.startsWith("-") ? "" : " ").append(second);
     }
 
     /** the names of the places, drawn once: {@link #places(Level)} only puts them where they are now */
@@ -875,11 +945,12 @@ public final class CuGlobe {
      * the land goes on clockwise along the edge of the globe, up to the next coast that comes out from behind it.
      */
     private String land(Level level, boolean far) {
-        double tolerance = (moving ? Math.max(1, level.tolerance) : level.tolerance) / RADIUS;
-        double island = moving ? Math.max(4, level.island) : level.island;
+        // the coasts of a moving globe are simple already, the same in every frame: here they would tremble
+        double tolerance = (moving ? 0.25 : level.tolerance) / RADIUS;
+        double island = moving ? 0 : level.island;
         StringBuilder sb = new StringBuilder();
         List<Piece> pieces = new ArrayList<>();
-        for (double[] ring : Land.RINGS) {
+        for (double[] ring : far ? back : near) {
             int n = ring.length / 3;
             double[][] p = new double[n][];
             int hidden = -1;
@@ -967,6 +1038,80 @@ public final class CuGlobe {
         double y = a[1] + t * (b[1] - a[1]);
         double r = Math.hypot(x, y);
         return new double[]{x / r, y / r, 0};
+    }
+
+    /** the same coasts with fewer points, without the small islands: simplified on the globe, not on the picture */
+    private static List<double[]> simpler(List<double[]> rings, double tolerance, double island) {
+        List<double[]> result = new ArrayList<>();
+        for (double[] ring : rings) {
+            int n = ring.length / 3;
+            boolean[] keep = new boolean[n + 1];
+            int far = 0;
+            for (int i = 1; i < n; i++) {
+                if (away(ring, i, 0, 0) > away(ring, far, 0, 0)) {
+                    far = i;
+                }
+            }
+            keep[0] = true;
+            keep[far] = true;
+            keep(ring, 0, far, tolerance / RADIUS, keep);
+            keep(ring, far, n, tolerance / RADIUS, keep);
+            double[] normal = new double[3];       // twice the area of the ring, as a vector
+            for (int i = 0; i < n; i++) {
+                int a = 3 * i;
+                int b = 3 * ((i + 1) % n);
+                for (int k = 0; k < 3; k++) {
+                    normal[k] += ring[a + (k + 1) % 3] * ring[b + (k + 2) % 3] - ring[a + (k + 2) % 3] * ring[b + (k + 1) % 3];
+                }
+            }
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+                count += keep[i] ? 1 : 0;
+            }
+            if (count < 3 || Math.sqrt(Math.sqrt(dot(normal, normal)) / 2) * RADIUS < island) {
+                continue;
+            }
+            double[] simple = new double[3 * count];
+            for (int i = 0, at = 0; i < n; i++) {
+                if (keep[i]) {
+                    System.arraycopy(ring, 3 * i, simple, 3 * at++, 3);
+                }
+            }
+            result.add(simple);
+        }
+        return result;
+    }
+
+    /** Douglas and Peucker in space, between the points {@code from} and {@code to} of a ring */
+    private static void keep(double[] ring, int from, int to, double tolerance, boolean[] keep) {
+        double most = tolerance;
+        int at = -1;
+        for (int i = from + 1; i < to; i++) {
+            double away = away(ring, i, from, to);
+            if (away > most) {
+                most = away;
+                at = i;
+            }
+        }
+        if (at >= 0) {
+            keep[at] = true;
+            keep(ring, from, at, tolerance, keep);
+            keep(ring, at, to, tolerance, keep);
+        }
+    }
+
+    /** how far the point i of a ring is from the line through its points a and b, or from a when they are the same */
+    private static double away(double[] ring, int i, int a, int b) {
+        int n = ring.length;
+        double[] ab = new double[3];
+        double[] ai = new double[3];
+        for (int k = 0; k < 3; k++) {
+            ab[k] = ring[(3 * b + k) % n] - ring[3 * a + k];
+            ai[k] = ring[3 * i + k] - ring[3 * a + k];
+        }
+        double length = dot(ab, ab);
+        double t = length < 1e-18 ? 0 : dot(ai, ab) / length;
+        return Math.sqrt(Math.max(0, dot(ai, ai) - t * t * length));
     }
 
     /** a coast that is seen as a whole */
