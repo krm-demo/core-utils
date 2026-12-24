@@ -1,5 +1,6 @@
 package org.krmdemo.core.plot;
 
+import org.krmdemo.core.math.CuSteiner;
 import org.krmdemo.cu.CU;
 
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ public final class CuSpace {
     private final List<Line> lines = new ArrayList<>();
     private final List<Line> strokes = new ArrayList<>();
     private final List<double[]> points = new ArrayList<>();
+    private final List<double[]> dots = new ArrayList<>();
     private double azimuth = 25;
     private double elevation = 22;
     private int size = 480;
@@ -59,7 +61,8 @@ public final class CuSpace {
      * A body from a description, as a JSON file gives it; every key may be left out:
      * <pre>
      * {"cube": true, "faces": [[[0,0,0], [1,0,0], [0,1,0]]], "lines": [[[0,0,0], [1,1,1]]], "points": [[0.5,0.5,0.5]],
-     *  "hatches": [{"from": [[0,0,0], [0,0,1]], "to": [[0,0,0], [1,1,1]], "lines": 8}], "view": [25, 22], "size": 480}
+     *  "hatches": [{"from": [[0,0,0], [0,0,1]], "to": [[0,0,0], [1,1,1]], "lines": 8}],
+     *  "dots": [[2,0,0]], "network": true, "view": [25, 22], "size": 480}
      * </pre>
      *
      * @param spec the description
@@ -102,6 +105,12 @@ public final class CuSpace {
                     }
                 }
                 case "points" -> list(value, "points").forEach(p -> space.point(numbers(p, "points")));
+                case "dots" -> list(value, "dots").forEach(p -> space.dot(numbers(p, "dots")));
+                case "network" -> {
+                    if (!(value instanceof Boolean)) {
+                        throw new IllegalArgumentException("\"network\" must be true or false, not '" + value + "'");
+                    }
+                }
                 case "view" -> {
                     double[] view = numbers(value, "view");
                     if (view.length != 2) {
@@ -111,10 +120,10 @@ public final class CuSpace {
                 }
                 case "size" -> space.size((int) numbers(List.of(value), "size")[0]);
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a space: "
-                    + "cube, faces, lines, hatches, points, view, size");
+                    + "cube, faces, lines, hatches, points, dots, network, view, size");
             }
         }
-        return space;
+        return Boolean.TRUE.equals(spec.get("network")) ? space.network() : space;
     }
 
     private static List<?> list(Object value, String what) {
@@ -178,6 +187,41 @@ public final class CuSpace {
      */
     public CuSpace line(double[] from, double[] to) {
         lines.add(new Line(checked(from), checked(to)));
+        return this;
+    }
+
+    /**
+     * Adds a dark dot like a corner of the body: a point that has to be joined.
+     *
+     * @param at x, y, z
+     * @return this space
+     */
+    public CuSpace dot(double... at) {
+        dots.add(checked(at));
+        return this;
+    }
+
+    /**
+     * Joins all the corners and dots added so far by the shortest network, from 2 to 10 of them:
+     * {@link CuSteiner#steiner(java.util.Collection)}.
+     *
+     * @return this space
+     */
+    public CuSpace network() {
+        List<double[]> ends = new ArrayList<>(dots);
+        for (double[][] face : faces) {
+            for (double[] corner : face) {
+                if (ends.stream().noneMatch(p -> Arrays.equals(p, corner))) {
+                    ends.add(corner);
+                }
+            }
+        }
+        CuSteiner network = CuSteiner.steiner(ends);
+        for (int i = 0; i < network.lines().size(); i++) {
+            double[][] line = network.ends(i);
+            line(line[0], line[1]);
+        }
+        network.junctions().forEach(this::point);
         return this;
     }
 
@@ -318,6 +362,7 @@ public final class CuSpace {
 
     private String frame(double turn) {
         List<double[]> all = new ArrayList<>(points);
+        all.addAll(dots);
         faces.forEach(face -> Collections.addAll(all, face));
         lines.forEach(line -> Collections.addAll(all, line.from(), line.to()));
         strokes.forEach(line -> Collections.addAll(all, line.from(), line.to()));
@@ -384,6 +429,8 @@ public final class CuSpace {
         }
         points.stream().map(view::see).sorted(Comparator.comparingDouble(p -> p[2]))
             .forEach(p -> dot(behind, "knot", p, 3.6));
+        dots.stream().map(view::see).sorted(Comparator.comparingDouble(p -> p[2]))
+            .forEach(p -> dot(behind, "dot", p, 5));
         return behind.append(front).toString();
     }
 

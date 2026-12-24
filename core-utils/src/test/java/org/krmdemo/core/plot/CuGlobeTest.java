@@ -217,4 +217,27 @@ class CuGlobeTest {
     void simplerCoastsMakeASmallerFile() {
         assertThat(CuGlobe.globe().coast(5).spin(12, 6)).hasSizeLessThan(CuGlobe.globe().coast(1).spin(12, 6).length() * 2 / 3);
     }
+
+    @Test
+    void theNetworkOfThePlaces() {
+        CuGlobe globe = CuGlobe.globe().transparent(0.7).place("London", 51.5, -0.1).place("Rio", -22.9, -43.2).place("New York", 40.7, -74);
+        assertThat(globe.svg()).doesNotContain("class=\"tube");
+        List<Map<String, Object>> places = List.of(Map.of("name", "London", "at", List.of(51.5, -0.1)),
+            Map.of("name", "Rio", "at", List.of(-22.9, -43.2)), Map.of("name", "New York", "at", List.of(40.7, -74)));
+        assertThat(CuGlobe.globeOf(Map.of("network", true, "transparent", 0.7, "places", places)).svg())
+            .isEqualTo(globe.network().svg()).contains("class=\"tube");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().network()).withMessageContaining("from 2 to 10");
+    }
+
+    @Test
+    void theAxisLeansToTheRight() {
+        CuGlobe globe = CuGlobe.globe().center(0, 0).tilt(23.4);
+        double[] pole = globe.pixel(90, 0);
+        assertThat(pole[0]).isCloseTo(240 + 234 * Math.sin(Math.toRadians(23.4)), org.assertj.core.api.Assertions.within(0.01));
+        assertThat(pole[1]).isCloseTo(240 - 234 * Math.cos(Math.toRadians(23.4)), org.assertj.core.api.Assertions.within(0.01));
+        assertThat(globe.pixel(0, 0)[0]).isCloseTo(240, org.assertj.core.api.Assertions.within(0.01));
+        assertThat(CuGlobe.globeOf(Map.of("center", List.of(0, 0), "tilt", 23.4)).svg()).isEqualTo(globe.svg());
+        assertThat(CuGlobe.globe().spin(8, 8)).isNotEqualTo(CuGlobe.globe().tilt(23.4).spin(8, 8));
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().tilt(181));
+    }
 }

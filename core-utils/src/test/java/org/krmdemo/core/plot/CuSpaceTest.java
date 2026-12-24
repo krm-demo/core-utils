@@ -87,4 +87,14 @@ class CuSpaceTest {
         assertThatIllegalArgumentException().isThrownBy(() -> CuSpace.space().hatch(a, b, a, c, 0));
         assertThatIllegalArgumentException().isThrownBy(() -> CuSpace.spaceOf(Map.of("hatches", List.of(Map.of("lines", 3)))));
     }
+
+    @Test
+    void theNetworkOfTheCorners() {
+        String svg = CuSpace.space().cube().network().svg();
+        assertThat(count(svg, "class=\"knot\"")).as("junctions").isEqualTo(6);
+        assertThat(CuSpace.spaceOf(Map.of("network", true, "cube", true)).svg()).isEqualTo(svg);
+        String square = CuSpace.space().dot(0, 0, 0).dot(1, 0, 0).dot(1, 1, 0).dot(0, 1, 0).network().svg();
+        assertThat(count(square, "class=\"knot\"")).isEqualTo(2);
+        assertThat(count(square, "class=\"dot\"")).isEqualTo(4);
+    }
 }

@@ -1,5 +1,6 @@
 package org.krmdemo.core.plot;
 
+import org.krmdemo.core.math.CuSteiner;
 import org.krmdemo.cu.CU;
 
 import java.io.IOException;
@@ -85,7 +86,7 @@ public final class CuGlobe {
     private static final double EARTH = 6371;
 
     /** a point with a name on the surface; x, y, z on the sphere of radius 1 */
-    private record Place(String name, double[] xyz) {
+    private record Place(String name, double latitude, double longitude, double[] xyz) {
     }
 
     private record Tunnel(double[] from, double[] to) {
@@ -93,6 +94,7 @@ public final class CuGlobe {
 
     private double latitude = 25;
     private double longitude = 15;
+    private double tilt;
     private int grid = 15;
     private double transparency;
     private String style = STYLES.getFirst();
@@ -124,11 +126,11 @@ public final class CuGlobe {
     /**
      * A globe from a description, as a JSON file gives it; every key may be left out:
      * <pre>
-     * {"center": [25, 15], "grid": 15, "transparent": 0.4, "style": "paper", "size": 480, "responsive": true,
+     * {"center": [25, 15], "tilt": 23.4, "grid": 15, "transparent": 0.4, "style": "paper", "size": 480, "responsive": true,
      *  "places": [{"name": "London", "at": [51.5, -0.1]}, {"name": "Sydney", "at": [-33.9, 151.2]}],
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
-     * {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
+     * {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
      * and {@code "coast": 2} is {@link #coast(double)}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
      *
      * @param spec the description
@@ -145,6 +147,7 @@ public final class CuGlobe {
                     }
                     globe.center(num(c.get(0), "center[0]"), num(c.get(1), "center[1]"));
                 }
+                case "tilt" -> globe.tilt(num(value, "tilt"));
                 case "grid" -> globe.grid((int) num(value, "grid"));
                 case "transparent" -> globe.transparent(num(value, "transparent"));
                 case "style" -> globe.style(String.valueOf(value));
@@ -162,6 +165,11 @@ public final class CuGlobe {
                         globe.shadows = on;
                     } else {
                         throw new IllegalArgumentException("\"shadows\" must be true, false or degrees, not '" + value + "'");
+                    }
+                }
+                case "network" -> {
+                    if (!(value instanceof Boolean)) {
+                        throw new IllegalArgumentException("\"network\" must be true or false, not '" + value + "'");
                     }
                 }
                 case "coast" -> globe.coast(num(value, "coast"));
@@ -184,10 +192,10 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, grid, transparent, style, size, responsive, places, tunnels, shadows, coast");
+                    + "center, tilt, grid, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
             }
         }
-        return globe;
+        return Boolean.TRUE.equals(spec.get("network")) ? globe.network() : globe;
     }
 
     private static List<?> list(Object value, String what) {
@@ -226,6 +234,21 @@ public final class CuGlobe {
         }
         this.latitude = latitude;
         this.longitude = longitude;
+        return this;
+    }
+
+    /**
+     * Leans the axis of the Earth to the right, like that of a globe on a desk. With {@code center(0, ...)} and
+     * {@code tilt(23.4)} the eye is in the plane of the ecliptic, the plane of the Earth's way around the Sun.
+     *
+     * @param degrees from -180 to 180; negative: to the left; default 0
+     * @return this globe
+     */
+    public CuGlobe tilt(double degrees) {
+        if (!(Math.abs(degrees) <= 180)) {
+            throw new IllegalArgumentException("tilt(" + degrees + "): from -180 to 180 degrees");
+        }
+        this.tilt = degrees;
         return this;
     }
 
@@ -305,7 +328,7 @@ public final class CuGlobe {
      * @return this globe
      */
     public CuGlobe place(String name, double latitude, double longitude) {
-        places.add(new Place(name, inside(new double[]{latitude, longitude, 0}, "place")));
+        places.add(new Place(name, latitude, longitude, inside(new double[]{latitude, longitude, 0}, "place")));
         return this;
     }
 
@@ -318,6 +341,21 @@ public final class CuGlobe {
      */
     public CuGlobe tunnel(double[] from, double[] to) {
         tunnels.add(new Tunnel(inside(from, "tunnel"), inside(to, "tunnel")));
+        return this;
+    }
+
+    /**
+     * Joins all the places added so far by the shortest network of straight tunnels, from 2 to 10 of them:
+     * {@link CuSteiner#tunnels(java.util.Collection)}.
+     *
+     * @return this globe
+     */
+    public CuGlobe network() {
+        CuSteiner network = CuSteiner.tunnels(places.stream().map(place -> new double[]{place.latitude(), place.longitude()}).toList());
+        for (int i = 0; i < network.lines().size(); i++) {
+            double[][] ends = network.ends(i);
+            tunnel(ends[0], ends[1]);
+        }
         return this;
     }
 
@@ -459,6 +497,7 @@ public final class CuGlobe {
     private CuGlobe frame(double longitude) {
         CuGlobe frame = new CuGlobe();
         frame.latitude = latitude;
+        frame.tilt = tilt;
         frame.longitude = longitude;
         frame.grid = grid;
         frame.transparency = transparency;
@@ -931,7 +970,10 @@ public final class CuGlobe {
         double lat = Math.toRadians(latitude);
         double x1 = x * Math.cos(lon) - z * Math.sin(lon);
         double z1 = x * Math.sin(lon) + z * Math.cos(lon);
-        return new double[]{x1, y * Math.cos(lat) - z1 * Math.sin(lat), y * Math.sin(lat) + z1 * Math.cos(lat)};
+double y1 = y * Math.cos(lat) - z1 * Math.sin(lat);
+        double z2 = y * Math.sin(lat) + z1 * Math.cos(lat);
+        double lean = Math.toRadians(tilt);
+        return new double[]{x1 * Math.cos(lean) + y1 * Math.sin(lean), y1 * Math.cos(lean) - x1 * Math.sin(lean), z2};
     }
 
     // --------------------------------------------------------------------------------------------- the land ---

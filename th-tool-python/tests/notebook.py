@@ -1,7 +1,7 @@
-"""Runs a notebook against a real th-tool and compares its outputs with the saved ones (or saves them).
+"""Runs notebooks against a real th-tool and compares their outputs with the saved ones (or saves them).
 
-    python tests/notebook.py check  NOTEBOOK   # ./gradlew :th-tool-python:notebookTest
-    python tests/notebook.py update NOTEBOOK   # ./gradlew :th-tool-python:updateNotebook
+    python tests/notebook.py check  NOTEBOOK...   # ./gradlew :th-tool-python:notebookTest
+    python tests/notebook.py update NOTEBOOK...   # ./gradlew :th-tool-python:updateNotebook
 
 The kernel is the Python that runs this script (the venv of th-tool-python, with th_tool installed); th-tool is
 TH_TOOL_BIN. The cells run in the folder of the notebook. Compared: the outputs of every code cell (text, SVG, HTML,
@@ -100,6 +100,7 @@ def update(path: pathlib.Path) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("check", "update"):
-        sys.exit("usage: notebook.py check|update NOTEBOOK")
-    sys.exit({"check": check, "update": update}[sys.argv[1]](pathlib.Path(sys.argv[2]).resolve()))
+    if len(sys.argv) < 3 or sys.argv[1] not in ("check", "update"):
+        sys.exit("usage: notebook.py check|update NOTEBOOK...")
+    action = {"check": check, "update": update}[sys.argv[1]]
+    sys.exit(max([action(pathlib.Path(name).resolve()) for name in sys.argv[2:]]))

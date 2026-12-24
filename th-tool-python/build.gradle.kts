@@ -77,17 +77,17 @@ val pythonTest = tasks.register<Exec>("pythonTest") {
 // The notebooks of examples/th-tool/notebooks: run with nbclient against th-tool on the JVM, every output compared
 // with the saved one (tests/notebook.py); updateNotebook saves the new outputs after an intended change of th-tool.
 val notebooks = rootProject.layout.projectDirectory.dir("examples/th-tool/notebooks")
-val notebook = notebooks.file("th-tool-gallery.ipynb").asFile.path
+val notebookNames = listOf("th-tool-gallery.ipynb", "steiner-networks.ipynb")
 
 fun Exec.runNotebook(mode: String) {
     dependsOn(pythonInstall, ":th-tool:installDist")
-    commandLine(venvPython.get(), "tests/notebook.py", mode, notebook)
+    commandLine(listOf(venvPython.get(), "tests/notebook.py", mode) + notebookNames.map { notebooks.file(it).asFile.path })
     environment("TH_TOOL_BIN", thToolBin.get())
     environment("PYTHONDONTWRITEBYTECODE", "1")
 }
 
 val notebookTest = tasks.register<Exec>("notebookTest") {
-    description = "Runs examples/th-tool/notebooks/th-tool-gallery.ipynb and compares every output with the saved one"
+    description = "Runs the notebooks of examples/th-tool/notebooks and compares every output with the saved one"
     group = "verification"
     runNotebook("check")
     inputs.files(notebooks, "tests/notebook.py")
@@ -95,7 +95,7 @@ val notebookTest = tasks.register<Exec>("notebookTest") {
 }
 
 tasks.register<Exec>("updateNotebook") {
-    description = "Runs examples/th-tool/notebooks/th-tool-gallery.ipynb and saves its outputs"
+    description = "Runs the notebooks of examples/th-tool/notebooks and saves their outputs"
     group = "documentation"
     runNotebook("update")
 }
