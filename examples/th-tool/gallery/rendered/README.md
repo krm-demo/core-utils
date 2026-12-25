@@ -319,6 +319,13 @@ the surface and shafts straight up. One turn is one day: `"fromSun": "2027-04-12
 th-tool --vars-dir vars eval --output april.svg "cu.globeOf(tunnels.globes.april).spin(72, 10)"
 ```
 
+One file for every size: with `"responsive": true` it leaves out the names, then the grid and the shafts, and below 96 pixels it
+is an icon that stands still:
+
+<img src="tunnels/april.svg" width="300" alt="The same file, 300 pixels wide"> <img src="tunnels/april.svg" width="150" alt="150 pixels wide"> <img src="tunnels/april.svg" width="64" alt="An icon"> <img src="tunnels/april.svg" width="32" alt="A small icon">
+
+[How the network is found](../../../../docs/steiner.md), how long it takes and what other programs can do.
+
 The same day at the equinoxes and solstices, through any lens:
 [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#tunnels). And the shortest networks of the
 corners of a cube, a tetrahedron and an octahedron:

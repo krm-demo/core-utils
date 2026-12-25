@@ -284,4 +284,17 @@ class CuGlobeTest {
             .isEqualTo(CuGlobe.globe().tropics().grid(30, 1.5).svg());
         assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().grid(15, 3));
     }
+
+    @Test
+    void aTurningGlobeOfAnySize() throws Exception {
+        String svg = tunnel().transparent(0.7).shadows().responsive().spin(12, 6);
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+        assertThat(svg).contains("<g class=\"small\">").contains("<g class=\"big\">").contains("@media (max-width:319.98px)")
+            .contains("@media (max-width:159.98px)").contains("@media (max-width:95.98px)");
+        String icon = svg.substring(svg.indexOf("<g class=\"small\">"), svg.indexOf("<g class=\"big\">"));
+        assertThat(icon).contains("tube thin").doesNotContain("class=\"f ").doesNotContain("class=\"grid").doesNotContain("shaft");
+        assertThat(tunnel().transparent(0.7).spin(12, 6)).doesNotContain("class=\"small\"").doesNotContain("max-width:95");
+        // a PNG has no viewport: the big picture
+        assertThat(SvgRaster.png(svg)).isEqualTo(SvgRaster.png(tunnel().transparent(0.7).shadows().spin(12, 6)));
+    }
 }

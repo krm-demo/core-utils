@@ -221,6 +221,13 @@ the surface and shafts straight up. One turn is one day: `"fromSun": "2027-04-12
 [(${tunnels.code.cli})]
 ```
 
+One file for every size: with `"responsive": true` it leaves out the names, then the grid and the shafts, and below 96 pixels it
+is an icon that stands still:
+
+<img src="tunnels/april.svg" width="300" alt="The same file, 300 pixels wide"> <img src="tunnels/april.svg" width="150" alt="150 pixels wide"> <img src="tunnels/april.svg" width="64" alt="An icon"> <img src="tunnels/april.svg" width="32" alt="A small icon">
+
+[How the network is found](../../../../docs/steiner.md), how long it takes and what other programs can do.
+
 The same day at the equinoxes and solstices, through any lens:
 [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#tunnels). And the shortest networks of the
 corners of a cube, a tetrahedron and an octahedron:
@@ -575,7 +582,7 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
   <details class="sec" id="tunnels">
     <summary><span><b th:text="${tunnels.title}">Tunnels through the Earth</b><span class="about">The shortest network of
       straight tunnels between ten cities, a day at each season, through any lens</span></span>
-      <span class="thumbs"><img src="tunnels/cube.svg" alt=""></span></summary>
+      <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
     <div class="body">
       <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
          the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
@@ -587,8 +594,21 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
         </span>
         <label>Lens <input type="range" min="0.5" max="3" step="0.1" value="1"> <b>1</b></label>
       </div>
-      <div id="day-frame" style="overflow:hidden;max-width:640px;aspect-ratio:1;margin:0 auto">
-        <img src="tunnels/april.svg" alt="the turning Earth with tunnels" loading="lazy" style="display:block;width:100%"></div>
+      <p>The picture adapts to its size, from all the details down to an icon that stands still. Drag the corner of the frame,
+         move the slider or pick a level:</p>
+      <div class="try" data-frame="frame-tunnels">
+        <label>Width <input type="range" min="16" max="1040" step="1" value="480"> <b>…</b></label> <i class="zoom"></i>
+        <span class="presets">
+          <button type="button" th:each="l : ${tunnels.levels}" th:data-w="${l.min == 0 ? 64 : l.min + 30}"
+                  th:data-min="${l.min}" th:text="${l.name}">level</button>
+        </span>
+      </div>
+      <div class="resize" id="frame-tunnels"><img src="tunnels/april.svg" alt="the turning Earth with tunnels, its details by its width"></div>
+      <table class="levels" data-frame="frame-tunnels">
+        <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+        <tr th:each="l : ${tunnels.levels}" th:data-min="${l.min}"><td th:text="${l.name}">name</td>
+          <td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
+      </table>
       <p id="day-about">&nbsp;</p>
       <pre><code id="day-code">cu.globe().fromSun('2027-04-12').focal(1)</code></pre>
       <p>In Java, smoother, and in the shell, from <code>vars/var-tunnels.json</code>:</p>
@@ -602,11 +622,12 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
           <figcaption th:text="${b.about}">body</figcaption></figure>
       </div>
       <p class="note">To try your own cities, dates and points: the notebook
-         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>.</p>
+         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>. How the network is found, how long it takes and what other
+         programs can do: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/steiner.md">The shortest network</a>.</p>
     </div>
     <script>
       (function () {
-        var box = document.getElementById("day-try"), img = document.querySelector("#day-frame img");
+        var box = document.getElementById("day-try"), img = document.querySelector("#frame-tunnels img");
         var lens = box.querySelector("input"), now = null;
         function show() {
           var k = Number(lens.value);
@@ -617,7 +638,10 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
         }
         function pick(button) {
           now = button;
-          box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === button); });
+          box.querySelectorAll("button").forEach(function (b) {
+            b.classList.toggle("on", b === button);
+            b.setAttribute("aria-pressed", b === button);
+          });
           var src = "tunnels/" + button.dataset.day + ".svg";
           if (img.getAttribute("src") !== src) { img.src = src; }
           document.getElementById("day-about").textContent = button.textContent + ": " + button.dataset.about + ".";
@@ -1527,6 +1551,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     "april": {
       "fromSun": "2027-04-12T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -1549,6 +1574,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     "march": {
       "fromSun": "2027-03-20T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -1571,6 +1597,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     "june": {
       "fromSun": "2027-06-21T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -1593,6 +1620,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     "september": {
       "fromSun": "2027-09-23T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -1615,6 +1643,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     "december": {
       "fromSun": "2027-12-22T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -1635,9 +1664,15 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       ]
     }
   },
+  "levels": [
+    {"name": "all", "min": 320, "width": "320 px and more", "shows": "names, the clock, the grid, the tropics, the shafts"},
+    {"name": "no names", "min": 160, "width": "160 to 319 px", "shows": "no names and no clock, thicker tunnels"},
+    {"name": "no grid", "min": 96, "width": "96 to 159 px", "shows": "only the land, the tunnels and their shadows, still turning"},
+    {"name": "icon", "min": 0, "width": "less than 96 px", "shows": "an icon that stands still: the continents and the near tunnels"}
+  ],
   "code": {
     "cli": "th-tool --vars-dir vars eval --output april.svg \"cu.globeOf(tunnels.globes.april).spin(72, 10)\"",
-    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().spin(144, 14.4)"
+    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().responsive().spin(144, 14.4)"
   },
   "bodiesTitle": "Shortest networks in glass",
   "bodies": {

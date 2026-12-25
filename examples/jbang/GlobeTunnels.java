@@ -38,7 +38,7 @@ public class GlobeTunnels {
         // a day seen from the Sun, 144 frames of 10 minutes; the first one is over the Atlantic
         CuGlobe globe = CuGlobe.globe().fromSun("2027-04-12T14:00").axis().tropics().grid(15, 1.5).transparent(0.75);
         cities.forEach(city -> globe.place(city.name(), city.latitude(), city.longitude()));
-        Files.writeString(out, globe.network().shadows().coast(3).spin(144, 14.4));
+        Files.writeString(out, globe.network().shadows().coast(3).responsive().spin(144, 14.4));
 
         System.out.println(CuSteiner.tunnels(cities.stream().map(c -> List.of(c.latitude(), c.longitude())).toList()));
         System.out.println(out.toAbsolutePath());

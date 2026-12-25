@@ -486,7 +486,7 @@ t = √2h/g</pre>
   <details class="sec" id="tunnels">
     <summary><span><b>Tunnels through the Earth, seen from the Sun</b><span class="about">The shortest network of
       straight tunnels between ten cities, a day at each season, through any lens</span></span>
-      <span class="thumbs"><img src="tunnels/cube.svg" alt=""></span></summary>
+      <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
     <div class="body">
       <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
          the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
@@ -502,14 +502,36 @@ t = √2h/g</pre>
         </span>
         <label>Lens <input type="range" min="0.5" max="3" step="0.1" value="1"> <b>1</b></label>
       </div>
-      <div id="day-frame" style="overflow:hidden;max-width:640px;aspect-ratio:1;margin:0 auto">
-        <img src="tunnels/april.svg" alt="the turning Earth with tunnels" loading="lazy" style="display:block;width:100%"></div>
+      <p>The picture adapts to its size, from all the details down to an icon that stands still. Drag the corner of the frame,
+         move the slider or pick a level:</p>
+      <div class="try" data-frame="frame-tunnels">
+        <label>Width <input type="range" min="16" max="1040" step="1" value="480"> <b>…</b></label> <i class="zoom"></i>
+        <span class="presets">
+          <button type="button" data-w="350"
+                  data-min="320">all</button><button type="button" data-w="190"
+                  data-min="160">no names</button><button type="button" data-w="126"
+                  data-min="96">no grid</button><button type="button" data-w="64"
+                  data-min="0">icon</button>
+        </span>
+      </div>
+      <div class="resize" id="frame-tunnels"><img src="tunnels/april.svg" alt="the turning Earth with tunnels, its details by its width"></div>
+      <table class="levels" data-frame="frame-tunnels">
+        <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+        <tr data-min="320"><td>all</td>
+          <td>320 px and more</td><td>names, the clock, the grid, the tropics, the shafts</td></tr>
+        <tr data-min="160"><td>no names</td>
+          <td>160 to 319 px</td><td>no names and no clock, thicker tunnels</td></tr>
+        <tr data-min="96"><td>no grid</td>
+          <td>96 to 159 px</td><td>only the land, the tunnels and their shadows, still turning</td></tr>
+        <tr data-min="0"><td>icon</td>
+          <td>less than 96 px</td><td>an icon that stands still: the continents and the near tunnels</td></tr>
+      </table>
       <p id="day-about">&nbsp;</p>
       <pre><code id="day-code">cu.globe().fromSun('2027-04-12').focal(1)</code></pre>
       <p>In Java, smoother, and in the shell, from <code>vars/var-tunnels.json</code>:</p>
       <pre><code>CuGlobe.globe().fromSun(&quot;2027-04-12T14:00&quot;).axis().tropics().grid(15, 1.5).transparent(0.75)
     .place(&quot;London&quot;, 51.51, -0.13) // ... ten cities
-    .network().shadows().spin(144, 14.4)</code></pre>
+    .network().shadows().responsive().spin(144, 14.4)</code></pre>
       <pre><code>th-tool --vars-dir vars eval --output april.svg &quot;cu.globeOf(tunnels.globes.april).spin(72, 10)&quot;</code></pre>
       <h3>Shortest networks in glass</h3>
       <p>The same search in space: <code>cu.spaceOf(...)</code> with <code>"network": true</code> joins the corners of a convex
@@ -523,11 +545,12 @@ t = √2h/g</pre>
           <figcaption>an octahedron</figcaption></figure>
       </div>
       <p class="note">To try your own cities, dates and points: the notebook
-         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>.</p>
+         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>. How the network is found, how long it takes and what other
+         programs can do: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/steiner.md">The shortest network</a>.</p>
     </div>
     <script>
       (function () {
-        var box = document.getElementById("day-try"), img = document.querySelector("#day-frame img");
+        var box = document.getElementById("day-try"), img = document.querySelector("#frame-tunnels img");
         var lens = box.querySelector("input"), now = null;
         function show() {
           var k = Number(lens.value);
@@ -538,7 +561,10 @@ t = √2h/g</pre>
         }
         function pick(button) {
           now = button;
-          box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === button); });
+          box.querySelectorAll("button").forEach(function (b) {
+            b.classList.toggle("on", b === button);
+            b.setAttribute("aria-pressed", b === button);
+          });
           var src = "tunnels/" + button.dataset.day + ".svg";
           if (img.getAttribute("src") !== src) { img.src = src; }
           document.getElementById("day-about").textContent = button.textContent + ": " + button.dataset.about + ".";

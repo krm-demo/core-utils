@@ -563,8 +563,9 @@ public final class CuGlobe {
 
     /**
      * The globe turns as the Earth does, to the east; the first frame has {@link #center(double, double)} in the middle.
-     * The coasts are coarser than in {@link #svg()}, see {@link #coast(double)}, and {@link #responsive()} is not used: every frame has
-     * the level of {@link #size(int)}. The size of the file grows with the frames.
+     * The coasts are coarser than in {@link #svg()}, see {@link #coast(double)}, and every frame has the level of
+     * {@link #size(int)}. With {@link #responsive()} the same file shows less where it is shown small: below 320 pixels no names and
+     * no clock, below 160 no grid, no shafts and no axis, and below 96 it is an icon that stands still. The size of the file grows with the frames.
      *
      * @param frames  the frames of one turn (from 4 to 360); 10 and more in a second look smooth
      * @param seconds how long one turn takes
@@ -611,9 +612,14 @@ public final class CuGlobe {
         StringBuilder sb = new StringBuilder(256 * 1024);
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(size).append("\" height=\"").append(size)
             .append("\" viewBox=\"").append(viewBox()).append("\" role=\"img\">\n<title>The Earth, turning</title>\n<style>")
-            .append(css()).append(spinCss(frames, seconds)).append("</style>\n").append(labels()).append("<defs>\n");
+            .append(responsive ? frame(longitude).css() : css()).append(spinCss(frames, seconds))
+            .append(responsive ? SMALLER : "").append("</style>\n").append(labels()).append("<defs>\n");
         meridians.forEach((d, id) -> sb.append("<path id=\"").append(id).append("\" d=\"").append(d).append("\"/>\n"));
-        sb.append("</defs>\n").append(behind);
+        sb.append("</defs>\n");
+        if (responsive) {
+            sb.append("<g class=\"small\">\n").append(frame(longitude).picture(Level.ICON)).append("</g>\n<g class=\"big\">\n");
+        }
+        sb.append(behind);
         if (far && lines) {
             path(sb, "grid back", parallels(grid, true));
         }
@@ -625,7 +631,8 @@ public final class CuGlobe {
             path(sb, "grid", parallels(grid, false));
         }
         sb.append(circles(level, false));
-        return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append(axisInFront()).append(date()).append("</svg>\n").toString());
+        return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append(axisInFront()).append(date()).append(responsive ? "</g>\n" : "")
+            .append("</svg>\n").toString());
     }
 
     private CuGlobe frame(double longitude) {
@@ -658,6 +665,14 @@ public final class CuGlobe {
     private static String use(Map<String, String> paths, String cls, String d) {
         return "<use class=\"" + cls + "\" href=\"#" + paths.computeIfAbsent(d, k -> "m" + paths.size()) + "\"/>\n";
     }
+
+    /** what a turning globe leaves out where it is shown small: the later rules win */
+    private static final String SMALLER = ".small{display:none}"
+        + "@media (max-width:319.98px){.name,.clock{display:none}.dot{stroke-width:2}.t1{stroke-width:4}.t2{stroke-width:5}"
+        + ".c1{stroke-width:7}.c2{stroke-width:8}}"
+        + "@media (max-width:159.98px){.grid,.shaft,.circle,.axis,.glow,.lamp,.dot,.dim{display:none}.t0{stroke-width:4}.t1{stroke-width:7}"
+        + ".t2{stroke-width:9}.c0{stroke-width:6}.c1{stroke-width:11}.c2{stroke-width:14}.shadow{stroke-width:4}}"
+        + "@media (max-width:95.98px){.big{display:none}.small{display:inline}}";
 
     private static String spinCss(int frames, double seconds) {
         StringBuilder sb = new StringBuilder();
@@ -761,7 +776,8 @@ public final class CuGlobe {
         if (!tunnels.isEmpty()) {
             sb.append(".tube{fill:none;stroke:").append(c[5]).append(";stroke-linecap:round;stroke-linejoin:round}")
                 .append(".case{stroke:#fff}.t0{stroke-width:1.8;stroke-opacity:.75}.t1{stroke-width:2.6}.t2{stroke-width:3.6}")
-                .append(".c0{stroke-width:3.2;stroke-opacity:.6}.c1{stroke-width:4.4}.c2{stroke-width:5.6}");
+                .append(".c0{stroke-width:3.2;stroke-opacity:.6}.c1{stroke-width:4.4}.c2{stroke-width:5.6}")
+                .append(".thick{stroke-width:34}.thin{stroke-width:20}.solid{fill-opacity:1}");
         }
         if (lit()) {
             sb.append(".shadow{fill:none;stroke:").append(c[6]).append(";stroke-width:2.4;stroke-opacity:.6;stroke-linecap:round}")
@@ -825,6 +841,13 @@ public final class CuGlobe {
             }
             sb.append(circles(level, true));
             path(sb, "shadow dim", shadow(true));
+        }
+        boolean icon = level == Level.ICON && !tunnels.isEmpty();
+        if (icon) {                      // nothing is seen through an icon
+            sb.append(circle("sea solid"));
+            path(sb, "land bare solid", land(level, false));
+            path(sb, "shade", crescent(0.3));
+            return sb.append(tunnels(level)).append(circle("edge")).toString();
         }
         sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(rays()).append(tunnels(level));
         path(sb, level == Level.ICON ? "land bare" : "land", land(level, false));
@@ -964,6 +987,21 @@ public final class CuGlobe {
     private String tunnels(Level level) {
         if (tunnels.isEmpty() || transparency == 0) {
             return "";
+        }
+        if (level == Level.ICON) {       // only the near ones, thick
+            StringBuilder d = new StringBuilder();
+            for (Tunnel tunnel : tunnels) {
+                double[] a = turn(tunnel.from());
+                double[] b = turn(tunnel.to());
+                if (a[2] + b[2] > 0) {
+                    xy(d.append('M'), a[0], a[1]);
+                    xy(d.append('L'), b[0], b[1]);
+                }
+            }
+            StringBuilder sb = new StringBuilder();
+            path(sb, "tube case thick", d.toString());
+            path(sb, "tube thin", d.toString());
+            return sb.toString();
         }
         StringBuilder[] layers = {new StringBuilder(), new StringBuilder(), new StringBuilder()};
         for (Tunnel tunnel : tunnels) {

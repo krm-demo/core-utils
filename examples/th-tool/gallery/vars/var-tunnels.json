@@ -36,6 +36,7 @@
     "april": {
       "fromSun": "2027-04-12T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -58,6 +59,7 @@
     "march": {
       "fromSun": "2027-03-20T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -80,6 +82,7 @@
     "june": {
       "fromSun": "2027-06-21T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -102,6 +105,7 @@
     "september": {
       "fromSun": "2027-09-23T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -124,6 +128,7 @@
     "december": {
       "fromSun": "2027-12-22T14:00",
       "axis": true,
+      "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
       "transparent": 0.75,
@@ -144,9 +149,15 @@
       ]
     }
   },
+  "levels": [
+    {"name": "all", "min": 320, "width": "320 px and more", "shows": "names, the clock, the grid, the tropics, the shafts"},
+    {"name": "no names", "min": 160, "width": "160 to 319 px", "shows": "no names and no clock, thicker tunnels"},
+    {"name": "no grid", "min": 96, "width": "96 to 159 px", "shows": "only the land, the tunnels and their shadows, still turning"},
+    {"name": "icon", "min": 0, "width": "less than 96 px", "shows": "an icon that stands still: the continents and the near tunnels"}
+  ],
   "code": {
     "cli": "th-tool --vars-dir vars eval --output april.svg \"cu.globeOf(tunnels.globes.april).spin(72, 10)\"",
-    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().spin(144, 14.4)"
+    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().responsive().spin(144, 14.4)"
   },
   "bodiesTitle": "Shortest networks in glass",
   "bodies": {

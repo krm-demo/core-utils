@@ -258,7 +258,7 @@ convex body by its faces: see [`CubeNetwork.java`](../examples/jbang/CubeNetwork
 The shortest network that joins points (a Steiner tree, the class `CuSteiner`): `cu.steiner(points)` for up to ten points
 `[x, y]` or `[x, y, z]`, `cu.tunnels(places)` for straight tunnels between `[latitude, longitude]`, with `.length()`,
 `.direct()` (without junctions), `.junctions()` and `.lines()`. `.network()` of `cu.globe()` and `cu.space()`, or
-`"network": true` in their JSON, draws it. To play with it: the notebook
+`"network": true` in their JSON, draws it. How it works: [steiner.md](steiner.md). To play with it: the notebook
 [`steiner-networks.ipynb`](../examples/th-tool/notebooks/steiner-networks.ipynb).
 
 **The same picture in any page.** An SVG of core-utils looks the same as a file, in an `<img>` and pasted into an HTML
