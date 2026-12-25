@@ -108,7 +108,7 @@
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -479,6 +479,101 @@ t = √2h/g</pre>
          domain), without countries and borders. The same globe at fixed sizes:
          <a href="../th-tool/demo/index.html">demo tests</a>, group 10.</p>
     </div>
+  </details>
+
+  <!-- ============================================================ tunnels -->
+  <details class="sec" id="tunnels">
+    <summary><span><b>Tunnels through the Earth, seen from the Sun</b><span class="about">The shortest network of
+      straight tunnels between ten cities, a day at each season, through any lens</span></span>
+      <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
+    <div class="body">
+      <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
+         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
+         dashed lines are the axis, the tropics and the polar circles. Pick a day, move the lens:</p>
+      <div class="try" id="day-try">
+        <span class="presets">
+          <button type="button" data-day="april" data-about="the axis leans, the parallels bend: both hemispheres are seen well"
+                  data-date="2027-04-12">12 April</button><button type="button" data-day="march" data-about="an equinox: the axis leans to the right, the Sun is over the equator, the parallels are straight"
+                  data-date="2027-03-20">20 March</button><button type="button" data-day="june" data-about="a solstice: the north pole is turned to us, the Sun is over the northern tropic"
+                  data-date="2027-06-21">21 June</button><button type="button" data-day="september" data-about="an equinox: the axis leans to the left"
+                  data-date="2027-09-23">23 September</button><button type="button" data-day="december" data-about="a solstice: the south pole is turned to us, the Sun is over the southern tropic"
+                  data-date="2027-12-22">22 December</button>
+        </span>
+        <label>Lens <input type="range" min="0.5" max="3" step="0.1" value="1"> <b>1</b></label>
+      </div>
+      <p>The picture adapts to its size, from all the details down to an icon that stands still. Drag the corner of the frame,
+         move the slider or pick a level:</p>
+      <div class="try" data-frame="frame-tunnels">
+        <label>Width <input type="range" min="16" max="1040" step="1" value="480"> <b>…</b></label> <i class="zoom"></i>
+        <span class="presets">
+          <button type="button" data-w="350"
+                  data-min="320">all</button><button type="button" data-w="190"
+                  data-min="160">no names</button><button type="button" data-w="126"
+                  data-min="96">no grid</button><button type="button" data-w="64"
+                  data-min="0">icon</button>
+        </span>
+      </div>
+      <div class="resize" id="frame-tunnels"><img src="tunnels/april.svg" alt="the turning Earth with tunnels, its details by its width"></div>
+      <table class="levels" data-frame="frame-tunnels">
+        <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+        <tr data-min="320"><td>all</td>
+          <td>320 px and more</td><td>names, the clock, the grid, the tropics, the shafts</td></tr>
+        <tr data-min="160"><td>no names</td>
+          <td>160 to 319 px</td><td>no names and no clock, thicker tunnels</td></tr>
+        <tr data-min="96"><td>no grid</td>
+          <td>96 to 159 px</td><td>only the land, the tunnels and their shadows, still turning</td></tr>
+        <tr data-min="0"><td>icon</td>
+          <td>less than 96 px</td><td>an icon that stands still: the continents and the near tunnels</td></tr>
+      </table>
+      <p id="day-about">&nbsp;</p>
+      <pre><code id="day-code">cu.globe().fromSun('2027-04-12').focal(1)</code></pre>
+      <p>In Java, smoother, and in the shell, from <code>vars/var-tunnels.json</code>:</p>
+      <pre><code>CuGlobe.globe().fromSun(&quot;2027-04-12T14:00&quot;).axis().tropics().grid(15, 1.5).transparent(0.75)
+    .place(&quot;London&quot;, 51.51, -0.13) // ... ten cities
+    .network().shadows().responsive().spin(144, 14.4)</code></pre>
+      <pre><code>th-tool --vars-dir vars eval --output april.svg &quot;cu.globeOf(tunnels.globes.april).spin(72, 10)&quot;</code></pre>
+      <h3>Shortest networks in glass</h3>
+      <p>The same search in space: <code>cu.spaceOf(...)</code> with <code>"network": true</code> joins the corners of a convex
+         body. Three lines meet at 120° in every junction.</p>
+      <div class="cards">
+        <figure><img src="tunnels/cube.svg" alt="a cube: 6.196 instead of 7 along the edges, one of 12 networks" loading="lazy">
+          <figcaption>a cube: 6.196 instead of 7 along the edges, one of 12 networks</figcaption></figure>
+        <figure><img src="tunnels/tetrahedron.svg" alt="a tetrahedron" loading="lazy">
+          <figcaption>a tetrahedron</figcaption></figure>
+        <figure><img src="tunnels/octahedron.svg" alt="an octahedron" loading="lazy">
+          <figcaption>an octahedron</figcaption></figure>
+      </div>
+      <p class="note">To try your own cities, dates and points: the notebook
+         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>. How the network is found, how long it takes and what other
+         programs can do: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/steiner.md">The shortest network</a>.</p>
+    </div>
+    <script>
+      (function () {
+        var box = document.getElementById("day-try"), img = document.querySelector("#frame-tunnels img");
+        var lens = box.querySelector("input"), now = null;
+        function show() {
+          var k = Number(lens.value);
+          box.querySelector("b").textContent = k;
+          img.style.transform = "scale(" + k + ")";
+          document.getElementById("day-code").textContent =
+            "cu.globe().fromSun('" + now.dataset.date + "').axis().tropics().focal(" + k + ")";
+        }
+        function pick(button) {
+          now = button;
+          box.querySelectorAll("button").forEach(function (b) {
+            b.classList.toggle("on", b === button);
+            b.setAttribute("aria-pressed", b === button);
+          });
+          var src = "tunnels/" + button.dataset.day + ".svg";
+          if (img.getAttribute("src") !== src) { img.src = src; }
+          document.getElementById("day-about").textContent = button.textContent + ": " + button.dataset.about + ".";
+          show();
+        }
+        box.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+        lens.addEventListener("input", show);
+        pick(box.querySelector("button"));
+      })();
+    </script>
   </details>
 
   <!-- ============================================================ five steps -->

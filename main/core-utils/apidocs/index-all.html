@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/0b50590904bbee748672d1c6ffa334dbda824ce0">21.57-SNAPSHOT &middot; sources at 0b50590904bb</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="./index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/380c684bf1d43a8702afb13feb8794e6b8242b1f">21.57-SNAPSHOT &middot; sources at 380c684bf1d4</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="./test-report/index.html">test report</a><a href="./coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -131,6 +131,10 @@ root is under the bar of the outer one.</div>
 </dd>
 <dt><a href="org/krmdemo/core/dump/TerminalSkin.html#auto()" class="member-name-link">auto()</a> - Static method in enum class org.krmdemo.core.dump.<a href="org/krmdemo/core/dump/TerminalSkin.html" title="enum class in org.krmdemo.core.dump">TerminalSkin</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#axis()" class="member-name-link">axis()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">Shows the axis of the Earth: a dashed line that comes out at the poles.</div>
+</dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
@@ -893,6 +897,10 @@ StepVerifier.create(badRequest).verifyErrorMessage("bad request");
 <div class="block">The values of a JSON array or JSON Lines file, read lazily one at a time
 (<a href="org/krmdemo/core/json/CuJson.html#jsonStreamFromFile(java.nio.file.Path,java.lang.Class)"><code>CuJson.jsonStreamFromFile(Path, Class)</code></a> as a <code>Flux</code>).</div>
 </dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#focal(double)" class="member-name-link">focal(double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">The focal length of the lens.</div>
+</dd>
 <dt><a href="org/krmdemo/core/text/CuBanner.Style.html#font()" class="member-name-link">font()</a> - Method in record class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuBanner.Style.html" title="class in org.krmdemo.core.text">CuBanner.Style</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/krmdemo/core/text/CuBanner.Style.html#param-font"><code>font</code></a> record component.</div>
@@ -932,6 +940,11 @@ blocks the threads that run the pipelines.</div>
 <dt><a href="org/krmdemo/core/reactive/CuMono.html#fromBlocking(java.util.concurrent.Callable,reactor.core.scheduler.Scheduler)" class="member-name-link">fromBlocking(Callable, Scheduler)</a> - Static method in class org.krmdemo.core.reactive.<a href="org/krmdemo/core/reactive/CuMono.html" title="class in org.krmdemo.core.reactive">CuMono</a></dt>
 <dd>
 <div class="block">The same as <a href="org/krmdemo/core/reactive/CuMono.html#fromBlocking(java.util.concurrent.Callable)"><code>CuMono.fromBlocking(Callable)</code></a>, run on the given scheduler.</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#fromSun(java.lang.String)" class="member-name-link">fromSun(String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">Looks at the Earth from the Sun on a day of a year: the eye is on the line between their centers, the north of the
+ecliptic is up.</div>
 </dd>
 <dt><a href="org/krmdemo/core/plot/CuPlot.html#function(java.lang.String)" class="member-name-link">function(String)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuPlot.html" title="class in org.krmdemo.core.plot">CuPlot</a></dt>
 <dd>&nbsp;</dd>
@@ -1079,6 +1092,10 @@ which must also be a value of corresponding <b><code>git</code></b>-tag in <code
 <dd>&nbsp;</dd>
 <dt><a href="org/krmdemo/core/plot/CuGlobe.html#grid(int)" class="member-name-link">grid(int)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#grid(int,double)" class="member-name-link">grid(int, double)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block"><a href="org/krmdemo/core/plot/CuGlobe.html#grid(int)"><code>CuGlobe.grid(int)</code></a> with lines that are easier or harder to see.</div>
+</dd>
 <dt><a href="org/krmdemo/core/plot/CuSurface.html#grid(int,int)" class="member-name-link">grid(int, int)</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuSurface.html" title="class in org.krmdemo.core.plot">CuSurface</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -2855,6 +2872,11 @@ and the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <dt><a href="org/krmdemo/core/plot/SvgRaster.Background.html#TRANSPARENT" class="member-name-link">TRANSPARENT</a> - Enum constant in enum class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/SvgRaster.Background.html" title="enum class in org.krmdemo.core.plot">SvgRaster.Background</a></dt>
 <dd>
 <div class="block">nothing: the pixels outside the shapes have alpha 0, as an icon needs them</div>
+</dd>
+<dt><a href="org/krmdemo/core/plot/CuGlobe.html#tropics()" class="member-name-link">tropics()</a> - Method in class org.krmdemo.core.plot.<a href="org/krmdemo/core/plot/CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></dt>
+<dd>
+<div class="block">Shows the five circles that the Sun draws on the Earth: the equator, and dashed, the two tropics (23.4 degrees) and the two
+polar circles (66.6 degrees).</div>
 </dd>
 <dt><a href="org/krmdemo/core/text/CuBanner.Depth.html#TRUECOLOR" class="member-name-link">TRUECOLOR</a> - Enum constant in enum class org.krmdemo.core.text.<a href="org/krmdemo/core/text/CuBanner.Depth.html" title="enum class in org.krmdemo.core.text">CuBanner.Depth</a></dt>
 <dd>

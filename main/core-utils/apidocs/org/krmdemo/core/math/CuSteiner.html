@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/0b50590904bbee748672d1c6ffa334dbda824ce0">21.57-SNAPSHOT &middot; sources at 0b50590904bb</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils API</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/380c684bf1d43a8702afb13feb8794e6b8242b1f">21.57-SNAPSHOT &middot; sources at 380c684bf1d4</a></div></header><nav class="cu-top"><a href="https://krm-demo.github.io/core-utils/">release catalog</a><a href="../../../../test-report/index.html">test report</a><a href="../../../../coverage/index.html">coverage</a><a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a></nav>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -89,7 +89,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-38">CuSteiner</a></span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-39">CuSteiner</a></span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">The shortest network that joins a few points: a Steiner tree. Besides the points it has <i>junctions</i>, where three
 lines meet at 120 degrees, so it is shorter than any network of lines from point to point only.
@@ -115,7 +115,8 @@ is a convex function of the junctions, so its minimum is found by iteration. A n
 a scheme shorter, so a scheme that is already too long is dropped with everything that grows from it. The number of
 schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), two millions for ten: that is why
 <a href="#MAX_POINTS"><code>MAX_POINTS</code></a> is so small. The answer is numerical: a computation, not a proof.
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/0b50590904bbee748672d1c6ffa334dbda824ce0/core-utils/src/main/java/org/krmdemo/core/math/CuSteiner.java#L38" title="core-utils/src/main/java/org/krmdemo/core/math/CuSteiner.java on GitHub (0b50590904bbee748672d1c6ffa334dbda824ce0)">CuSteiner.java:38</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ tunnelsBetweenTenCities(), ✅ wrongPoints(), ✅ threeLinesMeetAt120Degrees(), ✅ knownNetworks(), ✅ theUnitsAndThePlaceDoNotMatter()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.math.CuSteinerTest">CuSteinerTest</a>: 5 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/0b50590904bbee748672d1c6ffa334dbda824ce0/core-utils/src/test/java/org/krmdemo/core/math/CuSteinerTest.java">source</a></span></p></div>
+More, with times and other programs: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/steiner.md">steiner.md</a>.
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/380c684bf1d43a8702afb13feb8794e6b8242b1f/core-utils/src/main/java/org/krmdemo/core/math/CuSteiner.java#L39" title="core-utils/src/main/java/org/krmdemo/core/math/CuSteiner.java on GitHub (380c684bf1d43a8702afb13feb8794e6b8242b1f)">CuSteiner.java:39</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ tunnelsBetweenTenCities(), ✅ wrongPoints(), ✅ threeLinesMeetAt120Degrees(), ✅ knownNetworks(), ✅ theUnitsAndThePlaceDoNotMatter()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.math.CuSteinerTest">CuSteinerTest</a>: 5 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/380c684bf1d43a8702afb13feb8794e6b8242b1f/core-utils/src/test/java/org/krmdemo/core/math/CuSteinerTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -200,7 +201,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="MAX_POINTS">
 <h3>MAX_POINTS</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-42">MAX_POINTS</a></span></div>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-43">MAX_POINTS</a></span></div>
 <div class="block">the most points of one network</div>
 <dl class="notes">
 <dt>See Also:</dt>
@@ -225,7 +226,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="steiner(java.util.Collection)">
 <h3>steiner</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSteiner.html" title="class in org.krmdemo.core.math">CuSteiner</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-75">steiner</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;points)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSteiner.html" title="class in org.krmdemo.core.math">CuSteiner</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-76">steiner</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;points)</span></div>
 <div class="block">The shortest network of points in space or on a plane.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -241,7 +242,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="tunnels(java.util.Collection)">
 <h3>tunnels</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSteiner.html" title="class in org.krmdemo.core.math">CuSteiner</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-93">tunnels</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;places)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuSteiner.html" title="class in org.krmdemo.core.math">CuSteiner</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-94">tunnels</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;?&gt;&nbsp;places)</span></div>
 <div class="block">The shortest network of straight tunnels between places on the Earth, a ball with the radius 6371 km.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -257,7 +258,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="points()">
 <h3>points</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;double[]&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-127">points</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;double[]&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-128">points</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the points that the network joins, in the order given: x, y, z, or latitude, longitude and depth 0</dd>
@@ -269,7 +270,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="junctions()">
 <h3>junctions</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;double[]&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-134">junctions</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;double[]&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-135">junctions</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the junctions: x, y, z, or latitude, longitude and depth in km; from none to two fewer than the points</dd>
@@ -281,7 +282,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="lines()">
 <h3>lines</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;int[]&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-141">lines</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;int[]&gt;</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-142">lines</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the lines, each two numbers of its ends: first the <a href="#points()"><code>points()</code></a> from 0, then the <a href="#junctions()"><code>junctions()</code></a></dd>
@@ -293,7 +294,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="ends(int)">
 <h3>ends</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double[][]</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-149">ends</a></span><wbr><span class="parameters">(int&nbsp;line)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double[][]</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-150">ends</a></span><wbr><span class="parameters">(int&nbsp;line)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>line</code> - a number of a line, from 0</dd>
@@ -307,7 +308,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="length()">
 <h3>length</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-161">length</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-162">length</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the length of all the lines, in the units of the points, or in km</dd>
@@ -319,7 +320,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="direct()">
 <h3>direct</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-168">direct</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-169">direct</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the length of the shortest network without junctions: the minimum spanning tree</dd>
@@ -331,7 +332,7 @@ schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), 
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-175">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/math/CuSteiner.html#line-176">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>
