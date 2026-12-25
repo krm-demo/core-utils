@@ -248,7 +248,8 @@ picture turns in an `<img>` and on GitHub.
 The Earth as a globe (`cu.globe()`, `cu.globeOf(spec)`, the class `CuGlobe`): land, ocean and a grid,
 `.center(latitude, longitude)`, `.transparent(0.4)`, `.style('paper')`; `.responsive()` makes one file a detailed picture
 when big and an icon when small. `.spin()` turns it (CSS only), `.place('London', 51.5, -0.1)` puts a name on it, and
-`.tilt(23.4)` leans its axis, `.tunnel(from, to)` draws a straight line inside a transparent one, `.shadows()` its shadow on the surface: see
+`.tilt(23.4)` leans its axis, `.fromSun('2027-06-21')` shows a day as it is seen from the Sun, with a clock (`.axis()` draws
+the axis, `.focal(2)` takes a longer lens), `.tunnel(from, to)` draws a straight line inside a transparent one, `.shadows()` its shadow on the surface: see
 [`GlobeTunnels.java`](../examples/jbang/GlobeTunnels.java).
 
 A body of glass with lines inside (`cu.space()`, `cu.spaceOf(spec)`, the class `CuSpace`): `cu.space().cube().spin()`, or any

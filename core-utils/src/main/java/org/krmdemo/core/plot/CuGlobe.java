@@ -7,6 +7,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -27,6 +31,7 @@ import java.util.stream.IntStream;
  * globe.transparent(0.4).svg();                    // of glass: the far side shines through
  * globe.style("paper").grid(10).svg();             // an old map, a line every 10 degrees
  * globe.responsive().svg();                        // one file: fine coasts when big, an icon when small
+ * globe.fromSun("2027-06-21").axis().spin(144, 14);  // a day at the solstice, seen from the Sun, with a clock
  * globe.spin();                                    // an animated SVG: a full turn, by CSS only
  * globe.place("London", 51.5, -0.1).place("Sydney", -33.9, 151.2)
  *      .tunnel(new double[]{51.5, -0.1, 0}, new double[]{-33.9, 151.2, 0}).transparent(0.7).spin();
@@ -95,6 +100,10 @@ public final class CuGlobe {
     private double latitude = 25;
     private double longitude = 15;
     private double tilt;
+    private double focal = 1;
+    private boolean axis;
+    /** the day seen from the Sun and the time of the first frame, UTC; null for a globe without a date */
+    private LocalDateTime clock;
     private int grid = 15;
     private double transparency;
     private String style = STYLES.getFirst();
@@ -130,7 +139,8 @@ public final class CuGlobe {
      *  "places": [{"name": "London", "at": [51.5, -0.1]}, {"name": "Sydney", "at": [-33.9, 151.2]}],
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
-     * {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
+     * {@code "fromSun": "2027-06-21"} is {@link #fromSun(String)}, {@code "axis": true} is {@link #axis()}, {@code "focal": 2}
+     * is {@link #focal(double)}. {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
      * and {@code "coast": 2} is {@link #coast(double)}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
      *
      * @param spec the description
@@ -147,6 +157,15 @@ public final class CuGlobe {
                     }
                     globe.center(num(c.get(0), "center[0]"), num(c.get(1), "center[1]"));
                 }
+                case "fromSun" -> {
+                }
+                case "axis" -> {
+                    if (!(value instanceof Boolean on)) {
+                        throw new IllegalArgumentException("\"axis\" must be true or false, not '" + value + "'");
+                    }
+                    globe.axis = on;
+                }
+                case "focal" -> globe.focal(num(value, "focal"));
                 case "tilt" -> globe.tilt(num(value, "tilt"));
                 case "grid" -> globe.grid((int) num(value, "grid"));
                 case "transparent" -> globe.transparent(num(value, "transparent"));
@@ -192,8 +211,11 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, tilt, grid, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
+                    + "center, tilt, fromSun, axis, focal, grid, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
             }
+        }
+        if (spec.get("fromSun") != null) {
+            globe.fromSun(String.valueOf(spec.get("fromSun")));
         }
         return Boolean.TRUE.equals(spec.get("network")) ? globe.network() : globe;
     }
@@ -249,6 +271,68 @@ public final class CuGlobe {
             throw new IllegalArgumentException("tilt(" + degrees + "): from -180 to 180 degrees");
         }
         this.tilt = degrees;
+        return this;
+    }
+
+    /**
+     * Looks at the Earth from the Sun on a day of a year: the eye is on the line between their centers, the north of the
+     * ecliptic is up. So the whole side in front has day, and the axis shows the season: in June the north pole is turned to
+     * us, in December the south pole, and at an equinox the axis leans to the right (March) or to the left (September). The date and
+     * the time (UTC) are written in the corner; one turn of {@link #spin(int, double)} is one day, so 144 frames are a step of
+     * 10 minutes. It sets {@link #center(double, double)} and {@link #tilt(double)}.
+     * <p>
+     * The place of the Sun is that of the noon of the day, to about 0.01 degree for the years 1950 to 2050.
+     *
+     * @param date a day, {@code 2027-06-21}, or a day and the time of the first frame, {@code 2027-06-21T06:00}; without it
+     *             the first frame is at 00:00
+     * @return this globe
+     */
+    public CuGlobe fromSun(String date) {
+        LocalDateTime time;
+        try {
+            time = date.contains("T") ? LocalDateTime.parse(date) : LocalDate.parse(date).atStartOfDay();
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("fromSun: a date is 2027-06-21 or 2027-06-21T06:00, not '" + date + "'", ex);
+        }
+        // the low-precision formulas of the Astronomical Almanac; n: days from the noon of 1 January 2000
+        double n = ChronoUnit.DAYS.between(LocalDate.of(2000, 1, 1), time.toLocalDate());
+        double mean = 280.460 + 0.9856474 * n;
+        double anomaly = Math.toRadians(357.528 + 0.9856003 * n);
+        double sun = Math.toRadians(mean + 1.915 * Math.sin(anomaly) + 0.020 * Math.sin(2 * anomaly));
+        double ecliptic = Math.toRadians(23.439 - 0.0000004 * n);
+        double ascension = Math.toDegrees(Math.atan2(Math.cos(ecliptic) * Math.sin(sun), Math.cos(sun)));
+        double equation = Math.IEEEremainder(mean - ascension, 360);     // the equation of time, degrees
+        double hours = time.getHour() + time.getMinute() / 60.0 + time.getSecond() / 3600.0;
+        center(Math.toDegrees(Math.asin(Math.sin(ecliptic) * Math.sin(sun))), Math.IEEEremainder(15 * (12 - hours) - equation, 360));
+        // the axis on the picture: how far it goes along the ecliptic, and how far along its north
+        tilt(Math.toDegrees(Math.atan2(Math.sin(ecliptic) * Math.cos(sun), Math.cos(ecliptic))));
+        this.clock = time;
+        return this;
+    }
+
+    /**
+     * Shows the axis of the Earth: a dashed line that comes out at the poles. The globe becomes a little smaller to make
+     * room for it.
+     *
+     * @return this globe
+     */
+    public CuGlobe axis() {
+        this.axis = true;
+        return this;
+    }
+
+    /**
+     * The focal length of the lens. The eye does not move, so a longer lens only makes the Earth bigger in the frame.
+     *
+     * @param times 1 (the default): the whole Earth just fits; 2: a lens twice as long, only the middle is seen;
+     *              0.5: twice as short, the Earth takes half of the width; from 0.2 to 10
+     * @return this globe
+     */
+    public CuGlobe focal(double times) {
+        if (!(times >= 0.2 && times <= 10)) {
+            throw new IllegalArgumentException("focal(" + times + "): from 0.2 to 10");
+        }
+        this.focal = times;
         return this;
     }
 
@@ -420,11 +504,12 @@ public final class CuGlobe {
         List<Level> levels = responsive ? List.of(Level.values()) : List.of(Level.of(size));
         StringBuilder sb = new StringBuilder(64 * 1024);
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(size).append("\" height=\"").append(size)
-            .append("\" viewBox=\"0 0 480 480\" role=\"img\">\n<title>").append(this).append("</title>\n<style>")
+            .append("\" viewBox=\"" + viewBox() + "\" role=\"img\">\n<title>").append(this).append("</title>\n<style>")
             .append(css()).append("</style>\n").append(labels());
         for (Level level : levels) {
             sb.append("<g class=\"level ").append(name(level)).append("\">\n").append(picture(level)).append("</g>\n");
         }
+        sb.append(date()).append(time(clock));
         return SvgScope.svgScope(sb.append("</svg>\n").toString());
     }
 
@@ -476,28 +561,35 @@ public final class CuGlobe {
                 front.append(use(meridians, "grid", frame.meridians(false)));
             }
             path(front, "shadow", frame.shadow(false));
-            front.append(frame.places(level)).append("</g>\n");
+            front.append(frame.places(level));
+            if (clock != null) {
+                front.append(time(clock.plusSeconds(Math.round(86400.0 * i / frames))));
+            }
+            front.append("</g>\n");
         }
         StringBuilder sb = new StringBuilder(256 * 1024);
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(size).append("\" height=\"").append(size)
-            .append("\" viewBox=\"0 0 480 480\" role=\"img\">\n<title>The Earth, turning</title>\n<style>")
+            .append("\" viewBox=\"").append(viewBox()).append("\" role=\"img\">\n<title>The Earth, turning</title>\n<style>")
             .append(css()).append(spinCss(frames, seconds)).append("</style>\n").append(labels()).append("<defs>\n");
         meridians.forEach((d, id) -> sb.append("<path id=\"").append(id).append("\" d=\"").append(d).append("\"/>\n"));
         sb.append("</defs>\n").append(behind);
         if (far && lines) {
             path(sb, "grid back", parallels(grid, true));
         }
-        sb.append(circle("sea")).append(front);
+        sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(front);
         if (lines) {
             path(sb, "grid", parallels(grid, false));
         }
-        return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append("</svg>\n").toString());
+        return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append(axisInFront()).append(date()).append("</svg>\n").toString());
     }
 
     private CuGlobe frame(double longitude) {
         CuGlobe frame = new CuGlobe();
         frame.latitude = latitude;
         frame.tilt = tilt;
+        frame.focal = focal;
+        frame.axis = axis;
+        frame.clock = clock;
         frame.longitude = longitude;
         frame.grid = grid;
         frame.transparency = transparency;
@@ -597,7 +689,8 @@ public final class CuGlobe {
     /** for tests: where a place is on the picture, and how near it is (negative: on the far side) */
     double[] pixel(double lat, double lon) {
         double[] p = turn(sphere(lat, lon));
-        return new double[]{(BOX / 2 + RADIUS * p[0]) * size / BOX, (BOX / 2 - RADIUS * p[1]) * size / BOX, p[2]};
+        double scale = size / (2 * half());
+        return new double[]{(half() + RADIUS * p[0]) * scale, (half() - RADIUS * p[1]) * scale, p[2]};
     }
 
     private String css() {
@@ -628,6 +721,12 @@ public final class CuGlobe {
                 .append(".dim{stroke-width:1.8;stroke-opacity:.35}.shaft{fill:none;stroke:#e08a00;stroke-width:1.3;stroke-opacity:.9}.deep{stroke-width:1;stroke-opacity:.45}")
                 .append(".glow{fill:#ffc933;fill-opacity:.4}.lamp{fill:#ffb300;stroke:#fff;stroke-width:1}");
         }
+        if (axis) {
+            sb.append(".axis{fill:none;stroke:").append(c[6]).append(";stroke-width:1.6;stroke-opacity:.6;stroke-dasharray:7 5}");
+        }
+        if (clock != null) {
+            sb.append(".clock{fill:").append(c[6]).append(";stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}");
+        }
         if (!places.isEmpty()) {
             sb.append(".dot{fill:").append(c[6]).append(";stroke:#fff;stroke-width:1.5}.pale{fill-opacity:.45;stroke:none}")
                 .append(".name{fill:").append(c[6]).append(";stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}");
@@ -653,7 +752,7 @@ public final class CuGlobe {
             }
             path(sb, "shadow dim", shadow(true));
         }
-        sb.append(circle("sea")).append(rays()).append(tunnels(level));
+        sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(rays()).append(tunnels(level));
         path(sb, level == Level.ICON ? "land bare" : "land", land(level, false));
         if (lines) {
             int fine = grid % 3 == 0 ? grid / 3 : grid / 2;
@@ -663,19 +762,127 @@ public final class CuGlobe {
             path(sb, "grid", gridLines(grid, false));
         }
         path(sb, "shadow", shadow(false));
-        return sb.append(shadeAndEdge(level)).append(places(level)).toString();
+        return sb.append(shadeAndEdge(level)).append(axisInFront()).append(places(level)).toString();
     }
 
     private static String circle(String cls) {
         return "<circle class=\"" + cls + "\" cx=\"240\" cy=\"240\" r=\"" + n(RADIUS) + "\"/>\n";
     }
 
-    private static String shadeAndEdge(Level level) {
+    private String shadeAndEdge(Level level) {
         StringBuilder sb = new StringBuilder();
+        if (clock != null) {    // the light is behind us: only the edge is darker, on all sides
+            for (double inner : new double[]{0.98, 0.93, 0.85}) {
+                StringBuilder ring = new StringBuilder();
+                arc(ring, new double[3], new double[]{1, 0, 0}, new double[]{0, 1, 0}, 0, 2 * Math.PI, true);
+                arc(ring.append('Z'), new double[3], new double[]{inner, 0, 0}, new double[]{0, inner, 0}, 2 * Math.PI, 0, true);
+                path(sb, "shade", ring.append('Z').toString());
+            }
+            return sb.append(circle("edge")).toString();
+        }
         for (double shift : level == Level.ICON ? new double[]{0.3} : new double[]{0.12, 0.26, 0.42}) {
             path(sb, "shade", crescent(shift));
         }
         return sb.append(circle("edge")).toString();
+    }
+
+    // ----------------------------------------------------------------------------------- the frame, the axis, the clock ---
+
+    /** half of the width of what is seen, in units of the drawing */
+    private double half() {
+        return BOX / 2 * (axis || clock != null ? 1.1 : 1) / focal;
+    }
+
+    private String viewBox() {
+        double half = half();
+        return n(BOX / 2 - half) + " " + n(BOX / 2 - half) + " " + n(2 * half) + " " + n(2 * half);
+    }
+
+    /** from the surface at a pole to the end of the axis outside */
+    private String axisEnds(boolean far) {
+        StringBuilder sb = new StringBuilder();
+        for (int pole = -1; axis && pole <= 1; pole += 2) {
+            double[] from = turn(0, pole, 0);
+            double[] to = turn(0, 1.1 * pole, 0);
+            if (from[2] < -1e-9 == far) {
+                xy(sb.append('M'), from[0], from[1]);
+                xy(sb.append('L'), to[0], to[1]);
+            }
+        }
+        return sb.toString();
+    }
+
+    private String axisBehind() {
+        StringBuilder sb = new StringBuilder();
+        path(sb, "axis", axisEnds(true));
+        return sb.toString();
+    }
+
+    private String axisInFront() {
+        StringBuilder sb = new StringBuilder();
+        path(sb, "axis", axisEnds(false));
+        return sb.toString();
+    }
+
+    private String axisInside() {
+        StringBuilder sb = new StringBuilder();
+        if (axis && transparency > 0) {
+            StringBuilder d = new StringBuilder("M");
+            double[] south = turn(0, -1, 0);
+            double[] north = turn(0, 1, 0);
+            xy(d, south[0], south[1]);
+            xy(d.append('L'), north[0], north[1]);
+            path(sb, "axis", d.toString());
+        }
+        return sb.toString();
+    }
+
+    private static final String CLOCK = "0123456789:-";
+
+    private static LaTeX glyph(String text) {
+        return LaTeX.text(text).size(17);
+    }
+
+    /** the digits of the date and the time, drawn once like the names of the places */
+    private String glyphs() {
+        if (clock == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder("<defs>\n");
+        for (int i = 0; i < CLOCK.length(); i++) {
+            sb.append("<g id=\"c").append(i).append("\">").append(glyph(CLOCK.substring(i, i + 1)).paths(0, 0)).append("</g>\n");
+        }
+        return sb.append("</defs>\n").toString();
+    }
+
+    /** a text of digits in the lower left corner, one unit of it a pixel of a picture 480 wide at any focal length */
+    private String written(String text, double line, String after) {
+        double scale = half() / (BOX / 2);
+        double digit = glyph("0").width();
+        StringBuilder sb = new StringBuilder("<g class=\"clock\" transform=\"translate(").append(n(BOX / 2 - half() + 10 * scale))
+            .append(' ').append(n(BOX / 2 + half() - line * scale)).append(") scale(").append(shortest(Math.round(scale * 1000) / 1000.0))
+            .append(")\">");
+        double x = 0;
+        for (char c : text.toCharArray()) {        // every digit is as wide as 0: the text does not tremble
+            double width = glyph(String.valueOf(c)).width();
+            double step = Character.isDigit(c) ? digit : width + 2;
+            sb.append("<use href=\"#c").append(CLOCK.indexOf(c)).append("\" x=\"").append(n(x + (step - width) / 2)).append("\"/>");
+            x += step;
+        }
+        if (!after.isEmpty()) {
+            sb.append(glyph(after).paths(x + 5, 0));
+        }
+        return sb.append("</g>\n").toString();
+    }
+
+    private String date() {
+        return clock == null ? "" : written(clock.toLocalDate().toString(), 34, "")
+            + written("", 12, "UTC").replace("translate(" + n(BOX / 2 - half() + 10 * half() / (BOX / 2)),
+                "translate(" + n(BOX / 2 - half() + (14 + 4 * glyph("0").width() + glyph(":").width()) * half() / (BOX / 2)));
+    }
+
+    private String time(LocalDateTime at) {
+        return at == null ? "" : written(String.format(Locale.ROOT, "%02d:%02d", at.getHour(), at.getMinute()), 12, "");
     }
 
     /** the tunnels in three layers, from the far ones to the near ones: thicker, and with a white edge over the others */
@@ -810,9 +1017,9 @@ public final class CuGlobe {
     /** the names of the places, drawn once: {@link #places(Level)} only puts them where they are now */
     private String labels() {
         if (places.isEmpty()) {
-            return "";
+            return glyphs();
         }
-        StringBuilder sb = new StringBuilder("<defs>\n");
+        StringBuilder sb = new StringBuilder(glyphs()).append("<defs>\n");
         for (int i = 0; i < places.size(); i++) {
             sb.append("<g id=\"p").append(i).append("\">").append(label(i).paths(0, 5)).append("</g>\n");
         }
@@ -843,7 +1050,7 @@ public final class CuGlobe {
                 continue;
             }
             double width = label(i).width();
-            double left = x + 8 + width > BOX - 2 ? x - 8 - width : x + 8;
+            double left = x + 8 + width > Math.max(BOX, BOX / 2 + half()) - 2 ? x - 8 - width : x + 8;
             if (taken.stream().noneMatch(t -> left < t[1] && t[0] < left + width && Math.abs(y - t[2]) < 14)) {
                 taken.add(new double[]{left, left + width, y});
                 names.append("<use class=\"name\" href=\"#p").append(i).append("\" x=\"").append(n(left)).append("\" y=\"")
