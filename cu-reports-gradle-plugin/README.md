@@ -3,9 +3,9 @@
 [core-utils](../README.md) › [Use it](../README.md#docs) › **cu-reports for Gradle** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
 [the same for Maven](../cu-reports-maven-plugin)
 
-The test and coverage reports of any Gradle project as **single HTML pages without JavaScript**: the same pages as
+The test and coverage reports of any Gradle project as **HTML pages without JavaScript**: the same pages as
 [the reports of core-utils itself](https://krm-demo.github.io/core-utils/main/). A page opens from the disk, from a
-CI artifact or from GitHub Pages, light or dark like the system; failures are open with their stack traces, the
+CI artifact (Jenkins too) or from GitHub Pages, one look, light; failures are open with their stack traces, the
 coverage shows every source line by line.
 
 ```kotlin
@@ -44,6 +44,28 @@ tasks.cuTestReport {
 tasks.cuCoverageReport { title = "Calc: the coverage" }
 ```
 
+**The pictures and files that the tests published** (`TestReporter.publishFile`) are not in the JUnit XML. JUnit
+writes them into its Open Test Reporting XML; a test task that writes it is read from there instead:
+
+```kotlin
+dependencies { testRuntimeOnly("org.junit.platform:junit-platform-reporting") }
+tasks.test {
+    systemProperty("junit.platform.reporting.open.xml.enabled", "true")
+    systemProperty("junit.platform.reporting.output.dir", layout.buildDirectory.dir("open-xml/test").get().asFile.path)
+}
+```
+
+**In Jenkins** (or any CI that keeps the page as an artifact), publish the whole folder of a report, not only
+`index.html`: the page links its stylesheet next to it (`cu-tests.css`, `cu-coverage.css`) and the pictures that the
+tests published. With the [HTML Publisher](https://plugins.jenkins.io/htmlpublisher/) plugin:
+
+```groovy
+publishHTML(target: [reportDir: 'build/reports/cu-tests', reportFiles: 'index.html', reportName: 'Tests', keepAll: true])
+```
+
+The pages have no `<style>`, no `style="…"` and no script, so they keep their look under the Content-Security-Policy
+that Jenkins sends by default (`default-src 'none'; img-src 'self'; style-src 'self'`). Without the stylesheet a page is
+still readable. A page is not one self-contained file any more: a test report links the pictures anyway.
+
 The pages are written by [core-utils-badges](../core-utils-badges) (`org.krmdemo.badges.report`, JDK only) inside the
-Gradle JVM: no other JVM, nothing else to download. Besides the JUnit XML, a run may be an Open Test Reporting XML
-file of JUnit, which adds what the tests published (pictures, text, values).
+Gradle JVM: no other JVM, nothing else to download.

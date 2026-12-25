@@ -13,14 +13,15 @@ import org.gradle.testing.jacoco.tasks.JacocoReport;
  * <ul>
  *   <li>{@code cuTestReport} reads the JUnit XML of every {@link Test} task and writes
  *       {@code build/reports/cu-tests/index.html}; each test task is finalized by it, so the page is there after
- *       {@code ./gradlew test}, also when tests fail;</li>
+ *       {@code ./gradlew test}, also when tests fail. A test task with the system property
+ *       {@code junit.platform.reporting.output.dir} that left JUnit's Open Test Reporting XML there gives that instead,
+ *       with the files its tests published (pictures, text);</li>
  *   <li>{@code cuCoverageReport}, with the plugin {@code jacoco}: reads the XML report of {@code jacocoTestReport}
  *       (switched on by this plugin) and the sources of {@code main}, and writes
  *       {@code build/reports/cu-coverage/index.html}; it finalizes {@code jacocoTestReport}.</li>
  * </ul>
- * Neither runs the tests: they show what the last run left (run alone, they show what is there, or nothing).
- * <ul>
- * </ul>
+ * Neither runs the tests: they show what the last run left (run alone, they show what is there, or nothing). The
+ * stylesheet of a page is a file next to it.
  */
 public class CuReportsPlugin implements Plugin<Project> {
 
@@ -47,6 +48,10 @@ public class CuReportsPlugin implements Plugin<Project> {
                     task.mustRunAfter(test);
                     task.getRuns().put(test.getName(), dir);
                     task.getRunFiles().from(dir);
+                    // JUnit's Open Test Reporting XML, when the task writes it: read when the task runs
+                    org.gradle.api.provider.Provider<java.io.File> openXml = project.provider(() -> openXmlDir(test, dir));
+                    task.getOpenXmlDirs().put(test.getName(), openXml);
+                    task.getRunFiles().from(openXml);
                 });
         });
         project.getTasks().withType(Test.class).configureEach(test -> {
@@ -75,6 +80,17 @@ public class CuReportsPlugin implements Plugin<Project> {
                 report.finalizedBy(coverage);
             });
         });
+    }
+
+    /**
+     * @param test     a test task
+     * @param fallback its JUnit XML directory
+     * @return where it writes JUnit's Open Test Reporting XML (its system property
+     *         {@code junit.platform.reporting.output.dir}), or the fallback
+     */
+    static java.io.File openXmlDir(Test test, java.io.File fallback) {
+        Object dir = test.getSystemProperties().get("junit.platform.reporting.output.dir");
+        return dir == null || dir.toString().isBlank() ? fallback : test.getProject().file(dir.toString());
     }
 
     /** the report task of the plugin {@code jacoco} for the task {@code test} */

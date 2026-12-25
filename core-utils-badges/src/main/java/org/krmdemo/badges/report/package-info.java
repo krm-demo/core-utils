@@ -1,5 +1,5 @@
 /**
- * The reports of a build as single HTML pages without JavaScript, from the XML that JUnit and JaCoCo write:
+ * The reports of a build as HTML pages without JavaScript, from the XML that JUnit and JaCoCo write:
  * <ul>
  *   <li>{@link org.krmdemo.badges.report.TestRun} and {@link org.krmdemo.badges.report.TestReportPage} - the tests
  *   from the <a href="https://github.com/ota4j-team/open-test-reporting">Open Test Reporting</a> XML of JUnit (with
@@ -14,7 +14,8 @@
  * </ul>
  * The build of core-utils publishes them for every module on
  * <a href="https://krm-demo.github.io/core-utils/main/">the GitHub Pages of main</a> (Gradle tasks
- * {@code testReport} and {@code coverageReport}). They need the JDK only. Light and dark follow the system, or the
- * page ({@code data-theme} or the class {@code dark} on {@code <html>}).
+ * {@code testReport} and {@code coverageReport}). They need the JDK only. A page links its stylesheet, a file next
+ * to it, and has no {@code <style>}, no {@code style="…"} and no script: it keeps its look behind the
+ * Content-Security-Policy of Jenkins. Publish the folder, not only {@code index.html}. One look, light.
  */
 package org.krmdemo.badges.report;

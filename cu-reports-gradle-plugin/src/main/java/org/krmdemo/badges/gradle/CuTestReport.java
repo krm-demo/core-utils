@@ -24,7 +24,9 @@ import java.util.Map;
 
 /**
  * The test report: the runs (a name and the JUnit XML of a test task, a {@code TEST-*.xml} file or a directory of
- * them, or an Open Test Reporting XML file) as one HTML page. A run without results (the task did not run) is left out.
+ * them, or an Open Test Reporting XML file) as one HTML page, with its stylesheet next to it. A run whose directory of
+ * {@link #getOpenXmlDirs()} holds an {@code open-test-report*.xml} is read from that instead, with the files its tests
+ * published. A run without results (the task did not run) is left out.
  */
 @DisableCachingByDefault(because = "a page is written in milliseconds, and it refers to files of the build")
 public abstract class CuTestReport extends DefaultTask {
@@ -41,6 +43,13 @@ public abstract class CuTestReport extends DefaultTask {
     @Internal
     public abstract MapProperty<String, File> getRuns();
 
+    /**
+     * @return by the names of {@link #getRuns()}: where the run may have left JUnit's Open Test Reporting XML
+     *         ({@code junit.platform.reporting.output.dir}); preferred over the JUnit XML when it is there
+     */
+    @Internal
+    public abstract MapProperty<String, File> getOpenXmlDirs();
+
     /** @return the files of the runs, for up-to-date checks */
     @InputFiles
     @PathSensitive(PathSensitivity.RELATIVE)
@@ -54,8 +63,13 @@ public abstract class CuTestReport extends DefaultTask {
     @TaskAction
     public void write() {
         List<TestRun> runs = new ArrayList<>();
+        Map<String, File> openXmlDirs = getOpenXmlDirs().getOrElse(Map.of());
         for (Map.Entry<String, File> run : getRuns().get().entrySet()) {
-            if (run.getValue().exists()) {
+            java.util.Optional<Path> openXml = openXmlDirs.containsKey(run.getKey())
+                ? TestRun.openXml(openXmlDirs.get(run.getKey()).toPath()) : java.util.Optional.empty();
+            if (openXml.isPresent()) {
+                runs.add(TestRun.read(run.getKey(), openXml.get()));
+            } else if (run.getValue().exists()) {
                 runs.add(TestRun.read(run.getKey(), run.getValue().toPath()));
             }
         }

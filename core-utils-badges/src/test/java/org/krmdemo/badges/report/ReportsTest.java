@@ -117,7 +117,7 @@ class ReportsTest {
     }
 
     @Test
-    void testReportPage_oneFileNoScriptFailuresOpen() throws IOException {
+    void testReportPage_noScriptFailuresOpen() throws IOException {
         Path xml = openXml();
         Path out = dir.resolve("report/index.html");
         Reports.main("tests", out.toString(), "calc tests", "test=" + xml, "missing=" + dir.resolve("none.xml"));
@@ -151,6 +151,42 @@ class ReportsTest {
             .doesNotContain("<details class=\"cu-t ok\">");
         // one anchor per class, whatever the number of runs
         assertThat(html.split("id=\"c-org.sample.CalcTest\"", -1)).hasSize(2);
+    }
+
+    /**
+     * Jenkins serves a page with {@code default-src 'none'; style-src 'self'}: no {@code <style>}, no
+     * {@code style="…"}, no script; the styles are a file next to the page. One look: nothing follows the system's
+     * dark setting.
+     */
+    @Test
+    void bothPages_styledByAFileNextToThem_noInlineStyleNoScript() throws IOException {
+        Path tests = dir.resolve("tests/index.html");
+        Reports.main("tests", tests.toString(), "calc tests", "test=" + openXml());
+        Path xml = Files.writeString(dir.resolve("jacoco.xml"), JACOCO_XML);
+        Path src = Files.createDirectories(dir.resolve("src/org/sample"));
+        Files.writeString(src.resolve("Calc.java"), CALC_JAVA);
+        Path coverage = dir.resolve("coverage/index.html");
+        Reports.main("coverage", coverage.toString(), "calc coverage", xml.toString(), dir.resolve("src").toString());
+        for (Path page : List.of(tests, coverage)) {
+            String html = Files.readString(page, StandardCharsets.UTF_8);
+            assertThat(html).as(page.toString()).doesNotContainIgnoringCase("<style").doesNotContainIgnoringCase("<script")
+                .doesNotContainPattern("(?i)<[^>]*\\sstyle\\s*=").doesNotContain("prefers-color-scheme")
+                .contains("<svg class=\"cu-bar\"");
+            String css = html.replaceFirst("(?s).*<link rel=\"stylesheet\" href=\"([^\"]+)\">.*", "$1");
+            assertThat(css).isIn(TestReportPage.CSS_FILE, CoverageReportPage.CSS_FILE);
+            assertThat(page.resolveSibling(css)).exists();
+            assertThat(Files.readString(page.resolveSibling(css), StandardCharsets.UTF_8)).contains("color-scheme: only light")
+                .doesNotContain("prefers-color-scheme").doesNotContain("dark");
+        }
+        assertThat(Files.readString(tests, StandardCharsets.UTF_8))
+            .contains("<svg class=\"cu-bar\" width=\"100%\" height=\"8\" viewBox=\"0 0 3 1\" preserveAspectRatio=\"none\"")
+            .contains("<rect class=\"ok\" x=\"0\" width=\"1\" height=\"1\" fill=\"#1a7f37\"/>"
+                + "<rect class=\"bad\" x=\"1\" width=\"1\" height=\"1\" fill=\"#cf222e\"/>"
+                + "<rect class=\"skip\" x=\"2\" width=\"1\" height=\"1\" fill=\"#8c959f\"/></svg>");
+        assertThat(Files.readString(coverage, StandardCharsets.UTF_8))
+            .contains("<title>9 of 13 covered</title><rect class=\"c\" x=\"0\" width=\"9\"");
+        assertThat(TestReportPage.css()).isEqualTo(Files.readString(tests.resolveSibling(TestReportPage.CSS_FILE)));
+        assertThat(CoverageReportPage.css()).isEqualTo(Files.readString(coverage.resolveSibling(CoverageReportPage.CSS_FILE)));
     }
 
     @Test

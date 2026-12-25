@@ -20,9 +20,16 @@ import java.util.Map;
  * a section that opens, failures open from the start with their stack traces, and the files the tests published
  * (pictures shown, text inline, other files linked). Three buttons show all tests, only the failed ones or only the
  * skipped ones (CSS: radio buttons and {@code :has()}); the search of the browser finds text in closed sections too.
- * Light and dark follow the system, or the page ({@code data-theme} or the class {@code dark} on {@code <html>}).
+ * <p>
+ * The styles are a file next to the page, {@value #CSS_FILE}, which {@link #write} writes too: the page has no
+ * {@code <style>}, no {@code style="…"} and no script, so it keeps its look behind the Content-Security-Policy of
+ * Jenkins ({@code style-src 'self'}). Without the file the page is still readable. One look, light, whatever the
+ * system's dark setting.
  */
 public final class TestReportPage {
+
+    /** the stylesheet of the page, next to it */
+    public static final String CSS_FILE = "cu-tests.css";
 
     /** the largest text attachment shown inline; a larger one is linked */
     static final long INLINE_TEXT_LIMIT = 256 * 1024;
@@ -48,10 +55,15 @@ public final class TestReportPage {
         return new TestReportPage(outDir, expand).page(title, runs);
     }
 
+    /** @return the stylesheet that the page links, {@value #CSS_FILE} */
+    public static String css() {
+        return CSS;
+    }
+
     /**
      * @param title  the title of the page
      * @param runs   the runs of JUnit
-     * @param file   the page to write; its directory is created
+     * @param file   the page to write, and {@value #CSS_FILE} next to it; its directory is created
      * @param expand see {@link #html(String, List, Path, boolean)}
      */
     public static void write(String title, List<TestRun> runs, Path file, boolean expand) {
@@ -59,6 +71,7 @@ public final class TestReportPage {
         try {
             Files.createDirectories(dir);
             Files.writeString(file, html(title, runs, dir, expand), StandardCharsets.UTF_8);
+            Files.writeString(dir.resolve(CSS_FILE), CSS, StandardCharsets.UTF_8);
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not write " + file, ioEx);
         }
@@ -69,7 +82,7 @@ public final class TestReportPage {
         Duration time = runs.stream().map(TestRun::duration).reduce(Duration.ZERO, Duration::plus);
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-            .append("<title>").append(esc(title)).append("</title>\n<style>\n").append(CSS).append("</style>\n</head>\n<body>\n")
+            .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-all\" checked>")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-failed\">")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-skipped\">\n")
@@ -134,14 +147,36 @@ public final class TestReportPage {
         if (c.total() == 0) {
             return;
         }
-        sb.append("<div class=\"cu-bar\" role=\"img\" aria-label=\"").append(summary(c)).append("\">");
-        for (Object[] part : new Object[][] {{"ok", c.passed()}, {"bad", c.failed()}, {"skip", c.skipped()}}) {
-            long n = (Long) part[1];
-            if (n > 0) {
-                sb.append("<span class=\"").append(part[0]).append("\" style=\"flex-grow:").append(n).append("\"></span>");
+        svgBar(sb, summary(c), "100%", new long[] {c.passed(), c.failed(), c.skipped()},
+            new String[] {"ok", "bad", "skip"}, new String[] {"#1a7f37", "#cf222e", "#8c959f"});
+        sb.append('\n');
+    }
+
+    /**
+     * A bar of shares as an SVG, no {@code style="…"}: the viewBox is as wide as the total, every part a rectangle as
+     * wide as its count, colored by its attribute {@code fill} (a page without its stylesheet keeps the colors).
+     *
+     * @param sb     where the SVG goes
+     * @param label  what the bar says (the tooltip, and the name for a screen reader)
+     * @param width  the attribute {@code width}: {@code 100%} or pixels
+     * @param counts the parts
+     * @param names  the classes of the parts
+     * @param colors their colors
+     */
+    static void svgBar(StringBuilder sb, String label, String width, long[] counts, String[] names, String[] colors) {
+        long total = java.util.Arrays.stream(counts).sum();
+        sb.append("<svg class=\"cu-bar\" width=\"").append(width).append("\" height=\"8\" viewBox=\"0 0 ")
+            .append(Math.max(total, 1)).append(" 1\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"")
+            .append(esc(label)).append("\"><title>").append(esc(label)).append("</title>");
+        long x = 0;
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] > 0) {
+                sb.append("<rect class=\"").append(names[i]).append("\" x=\"").append(x).append("\" width=\"")
+                    .append(counts[i]).append("\" height=\"1\" fill=\"").append(colors[i]).append("\"/>");
+                x += counts[i];
             }
         }
-        sb.append("</div>\n");
+        sb.append("</svg>");
     }
 
     private void item(TestRun run, Item item, int depth, List<String> parentTags) {
@@ -331,15 +366,10 @@ public final class TestReportPage {
     }
 
     static final String CSS = """
-        :root { color-scheme: light dark;
+        /* the test report of cu-reports (org.krmdemo.badges.report.TestReportPage): one look, light */
+        :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
           --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; }
-        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
-          --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
-          --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; } }
-        :root[data-theme="dark"], :root.dark {
-          --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22;
-          --ok: #3fb950; --bad: #f85149; --skip: #6e7681; --bad-bg: #2d1214; --link: #4493f8; }
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
@@ -351,8 +381,7 @@ public final class TestReportPage {
         .bad > .cu-st, .bad > summary > .cu-st, .cu-total.bad, td.bad { color: var(--bad); }
         .skip > .cu-st, .skip > summary > .cu-st { color: var(--skip); }
         .cu-total { font-size: 1.1em; font-weight: 600; margin: .3em 0; }
-        .cu-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 12px; background: var(--line); }
-        .cu-bar .ok { background: var(--ok); } .cu-bar .bad { background: var(--bad); } .cu-bar .skip { background: var(--skip); }
+        .cu-bar { display: block; width: 100%; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 12px; background: var(--line); }
         .cu-show label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
           border-radius: 14px; cursor: pointer; user-select: none; }
         #cu-show-all:checked ~ main label[for="cu-show-all"], #cu-show-failed:checked ~ main label[for="cu-show-failed"],

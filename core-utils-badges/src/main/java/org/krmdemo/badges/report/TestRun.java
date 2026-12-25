@@ -189,6 +189,23 @@ public record TestRun(String name, Path dir, Map<String, String> system, List<It
         return openTestReporting(name, xml, doc);
     }
 
+    /**
+     * @param dir the directory that JUnit writes its Open Test Reporting XML into
+     *            ({@code junit.platform.reporting.output.dir})
+     * @return the newest {@code open-test-report*.xml} directly in it; empty when there is none (or no directory)
+     */
+    public static java.util.Optional<Path> openXml(Path dir) {
+        if (!Files.isDirectory(dir)) {
+            return java.util.Optional.empty();
+        }
+        try (var list = Files.list(dir)) {
+            return list.filter(f -> f.getFileName().toString().matches("open-test-report.*\\.xml") && Files.isRegularFile(f))
+                .max(java.util.Comparator.comparing((Path f) -> f.toFile().lastModified()).thenComparing(Path::toString));
+        } catch (IOException ioEx) {
+            throw new UncheckedIOException("could not read " + dir, ioEx);
+        }
+    }
+
     private static Document parse(Path xml) {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();

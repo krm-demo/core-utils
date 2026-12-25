@@ -32,6 +32,20 @@ class ReportsMojoTest {
         </testsuite>
         """;
 
+    /** JUnit's Open Test Reporting XML: a test that published a picture */
+    static final String OPEN_XML = """
+        <?xml version='1.0' encoding='UTF-8'?>
+        <e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:java="https://schemas.opentest4j.org/reporting/java/0.2.0" xmlns:junit="https://schemas.junit.org/open-test-reporting">
+        <e:started id="1" name="JUnit Jupiter" time="2026-12-09T10:00:00Z"><metadata><junit:type>CONTAINER</junit:type></metadata></e:started>
+        <e:started id="2" name="PlotTest" parentId="1" time="2026-12-09T10:00:00.100Z"><metadata><junit:type>CONTAINER</junit:type></metadata><sources><java:classSource className="org.sample.PlotTest"/></sources></e:started>
+        <e:started id="3" name="draws()" parentId="2" time="2026-12-09T10:00:00.200Z"><metadata><junit:type>TEST</junit:type></metadata><sources><java:methodSource className="org.sample.PlotTest" methodName="draws"/></sources></e:started>
+        <e:reported id="3" time="2026-12-09T10:00:00.250Z"><attachments><file mediaType="image/svg+xml" path="files/1-picture--plot.svg"/></attachments></e:reported>
+        <e:finished id="3" time="2026-12-09T10:00:00.300Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:finished id="2" time="2026-12-09T10:00:00.400Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:finished id="1" time="2026-12-09T10:00:00.500Z"><result status="SUCCESSFUL"/></e:finished>
+        </e:events>
+        """;
+
     /** the XML report of JaCoCo for {@link #CALC_JAVA} */
     static final String JACOCO_XML = """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?><!DOCTYPE report PUBLIC "-//JACOCO//DTD Report 1.1//EN" "report.dtd">
@@ -93,6 +107,7 @@ class ReportsMojoTest {
         TestsMojo mojo = new TestsMojo();
         mojo.surefireReports = dir.resolve("target/surefire-reports").toFile();
         mojo.failsafeReports = dir.resolve("target/failsafe-reports").toFile();
+        mojo.openTestReports = dir.resolve("target/open-test-report").toFile();
         mojo.title = "calc tests";
         mojo.output = dir.resolve("target/reports/cu-tests/index.html").toFile();
         return mojo;
@@ -121,6 +136,26 @@ class ReportsMojoTest {
         mojo.execute();
         assertThat(Files.readString(mojo.output.toPath())).contains("8 tests: 2 passed, 4 failed, 2 skipped")
             .contains("integration-test");
+    }
+
+    @Test
+    void theOpenTestReportingXmlIsPreferred() throws IOException {
+        write("target/surefire-reports/TEST-org.sample.CalcTest.xml", SUREFIRE_XML);
+        write("target/open-test-report/test/open-test-report.xml", OPEN_XML);
+        write("target/open-test-report/test/files/1-picture--plot.svg", "<svg/>");
+        write("target/open-test-report/it/open-test-report.xml", OPEN_XML);
+        TestsMojo mojo = tests();
+        mojo.execute();
+        String html = Files.readString(mojo.output.toPath());
+        assertThat(html).contains("2 tests: 2 passed, 0 failed, 0 skipped")
+            .contains("<img src=\"../../open-test-report/test/files/1-picture--plot.svg\"")
+            .contains("<a href=\"#run-test\">test</a>", "<a href=\"#run-it\">it</a>").doesNotContain("CalcTest");
+        assertThat(html.indexOf("#run-test")).isLessThan(html.indexOf("#run-it"));
+        assertThat(mojo.output.toPath().resolveSibling("cu-tests.css")).exists();
+        // a file given directly
+        mojo.openTestReports = dir.resolve("target/open-test-report/test/open-test-report.xml").toFile();
+        mojo.execute();
+        assertThat(Files.readString(mojo.output.toPath())).contains("1 test: 1 passed").doesNotContain("cu-runs");
     }
 
     @Test
