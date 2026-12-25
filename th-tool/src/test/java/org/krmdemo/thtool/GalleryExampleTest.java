@@ -35,6 +35,8 @@ class GalleryExampleTest {
             "dampedSinc.svg", "logNormal.svg", "sigmoids.svg", "gauss.svg", "gauss-bells.svg", "gauss-bells-spin.svg",
             "radicals.svg", "radicals.txt", "radicals-test-card.txt", "radicals-test-card.ansi.txt",
             "globe/responsive.svg", "globe/atlas.svg", "globe/paper.svg", "globe/ink.svg",
+            "tunnels/april.svg", "tunnels/march.svg", "tunnels/june.svg", "tunnels/september.svg", "tunnels/december.svg",
+            "tunnels/cube.svg", "tunnels/tetrahedron.svg", "tunnels/octahedron.svg",
             "steps/parabola.svg", "steps/parabola-responsive.svg", "steps/parabola-crosshair.svg", "steps/parabola.json");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();

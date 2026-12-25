@@ -1,0 +1,1790 @@
+<svg id="cu-df756e52" xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img">
+<style>#cu-df756e52{fill:#000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-opacity:1;stroke-dasharray:none;stroke-linecap:butt;stroke-linejoin:miter;color:#000;opacity:1}#cu-df756e52 *{fill:inherit;fill-opacity:inherit;fill-rule:inherit;stroke:inherit;stroke-width:inherit;stroke-opacity:inherit;stroke-dasharray:inherit;stroke-linecap:inherit;stroke-linejoin:inherit;color:inherit;}#cu-df756e52 .glass{stroke:none}#cu-df756e52 .g0{fill:#cbe3f6;fill-opacity:.22}#cu-df756e52 .g1{fill:#8fbfe6;fill-opacity:.26}#cu-df756e52 .g2{fill:#5b93c4;fill-opacity:.3}#cu-df756e52 .rib{fill:none;stroke:#3f739f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cu-df756e52 .hid{stroke-width:1.4;stroke-opacity:.6;stroke-dasharray:5 5}#cu-df756e52 .hatch{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-opacity:.95}#cu-df756e52 .deep{stroke-width:1;stroke-opacity:.5}#cu-df756e52 .tube{fill:none;stroke:#d1490b;stroke-linecap:round;stroke-linejoin:round}#cu-df756e52 .case{stroke:#fff}#cu-df756e52 .t0{stroke-width:2.8}#cu-df756e52 .t1{stroke-width:3.8}#cu-df756e52 .t2{stroke-width:4.8}#cu-df756e52 .c0{stroke-width:5}#cu-df756e52 .c1{stroke-width:6.2}#cu-df756e52 .c2{stroke-width:7.4}#cu-df756e52 .knot{fill:#fff;stroke:#d1490b;stroke-width:2.2}#cu-df756e52 .dot{fill:#12304a;stroke:#fff;stroke-width:1.5}#cu-df756e52 .pale{fill-opacity:.5}#cu-df756e52 .f{visibility:hidden;animation:cu-df756e52-space-spin 12s step-end infinite}#cu-df756e52 .f0{visibility:visible}@keyframes cu-df756e52-space-spin{0%{visibility:visible}1.1111%{visibility:hidden}100%{visibility:hidden}}#cu-df756e52 .f1{animation-delay:133ms}#cu-df756e52 .f2{animation-delay:267ms}#cu-df756e52 .f3{animation-delay:400ms}#cu-df756e52 .f4{animation-delay:533ms}#cu-df756e52 .f5{animation-delay:667ms}#cu-df756e52 .f6{animation-delay:800ms}#cu-df756e52 .f7{animation-delay:933ms}#cu-df756e52 .f8{animation-delay:1067ms}#cu-df756e52 .f9{animation-delay:1200ms}#cu-df756e52 .f10{animation-delay:1333ms}#cu-df756e52 .f11{animation-delay:1467ms}#cu-df756e52 .f12{animation-delay:1600ms}#cu-df756e52 .f13{animation-delay:1733ms}#cu-df756e52 .f14{animation-delay:1867ms}#cu-df756e52 .f15{animation-delay:2000ms}#cu-df756e52 .f16{animation-delay:2133ms}#cu-df756e52 .f17{animation-delay:2267ms}#cu-df756e52 .f18{animation-delay:2400ms}#cu-df756e52 .f19{animation-delay:2533ms}#cu-df756e52 .f20{animation-delay:2667ms}#cu-df756e52 .f21{animation-delay:2800ms}#cu-df756e52 .f22{animation-delay:2933ms}#cu-df756e52 .f23{animation-delay:3067ms}#cu-df756e52 .f24{animation-delay:3200ms}#cu-df756e52 .f25{animation-delay:3333ms}#cu-df756e52 .f26{animation-delay:3467ms}#cu-df756e52 .f27{animation-delay:3600ms}#cu-df756e52 .f28{animation-delay:3733ms}#cu-df756e52 .f29{animation-delay:3867ms}#cu-df756e52 .f30{animation-delay:4000ms}#cu-df756e52 .f31{animation-delay:4133ms}#cu-df756e52 .f32{animation-delay:4267ms}#cu-df756e52 .f33{animation-delay:4400ms}#cu-df756e52 .f34{animation-delay:4533ms}#cu-df756e52 .f35{animation-delay:4667ms}#cu-df756e52 .f36{animation-delay:4800ms}#cu-df756e52 .f37{animation-delay:4933ms}#cu-df756e52 .f38{animation-delay:5067ms}#cu-df756e52 .f39{animation-delay:5200ms}#cu-df756e52 .f40{animation-delay:5333ms}#cu-df756e52 .f41{animation-delay:5467ms}#cu-df756e52 .f42{animation-delay:5600ms}#cu-df756e52 .f43{animation-delay:5733ms}#cu-df756e52 .f44{animation-delay:5867ms}#cu-df756e52 .f45{animation-delay:6000ms}#cu-df756e52 .f46{animation-delay:6133ms}#cu-df756e52 .f47{animation-delay:6267ms}#cu-df756e52 .f48{animation-delay:6400ms}#cu-df756e52 .f49{animation-delay:6533ms}#cu-df756e52 .f50{animation-delay:6667ms}#cu-df756e52 .f51{animation-delay:6800ms}#cu-df756e52 .f52{animation-delay:6933ms}#cu-df756e52 .f53{animation-delay:7067ms}#cu-df756e52 .f54{animation-delay:7200ms}#cu-df756e52 .f55{animation-delay:7333ms}#cu-df756e52 .f56{animation-delay:7467ms}#cu-df756e52 .f57{animation-delay:7600ms}#cu-df756e52 .f58{animation-delay:7733ms}#cu-df756e52 .f59{animation-delay:7867ms}#cu-df756e52 .f60{animation-delay:8000ms}#cu-df756e52 .f61{animation-delay:8133ms}#cu-df756e52 .f62{animation-delay:8267ms}#cu-df756e52 .f63{animation-delay:8400ms}#cu-df756e52 .f64{animation-delay:8533ms}#cu-df756e52 .f65{animation-delay:8667ms}#cu-df756e52 .f66{animation-delay:8800ms}#cu-df756e52 .f67{animation-delay:8933ms}#cu-df756e52 .f68{animation-delay:9067ms}#cu-df756e52 .f69{animation-delay:9200ms}#cu-df756e52 .f70{animation-delay:9333ms}#cu-df756e52 .f71{animation-delay:9467ms}#cu-df756e52 .f72{animation-delay:9600ms}#cu-df756e52 .f73{animation-delay:9733ms}#cu-df756e52 .f74{animation-delay:9867ms}#cu-df756e52 .f75{animation-delay:10000ms}#cu-df756e52 .f76{animation-delay:10133ms}#cu-df756e52 .f77{animation-delay:10267ms}#cu-df756e52 .f78{animation-delay:10400ms}#cu-df756e52 .f79{animation-delay:10533ms}#cu-df756e52 .f80{animation-delay:10667ms}#cu-df756e52 .f81{animation-delay:10800ms}#cu-df756e52 .f82{animation-delay:10933ms}#cu-df756e52 .f83{animation-delay:11067ms}#cu-df756e52 .f84{animation-delay:11200ms}#cu-df756e52 .f85{animation-delay:11333ms}#cu-df756e52 .f86{animation-delay:11467ms}#cu-df756e52 .f87{animation-delay:11600ms}#cu-df756e52 .f88{animation-delay:11733ms}#cu-df756e52 .f89{animation-delay:11867ms}@media (prefers-reduced-motion:reduce){#cu-df756e52 .f{animation:none}#cu-df756e52 .f0{visibility:visible}}</style>
+<g class="f f0">
+<path class="glass g0" d="M318 60.2L407.2 389.3L72.8 335.9Z"/>
+<path class="glass g0" d="M318 60.2L72.8 335.9L162 174.6Z"/>
+<path class="rib hid" d="M72.8 335.9L318 60.2"/>
+<path class="tube case c0" d="M318 60.2L240 217.5M72.8 335.9L240 262.5"/>
+<path class="tube t0" d="M318 60.2L240 217.5M72.8 335.9L240 262.5"/>
+<path class="tube case c1" d="M407.2 389.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M407.2 389.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M162 174.6L240 217.5"/>
+<path class="tube t2" d="M162 174.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M318 60.2L407.2 389.3L162 174.6Z"/>
+<path class="glass g2" d="M407.2 389.3L72.8 335.9L162 174.6Z"/>
+<path class="rib" d="M318 60.2L407.2 389.3M407.2 389.3L162 174.6M162 174.6L318 60.2M407.2 389.3L72.8 335.9M72.8 335.9L162 174.6"/>
+<circle class="dot" cx="318" cy="60.2" r="5"/>
+<circle class="dot" cx="407.2" cy="389.3" r="5"/>
+<circle class="dot" cx="162" cy="174.6" r="5"/>
+<circle class="dot" cx="72.8" cy="335.9" r="5"/>
+</g>
+<g class="f f1">
+<path class="glass g0" d="M306.1 58.5L412.3 385.2L67.7 340Z"/>
+<path class="glass g0" d="M306.1 58.5L67.7 340L173.9 176.3Z"/>
+<path class="rib hid" d="M67.7 340L306.1 58.5"/>
+<path class="tube case c0" d="M306.1 58.5L240 217.5M67.7 340L240 262.5"/>
+<path class="tube t0" d="M306.1 58.5L240 217.5M67.7 340L240 262.5"/>
+<path class="tube case c1" d="M412.3 385.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M412.3 385.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M173.9 176.3L240 217.5"/>
+<path class="tube t2" d="M173.9 176.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M306.1 58.5L412.3 385.2L173.9 176.3Z"/>
+<path class="glass g2" d="M412.3 385.2L67.7 340L173.9 176.3Z"/>
+<path class="rib" d="M306.1 58.5L412.3 385.2M412.3 385.2L173.9 176.3M173.9 176.3L306.1 58.5M412.3 385.2L67.7 340M67.7 340L173.9 176.3"/>
+<circle class="dot" cx="306.1" cy="58.5" r="5"/>
+<circle class="dot" cx="412.3" cy="385.2" r="5"/>
+<circle class="dot" cx="173.9" cy="176.3" r="5"/>
+<circle class="dot" cx="67.7" cy="340" r="5"/>
+</g>
+<g class="f f2">
+<path class="glass g0" d="M294 57L416.5 381.1L63.5 344.2Z"/>
+<path class="glass g0" d="M294 57L63.5 344.2L186 177.7Z"/>
+<path class="rib hid" d="M63.5 344.2L294 57"/>
+<path class="tube case c0" d="M294 57L240 217.5M63.5 344.2L240 262.5"/>
+<path class="tube t0" d="M294 57L240 217.5M63.5 344.2L240 262.5"/>
+<path class="tube case c1" d="M416.5 381.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M416.5 381.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M186 177.7L240 217.5"/>
+<path class="tube t2" d="M186 177.7L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M294 57L416.5 381.1L186 177.7Z"/>
+<path class="glass g2" d="M416.5 381.1L63.5 344.2L186 177.7Z"/>
+<path class="rib" d="M294 57L416.5 381.1M416.5 381.1L186 177.7M186 177.7L294 57M416.5 381.1L63.5 344.2M63.5 344.2L186 177.7"/>
+<circle class="dot" cx="294" cy="57" r="5"/>
+<circle class="dot" cx="416.5" cy="381.1" r="5"/>
+<circle class="dot" cx="186" cy="177.7" r="5"/>
+<circle class="dot" cx="63.5" cy="344.2" r="5"/>
+</g>
+<g class="f f3">
+<path class="glass g0" d="M281.5 55.9L419.8 376.8L60.2 348.4Z"/>
+<path class="tube case c0" d="M281.5 55.9L240 217.5M60.2 348.4L240 262.5"/>
+<path class="tube t0" d="M281.5 55.9L240 217.5M60.2 348.4L240 262.5"/>
+<path class="tube case c1" d="M419.8 376.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M419.8 376.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M198.5 178.9L240 217.5"/>
+<path class="tube t2" d="M198.5 178.9L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M281.5 55.9L419.8 376.8L198.5 178.9Z"/>
+<path class="glass g0" d="M281.5 55.9L60.2 348.4L198.5 178.9Z"/>
+<path class="glass g2" d="M419.8 376.8L60.2 348.4L198.5 178.9Z"/>
+<path class="rib" d="M281.5 55.9L419.8 376.8M419.8 376.8L198.5 178.9M198.5 178.9L281.5 55.9M281.5 55.9L60.2 348.4M60.2 348.4L198.5 178.9M419.8 376.8L60.2 348.4"/>
+<circle class="dot" cx="281.5" cy="55.9" r="5"/>
+<circle class="dot" cx="419.8" cy="376.8" r="5"/>
+<circle class="dot" cx="198.5" cy="178.9" r="5"/>
+<circle class="dot" cx="60.2" cy="348.4" r="5"/>
+</g>
+<g class="f f4">
+<path class="glass g0" d="M268.9 55.1L422.3 372.5L57.7 352.7Z"/>
+<path class="tube case c0" d="M268.9 55.1L240 217.5M57.7 352.7L240 262.5"/>
+<path class="tube t0" d="M268.9 55.1L240 217.5M57.7 352.7L240 262.5"/>
+<path class="tube case c1" d="M422.3 372.5L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M422.3 372.5L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M211.1 179.7L240 217.5"/>
+<path class="tube t2" d="M211.1 179.7L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M268.9 55.1L422.3 372.5L211.1 179.7Z"/>
+<path class="glass g0" d="M268.9 55.1L57.7 352.7L211.1 179.7Z"/>
+<path class="glass g2" d="M422.3 372.5L57.7 352.7L211.1 179.7Z"/>
+<path class="rib" d="M268.9 55.1L422.3 372.5M422.3 372.5L211.1 179.7M211.1 179.7L268.9 55.1M268.9 55.1L57.7 352.7M57.7 352.7L211.1 179.7M422.3 372.5L57.7 352.7"/>
+<circle class="dot" cx="268.9" cy="55.1" r="5"/>
+<circle class="dot" cx="422.3" cy="372.5" r="5"/>
+<circle class="dot" cx="211.1" cy="179.7" r="5"/>
+<circle class="dot" cx="57.7" cy="352.7" r="5"/>
+</g>
+<g class="f f5">
+<path class="glass g0" d="M256.1 54.5L423.8 368.1L56.2 357.1Z"/>
+<path class="tube case c0" d="M256.1 54.5L240 217.5"/>
+<path class="tube t0" d="M256.1 54.5L240 217.5"/>
+<path class="tube case c1" d="M423.8 368.1L240 262.5M56.2 357.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M423.8 368.1L240 262.5M56.2 357.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M223.9 180.3L240 217.5"/>
+<path class="tube t2" d="M223.9 180.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M256.1 54.5L423.8 368.1L223.9 180.3Z"/>
+<path class="glass g0" d="M256.1 54.5L56.2 357.1L223.9 180.3Z"/>
+<path class="glass g2" d="M423.8 368.1L56.2 357.1L223.9 180.3Z"/>
+<path class="rib" d="M256.1 54.5L423.8 368.1M423.8 368.1L223.9 180.3M223.9 180.3L256.1 54.5M256.1 54.5L56.2 357.1M56.2 357.1L223.9 180.3M423.8 368.1L56.2 357.1"/>
+<circle class="dot" cx="256.1" cy="54.5" r="5"/>
+<circle class="dot" cx="423.8" cy="368.1" r="5"/>
+<circle class="dot" cx="223.9" cy="180.3" r="5"/>
+<circle class="dot" cx="56.2" cy="357.1" r="5"/>
+</g>
+<g class="f f6">
+<path class="glass g0" d="M243.2 54.3L424.5 363.7L55.5 361.5Z"/>
+<path class="tube case c0" d="M243.2 54.3L240 217.5"/>
+<path class="tube t0" d="M243.2 54.3L240 217.5"/>
+<path class="tube case c1" d="M424.5 363.7L240 262.5M55.5 361.5L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M424.5 363.7L240 262.5M55.5 361.5L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M236.8 180.5L240 217.5"/>
+<path class="tube t2" d="M236.8 180.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M243.2 54.3L424.5 363.7L236.8 180.5Z"/>
+<path class="glass g0" d="M243.2 54.3L55.5 361.5L236.8 180.5Z"/>
+<path class="glass g2" d="M424.5 363.7L55.5 361.5L236.8 180.5Z"/>
+<path class="rib" d="M243.2 54.3L424.5 363.7M424.5 363.7L236.8 180.5M236.8 180.5L243.2 54.3M243.2 54.3L55.5 361.5M55.5 361.5L236.8 180.5M424.5 363.7L55.5 361.5"/>
+<circle class="dot" cx="243.2" cy="54.3" r="5"/>
+<circle class="dot" cx="424.5" cy="363.7" r="5"/>
+<circle class="dot" cx="236.8" cy="180.5" r="5"/>
+<circle class="dot" cx="55.5" cy="361.5" r="5"/>
+</g>
+<g class="f f7">
+<path class="glass g0" d="M230.3 54.4L424.3 359.3L55.7 365.9Z"/>
+<path class="tube case c0" d="M230.3 54.4L240 217.5"/>
+<path class="tube t0" d="M230.3 54.4L240 217.5"/>
+<path class="tube case c1" d="M424.3 359.3L240 262.5M55.7 365.9L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M424.3 359.3L240 262.5M55.7 365.9L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M249.7 180.4L240 217.5"/>
+<path class="tube t2" d="M249.7 180.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M230.3 54.4L424.3 359.3L249.7 180.4Z"/>
+<path class="glass g0" d="M230.3 54.4L55.7 365.9L249.7 180.4Z"/>
+<path class="glass g2" d="M424.3 359.3L55.7 365.9L249.7 180.4Z"/>
+<path class="rib" d="M230.3 54.4L424.3 359.3M424.3 359.3L249.7 180.4M249.7 180.4L230.3 54.4M230.3 54.4L55.7 365.9M55.7 365.9L249.7 180.4M424.3 359.3L55.7 365.9"/>
+<circle class="dot" cx="230.3" cy="54.4" r="5"/>
+<circle class="dot" cx="424.3" cy="359.3" r="5"/>
+<circle class="dot" cx="249.7" cy="180.4" r="5"/>
+<circle class="dot" cx="55.7" cy="365.9" r="5"/>
+</g>
+<g class="f f8">
+<path class="glass g0" d="M217.5 54.7L423.2 354.9L56.8 370.3Z"/>
+<path class="tube case c0" d="M217.5 54.7L240 217.5M423.2 354.9L240 262.5"/>
+<path class="tube t0" d="M217.5 54.7L240 217.5M423.2 354.9L240 262.5"/>
+<path class="tube case c1" d="M56.8 370.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M56.8 370.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M262.5 180L240 217.5"/>
+<path class="tube t2" d="M262.5 180L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M217.5 54.7L423.2 354.9L262.5 180Z"/>
+<path class="glass g0" d="M217.5 54.7L56.8 370.3L262.5 180Z"/>
+<path class="glass g2" d="M423.2 354.9L56.8 370.3L262.5 180Z"/>
+<path class="rib" d="M217.5 54.7L423.2 354.9M423.2 354.9L262.5 180M262.5 180L217.5 54.7M217.5 54.7L56.8 370.3M56.8 370.3L262.5 180M423.2 354.9L56.8 370.3"/>
+<circle class="dot" cx="217.5" cy="54.7" r="5"/>
+<circle class="dot" cx="423.2" cy="354.9" r="5"/>
+<circle class="dot" cx="262.5" cy="180" r="5"/>
+<circle class="dot" cx="56.8" cy="370.3" r="5"/>
+</g>
+<g class="f f9">
+<path class="glass g0" d="M204.8 55.4L421.1 350.6L58.9 374.7Z"/>
+<path class="tube case c0" d="M204.8 55.4L240 217.5M421.1 350.6L240 262.5"/>
+<path class="tube t0" d="M204.8 55.4L240 217.5M421.1 350.6L240 262.5"/>
+<path class="tube case c1" d="M58.9 374.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M58.9 374.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M275.2 179.3L240 217.5"/>
+<path class="tube t2" d="M275.2 179.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M204.8 55.4L421.1 350.6L275.2 179.3Z"/>
+<path class="glass g0" d="M204.8 55.4L58.9 374.7L275.2 179.3Z"/>
+<path class="glass g2" d="M421.1 350.6L58.9 374.7L275.2 179.3Z"/>
+<path class="rib" d="M204.8 55.4L421.1 350.6M421.1 350.6L275.2 179.3M275.2 179.3L204.8 55.4M204.8 55.4L58.9 374.7M58.9 374.7L275.2 179.3M421.1 350.6L58.9 374.7"/>
+<circle class="dot" cx="204.8" cy="55.4" r="5"/>
+<circle class="dot" cx="421.1" cy="350.6" r="5"/>
+<circle class="dot" cx="275.2" cy="179.3" r="5"/>
+<circle class="dot" cx="58.9" cy="374.7" r="5"/>
+</g>
+<g class="f f10">
+<path class="glass g0" d="M192.2 56.4L418.2 346.3L61.8 378.9Z"/>
+<path class="glass g0" d="M192.2 56.4L418.2 346.3L287.8 178.3Z"/>
+<path class="rib hid" d="M192.2 56.4L418.2 346.3"/>
+<path class="tube case c0" d="M192.2 56.4L240 217.5M418.2 346.3L240 262.5"/>
+<path class="tube t0" d="M192.2 56.4L240 217.5M418.2 346.3L240 262.5"/>
+<path class="tube case c1" d="M61.8 378.9L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M61.8 378.9L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M287.8 178.3L240 217.5"/>
+<path class="tube t2" d="M287.8 178.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M192.2 56.4L61.8 378.9L287.8 178.3Z"/>
+<path class="glass g2" d="M418.2 346.3L61.8 378.9L287.8 178.3Z"/>
+<path class="rib" d="M192.2 56.4L61.8 378.9M61.8 378.9L287.8 178.3M287.8 178.3L192.2 56.4M418.2 346.3L61.8 378.9M287.8 178.3L418.2 346.3"/>
+<circle class="dot" cx="192.2" cy="56.4" r="5"/>
+<circle class="dot" cx="61.8" cy="378.9" r="5"/>
+<circle class="dot" cx="287.8" cy="178.3" r="5"/>
+<circle class="dot" cx="418.2" cy="346.3" r="5"/>
+</g>
+<g class="f f11">
+<path class="glass g0" d="M179.9 57.7L414.5 342.1L65.5 383.2Z"/>
+<path class="glass g0" d="M179.9 57.7L414.5 342.1L300.1 177.1Z"/>
+<path class="rib hid" d="M179.9 57.7L414.5 342.1"/>
+<path class="tube case c0" d="M179.9 57.7L240 217.5M414.5 342.1L240 262.5"/>
+<path class="tube t0" d="M179.9 57.7L240 217.5M414.5 342.1L240 262.5"/>
+<path class="tube case c1" d="M65.5 383.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M65.5 383.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M300.1 177.1L240 217.5"/>
+<path class="tube t2" d="M300.1 177.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M179.9 57.7L65.5 383.2L300.1 177.1Z"/>
+<path class="glass g2" d="M414.5 342.1L65.5 383.2L300.1 177.1Z"/>
+<path class="rib" d="M179.9 57.7L65.5 383.2M65.5 383.2L300.1 177.1M300.1 177.1L179.9 57.7M414.5 342.1L65.5 383.2M300.1 177.1L414.5 342.1"/>
+<circle class="dot" cx="179.9" cy="57.7" r="5"/>
+<circle class="dot" cx="65.5" cy="383.2" r="5"/>
+<circle class="dot" cx="300.1" cy="177.1" r="5"/>
+<circle class="dot" cx="414.5" cy="342.1" r="5"/>
+</g>
+<g class="f f12">
+<path class="glass g0" d="M167.9 59.3L409.9 338L70.1 387.3Z"/>
+<path class="glass g0" d="M167.9 59.3L409.9 338L312.1 175.5Z"/>
+<path class="rib hid" d="M167.9 59.3L409.9 338"/>
+<path class="tube case c0" d="M167.9 59.3L240 217.5M409.9 338L240 262.5"/>
+<path class="tube t0" d="M167.9 59.3L240 217.5M409.9 338L240 262.5"/>
+<path class="tube case c1" d="M70.1 387.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M70.1 387.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M312.1 175.5L240 217.5"/>
+<path class="tube t2" d="M312.1 175.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M167.9 59.3L70.1 387.3L312.1 175.5Z"/>
+<path class="glass g2" d="M409.9 338L70.1 387.3L312.1 175.5Z"/>
+<path class="rib" d="M167.9 59.3L70.1 387.3M70.1 387.3L312.1 175.5M312.1 175.5L167.9 59.3M409.9 338L70.1 387.3M312.1 175.5L409.9 338"/>
+<circle class="dot" cx="167.9" cy="59.3" r="5"/>
+<circle class="dot" cx="70.1" cy="387.3" r="5"/>
+<circle class="dot" cx="312.1" cy="175.5" r="5"/>
+<circle class="dot" cx="409.9" cy="338" r="5"/>
+</g>
+<g class="f f13">
+<path class="glass g0" d="M156.2 61.2L404.4 334L75.6 391.3Z"/>
+<path class="glass g0" d="M156.2 61.2L404.4 334L323.8 173.6Z"/>
+<path class="rib hid" d="M156.2 61.2L404.4 334"/>
+<path class="tube case c0" d="M156.2 61.2L240 217.5M404.4 334L240 262.5"/>
+<path class="tube t0" d="M156.2 61.2L240 217.5M404.4 334L240 262.5"/>
+<path class="tube case c1" d="M75.6 391.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M75.6 391.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M323.8 173.6L240 217.5"/>
+<path class="tube t2" d="M323.8 173.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M156.2 61.2L75.6 391.3L323.8 173.6Z"/>
+<path class="glass g2" d="M404.4 334L75.6 391.3L323.8 173.6Z"/>
+<path class="rib" d="M156.2 61.2L75.6 391.3M75.6 391.3L323.8 173.6M323.8 173.6L156.2 61.2M404.4 334L75.6 391.3M323.8 173.6L404.4 334"/>
+<circle class="dot" cx="156.2" cy="61.2" r="5"/>
+<circle class="dot" cx="75.6" cy="391.3" r="5"/>
+<circle class="dot" cx="323.8" cy="173.6" r="5"/>
+<circle class="dot" cx="404.4" cy="334" r="5"/>
+</g>
+<g class="f f14">
+<path class="glass g0" d="M145 63.3L398.2 330.1L81.8 395.1Z"/>
+<path class="glass g0" d="M145 63.3L398.2 330.1L335 171.5Z"/>
+<path class="rib hid" d="M145 63.3L398.2 330.1"/>
+<path class="tube case c0" d="M145 63.3L240 217.5M398.2 330.1L240 262.5"/>
+<path class="tube t0" d="M145 63.3L240 217.5M398.2 330.1L240 262.5"/>
+<path class="tube case c1" d="M81.8 395.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M81.8 395.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M335 171.5L240 217.5"/>
+<path class="tube t2" d="M335 171.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M145 63.3L81.8 395.1L335 171.5Z"/>
+<path class="glass g2" d="M398.2 330.1L81.8 395.1L335 171.5Z"/>
+<path class="rib" d="M145 63.3L81.8 395.1M81.8 395.1L335 171.5M335 171.5L145 63.3M398.2 330.1L81.8 395.1M335 171.5L398.2 330.1"/>
+<circle class="dot" cx="145" cy="63.3" r="5"/>
+<circle class="dot" cx="81.8" cy="395.1" r="5"/>
+<circle class="dot" cx="335" cy="171.5" r="5"/>
+<circle class="dot" cx="398.2" cy="330.1" r="5"/>
+</g>
+<g class="f f15">
+<path class="glass g0" d="M134.2 65.7L391.2 326.4L88.8 398.8Z"/>
+<path class="glass g0" d="M134.2 65.7L391.2 326.4L345.8 169.1Z"/>
+<path class="rib hid" d="M134.2 65.7L391.2 326.4"/>
+<path class="tube case c0" d="M134.2 65.7L240 217.5M391.2 326.4L240 262.5"/>
+<path class="tube t0" d="M134.2 65.7L240 217.5M391.2 326.4L240 262.5"/>
+<path class="tube case c1" d="M88.8 398.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M88.8 398.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M345.8 169.1L240 217.5"/>
+<path class="tube t2" d="M345.8 169.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M134.2 65.7L88.8 398.8L345.8 169.1Z"/>
+<path class="glass g2" d="M391.2 326.4L88.8 398.8L345.8 169.1Z"/>
+<path class="rib" d="M134.2 65.7L88.8 398.8M88.8 398.8L345.8 169.1M345.8 169.1L134.2 65.7M391.2 326.4L88.8 398.8M345.8 169.1L391.2 326.4"/>
+<circle class="dot" cx="134.2" cy="65.7" r="5"/>
+<circle class="dot" cx="88.8" cy="398.8" r="5"/>
+<circle class="dot" cx="345.8" cy="169.1" r="5"/>
+<circle class="dot" cx="391.2" cy="326.4" r="5"/>
+</g>
+<g class="f f16">
+<path class="glass g0" d="M123.9 68.3L383.4 322.9L96.6 402.3Z"/>
+<path class="glass g0" d="M123.9 68.3L383.4 322.9L356.1 166.4Z"/>
+<path class="rib hid" d="M123.9 68.3L383.4 322.9"/>
+<path class="tube case c0" d="M123.9 68.3L240 217.5M383.4 322.9L240 262.5"/>
+<path class="tube t0" d="M123.9 68.3L240 217.5M383.4 322.9L240 262.5"/>
+<path class="tube case c1" d="M96.6 402.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M96.6 402.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M356.1 166.4L240 217.5"/>
+<path class="tube t2" d="M356.1 166.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M123.9 68.3L96.6 402.3L356.1 166.4Z"/>
+<path class="glass g2" d="M383.4 322.9L96.6 402.3L356.1 166.4Z"/>
+<path class="rib" d="M123.9 68.3L96.6 402.3M96.6 402.3L356.1 166.4M356.1 166.4L123.9 68.3M383.4 322.9L96.6 402.3M356.1 166.4L383.4 322.9"/>
+<circle class="dot" cx="123.9" cy="68.3" r="5"/>
+<circle class="dot" cx="96.6" cy="402.3" r="5"/>
+<circle class="dot" cx="356.1" cy="166.4" r="5"/>
+<circle class="dot" cx="383.4" cy="322.9" r="5"/>
+</g>
+<g class="f f17">
+<path class="glass g0" d="M114.2 71.2L375 319.6L105 405.7Z"/>
+<path class="glass g0" d="M114.2 71.2L375 319.6L365.8 163.5Z"/>
+<path class="rib hid" d="M114.2 71.2L375 319.6"/>
+<path class="tube case c0" d="M114.2 71.2L240 217.5M375 319.6L240 262.5"/>
+<path class="tube t0" d="M114.2 71.2L240 217.5M375 319.6L240 262.5"/>
+<path class="tube case c1" d="M105 405.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M105 405.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M365.8 163.5L240 217.5"/>
+<path class="tube t2" d="M365.8 163.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M114.2 71.2L105 405.7L365.8 163.5Z"/>
+<path class="glass g2" d="M375 319.6L105 405.7L365.8 163.5Z"/>
+<path class="rib" d="M114.2 71.2L105 405.7M105 405.7L365.8 163.5M365.8 163.5L114.2 71.2M375 319.6L105 405.7M365.8 163.5L375 319.6"/>
+<circle class="dot" cx="114.2" cy="71.2" r="5"/>
+<circle class="dot" cx="105" cy="405.7" r="5"/>
+<circle class="dot" cx="365.8" cy="163.5" r="5"/>
+<circle class="dot" cx="375" cy="319.6" r="5"/>
+</g>
+<g class="f f18">
+<path class="glass g0" d="M105 74.3L365.8 316.5L114.2 408.8Z"/>
+<path class="glass g0" d="M105 74.3L365.8 316.5L375 160.4Z"/>
+<path class="rib hid" d="M105 74.3L365.8 316.5"/>
+<path class="tube case c0" d="M365.8 316.5L240 262.5"/>
+<path class="tube t0" d="M365.8 316.5L240 262.5"/>
+<path class="tube case c1" d="M105 74.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M105 74.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M114.2 408.8L240 262.5M375 160.4L240 217.5"/>
+<path class="tube t2" d="M114.2 408.8L240 262.5M375 160.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M105 74.3L114.2 408.8L375 160.4Z"/>
+<path class="glass g2" d="M365.8 316.5L114.2 408.8L375 160.4Z"/>
+<path class="rib" d="M105 74.3L114.2 408.8M114.2 408.8L375 160.4M375 160.4L105 74.3M365.8 316.5L114.2 408.8M375 160.4L365.8 316.5"/>
+<circle class="dot" cx="105" cy="74.3" r="5"/>
+<circle class="dot" cx="114.2" cy="408.8" r="5"/>
+<circle class="dot" cx="375" cy="160.4" r="5"/>
+<circle class="dot" cx="365.8" cy="316.5" r="5"/>
+</g>
+<g class="f f19">
+<path class="glass g0" d="M96.6 77.7L356.1 313.6L123.9 411.7Z"/>
+<path class="glass g0" d="M96.6 77.7L356.1 313.6L383.4 157.1Z"/>
+<path class="rib hid" d="M96.6 77.7L356.1 313.6"/>
+<path class="tube case c0" d="M356.1 313.6L240 262.5"/>
+<path class="tube t0" d="M356.1 313.6L240 262.5"/>
+<path class="tube case c1" d="M96.6 77.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M96.6 77.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M123.9 411.7L240 262.5M383.4 157.1L240 217.5"/>
+<path class="tube t2" d="M123.9 411.7L240 262.5M383.4 157.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M96.6 77.7L123.9 411.7L383.4 157.1Z"/>
+<path class="glass g2" d="M356.1 313.6L123.9 411.7L383.4 157.1Z"/>
+<path class="rib" d="M96.6 77.7L123.9 411.7M123.9 411.7L383.4 157.1M383.4 157.1L96.6 77.7M356.1 313.6L123.9 411.7M383.4 157.1L356.1 313.6"/>
+<circle class="dot" cx="96.6" cy="77.7" r="5"/>
+<circle class="dot" cx="123.9" cy="411.7" r="5"/>
+<circle class="dot" cx="383.4" cy="157.1" r="5"/>
+<circle class="dot" cx="356.1" cy="313.6" r="5"/>
+</g>
+<g class="f f20">
+<path class="glass g0" d="M88.8 81.2L345.8 310.9L134.2 414.3Z"/>
+<path class="glass g0" d="M88.8 81.2L345.8 310.9L391.2 153.6Z"/>
+<path class="rib hid" d="M88.8 81.2L345.8 310.9"/>
+<path class="tube case c0" d="M345.8 310.9L240 262.5"/>
+<path class="tube t0" d="M345.8 310.9L240 262.5"/>
+<path class="tube case c1" d="M88.8 81.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M88.8 81.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M134.2 414.3L240 262.5M391.2 153.6L240 217.5"/>
+<path class="tube t2" d="M134.2 414.3L240 262.5M391.2 153.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M88.8 81.2L134.2 414.3L391.2 153.6Z"/>
+<path class="glass g2" d="M345.8 310.9L134.2 414.3L391.2 153.6Z"/>
+<path class="rib" d="M88.8 81.2L134.2 414.3M134.2 414.3L391.2 153.6M391.2 153.6L88.8 81.2M345.8 310.9L134.2 414.3M391.2 153.6L345.8 310.9"/>
+<circle class="dot" cx="88.8" cy="81.2" r="5"/>
+<circle class="dot" cx="134.2" cy="414.3" r="5"/>
+<circle class="dot" cx="391.2" cy="153.6" r="5"/>
+<circle class="dot" cx="345.8" cy="310.9" r="5"/>
+</g>
+<g class="f f21">
+<path class="glass g0" d="M81.8 84.9L335 308.5L145 416.7Z"/>
+<path class="glass g0" d="M81.8 84.9L335 308.5L398.2 149.9Z"/>
+<path class="rib hid" d="M81.8 84.9L335 308.5"/>
+<path class="tube case c0" d="M335 308.5L240 262.5"/>
+<path class="tube t0" d="M335 308.5L240 262.5"/>
+<path class="tube case c1" d="M81.8 84.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M81.8 84.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M145 416.7L240 262.5M398.2 149.9L240 217.5"/>
+<path class="tube t2" d="M145 416.7L240 262.5M398.2 149.9L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M81.8 84.9L145 416.7L398.2 149.9Z"/>
+<path class="glass g2" d="M335 308.5L145 416.7L398.2 149.9Z"/>
+<path class="rib" d="M81.8 84.9L145 416.7M145 416.7L398.2 149.9M398.2 149.9L81.8 84.9M335 308.5L145 416.7M398.2 149.9L335 308.5"/>
+<circle class="dot" cx="81.8" cy="84.9" r="5"/>
+<circle class="dot" cx="145" cy="416.7" r="5"/>
+<circle class="dot" cx="398.2" cy="149.9" r="5"/>
+<circle class="dot" cx="335" cy="308.5" r="5"/>
+</g>
+<g class="f f22">
+<path class="glass g0" d="M75.6 88.7L323.8 306.4L156.2 418.8Z"/>
+<path class="glass g0" d="M75.6 88.7L323.8 306.4L404.4 146Z"/>
+<path class="rib hid" d="M75.6 88.7L323.8 306.4"/>
+<path class="tube case c0" d="M323.8 306.4L240 262.5"/>
+<path class="tube t0" d="M323.8 306.4L240 262.5"/>
+<path class="tube case c1" d="M75.6 88.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M75.6 88.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M156.2 418.8L240 262.5M404.4 146L240 217.5"/>
+<path class="tube t2" d="M156.2 418.8L240 262.5M404.4 146L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M75.6 88.7L156.2 418.8L404.4 146Z"/>
+<path class="glass g2" d="M323.8 306.4L156.2 418.8L404.4 146Z"/>
+<path class="rib" d="M75.6 88.7L156.2 418.8M156.2 418.8L404.4 146M404.4 146L75.6 88.7M323.8 306.4L156.2 418.8M404.4 146L323.8 306.4"/>
+<circle class="dot" cx="75.6" cy="88.7" r="5"/>
+<circle class="dot" cx="156.2" cy="418.8" r="5"/>
+<circle class="dot" cx="404.4" cy="146" r="5"/>
+<circle class="dot" cx="323.8" cy="306.4" r="5"/>
+</g>
+<g class="f f23">
+<path class="glass g0" d="M70.1 92.7L312.1 304.5L167.9 420.7Z"/>
+<path class="glass g0" d="M70.1 92.7L312.1 304.5L409.9 142Z"/>
+<path class="rib hid" d="M70.1 92.7L312.1 304.5"/>
+<path class="tube case c0" d="M312.1 304.5L240 262.5"/>
+<path class="tube t0" d="M312.1 304.5L240 262.5"/>
+<path class="tube case c1" d="M70.1 92.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M70.1 92.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M167.9 420.7L240 262.5M409.9 142L240 217.5"/>
+<path class="tube t2" d="M167.9 420.7L240 262.5M409.9 142L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M70.1 92.7L167.9 420.7L409.9 142Z"/>
+<path class="glass g2" d="M312.1 304.5L167.9 420.7L409.9 142Z"/>
+<path class="rib" d="M70.1 92.7L167.9 420.7M167.9 420.7L409.9 142M409.9 142L70.1 92.7M312.1 304.5L167.9 420.7M409.9 142L312.1 304.5"/>
+<circle class="dot" cx="70.1" cy="92.7" r="5"/>
+<circle class="dot" cx="167.9" cy="420.7" r="5"/>
+<circle class="dot" cx="409.9" cy="142" r="5"/>
+<circle class="dot" cx="312.1" cy="304.5" r="5"/>
+</g>
+<g class="f f24">
+<path class="glass g0" d="M65.5 96.8L300.1 302.9L179.9 422.3Z"/>
+<path class="glass g0" d="M65.5 96.8L300.1 302.9L414.5 137.9Z"/>
+<path class="rib hid" d="M65.5 96.8L300.1 302.9"/>
+<path class="tube case c0" d="M300.1 302.9L240 262.5"/>
+<path class="tube t0" d="M300.1 302.9L240 262.5"/>
+<path class="tube case c1" d="M65.5 96.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M65.5 96.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M179.9 422.3L240 262.5M414.5 137.9L240 217.5"/>
+<path class="tube t2" d="M179.9 422.3L240 262.5M414.5 137.9L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M65.5 96.8L179.9 422.3L414.5 137.9Z"/>
+<path class="glass g2" d="M300.1 302.9L179.9 422.3L414.5 137.9Z"/>
+<path class="rib" d="M65.5 96.8L179.9 422.3M179.9 422.3L414.5 137.9M414.5 137.9L65.5 96.8M300.1 302.9L179.9 422.3M414.5 137.9L300.1 302.9"/>
+<circle class="dot" cx="65.5" cy="96.8" r="5"/>
+<circle class="dot" cx="179.9" cy="422.3" r="5"/>
+<circle class="dot" cx="414.5" cy="137.9" r="5"/>
+<circle class="dot" cx="300.1" cy="302.9" r="5"/>
+</g>
+<g class="f f25">
+<path class="glass g0" d="M61.8 101.1L287.8 301.7L192.2 423.6Z"/>
+<path class="glass g0" d="M61.8 101.1L287.8 301.7L418.2 133.7Z"/>
+<path class="rib hid" d="M61.8 101.1L287.8 301.7"/>
+<path class="tube case c0" d="M287.8 301.7L240 262.5"/>
+<path class="tube t0" d="M287.8 301.7L240 262.5"/>
+<path class="tube case c1" d="M61.8 101.1L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M61.8 101.1L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M192.2 423.6L240 262.5M418.2 133.7L240 217.5"/>
+<path class="tube t2" d="M192.2 423.6L240 262.5M418.2 133.7L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M61.8 101.1L192.2 423.6L418.2 133.7Z"/>
+<path class="glass g2" d="M287.8 301.7L192.2 423.6L418.2 133.7Z"/>
+<path class="rib" d="M61.8 101.1L192.2 423.6M192.2 423.6L418.2 133.7M418.2 133.7L61.8 101.1M287.8 301.7L192.2 423.6M418.2 133.7L287.8 301.7"/>
+<circle class="dot" cx="61.8" cy="101.1" r="5"/>
+<circle class="dot" cx="192.2" cy="423.6" r="5"/>
+<circle class="dot" cx="418.2" cy="133.7" r="5"/>
+<circle class="dot" cx="287.8" cy="301.7" r="5"/>
+</g>
+<g class="f f26">
+<path class="glass g0" d="M58.9 105.3L275.2 300.7L204.8 424.6Z"/>
+<path class="glass g0" d="M58.9 105.3L275.2 300.7L421.1 129.4Z"/>
+<path class="glass g0" d="M275.2 300.7L204.8 424.6L421.1 129.4Z"/>
+<path class="rib hid" d="M58.9 105.3L275.2 300.7M275.2 300.7L204.8 424.6M275.2 300.7L421.1 129.4"/>
+<circle class="dot pale" cx="275.2" cy="300.7" r="5"/>
+<path class="tube case c0" d="M275.2 300.7L240 262.5"/>
+<path class="tube t0" d="M275.2 300.7L240 262.5"/>
+<path class="tube case c1" d="M58.9 105.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M58.9 105.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M204.8 424.6L240 262.5M421.1 129.4L240 217.5"/>
+<path class="tube t2" d="M204.8 424.6L240 262.5M421.1 129.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M58.9 105.3L204.8 424.6L421.1 129.4Z"/>
+<path class="rib" d="M58.9 105.3L204.8 424.6M204.8 424.6L421.1 129.4M421.1 129.4L58.9 105.3"/>
+<circle class="dot" cx="58.9" cy="105.3" r="5"/>
+<circle class="dot" cx="204.8" cy="424.6" r="5"/>
+<circle class="dot" cx="421.1" cy="129.4" r="5"/>
+</g>
+<g class="f f27">
+<path class="glass g0" d="M56.8 109.7L262.5 300L217.5 425.3Z"/>
+<path class="glass g0" d="M56.8 109.7L262.5 300L423.2 125.1Z"/>
+<path class="glass g0" d="M262.5 300L217.5 425.3L423.2 125.1Z"/>
+<path class="rib hid" d="M56.8 109.7L262.5 300M262.5 300L217.5 425.3M262.5 300L423.2 125.1"/>
+<circle class="dot pale" cx="262.5" cy="300" r="5"/>
+<path class="tube case c0" d="M262.5 300L240 262.5"/>
+<path class="tube t0" d="M262.5 300L240 262.5"/>
+<path class="tube case c1" d="M56.8 109.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M56.8 109.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M217.5 425.3L240 262.5M423.2 125.1L240 217.5"/>
+<path class="tube t2" d="M217.5 425.3L240 262.5M423.2 125.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M56.8 109.7L217.5 425.3L423.2 125.1Z"/>
+<path class="rib" d="M56.8 109.7L217.5 425.3M217.5 425.3L423.2 125.1M423.2 125.1L56.8 109.7"/>
+<circle class="dot" cx="56.8" cy="109.7" r="5"/>
+<circle class="dot" cx="217.5" cy="425.3" r="5"/>
+<circle class="dot" cx="423.2" cy="125.1" r="5"/>
+</g>
+<g class="f f28">
+<path class="glass g0" d="M55.7 114.1L249.7 299.6L230.3 425.6Z"/>
+<path class="glass g0" d="M55.7 114.1L249.7 299.6L424.3 120.7Z"/>
+<path class="glass g0" d="M249.7 299.6L230.3 425.6L424.3 120.7Z"/>
+<path class="rib hid" d="M55.7 114.1L249.7 299.6M249.7 299.6L230.3 425.6M249.7 299.6L424.3 120.7"/>
+<circle class="dot pale" cx="249.7" cy="299.6" r="5"/>
+<path class="tube case c0" d="M249.7 299.6L240 262.5"/>
+<path class="tube t0" d="M249.7 299.6L240 262.5"/>
+<path class="tube case c1" d="M55.7 114.1L240 217.5M424.3 120.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M55.7 114.1L240 217.5M424.3 120.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M230.3 425.6L240 262.5"/>
+<path class="tube t2" d="M230.3 425.6L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M55.7 114.1L230.3 425.6L424.3 120.7Z"/>
+<path class="rib" d="M55.7 114.1L230.3 425.6M230.3 425.6L424.3 120.7M424.3 120.7L55.7 114.1"/>
+<circle class="dot" cx="55.7" cy="114.1" r="5"/>
+<circle class="dot" cx="230.3" cy="425.6" r="5"/>
+<circle class="dot" cx="424.3" cy="120.7" r="5"/>
+</g>
+<g class="f f29">
+<path class="glass g0" d="M55.5 118.5L236.8 299.5L243.2 425.7Z"/>
+<path class="glass g0" d="M55.5 118.5L236.8 299.5L424.5 116.3Z"/>
+<path class="glass g0" d="M236.8 299.5L243.2 425.7L424.5 116.3Z"/>
+<path class="rib hid" d="M55.5 118.5L236.8 299.5M236.8 299.5L243.2 425.7M236.8 299.5L424.5 116.3"/>
+<circle class="dot pale" cx="236.8" cy="299.5" r="5"/>
+<path class="tube case c0" d="M236.8 299.5L240 262.5"/>
+<path class="tube t0" d="M236.8 299.5L240 262.5"/>
+<path class="tube case c1" d="M55.5 118.5L240 217.5M424.5 116.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M55.5 118.5L240 217.5M424.5 116.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M243.2 425.7L240 262.5"/>
+<path class="tube t2" d="M243.2 425.7L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M55.5 118.5L243.2 425.7L424.5 116.3Z"/>
+<path class="rib" d="M55.5 118.5L243.2 425.7M243.2 425.7L424.5 116.3M424.5 116.3L55.5 118.5"/>
+<circle class="dot" cx="55.5" cy="118.5" r="5"/>
+<circle class="dot" cx="243.2" cy="425.7" r="5"/>
+<circle class="dot" cx="424.5" cy="116.3" r="5"/>
+</g>
+<g class="f f30">
+<path class="glass g0" d="M56.2 122.9L223.9 299.7L256.1 425.5Z"/>
+<path class="glass g0" d="M56.2 122.9L223.9 299.7L423.8 111.9Z"/>
+<path class="glass g0" d="M223.9 299.7L256.1 425.5L423.8 111.9Z"/>
+<path class="rib hid" d="M56.2 122.9L223.9 299.7M223.9 299.7L256.1 425.5M223.9 299.7L423.8 111.9"/>
+<circle class="dot pale" cx="223.9" cy="299.7" r="5"/>
+<path class="tube case c0" d="M223.9 299.7L240 262.5"/>
+<path class="tube t0" d="M223.9 299.7L240 262.5"/>
+<path class="tube case c1" d="M56.2 122.9L240 217.5M423.8 111.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M56.2 122.9L240 217.5M423.8 111.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M256.1 425.5L240 262.5"/>
+<path class="tube t2" d="M256.1 425.5L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M56.2 122.9L256.1 425.5L423.8 111.9Z"/>
+<path class="rib" d="M56.2 122.9L256.1 425.5M256.1 425.5L423.8 111.9M423.8 111.9L56.2 122.9"/>
+<circle class="dot" cx="56.2" cy="122.9" r="5"/>
+<circle class="dot" cx="256.1" cy="425.5" r="5"/>
+<circle class="dot" cx="423.8" cy="111.9" r="5"/>
+</g>
+<g class="f f31">
+<path class="glass g0" d="M57.7 127.3L211.1 300.3L268.9 424.9Z"/>
+<path class="glass g0" d="M57.7 127.3L211.1 300.3L422.3 107.5Z"/>
+<path class="glass g0" d="M211.1 300.3L268.9 424.9L422.3 107.5Z"/>
+<path class="rib hid" d="M57.7 127.3L211.1 300.3M211.1 300.3L268.9 424.9M211.1 300.3L422.3 107.5"/>
+<circle class="dot pale" cx="211.1" cy="300.3" r="5"/>
+<path class="tube case c0" d="M211.1 300.3L240 262.5"/>
+<path class="tube t0" d="M211.1 300.3L240 262.5"/>
+<path class="tube case c1" d="M422.3 107.5L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M422.3 107.5L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M57.7 127.3L240 217.5M268.9 424.9L240 262.5"/>
+<path class="tube t2" d="M57.7 127.3L240 217.5M268.9 424.9L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M57.7 127.3L268.9 424.9L422.3 107.5Z"/>
+<path class="rib" d="M57.7 127.3L268.9 424.9M268.9 424.9L422.3 107.5M422.3 107.5L57.7 127.3"/>
+<circle class="dot" cx="57.7" cy="127.3" r="5"/>
+<circle class="dot" cx="268.9" cy="424.9" r="5"/>
+<circle class="dot" cx="422.3" cy="107.5" r="5"/>
+</g>
+<g class="f f32">
+<path class="glass g0" d="M60.2 131.6L198.5 301.1L281.5 424.1Z"/>
+<path class="glass g0" d="M60.2 131.6L198.5 301.1L419.8 103.2Z"/>
+<path class="glass g0" d="M198.5 301.1L281.5 424.1L419.8 103.2Z"/>
+<path class="rib hid" d="M60.2 131.6L198.5 301.1M198.5 301.1L281.5 424.1M198.5 301.1L419.8 103.2"/>
+<circle class="dot pale" cx="198.5" cy="301.1" r="5"/>
+<path class="tube case c0" d="M198.5 301.1L240 262.5"/>
+<path class="tube t0" d="M198.5 301.1L240 262.5"/>
+<path class="tube case c1" d="M419.8 103.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M419.8 103.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M60.2 131.6L240 217.5M281.5 424.1L240 262.5"/>
+<path class="tube t2" d="M60.2 131.6L240 217.5M281.5 424.1L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M60.2 131.6L281.5 424.1L419.8 103.2Z"/>
+<path class="rib" d="M60.2 131.6L281.5 424.1M281.5 424.1L419.8 103.2M419.8 103.2L60.2 131.6"/>
+<circle class="dot" cx="60.2" cy="131.6" r="5"/>
+<circle class="dot" cx="281.5" cy="424.1" r="5"/>
+<circle class="dot" cx="419.8" cy="103.2" r="5"/>
+</g>
+<g class="f f33">
+<path class="glass g0" d="M63.5 135.8L186 302.3L416.5 98.9Z"/>
+<path class="glass g0" d="M186 302.3L294 423L416.5 98.9Z"/>
+<path class="rib hid" d="M186 302.3L416.5 98.9"/>
+<path class="tube case c0" d="M186 302.3L240 262.5"/>
+<path class="tube t0" d="M186 302.3L240 262.5"/>
+<path class="tube case c1" d="M416.5 98.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M416.5 98.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M63.5 135.8L240 217.5M294 423L240 262.5"/>
+<path class="tube t2" d="M63.5 135.8L240 217.5M294 423L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M63.5 135.8L186 302.3L294 423Z"/>
+<path class="glass g1" d="M63.5 135.8L294 423L416.5 98.9Z"/>
+<path class="rib" d="M63.5 135.8L186 302.3M186 302.3L294 423M294 423L63.5 135.8M294 423L416.5 98.9M416.5 98.9L63.5 135.8"/>
+<circle class="dot" cx="63.5" cy="135.8" r="5"/>
+<circle class="dot" cx="186" cy="302.3" r="5"/>
+<circle class="dot" cx="294" cy="423" r="5"/>
+<circle class="dot" cx="416.5" cy="98.9" r="5"/>
+</g>
+<g class="f f34">
+<path class="glass g0" d="M67.7 140L173.9 303.7L412.3 94.8Z"/>
+<path class="glass g0" d="M173.9 303.7L306.1 421.5L412.3 94.8Z"/>
+<path class="rib hid" d="M173.9 303.7L412.3 94.8"/>
+<path class="tube case c0" d="M173.9 303.7L240 262.5"/>
+<path class="tube t0" d="M173.9 303.7L240 262.5"/>
+<path class="tube case c1" d="M412.3 94.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M412.3 94.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M67.7 140L240 217.5M306.1 421.5L240 262.5"/>
+<path class="tube t2" d="M67.7 140L240 217.5M306.1 421.5L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M67.7 140L173.9 303.7L306.1 421.5Z"/>
+<path class="glass g1" d="M67.7 140L306.1 421.5L412.3 94.8Z"/>
+<path class="rib" d="M67.7 140L173.9 303.7M173.9 303.7L306.1 421.5M306.1 421.5L67.7 140M306.1 421.5L412.3 94.8M412.3 94.8L67.7 140"/>
+<circle class="dot" cx="67.7" cy="140" r="5"/>
+<circle class="dot" cx="173.9" cy="303.7" r="5"/>
+<circle class="dot" cx="306.1" cy="421.5" r="5"/>
+<circle class="dot" cx="412.3" cy="94.8" r="5"/>
+</g>
+<g class="f f35">
+<path class="glass g0" d="M72.8 144.1L162 305.4L407.2 90.7Z"/>
+<path class="glass g0" d="M162 305.4L318 419.8L407.2 90.7Z"/>
+<path class="rib hid" d="M162 305.4L407.2 90.7"/>
+<path class="tube case c0" d="M162 305.4L240 262.5"/>
+<path class="tube t0" d="M162 305.4L240 262.5"/>
+<path class="tube case c1" d="M407.2 90.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M407.2 90.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M72.8 144.1L240 217.5M318 419.8L240 262.5"/>
+<path class="tube t2" d="M72.8 144.1L240 217.5M318 419.8L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M72.8 144.1L162 305.4L318 419.8Z"/>
+<path class="glass g1" d="M72.8 144.1L318 419.8L407.2 90.7Z"/>
+<path class="rib" d="M72.8 144.1L162 305.4M162 305.4L318 419.8M318 419.8L72.8 144.1M318 419.8L407.2 90.7M407.2 90.7L72.8 144.1"/>
+<circle class="dot" cx="72.8" cy="144.1" r="5"/>
+<circle class="dot" cx="162" cy="305.4" r="5"/>
+<circle class="dot" cx="318" cy="419.8" r="5"/>
+<circle class="dot" cx="407.2" cy="90.7" r="5"/>
+</g>
+<g class="f f36">
+<path class="glass g0" d="M78.6 148L150.5 307.4L401.4 86.8Z"/>
+<path class="glass g0" d="M150.5 307.4L329.5 417.8L401.4 86.8Z"/>
+<path class="rib hid" d="M150.5 307.4L401.4 86.8"/>
+<path class="tube case c0" d="M150.5 307.4L240 262.5"/>
+<path class="tube t0" d="M150.5 307.4L240 262.5"/>
+<path class="tube case c1" d="M401.4 86.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M401.4 86.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M78.6 148L240 217.5M329.5 417.8L240 262.5"/>
+<path class="tube t2" d="M78.6 148L240 217.5M329.5 417.8L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M78.6 148L150.5 307.4L329.5 417.8Z"/>
+<path class="glass g1" d="M78.6 148L329.5 417.8L401.4 86.8Z"/>
+<path class="rib" d="M78.6 148L150.5 307.4M150.5 307.4L329.5 417.8M329.5 417.8L78.6 148M329.5 417.8L401.4 86.8M401.4 86.8L78.6 148"/>
+<circle class="dot" cx="78.6" cy="148" r="5"/>
+<circle class="dot" cx="150.5" cy="307.4" r="5"/>
+<circle class="dot" cx="329.5" cy="417.8" r="5"/>
+<circle class="dot" cx="401.4" cy="86.8" r="5"/>
+</g>
+<g class="f f37">
+<path class="glass g0" d="M85.2 151.8L139.5 309.7L394.8 83Z"/>
+<path class="glass g0" d="M139.5 309.7L340.5 415.5L394.8 83Z"/>
+<path class="rib hid" d="M139.5 309.7L394.8 83"/>
+<path class="tube case c0" d="M139.5 309.7L240 262.5"/>
+<path class="tube t0" d="M139.5 309.7L240 262.5"/>
+<path class="tube case c1" d="M394.8 83L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M394.8 83L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M85.2 151.8L240 217.5M340.5 415.5L240 262.5"/>
+<path class="tube t2" d="M85.2 151.8L240 217.5M340.5 415.5L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M85.2 151.8L139.5 309.7L340.5 415.5Z"/>
+<path class="glass g1" d="M85.2 151.8L340.5 415.5L394.8 83Z"/>
+<path class="rib" d="M85.2 151.8L139.5 309.7M139.5 309.7L340.5 415.5M340.5 415.5L85.2 151.8M340.5 415.5L394.8 83M394.8 83L85.2 151.8"/>
+<circle class="dot" cx="85.2" cy="151.8" r="5"/>
+<circle class="dot" cx="139.5" cy="309.7" r="5"/>
+<circle class="dot" cx="340.5" cy="415.5" r="5"/>
+<circle class="dot" cx="394.8" cy="83" r="5"/>
+</g>
+<g class="f f38">
+<path class="glass g0" d="M92.6 155.4L128.9 312.2L387.4 79.4Z"/>
+<path class="glass g0" d="M128.9 312.2L351.1 413L387.4 79.4Z"/>
+<path class="rib hid" d="M128.9 312.2L387.4 79.4"/>
+<path class="tube case c0" d="M128.9 312.2L240 262.5"/>
+<path class="tube t0" d="M128.9 312.2L240 262.5"/>
+<path class="tube case c1" d="M387.4 79.4L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M387.4 79.4L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M92.6 155.4L240 217.5M351.1 413L240 262.5"/>
+<path class="tube t2" d="M92.6 155.4L240 217.5M351.1 413L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M92.6 155.4L128.9 312.2L351.1 413Z"/>
+<path class="glass g1" d="M92.6 155.4L351.1 413L387.4 79.4Z"/>
+<path class="rib" d="M92.6 155.4L128.9 312.2M128.9 312.2L351.1 413M351.1 413L92.6 155.4M351.1 413L387.4 79.4M387.4 79.4L92.6 155.4"/>
+<circle class="dot" cx="92.6" cy="155.4" r="5"/>
+<circle class="dot" cx="128.9" cy="312.2" r="5"/>
+<circle class="dot" cx="351.1" cy="413" r="5"/>
+<circle class="dot" cx="387.4" cy="79.4" r="5"/>
+</g>
+<g class="f f39">
+<path class="glass g0" d="M100.7 158.8L118.9 315L379.3 76Z"/>
+<path class="glass g0" d="M118.9 315L361.1 410.2L379.3 76Z"/>
+<path class="rib hid" d="M118.9 315L379.3 76"/>
+<path class="tube case c0" d="M118.9 315L240 262.5"/>
+<path class="tube t0" d="M118.9 315L240 262.5"/>
+<path class="tube case c1" d="M379.3 76L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M379.3 76L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M100.7 158.8L240 217.5M361.1 410.2L240 262.5"/>
+<path class="tube t2" d="M100.7 158.8L240 217.5M361.1 410.2L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M100.7 158.8L118.9 315L361.1 410.2Z"/>
+<path class="glass g1" d="M100.7 158.8L361.1 410.2L379.3 76Z"/>
+<path class="rib" d="M100.7 158.8L118.9 315M118.9 315L361.1 410.2M361.1 410.2L100.7 158.8M361.1 410.2L379.3 76M379.3 76L100.7 158.8"/>
+<circle class="dot" cx="100.7" cy="158.8" r="5"/>
+<circle class="dot" cx="118.9" cy="315" r="5"/>
+<circle class="dot" cx="361.1" cy="410.2" r="5"/>
+<circle class="dot" cx="379.3" cy="76" r="5"/>
+</g>
+<g class="f f40">
+<path class="glass g0" d="M109.5 162L109.5 318L370.5 72.8Z"/>
+<path class="glass g0" d="M109.5 318L370.5 407.2L370.5 72.8Z"/>
+<path class="rib hid" d="M109.5 318L370.5 72.8"/>
+<path class="tube case c0" d="M109.5 318L240 262.5"/>
+<path class="tube t0" d="M109.5 318L240 262.5"/>
+<path class="tube case c1" d="M370.5 407.2L240 262.5M370.5 72.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M370.5 407.2L240 262.5M370.5 72.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M109.5 162L240 217.5"/>
+<path class="tube t2" d="M109.5 162L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M109.5 162L109.5 318L370.5 407.2Z"/>
+<path class="glass g1" d="M109.5 162L370.5 407.2L370.5 72.8Z"/>
+<path class="rib" d="M109.5 162L109.5 318M109.5 318L370.5 407.2M370.5 407.2L109.5 162M370.5 407.2L370.5 72.8M370.5 72.8L109.5 162"/>
+<circle class="dot" cx="109.5" cy="162" r="5"/>
+<circle class="dot" cx="109.5" cy="318" r="5"/>
+<circle class="dot" cx="370.5" cy="407.2" r="5"/>
+<circle class="dot" cx="370.5" cy="72.8" r="5"/>
+</g>
+<g class="f f41">
+<path class="glass g0" d="M118.9 165L100.7 321.2L361.1 69.8Z"/>
+<path class="glass g0" d="M100.7 321.2L379.3 404L361.1 69.8Z"/>
+<path class="rib hid" d="M100.7 321.2L361.1 69.8"/>
+<path class="tube case c0" d="M100.7 321.2L240 262.5M361.1 69.8L240 217.5"/>
+<path class="tube t0" d="M100.7 321.2L240 262.5M361.1 69.8L240 217.5"/>
+<path class="tube case c1" d="M379.3 404L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M379.3 404L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M118.9 165L240 217.5"/>
+<path class="tube t2" d="M118.9 165L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M118.9 165L100.7 321.2L379.3 404Z"/>
+<path class="glass g1" d="M118.9 165L379.3 404L361.1 69.8Z"/>
+<path class="rib" d="M118.9 165L100.7 321.2M100.7 321.2L379.3 404M379.3 404L118.9 165M379.3 404L361.1 69.8M361.1 69.8L118.9 165"/>
+<circle class="dot" cx="118.9" cy="165" r="5"/>
+<circle class="dot" cx="100.7" cy="321.2" r="5"/>
+<circle class="dot" cx="379.3" cy="404" r="5"/>
+<circle class="dot" cx="361.1" cy="69.8" r="5"/>
+</g>
+<g class="f f42">
+<path class="glass g0" d="M128.9 167.8L92.6 324.6L351.1 67Z"/>
+<path class="glass g0" d="M92.6 324.6L387.4 400.6L351.1 67Z"/>
+<path class="rib hid" d="M92.6 324.6L351.1 67"/>
+<path class="tube case c0" d="M92.6 324.6L240 262.5M351.1 67L240 217.5"/>
+<path class="tube t0" d="M92.6 324.6L240 262.5M351.1 67L240 217.5"/>
+<path class="tube case c1" d="M387.4 400.6L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M387.4 400.6L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M128.9 167.8L240 217.5"/>
+<path class="tube t2" d="M128.9 167.8L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M128.9 167.8L92.6 324.6L387.4 400.6Z"/>
+<path class="glass g1" d="M128.9 167.8L387.4 400.6L351.1 67Z"/>
+<path class="rib" d="M128.9 167.8L92.6 324.6M92.6 324.6L387.4 400.6M387.4 400.6L128.9 167.8M387.4 400.6L351.1 67M351.1 67L128.9 167.8"/>
+<circle class="dot" cx="128.9" cy="167.8" r="5"/>
+<circle class="dot" cx="92.6" cy="324.6" r="5"/>
+<circle class="dot" cx="387.4" cy="400.6" r="5"/>
+<circle class="dot" cx="351.1" cy="67" r="5"/>
+</g>
+<g class="f f43">
+<path class="glass g0" d="M139.5 170.3L85.2 328.2L340.5 64.5Z"/>
+<path class="glass g0" d="M85.2 328.2L394.8 397L340.5 64.5Z"/>
+<path class="rib hid" d="M85.2 328.2L340.5 64.5"/>
+<path class="tube case c0" d="M85.2 328.2L240 262.5M340.5 64.5L240 217.5"/>
+<path class="tube t0" d="M85.2 328.2L240 262.5M340.5 64.5L240 217.5"/>
+<path class="tube case c1" d="M394.8 397L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M394.8 397L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M139.5 170.3L240 217.5"/>
+<path class="tube t2" d="M139.5 170.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M139.5 170.3L85.2 328.2L394.8 397Z"/>
+<path class="glass g2" d="M139.5 170.3L394.8 397L340.5 64.5Z"/>
+<path class="rib" d="M139.5 170.3L85.2 328.2M85.2 328.2L394.8 397M394.8 397L139.5 170.3M394.8 397L340.5 64.5M340.5 64.5L139.5 170.3"/>
+<circle class="dot" cx="139.5" cy="170.3" r="5"/>
+<circle class="dot" cx="85.2" cy="328.2" r="5"/>
+<circle class="dot" cx="394.8" cy="397" r="5"/>
+<circle class="dot" cx="340.5" cy="64.5" r="5"/>
+</g>
+<g class="f f44">
+<path class="glass g0" d="M150.5 172.6L78.6 332L329.5 62.2Z"/>
+<path class="glass g0" d="M78.6 332L401.4 393.2L329.5 62.2Z"/>
+<path class="rib hid" d="M78.6 332L329.5 62.2"/>
+<path class="tube case c0" d="M78.6 332L240 262.5M329.5 62.2L240 217.5"/>
+<path class="tube t0" d="M78.6 332L240 262.5M329.5 62.2L240 217.5"/>
+<path class="tube case c1" d="M401.4 393.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M401.4 393.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M150.5 172.6L240 217.5"/>
+<path class="tube t2" d="M150.5 172.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M150.5 172.6L78.6 332L401.4 393.2Z"/>
+<path class="glass g2" d="M150.5 172.6L401.4 393.2L329.5 62.2Z"/>
+<path class="rib" d="M150.5 172.6L78.6 332M78.6 332L401.4 393.2M401.4 393.2L150.5 172.6M401.4 393.2L329.5 62.2M329.5 62.2L150.5 172.6"/>
+<circle class="dot" cx="150.5" cy="172.6" r="5"/>
+<circle class="dot" cx="78.6" cy="332" r="5"/>
+<circle class="dot" cx="401.4" cy="393.2" r="5"/>
+<circle class="dot" cx="329.5" cy="62.2" r="5"/>
+</g>
+<g class="f f45">
+<path class="glass g0" d="M162 174.6L72.8 335.9L318 60.2Z"/>
+<path class="glass g0" d="M72.8 335.9L407.2 389.3L318 60.2Z"/>
+<path class="rib hid" d="M72.8 335.9L318 60.2"/>
+<path class="tube case c0" d="M72.8 335.9L240 262.5M318 60.2L240 217.5"/>
+<path class="tube t0" d="M72.8 335.9L240 262.5M318 60.2L240 217.5"/>
+<path class="tube case c1" d="M407.2 389.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M407.2 389.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M162 174.6L240 217.5"/>
+<path class="tube t2" d="M162 174.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M162 174.6L72.8 335.9L407.2 389.3Z"/>
+<path class="glass g2" d="M162 174.6L407.2 389.3L318 60.2Z"/>
+<path class="rib" d="M162 174.6L72.8 335.9M72.8 335.9L407.2 389.3M407.2 389.3L162 174.6M407.2 389.3L318 60.2M318 60.2L162 174.6"/>
+<circle class="dot" cx="162" cy="174.6" r="5"/>
+<circle class="dot" cx="72.8" cy="335.9" r="5"/>
+<circle class="dot" cx="407.2" cy="389.3" r="5"/>
+<circle class="dot" cx="318" cy="60.2" r="5"/>
+</g>
+<g class="f f46">
+<path class="glass g0" d="M173.9 176.3L67.7 340L306.1 58.5Z"/>
+<path class="glass g0" d="M67.7 340L412.3 385.2L306.1 58.5Z"/>
+<path class="rib hid" d="M67.7 340L306.1 58.5"/>
+<path class="tube case c0" d="M67.7 340L240 262.5M306.1 58.5L240 217.5"/>
+<path class="tube t0" d="M67.7 340L240 262.5M306.1 58.5L240 217.5"/>
+<path class="tube case c1" d="M412.3 385.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M412.3 385.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M173.9 176.3L240 217.5"/>
+<path class="tube t2" d="M173.9 176.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M173.9 176.3L67.7 340L412.3 385.2Z"/>
+<path class="glass g2" d="M173.9 176.3L412.3 385.2L306.1 58.5Z"/>
+<path class="rib" d="M173.9 176.3L67.7 340M67.7 340L412.3 385.2M412.3 385.2L173.9 176.3M412.3 385.2L306.1 58.5M306.1 58.5L173.9 176.3"/>
+<circle class="dot" cx="173.9" cy="176.3" r="5"/>
+<circle class="dot" cx="67.7" cy="340" r="5"/>
+<circle class="dot" cx="412.3" cy="385.2" r="5"/>
+<circle class="dot" cx="306.1" cy="58.5" r="5"/>
+</g>
+<g class="f f47">
+<path class="glass g0" d="M186 177.7L63.5 344.2L294 57Z"/>
+<path class="glass g0" d="M63.5 344.2L416.5 381.1L294 57Z"/>
+<path class="rib hid" d="M63.5 344.2L294 57"/>
+<path class="tube case c0" d="M63.5 344.2L240 262.5M294 57L240 217.5"/>
+<path class="tube t0" d="M63.5 344.2L240 262.5M294 57L240 217.5"/>
+<path class="tube case c1" d="M416.5 381.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M416.5 381.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M186 177.7L240 217.5"/>
+<path class="tube t2" d="M186 177.7L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M186 177.7L63.5 344.2L416.5 381.1Z"/>
+<path class="glass g2" d="M186 177.7L416.5 381.1L294 57Z"/>
+<path class="rib" d="M186 177.7L63.5 344.2M63.5 344.2L416.5 381.1M416.5 381.1L186 177.7M416.5 381.1L294 57M294 57L186 177.7"/>
+<circle class="dot" cx="186" cy="177.7" r="5"/>
+<circle class="dot" cx="63.5" cy="344.2" r="5"/>
+<circle class="dot" cx="416.5" cy="381.1" r="5"/>
+<circle class="dot" cx="294" cy="57" r="5"/>
+</g>
+<g class="f f48">
+<path class="glass g0" d="M60.2 348.4L419.8 376.8L281.5 55.9Z"/>
+<path class="tube case c0" d="M60.2 348.4L240 262.5M281.5 55.9L240 217.5"/>
+<path class="tube t0" d="M60.2 348.4L240 262.5M281.5 55.9L240 217.5"/>
+<path class="tube case c1" d="M419.8 376.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M419.8 376.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M198.5 178.9L240 217.5"/>
+<path class="tube t2" d="M198.5 178.9L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M198.5 178.9L60.2 348.4L419.8 376.8Z"/>
+<path class="glass g0" d="M198.5 178.9L60.2 348.4L281.5 55.9Z"/>
+<path class="glass g2" d="M198.5 178.9L419.8 376.8L281.5 55.9Z"/>
+<path class="rib" d="M198.5 178.9L60.2 348.4M60.2 348.4L419.8 376.8M419.8 376.8L198.5 178.9M60.2 348.4L281.5 55.9M281.5 55.9L198.5 178.9M419.8 376.8L281.5 55.9"/>
+<circle class="dot" cx="198.5" cy="178.9" r="5"/>
+<circle class="dot" cx="60.2" cy="348.4" r="5"/>
+<circle class="dot" cx="419.8" cy="376.8" r="5"/>
+<circle class="dot" cx="281.5" cy="55.9" r="5"/>
+</g>
+<g class="f f49">
+<path class="glass g0" d="M57.7 352.7L422.3 372.5L268.9 55.1Z"/>
+<path class="tube case c0" d="M57.7 352.7L240 262.5M268.9 55.1L240 217.5"/>
+<path class="tube t0" d="M57.7 352.7L240 262.5M268.9 55.1L240 217.5"/>
+<path class="tube case c1" d="M422.3 372.5L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M422.3 372.5L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M211.1 179.7L240 217.5"/>
+<path class="tube t2" d="M211.1 179.7L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M211.1 179.7L57.7 352.7L422.3 372.5Z"/>
+<path class="glass g0" d="M211.1 179.7L57.7 352.7L268.9 55.1Z"/>
+<path class="glass g2" d="M211.1 179.7L422.3 372.5L268.9 55.1Z"/>
+<path class="rib" d="M211.1 179.7L57.7 352.7M57.7 352.7L422.3 372.5M422.3 372.5L211.1 179.7M57.7 352.7L268.9 55.1M268.9 55.1L211.1 179.7M422.3 372.5L268.9 55.1"/>
+<circle class="dot" cx="211.1" cy="179.7" r="5"/>
+<circle class="dot" cx="57.7" cy="352.7" r="5"/>
+<circle class="dot" cx="422.3" cy="372.5" r="5"/>
+<circle class="dot" cx="268.9" cy="55.1" r="5"/>
+</g>
+<g class="f f50">
+<path class="glass g0" d="M56.2 357.1L423.8 368.1L256.1 54.5Z"/>
+<path class="tube case c0" d="M256.1 54.5L240 217.5"/>
+<path class="tube t0" d="M256.1 54.5L240 217.5"/>
+<path class="tube case c1" d="M56.2 357.1L240 262.5M423.8 368.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M56.2 357.1L240 262.5M423.8 368.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M223.9 180.3L240 217.5"/>
+<path class="tube t2" d="M223.9 180.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M223.9 180.3L56.2 357.1L423.8 368.1Z"/>
+<path class="glass g0" d="M223.9 180.3L56.2 357.1L256.1 54.5Z"/>
+<path class="glass g2" d="M223.9 180.3L423.8 368.1L256.1 54.5Z"/>
+<path class="rib" d="M223.9 180.3L56.2 357.1M56.2 357.1L423.8 368.1M423.8 368.1L223.9 180.3M56.2 357.1L256.1 54.5M256.1 54.5L223.9 180.3M423.8 368.1L256.1 54.5"/>
+<circle class="dot" cx="223.9" cy="180.3" r="5"/>
+<circle class="dot" cx="56.2" cy="357.1" r="5"/>
+<circle class="dot" cx="423.8" cy="368.1" r="5"/>
+<circle class="dot" cx="256.1" cy="54.5" r="5"/>
+</g>
+<g class="f f51">
+<path class="glass g0" d="M55.5 361.5L424.5 363.7L243.2 54.3Z"/>
+<path class="tube case c0" d="M243.2 54.3L240 217.5"/>
+<path class="tube t0" d="M243.2 54.3L240 217.5"/>
+<path class="tube case c1" d="M55.5 361.5L240 262.5M424.5 363.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M55.5 361.5L240 262.5M424.5 363.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M236.8 180.5L240 217.5"/>
+<path class="tube t2" d="M236.8 180.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M236.8 180.5L55.5 361.5L424.5 363.7Z"/>
+<path class="glass g0" d="M236.8 180.5L55.5 361.5L243.2 54.3Z"/>
+<path class="glass g2" d="M236.8 180.5L424.5 363.7L243.2 54.3Z"/>
+<path class="rib" d="M236.8 180.5L55.5 361.5M55.5 361.5L424.5 363.7M424.5 363.7L236.8 180.5M55.5 361.5L243.2 54.3M243.2 54.3L236.8 180.5M424.5 363.7L243.2 54.3"/>
+<circle class="dot" cx="236.8" cy="180.5" r="5"/>
+<circle class="dot" cx="55.5" cy="361.5" r="5"/>
+<circle class="dot" cx="424.5" cy="363.7" r="5"/>
+<circle class="dot" cx="243.2" cy="54.3" r="5"/>
+</g>
+<g class="f f52">
+<path class="glass g0" d="M55.7 365.9L424.3 359.3L230.3 54.4Z"/>
+<path class="tube case c0" d="M230.3 54.4L240 217.5"/>
+<path class="tube t0" d="M230.3 54.4L240 217.5"/>
+<path class="tube case c1" d="M55.7 365.9L240 262.5M424.3 359.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M55.7 365.9L240 262.5M424.3 359.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M249.7 180.4L240 217.5"/>
+<path class="tube t2" d="M249.7 180.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M249.7 180.4L55.7 365.9L424.3 359.3Z"/>
+<path class="glass g0" d="M249.7 180.4L55.7 365.9L230.3 54.4Z"/>
+<path class="glass g2" d="M249.7 180.4L424.3 359.3L230.3 54.4Z"/>
+<path class="rib" d="M249.7 180.4L55.7 365.9M55.7 365.9L424.3 359.3M424.3 359.3L249.7 180.4M55.7 365.9L230.3 54.4M230.3 54.4L249.7 180.4M424.3 359.3L230.3 54.4"/>
+<circle class="dot" cx="249.7" cy="180.4" r="5"/>
+<circle class="dot" cx="55.7" cy="365.9" r="5"/>
+<circle class="dot" cx="424.3" cy="359.3" r="5"/>
+<circle class="dot" cx="230.3" cy="54.4" r="5"/>
+</g>
+<g class="f f53">
+<path class="glass g0" d="M56.8 370.3L423.2 354.9L217.5 54.7Z"/>
+<path class="tube case c0" d="M423.2 354.9L240 262.5M217.5 54.7L240 217.5"/>
+<path class="tube t0" d="M423.2 354.9L240 262.5M217.5 54.7L240 217.5"/>
+<path class="tube case c1" d="M56.8 370.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M56.8 370.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M262.5 180L240 217.5"/>
+<path class="tube t2" d="M262.5 180L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M262.5 180L56.8 370.3L423.2 354.9Z"/>
+<path class="glass g0" d="M262.5 180L56.8 370.3L217.5 54.7Z"/>
+<path class="glass g2" d="M262.5 180L423.2 354.9L217.5 54.7Z"/>
+<path class="rib" d="M262.5 180L56.8 370.3M56.8 370.3L423.2 354.9M423.2 354.9L262.5 180M56.8 370.3L217.5 54.7M217.5 54.7L262.5 180M423.2 354.9L217.5 54.7"/>
+<circle class="dot" cx="262.5" cy="180" r="5"/>
+<circle class="dot" cx="56.8" cy="370.3" r="5"/>
+<circle class="dot" cx="423.2" cy="354.9" r="5"/>
+<circle class="dot" cx="217.5" cy="54.7" r="5"/>
+</g>
+<g class="f f54">
+<path class="glass g0" d="M58.9 374.7L421.1 350.6L204.8 55.4Z"/>
+<path class="tube case c0" d="M421.1 350.6L240 262.5M204.8 55.4L240 217.5"/>
+<path class="tube t0" d="M421.1 350.6L240 262.5M204.8 55.4L240 217.5"/>
+<path class="tube case c1" d="M58.9 374.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M58.9 374.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M275.2 179.3L240 217.5"/>
+<path class="tube t2" d="M275.2 179.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M275.2 179.3L58.9 374.7L421.1 350.6Z"/>
+<path class="glass g0" d="M275.2 179.3L58.9 374.7L204.8 55.4Z"/>
+<path class="glass g2" d="M275.2 179.3L421.1 350.6L204.8 55.4Z"/>
+<path class="rib" d="M275.2 179.3L58.9 374.7M58.9 374.7L421.1 350.6M421.1 350.6L275.2 179.3M58.9 374.7L204.8 55.4M204.8 55.4L275.2 179.3M421.1 350.6L204.8 55.4"/>
+<circle class="dot" cx="275.2" cy="179.3" r="5"/>
+<circle class="dot" cx="58.9" cy="374.7" r="5"/>
+<circle class="dot" cx="421.1" cy="350.6" r="5"/>
+<circle class="dot" cx="204.8" cy="55.4" r="5"/>
+</g>
+<g class="f f55">
+<path class="glass g0" d="M287.8 178.3L418.2 346.3L192.2 56.4Z"/>
+<path class="glass g0" d="M61.8 378.9L418.2 346.3L192.2 56.4Z"/>
+<path class="rib hid" d="M418.2 346.3L192.2 56.4"/>
+<path class="tube case c0" d="M418.2 346.3L240 262.5M192.2 56.4L240 217.5"/>
+<path class="tube t0" d="M418.2 346.3L240 262.5M192.2 56.4L240 217.5"/>
+<path class="tube case c1" d="M61.8 378.9L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M61.8 378.9L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M287.8 178.3L240 217.5"/>
+<path class="tube t2" d="M287.8 178.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M287.8 178.3L61.8 378.9L418.2 346.3Z"/>
+<path class="glass g0" d="M287.8 178.3L61.8 378.9L192.2 56.4Z"/>
+<path class="rib" d="M287.8 178.3L61.8 378.9M61.8 378.9L418.2 346.3M418.2 346.3L287.8 178.3M61.8 378.9L192.2 56.4M192.2 56.4L287.8 178.3"/>
+<circle class="dot" cx="287.8" cy="178.3" r="5"/>
+<circle class="dot" cx="61.8" cy="378.9" r="5"/>
+<circle class="dot" cx="418.2" cy="346.3" r="5"/>
+<circle class="dot" cx="192.2" cy="56.4" r="5"/>
+</g>
+<g class="f f56">
+<path class="glass g0" d="M300.1 177.1L414.5 342.1L179.9 57.7Z"/>
+<path class="glass g0" d="M65.5 383.2L414.5 342.1L179.9 57.7Z"/>
+<path class="rib hid" d="M414.5 342.1L179.9 57.7"/>
+<path class="tube case c0" d="M414.5 342.1L240 262.5M179.9 57.7L240 217.5"/>
+<path class="tube t0" d="M414.5 342.1L240 262.5M179.9 57.7L240 217.5"/>
+<path class="tube case c1" d="M65.5 383.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M65.5 383.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M300.1 177.1L240 217.5"/>
+<path class="tube t2" d="M300.1 177.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M300.1 177.1L65.5 383.2L414.5 342.1Z"/>
+<path class="glass g0" d="M300.1 177.1L65.5 383.2L179.9 57.7Z"/>
+<path class="rib" d="M300.1 177.1L65.5 383.2M65.5 383.2L414.5 342.1M414.5 342.1L300.1 177.1M65.5 383.2L179.9 57.7M179.9 57.7L300.1 177.1"/>
+<circle class="dot" cx="300.1" cy="177.1" r="5"/>
+<circle class="dot" cx="65.5" cy="383.2" r="5"/>
+<circle class="dot" cx="414.5" cy="342.1" r="5"/>
+<circle class="dot" cx="179.9" cy="57.7" r="5"/>
+</g>
+<g class="f f57">
+<path class="glass g0" d="M312.1 175.5L409.9 338L167.9 59.3Z"/>
+<path class="glass g0" d="M70.1 387.3L409.9 338L167.9 59.3Z"/>
+<path class="rib hid" d="M409.9 338L167.9 59.3"/>
+<path class="tube case c0" d="M409.9 338L240 262.5M167.9 59.3L240 217.5"/>
+<path class="tube t0" d="M409.9 338L240 262.5M167.9 59.3L240 217.5"/>
+<path class="tube case c1" d="M70.1 387.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M70.1 387.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M312.1 175.5L240 217.5"/>
+<path class="tube t2" d="M312.1 175.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M312.1 175.5L70.1 387.3L409.9 338Z"/>
+<path class="glass g0" d="M312.1 175.5L70.1 387.3L167.9 59.3Z"/>
+<path class="rib" d="M312.1 175.5L70.1 387.3M70.1 387.3L409.9 338M409.9 338L312.1 175.5M70.1 387.3L167.9 59.3M167.9 59.3L312.1 175.5"/>
+<circle class="dot" cx="312.1" cy="175.5" r="5"/>
+<circle class="dot" cx="70.1" cy="387.3" r="5"/>
+<circle class="dot" cx="409.9" cy="338" r="5"/>
+<circle class="dot" cx="167.9" cy="59.3" r="5"/>
+</g>
+<g class="f f58">
+<path class="glass g0" d="M323.8 173.6L404.4 334L156.2 61.2Z"/>
+<path class="glass g0" d="M75.6 391.3L404.4 334L156.2 61.2Z"/>
+<path class="rib hid" d="M404.4 334L156.2 61.2"/>
+<path class="tube case c0" d="M404.4 334L240 262.5M156.2 61.2L240 217.5"/>
+<path class="tube t0" d="M404.4 334L240 262.5M156.2 61.2L240 217.5"/>
+<path class="tube case c1" d="M75.6 391.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M75.6 391.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M323.8 173.6L240 217.5"/>
+<path class="tube t2" d="M323.8 173.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M323.8 173.6L75.6 391.3L404.4 334Z"/>
+<path class="glass g0" d="M323.8 173.6L75.6 391.3L156.2 61.2Z"/>
+<path class="rib" d="M323.8 173.6L75.6 391.3M75.6 391.3L404.4 334M404.4 334L323.8 173.6M75.6 391.3L156.2 61.2M156.2 61.2L323.8 173.6"/>
+<circle class="dot" cx="323.8" cy="173.6" r="5"/>
+<circle class="dot" cx="75.6" cy="391.3" r="5"/>
+<circle class="dot" cx="404.4" cy="334" r="5"/>
+<circle class="dot" cx="156.2" cy="61.2" r="5"/>
+</g>
+<g class="f f59">
+<path class="glass g0" d="M335 171.5L398.2 330.1L145 63.3Z"/>
+<path class="glass g0" d="M81.8 395.1L398.2 330.1L145 63.3Z"/>
+<path class="rib hid" d="M398.2 330.1L145 63.3"/>
+<path class="tube case c0" d="M398.2 330.1L240 262.5M145 63.3L240 217.5"/>
+<path class="tube t0" d="M398.2 330.1L240 262.5M145 63.3L240 217.5"/>
+<path class="tube case c1" d="M81.8 395.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M81.8 395.1L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M335 171.5L240 217.5"/>
+<path class="tube t2" d="M335 171.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M335 171.5L81.8 395.1L398.2 330.1Z"/>
+<path class="glass g0" d="M335 171.5L81.8 395.1L145 63.3Z"/>
+<path class="rib" d="M335 171.5L81.8 395.1M81.8 395.1L398.2 330.1M398.2 330.1L335 171.5M81.8 395.1L145 63.3M145 63.3L335 171.5"/>
+<circle class="dot" cx="335" cy="171.5" r="5"/>
+<circle class="dot" cx="81.8" cy="395.1" r="5"/>
+<circle class="dot" cx="398.2" cy="330.1" r="5"/>
+<circle class="dot" cx="145" cy="63.3" r="5"/>
+</g>
+<g class="f f60">
+<path class="glass g0" d="M345.8 169.1L391.2 326.4L134.2 65.7Z"/>
+<path class="glass g0" d="M88.8 398.8L391.2 326.4L134.2 65.7Z"/>
+<path class="rib hid" d="M391.2 326.4L134.2 65.7"/>
+<path class="tube case c0" d="M391.2 326.4L240 262.5M134.2 65.7L240 217.5"/>
+<path class="tube t0" d="M391.2 326.4L240 262.5M134.2 65.7L240 217.5"/>
+<path class="tube case c1" d="M88.8 398.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M88.8 398.8L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M345.8 169.1L240 217.5"/>
+<path class="tube t2" d="M345.8 169.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M345.8 169.1L88.8 398.8L391.2 326.4Z"/>
+<path class="glass g0" d="M345.8 169.1L88.8 398.8L134.2 65.7Z"/>
+<path class="rib" d="M345.8 169.1L88.8 398.8M88.8 398.8L391.2 326.4M391.2 326.4L345.8 169.1M88.8 398.8L134.2 65.7M134.2 65.7L345.8 169.1"/>
+<circle class="dot" cx="345.8" cy="169.1" r="5"/>
+<circle class="dot" cx="88.8" cy="398.8" r="5"/>
+<circle class="dot" cx="391.2" cy="326.4" r="5"/>
+<circle class="dot" cx="134.2" cy="65.7" r="5"/>
+</g>
+<g class="f f61">
+<path class="glass g0" d="M356.1 166.4L383.4 322.9L123.9 68.3Z"/>
+<path class="glass g0" d="M96.6 402.3L383.4 322.9L123.9 68.3Z"/>
+<path class="rib hid" d="M383.4 322.9L123.9 68.3"/>
+<path class="tube case c0" d="M383.4 322.9L240 262.5M123.9 68.3L240 217.5"/>
+<path class="tube t0" d="M383.4 322.9L240 262.5M123.9 68.3L240 217.5"/>
+<path class="tube case c1" d="M96.6 402.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M96.6 402.3L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M356.1 166.4L240 217.5"/>
+<path class="tube t2" d="M356.1 166.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M356.1 166.4L96.6 402.3L383.4 322.9Z"/>
+<path class="glass g0" d="M356.1 166.4L96.6 402.3L123.9 68.3Z"/>
+<path class="rib" d="M356.1 166.4L96.6 402.3M96.6 402.3L383.4 322.9M383.4 322.9L356.1 166.4M96.6 402.3L123.9 68.3M123.9 68.3L356.1 166.4"/>
+<circle class="dot" cx="356.1" cy="166.4" r="5"/>
+<circle class="dot" cx="96.6" cy="402.3" r="5"/>
+<circle class="dot" cx="383.4" cy="322.9" r="5"/>
+<circle class="dot" cx="123.9" cy="68.3" r="5"/>
+</g>
+<g class="f f62">
+<path class="glass g0" d="M365.8 163.5L375 319.6L114.2 71.2Z"/>
+<path class="glass g0" d="M105 405.7L375 319.6L114.2 71.2Z"/>
+<path class="rib hid" d="M375 319.6L114.2 71.2"/>
+<path class="tube case c0" d="M375 319.6L240 262.5M114.2 71.2L240 217.5"/>
+<path class="tube t0" d="M375 319.6L240 262.5M114.2 71.2L240 217.5"/>
+<path class="tube case c1" d="M105 405.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M105 405.7L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M365.8 163.5L240 217.5"/>
+<path class="tube t2" d="M365.8 163.5L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M365.8 163.5L105 405.7L375 319.6Z"/>
+<path class="glass g0" d="M365.8 163.5L105 405.7L114.2 71.2Z"/>
+<path class="rib" d="M365.8 163.5L105 405.7M105 405.7L375 319.6M375 319.6L365.8 163.5M105 405.7L114.2 71.2M114.2 71.2L365.8 163.5"/>
+<circle class="dot" cx="365.8" cy="163.5" r="5"/>
+<circle class="dot" cx="105" cy="405.7" r="5"/>
+<circle class="dot" cx="375" cy="319.6" r="5"/>
+<circle class="dot" cx="114.2" cy="71.2" r="5"/>
+</g>
+<g class="f f63">
+<path class="glass g0" d="M375 160.4L365.8 316.5L105 74.3Z"/>
+<path class="glass g0" d="M114.2 408.8L365.8 316.5L105 74.3Z"/>
+<path class="rib hid" d="M365.8 316.5L105 74.3"/>
+<path class="tube case c0" d="M365.8 316.5L240 262.5"/>
+<path class="tube t0" d="M365.8 316.5L240 262.5"/>
+<path class="tube case c1" d="M105 74.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M105 74.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M375 160.4L240 217.5M114.2 408.8L240 262.5"/>
+<path class="tube t2" d="M375 160.4L240 217.5M114.2 408.8L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M375 160.4L114.2 408.8L365.8 316.5Z"/>
+<path class="glass g0" d="M375 160.4L114.2 408.8L105 74.3Z"/>
+<path class="rib" d="M375 160.4L114.2 408.8M114.2 408.8L365.8 316.5M365.8 316.5L375 160.4M114.2 408.8L105 74.3M105 74.3L375 160.4"/>
+<circle class="dot" cx="375" cy="160.4" r="5"/>
+<circle class="dot" cx="114.2" cy="408.8" r="5"/>
+<circle class="dot" cx="365.8" cy="316.5" r="5"/>
+<circle class="dot" cx="105" cy="74.3" r="5"/>
+</g>
+<g class="f f64">
+<path class="glass g0" d="M383.4 157.1L356.1 313.6L96.6 77.7Z"/>
+<path class="glass g0" d="M123.9 411.7L356.1 313.6L96.6 77.7Z"/>
+<path class="rib hid" d="M356.1 313.6L96.6 77.7"/>
+<path class="tube case c0" d="M356.1 313.6L240 262.5"/>
+<path class="tube t0" d="M356.1 313.6L240 262.5"/>
+<path class="tube case c1" d="M96.6 77.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M96.6 77.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M383.4 157.1L240 217.5M123.9 411.7L240 262.5"/>
+<path class="tube t2" d="M383.4 157.1L240 217.5M123.9 411.7L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M383.4 157.1L123.9 411.7L356.1 313.6Z"/>
+<path class="glass g0" d="M383.4 157.1L123.9 411.7L96.6 77.7Z"/>
+<path class="rib" d="M383.4 157.1L123.9 411.7M123.9 411.7L356.1 313.6M356.1 313.6L383.4 157.1M123.9 411.7L96.6 77.7M96.6 77.7L383.4 157.1"/>
+<circle class="dot" cx="383.4" cy="157.1" r="5"/>
+<circle class="dot" cx="123.9" cy="411.7" r="5"/>
+<circle class="dot" cx="356.1" cy="313.6" r="5"/>
+<circle class="dot" cx="96.6" cy="77.7" r="5"/>
+</g>
+<g class="f f65">
+<path class="glass g0" d="M391.2 153.6L345.8 310.9L88.8 81.2Z"/>
+<path class="glass g0" d="M134.2 414.3L345.8 310.9L88.8 81.2Z"/>
+<path class="rib hid" d="M345.8 310.9L88.8 81.2"/>
+<path class="tube case c0" d="M345.8 310.9L240 262.5"/>
+<path class="tube t0" d="M345.8 310.9L240 262.5"/>
+<path class="tube case c1" d="M88.8 81.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M88.8 81.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M391.2 153.6L240 217.5M134.2 414.3L240 262.5"/>
+<path class="tube t2" d="M391.2 153.6L240 217.5M134.2 414.3L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M391.2 153.6L134.2 414.3L345.8 310.9Z"/>
+<path class="glass g0" d="M391.2 153.6L134.2 414.3L88.8 81.2Z"/>
+<path class="rib" d="M391.2 153.6L134.2 414.3M134.2 414.3L345.8 310.9M345.8 310.9L391.2 153.6M134.2 414.3L88.8 81.2M88.8 81.2L391.2 153.6"/>
+<circle class="dot" cx="391.2" cy="153.6" r="5"/>
+<circle class="dot" cx="134.2" cy="414.3" r="5"/>
+<circle class="dot" cx="345.8" cy="310.9" r="5"/>
+<circle class="dot" cx="88.8" cy="81.2" r="5"/>
+</g>
+<g class="f f66">
+<path class="glass g0" d="M398.2 149.9L335 308.5L81.8 84.9Z"/>
+<path class="glass g0" d="M145 416.7L335 308.5L81.8 84.9Z"/>
+<path class="rib hid" d="M335 308.5L81.8 84.9"/>
+<path class="tube case c0" d="M335 308.5L240 262.5"/>
+<path class="tube t0" d="M335 308.5L240 262.5"/>
+<path class="tube case c1" d="M81.8 84.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M81.8 84.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M398.2 149.9L240 217.5M145 416.7L240 262.5"/>
+<path class="tube t2" d="M398.2 149.9L240 217.5M145 416.7L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M398.2 149.9L145 416.7L335 308.5Z"/>
+<path class="glass g0" d="M398.2 149.9L145 416.7L81.8 84.9Z"/>
+<path class="rib" d="M398.2 149.9L145 416.7M145 416.7L335 308.5M335 308.5L398.2 149.9M145 416.7L81.8 84.9M81.8 84.9L398.2 149.9"/>
+<circle class="dot" cx="398.2" cy="149.9" r="5"/>
+<circle class="dot" cx="145" cy="416.7" r="5"/>
+<circle class="dot" cx="335" cy="308.5" r="5"/>
+<circle class="dot" cx="81.8" cy="84.9" r="5"/>
+</g>
+<g class="f f67">
+<path class="glass g0" d="M404.4 146L323.8 306.4L75.6 88.7Z"/>
+<path class="glass g0" d="M156.2 418.8L323.8 306.4L75.6 88.7Z"/>
+<path class="rib hid" d="M323.8 306.4L75.6 88.7"/>
+<path class="tube case c0" d="M323.8 306.4L240 262.5"/>
+<path class="tube t0" d="M323.8 306.4L240 262.5"/>
+<path class="tube case c1" d="M75.6 88.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M75.6 88.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M404.4 146L240 217.5M156.2 418.8L240 262.5"/>
+<path class="tube t2" d="M404.4 146L240 217.5M156.2 418.8L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M404.4 146L156.2 418.8L323.8 306.4Z"/>
+<path class="glass g0" d="M404.4 146L156.2 418.8L75.6 88.7Z"/>
+<path class="rib" d="M404.4 146L156.2 418.8M156.2 418.8L323.8 306.4M323.8 306.4L404.4 146M156.2 418.8L75.6 88.7M75.6 88.7L404.4 146"/>
+<circle class="dot" cx="404.4" cy="146" r="5"/>
+<circle class="dot" cx="156.2" cy="418.8" r="5"/>
+<circle class="dot" cx="323.8" cy="306.4" r="5"/>
+<circle class="dot" cx="75.6" cy="88.7" r="5"/>
+</g>
+<g class="f f68">
+<path class="glass g0" d="M409.9 142L312.1 304.5L70.1 92.7Z"/>
+<path class="glass g0" d="M167.9 420.7L312.1 304.5L70.1 92.7Z"/>
+<path class="rib hid" d="M312.1 304.5L70.1 92.7"/>
+<path class="tube case c0" d="M312.1 304.5L240 262.5"/>
+<path class="tube t0" d="M312.1 304.5L240 262.5"/>
+<path class="tube case c1" d="M70.1 92.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M70.1 92.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M409.9 142L240 217.5M167.9 420.7L240 262.5"/>
+<path class="tube t2" d="M409.9 142L240 217.5M167.9 420.7L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M409.9 142L167.9 420.7L312.1 304.5Z"/>
+<path class="glass g0" d="M409.9 142L167.9 420.7L70.1 92.7Z"/>
+<path class="rib" d="M409.9 142L167.9 420.7M167.9 420.7L312.1 304.5M312.1 304.5L409.9 142M167.9 420.7L70.1 92.7M70.1 92.7L409.9 142"/>
+<circle class="dot" cx="409.9" cy="142" r="5"/>
+<circle class="dot" cx="167.9" cy="420.7" r="5"/>
+<circle class="dot" cx="312.1" cy="304.5" r="5"/>
+<circle class="dot" cx="70.1" cy="92.7" r="5"/>
+</g>
+<g class="f f69">
+<path class="glass g0" d="M414.5 137.9L300.1 302.9L65.5 96.8Z"/>
+<path class="glass g0" d="M179.9 422.3L300.1 302.9L65.5 96.8Z"/>
+<path class="rib hid" d="M300.1 302.9L65.5 96.8"/>
+<path class="tube case c0" d="M300.1 302.9L240 262.5"/>
+<path class="tube t0" d="M300.1 302.9L240 262.5"/>
+<path class="tube case c1" d="M65.5 96.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M65.5 96.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M414.5 137.9L240 217.5M179.9 422.3L240 262.5"/>
+<path class="tube t2" d="M414.5 137.9L240 217.5M179.9 422.3L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M414.5 137.9L179.9 422.3L300.1 302.9Z"/>
+<path class="glass g0" d="M414.5 137.9L179.9 422.3L65.5 96.8Z"/>
+<path class="rib" d="M414.5 137.9L179.9 422.3M179.9 422.3L300.1 302.9M300.1 302.9L414.5 137.9M179.9 422.3L65.5 96.8M65.5 96.8L414.5 137.9"/>
+<circle class="dot" cx="414.5" cy="137.9" r="5"/>
+<circle class="dot" cx="179.9" cy="422.3" r="5"/>
+<circle class="dot" cx="300.1" cy="302.9" r="5"/>
+<circle class="dot" cx="65.5" cy="96.8" r="5"/>
+</g>
+<g class="f f70">
+<path class="glass g0" d="M418.2 133.7L287.8 301.7L61.8 101.1Z"/>
+<path class="glass g0" d="M192.2 423.6L287.8 301.7L61.8 101.1Z"/>
+<path class="rib hid" d="M287.8 301.7L61.8 101.1"/>
+<path class="tube case c0" d="M287.8 301.7L240 262.5"/>
+<path class="tube t0" d="M287.8 301.7L240 262.5"/>
+<path class="tube case c1" d="M61.8 101.1L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M61.8 101.1L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M418.2 133.7L240 217.5M192.2 423.6L240 262.5"/>
+<path class="tube t2" d="M418.2 133.7L240 217.5M192.2 423.6L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M418.2 133.7L192.2 423.6L287.8 301.7Z"/>
+<path class="glass g0" d="M418.2 133.7L192.2 423.6L61.8 101.1Z"/>
+<path class="rib" d="M418.2 133.7L192.2 423.6M192.2 423.6L287.8 301.7M287.8 301.7L418.2 133.7M192.2 423.6L61.8 101.1M61.8 101.1L418.2 133.7"/>
+<circle class="dot" cx="418.2" cy="133.7" r="5"/>
+<circle class="dot" cx="192.2" cy="423.6" r="5"/>
+<circle class="dot" cx="287.8" cy="301.7" r="5"/>
+<circle class="dot" cx="61.8" cy="101.1" r="5"/>
+</g>
+<g class="f f71">
+<path class="glass g0" d="M421.1 129.4L204.8 424.6L275.2 300.7Z"/>
+<path class="glass g0" d="M421.1 129.4L275.2 300.7L58.9 105.3Z"/>
+<path class="glass g0" d="M204.8 424.6L275.2 300.7L58.9 105.3Z"/>
+<path class="rib hid" d="M204.8 424.6L275.2 300.7M275.2 300.7L421.1 129.4M275.2 300.7L58.9 105.3"/>
+<circle class="dot pale" cx="275.2" cy="300.7" r="5"/>
+<path class="tube case c0" d="M275.2 300.7L240 262.5"/>
+<path class="tube t0" d="M275.2 300.7L240 262.5"/>
+<path class="tube case c1" d="M58.9 105.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M58.9 105.3L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M421.1 129.4L240 217.5M204.8 424.6L240 262.5"/>
+<path class="tube t2" d="M421.1 129.4L240 217.5M204.8 424.6L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M421.1 129.4L204.8 424.6L58.9 105.3Z"/>
+<path class="rib" d="M421.1 129.4L204.8 424.6M204.8 424.6L58.9 105.3M58.9 105.3L421.1 129.4"/>
+<circle class="dot" cx="421.1" cy="129.4" r="5"/>
+<circle class="dot" cx="204.8" cy="424.6" r="5"/>
+<circle class="dot" cx="58.9" cy="105.3" r="5"/>
+</g>
+<g class="f f72">
+<path class="glass g0" d="M423.2 125.1L217.5 425.3L262.5 300Z"/>
+<path class="glass g0" d="M423.2 125.1L262.5 300L56.8 109.7Z"/>
+<path class="glass g0" d="M217.5 425.3L262.5 300L56.8 109.7Z"/>
+<path class="rib hid" d="M217.5 425.3L262.5 300M262.5 300L423.2 125.1M262.5 300L56.8 109.7"/>
+<circle class="dot pale" cx="262.5" cy="300" r="5"/>
+<path class="tube case c0" d="M262.5 300L240 262.5"/>
+<path class="tube t0" d="M262.5 300L240 262.5"/>
+<path class="tube case c1" d="M56.8 109.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M56.8 109.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M423.2 125.1L240 217.5M217.5 425.3L240 262.5"/>
+<path class="tube t2" d="M423.2 125.1L240 217.5M217.5 425.3L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M423.2 125.1L217.5 425.3L56.8 109.7Z"/>
+<path class="rib" d="M423.2 125.1L217.5 425.3M217.5 425.3L56.8 109.7M56.8 109.7L423.2 125.1"/>
+<circle class="dot" cx="423.2" cy="125.1" r="5"/>
+<circle class="dot" cx="217.5" cy="425.3" r="5"/>
+<circle class="dot" cx="56.8" cy="109.7" r="5"/>
+</g>
+<g class="f f73">
+<path class="glass g0" d="M424.3 120.7L230.3 425.6L249.7 299.6Z"/>
+<path class="glass g0" d="M424.3 120.7L249.7 299.6L55.7 114.1Z"/>
+<path class="glass g0" d="M230.3 425.6L249.7 299.6L55.7 114.1Z"/>
+<path class="rib hid" d="M230.3 425.6L249.7 299.6M249.7 299.6L424.3 120.7M249.7 299.6L55.7 114.1"/>
+<circle class="dot pale" cx="249.7" cy="299.6" r="5"/>
+<path class="tube case c0" d="M249.7 299.6L240 262.5"/>
+<path class="tube t0" d="M249.7 299.6L240 262.5"/>
+<path class="tube case c1" d="M424.3 120.7L240 217.5M55.7 114.1L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M424.3 120.7L240 217.5M55.7 114.1L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M230.3 425.6L240 262.5"/>
+<path class="tube t2" d="M230.3 425.6L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M424.3 120.7L230.3 425.6L55.7 114.1Z"/>
+<path class="rib" d="M424.3 120.7L230.3 425.6M230.3 425.6L55.7 114.1M55.7 114.1L424.3 120.7"/>
+<circle class="dot" cx="424.3" cy="120.7" r="5"/>
+<circle class="dot" cx="230.3" cy="425.6" r="5"/>
+<circle class="dot" cx="55.7" cy="114.1" r="5"/>
+</g>
+<g class="f f74">
+<path class="glass g0" d="M424.5 116.3L243.2 425.7L236.8 299.5Z"/>
+<path class="glass g0" d="M424.5 116.3L236.8 299.5L55.5 118.5Z"/>
+<path class="glass g0" d="M243.2 425.7L236.8 299.5L55.5 118.5Z"/>
+<path class="rib hid" d="M243.2 425.7L236.8 299.5M236.8 299.5L424.5 116.3M236.8 299.5L55.5 118.5"/>
+<circle class="dot pale" cx="236.8" cy="299.5" r="5"/>
+<path class="tube case c0" d="M236.8 299.5L240 262.5"/>
+<path class="tube t0" d="M236.8 299.5L240 262.5"/>
+<path class="tube case c1" d="M424.5 116.3L240 217.5M55.5 118.5L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M424.5 116.3L240 217.5M55.5 118.5L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M243.2 425.7L240 262.5"/>
+<path class="tube t2" d="M243.2 425.7L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M424.5 116.3L243.2 425.7L55.5 118.5Z"/>
+<path class="rib" d="M424.5 116.3L243.2 425.7M243.2 425.7L55.5 118.5M55.5 118.5L424.5 116.3"/>
+<circle class="dot" cx="424.5" cy="116.3" r="5"/>
+<circle class="dot" cx="243.2" cy="425.7" r="5"/>
+<circle class="dot" cx="55.5" cy="118.5" r="5"/>
+</g>
+<g class="f f75">
+<path class="glass g0" d="M423.8 111.9L256.1 425.5L223.9 299.7Z"/>
+<path class="glass g0" d="M423.8 111.9L223.9 299.7L56.2 122.9Z"/>
+<path class="glass g0" d="M256.1 425.5L223.9 299.7L56.2 122.9Z"/>
+<path class="rib hid" d="M256.1 425.5L223.9 299.7M223.9 299.7L423.8 111.9M223.9 299.7L56.2 122.9"/>
+<circle class="dot pale" cx="223.9" cy="299.7" r="5"/>
+<path class="tube case c0" d="M223.9 299.7L240 262.5"/>
+<path class="tube t0" d="M223.9 299.7L240 262.5"/>
+<path class="tube case c1" d="M423.8 111.9L240 217.5M56.2 122.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M423.8 111.9L240 217.5M56.2 122.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M256.1 425.5L240 262.5"/>
+<path class="tube t2" d="M256.1 425.5L240 262.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M423.8 111.9L256.1 425.5L56.2 122.9Z"/>
+<path class="rib" d="M423.8 111.9L256.1 425.5M256.1 425.5L56.2 122.9M56.2 122.9L423.8 111.9"/>
+<circle class="dot" cx="423.8" cy="111.9" r="5"/>
+<circle class="dot" cx="256.1" cy="425.5" r="5"/>
+<circle class="dot" cx="56.2" cy="122.9" r="5"/>
+</g>
+<g class="f f76">
+<path class="glass g0" d="M422.3 107.5L268.9 424.9L211.1 300.3Z"/>
+<path class="glass g0" d="M422.3 107.5L211.1 300.3L57.7 127.3Z"/>
+<path class="glass g0" d="M268.9 424.9L211.1 300.3L57.7 127.3Z"/>
+<path class="rib hid" d="M268.9 424.9L211.1 300.3M211.1 300.3L422.3 107.5M211.1 300.3L57.7 127.3"/>
+<circle class="dot pale" cx="211.1" cy="300.3" r="5"/>
+<path class="tube case c0" d="M211.1 300.3L240 262.5"/>
+<path class="tube t0" d="M211.1 300.3L240 262.5"/>
+<path class="tube case c1" d="M422.3 107.5L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M422.3 107.5L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M268.9 424.9L240 262.5M57.7 127.3L240 217.5"/>
+<path class="tube t2" d="M268.9 424.9L240 262.5M57.7 127.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g0" d="M422.3 107.5L268.9 424.9L57.7 127.3Z"/>
+<path class="rib" d="M422.3 107.5L268.9 424.9M268.9 424.9L57.7 127.3M57.7 127.3L422.3 107.5"/>
+<circle class="dot" cx="422.3" cy="107.5" r="5"/>
+<circle class="dot" cx="268.9" cy="424.9" r="5"/>
+<circle class="dot" cx="57.7" cy="127.3" r="5"/>
+</g>
+<g class="f f77">
+<path class="glass g0" d="M419.8 103.2L281.5 424.1L198.5 301.1Z"/>
+<path class="glass g0" d="M419.8 103.2L198.5 301.1L60.2 131.6Z"/>
+<path class="glass g0" d="M281.5 424.1L198.5 301.1L60.2 131.6Z"/>
+<path class="rib hid" d="M281.5 424.1L198.5 301.1M198.5 301.1L419.8 103.2M198.5 301.1L60.2 131.6"/>
+<circle class="dot pale" cx="198.5" cy="301.1" r="5"/>
+<path class="tube case c0" d="M198.5 301.1L240 262.5"/>
+<path class="tube t0" d="M198.5 301.1L240 262.5"/>
+<path class="tube case c1" d="M419.8 103.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M419.8 103.2L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M281.5 424.1L240 262.5M60.2 131.6L240 217.5"/>
+<path class="tube t2" d="M281.5 424.1L240 262.5M60.2 131.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M419.8 103.2L281.5 424.1L60.2 131.6Z"/>
+<path class="rib" d="M419.8 103.2L281.5 424.1M281.5 424.1L60.2 131.6M60.2 131.6L419.8 103.2"/>
+<circle class="dot" cx="419.8" cy="103.2" r="5"/>
+<circle class="dot" cx="281.5" cy="424.1" r="5"/>
+<circle class="dot" cx="60.2" cy="131.6" r="5"/>
+</g>
+<g class="f f78">
+<path class="glass g0" d="M416.5 98.9L294 423L186 302.3Z"/>
+<path class="glass g0" d="M416.5 98.9L186 302.3L63.5 135.8Z"/>
+<path class="rib hid" d="M186 302.3L416.5 98.9"/>
+<path class="tube case c0" d="M186 302.3L240 262.5"/>
+<path class="tube t0" d="M186 302.3L240 262.5"/>
+<path class="tube case c1" d="M416.5 98.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M416.5 98.9L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M294 423L240 262.5M63.5 135.8L240 217.5"/>
+<path class="tube t2" d="M294 423L240 262.5M63.5 135.8L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M416.5 98.9L294 423L63.5 135.8Z"/>
+<path class="glass g2" d="M294 423L186 302.3L63.5 135.8Z"/>
+<path class="rib" d="M416.5 98.9L294 423M294 423L63.5 135.8M63.5 135.8L416.5 98.9M294 423L186 302.3M186 302.3L63.5 135.8"/>
+<circle class="dot" cx="416.5" cy="98.9" r="5"/>
+<circle class="dot" cx="294" cy="423" r="5"/>
+<circle class="dot" cx="63.5" cy="135.8" r="5"/>
+<circle class="dot" cx="186" cy="302.3" r="5"/>
+</g>
+<g class="f f79">
+<path class="glass g0" d="M412.3 94.8L306.1 421.5L173.9 303.7Z"/>
+<path class="glass g0" d="M412.3 94.8L173.9 303.7L67.7 140Z"/>
+<path class="rib hid" d="M173.9 303.7L412.3 94.8"/>
+<path class="tube case c0" d="M173.9 303.7L240 262.5"/>
+<path class="tube t0" d="M173.9 303.7L240 262.5"/>
+<path class="tube case c1" d="M412.3 94.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M412.3 94.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M306.1 421.5L240 262.5M67.7 140L240 217.5"/>
+<path class="tube t2" d="M306.1 421.5L240 262.5M67.7 140L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M412.3 94.8L306.1 421.5L67.7 140Z"/>
+<path class="glass g2" d="M306.1 421.5L173.9 303.7L67.7 140Z"/>
+<path class="rib" d="M412.3 94.8L306.1 421.5M306.1 421.5L67.7 140M67.7 140L412.3 94.8M306.1 421.5L173.9 303.7M173.9 303.7L67.7 140"/>
+<circle class="dot" cx="412.3" cy="94.8" r="5"/>
+<circle class="dot" cx="306.1" cy="421.5" r="5"/>
+<circle class="dot" cx="67.7" cy="140" r="5"/>
+<circle class="dot" cx="173.9" cy="303.7" r="5"/>
+</g>
+<g class="f f80">
+<path class="glass g0" d="M407.2 90.7L318 419.8L162 305.4Z"/>
+<path class="glass g0" d="M407.2 90.7L162 305.4L72.8 144.1Z"/>
+<path class="rib hid" d="M162 305.4L407.2 90.7"/>
+<path class="tube case c0" d="M162 305.4L240 262.5"/>
+<path class="tube t0" d="M162 305.4L240 262.5"/>
+<path class="tube case c1" d="M407.2 90.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M407.2 90.7L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M318 419.8L240 262.5M72.8 144.1L240 217.5"/>
+<path class="tube t2" d="M318 419.8L240 262.5M72.8 144.1L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M407.2 90.7L318 419.8L72.8 144.1Z"/>
+<path class="glass g2" d="M318 419.8L162 305.4L72.8 144.1Z"/>
+<path class="rib" d="M407.2 90.7L318 419.8M318 419.8L72.8 144.1M72.8 144.1L407.2 90.7M318 419.8L162 305.4M162 305.4L72.8 144.1"/>
+<circle class="dot" cx="407.2" cy="90.7" r="5"/>
+<circle class="dot" cx="318" cy="419.8" r="5"/>
+<circle class="dot" cx="72.8" cy="144.1" r="5"/>
+<circle class="dot" cx="162" cy="305.4" r="5"/>
+</g>
+<g class="f f81">
+<path class="glass g0" d="M401.4 86.8L329.5 417.8L150.5 307.4Z"/>
+<path class="glass g0" d="M401.4 86.8L150.5 307.4L78.6 148Z"/>
+<path class="rib hid" d="M150.5 307.4L401.4 86.8"/>
+<path class="tube case c0" d="M150.5 307.4L240 262.5"/>
+<path class="tube t0" d="M150.5 307.4L240 262.5"/>
+<path class="tube case c1" d="M401.4 86.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M401.4 86.8L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M329.5 417.8L240 262.5M78.6 148L240 217.5"/>
+<path class="tube t2" d="M329.5 417.8L240 262.5M78.6 148L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M401.4 86.8L329.5 417.8L78.6 148Z"/>
+<path class="glass g2" d="M329.5 417.8L150.5 307.4L78.6 148Z"/>
+<path class="rib" d="M401.4 86.8L329.5 417.8M329.5 417.8L78.6 148M78.6 148L401.4 86.8M329.5 417.8L150.5 307.4M150.5 307.4L78.6 148"/>
+<circle class="dot" cx="401.4" cy="86.8" r="5"/>
+<circle class="dot" cx="329.5" cy="417.8" r="5"/>
+<circle class="dot" cx="78.6" cy="148" r="5"/>
+<circle class="dot" cx="150.5" cy="307.4" r="5"/>
+</g>
+<g class="f f82">
+<path class="glass g0" d="M394.8 83L340.5 415.5L139.5 309.7Z"/>
+<path class="glass g0" d="M394.8 83L139.5 309.7L85.2 151.8Z"/>
+<path class="rib hid" d="M139.5 309.7L394.8 83"/>
+<path class="tube case c0" d="M139.5 309.7L240 262.5"/>
+<path class="tube t0" d="M139.5 309.7L240 262.5"/>
+<path class="tube case c1" d="M394.8 83L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M394.8 83L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M340.5 415.5L240 262.5M85.2 151.8L240 217.5"/>
+<path class="tube t2" d="M340.5 415.5L240 262.5M85.2 151.8L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M394.8 83L340.5 415.5L85.2 151.8Z"/>
+<path class="glass g2" d="M340.5 415.5L139.5 309.7L85.2 151.8Z"/>
+<path class="rib" d="M394.8 83L340.5 415.5M340.5 415.5L85.2 151.8M85.2 151.8L394.8 83M340.5 415.5L139.5 309.7M139.5 309.7L85.2 151.8"/>
+<circle class="dot" cx="394.8" cy="83" r="5"/>
+<circle class="dot" cx="340.5" cy="415.5" r="5"/>
+<circle class="dot" cx="85.2" cy="151.8" r="5"/>
+<circle class="dot" cx="139.5" cy="309.7" r="5"/>
+</g>
+<g class="f f83">
+<path class="glass g0" d="M387.4 79.4L351.1 413L128.9 312.2Z"/>
+<path class="glass g0" d="M387.4 79.4L128.9 312.2L92.6 155.4Z"/>
+<path class="rib hid" d="M128.9 312.2L387.4 79.4"/>
+<path class="tube case c0" d="M128.9 312.2L240 262.5"/>
+<path class="tube t0" d="M128.9 312.2L240 262.5"/>
+<path class="tube case c1" d="M387.4 79.4L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M387.4 79.4L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M351.1 413L240 262.5M92.6 155.4L240 217.5"/>
+<path class="tube t2" d="M351.1 413L240 262.5M92.6 155.4L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M387.4 79.4L351.1 413L92.6 155.4Z"/>
+<path class="glass g2" d="M351.1 413L128.9 312.2L92.6 155.4Z"/>
+<path class="rib" d="M387.4 79.4L351.1 413M351.1 413L92.6 155.4M92.6 155.4L387.4 79.4M351.1 413L128.9 312.2M128.9 312.2L92.6 155.4"/>
+<circle class="dot" cx="387.4" cy="79.4" r="5"/>
+<circle class="dot" cx="351.1" cy="413" r="5"/>
+<circle class="dot" cx="92.6" cy="155.4" r="5"/>
+<circle class="dot" cx="128.9" cy="312.2" r="5"/>
+</g>
+<g class="f f84">
+<path class="glass g0" d="M379.3 76L361.1 410.2L118.9 315Z"/>
+<path class="glass g0" d="M379.3 76L118.9 315L100.7 158.8Z"/>
+<path class="rib hid" d="M118.9 315L379.3 76"/>
+<path class="tube case c0" d="M118.9 315L240 262.5"/>
+<path class="tube t0" d="M118.9 315L240 262.5"/>
+<path class="tube case c1" d="M379.3 76L240 217.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M379.3 76L240 217.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M361.1 410.2L240 262.5M100.7 158.8L240 217.5"/>
+<path class="tube t2" d="M361.1 410.2L240 262.5M100.7 158.8L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M379.3 76L361.1 410.2L100.7 158.8Z"/>
+<path class="glass g2" d="M361.1 410.2L118.9 315L100.7 158.8Z"/>
+<path class="rib" d="M379.3 76L361.1 410.2M361.1 410.2L100.7 158.8M100.7 158.8L379.3 76M361.1 410.2L118.9 315M118.9 315L100.7 158.8"/>
+<circle class="dot" cx="379.3" cy="76" r="5"/>
+<circle class="dot" cx="361.1" cy="410.2" r="5"/>
+<circle class="dot" cx="100.7" cy="158.8" r="5"/>
+<circle class="dot" cx="118.9" cy="315" r="5"/>
+</g>
+<g class="f f85">
+<path class="glass g0" d="M370.5 72.8L370.5 407.2L109.5 318Z"/>
+<path class="glass g0" d="M370.5 72.8L109.5 318L109.5 162Z"/>
+<path class="rib hid" d="M109.5 318L370.5 72.8"/>
+<path class="tube case c0" d="M109.5 318L240 262.5"/>
+<path class="tube t0" d="M109.5 318L240 262.5"/>
+<path class="tube case c1" d="M370.5 72.8L240 217.5M370.5 407.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M370.5 72.8L240 217.5M370.5 407.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M109.5 162L240 217.5"/>
+<path class="tube t2" d="M109.5 162L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M370.5 72.8L370.5 407.2L109.5 162Z"/>
+<path class="glass g2" d="M370.5 407.2L109.5 318L109.5 162Z"/>
+<path class="rib" d="M370.5 72.8L370.5 407.2M370.5 407.2L109.5 162M109.5 162L370.5 72.8M370.5 407.2L109.5 318M109.5 318L109.5 162"/>
+<circle class="dot" cx="370.5" cy="72.8" r="5"/>
+<circle class="dot" cx="370.5" cy="407.2" r="5"/>
+<circle class="dot" cx="109.5" cy="162" r="5"/>
+<circle class="dot" cx="109.5" cy="318" r="5"/>
+</g>
+<g class="f f86">
+<path class="glass g0" d="M361.1 69.8L379.3 404L100.7 321.2Z"/>
+<path class="glass g0" d="M361.1 69.8L100.7 321.2L118.9 165Z"/>
+<path class="rib hid" d="M100.7 321.2L361.1 69.8"/>
+<path class="tube case c0" d="M361.1 69.8L240 217.5M100.7 321.2L240 262.5"/>
+<path class="tube t0" d="M361.1 69.8L240 217.5M100.7 321.2L240 262.5"/>
+<path class="tube case c1" d="M379.3 404L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M379.3 404L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M118.9 165L240 217.5"/>
+<path class="tube t2" d="M118.9 165L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M361.1 69.8L379.3 404L118.9 165Z"/>
+<path class="glass g2" d="M379.3 404L100.7 321.2L118.9 165Z"/>
+<path class="rib" d="M361.1 69.8L379.3 404M379.3 404L118.9 165M118.9 165L361.1 69.8M379.3 404L100.7 321.2M100.7 321.2L118.9 165"/>
+<circle class="dot" cx="361.1" cy="69.8" r="5"/>
+<circle class="dot" cx="379.3" cy="404" r="5"/>
+<circle class="dot" cx="118.9" cy="165" r="5"/>
+<circle class="dot" cx="100.7" cy="321.2" r="5"/>
+</g>
+<g class="f f87">
+<path class="glass g0" d="M351.1 67L387.4 400.6L92.6 324.6Z"/>
+<path class="glass g0" d="M351.1 67L92.6 324.6L128.9 167.8Z"/>
+<path class="rib hid" d="M92.6 324.6L351.1 67"/>
+<path class="tube case c0" d="M351.1 67L240 217.5M92.6 324.6L240 262.5"/>
+<path class="tube t0" d="M351.1 67L240 217.5M92.6 324.6L240 262.5"/>
+<path class="tube case c1" d="M387.4 400.6L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M387.4 400.6L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M128.9 167.8L240 217.5"/>
+<path class="tube t2" d="M128.9 167.8L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g1" d="M351.1 67L387.4 400.6L128.9 167.8Z"/>
+<path class="glass g2" d="M387.4 400.6L92.6 324.6L128.9 167.8Z"/>
+<path class="rib" d="M351.1 67L387.4 400.6M387.4 400.6L128.9 167.8M128.9 167.8L351.1 67M387.4 400.6L92.6 324.6M92.6 324.6L128.9 167.8"/>
+<circle class="dot" cx="351.1" cy="67" r="5"/>
+<circle class="dot" cx="387.4" cy="400.6" r="5"/>
+<circle class="dot" cx="128.9" cy="167.8" r="5"/>
+<circle class="dot" cx="92.6" cy="324.6" r="5"/>
+</g>
+<g class="f f88">
+<path class="glass g0" d="M340.5 64.5L394.8 397L85.2 328.2Z"/>
+<path class="glass g0" d="M340.5 64.5L85.2 328.2L139.5 170.3Z"/>
+<path class="rib hid" d="M85.2 328.2L340.5 64.5"/>
+<path class="tube case c0" d="M340.5 64.5L240 217.5M85.2 328.2L240 262.5"/>
+<path class="tube t0" d="M340.5 64.5L240 217.5M85.2 328.2L240 262.5"/>
+<path class="tube case c1" d="M394.8 397L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M394.8 397L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M139.5 170.3L240 217.5"/>
+<path class="tube t2" d="M139.5 170.3L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M340.5 64.5L394.8 397L139.5 170.3Z"/>
+<path class="glass g2" d="M394.8 397L85.2 328.2L139.5 170.3Z"/>
+<path class="rib" d="M340.5 64.5L394.8 397M394.8 397L139.5 170.3M139.5 170.3L340.5 64.5M394.8 397L85.2 328.2M85.2 328.2L139.5 170.3"/>
+<circle class="dot" cx="340.5" cy="64.5" r="5"/>
+<circle class="dot" cx="394.8" cy="397" r="5"/>
+<circle class="dot" cx="139.5" cy="170.3" r="5"/>
+<circle class="dot" cx="85.2" cy="328.2" r="5"/>
+</g>
+<g class="f f89">
+<path class="glass g0" d="M329.5 62.2L401.4 393.2L78.6 332Z"/>
+<path class="glass g0" d="M329.5 62.2L78.6 332L150.5 172.6Z"/>
+<path class="rib hid" d="M78.6 332L329.5 62.2"/>
+<path class="tube case c0" d="M329.5 62.2L240 217.5M78.6 332L240 262.5"/>
+<path class="tube t0" d="M329.5 62.2L240 217.5M78.6 332L240 262.5"/>
+<path class="tube case c1" d="M401.4 393.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube t1" d="M401.4 393.2L240 262.5M240 262.5L240 217.5"/>
+<path class="tube case c2" d="M150.5 172.6L240 217.5"/>
+<path class="tube t2" d="M150.5 172.6L240 217.5"/>
+<circle class="knot" cx="240" cy="262.5" r="3.6"/>
+<circle class="knot" cx="240" cy="217.5" r="3.6"/>
+<path class="glass g2" d="M329.5 62.2L401.4 393.2L150.5 172.6Z"/>
+<path class="glass g2" d="M401.4 393.2L78.6 332L150.5 172.6Z"/>
+<path class="rib" d="M329.5 62.2L401.4 393.2M401.4 393.2L150.5 172.6M150.5 172.6L329.5 62.2M401.4 393.2L78.6 332M78.6 332L150.5 172.6"/>
+<circle class="dot" cx="329.5" cy="62.2" r="5"/>
+<circle class="dot" cx="401.4" cy="393.2" r="5"/>
+<circle class="dot" cx="150.5" cy="172.6" r="5"/>
+<circle class="dot" cx="78.6" cy="332" r="5"/>
+</g>
+</svg>
+

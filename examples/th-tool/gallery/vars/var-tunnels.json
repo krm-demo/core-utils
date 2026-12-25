@@ -1,0 +1,256 @@
+{
+  "title": "Tunnels through the Earth, seen from the Sun",
+  "days": [
+    {
+      "name": "april",
+      "date": "2027-04-12",
+      "button": "12 April",
+      "about": "the axis leans, the parallels bend: both hemispheres are seen well"
+    },
+    {
+      "name": "march",
+      "date": "2027-03-20",
+      "button": "20 March",
+      "about": "an equinox: the axis leans to the right, the Sun is over the equator, the parallels are straight"
+    },
+    {
+      "name": "june",
+      "date": "2027-06-21",
+      "button": "21 June",
+      "about": "a solstice: the north pole is turned to us, the Sun is over the northern tropic"
+    },
+    {
+      "name": "september",
+      "date": "2027-09-23",
+      "button": "23 September",
+      "about": "an equinox: the axis leans to the left"
+    },
+    {
+      "name": "december",
+      "date": "2027-12-22",
+      "button": "22 December",
+      "about": "a solstice: the south pole is turned to us, the Sun is over the southern tropic"
+    }
+  ],
+  "globes": {
+    "april": {
+      "fromSun": "2027-04-12T14:00",
+      "axis": true,
+      "responsive": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "march": {
+      "fromSun": "2027-03-20T14:00",
+      "axis": true,
+      "responsive": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "june": {
+      "fromSun": "2027-06-21T14:00",
+      "axis": true,
+      "responsive": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "september": {
+      "fromSun": "2027-09-23T14:00",
+      "axis": true,
+      "responsive": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "december": {
+      "fromSun": "2027-12-22T14:00",
+      "axis": true,
+      "responsive": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    }
+  },
+  "levels": [
+    {"name": "all", "min": 320, "width": "320 px and more", "shows": "names, the clock, the grid, the tropics, the shafts"},
+    {"name": "no names", "min": 160, "width": "160 to 319 px", "shows": "no names and no clock, thicker tunnels"},
+    {"name": "no grid", "min": 96, "width": "96 to 159 px", "shows": "only the land, the tunnels and their shadows, still turning"},
+    {"name": "icon", "min": 0, "width": "less than 96 px", "shows": "an icon that stands still: the continents and the near tunnels"}
+  ],
+  "code": {
+    "cli": "th-tool --vars-dir vars eval --output april.svg \"cu.globeOf(tunnels.globes.april).spin(72, 10)\"",
+    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().responsive().spin(144, 14.4)"
+  },
+  "bodiesTitle": "Shortest networks in glass",
+  "bodies": {
+    "cube": {
+      "cube": true,
+      "network": true,
+      "view": [52, 24]
+    },
+    "tetrahedron": {
+      "faces": [
+        [
+          [1, 1, 1],
+          [1, -1, -1],
+          [-1, 1, -1]
+        ],
+        [
+          [1, 1, 1],
+          [1, -1, -1],
+          [-1, -1, 1]
+        ],
+        [
+          [1, 1, 1],
+          [-1, 1, -1],
+          [-1, -1, 1]
+        ],
+        [
+          [1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1]
+        ]
+      ],
+      "network": true,
+      "view": [20, 20]
+    },
+    "octahedron": {
+      "faces": [
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, -1]
+        ],
+        [
+          [1, 0, 0],
+          [0, -1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [1, 0, 0],
+          [0, -1, 0],
+          [0, 0, -1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, 1, 0],
+          [0, 0, -1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, -1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, -1, 0],
+          [0, 0, -1]
+        ]
+      ],
+      "network": true,
+      "view": [20, 20]
+    }
+  },
+  "bodyCards": [
+    {
+      "name": "cube",
+      "about": "a cube: 6.196 instead of 7 along the edges, one of 12 networks"
+    },
+    {
+      "name": "tetrahedron",
+      "about": "a tetrahedron"
+    },
+    {
+      "name": "octahedron",
+      "about": "an octahedron"
+    }
+  ]
+}

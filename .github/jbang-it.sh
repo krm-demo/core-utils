@@ -79,4 +79,9 @@ OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/CubeNetwork.java build/jbang-
 echo "$OUT"
 echo "$OUT" | grep -q 'network 1 of 12: 6.1962' || { echo "not the shortest network"; exit 1; }
 
+echo "== core-utils: four days of a year from the Sun (GlobeSeasons.java)"
+mkdir -p build/jbang-seasons
+(cd build/jbang-seasons && jbang -Dcu.version="$VERSION" ../../examples/jbang/GlobeSeasons.java)
+grep -q '@keyframes' build/jbang-seasons/globe-06-21.svg || { echo "no animated SVG"; exit 1; }
+
 echo "all JBang end-to-end tests passed for $VERSION"

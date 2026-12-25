@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--/*
   The th-tool gallery: one page, a collapsible section per kind of picture. th-tool renders it with the variables of
-  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-steps.json is "steps"):
+  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-tunnels.json is "tunnels", var-steps.json is "steps"):
 
     th-tool --vars-dir examples/th-tool/gallery/vars \
             process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered --clean-output
 
-  Deep links open their section: index.html#plots, #formulas, #globe, #five-steps (and each step: #command-line, #template,
+  Deep links open their section: index.html#plots, #formulas, #globe, #tunnels, #five-steps (and each step: #command-line, #template,
   #responsive, #crosshair, #both), #viewport, #recordings. The viewport demo and the recordings are folders of their
   own next to this one on GitHub Pages (../viewport/, ../record/).
 */-->
@@ -119,7 +119,7 @@
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -223,6 +223,82 @@
          domain), without countries and borders. The same globe at fixed sizes:
          <a href="../th-tool/demo/index.html">demo tests</a>, group 10.</p>
     </div>
+  </details>
+
+  <!-- ============================================================ tunnels -->
+  <details class="sec" id="tunnels">
+    <summary><span><b th:text="${tunnels.title}">Tunnels through the Earth</b><span class="about">The shortest network of
+      straight tunnels between ten cities, a day at each season, through any lens</span></span>
+      <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
+    <div class="body">
+      <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
+         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
+         dashed lines are the axis, the tropics and the polar circles. Pick a day, move the lens:</p>
+      <div class="try" id="day-try">
+        <span class="presets">
+          <button type="button" th:each="d : ${tunnels.days}" th:data-day="${d.name}" th:data-about="${d.about}"
+                  th:data-date="${d.date}" th:text="${d.button}">day</button>
+        </span>
+        <label>Lens <input type="range" min="0.5" max="3" step="0.1" value="1"> <b>1</b></label>
+      </div>
+      <p>The picture adapts to its size, from all the details down to an icon that stands still. Drag the corner of the frame,
+         move the slider or pick a level:</p>
+      <div class="try" data-frame="frame-tunnels">
+        <label>Width <input type="range" min="16" max="1040" step="1" value="480"> <b>…</b></label> <i class="zoom"></i>
+        <span class="presets">
+          <button type="button" th:each="l : ${tunnels.levels}" th:data-w="${l.min == 0 ? 64 : l.min + 30}"
+                  th:data-min="${l.min}" th:text="${l.name}">level</button>
+        </span>
+      </div>
+      <div class="resize" id="frame-tunnels"><img src="tunnels/april.svg" alt="the turning Earth with tunnels, its details by its width"></div>
+      <table class="levels" data-frame="frame-tunnels">
+        <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
+        <tr th:each="l : ${tunnels.levels}" th:data-min="${l.min}"><td th:text="${l.name}">name</td>
+          <td th:text="${l.width}">width</td><td th:text="${l.shows}">shows</td></tr>
+      </table>
+      <p id="day-about">&nbsp;</p>
+      <pre><code id="day-code">cu.globe().fromSun('2027-04-12').focal(1)</code></pre>
+      <p>In Java, smoother, and in the shell, from <code>vars/var-tunnels.json</code>:</p>
+      <pre><code th:text="${tunnels.code.java}">CuGlobe.globe()</code></pre>
+      <pre><code th:text="${tunnels.code.cli}">th-tool eval ...</code></pre>
+      <h3 th:text="${tunnels.bodiesTitle}">Shortest networks in glass</h3>
+      <p>The same search in space: <code>cu.spaceOf(...)</code> with <code>"network": true</code> joins the corners of a convex
+         body. Three lines meet at 120° in every junction.</p>
+      <div class="cards">
+        <figure th:each="b : ${tunnels.bodyCards}"><img th:src="${'tunnels/' + b.name + '.svg'}" th:alt="${b.about}" src="tunnels/cube.svg" alt="a body" loading="lazy">
+          <figcaption th:text="${b.about}">body</figcaption></figure>
+      </div>
+      <p class="note">To try your own cities, dates and points: the notebook
+         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>. How the network is found, how long it takes and what other
+         programs can do: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/steiner.md">The shortest network</a>.</p>
+    </div>
+    <script>
+      (function () {
+        var box = document.getElementById("day-try"), img = document.querySelector("#frame-tunnels img");
+        var lens = box.querySelector("input"), now = null;
+        function show() {
+          var k = Number(lens.value);
+          box.querySelector("b").textContent = k;
+          img.style.transform = "scale(" + k + ")";
+          document.getElementById("day-code").textContent =
+            "cu.globe().fromSun('" + now.dataset.date + "').axis().tropics().focal(" + k + ")";
+        }
+        function pick(button) {
+          now = button;
+          box.querySelectorAll("button").forEach(function (b) {
+            b.classList.toggle("on", b === button);
+            b.setAttribute("aria-pressed", b === button);
+          });
+          var src = "tunnels/" + button.dataset.day + ".svg";
+          if (img.getAttribute("src") !== src) { img.src = src; }
+          document.getElementById("day-about").textContent = button.textContent + ": " + button.dataset.about + ".";
+          show();
+        }
+        box.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+        lens.addEventListener("input", show);
+        pick(box.querySelector("button"));
+      })();
+    </script>
   </details>
 
   <!-- ============================================================ five steps -->

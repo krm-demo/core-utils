@@ -33,6 +33,7 @@ import java.util.Map;
  * a scheme shorter, so a scheme that is already too long is dropped with everything that grows from it. The number of
  * schemes for n points is 1 &middot; 3 &middot; 5 &middot; ... &middot; (2n - 5), two millions for ten: that is why
  * {@link #MAX_POINTS} is so small. The answer is numerical: a computation, not a proof.
+ * More, with times and other programs: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/steiner.md">steiner.md</a>.
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
  */
 @CU
