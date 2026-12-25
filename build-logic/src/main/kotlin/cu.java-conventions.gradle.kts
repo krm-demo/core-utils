@@ -151,6 +151,7 @@ val testReport = tasks.register<JavaExec>("testReport") {
     val title = "${project.name} tests"
     inputs.files(openTestXmlFiles)
     outputs.file(html)
+    outputs.file(layout.buildDirectory.file("reports/cu-tests/cu-tests.css"))   // the stylesheet next to the page
     classpath = badgesTool
     mainClass = "org.krmdemo.badges.report.Reports"
     args("tests", html.get().asFile.path, title)
@@ -172,6 +173,7 @@ val coverageReport = tasks.register<JavaExec>("coverageReport") {
     inputs.file(jacocoXml).optional()
     inputs.files(sources)
     outputs.file(html)
+    outputs.file(layout.buildDirectory.file("reports/cu-coverage/cu-coverage.css"))   // the stylesheet next to the page
     classpath = badgesTool
     mainClass = "org.krmdemo.badges.report.Reports"
     args("coverage", html.get().asFile.path, title, jacocoXml.get().asFile.path)

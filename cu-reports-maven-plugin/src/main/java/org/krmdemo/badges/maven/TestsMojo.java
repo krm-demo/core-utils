@@ -8,14 +8,23 @@ import org.krmdemo.badges.report.TestReportPage;
 import org.krmdemo.badges.report.TestRun;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The test report: the JUnit XML of Surefire ({@code target/surefire-reports}) and of Failsafe
- * ({@code target/failsafe-reports}) as one HTML page without JavaScript, {@code target/reports/cu-tests/index.html}.
- * A directory that is not there (the plugin did not run) is left out. Runs in {@code verify}; after a build whose
- * tests failed, {@code mvn cu-reports:tests} shows what the tests left.
+ * ({@code target/failsafe-reports}) as one HTML page without JavaScript, {@code target/reports/cu-tests/index.html},
+ * with its stylesheet next to it. A directory that is not there (the plugin did not run) is left out. Runs in
+ * {@code verify}; after a build whose tests failed, {@code mvn cu-reports:tests} shows what the tests left.
+ * <p>
+ * The JUnit XML has no files that the tests published (pictures, text). JUnit's Open Test Reporting XML has them: when
+ * {@link #openTestReports} holds such files, they are the runs instead of the JUnit XML.
  */
 @Mojo(name = "tests", defaultPhase = LifecyclePhase.VERIFY, threadSafe = true)
 public class TestsMojo extends AbstractMojo {
@@ -27,6 +36,16 @@ public class TestsMojo extends AbstractMojo {
     /** the JUnit XML of Failsafe */
     @Parameter(property = "cu-reports.failsafeReports", defaultValue = "${project.build.directory}/failsafe-reports")
     File failsafeReports;
+
+    /**
+     * JUnit's Open Test Reporting XML, preferred over the JUnit XML when it is there: a file, or a directory with
+     * {@code open-test-report*.xml} (a run {@code test}) or with subdirectories that have one (a run for each,
+     * named by it). Surefire and Failsafe write it with
+     * {@code junit.platform.reporting.open.xml.enabled=true} and
+     * {@code junit.platform.reporting.output.dir=${project.build.directory}/open-test-report/<run>}.
+     */
+    @Parameter(property = "cu-reports.openTestReports", defaultValue = "${project.build.directory}/open-test-report")
+    File openTestReports;
 
     /** the title of the page */
     @Parameter(property = "cu-reports.testsTitle", defaultValue = "${project.artifactId} tests")
@@ -50,12 +69,16 @@ public class TestsMojo extends AbstractMojo {
             getLog().info("cu-reports: skipped");
             return;
         }
-        List<TestRun> runs = new ArrayList<>();
-        if (surefireReports.isDirectory()) {
-            runs.add(TestRun.read("test", surefireReports.toPath()));
-        }
-        if (failsafeReports.isDirectory()) {
-            runs.add(TestRun.read("integration-test", failsafeReports.toPath()));
+        List<TestRun> runs = openTestRuns();
+        if (!runs.isEmpty()) {
+            getLog().info("cu-reports: the Open Test Reporting XML in " + openTestReports);
+        } else {
+            if (surefireReports.isDirectory()) {
+                runs.add(TestRun.read("test", surefireReports.toPath()));
+            }
+            if (failsafeReports.isDirectory()) {
+                runs.add(TestRun.read("integration-test", failsafeReports.toPath()));
+            }
         }
         if (runs.isEmpty()) {
             getLog().info("cu-reports: no test results in " + surefireReports + " or " + failsafeReports);
@@ -63,5 +86,27 @@ public class TestsMojo extends AbstractMojo {
         }
         TestReportPage.write(title, runs, output.toPath(), expand);
         getLog().info("The test report: " + output.toPath().toUri());
+    }
+
+    /** the runs of {@link #openTestReports}: none when it is not there */
+    private List<TestRun> openTestRuns() {
+        Path path = openTestReports.toPath();
+        List<TestRun> runs = new ArrayList<>();
+        if (Files.isRegularFile(path)) {
+            runs.add(TestRun.read("test", path));
+            return runs;
+        }
+        TestRun.openXml(path).ifPresent(xml -> runs.add(TestRun.read("test", xml)));
+        if (Files.isDirectory(path)) {
+            try (Stream<Path> dirs = Files.list(path)) {
+                for (Path dir : dirs.filter(Files::isDirectory).sorted(
+                    Comparator.comparing((Path d) -> !d.getFileName().toString().equals("test")).thenComparing(Path::toString)).toList()) {
+                    TestRun.openXml(dir).ifPresent(xml -> runs.add(TestRun.read(dir.getFileName().toString(), xml)));
+                }
+            } catch (IOException ioEx) {
+                throw new UncheckedIOException("could not read " + path, ioEx);
+            }
+        }
+        return runs;
     }
 }

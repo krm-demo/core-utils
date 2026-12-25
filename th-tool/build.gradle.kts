@@ -148,6 +148,7 @@ val demoHtml = tasks.register<JavaExec>("demoHtml") {
     dependsOn(demoReportFiles)
     val reportDir = layout.buildDirectory.dir("reports/demo")
     outputs.file(reportDir.map { it.file("index.html") })
+    outputs.file(reportDir.map { it.file("cu-tests.css") })   // the stylesheet next to the page
     classpath = configurations["badgesTool"]
     mainClass = "org.krmdemo.badges.report.Reports"
     // every group open, with its pictures and sources (org.krmdemo.badges.report.TestReportPage)

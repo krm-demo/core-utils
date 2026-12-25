@@ -133,4 +133,34 @@ class CuReportsPluginTest {
         assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
             .contains("<title>Calc: the tests</title>");
     }
+
+    @Test
+    void theOpenTestReportingXmlWithWhatTheTestsPublished() throws IOException {
+        project(false, false);
+        write("build.gradle.kts", Files.readString(projectDir.resolve("build.gradle.kts")).replace(
+            "tasks.test { useJUnitPlatform() }", """
+            dependencies { testRuntimeOnly("org.junit.platform:junit-platform-reporting") }
+            tasks.test {
+                useJUnitPlatform()
+                systemProperty("junit.platform.reporting.open.xml.enabled", "true")
+                systemProperty("junit.platform.reporting.output.dir", layout.buildDirectory.dir("open-xml").get().asFile.path)
+            }
+            """));
+        write("src/test/java/org/sample/PlotTest.java", """
+            package org.sample;
+            import org.junit.jupiter.api.*;
+            import java.nio.file.Files;
+            class PlotTest {
+                @Test void draws(TestReporter reporter) {
+                    reporter.publishFile("1-picture--plot.svg", MediaType.create("image", "svg+xml"),
+                        file -> Files.writeString(file, "<svg xmlns='http://www.w3.org/2000/svg'/>"));
+                }
+            }
+            """);
+        BuildResult result = gradle("test").build();
+        assertThat(result.task(":cuTestReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
+            .contains("4 tests: 3 passed, 0 failed, 1 skipped").contains("<img src=\"../../open-xml/").contains("plot.svg");
+        assertThat(projectDir.resolve("build/reports/cu-tests/cu-tests.css")).exists();
+    }
 }

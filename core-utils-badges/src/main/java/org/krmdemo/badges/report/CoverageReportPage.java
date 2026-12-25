@@ -29,9 +29,13 @@ import static org.krmdemo.badges.report.TestReportPage.esc;
  *     <li>"every source": all files open at once, for the search of the browser; "only what is missed": the
  *     tables without the files and packages that are covered completely.</li>
  * </ul>
- * Light and dark follow the system, or the page ({@code data-theme} or the class {@code dark} on {@code <html>}).
+ * The styles are a file next to the page, {@value #CSS_FILE}, which {@link #write} writes too: no {@code <style>},
+ * no {@code style="…"}, no script (the Content-Security-Policy of Jenkins). One look, light.
  */
 public final class CoverageReportPage {
+
+    /** the stylesheet of the page, next to it */
+    public static final String CSS_FILE = "cu-coverage.css";
 
     private static final List<Counter> COLUMNS = List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE,
         Counter.METHOD, Counter.CLASS);
@@ -54,16 +58,22 @@ public final class CoverageReportPage {
         return new CoverageReportPage(sourceDirs).page(title, report);
     }
 
+    /** @return the stylesheet that the page links, {@value #CSS_FILE} */
+    public static String css() {
+        return CSS;
+    }
+
     /**
      * @param title      the title of the page
      * @param report     the report
      * @param sourceDirs where the sources are
-     * @param file       the page to write; its directory is created
+     * @param file       the page to write, and {@value #CSS_FILE} next to it; its directory is created
      */
     public static void write(String title, CoverageReport report, List<Path> sourceDirs, Path file) {
         try {
-            Files.createDirectories(file.toAbsolutePath().getParent());
+            Path dir = Files.createDirectories(file.toAbsolutePath().getParent());
             Files.writeString(file, html(title, report, sourceDirs), StandardCharsets.UTF_8);
+            Files.writeString(dir.resolve(CSS_FILE), CSS, StandardCharsets.UTF_8);
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not write " + file, ioEx);
         }
@@ -72,7 +82,7 @@ public final class CoverageReportPage {
     private String page(String title, CoverageReport report) {
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-            .append("<title>").append(esc(title)).append("</title>\n<style>\n").append(CSS).append("</style>\n</head>\n<body>\n")
+            .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
             .append("<input type=\"checkbox\" id=\"cu-every-source\"><input type=\"checkbox\" id=\"cu-only-missed\">\n")
             .append("<main class=\"cu-report\">\n<h1>").append(esc(title)).append("</h1>\n<div class=\"cu-totals\">\n");
         for (Counter counter : COLUMNS) {
@@ -155,9 +165,8 @@ public final class CoverageReportPage {
     }
 
     private void bar(Count c) {
-        sb.append("<span class=\"cu-bar\" title=\"").append(c.covered()).append(" of ").append(c.total())
-            .append("\"><span style=\"flex-grow:").append(c.covered()).append("\"></span><span class=\"m\" style=\"flex-grow:")
-            .append(c.missed()).append("\"></span></span>");
+        TestReportPage.svgBar(sb, c.covered() + " of " + c.total() + " covered", "110",
+            new long[] {c.covered(), c.missed()}, new String[] {"c", "m"}, new String[] {"#2da44e", "#cf222e"});
     }
 
     private void source(Pkg pkg, SourceFile file) {
@@ -235,15 +244,10 @@ public final class CoverageReportPage {
     }
 
     static final String CSS = """
-        :root { color-scheme: light dark;
+        /* the coverage report of cu-reports (org.krmdemo.badges.report.CoverageReportPage): one look, light */
+        :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
           --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
-        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
-          --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
-          --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; } }
-        :root[data-theme="dark"], :root.dark {
-          --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
-          --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; }
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
@@ -255,10 +259,9 @@ public final class CoverageReportPage {
         .cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
         .cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
         .cu-pct { font-size: 1.5em; font-weight: 600; }
-        .cu-total .cu-bar { display: flex; width: 100%; margin: 4px 0; }
-        .cu-bar { display: inline-flex; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
+        .cu-total .cu-bar { display: block; width: 100%; margin: 4px 0; }
+        .cu-bar { display: inline-block; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
           background: var(--cov); vertical-align: middle; }
-        .cu-bar > span { background: var(--cov); } .cu-bar > span.m { background: var(--miss); }
         .cu-opts { margin: 14px 0 4px; }
         .cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
           border-radius: 14px; cursor: pointer; user-select: none; }
