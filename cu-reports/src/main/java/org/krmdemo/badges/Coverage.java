@@ -1,15 +1,7 @@
 package org.krmdemo.badges;
 
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -123,30 +115,13 @@ public record Coverage(Map<Counter, Count> counters) {
     }
 
     /**
-     * Reads the totals of a JaCoCo XML report (the counters right under {@code <report>}).
+     * Reads the totals of a JaCoCo XML report (the counters right under {@code <report>}), by
+     * {@link org.krmdemo.badges.report.CoverageReport} (the reader of the coverage report).
      *
      * @param jacocoXml the report file
      * @return the coverage of the whole report
      */
     public static Coverage fromJacocoXml(Path jacocoXml) {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            // JaCoCo reports declare a DTD that is not available offline: never load it
-            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-            Document doc = factory.newDocumentBuilder().parse(jacocoXml.toFile());
-            Map<Counter, Count> counters = new EnumMap<>(Counter.class);
-            for (Node node = doc.getDocumentElement().getFirstChild(); node != null; node = node.getNextSibling()) {
-                if (node instanceof Element el && el.getTagName().equals("counter")) {
-                    counters.put(Counter.valueOf(el.getAttribute("type")), new Count(
-                        Long.parseLong(el.getAttribute("missed")), Long.parseLong(el.getAttribute("covered"))));
-                }
-            }
-            return new Coverage(counters);
-        } catch (IOException ioEx) {
-            throw new UncheckedIOException("could not read the JaCoCo report " + jacocoXml, ioEx);
-        } catch (Exception ex) {
-            throw new IllegalArgumentException("not a JaCoCo XML report: " + jacocoXml, ex);
-        }
+        return org.krmdemo.badges.report.CoverageReport.read(jacocoXml).counters();
     }
 }

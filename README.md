@@ -155,7 +155,7 @@ git clone https://github.com/krm-demo/core-utils.git && cd core-utils
 ./gradlew publishToMavenLocal         # or an installed Gradle 9: gradle publishToMavenLocal
 ```
 
-That puts core-utils, core-utils-index, core-utils-badges, core-utils-javadoc and th-tool into `~/.m2`, each as a jar,
+That puts core-utils, core-utils-index, cu-reports, core-utils-javadoc and th-tool into `~/.m2`, each as a jar,
 a sources jar, a JavaDoc jar and a POM, unsigned (signing runs only when a key is given). A local build is the light
 one: it leaves out the Gradle and Maven plugins of th-tool and cu-reports (`-Pcu.plugins=true` adds them) and the
 CycloneDX SBOMs (`-Pcu.sbom=true`), and its

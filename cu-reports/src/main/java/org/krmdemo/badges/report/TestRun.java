@@ -190,6 +190,23 @@ public record TestRun(String name, Path dir, Map<String, String> system, List<It
     }
 
     /**
+     * @param name the name of the run
+     * @param file a file that may be JUnit XML of Maven Surefire or Gradle ({@code <testsuite>} or {@code <testsuites>})
+     * @return its run; empty when the file is not XML or is another XML (an Open Test Reporting XML, a JaCoCo report)
+     */
+    public static java.util.Optional<TestRun> junitXml(String name, Path file) {
+        Document doc;
+        try {
+            doc = parse(file);
+        } catch (IllegalArgumentException notXml) {
+            return java.util.Optional.empty();
+        }
+        String root = local(doc.getDocumentElement());
+        return root.equals("testsuite") || root.equals("testsuites")
+            ? java.util.Optional.of(junit(name, file.toAbsolutePath().getParent(), List.of(doc))) : java.util.Optional.empty();
+    }
+
+    /**
      * @param dir the directory that JUnit writes its Open Test Reporting XML into
      *            ({@code junit.platform.reporting.output.dir})
      * @return the newest {@code open-test-report*.xml} directly in it; empty when there is none (or no directory)

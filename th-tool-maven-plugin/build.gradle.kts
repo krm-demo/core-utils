@@ -44,7 +44,7 @@ dependencies {
 
 // the descriptor generator scans the classes and resources of the modules this plugin depends on
 tasks.named("generateMavenPluginDescriptor") {
-    dependsOn(listOf(":th-tool", ":core-utils", ":core-utils-badges", ":core-utils-index").map { "$it:classes" })
+    dependsOn(listOf(":th-tool", ":core-utils", ":cu-reports", ":core-utils-index").map { "$it:classes" })
 }
 
 publishing.publications.withType<MavenPublication>().configureEach {
@@ -58,7 +58,7 @@ val publishForTests = tasks.register("publishForTests") {
     dependsOn(":th-tool-maven-plugin:publishAllPublicationsToTestRepoRepository",
         ":th-tool:publishAllPublicationsToTestRepoRepository",
         ":core-utils:publishAllPublicationsToTestRepoRepository",
-        ":core-utils-badges:publishAllPublicationsToTestRepoRepository",
+        ":cu-reports:publishAllPublicationsToTestRepoRepository",
         ":core-utils-index:publishAllPublicationsToTestRepoRepository")
 }
 tasks.test {

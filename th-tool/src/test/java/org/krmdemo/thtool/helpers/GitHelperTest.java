@@ -23,12 +23,23 @@ public class GitHelperTest {
 
     GitHelper gitLogHelper = new GitHelper();
 
+    /**
+     * The remotes of a repository of its own: the checkout of core-utils may come from anywhere (a clone over SSH, a
+     * mirror on Bitbucket), and publishing it locally runs these tests.
+     */
     @Test
-    void testRemoteUrls() {
-        log.info("remoteURLs = " + gitLogHelper.getRemoteUrls());
-        assertThat(gitLogHelper.getRemoteUrls()).containsOnlyKeys("origin");
-        assertThat(gitLogHelper.getRemoteUrls().get("origin"))
-            .startsWith("https://github.com/krm-demo/core-utils");
+    void testRemoteUrls(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        try (org.eclipse.jgit.api.Git git = org.eclipse.jgit.api.Git.init().setDirectory(dir.toFile()).call()) {
+            assertThat(new GitHelper(dir).getRemoteUrls()).isEmpty();
+            org.eclipse.jgit.lib.StoredConfig config = git.getRepository().getConfig();
+            config.setString("remote", "origin", "url", "git@bitbucket.example.com:team/core-utils.git");
+            config.setString("remote", "upstream", "url", "https://github.com/krm-demo/core-utils");
+            config.save();
+        }
+        assertThat(new GitHelper(dir).getRemoteUrls()).containsExactly(
+            java.util.Map.entry("origin", "git@bitbucket.example.com:team/core-utils.git"),
+            java.util.Map.entry("upstream", "https://github.com/krm-demo/core-utils"));
+        log.info("remoteURLs of this checkout = " + gitLogHelper.getRemoteUrls());
     }
 
     @Test

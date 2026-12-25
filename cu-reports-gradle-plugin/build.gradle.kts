@@ -6,7 +6,7 @@ import org.gradle.plugin.compatibility.compatibility   // the declaration of com
 // The Gradle plugin of our reports (id "io.github.krm-demo.cu-reports"): the test and coverage reports of any
 // project as single HTML pages without JavaScript, the same pages as on https://krm-demo.github.io/core-utils/main/.
 // It reads the ordinary JUnit XML of the Test tasks and the XML report of JaCoCo, so a project configures nothing.
-// The pages are written by core-utils-badges (JDK only), inside the Gradle JVM: no other JVM, no download.
+// The pages are written by cu-reports (JDK only), inside the Gradle JVM: no other JVM, no download.
 //
 // Published like the other modules (GitHub Packages, Maven Central: the jar and the plugin marker), and by
 // release-public to the Gradle Plugin Portal (./gradlew :cu-reports-gradle-plugin:publishPlugins), where
@@ -38,7 +38,7 @@ gradlePlugin {
 }
 
 dependencies {
-    implementation(project(":core-utils-badges"))
+    implementation(project(":cu-reports"))
     testImplementation(gradleTestKit())
 }
 

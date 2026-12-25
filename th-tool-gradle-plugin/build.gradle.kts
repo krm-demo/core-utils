@@ -58,7 +58,7 @@ dependencies {
 // th-tool of this build in build/test-repo, for the test that resolves it as a user's build does
 val publishForTests = tasks.register("publishForTests") {
     description = "Publishes th-tool with its modules into build/test-repo for the tests"
-    dependsOn(listOf(":th-tool", ":core-utils", ":core-utils-badges", ":core-utils-index")
+    dependsOn(listOf(":th-tool", ":core-utils", ":cu-reports", ":core-utils-index")
         .map { "$it:publishAllPublicationsToTestRepoRepository" })
 }
 

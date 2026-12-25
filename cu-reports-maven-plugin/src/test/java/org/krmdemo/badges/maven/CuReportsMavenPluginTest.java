@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The plugin in a real Maven build: {@code mvn} (when it is on the {@code PATH}) with this plugin and
- * core-utils-badges from {@code build/test-repo}, and a local repository of its own in {@code build/test-m2}. The
+ * cu-reports from {@code build/test-repo}, and a local repository of its own in {@code build/test-m2}. The
  * results of the tests and of JaCoCo are already there, as a build leaves them: Maven needs nothing from Maven
  * Central but itself.
  */
@@ -111,5 +111,69 @@ class CuReportsMavenPluginTest {
             .contains("<title>calc tests</title>", "4 tests: 1 passed, 2 failed, 1 skipped");
         assertThat(Files.readString(projectDir.resolve("target/reports/cu-coverage/index.html")))
             .contains("<title>calc coverage</title>", "Calc.java");
+    }
+
+    /**
+     * The old name core-utils-badges brings cu-reports: as ai-plans-instr calls the reports, exec-maven-plugin with an
+     * {@code <executableDependency>} on the old name (a Maven {@code <relocation>} would fail here).
+     */
+    @Test
+    void theOldNameBringsCuReports() throws Exception {
+        assumeTrue(mvn != null, "no mvn on the PATH");
+        String repo = Path.of(System.getProperty("test-repo")).toUri().toString();
+        write("pom.xml", """
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>demo</groupId>
+              <artifactId>old-name</artifactId>
+              <version>1</version>
+              <packaging>pom</packaging>
+              <pluginRepositories>
+                <pluginRepository>
+                  <id>this-build</id>
+                  <url>%s</url>
+                  <snapshots><enabled>true</enabled></snapshots>
+                </pluginRepository>
+                <pluginRepository><id>central</id><url>https://repo.maven.apache.org/maven2</url></pluginRepository>
+              </pluginRepositories>
+              <build>
+                <plugins>
+                  <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.5.0</version>
+                    <configuration>
+                      <includePluginDependencies>true</includePluginDependencies>
+                      <includeProjectDependencies>false</includeProjectDependencies>
+                      <executableDependency>
+                        <groupId>io.github.krm-demo</groupId>
+                        <artifactId>core-utils-badges</artifactId>
+                      </executableDependency>
+                      <mainClass>org.krmdemo.badges.report.Reports</mainClass>
+                    </configuration>
+                    <dependencies>
+                      <dependency>
+                        <groupId>io.github.krm-demo</groupId>
+                        <artifactId>core-utils-badges</artifactId>
+                        <version>%s</version>
+                      </dependency>
+                    </dependencies>
+                  </plugin>
+                </plugins>
+              </build>
+            </project>
+            """.formatted(repo, VERSION));
+        write("target/surefire-reports/TEST-org.sample.CalcTest.xml", ReportsMojoTest.SUREFIRE_XML);
+        Path page = projectDir.resolve("report/index.html");
+        List<String> command = List.of(mvn, "--batch-mode", "--no-transfer-progress", "-U",
+            "-Dmaven.repo.local=" + System.getProperty("test-m2"), "exec:java",
+            "-Dexec.args=tests " + page + " old-name test=" + projectDir.resolve("target/surefire-reports"));
+        Path log = projectDir.resolve("mvn.log");
+        Process process = new ProcessBuilder(command).directory(projectDir.toFile())
+            .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        assertThat(process.waitFor(5, TimeUnit.MINUTES)).as("mvn finishes").isTrue();
+        String output = Files.readString(log, StandardCharsets.UTF_8);
+        assertThat(process.exitValue()).as(output).isZero();
+        assertThat(Files.readString(page)).contains("<title>old-name</title>", "4 tests: 1 passed, 2 failed, 1 skipped");
     }
 }

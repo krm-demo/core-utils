@@ -18,6 +18,11 @@ import java.util.stream.Stream;
 /**
  * Results of JUnit tests read from the XML reports that Gradle, Maven Surefire and Ant write
  * ({@code TEST-<class>.xml} with {@code <testsuite>} and {@code <testcase>} elements).
+ * <p>
+ * A reader of its own, not {@code org.krmdemo.badges.report.TestRun} of cu-reports: the taglets run on the
+ * {@code -tagletpath} of javadoc, which lists every jar by hand, and this one needs only the names and results of the
+ * test cases (for {@code {@cu.tested}}), not the tree, the times or the attachments. A second jar on that path for 100 lines
+ * is not worth it.
  */
 final class TestResults {
 

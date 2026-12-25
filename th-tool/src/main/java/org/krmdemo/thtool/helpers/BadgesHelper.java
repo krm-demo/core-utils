@@ -9,7 +9,7 @@ import org.krmdemo.thtool.ThymeleafToolCtx;
 import java.nio.file.Path;
 
 /**
- * The badges of {@code core-utils-badges} in th-tool templates, as the variable {@code badges}:
+ * The badges of {@code cu-reports} in th-tool templates, as the variable {@code badges}:
  * {@snippet :
  * [(${badges.coverage('core-utils/build/reports/jacoco/test/jacocoTestReport.xml').svg()})]
  * [(${badges.tests('core-utils/build/test-results/test').markdown()})]
