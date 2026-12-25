@@ -1,10 +1,8 @@
 package org.krmdemo.badges;
 
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
+import org.krmdemo.badges.report.TestRun;
+import org.krmdemo.badges.report.TestRun.Counts;
 
-import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -50,42 +48,22 @@ public record TestSummary(long passed, long failed, long skipped) {
     }
 
     /**
-     * @param dir a directory with JUnit XML reports (searched recursively), or one report file
-     * @return the totals of all reports there
+     * @param dir a directory with JUnit XML reports (searched recursively), or one report file; other files, XML or
+     *            not, are left out
+     * @return the totals of all reports there, counted by {@link TestRun} (the reader of the test report)
      */
     public static TestSummary fromJunitXml(Path dir) {
         if (!Files.exists(dir)) {
             return new TestSummary(0, 0, 0);
         }
-        long passed = 0;
-        long failed = 0;
-        long skipped = 0;
+        Counts counts = Counts.ZERO;
         try (Stream<Path> files = Files.walk(dir)) {
-            for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".xml")).toList()) {
-                Document doc;
-                try {
-                    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-                    doc = factory.newDocumentBuilder().parse(file.toFile());
-                } catch (Exception notJunit) {
-                    continue;
-                }
-                NodeList cases = doc.getElementsByTagName("testcase");
-                for (int i = 0; i < cases.getLength(); i++) {
-                    Element tc = (Element) cases.item(i);
-                    if (tc.getElementsByTagName("failure").getLength() > 0
-                        || tc.getElementsByTagName("error").getLength() > 0) {
-                        failed++;
-                    } else if (tc.getElementsByTagName("skipped").getLength() > 0) {
-                        skipped++;
-                    } else {
-                        passed++;
-                    }
-                }
+            for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".xml") && Files.isRegularFile(f)).toList()) {
+                counts = counts.plus(TestRun.junitXml("junit", file).map(TestRun::counts).orElse(Counts.ZERO));
             }
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not read test results in " + dir, ioEx);
         }
-        return new TestSummary(passed, failed, skipped);
+        return new TestSummary(counts.passed(), counts.failed(), counts.skipped());
     }
 }

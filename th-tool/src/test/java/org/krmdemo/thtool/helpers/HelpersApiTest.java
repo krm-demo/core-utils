@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * The parts of the helpers that templates use and the other tests do not reach: helpers registered on demand,
- * the badges of {@code core-utils-badges}, the edge cases of a version.
+ * the badges of {@code cu-reports}, the edge cases of a version.
  */
 class HelpersApiTest {
 

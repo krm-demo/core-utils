@@ -93,5 +93,5 @@ The pages have no `<style>`, no `style="…"` and no script, so they keep their 
 that Jenkins sends by default (`default-src 'none'; img-src 'self'; style-src 'self'`). Without the stylesheet a page is
 still readable. A page is not one self-contained file any more: a test report links the pictures anyway.
 
-The pages are written by [core-utils-badges](../core-utils-badges) (`org.krmdemo.badges.report`, JDK only) inside
+The pages are written by [cu-reports](../cu-reports) (`org.krmdemo.badges.report`, JDK only) inside
 the Maven JVM: nothing else to download.

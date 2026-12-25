@@ -1,6 +1,6 @@
 // The Maven plugin of our reports (io.github.krm-demo:cu-reports-maven-plugin, goals cu-reports:tests and
 // cu-reports:coverage): the test and coverage reports of any Maven project as single HTML pages without JavaScript,
-// from the XML that Surefire, Failsafe and JaCoCo already write. The pages are written by core-utils-badges (JDK only)
+// from the XML that Surefire, Failsafe and JaCoCo already write. The pages are written by cu-reports (JDK only)
 // inside the Maven JVM.
 
 // The plugin maven-plugin-development brings libraries with known vulnerabilities onto the build classpath (aircompressor,
@@ -30,7 +30,7 @@ mavenPlugin {
 }
 
 dependencies {
-    implementation(project(":core-utils-badges"))
+    implementation(project(":cu-reports"))
     // provided by Maven at run time: not in the POM of the plugin
     compileOnly(libs.maven.plugin.api)
     compileOnly(libs.maven.plugin.annotations)
@@ -39,7 +39,7 @@ dependencies {
 }
 
 tasks.named("generateMavenPluginDescriptor") {
-    dependsOn(":core-utils-badges:classes")
+    dependsOn(":cu-reports:classes")
 }
 
 publishing.publications.withType<MavenPublication>().configureEach {
@@ -48,9 +48,9 @@ publishing.publications.withType<MavenPublication>().configureEach {
 
 val testRepo = rootProject.layout.buildDirectory.dir("test-repo")
 val publishForTests = tasks.register("publishForTests") {
-    description = "Publishes this plugin and core-utils-badges into build/test-repo for the tests with mvn"
+    description = "Publishes this plugin and cu-reports into build/test-repo for the tests with mvn"
     dependsOn(":cu-reports-maven-plugin:publishAllPublicationsToTestRepoRepository",
-        ":core-utils-badges:publishAllPublicationsToTestRepoRepository")
+        ":cu-reports:publishAllPublicationsToTestRepoRepository")
 }
 tasks.test {
     dependsOn(publishForTests)

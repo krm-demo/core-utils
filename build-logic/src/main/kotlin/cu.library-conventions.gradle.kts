@@ -32,6 +32,7 @@ tasks.jar {
                 "core-utils" -> "core"
                 "core-utils-javadoc" -> "javadoc"
                 "core-utils-index" -> "cu"
+                "cu-reports" -> "coreutilsbadges"   // the name it had as core-utils-badges: modules that require it keep working
                 else -> project.name.replace("-", "")
             },
             "Implementation-Title" to project.name,

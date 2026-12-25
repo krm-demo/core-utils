@@ -122,16 +122,16 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 // ---------------------------------------------------------------------------------------------------------------
 // Reports of the latest build for the GitHub Pages of main (see .github/workflows/main-pages.yml):
 //   ./gradlew pages  ->  <module>/build/pages/
-//       tests/index.html      the test report: one page, no JavaScript (org.krmdemo.badges.report, core-utils-badges)
+//       tests/index.html      the test report: one page, no JavaScript (org.krmdemo.badges.report, cu-reports)
 //       coverage/index.html   the coverage report with every source: one page, no JavaScript (the same)
-//       badges/tests.json, badges/coverage.json   shields.io endpoints of the README badges (core-utils-badges)
+//       badges/tests.json, badges/coverage.json   shields.io endpoints of the README badges (cu-reports)
 //       apidocs/              JavaDoc (modules with the cu.javadoc-conventions plugin)
 
 val badgesTool = configurations.create("badgesTool") {
     isCanBeConsumed = false
 }
 dependencies {
-    badgesTool(project(":core-utils-badges"))
+    badgesTool(project(":cu-reports"))
 }
 
 // the HTML reports of Gradle are replaced by ours; the XML stays (the badges and the os-matrix page read it)
