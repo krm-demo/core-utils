@@ -4,88 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>core-utils-javadoc coverage</title>
-<style>
-:root { color-scheme: light dark;
-  --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
-  --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
-  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
-  --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; } }
-:root[data-theme="dark"], :root.dark {
-  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
-  --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; }
-body { margin: 0; background: var(--bg); color: var(--fg);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
-.cu-report { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
-h1 { font-size: 1.6em; margin: .4em 0 .4em; } h2 { font-size: 1.2em; margin: 1.6em 0 .4em; }
-h3 { font-size: 1.05em; margin: 0 0 .4em; } h3 small { color: var(--mute); font-weight: normal; }
-a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
-.cu-totals { display: flex; flex-wrap: wrap; gap: 12px; }
-.cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
-.cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
-.cu-pct { font-size: 1.5em; font-weight: 600; }
-.cu-total .cu-bar { display: flex; width: 100%; margin: 4px 0; }
-.cu-bar { display: inline-flex; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
-  background: var(--cov); vertical-align: middle; }
-.cu-bar > span { background: var(--cov); } .cu-bar > span.m { background: var(--miss); }
-.cu-opts { margin: 14px 0 4px; }
-.cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
-  border-radius: 14px; cursor: pointer; user-select: none; }
-#cu-every-source:checked ~ main label[for="cu-every-source"],
-#cu-only-missed:checked ~ main label[for="cu-only-missed"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-#cu-every-source:focus-visible ~ main label[for="cu-every-source"],
-#cu-only-missed:focus-visible ~ main label[for="cu-only-missed"] { outline: 2px solid var(--link); }
-#cu-only-missed:checked ~ main tr.cu-complete { display: none; }
-.cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
-.cu-key { margin-left: 10px; }
-.fc { background: var(--fc); } .pc { background: var(--pc); } .nc { background: var(--nc); }
-.cu-table { border-collapse: collapse; width: 100%; font-size: .92em; }
-.cu-table th, .cu-table td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.cu-table th:first-child, .cu-table td:first-child { text-align: left; white-space: normal; }
-.cu-table th { color: var(--mute); font-weight: 600; }
-.cu-num { display: inline-block; min-width: 3.2em; } .cu-bar + .cu-num { margin-left: 6px; }
-.cu-missed { color: var(--miss); }
-.cu-src { border-top: 1px solid var(--line); padding: 8px 0; }
-.cu-code-box { display: none; }
-.cu-src:target .cu-code-box, .cu-src:has(:target) .cu-code-box,
-#cu-every-source:checked ~ main .cu-code-box { display: block; }
-.cu-src:target, .cu-src:has(:target) { scroll-margin-top: 8px; }
-.cu-methods { font-size: .9em; margin: 4px 0; }
-pre.cu-code { counter-reset: ln; background: var(--box); border: 1px solid var(--line); border-radius: 6px;
-  padding: 6px 0; overflow: auto; margin: 4px 0; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; }
-pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: 1em;
-  text-align: right; color: var(--mute); user-select: none; }
-pre.cu-code > span[data-br]::after { content: "  ◆ " attr(data-br); color: var(--brk); font-style: italic; }
-pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); font-style: normal; }
-pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
-</style>
+<link rel="stylesheet" href="cu-coverage.css">
 <link rel="stylesheet" href="krm-kit/head.css"></head>
-<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">core-utils-javadoc coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.58-SNAPSHOT · 6861b4c0</span></div></header>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">core-utils-javadoc coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.58-SNAPSHOT · 87516ead</span></div></header>
 <input type="checkbox" id="cu-every-source"><input type="checkbox" id="cu-only-missed">
 <main class="cu-report">
 <div class="cu-totals">
-<div class="cu-total"><div class="cu-label">Instructions</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="1163 of 1163"><span style="flex-grow:1163"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">1163 of 1163</div></div>
-<div class="cu-total"><div class="cu-label">Branches</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="138 of 138"><span style="flex-grow:138"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">138 of 138</div></div>
-<div class="cu-total"><div class="cu-label">Lines</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="222 of 222"><span style="flex-grow:222"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">222 of 222</div></div>
-<div class="cu-total"><div class="cu-label">Methods</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="56 of 56"><span style="flex-grow:56"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">56 of 56</div></div>
-<div class="cu-total"><div class="cu-label">Classes</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="11 of 11"><span style="flex-grow:11"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">11 of 11</div></div>
+<div class="cu-total"><div class="cu-label">Instructions</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 1163 1" preserveAspectRatio="none" role="img" aria-label="1163 of 1163 covered"><title>1163 of 1163 covered</title><rect class="c" x="0" width="1163" height="1" fill="#2da44e"/></svg><div class="cu-of">1163 of 1163</div></div>
+<div class="cu-total"><div class="cu-label">Branches</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 138 1" preserveAspectRatio="none" role="img" aria-label="138 of 138 covered"><title>138 of 138 covered</title><rect class="c" x="0" width="138" height="1" fill="#2da44e"/></svg><div class="cu-of">138 of 138</div></div>
+<div class="cu-total"><div class="cu-label">Lines</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 222 1" preserveAspectRatio="none" role="img" aria-label="222 of 222 covered"><title>222 of 222 covered</title><rect class="c" x="0" width="222" height="1" fill="#2da44e"/></svg><div class="cu-of">222 of 222</div></div>
+<div class="cu-total"><div class="cu-label">Methods</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 56 1" preserveAspectRatio="none" role="img" aria-label="56 of 56 covered"><title>56 of 56 covered</title><rect class="c" x="0" width="56" height="1" fill="#2da44e"/></svg><div class="cu-of">56 of 56</div></div>
+<div class="cu-total"><div class="cu-label">Classes</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 11 1" preserveAspectRatio="none" role="img" aria-label="11 of 11 covered"><title>11 of 11 covered</title><rect class="c" x="0" width="11" height="1" fill="#2da44e"/></svg><div class="cu-of">11 of 11</div></div>
 </div>
 <nav class="cu-opts"><label for="cu-only-missed">only what is missed</label><label for="cu-every-source">every source</label><span class="cu-key"><span class="fc">covered</span> <span class="pc">partly</span> <span class="nc">not covered</span></span></nav>
 <h2>Packages</h2>
 <table class="cu-table"><thead><tr><th>package</th><th>Instructions</th><th>Branches</th><th>Lines</th><th>Methods</th><th>Classes</th></tr></thead><tbody>
-<tr class="cu-complete"><td><a href="#p-org/krmdemo/javadoc">org.krmdemo.javadoc</a></td><td><span class="cu-bar" title="1163 of 1163"><span style="flex-grow:1163"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="138 of 138"><span style="flex-grow:138"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 222</span></td><td><span class="cu-num">all 56</span></td><td><span class="cu-num">all 11</span></td></tr>
+<tr class="cu-complete"><td><a href="#p-org/krmdemo/javadoc">org.krmdemo.javadoc</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 1163 1" preserveAspectRatio="none" role="img" aria-label="1163 of 1163 covered"><title>1163 of 1163 covered</title><rect class="c" x="0" width="1163" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 138 1" preserveAspectRatio="none" role="img" aria-label="138 of 138 covered"><title>138 of 138 covered</title><rect class="c" x="0" width="138" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 222</span></td><td><span class="cu-num">all 56</span></td><td><span class="cu-num">all 11</span></td></tr>
 </tbody></table>
 <section class="cu-pkg" id="p-org/krmdemo/javadoc"><h2>org.krmdemo.javadoc</h2>
 <table class="cu-table"><thead><tr><th>file</th><th>Instructions</th><th>Branches</th><th>Lines</th><th>Methods</th><th>Classes</th></tr></thead><tbody>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/CuTaglet.java">CuTaglet.java</a></td><td><span class="cu-bar" title="299 of 299"><span style="flex-grow:299"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="40 of 40"><span style="flex-grow:40"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 62</span></td><td><span class="cu-num">all 17</span></td><td><span class="cu-num">all 2</span></td></tr>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/DotTaglet.java">DotTaglet.java</a></td><td><span class="cu-bar" title="16 of 16"><span style="flex-grow:16"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="2 of 2"><span style="flex-grow:2"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 5</span></td><td><span class="cu-num">all 3</span></td><td><span class="cu-num">all 1</span></td></tr>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/ImgTaglet.java">ImgTaglet.java</a></td><td><span class="cu-bar" title="156 of 156"><span style="flex-grow:156"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="16 of 16"><span style="flex-grow:16"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 31</span></td><td><span class="cu-num">all 4</span></td><td><span class="cu-num">all 1</span></td></tr>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/LaTeXTaglet.java">LaTeXTaglet.java</a></td><td><span class="cu-bar" title="50 of 50"><span style="flex-grow:50"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">–</span></td><td><span class="cu-num">all 9</span></td><td><span class="cu-num">all 6</span></td><td><span class="cu-num">all 2</span></td></tr>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/SrcTaglet.java">SrcTaglet.java</a></td><td><span class="cu-bar" title="66 of 66"><span style="flex-grow:66"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="8 of 8"><span style="flex-grow:8"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 14</span></td><td><span class="cu-num">all 3</span></td><td><span class="cu-num">all 1</span></td></tr>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/TestResults.java">TestResults.java</a></td><td><span class="cu-bar" title="224 of 224"><span style="flex-grow:224"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="14 of 14"><span style="flex-grow:14"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 37</span></td><td><span class="cu-num">all 15</span></td><td><span class="cu-num">all 3</span></td></tr>
-<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/TestedTaglet.java">TestedTaglet.java</a></td><td><span class="cu-bar" title="352 of 352"><span style="flex-grow:352"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-bar" title="58 of 58"><span style="flex-grow:58"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num">all 64</span></td><td><span class="cu-num">all 8</span></td><td><span class="cu-num">all 1</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/CuTaglet.java">CuTaglet.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 299 1" preserveAspectRatio="none" role="img" aria-label="299 of 299 covered"><title>299 of 299 covered</title><rect class="c" x="0" width="299" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 40 1" preserveAspectRatio="none" role="img" aria-label="40 of 40 covered"><title>40 of 40 covered</title><rect class="c" x="0" width="40" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 62</span></td><td><span class="cu-num">all 17</span></td><td><span class="cu-num">all 2</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/DotTaglet.java">DotTaglet.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 16 1" preserveAspectRatio="none" role="img" aria-label="16 of 16 covered"><title>16 of 16 covered</title><rect class="c" x="0" width="16" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 2 1" preserveAspectRatio="none" role="img" aria-label="2 of 2 covered"><title>2 of 2 covered</title><rect class="c" x="0" width="2" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 5</span></td><td><span class="cu-num">all 3</span></td><td><span class="cu-num">all 1</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/ImgTaglet.java">ImgTaglet.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 156 1" preserveAspectRatio="none" role="img" aria-label="156 of 156 covered"><title>156 of 156 covered</title><rect class="c" x="0" width="156" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 16 1" preserveAspectRatio="none" role="img" aria-label="16 of 16 covered"><title>16 of 16 covered</title><rect class="c" x="0" width="16" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 31</span></td><td><span class="cu-num">all 4</span></td><td><span class="cu-num">all 1</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/LaTeXTaglet.java">LaTeXTaglet.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 50 1" preserveAspectRatio="none" role="img" aria-label="50 of 50 covered"><title>50 of 50 covered</title><rect class="c" x="0" width="50" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">–</span></td><td><span class="cu-num">all 9</span></td><td><span class="cu-num">all 6</span></td><td><span class="cu-num">all 2</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/SrcTaglet.java">SrcTaglet.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 66 1" preserveAspectRatio="none" role="img" aria-label="66 of 66 covered"><title>66 of 66 covered</title><rect class="c" x="0" width="66" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 8 1" preserveAspectRatio="none" role="img" aria-label="8 of 8 covered"><title>8 of 8 covered</title><rect class="c" x="0" width="8" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 14</span></td><td><span class="cu-num">all 3</span></td><td><span class="cu-num">all 1</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/TestResults.java">TestResults.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 224 1" preserveAspectRatio="none" role="img" aria-label="224 of 224 covered"><title>224 of 224 covered</title><rect class="c" x="0" width="224" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 14 1" preserveAspectRatio="none" role="img" aria-label="14 of 14 covered"><title>14 of 14 covered</title><rect class="c" x="0" width="14" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 37</span></td><td><span class="cu-num">all 15</span></td><td><span class="cu-num">all 3</span></td></tr>
+<tr class="cu-complete"><td><a href="#f-org/krmdemo/javadoc/TestedTaglet.java">TestedTaglet.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 352 1" preserveAspectRatio="none" role="img" aria-label="352 of 352 covered"><title>352 of 352 covered</title><rect class="c" x="0" width="352" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 58 1" preserveAspectRatio="none" role="img" aria-label="58 of 58 covered"><title>58 of 58 covered</title><rect class="c" x="0" width="58" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num">all 64</span></td><td><span class="cu-num">all 8</span></td><td><span class="cu-num">all 1</span></td></tr>
 </tbody></table>
 </section>
 <h2>Sources</h2>

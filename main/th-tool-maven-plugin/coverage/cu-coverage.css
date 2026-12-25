@@ -1,0 +1,49 @@
+/* the coverage report of cu-reports (org.krmdemo.badges.report.CoverageReportPage): one look, light */
+:root { color-scheme: only light;
+  --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
+  --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+.cu-report { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
+h1 { font-size: 1.6em; margin: .4em 0 .4em; } h2 { font-size: 1.2em; margin: 1.6em 0 .4em; }
+h3 { font-size: 1.05em; margin: 0 0 .4em; } h3 small { color: var(--mute); font-weight: normal; }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+.cu-totals { display: flex; flex-wrap: wrap; gap: 12px; }
+.cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
+.cu-pct { font-size: 1.5em; font-weight: 600; }
+.cu-total .cu-bar { display: block; width: 100%; margin: 4px 0; }
+.cu-bar { display: inline-block; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
+  background: var(--cov); vertical-align: middle; }
+.cu-opts { margin: 14px 0 4px; }
+.cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+  border-radius: 14px; cursor: pointer; user-select: none; }
+#cu-every-source:checked ~ main label[for="cu-every-source"],
+#cu-only-missed:checked ~ main label[for="cu-only-missed"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#cu-every-source:focus-visible ~ main label[for="cu-every-source"],
+#cu-only-missed:focus-visible ~ main label[for="cu-only-missed"] { outline: 2px solid var(--link); }
+#cu-only-missed:checked ~ main tr.cu-complete { display: none; }
+.cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
+.cu-key { margin-left: 10px; }
+.fc { background: var(--fc); } .pc { background: var(--pc); } .nc { background: var(--nc); }
+.cu-table { border-collapse: collapse; width: 100%; font-size: .92em; }
+.cu-table th, .cu-table td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.cu-table th:first-child, .cu-table td:first-child { text-align: left; white-space: normal; }
+.cu-table th { color: var(--mute); font-weight: 600; }
+.cu-num { display: inline-block; min-width: 3.2em; } .cu-bar + .cu-num { margin-left: 6px; }
+.cu-missed { color: var(--miss); }
+.cu-src { border-top: 1px solid var(--line); padding: 8px 0; }
+.cu-code-box { display: none; }
+.cu-src:target .cu-code-box, .cu-src:has(:target) .cu-code-box,
+#cu-every-source:checked ~ main .cu-code-box { display: block; }
+.cu-src:target, .cu-src:has(:target) { scroll-margin-top: 8px; }
+.cu-methods { font-size: .9em; margin: 4px 0; }
+pre.cu-code { counter-reset: ln; background: var(--box); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 0; overflow: auto; margin: 4px 0; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; }
+pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: 1em;
+  text-align: right; color: var(--mute); user-select: none; }
+pre.cu-code > span[data-br]::after { content: "  ◆ " attr(data-br); color: var(--brk); font-style: italic; }
+pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); font-style: normal; }
+pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }

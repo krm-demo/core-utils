@@ -4,84 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>core-utils-index coverage</title>
-<style>
-:root { color-scheme: light dark;
-  --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
-  --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.light) {
-  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
-  --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; } }
-:root[data-theme="dark"], :root.dark {
-  --bg: #0d1117; --fg: #e6edf3; --mute: #8d96a0; --line: #30363d; --box: #161b22; --link: #4493f8;
-  --cov: #3fb950; --miss: #f85149; --fc: #12361f; --pc: #3b2e05; --nc: #4a1619; --brk: #d29922; }
-body { margin: 0; background: var(--bg); color: var(--fg);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
-.cu-report { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
-h1 { font-size: 1.6em; margin: .4em 0 .4em; } h2 { font-size: 1.2em; margin: 1.6em 0 .4em; }
-h3 { font-size: 1.05em; margin: 0 0 .4em; } h3 small { color: var(--mute); font-weight: normal; }
-a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
-.cu-totals { display: flex; flex-wrap: wrap; gap: 12px; }
-.cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
-.cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
-.cu-pct { font-size: 1.5em; font-weight: 600; }
-.cu-total .cu-bar { display: flex; width: 100%; margin: 4px 0; }
-.cu-bar { display: inline-flex; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
-  background: var(--cov); vertical-align: middle; }
-.cu-bar > span { background: var(--cov); } .cu-bar > span.m { background: var(--miss); }
-.cu-opts { margin: 14px 0 4px; }
-.cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
-  border-radius: 14px; cursor: pointer; user-select: none; }
-#cu-every-source:checked ~ main label[for="cu-every-source"],
-#cu-only-missed:checked ~ main label[for="cu-only-missed"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-#cu-every-source:focus-visible ~ main label[for="cu-every-source"],
-#cu-only-missed:focus-visible ~ main label[for="cu-only-missed"] { outline: 2px solid var(--link); }
-#cu-only-missed:checked ~ main tr.cu-complete { display: none; }
-.cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
-.cu-key { margin-left: 10px; }
-.fc { background: var(--fc); } .pc { background: var(--pc); } .nc { background: var(--nc); }
-.cu-table { border-collapse: collapse; width: 100%; font-size: .92em; }
-.cu-table th, .cu-table td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.cu-table th:first-child, .cu-table td:first-child { text-align: left; white-space: normal; }
-.cu-table th { color: var(--mute); font-weight: 600; }
-.cu-num { display: inline-block; min-width: 3.2em; } .cu-bar + .cu-num { margin-left: 6px; }
-.cu-missed { color: var(--miss); }
-.cu-src { border-top: 1px solid var(--line); padding: 8px 0; }
-.cu-code-box { display: none; }
-.cu-src:target .cu-code-box, .cu-src:has(:target) .cu-code-box,
-#cu-every-source:checked ~ main .cu-code-box { display: block; }
-.cu-src:target, .cu-src:has(:target) { scroll-margin-top: 8px; }
-.cu-methods { font-size: .9em; margin: 4px 0; }
-pre.cu-code { counter-reset: ln; background: var(--box); border: 1px solid var(--line); border-radius: 6px;
-  padding: 6px 0; overflow: auto; margin: 4px 0; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; }
-pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: 1em;
-  text-align: right; color: var(--mute); user-select: none; }
-pre.cu-code > span[data-br]::after { content: "  ◆ " attr(data-br); color: var(--brk); font-style: italic; }
-pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); font-style: normal; }
-pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
-</style>
+<link rel="stylesheet" href="cu-coverage.css">
 <link rel="stylesheet" href="krm-kit/head.css"></head>
-<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">core-utils-index coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.58-SNAPSHOT · 6861b4c0</span></div></header>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">core-utils-index coverage</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><span class="krm-aside">21.58-SNAPSHOT · 87516ead</span></div></header>
 <input type="checkbox" id="cu-every-source"><input type="checkbox" id="cu-only-missed">
 <main class="cu-report">
 <div class="cu-totals">
-<div class="cu-total"><div class="cu-label">Instructions</div><div class="cu-pct">96.0 %</div><span class="cu-bar" title="627 of 653"><span style="flex-grow:627"></span><span class="m" style="flex-grow:26"></span></span><div class="cu-of">627 of 653</div></div>
-<div class="cu-total"><div class="cu-label">Branches</div><div class="cu-pct">91.0 %</div><span class="cu-bar" title="81 of 89"><span style="flex-grow:81"></span><span class="m" style="flex-grow:8"></span></span><div class="cu-of">81 of 89</div></div>
-<div class="cu-total"><div class="cu-label">Lines</div><div class="cu-pct">93.7 %</div><span class="cu-bar" title="118 of 126"><span style="flex-grow:118"></span><span class="m" style="flex-grow:8"></span></span><div class="cu-of">118 of 126</div></div>
-<div class="cu-total"><div class="cu-label">Methods</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="21 of 21"><span style="flex-grow:21"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">21 of 21</div></div>
-<div class="cu-total"><div class="cu-label">Classes</div><div class="cu-pct">100.0 %</div><span class="cu-bar" title="3 of 3"><span style="flex-grow:3"></span><span class="m" style="flex-grow:0"></span></span><div class="cu-of">3 of 3</div></div>
+<div class="cu-total"><div class="cu-label">Instructions</div><div class="cu-pct">96.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 653 1" preserveAspectRatio="none" role="img" aria-label="627 of 653 covered"><title>627 of 653 covered</title><rect class="c" x="0" width="627" height="1" fill="#2da44e"/><rect class="m" x="627" width="26" height="1" fill="#cf222e"/></svg><div class="cu-of">627 of 653</div></div>
+<div class="cu-total"><div class="cu-label">Branches</div><div class="cu-pct">91.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 89 1" preserveAspectRatio="none" role="img" aria-label="81 of 89 covered"><title>81 of 89 covered</title><rect class="c" x="0" width="81" height="1" fill="#2da44e"/><rect class="m" x="81" width="8" height="1" fill="#cf222e"/></svg><div class="cu-of">81 of 89</div></div>
+<div class="cu-total"><div class="cu-label">Lines</div><div class="cu-pct">93.7 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 126 1" preserveAspectRatio="none" role="img" aria-label="118 of 126 covered"><title>118 of 126 covered</title><rect class="c" x="0" width="118" height="1" fill="#2da44e"/><rect class="m" x="118" width="8" height="1" fill="#cf222e"/></svg><div class="cu-of">118 of 126</div></div>
+<div class="cu-total"><div class="cu-label">Methods</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 21 1" preserveAspectRatio="none" role="img" aria-label="21 of 21 covered"><title>21 of 21 covered</title><rect class="c" x="0" width="21" height="1" fill="#2da44e"/></svg><div class="cu-of">21 of 21</div></div>
+<div class="cu-total"><div class="cu-label">Classes</div><div class="cu-pct">100.0 %</div><svg class="cu-bar" width="110" height="8" viewBox="0 0 3 1" preserveAspectRatio="none" role="img" aria-label="3 of 3 covered"><title>3 of 3 covered</title><rect class="c" x="0" width="3" height="1" fill="#2da44e"/></svg><div class="cu-of">3 of 3</div></div>
 </div>
 <nav class="cu-opts"><label for="cu-only-missed">only what is missed</label><label for="cu-every-source">every source</label><span class="cu-key"><span class="fc">covered</span> <span class="pc">partly</span> <span class="nc">not covered</span></span></nav>
 <h2>Packages</h2>
 <table class="cu-table"><thead><tr><th>package</th><th>Instructions</th><th>Branches</th><th>Lines</th><th>Methods</th><th>Classes</th></tr></thead><tbody>
-<tr><td><a href="#p-org/krmdemo/cu">org.krmdemo.cu</a></td><td><span class="cu-bar" title="627 of 653"><span style="flex-grow:627"></span><span class="m" style="flex-grow:26"></span></span><span class="cu-num">96 %</span></td><td><span class="cu-bar" title="81 of 89"><span style="flex-grow:81"></span><span class="m" style="flex-grow:8"></span></span><span class="cu-num">91 %</span></td><td><span class="cu-num cu-missed">8 of 126 missed</span></td><td><span class="cu-num">all 21</span></td><td><span class="cu-num">all 3</span></td></tr>
+<tr><td><a href="#p-org/krmdemo/cu">org.krmdemo.cu</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 653 1" preserveAspectRatio="none" role="img" aria-label="627 of 653 covered"><title>627 of 653 covered</title><rect class="c" x="0" width="627" height="1" fill="#2da44e"/><rect class="m" x="627" width="26" height="1" fill="#cf222e"/></svg><span class="cu-num">96 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 89 1" preserveAspectRatio="none" role="img" aria-label="81 of 89 covered"><title>81 of 89 covered</title><rect class="c" x="0" width="81" height="1" fill="#2da44e"/><rect class="m" x="81" width="8" height="1" fill="#cf222e"/></svg><span class="cu-num">91 %</span></td><td><span class="cu-num cu-missed">8 of 126 missed</span></td><td><span class="cu-num">all 21</span></td><td><span class="cu-num">all 3</span></td></tr>
 </tbody></table>
 <section class="cu-pkg" id="p-org/krmdemo/cu"><h2>org.krmdemo.cu</h2>
 <table class="cu-table"><thead><tr><th>file</th><th>Instructions</th><th>Branches</th><th>Lines</th><th>Methods</th><th>Classes</th></tr></thead><tbody>
 <tr class="cu-complete"><td><a href="#f-org/krmdemo/cu/CU.java">CU.java</a></td><td><span class="cu-num">–</span></td><td><span class="cu-num">–</span></td><td><span class="cu-num">–</span></td><td><span class="cu-num">–</span></td><td><span class="cu-num">–</span></td></tr>
-<tr><td><a href="#f-org/krmdemo/cu/CuIndex.java">CuIndex.java</a></td><td><span class="cu-bar" title="254 of 261"><span style="flex-grow:254"></span><span class="m" style="flex-grow:7"></span></span><span class="cu-num">97 %</span></td><td><span class="cu-bar" title="35 of 35"><span style="flex-grow:35"></span><span class="m" style="flex-grow:0"></span></span><span class="cu-num">100 %</span></td><td><span class="cu-num cu-missed">2 of 48 missed</span></td><td><span class="cu-num">all 9</span></td><td><span class="cu-num">all 2</span></td></tr>
-<tr><td><a href="#f-org/krmdemo/cu/CuProcessor.java">CuProcessor.java</a></td><td><span class="cu-bar" title="373 of 392"><span style="flex-grow:373"></span><span class="m" style="flex-grow:19"></span></span><span class="cu-num">95 %</span></td><td><span class="cu-bar" title="46 of 54"><span style="flex-grow:46"></span><span class="m" style="flex-grow:8"></span></span><span class="cu-num">85 %</span></td><td><span class="cu-num cu-missed">6 of 78 missed</span></td><td><span class="cu-num">all 12</span></td><td><span class="cu-num">all 1</span></td></tr>
+<tr><td><a href="#f-org/krmdemo/cu/CuIndex.java">CuIndex.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 261 1" preserveAspectRatio="none" role="img" aria-label="254 of 261 covered"><title>254 of 261 covered</title><rect class="c" x="0" width="254" height="1" fill="#2da44e"/><rect class="m" x="254" width="7" height="1" fill="#cf222e"/></svg><span class="cu-num">97 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 35 1" preserveAspectRatio="none" role="img" aria-label="35 of 35 covered"><title>35 of 35 covered</title><rect class="c" x="0" width="35" height="1" fill="#2da44e"/></svg><span class="cu-num">100 %</span></td><td><span class="cu-num cu-missed">2 of 48 missed</span></td><td><span class="cu-num">all 9</span></td><td><span class="cu-num">all 2</span></td></tr>
+<tr><td><a href="#f-org/krmdemo/cu/CuProcessor.java">CuProcessor.java</a></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 392 1" preserveAspectRatio="none" role="img" aria-label="373 of 392 covered"><title>373 of 392 covered</title><rect class="c" x="0" width="373" height="1" fill="#2da44e"/><rect class="m" x="373" width="19" height="1" fill="#cf222e"/></svg><span class="cu-num">95 %</span></td><td><svg class="cu-bar" width="110" height="8" viewBox="0 0 54 1" preserveAspectRatio="none" role="img" aria-label="46 of 54 covered"><title>46 of 54 covered</title><rect class="c" x="0" width="46" height="1" fill="#2da44e"/><rect class="m" x="46" width="8" height="1" fill="#cf222e"/></svg><span class="cu-num">85 %</span></td><td><span class="cu-num cu-missed">6 of 78 missed</span></td><td><span class="cu-num">all 12</span></td><td><span class="cu-num">all 1</span></td></tr>
 </tbody></table>
 </section>
 <h2>Sources</h2>
