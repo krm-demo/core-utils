@@ -618,6 +618,31 @@ class ThToolDemoTest {
             assertThat(svg).contains("@media (min-width:600px)").contains("@media (min-width:96px)");
         }
 
+        @Test
+        @DisplayName("spin(): a full turn by CSS alone, and tunnels between cities inside")
+        void spin(TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java.txt", """
+                CuGlobe.globe().transparent(0.4).spin();
+                """);
+            publishSvg(reporter, "2-picture--globe-spin.svg", CuGlobe.globe().transparent(0.4).spin());
+            publishText(reporter, "3-java.txt", """
+                CuGlobe.globe().center(20, 40).transparent(0.75)
+                    .place("London", 51.5, -0.1).place("Delhi", 28.6, 77.2).place("Sydney", -33.9, 151.2)
+                    .tunnel(new double[]{51.5, -0.1, 0}, new double[]{28.6, 77.2, 0})     // latitude, longitude, depth in km
+                    .tunnel(new double[]{28.6, 77.2, 0}, new double[]{-33.9, 151.2, 0})
+                    .shadows()                          // a light in the center: how deep the tunnels are
+                    .spin();
+                """);
+            String svg = CuGlobe.globe().center(20, 40).transparent(0.75)
+                .place("London", 51.5, -0.1).place("Delhi", 28.6, 77.2).place("Sydney", -33.9, 151.2)
+                .tunnel(new double[]{51.5, -0.1, 0}, new double[]{28.6, 77.2, 0})
+                .tunnel(new double[]{28.6, 77.2, 0}, new double[]{-33.9, 151.2, 0})
+                .shadows()
+                .spin();
+            publishSvg(reporter, "4-picture--globe-tunnels.svg", svg);
+            assertThat(svg).contains("@keyframes").doesNotContain("<script");
+        }
+
         @ParameterizedTest(name = "style(\"{0}\").transparent({1}).center({2}, {3})")
         @CsvSource({"atlas, 0, 35, 100", "atlas, 0.4, 0, 180", "paper, 0, 20, -80", "paper, 0.5, 50, 10", "ink, 0.7, 10, 20",
             "ink, 1, -90, 0"})

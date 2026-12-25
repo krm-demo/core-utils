@@ -1,7 +1,7 @@
-"""Runs a notebook against a real th-tool and compares its outputs with the saved ones (or saves them).
+"""Runs notebooks against a real th-tool and compares their outputs with the saved ones (or saves them).
 
-    python tests/notebook.py check  NOTEBOOK   # ./gradlew :th-tool-python:notebookTest
-    python tests/notebook.py update NOTEBOOK   # ./gradlew :th-tool-python:updateNotebook
+    python tests/notebook.py check  NOTEBOOK...   # ./gradlew :th-tool-python:notebookTest
+    python tests/notebook.py update NOTEBOOK...   # ./gradlew :th-tool-python:updateNotebook
 
 The kernel is the Python that runs this script (the venv of th-tool-python, with th_tool installed); th-tool is
 TH_TOOL_BIN. The cells run in the folder of the notebook. Compared: the outputs of every code cell (text, SVG, HTML,
@@ -27,6 +27,18 @@ def execute(path: pathlib.Path) -> nbformat.NotebookNode:
     return nb
 
 
+def joined(items: list) -> list:
+    """What a cell prints comes in one piece or in many, as the timing has it: one after another they become one."""
+    result = []
+    for item in items:
+        last = result[-1] if result else None
+        if last is not None and item.output_type == last.output_type == "stream" and item.name == last.name:
+            last.text += item.text
+        else:
+            result.append(item)
+    return result
+
+
 def clean(nb: nbformat.NotebookNode) -> nbformat.NotebookNode:
     """The notebook as it is saved: no local metadata, execution counts 1, 2, 3 ... (as after Run all)."""
     nb = copy.deepcopy(nb)
@@ -39,6 +51,7 @@ def clean(nb: nbformat.NotebookNode) -> nbformat.NotebookNode:
         if cell.cell_type == "code":
             count += 1
             cell.execution_count = count
+            cell.outputs = joined(cell.outputs)
             for output in cell.outputs:
                 if "execution_count" in output:
                     output.execution_count = count
@@ -100,6 +113,7 @@ def update(path: pathlib.Path) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("check", "update"):
-        sys.exit("usage: notebook.py check|update NOTEBOOK")
-    sys.exit({"check": check, "update": update}[sys.argv[1]](pathlib.Path(sys.argv[2]).resolve()))
+    if len(sys.argv) < 3 or sys.argv[1] not in ("check", "update"):
+        sys.exit("usage: notebook.py check|update NOTEBOOK...")
+    action = {"check": check, "update": update}[sys.argv[1]]
+    sys.exit(max([action(pathlib.Path(name).resolve()) for name in sys.argv[2:]]))
