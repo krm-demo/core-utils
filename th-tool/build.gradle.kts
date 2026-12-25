@@ -109,6 +109,10 @@ val integrationTest = tasks.register<Test>("integrationTest") {
     useJUnitPlatform { includeTags("integration-test") }
     dependsOn(":core-utils:javadoc", ":core-utils:test", ":core-utils:jacocoTestReport")
     shouldRunAfter(tasks.test)
+    // without the tests of core-utils (-x test: publishToMavenLocal -x test of os-test.yml) there is no JaCoCo report
+    // for site/th-test-site to read; the build cache hid it until a change of the sources of core-utils (#226)
+    val jacocoXml = rootProject.layout.projectDirectory.file("core-utils/build/reports/jacoco/test/jacocoTestReport.xml")
+    onlyIf("there is a JaCoCo report of core-utils") { jacocoXml.asFile.isFile }
 }
 tasks.check { dependsOn(integrationTest) }
 
