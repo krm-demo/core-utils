@@ -229,6 +229,9 @@ val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
     aside = krmAside
     repeatedHeadings = setOf("${project.name} coverage")   // the header says it already
     into = layout.buildDirectory.dir("headed/coverage")
+    // without the tests (-x test: the jobs of os-matrix, publishToMavenLocal -x test) coverageReport is skipped and
+    // leaves no report; the build cache used to hide it until a change of the sources (CuGlobe, #226)
+    onlyIf("there is a coverage report") { from.get().asFile.isDirectory }
 }
 
 tasks.register<Sync>("pages") {
