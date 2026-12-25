@@ -35,10 +35,10 @@ public class GlobeTunnels {
         Path out = Path.of(args.length > 0 ? args[0] : "globe-tunnels.svg");
         List<City> cities = args.length > 1 ? read(Path.of(args[1])) : CITIES;
 
-        // the eye is in the plane of the ecliptic, the first frame is over the Atlantic
-        CuGlobe globe = CuGlobe.globe().center(0, -30).tilt(23.4).transparent(0.75);
+        // a day seen from the Sun, 144 frames of 10 minutes; the first one is over the Atlantic
+        CuGlobe globe = CuGlobe.globe().fromSun("2027-04-12T14:00").axis().tropics().grid(15, 1.5).transparent(0.75);
         cities.forEach(city -> globe.place(city.name(), city.latitude(), city.longitude()));
-        Files.writeString(out, globe.network().shadows().coast(3).spin(150, 15));
+        Files.writeString(out, globe.network().shadows().coast(3).spin(144, 14.4));
 
         System.out.println(CuSteiner.tunnels(cities.stream().map(c -> List.of(c.latitude(), c.longitude())).toList()));
         System.out.println(out.toAbsolutePath());

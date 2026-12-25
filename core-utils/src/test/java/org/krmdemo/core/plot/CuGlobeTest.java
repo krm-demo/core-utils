@@ -272,4 +272,16 @@ class CuGlobeTest {
         assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().fromSun("21 June")).withMessageContaining("2027-06-21");
         assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().focal(0));
     }
+
+    @Test
+    void theGridAndTheCirclesOfTheSun() {
+        assertThat(CuGlobe.globe().grid(15, 1).svg()).isEqualTo(CuGlobe.globe().svg());
+        assertThat(CuGlobe.globe().grid(15, 2).svg()).contains("stroke-opacity:.8");
+        assertThat(CuGlobe.globe().svg()).doesNotContain("class=\"circle");
+        assertThat(CuGlobe.globe().tropics().svg()).contains("class=\"circle\"").contains("class=\"circle dash\"").doesNotContain("beyond\"");
+        assertThat(CuGlobe.globe().tropics().transparent(0.5).spin(4, 1)).contains("class=\"circle dash beyond\"").doesNotContain("NaN");
+        assertThat(CuGlobe.globeOf(Map.of("tropics", true, "grid", 30, "gridStrength", 1.5)).svg())
+            .isEqualTo(CuGlobe.globe().tropics().grid(30, 1.5).svg());
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().grid(15, 3));
+    }
 }

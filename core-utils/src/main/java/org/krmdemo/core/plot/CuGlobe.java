@@ -105,6 +105,8 @@ public final class CuGlobe {
     /** the day seen from the Sun and the time of the first frame, UTC; null for a globe without a date */
     private LocalDateTime clock;
     private int grid = 15;
+    private double gridStrength = 1;
+    private boolean tropics;
     private double transparency;
     private String style = STYLES.getFirst();
     private int size = 480;
@@ -139,6 +141,7 @@ public final class CuGlobe {
      *  "places": [{"name": "London", "at": [51.5, -0.1]}, {"name": "Sydney", "at": [-33.9, 151.2]}],
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
+     * {@code "gridStrength": 2} is that of {@link #grid(int, double)}, {@code "tropics": true} is {@link #tropics()},
      * {@code "fromSun": "2027-06-21"} is {@link #fromSun(String)}, {@code "axis": true} is {@link #axis()}, {@code "focal": 2}
      * is {@link #focal(double)}. {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
      * and {@code "coast": 2} is {@link #coast(double)}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
@@ -158,6 +161,14 @@ public final class CuGlobe {
                     globe.center(num(c.get(0), "center[0]"), num(c.get(1), "center[1]"));
                 }
                 case "fromSun" -> {
+                }
+                case "gridStrength" -> {
+                }
+                case "tropics" -> {
+                    if (!(value instanceof Boolean on)) {
+                        throw new IllegalArgumentException("\"tropics\" must be true or false, not '" + value + "'");
+                    }
+                    globe.tropics = on;
                 }
                 case "axis" -> {
                     if (!(value instanceof Boolean on)) {
@@ -211,8 +222,11 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, tilt, fromSun, axis, focal, grid, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
+                    + "center, tilt, fromSun, axis, focal, grid, gridStrength, tropics, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
             }
+        }
+        if (spec.get("gridStrength") != null) {
+            globe.grid(globe.grid, num(spec.get("gridStrength"), "gridStrength"));
         }
         if (spec.get("fromSun") != null) {
             globe.fromSun(String.valueOf(spec.get("fromSun")));
@@ -345,6 +359,33 @@ public final class CuGlobe {
             throw new IllegalArgumentException("grid(" + degrees + "): a divisor of 90 from 5 to 90, or 0 for no grid");
         }
         this.grid = degrees;
+        return this;
+    }
+
+    /**
+     * {@link #grid(int)} with lines that are easier or harder to see. The lines in front are always darker than those on
+     * the far side: a stronger grid makes the globe look rounder.
+     *
+     * @param degrees  a line every this many degrees, 0 for no grid
+     * @param strength 1 (the default): hardly seen; 2: twice as dark; from 0.2 to 2.5
+     * @return this globe
+     */
+    public CuGlobe grid(int degrees, double strength) {
+        if (!(strength >= 0.2 && strength <= 2.5)) {
+            throw new IllegalArgumentException("grid(" + degrees + ", " + strength + "): the strength is from 0.2 to 2.5");
+        }
+        this.gridStrength = strength;
+        return grid(degrees);
+    }
+
+    /**
+     * Shows the five circles that the Sun draws on the Earth: the equator, and dashed, the two tropics (23.4 degrees) and the two
+     * polar circles (66.6 degrees).
+     *
+     * @return this globe
+     */
+    public CuGlobe tropics() {
+        this.tropics = true;
         return this;
     }
 
@@ -576,10 +617,14 @@ public final class CuGlobe {
         if (far && lines) {
             path(sb, "grid back", parallels(grid, true));
         }
+        if (far) {
+            sb.append(circles(level, true));
+        }
         sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(front);
         if (lines) {
             path(sb, "grid", parallels(grid, false));
         }
+        sb.append(circles(level, false));
         return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append(axisInFront()).append(date()).append("</svg>\n").toString());
     }
 
@@ -588,6 +633,8 @@ public final class CuGlobe {
         frame.latitude = latitude;
         frame.tilt = tilt;
         frame.focal = focal;
+        frame.gridStrength = gridStrength;
+        frame.tropics = tropics;
         frame.axis = axis;
         frame.clock = clock;
         frame.longitude = longitude;
@@ -705,12 +752,12 @@ public final class CuGlobe {
             .append(n2(1 - transparency * (tunnels.isEmpty() ? 0.5 : 0.7)))
             .append(";stroke:").append(c[2]).append(";stroke-width:.8;stroke-linejoin:round}")
             .append(".far{stroke:none;fill-opacity:").append(tunnels.isEmpty() ? ".75" : ".4").append("}")
-            .append(".grid{fill:none;stroke:").append(c[3]).append(";stroke-opacity:.4;stroke-width:.7}")
-            .append(".back{stroke-opacity:.25}")
+            .append(".grid{fill:none;stroke:").append(c[3]).append(";stroke-opacity:").append(opacity(.4)).append(";stroke-width:.7}")
+            .append(".back{stroke-opacity:").append(opacity(.25)).append("}")
             .append(".shade{fill:").append(c[4]).append(";fill-opacity:.07}")
             .append(".edge{fill:none;stroke:").append(c[4]).append(";stroke-width:1.2}")
             .append(".land,.grid,.edge{vector-effect:non-scaling-stroke}")
-            .append(".bare{stroke:none}.fine{stroke-opacity:.2}");
+            .append(".bare{stroke:none}.fine{stroke-opacity:").append(opacity(.2)).append("}");
         if (!tunnels.isEmpty()) {
             sb.append(".tube{fill:none;stroke:").append(c[5]).append(";stroke-linecap:round;stroke-linejoin:round}")
                 .append(".case{stroke:#fff}.t0{stroke-width:1.8;stroke-opacity:.75}.t1{stroke-width:2.6}.t2{stroke-width:3.6}")
@@ -720,6 +767,10 @@ public final class CuGlobe {
             sb.append(".shadow{fill:none;stroke:").append(c[6]).append(";stroke-width:2.4;stroke-opacity:.6;stroke-linecap:round}")
                 .append(".dim{stroke-width:1.8;stroke-opacity:.35}.shaft{fill:none;stroke:#e08a00;stroke-width:1.3;stroke-opacity:.9}.deep{stroke-width:1;stroke-opacity:.45}")
                 .append(".glow{fill:#ffc933;fill-opacity:.4}.lamp{fill:#ffb300;stroke:#fff;stroke-width:1}");
+        }
+        if (tropics) {
+            sb.append(".circle{fill:none;stroke:").append(c[3]).append(";stroke-width:1.5;stroke-opacity:.8}.dash{stroke-dasharray:6 4;stroke-width:1.3}")
+                .append(".beyond{stroke-opacity:.3;stroke-width:1}");
         }
         if (axis) {
             sb.append(".axis{fill:none;stroke:").append(c[6]).append(";stroke-width:1.6;stroke-opacity:.6;stroke-dasharray:7 5}");
@@ -741,6 +792,28 @@ public final class CuGlobe {
         return sb.toString();
     }
 
+    private String opacity(double usual) {
+        String s = n2(Math.min(1, usual * gridStrength));
+        return s.startsWith("0.") ? s.substring(1) : s;
+    }
+
+    /** the equator, the tropics and the polar circles on one side of the horizon */
+    private String circles(Level level, boolean far) {
+        if (!tropics || level.compareTo(Level.MINI) < 0) {
+            return "";
+        }
+        StringBuilder dashed = new StringBuilder();
+        for (double lat : new double[]{-66.56, -23.44, 23.44, 66.56}) {
+            parallel(dashed, lat, far);
+        }
+        StringBuilder equator = new StringBuilder();
+        parallel(equator, 0, far);
+        StringBuilder sb = new StringBuilder();
+        path(sb, far ? "circle beyond" : "circle", equator.toString());
+        path(sb, far ? "circle dash beyond" : "circle dash", dashed.toString());
+        return sb.toString();
+    }
+
     private String picture(Level level) {
         boolean lines = grid > 0 && level.compareTo(Level.FULL) >= 0;
         boolean far = transparency > 0 && level != Level.ICON;
@@ -750,6 +823,7 @@ public final class CuGlobe {
             if (lines) {
                 path(sb, "grid back", gridLines(grid, true));
             }
+            sb.append(circles(level, true));
             path(sb, "shadow dim", shadow(true));
         }
         sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(rays()).append(tunnels(level));
@@ -761,6 +835,7 @@ public final class CuGlobe {
             }
             path(sb, "grid", gridLines(grid, false));
         }
+        sb.append(circles(level, false));
         path(sb, "shadow", shadow(false));
         return sb.append(shadeAndEdge(level)).append(axisInFront()).append(places(level)).toString();
     }
@@ -1089,11 +1164,15 @@ public final class CuGlobe {
     private String parallels(int step, boolean far) {
         StringBuilder sb = new StringBuilder();
         for (int lat = -90 + step; lat < 90; lat += step) {
-            double r = Math.cos(Math.toRadians(lat));
-            double h = Math.sin(Math.toRadians(lat));
-            circle(sb, turn(0, h, 0), turn(r, 0, 0), turn(0, 0, r), 0, 2 * Math.PI, far);
+            parallel(sb, lat, far);
         }
         return sb.toString();
+    }
+
+    private void parallel(StringBuilder sb, double lat, boolean far) {
+        double r = Math.cos(Math.toRadians(lat));
+        double h = Math.sin(Math.toRadians(lat));
+        circle(sb, turn(0, h, 0), turn(r, 0, 0), turn(0, 0, r), 0, 2 * Math.PI, far);
     }
 
     private String meridians(int step, boolean far) {

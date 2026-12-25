@@ -10,8 +10,9 @@ of collapsible sections and a README that show them. Rendered with one command:
 th-tool --vars-dir vars process-dir --input-dir src --output-dir rendered --clean-output
 ```
 
-`vars/var-gallery.json` is the variable `gallery`, `vars/var-globe.json` is `globe`, `vars/var-steps.json` is `steps`
-(the templates of the globes and of the five steps are one line each, in `src/globe/` and `src/steps/`). The result:
+`vars/var-gallery.json` is the variable `gallery`, `vars/var-globe.json` is `globe`, `vars/var-tunnels.json` is `tunnels`,
+`vars/var-steps.json` is `steps` (the templates of the globes, the tunnels and the five steps are one line each, in
+`src/globe/`, `src/tunnels/` and `src/steps/`). The result:
 https://krm-demo.github.io/core-utils/main/gallery/ (the sources:
 https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/gallery).
 
@@ -209,6 +210,23 @@ The styles `atlas`, `paper` and `ink`:
 
 Live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#globe).
 
+## [(${tunnels.title})]
+
+The shortest network of straight tunnels between ten cities (a Steiner tree, `"network": true`), the shadows of the tunnels on
+the surface and shafts straight up. One turn is one day: `"fromSun": "2027-04-12"` looks from the Sun, with the time in UTC.
+
+<a href="tunnels/april.svg"><img src="tunnels/april.svg" width="60%" alt="The turning Earth with tunnels between ten cities"></a>
+
+```shell
+[(${tunnels.code.cli})]
+```
+
+The same day at the equinoxes and solstices, through any lens:
+[the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#tunnels). And the shortest networks of the
+corners of a cube, a tetrahedron and an octahedron:
+
+<img src="tunnels/cube.svg" width="32%" alt="A cube"> <img src="tunnels/tetrahedron.svg" width="32%" alt="A tetrahedron"> <img src="tunnels/octahedron.svg" width="32%" alt="An octahedron">
+
 ## [(${steps.title})]
 
 One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,
@@ -329,12 +347,12 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
 <!DOCTYPE html>
 <!--/*
   The th-tool gallery: one page, a collapsible section per kind of picture. th-tool renders it with the variables of
-  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-steps.json is "steps"):
+  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-tunnels.json is "tunnels", var-steps.json is "steps"):
 
     th-tool --vars-dir examples/th-tool/gallery/vars \
             process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered --clean-output
 
-  Deep links open their section: index.html#plots, #formulas, #globe, #five-steps (and each step: #command-line, #template,
+  Deep links open their section: index.html#plots, #formulas, #globe, #tunnels, #five-steps (and each step: #command-line, #template,
   #responsive, #crosshair, #both), #viewport, #recordings. The viewport demo and the recordings are folders of their
   own next to this one on GitHub Pages (../viewport/, ../record/).
 */-->
@@ -447,7 +465,7 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -551,6 +569,65 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
          domain), without countries and borders. The same globe at fixed sizes:
          <a href="../th-tool/demo/index.html">demo tests</a>, group 10.</p>
     </div>
+  </details>
+
+  <!-- ============================================================ tunnels -->
+  <details class="sec" id="tunnels">
+    <summary><span><b th:text="${tunnels.title}">Tunnels through the Earth</b><span class="about">The shortest network of
+      straight tunnels between ten cities, a day at each season, through any lens</span></span>
+      <span class="thumbs"><img src="tunnels/cube.svg" alt=""></span></summary>
+    <div class="body">
+      <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
+         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
+         dashed lines are the axis, the tropics and the polar circles. Pick a day, move the lens:</p>
+      <div class="try" id="day-try">
+        <span class="presets">
+          <button type="button" th:each="d : ${tunnels.days}" th:data-day="${d.name}" th:data-about="${d.about}"
+                  th:data-date="${d.date}" th:text="${d.button}">day</button>
+        </span>
+        <label>Lens <input type="range" min="0.5" max="3" step="0.1" value="1"> <b>1</b></label>
+      </div>
+      <div id="day-frame" style="overflow:hidden;max-width:640px;aspect-ratio:1;margin:0 auto">
+        <img src="tunnels/april.svg" alt="the turning Earth with tunnels" loading="lazy" style="display:block;width:100%"></div>
+      <p id="day-about">&nbsp;</p>
+      <pre><code id="day-code">cu.globe().fromSun('2027-04-12').focal(1)</code></pre>
+      <p>In Java, smoother, and in the shell, from <code>vars/var-tunnels.json</code>:</p>
+      <pre><code th:text="${tunnels.code.java}">CuGlobe.globe()</code></pre>
+      <pre><code th:text="${tunnels.code.cli}">th-tool eval ...</code></pre>
+      <h3 th:text="${tunnels.bodiesTitle}">Shortest networks in glass</h3>
+      <p>The same search in space: <code>cu.spaceOf(...)</code> with <code>"network": true</code> joins the corners of a convex
+         body. Three lines meet at 120° in every junction.</p>
+      <div class="cards">
+        <figure th:each="b : ${tunnels.bodyCards}"><img th:src="${'tunnels/' + b.name + '.svg'}" th:alt="${b.about}" src="tunnels/cube.svg" alt="a body" loading="lazy">
+          <figcaption th:text="${b.about}">body</figcaption></figure>
+      </div>
+      <p class="note">To try your own cities, dates and points: the notebook
+         <a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb">steiner-networks.ipynb</a>.</p>
+    </div>
+    <script>
+      (function () {
+        var box = document.getElementById("day-try"), img = document.querySelector("#day-frame img");
+        var lens = box.querySelector("input"), now = null;
+        function show() {
+          var k = Number(lens.value);
+          box.querySelector("b").textContent = k;
+          img.style.transform = "scale(" + k + ")";
+          document.getElementById("day-code").textContent =
+            "cu.globe().fromSun('" + now.dataset.date + "').axis().tropics().focal(" + k + ")";
+        }
+        function pick(button) {
+          now = button;
+          box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b === button); });
+          var src = "tunnels/" + button.dataset.day + ".svg";
+          if (img.getAttribute("src") !== src) { img.src = src; }
+          document.getElementById("day-about").textContent = button.textContent + ": " + button.dataset.about + ".";
+          show();
+        }
+        box.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+        lens.addEventListener("input", show);
+        pick(box.querySelector("button"));
+      })();
+    </script>
   </details>
 
   <!-- ============================================================ five steps -->
@@ -1404,6 +1481,256 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     {
       "part": "crossings",
       "shows": "where the horizontal line meets the curves, with their x: the roots of f(x) = y"
+    }
+  ]
+}
+```
+
+## vars/var-tunnels.json
+
+```json
+{
+  "title": "Tunnels through the Earth, seen from the Sun",
+  "days": [
+    {
+      "name": "april",
+      "date": "2027-04-12",
+      "button": "12 April",
+      "about": "the axis leans, the parallels bend: both hemispheres are seen well"
+    },
+    {
+      "name": "march",
+      "date": "2027-03-20",
+      "button": "20 March",
+      "about": "an equinox: the axis leans to the right, the Sun is over the equator, the parallels are straight"
+    },
+    {
+      "name": "june",
+      "date": "2027-06-21",
+      "button": "21 June",
+      "about": "a solstice: the north pole is turned to us, the Sun is over the northern tropic"
+    },
+    {
+      "name": "september",
+      "date": "2027-09-23",
+      "button": "23 September",
+      "about": "an equinox: the axis leans to the left"
+    },
+    {
+      "name": "december",
+      "date": "2027-12-22",
+      "button": "22 December",
+      "about": "a solstice: the south pole is turned to us, the Sun is over the southern tropic"
+    }
+  ],
+  "globes": {
+    "april": {
+      "fromSun": "2027-04-12T14:00",
+      "axis": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "march": {
+      "fromSun": "2027-03-20T14:00",
+      "axis": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "june": {
+      "fromSun": "2027-06-21T14:00",
+      "axis": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "september": {
+      "fromSun": "2027-09-23T14:00",
+      "axis": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    },
+    "december": {
+      "fromSun": "2027-12-22T14:00",
+      "axis": true,
+      "tropics": true,
+      "gridStrength": 1.5,
+      "transparent": 0.75,
+      "coast": 4,
+      "shadows": 6,
+      "network": true,
+      "places": [
+        {"name": "Moscow", "at": [55.76, 37.62]},
+        {"name": "New York", "at": [40.71, -74.01]},
+        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Delhi", "at": [28.61, 77.21]},
+        {"name": "Johannesburg", "at": [-26.2, 28.05]},
+        {"name": "London", "at": [51.51, -0.13]},
+        {"name": "Istanbul", "at": [41.01, 28.98]},
+        {"name": "Rio de Janeiro", "at": [-22.91, -43.17]},
+        {"name": "Sydney", "at": [-33.87, 151.21]},
+        {"name": "Honolulu", "at": [21.31, -157.86]}
+      ]
+    }
+  },
+  "code": {
+    "cli": "th-tool --vars-dir vars eval --output april.svg \"cu.globeOf(tunnels.globes.april).spin(72, 10)\"",
+    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().spin(144, 14.4)"
+  },
+  "bodiesTitle": "Shortest networks in glass",
+  "bodies": {
+    "cube": {
+      "cube": true,
+      "network": true,
+      "view": [52, 24]
+    },
+    "tetrahedron": {
+      "faces": [
+        [
+          [1, 1, 1],
+          [1, -1, -1],
+          [-1, 1, -1]
+        ],
+        [
+          [1, 1, 1],
+          [1, -1, -1],
+          [-1, -1, 1]
+        ],
+        [
+          [1, 1, 1],
+          [-1, 1, -1],
+          [-1, -1, 1]
+        ],
+        [
+          [1, -1, -1],
+          [-1, 1, -1],
+          [-1, -1, 1]
+        ]
+      ],
+      "network": true,
+      "view": [20, 20]
+    },
+    "octahedron": {
+      "faces": [
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, -1]
+        ],
+        [
+          [1, 0, 0],
+          [0, -1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [1, 0, 0],
+          [0, -1, 0],
+          [0, 0, -1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, 1, 0],
+          [0, 0, -1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, -1, 0],
+          [0, 0, 1]
+        ],
+        [
+          [-1, 0, 0],
+          [0, -1, 0],
+          [0, 0, -1]
+        ]
+      ],
+      "network": true,
+      "view": [20, 20]
+    }
+  },
+  "bodyCards": [
+    {
+      "name": "cube",
+      "about": "a cube: 6.196 instead of 7 along the edges, one of 12 networks"
+    },
+    {
+      "name": "tetrahedron",
+      "about": "a tetrahedron"
+    },
+    {
+      "name": "octahedron",
+      "about": "an octahedron"
     }
   ]
 }

@@ -41,7 +41,7 @@ public class GlobeSeasons {
     }
 
     static CuGlobe globe(String date, double focal) {
-        CuGlobe globe = CuGlobe.globe().fromSun(date).axis().focal(focal).transparent(0.75).coast(3);
+        CuGlobe globe = CuGlobe.globe().fromSun(date).axis().tropics().grid(15, 1.5).focal(focal).transparent(0.75).coast(3);
         GlobeTunnels.CITIES.forEach(city -> globe.place(city.name(), city.latitude(), city.longitude()));
         return globe.network().shadows();
     }

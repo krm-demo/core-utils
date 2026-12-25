@@ -308,6 +308,23 @@ th-tool eval --output globe.svg "cu.globe().center(25, 15).transparent(0.4).resp
 
 Live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#globe).
 
+## Tunnels through the Earth, seen from the Sun
+
+The shortest network of straight tunnels between ten cities (a Steiner tree, `"network": true`), the shadows of the tunnels on
+the surface and shafts straight up. One turn is one day: `"fromSun": "2027-04-12"` looks from the Sun, with the time in UTC.
+
+<a href="tunnels/april.svg"><img src="tunnels/april.svg" width="60%" alt="The turning Earth with tunnels between ten cities"></a>
+
+```shell
+th-tool --vars-dir vars eval --output april.svg "cu.globeOf(tunnels.globes.april).spin(72, 10)"
+```
+
+The same day at the equinoxes and solstices, through any lens:
+[the gallery on GitHub Pages](https://krm-demo.github.io/core-utils/main/gallery/index.html#tunnels). And the shortest networks of the
+corners of a cube, a tetrahedron and an octahedron:
+
+<img src="tunnels/cube.svg" width="32%" alt="A cube"> <img src="tunnels/tetrahedron.svg" width="32%" alt="A tetrahedron"> <img src="tunnels/octahedron.svg" width="32%" alt="An octahedron">
+
 ## A plot in five steps: from one command line to an adaptive plot with a coordinate cross
 
 One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,
