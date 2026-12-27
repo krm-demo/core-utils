@@ -22,10 +22,11 @@ The functions:
 When th-tool fails, they raise :class:`ThToolError` with its exit code and its message. ``python -m th_tool ARGS``
 is ``th-tool ARGS`` from the command line.
 
-Install: ``pip install th-tool`` (once its channel on PyPI is live; until then
-``pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"``), and th-tool
-itself, found by :func:`find_binary`: the native binary (``brew install krm-demo/native/th-tool``, Scoop, apt or
-dnf), or ``TH_TOOL_BIN`` set to any executable of th-tool.
+Install: ``pip install th-tool``; its wheels bring the native binary of th-tool along (macOS, Linux with glibc 2.34+,
+Windows x64). Elsewhere, th-tool itself is found by :func:`find_binary`: the native binary
+(``brew install krm-demo/native/th-tool``, Scoop, apt or dnf), or ``TH_TOOL_BIN`` set to the path of any executable
+of th-tool (the program, not its folder). The alternative to PyPI, a release from this repository:
+``pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"``.
 
 Every example of th-tool, also in Python: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md
 """

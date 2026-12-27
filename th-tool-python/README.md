@@ -10,17 +10,22 @@ dependencies: th-tool does the work, and anything not covered here is `th.run(..
 ## Install
 
 ```bash
+pip install th-tool
+```
+
+The wheels on [PyPI](https://pypi.org/project/th-tool/) bring the native binary of th-tool along: macOS (arm64,
+x64), Linux with glibc 2.34+ (x64, arm64) and Windows x64. The alternative is a release from this repository, without
+the binary (`<version>`: a release of core-utils, like `21.58.1`,
+[the releases](https://github.com/krm-demo/core-utils/releases)):
+
+```bash
 pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"
 ```
 
-`<version>` is a release of core-utils, like `21.52.1`
-([the releases](https://github.com/krm-demo/core-utils/releases)). `pip install th-tool` works once the channel
-on PyPI is live ([krm-demo/th-tool-native#7](https://github.com/krm-demo/th-tool-native/issues/7)); its wheels will
-bring the native binary of th-tool along.
+The package runs th-tool, found in this order:
 
-Until then the package needs th-tool itself, found in this order:
-
-1. the environment variable `TH_TOOL_BIN`: the path of an executable of th-tool;
+1. the environment variable `TH_TOOL_BIN`: the path of an executable of th-tool (the program, not its folder: for
+   `install.sh` of th-tool-native the same name means the folder to install into);
 2. the binary that a platform wheel installed into the scripts directory of the Python environment;
 3. `th-tool` on `PATH`: a native binary (`brew install krm-demo/native/th-tool`, Scoop, apt, dnf; see
    [Install](https://github.com/krm-demo/core-utils/tree/main/th-tool#install)) or th-tool on the JVM.

@@ -34,8 +34,8 @@ Check first whether it is installed: `th-tool --version`. If not, prefer a way t
 | apt / dnf | see https://github.com/krm-demo/linux-native |
 | GitHub workflow | `uses: krm-demo/core-utils/.github/actions/th-tool@main` with `args: <args>` |
 | Gradle, Maven | plugin `io.github.krm-demo.th-tool`, Maven plugin `io.github.krm-demo:th-tool-maven-plugin` |
-| Python | `pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"` (a release tag as `<version>`), then `import th_tool as th`: `th.run(...)`, `th.eval(...)`, `th.process(...)`; it runs an installed th-tool |
-| Node.js | `npm install ./core-utils/th-tool-node` from a checkout of a release tag (`npm install th-tool` once its channel is live), then `import { runSync, evaluate, processTemplate } from "th-tool"`; it runs an installed th-tool |
+| Python | `pip install th-tool` (with the native binary for macOS, Linux with glibc 2.34+ and Windows x64), then `import th_tool as th`: `th.run(...)`, `th.eval(...)`, `th.process(...)`; elsewhere it runs an installed th-tool or `TH_TOOL_BIN` (the path of the program, not a folder) |
+| Node.js | `npm install th-tool` (with the native binary for this system), then `import { runSync, evaluate, processTemplate } from "th-tool"`; elsewhere it runs an installed th-tool or `TH_TOOL_BIN` |
 
 Ask the user before installing anything. `jbang app install` and `jbang app setup` edit the shell startup files
 (`~/.zshrc`, `~/.bash_profile`): do not run them on your own.
