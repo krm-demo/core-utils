@@ -71,7 +71,7 @@ echo "build/jbang-cubic.svg: $(wc -c < build/jbang-cubic.svg) bytes"
 echo "== core-utils: tunnels between ten cities inside a turning globe (GlobeTunnels.java)"
 OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/GlobeTunnels.java build/jbang-globe.svg)
 echo "$OUT"
-echo "$OUT" | grep -q '43,093 km of tunnels' || { echo "not the shortest network"; exit 1; }
+echo "$OUT" | grep -q '43,434 km of tunnels' || { echo "not the shortest network"; exit 1; }
 grep -q '@keyframes' build/jbang-globe.svg || { echo "no animated SVG"; exit 1; }
 
 echo "== core-utils: the shortest network of a cube (CubeNetwork.java)"

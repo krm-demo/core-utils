@@ -643,6 +643,33 @@ class ThToolDemoTest {
             assertThat(svg).contains("@keyframes").doesNotContain("<script");
         }
 
+        @ParameterizedTest(name = "rollingTube().zeroMeridian(\"{0}\", \"{1}\", {2}): {3}")
+        @CsvSource({
+            "half, dashed, 0.08, 'the default, the same as zeroMeridian()'",
+            "half, solid, 0, 'a line and the cables, nothing painted'",
+            "circle, dashed, 0.08, 'with the meridian of 180 degrees'",
+            "circle, solid, 0.2, 'easy to see'"})
+        void rollingTubeAndZeroMeridian(String shape, String line, double fill, String about, TestReporter reporter) throws Exception {
+            CuGlobe globe = CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).tropics()
+                .rollingTube().zeroMeridian(shape, line, fill);
+            publishText(reporter, "1-java.txt", "CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).tropics()\n"
+                + "    .rollingTube().zeroMeridian(\"" + shape + "\", \"" + line + "\", " + fill + ").spin(72, 12);     // " + about + "\n");
+            String svg = globe.spin(72, 12);
+            publishSvg(reporter, "2-picture--globe-" + shape + "-" + line + ".svg", svg);
+            assertThat(svg).contains("class=\"axis point\"").contains("class=\"zero cable\"").doesNotContain("<script");
+        }
+
+        @Test
+        @DisplayName("rollingTube() alone: five points on the axis show that it rolls")
+        void rollingTube(TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java.txt", """
+                CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).rollingTube().spin(72, 12);
+                """);
+            String svg = CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).rollingTube().spin(72, 12);
+            publishSvg(reporter, "2-picture--globe-rolling-tube.svg", svg);
+            assertThat(svg).contains("class=\"axis point\"").doesNotContain("class=\"zero");
+        }
+
         @ParameterizedTest(name = "style(\"{0}\").transparent({1}).center({2}, {3})")
         @CsvSource({"atlas, 0, 35, 100", "atlas, 0.4, 0, 180", "paper, 0, 20, -80", "paper, 0.5, 50, 10", "ink, 0.7, 10, 20",
             "ink, 1, -90, 0"})
