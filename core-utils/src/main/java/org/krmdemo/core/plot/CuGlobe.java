@@ -585,6 +585,8 @@ public final class CuGlobe {
         Map<String, String> meridians = new LinkedHashMap<>();   // the same again after every step of the grid
         List<double[]> nearCoasts = simpler(Land.RINGS, Math.max(coast, level.tolerance), Math.max(4, level.island));
         List<double[]> farCoasts = simpler(Land.RINGS, 2 * Math.max(coast, level.tolerance), 12);
+        // the classes are on <use>: inside it a browser does not see the id of the picture, which every rule of SvgScope begins with
+        String rod = "<use class=\"axis rod glass\" href=\"#rod\"/>\n<use class=\"axis core glass\" href=\"#rod\"/>\n";
         for (int i = 0; i < frames; i++) {
             CuGlobe frame = frame(longitude - 360.0 * i / frames);
             frame.near = nearCoasts;
@@ -599,7 +601,7 @@ public final class CuGlobe {
                 path(behind, "shadow dim", frame.shadow(true));
                 behind.append("</g>\n");
             }
-            front.append(open).append(frame.inside(level, "<use href=\"#rod\"/>\n"));
+            front.append(open).append(frame.inside(level, rod));
             path(front, level == Level.ICON ? "land bare" : "land", compact(frame.land(level, false)));
             if (lines) {
                 front.append(use(meridians, "grid", frame.meridians(false)));
@@ -618,7 +620,7 @@ public final class CuGlobe {
             .append(responsive ? SMALLER : "").append("</style>\n").append(labels()).append("<defs>\n");
         meridians.forEach((d, id) -> sb.append("<path id=\"").append(id).append("\" d=\"").append(d).append("\"/>\n"));
         if (rodSeen()) {
-            sb.append("<g id=\"rod\">\n").append(axisInside()).append("</g>\n");
+            sb.append("<path id=\"rod\" d=\"").append(axisLine(-1, 1)).append("\"/>\n");
         }
         sb.append("</defs>\n");
         if (responsive) {
@@ -912,15 +914,19 @@ public final class CuGlobe {
 
     /** a piece of the axis, a rod with light on it, for points from -1 (the south pole) to 1 (the north pole) and outside */
     private String rod(double from, double to, String glass) {
+        StringBuilder sb = new StringBuilder();
+        path(sb, "axis rod" + glass, axisLine(from, to));
+        path(sb, "axis core" + glass, axisLine(from, to));
+        return sb.toString();
+    }
+
+    private String axisLine(double from, double to) {
         StringBuilder d = new StringBuilder("M");
         double[] a = turn(0, from, 0);
         double[] b = turn(0, to, 0);
         xy(d, a[0], a[1]);
         xy(d.append('L'), b[0], b[1]);
-        StringBuilder sb = new StringBuilder();
-        path(sb, "axis rod" + glass, d.toString());
-        path(sb, "axis core" + glass, d.toString());
-        return sb.toString();
+        return d.toString();
     }
 
     /** the hole at a pole, the part of it on one side of the horizon */

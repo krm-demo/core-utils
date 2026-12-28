@@ -287,7 +287,8 @@ class CuGlobeTest {
         String still = june.svg();
         assertThat(still.lastIndexOf("class=\"axis rod glass\"")).as("inside")
             .isBetween(still.indexOf("class=\"sea\""), still.indexOf("class=\"land\""));
-        assertThat(june.spin(4, 1).split("href=\"#(cu-\\w+-)?rod\"")).as("the same rod in every frame").hasSize(5);
+        // the classes are on <use> itself: in a browser the rules "#cu-... .rod" do not reach what is inside it
+        assertThat(june.spin(4, 1).split("<use class=\"axis rod glass\" href=\"#(cu-\\w+-)?rod\"/>")).as("the same rod in every frame").hasSize(5);
         assertThat(CuGlobe.globe().fromSun("2027-06-21").axis().svg()).as("nothing is seen through a solid globe")
             .contains("class=\"axis hole\"").satisfies(svg ->
                 assertThat(svg.lastIndexOf("class=\"axis rod glass\"")).isLessThan(svg.indexOf("class=\"sea\"")));
