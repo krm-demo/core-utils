@@ -585,8 +585,8 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
       <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
     <div class="body">
       <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
-         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
-         dashed lines are the axis, the tropics and the polar circles. Pick a day, move the lens:</p>
+         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The rod
+         through the poles is the axis, the dashed lines are the tropics and the polar circles. Pick a day, move the lens:</p>
       <div class="try" id="day-try">
         <span class="presets">
           <button type="button" th:each="d : ${tunnels.days}" th:data-day="${d.name}" th:data-about="${d.about}"

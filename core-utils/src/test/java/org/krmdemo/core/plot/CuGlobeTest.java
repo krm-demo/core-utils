@@ -265,12 +265,44 @@ class CuGlobeTest {
         String svg = CuGlobe.globe().fromSun("2027-06-21").axis().spin(24, 12);
         DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
         assertThat(svg.split("class=\"clock\"")).as("24 hours, the date and UTC").hasSize(27);
-        assertThat(svg).contains("class=\"axis\"").doesNotContain("NaN").doesNotContain("<text");
+        assertThat(svg).contains("class=\"axis rod\"").doesNotContain("NaN").doesNotContain("<text");
         assertThat(CuGlobe.globeOf(Map.of("fromSun", "2027-06-21", "axis", true, "focal", 2)).svg())
             .isEqualTo(CuGlobe.globe().fromSun("2027-06-21").axis().focal(2).svg());
         assertThat(CuGlobe.globe().svg()).doesNotContain("class=\"clock").doesNotContain("class=\"axis");
         assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().fromSun("21 June")).withMessageContaining("2027-06-21");
         assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().focal(0));
+    }
+
+    /** June: the north end is in front of everything, the south end behind everything, the middle between the sea and the land */
+    @Test
+    void theAxisGoesThroughTheGlobe() {
+        CuGlobe june = CuGlobe.globe().fromSun("2027-06-21").axis().transparent(0.7);
+        for (String svg : List.of(june.svg(), june.spin(4, 1))) {
+            assertThat(svg.split("class=\"axis hole\"")).as("the hole in front").hasSize(2);
+            assertThat(svg.split("class=\"axis hole glass\"")).as("the hole on the far side").hasSize(2);
+            assertThat(svg.lastIndexOf("class=\"axis rod\"")).as("the near end").isGreaterThan(svg.indexOf("class=\"edge\""))
+                .isGreaterThan(svg.lastIndexOf("class=\"land\""));
+            assertThat(svg.indexOf("class=\"axis hole glass\"")).as("the far end").isLessThan(svg.indexOf("class=\"land far\""));
+        }
+        String still = june.svg();
+        assertThat(still.lastIndexOf("class=\"axis rod glass\"")).as("inside")
+            .isBetween(still.indexOf("class=\"sea\""), still.indexOf("class=\"land\""));
+        assertThat(june.spin(4, 1).split("href=\"#(cu-\\w+-)?rod\"")).as("the same rod in every frame").hasSize(5);
+        assertThat(CuGlobe.globe().fromSun("2027-06-21").axis().svg()).as("nothing is seen through a solid globe")
+            .contains("class=\"axis hole\"").satisfies(svg ->
+                assertThat(svg.lastIndexOf("class=\"axis rod glass\"")).isLessThan(svg.indexOf("class=\"sea\"")));
+        assertThat(CuGlobe.globe().center(90, 0).axis().transparent(0.5).svg()).as("along the axis").doesNotContain("NaN");
+    }
+
+    /** the axis is in the plane of the picture: a tunnel in front of it is drawn after it, a tunnel behind it before it */
+    @ParameterizedTest
+    @CsvSource({"-40, 40, true", "-10, 150, true", "140, -140, false", "-100, 110, false"})
+    void theAxisGoesBetweenTheTunnels(double from, double to, boolean inFront) {
+        String svg = CuGlobe.globe().center(0, 0).axis().transparent(0.7).grid(0)
+            .tunnel(new double[]{10, from, 1000}, new double[]{10, to, 3000}).svg();
+        int tunnel = svg.indexOf("class=\"tube case");
+        assertThat(tunnel).isPositive();
+        assertThat(tunnel > svg.lastIndexOf("class=\"axis rod glass\"")).isEqualTo(inFront);
     }
 
     @Test
