@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 /**
  * The tunnels of GlobeTunnels.java seen from the Sun on four days of a year: the equinoxes and the solstices. Each turning
- * globe is one day, 144 frames of 10 minutes, with the time in UTC; the dashed line is the axis of the Earth.
+ * globe is one day, 144 frames of 10 minutes, with the time in UTC; the rod is the axis of the Earth.
  * <pre>
  *   jbang examples/jbang/GlobeSeasons.java            # 2027: globe-03-20.svg, -06-21, -09-23, -12-22 and globe-seasons.svg
  *   jbang examples/jbang/GlobeSeasons.java 2028 2     # another year; a lens twice as long

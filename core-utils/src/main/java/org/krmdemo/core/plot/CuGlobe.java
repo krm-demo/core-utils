@@ -325,8 +325,10 @@ public final class CuGlobe {
     }
 
     /**
-     * Shows the axis of the Earth: a dashed line that comes out at the poles. The globe becomes a little smaller to make
-     * room for it.
+     * Shows the axis of the Earth: a rod through the globe, as on a desk, that comes out of a hole at each pole. What is
+     * nearer to us than the rod goes over it: the coasts, the grid and the near tunnels; inside a {@link #transparent(double)}
+     * globe it is pale, inside a solid one it is not seen. So a turning globe is seen to turn around it. The globe becomes a
+     * little smaller to make room for the ends.
      *
      * @return this globe
      */
@@ -583,6 +585,8 @@ public final class CuGlobe {
         Map<String, String> meridians = new LinkedHashMap<>();   // the same again after every step of the grid
         List<double[]> nearCoasts = simpler(Land.RINGS, Math.max(coast, level.tolerance), Math.max(4, level.island));
         List<double[]> farCoasts = simpler(Land.RINGS, 2 * Math.max(coast, level.tolerance), 12);
+        // the classes are on <use>: inside it a browser does not see the id of the picture, which every rule of SvgScope begins with
+        String rod = "<use class=\"axis rod glass\" href=\"#rod\"/>\n<use class=\"axis core glass\" href=\"#rod\"/>\n";
         for (int i = 0; i < frames; i++) {
             CuGlobe frame = frame(longitude - 360.0 * i / frames);
             frame.near = nearCoasts;
@@ -597,7 +601,7 @@ public final class CuGlobe {
                 path(behind, "shadow dim", frame.shadow(true));
                 behind.append("</g>\n");
             }
-            front.append(open).append(frame.rays()).append(frame.tunnels(level));
+            front.append(open).append(frame.inside(level, rod));
             path(front, level == Level.ICON ? "land bare" : "land", compact(frame.land(level, false)));
             if (lines) {
                 front.append(use(meridians, "grid", frame.meridians(false)));
@@ -615,18 +619,21 @@ public final class CuGlobe {
             .append(responsive ? frame(longitude).css() : css()).append(spinCss(frames, seconds))
             .append(responsive ? SMALLER : "").append("</style>\n").append(labels()).append("<defs>\n");
         meridians.forEach((d, id) -> sb.append("<path id=\"").append(id).append("\" d=\"").append(d).append("\"/>\n"));
+        if (rodSeen()) {
+            sb.append("<path id=\"rod\" d=\"").append(axisLine(-1, 1)).append("\"/>\n");
+        }
         sb.append("</defs>\n");
         if (responsive) {
             sb.append("<g class=\"small\">\n").append(frame(longitude).picture(Level.ICON)).append("</g>\n<g class=\"big\">\n");
         }
-        sb.append(behind);
+        sb.append(axisBehind()).append(behind);
         if (far && lines) {
             path(sb, "grid back", parallels(grid, true));
         }
         if (far) {
             sb.append(circles(level, true));
         }
-        sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(front);
+        sb.append(circle("sea")).append(front);
         if (lines) {
             path(sb, "grid", parallels(grid, false));
         }
@@ -756,10 +763,10 @@ public final class CuGlobe {
     }
 
     private String css() {
-        String[] c = switch (style) {   // ocean, land, coast, grid, edge, tunnels, places
-            case "paper" -> new String[]{"#f7f0df", "#dcc196", "#8a6a3b", "#8a6a3b", "#8a6a3b", "#a8321a", "#3b2a12"};
-            case "ink" -> new String[]{"#fff", "#5b7fb5", "#2f558f", "#2f558f", "#2f558f", "#d1490b", "#14294a"};
-            default -> new String[]{"#cbe3f6", "#a5cc95", "#5d8f55", "#3f739f", "#3f739f", "#d1490b", "#12304a"};
+        String[] c = switch (style) {   // ocean, land, coast, grid, edge, tunnels, places, the light on the axis
+            case "paper" -> new String[]{"#f7f0df", "#dcc196", "#8a6a3b", "#8a6a3b", "#8a6a3b", "#a8321a", "#3b2a12", "#e9d3a4"};
+            case "ink" -> new String[]{"#fff", "#5b7fb5", "#2f558f", "#2f558f", "#2f558f", "#d1490b", "#14294a", "#dbe4f3"};
+            default -> new String[]{"#cbe3f6", "#a5cc95", "#5d8f55", "#3f739f", "#3f739f", "#d1490b", "#12304a", "#dfe8ee"};
         };
         StringBuilder sb = new StringBuilder();
         sb.append(".sea{fill:").append(c[0]).append(";fill-opacity:").append(n2(1 - transparency)).append('}')
@@ -789,7 +796,9 @@ public final class CuGlobe {
                 .append(".beyond{stroke-opacity:.3;stroke-width:1}");
         }
         if (axis) {
-            sb.append(".axis{fill:none;stroke:").append(c[6]).append(";stroke-width:1.6;stroke-opacity:.6;stroke-dasharray:7 5}");
+            sb.append(".axis{fill:none;stroke-linecap:round}.rod{stroke:").append(c[6]).append(";stroke-width:5.4}.core{stroke:")
+                .append(c[7]).append(";stroke-width:2.6}.rod.glass{stroke-opacity:.5}.core.glass{stroke-opacity:.85}")
+                .append(".hole{fill:").append(c[6]).append(";fill-opacity:.3;stroke:").append(c[6]).append(";stroke-width:1.2}");
         }
         if (clock != null) {
             sb.append(".clock{fill:").append(c[6]).append(";stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}");
@@ -834,6 +843,10 @@ public final class CuGlobe {
         boolean lines = grid > 0 && level.compareTo(Level.FULL) >= 0;
         boolean far = transparency > 0 && level != Level.ICON;
         StringBuilder sb = new StringBuilder();
+        boolean icon = level == Level.ICON && !tunnels.isEmpty();
+        if (!icon) {
+            sb.append(axisBehind());
+        }
         if (far) {
             path(sb, "land far", land(level, true));
             if (lines) {
@@ -842,14 +855,13 @@ public final class CuGlobe {
             sb.append(circles(level, true));
             path(sb, "shadow dim", shadow(true));
         }
-        boolean icon = level == Level.ICON && !tunnels.isEmpty();
         if (icon) {                      // nothing is seen through an icon
             sb.append(circle("sea solid"));
             path(sb, "land bare solid", land(level, false));
             path(sb, "shade", crescent(0.3));
-            return sb.append(tunnels(level)).append(circle("edge")).toString();
+            return sb.append(tunnels(level, false)).append(circle("edge")).toString();
         }
-        sb.append(axisBehind()).append(circle("sea")).append(axisInside()).append(rays()).append(tunnels(level));
+        sb.append(circle("sea")).append(inside(level, axisInside()));
         path(sb, level == Level.ICON ? "land bare" : "land", land(level, false));
         if (lines) {
             int fine = grid % 3 == 0 ? grid / 3 : grid / 2;
@@ -896,43 +908,88 @@ public final class CuGlobe {
         return n(BOX / 2 - half) + " " + n(BOX / 2 - half) + " " + n(2 * half) + " " + n(2 * half);
     }
 
-    /** from the surface at a pole to the end of the axis outside */
-    private String axisEnds(boolean far) {
+    /** how far the axis goes from the center, and the hole around it at a pole, degrees */
+    private static final double AXIS = 1.1;
+    private static final double HOLE = 3;
+
+    /** a piece of the axis, a rod with light on it, for points from -1 (the south pole) to 1 (the north pole) and outside */
+    private String rod(double from, double to, String glass) {
         StringBuilder sb = new StringBuilder();
-        for (int pole = -1; axis && pole <= 1; pole += 2) {
-            double[] from = turn(0, pole, 0);
-            double[] to = turn(0, 1.1 * pole, 0);
-            if (from[2] < -1e-9 == far) {
-                xy(sb.append('M'), from[0], from[1]);
-                xy(sb.append('L'), to[0], to[1]);
-            }
-        }
+        path(sb, "axis rod" + glass, axisLine(from, to));
+        path(sb, "axis core" + glass, axisLine(from, to));
         return sb.toString();
     }
 
+    private String axisLine(double from, double to) {
+        StringBuilder d = new StringBuilder("M");
+        double[] a = turn(0, from, 0);
+        double[] b = turn(0, to, 0);
+        xy(d, a[0], a[1]);
+        xy(d.append('L'), b[0], b[1]);
+        return d.toString();
+    }
+
+    /** the hole at a pole, the part of it on one side of the horizon */
+    private String hole(int pole, boolean far) {
+        StringBuilder d = new StringBuilder();
+        parallel(d, pole * (90 - HOLE), far);
+        StringBuilder sb = new StringBuilder();
+        path(sb, far ? "axis hole glass" : "axis hole", d.toString());
+        return sb.toString();
+    }
+
+    /** the end of the axis behind the Earth: where the disc covers it, it is seen through the glass only */
     private String axisBehind() {
         StringBuilder sb = new StringBuilder();
-        path(sb, "axis", axisEnds(true));
+        for (int pole = -1; axis && pole <= 1; pole += 2) {
+            double[] p = turn(0, pole, 0);
+            if (p[2] < -1e-9) {
+                double out = Math.min(AXIS, 1 / Math.max(1e-9, Math.hypot(p[0], p[1])));
+                if (out < AXIS) {
+                    sb.append(rod(pole * out, pole * AXIS, ""));
+                }
+                sb.append(rod(pole, pole * out, " glass"));
+            }
+            sb.append(hole(pole, true));
+        }
         return sb.toString();
     }
 
     private String axisInFront() {
         StringBuilder sb = new StringBuilder();
-        path(sb, "axis", axisEnds(false));
+        for (int pole = -1; axis && pole <= 1; pole += 2) {
+            sb.append(hole(pole, false));
+            if (turn(0, pole, 0)[2] >= -1e-9) {
+                sb.append(rod(pole, pole * AXIS, ""));
+            }
+        }
         return sb.toString();
     }
 
+    private boolean rodSeen() {
+        return axis && transparency > 0;
+    }
+
     private String axisInside() {
-        StringBuilder sb = new StringBuilder();
-        if (axis && transparency > 0) {
-            StringBuilder d = new StringBuilder("M");
-            double[] south = turn(0, -1, 0);
-            double[] north = turn(0, 1, 0);
-            xy(d, south[0], south[1]);
-            xy(d.append('L'), north[0], north[1]);
-            path(sb, "axis", d.toString());
-        }
-        return sb.toString();
+        return rodSeen() ? rod(-1, 1, " glass") : "";
+    }
+
+    /** all that is inside the Earth, from the far things to the near ones; the axis goes between the tunnels */
+    private String inside(Level level, String rod) {
+        return rays(true) + tunnels(level, true) + (rodSeen() ? farPlaces() + rod : "") + rays(false) + tunnels(level, false);
+    }
+
+    /** is a tunnel (its ends turned to us) behind the axis, where it crosses it on the picture or comes nearest to it? */
+    private boolean behindAxis(double[] a, double[] b) {
+        double[] north = turn(0, 1, 0);
+        double sideA = a[0] * north[1] - a[1] * north[0];
+        double sideB = b[0] * north[1] - b[1] * north[0];
+        double t = sideA * sideB < 0 ? sideA / (sideA - sideB) : Math.abs(sideA) < Math.abs(sideB) ? 0 : 1;
+        double x = a[0] + t * (b[0] - a[0]);
+        double y = a[1] + t * (b[1] - a[1]);
+        double seen = Math.max(1e-9, north[0] * north[0] + north[1] * north[1]);    // 0: we look along the axis
+        double along = Math.clamp((x * north[0] + y * north[1]) / seen, -1, 1);
+        return a[2] + t * (b[2] - a[2]) < along * north[2];
     }
 
     private static final String CLOCK = "0123456789:-";
@@ -984,8 +1041,8 @@ public final class CuGlobe {
     }
 
     /** the tunnels in three layers, from the far ones to the near ones: thicker, and with a white edge over the others */
-    private String tunnels(Level level) {
-        if (tunnels.isEmpty() || transparency == 0) {
+    private String tunnels(Level level, boolean behindAxis) {
+        if (tunnels.isEmpty() || transparency == 0 || behindAxis && (!axis || level == Level.ICON)) {
             return "";
         }
         if (level == Level.ICON) {       // only the near ones, thick
@@ -1007,6 +1064,9 @@ public final class CuGlobe {
         for (Tunnel tunnel : tunnels) {
             double[] a = turn(tunnel.from());
             double[] b = turn(tunnel.to());
+            if (axis && behindAxis(a, b) != behindAxis) {
+                continue;
+            }
             double z = (a[2] + b[2]) / 2;
             StringBuilder d = layers[z < -0.2 ? 0 : z < 0.3 ? 1 : 2];
             xy(d.append('M'), a[0], a[1]);
@@ -1066,13 +1126,12 @@ public final class CuGlobe {
         return sb.toString();
     }
 
-    /** the light in the center, and the shafts from the tunnels to their shadows: every one points at the light */
-    private String rays() {
+    /** the shafts from the tunnels to their shadows, every one points at the light: the far ones, or the light and the near ones */
+    private String rays(boolean far) {
         if (!lit()) {
             return "";
         }
-        List<long[]> deep = new ArrayList<>();
-        List<long[]> close = new ArrayList<>();
+        List<long[]> lines = new ArrayList<>();
         for (Tunnel tunnel : tunnels) {
             double[][] t = thrown(tunnel);
             if (t == null || shafts == 0) {
@@ -1092,16 +1151,19 @@ public final class CuGlobe {
                 }
                 // the tunnel crosses the ray at this angle at the depth r (the area of a triangle in two ways)
                 double r = ra * rb * Math.sin(whole) / (ra * Math.sin(angle) + rb * Math.sin(whole - angle));
-                if (1 - r > 0.004) {
-                    (up[2] < 0 ? deep : close).add(new long[]{Math.round(10 * RADIUS * up[0] * r), Math.round(-10 * RADIUS * up[1] * r),
+                if (1 - r > 0.004 && up[2] < 0 == far) {
+                    lines.add(new long[]{Math.round(10 * RADIUS * up[0] * r), Math.round(-10 * RADIUS * up[1] * r),
                         Math.round(10 * RADIUS * up[0]), Math.round(-10 * RADIUS * up[1])});
                 }
             }
         }
         StringBuilder sb = new StringBuilder();
-        path(sb, "shaft deep", strokes(deep));
+        if (far) {
+            path(sb, "shaft deep", strokes(lines));
+            return sb.toString();
+        }
         sb.append("<circle class=\"glow\" cx=\"240\" cy=\"240\" r=\"11\"/>\n<circle class=\"lamp\" cx=\"240\" cy=\"240\" r=\"5\"/>\n");
-        path(sb, "shaft", strokes(close));
+        path(sb, "shaft", strokes(lines));
         return sb.toString();
     }
 
@@ -1143,6 +1205,24 @@ public final class CuGlobe {
         return LaTeX.text(places.get(i).name()).size(15).bold();
     }
 
+    /** the places on the far side of a glass globe */
+    private String farPlaces() {
+        StringBuilder sb = new StringBuilder();
+        for (Place place : places) {
+            double[] p = turn(place.xyz());
+            if (p[2] < 0) {
+                dot(sb, p);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static void dot(StringBuilder sb, double[] p) {
+        boolean pale = p[2] < 0;
+        sb.append("<circle class=\"dot").append(pale ? " pale" : "").append("\" cx=\"").append(n(BOX / 2 + RADIUS * p[0]))
+            .append("\" cy=\"").append(n(BOX / 2 - RADIUS * p[1])).append("\" r=\"").append(pale ? "3" : "4.5").append("\"/>\n");
+    }
+
     private String places(Level level) {
         StringBuilder sb = new StringBuilder();
         StringBuilder names = new StringBuilder();
@@ -1152,13 +1232,12 @@ public final class CuGlobe {
         for (int i : nearFirst) {
             double[] p = turn(places.get(i).xyz());
             boolean pale = p[2] < 0;
-            if (pale && transparency == 0) {
+            if (pale && (transparency == 0 || axis)) {      // with an axis: they are behind it already
                 continue;
             }
             double x = BOX / 2 + RADIUS * p[0];
             double y = BOX / 2 - RADIUS * p[1];
-            sb.append("<circle class=\"dot").append(pale ? " pale" : "").append("\" cx=\"").append(n(x)).append("\" cy=\"")
-                .append(n(y)).append("\" r=\"").append(pale ? "3" : "4.5").append("\"/>\n");
+            dot(sb, p);
             if (pale || level.compareTo(Level.FULL) < 0) {
                 continue;
             }
@@ -1215,10 +1294,11 @@ public final class CuGlobe {
 
     private String meridians(int step, boolean far) {
         StringBuilder sb = new StringBuilder();
-        double end = Math.toRadians(90 - step);   // all the meridians meet at the poles: most of them stop before
+        // all the meridians meet at the poles: most of them stop before, or at the hole of the axis
+        double end = Math.toRadians(90 - (axis ? HOLE : step));
         for (int lon = 0; lon < 360; lon += step) {
             double t = Math.toRadians(lon);
-            double to = !moving && lon % 90 == 0 ? Math.PI / 2 : end;
+            double to = !moving && !axis && lon % 90 == 0 ? Math.PI / 2 : end;
             circle(sb, new double[3], turn(Math.sin(t), 0, Math.cos(t)), turn(0, 1, 0), -to, to, far);
         }
         return sb.toString();
