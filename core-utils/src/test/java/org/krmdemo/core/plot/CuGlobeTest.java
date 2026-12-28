@@ -265,7 +265,7 @@ class CuGlobeTest {
         String svg = CuGlobe.globe().fromSun("2027-06-21").axis().spin(24, 12);
         DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
         assertThat(svg.split("class=\"clock\"")).as("24 hours, the date and UTC").hasSize(27);
-        assertThat(svg).contains("class=\"axis rod\"").doesNotContain("NaN").doesNotContain("<text");
+        assertThat(svg).contains("class=\"axis wall\"").doesNotContain("NaN").doesNotContain("<text");
         assertThat(CuGlobe.globeOf(Map.of("fromSun", "2027-06-21", "axis", true, "focal", 2)).svg())
             .isEqualTo(CuGlobe.globe().fromSun("2027-06-21").axis().focal(2).svg());
         assertThat(CuGlobe.globe().svg()).doesNotContain("class=\"clock").doesNotContain("class=\"axis");
@@ -280,18 +280,18 @@ class CuGlobeTest {
         for (String svg : List.of(june.svg(), june.spin(4, 1))) {
             assertThat(svg.split("class=\"axis hole\"")).as("the hole in front").hasSize(2);
             assertThat(svg.split("class=\"axis hole glass\"")).as("the hole on the far side").hasSize(2);
-            assertThat(svg.lastIndexOf("class=\"axis rod\"")).as("the near end").isGreaterThan(svg.indexOf("class=\"edge\""))
+            assertThat(svg.lastIndexOf("<path class=\"axis wall\"")).as("the near end").isGreaterThan(svg.indexOf("class=\"edge\""))
                 .isGreaterThan(svg.lastIndexOf("class=\"land\""));
             assertThat(svg.indexOf("class=\"axis hole glass\"")).as("the far end").isLessThan(svg.indexOf("class=\"land far\""));
+            assertThat(svg.split("class=\"axis mouth\"")).as("we look into the near end only").hasSize(2);
         }
         String still = june.svg();
-        assertThat(still.lastIndexOf("class=\"axis rod glass\"")).as("inside")
+        assertThat(still.lastIndexOf("<use class=\"axis wall\"")).as("inside")
             .isBetween(still.indexOf("class=\"sea\""), still.indexOf("class=\"land\""));
-        // the classes are on <use> itself: in a browser the rules "#cu-... .rod" do not reach what is inside it
-        assertThat(june.spin(4, 1).split("<use class=\"axis rod glass\" href=\"#(cu-\\w+-)?rod\"/>")).as("the same rod in every frame").hasSize(5);
+        // the classes are on <use> itself: in a browser the rules "#cu-... .wall" do not reach what is inside it
+        assertThat(june.spin(4, 1).split("<use class=\"axis wall\" href=\"#(cu-\\w+-)?w0\"/>")).as("the same tube in every frame").hasSize(5);
         assertThat(CuGlobe.globe().fromSun("2027-06-21").axis().svg()).as("nothing is seen through a solid globe")
-            .contains("class=\"axis hole\"").satisfies(svg ->
-                assertThat(svg.lastIndexOf("class=\"axis rod glass\"")).isLessThan(svg.indexOf("class=\"sea\"")));
+            .contains("class=\"axis hole\"").doesNotContain("<use class=\"axis");
         assertThat(CuGlobe.globe().center(90, 0).axis().transparent(0.5).svg()).as("along the axis").doesNotContain("NaN");
     }
 
@@ -303,7 +303,83 @@ class CuGlobeTest {
             .tunnel(new double[]{10, from, 1000}, new double[]{10, to, 3000}).svg();
         int tunnel = svg.indexOf("class=\"tube case");
         assertThat(tunnel).isPositive();
-        assertThat(tunnel > svg.lastIndexOf("class=\"axis rod glass\"")).isEqualTo(inFront);
+        assertThat(tunnel > svg.lastIndexOf("<use class=\"axis rim\"")).isEqualTo(inFront);
+    }
+
+    /** the points of the tube are on the side of the zero meridian: in front of it for a half of the turn, behind it for the other */
+    @Test
+    void theTubeRolls() {
+        assertThat(CuGlobe.globe().axis().transparent(0.7).svg()).isEqualTo(CuGlobe.globe().rollingTube().transparent(0.7).svg());
+        assertThat(CuGlobe.globe().center(0, 40).rollingTube().transparent(0.7).svg()).contains("class=\"axis point\"");
+        assertThat(CuGlobe.globe().center(0, 140).rollingTube().transparent(0.7).svg()).doesNotContain("class=\"axis point\"");
+        String svg = CuGlobe.globe().center(0, 0).rollingTube().transparent(0.7).spin(12, 1);
+        assertThat(svg.split("class=\"axis point\"")).as("5 frames of 12: at 90 degrees they are on the very edge").hasSize(6);
+        assertThat(svg).as("drawn once: one for each circle").contains("<g id=\"").satisfies(s -> assertThat(s.split("<ellipse ")).hasSize(6));
+        // to the east, as the Earth: on the middle line at first, then to the right of it
+        assertThat(CuGlobe.globe().center(0, 0).rollingTube().transparent(0.7).svg()).contains("rotate(0) translate(0 0) scale(1 1)");
+        assertThat(CuGlobe.globe().center(0, -30).rollingTube().transparent(0.7).svg()).contains("rotate(0) translate(1.4 0) scale(0.87 1)");
+    }
+
+    @Test
+    void theZeroMeridian() throws Exception {
+        String svg = CuGlobe.globe().zeroMeridian().transparent(0.7).svg();
+        assertThat(svg).contains("class=\"zero arc\"").contains("class=\"zero plane\"").doesNotContain("class=\"zero cable\"")
+            .contains(".plane{fill:#8e24aa;fill-opacity:0.08}");
+        assertThat(svg.split("class=\"zero knot")).as("the equator, the tropics and the polar circles").hasSize(6);
+        assertThat(CuGlobe.globe().svg()).doesNotContain("class=\"zero").doesNotContain(".plane{");
+        assertThat(CuGlobe.globe().zeroMeridian().svg()).as("only the line on a solid globe").contains("class=\"zero arc\"")
+            .doesNotContain("class=\"zero plane\"").doesNotContain("behind\"");
+        String both = CuGlobe.globe().rollingTube().zeroMeridian().transparent(0.7).svg();
+        assertThat(both.split("class=\"zero cable\" d=\"")[1].split("\"")[0].split("l")).as("five cables").hasSize(6);
+        assertThat(CuGlobe.globe().zeroMeridian("half", "dashed", 0).transparent(0.7).svg()).doesNotContain("class=\"zero plane\"");
+        String circle = CuGlobe.globe().center(10, 60).zeroMeridian("circle", "solid", 0.2).transparent(0.7).svg();
+        assertThat(circle.split("class=\"zero plane\"")).as("both halves").hasSize(3);
+        assertThat(circle).contains("fill-opacity:0.2}").contains("class=\"zero arc behind\"");
+        assertThat(CuGlobe.globe().size(48).zeroMeridian().svg()).as("not on an icon").doesNotContain("class=\"zero");
+        for (String spin : List.of(CuGlobe.globe().rollingTube().zeroMeridian("circle", "dashed", 0.1).transparent(0.7).responsive().spin(12, 1),
+            CuGlobe.globe().center(90, 0).rollingTube().zeroMeridian().transparent(0.7).spin(12, 1))) {
+            DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(spin.getBytes(StandardCharsets.UTF_8)));
+            assertThat(spin).doesNotContain("NaN").doesNotContain("Infinity");
+            assertThat(SvgRaster.png(spin)).isNotEmpty();
+        }
+    }
+
+    @Test
+    void theZeroMeridianFromJson() {
+        CuGlobe globe = CuGlobe.globe().transparent(0.7).rollingTube().zeroMeridian();
+        assertThat(CuGlobe.globeOf(Map.of("transparent", 0.7, "rollingTube", true, "zeroMeridian", true)).svg()).isEqualTo(globe.svg());
+        assertThat(CuGlobe.globeOf(Map.of("transparent", 0.7, "axis", true, "rollingTube", false, "zeroMeridian", Map.of())).svg())
+            .isEqualTo(globe.svg());
+        assertThat(CuGlobe.globeOf(Map.of("zeroMeridian", false, "rollingTube", false)).svg()).isEqualTo(CuGlobe.globe().svg());
+        assertThat(CuGlobe.globeOf(Map.of("transparent", 0.7, "zeroMeridian", Map.of("shape", "circle", "line", "solid", "fill", 0.2))).svg())
+            .isEqualTo(CuGlobe.globe().transparent(0.7).zeroMeridian("circle", "solid", 0.2).svg());
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("rollingTube", "yes")))
+            .withMessageContaining("\"rollingTube\" must be true or false");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("zeroMeridian", "yes")))
+            .withMessageContaining("\"zeroMeridian\" must be");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globeOf(Map.of("zeroMeridian", Map.of("color", "red"))))
+            .withMessageContaining("shape, line, fill");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().zeroMeridian("oval", "solid", 0)).withMessageContaining("half, circle");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().zeroMeridian("half", "dotted", 0)).withMessageContaining("dashed, solid");
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().zeroMeridian("half", "solid", 2)).withMessageContaining("from 0 to 1");
+    }
+
+    /**
+     * The plane of the zero meridian cuts a tunnel: the far part is drawn before the plane, the near part after it. From above
+     * 60° E the plane is on the left and turned to us with its eastern side, so what is east of it is nearer.
+     */
+    @ParameterizedTest
+    @CsvSource({"20, 100, 0, 1", "-20, -100, 1, 0", "-60, 60, 1, 1"})
+    void thePlaneCutsTheTunnels(double from, double to, int before, int after) {
+        for (boolean tube : new boolean[]{false, true}) {
+            CuGlobe globe = CuGlobe.globe().center(0, 60).transparent(0.7).grid(0).zeroMeridian()
+                .tunnel(new double[]{40, from, 1000}, new double[]{40, to, 1000});
+            String svg = (tube ? globe.rollingTube() : globe).svg();
+            int plane = svg.indexOf("class=\"zero plane\"");
+            assertThat(plane).isPositive();
+            assertThat(svg.substring(0, plane).split("class=\"tube case")).as("behind the plane").hasSize(before + 1);
+            assertThat(svg.substring(plane).split("class=\"tube case")).as("in front of it").hasSize(after + 1);
+        }
     }
 
     @Test

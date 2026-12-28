@@ -31,7 +31,8 @@ import java.util.stream.IntStream;
  * globe.transparent(0.4).svg();                    // of glass: the far side shines through
  * globe.style("paper").grid(10).svg();             // an old map, a line every 10 degrees
  * globe.responsive().svg();                        // one file: fine coasts when big, an icon when small
- * globe.fromSun("2027-06-21").axis().spin(144, 14);  // a day at the solstice, seen from the Sun, with a clock
+ * globe.fromSun("2027-06-21").rollingTube().spin(144, 14);  // a day at the solstice, seen from the Sun, with a clock
+ * globe.transparent(0.75).rollingTube().zeroMeridian().tropics().spin();  // the axis is seen to roll
  * globe.spin();                                    // an animated SVG: a full turn, by CSS only
  * globe.place("London", 51.5, -0.1).place("Sydney", -33.9, 151.2)
  *      .tunnel(new double[]{51.5, -0.1, 0}, new double[]{-33.9, 151.2, 0}).transparent(0.7).spin();
@@ -55,6 +56,10 @@ public final class CuGlobe {
 
     /** the names for {@link #style(String)}, the first one is the default */
     public static final List<String> STYLES = List.of("atlas", "paper", "ink");
+    /** the shapes of {@link #zeroMeridian(String, String, double)}, the first one is the default */
+    public static final List<String> MERIDIAN_SHAPES = List.of("half", "circle");
+    /** the lines of {@link #zeroMeridian(String, String, double)}, the first one is the default */
+    public static final List<String> MERIDIAN_LINES = List.of("dashed", "solid");
 
     /** how much a globe shows, by the width it is shown at */
     private enum Level {
@@ -97,11 +102,25 @@ public final class CuGlobe {
     private record Tunnel(double[] from, double[] to) {
     }
 
+    /** a tunnel or a part of it, turned to us: how thick it is, and between what it is drawn, see {@link #order} */
+    private record Section(double[] from, double[] to, int layer, int order) {
+    }
+
+    /** a strip along the tube of the axis, between two angles: 0 is the line nearest to us, 90 the right edge */
+    private record Strip(String cls, double left, double right) {
+    }
+
+    /** the zero meridian: all the circle or a half of it, dashed or not, and how much of its plane is painted */
+    private record Zero(boolean circle, boolean dashed, double fill) {
+    }
+
     private double latitude = 25;
     private double longitude = 15;
     private double tilt;
     private double focal = 1;
     private boolean axis;
+    /** null: not drawn */
+    private Zero zero;
     /** the day seen from the Sun and the time of the first frame, UTC; null for a globe without a date */
     private LocalDateTime clock;
     private int grid = 15;
@@ -142,8 +161,10 @@ public final class CuGlobe {
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
      * {@code "gridStrength": 2} is that of {@link #grid(int, double)}, {@code "tropics": true} is {@link #tropics()},
-     * {@code "fromSun": "2027-06-21"} is {@link #fromSun(String)}, {@code "axis": true} is {@link #axis()}, {@code "focal": 2}
-     * is {@link #focal(double)}. {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
+     * {@code "fromSun": "2027-06-21"} is {@link #fromSun(String)}, {@code "rollingTube": true} is {@link #rollingTube()} (and so is {@code "axis": true}), {@code "focal": 2}
+     * is {@link #focal(double)}. {@code "zeroMeridian": true} is {@link #zeroMeridian()}, and
+     * {@code "zeroMeridian": {"shape": "circle", "line": "solid", "fill": 0.1}} is {@link #zeroMeridian(String, String, double)},
+     * where every key may be left out. {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
      * and {@code "coast": 2} is {@link #coast(double)}. The ends of a tunnel are {@code [latitude, longitude, depth in km]}.
      *
      * @param spec the description
@@ -170,11 +191,21 @@ public final class CuGlobe {
                     }
                     globe.tropics = on;
                 }
-                case "axis" -> {
+                case "axis", "rollingTube" -> {
                     if (!(value instanceof Boolean on)) {
-                        throw new IllegalArgumentException("\"axis\" must be true or false, not '" + value + "'");
+                        throw new IllegalArgumentException("\"" + e.getKey() + "\" must be true or false, not '" + value + "'");
                     }
-                    globe.axis = on;
+                    globe.axis = globe.axis || on;
+                }
+                case "zeroMeridian" -> {
+                    if (value instanceof Map<?, ?> zero) {
+                        globe.zeroMeridian(zero);
+                    } else if (!(value instanceof Boolean on)) {
+                        throw new IllegalArgumentException("\"zeroMeridian\" must be true, false or "
+                            + "{\"shape\": \"half\", \"line\": \"dashed\", \"fill\": 0.08}, not '" + value + "'");
+                    } else if (on) {
+                        globe.zeroMeridian();
+                    }
                 }
                 case "focal" -> globe.focal(num(value, "focal"));
                 case "tilt" -> globe.tilt(num(value, "tilt"));
@@ -222,7 +253,7 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, tilt, fromSun, axis, focal, grid, gridStrength, tropics, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
+                    + "center, tilt, fromSun, rollingTube, axis, zeroMeridian, focal, grid, gridStrength, tropics, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
             }
         }
         if (spec.get("gridStrength") != null) {
@@ -325,16 +356,75 @@ public final class CuGlobe {
     }
 
     /**
-     * Shows the axis of the Earth: a rod through the globe, as on a desk, that comes out of a hole at each pole. What is
-     * nearer to us than the rod goes over it: the coasts, the grid and the near tunnels; inside a {@link #transparent(double)}
-     * globe it is pale, inside a solid one it is not seen. So a turning globe is seen to turn around it. The globe becomes a
-     * little smaller to make room for the ends.
+     * Shows the axis of the Earth: a thin tube through the globe that comes out of a hole at each pole and turns with it.
+     * What is nearer to us than the tube goes over it: the coasts, the grid and the near tunnels; inside a
+     * {@link #transparent(double)} globe it is seen through the glass, inside a solid one it is not seen.
+     * <p>
+     * Five points on the tube, on the side of the zero meridian, show that it rolls: at the heights of the equator, the two
+     * tropics and the two polar circles. For a half of the turn they are behind the tube. With {@link #zeroMeridian()}, five
+     * cables join them to the surface. The globe becomes a little smaller to make room for the ends of the tube.
+     *
+     * @return this globe
+     */
+    public CuGlobe rollingTube() {
+        this.axis = true;
+        return this;
+    }
+
+    /**
+     * The shorter name of {@link #rollingTube()}: the axis of the Earth.
      *
      * @return this globe
      */
     public CuGlobe axis() {
-        this.axis = true;
+        return rollingTube();
+    }
+
+    /**
+     * Shows the zero meridian, the one of Greenwich: a dashed half of a circle from pole to pole, and its plane, hardly
+     * painted, down to the axis. It turns with the globe like a door on its hinges. The same as
+     * {@code zeroMeridian("half", "dashed", 0.08)}.
+     *
+     * @return this globe
+     */
+    public CuGlobe zeroMeridian() {
+        return zeroMeridian("half", "dashed", 0.08);
+    }
+
+    /**
+     * Shows the zero meridian the way you like. Small dots on it are where it crosses the equator, the two tropics and the two
+     * polar circles; with {@link #rollingTube()} a cable goes from each of them straight to the axis. The plane and the
+     * cables are inside the Earth, so they are seen through a {@link #transparent(double)} globe only.
+     *
+     * @param shape one of {@link #MERIDIAN_SHAPES}: {@code half}, from pole to pole through Greenwich, or {@code circle},
+     *              with the meridian of 180 degrees on the other side
+     * @param line  one of {@link #MERIDIAN_LINES}: {@code dashed} or {@code solid}
+     * @param fill  how much of the plane is painted, from 0 (not at all) to 1 (nothing is seen through it)
+     * @return this globe
+     */
+    public CuGlobe zeroMeridian(String shape, String line, double fill) {
+        if (!MERIDIAN_SHAPES.contains(shape)) {
+            throw new IllegalArgumentException("unknown shape \"" + shape + "\" of the zero meridian: " + String.join(", ", MERIDIAN_SHAPES));
+        }
+        if (!MERIDIAN_LINES.contains(line)) {
+            throw new IllegalArgumentException("unknown line \"" + line + "\" of the zero meridian: " + String.join(", ", MERIDIAN_LINES));
+        }
+        if (!(fill >= 0 && fill <= 1)) {
+            throw new IllegalArgumentException("zeroMeridian(..., " + fill + "): the fill is from 0 to 1");
+        }
+        this.zero = new Zero(shape.equals("circle"), line.equals("dashed"), fill);
         return this;
+    }
+
+    private void zeroMeridian(Map<?, ?> spec) {
+        for (Object key : spec.keySet()) {
+            if (!List.of("shape", "line", "fill").contains(key)) {
+                throw new IllegalArgumentException("unknown key \"" + key + "\" of \"zeroMeridian\": shape, line, fill");
+            }
+        }
+        zeroMeridian(spec.get("shape") == null ? "half" : String.valueOf(spec.get("shape")),
+            spec.get("line") == null ? "dashed" : String.valueOf(spec.get("line")),
+            spec.get("fill") == null ? 0.08 : num(spec.get("fill"), "fill"));
     }
 
     /**
@@ -548,7 +638,7 @@ public final class CuGlobe {
         StringBuilder sb = new StringBuilder(64 * 1024);
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(size).append("\" height=\"").append(size)
             .append("\" viewBox=\"" + viewBox() + "\" role=\"img\">\n<title>").append(this).append("</title>\n<style>")
-            .append(css()).append("</style>\n").append(labels());
+            .append(css()).append("</style>\n").append(tubeDefs()).append(labels());
         for (Level level : levels) {
             sb.append("<g class=\"level ").append(name(level)).append("\">\n").append(picture(level)).append("</g>\n");
         }
@@ -567,7 +657,7 @@ public final class CuGlobe {
      * The globe turns as the Earth does, to the east; the first frame has {@link #center(double, double)} in the middle.
      * The coasts are coarser than in {@link #svg()}, see {@link #coast(double)}, and every frame has the level of
      * {@link #size(int)}. With {@link #responsive()} the same file shows less where it is shown small: below 320 pixels no names and
-     * no clock, below 160 no grid, no shafts and no axis, and below 96 it is an icon that stands still. The size of the file grows with the frames.
+     * no clock, below 160 no grid, no shafts, no axis and no zero meridian, and below 96 it is an icon that stands still. The size of the file grows with the frames.
      *
      * @param frames  the frames of one turn (from 4 to 360); 10 and more in a second look smooth
      * @param seconds how long one turn takes
@@ -585,8 +675,6 @@ public final class CuGlobe {
         Map<String, String> meridians = new LinkedHashMap<>();   // the same again after every step of the grid
         List<double[]> nearCoasts = simpler(Land.RINGS, Math.max(coast, level.tolerance), Math.max(4, level.island));
         List<double[]> farCoasts = simpler(Land.RINGS, 2 * Math.max(coast, level.tolerance), 12);
-        // the classes are on <use>: inside it a browser does not see the id of the picture, which every rule of SvgScope begins with
-        String rod = "<use class=\"axis rod glass\" href=\"#rod\"/>\n<use class=\"axis core glass\" href=\"#rod\"/>\n";
         for (int i = 0; i < frames; i++) {
             CuGlobe frame = frame(longitude - 360.0 * i / frames);
             frame.near = nearCoasts;
@@ -599,15 +687,15 @@ public final class CuGlobe {
                     behind.append(use(meridians, "grid back", frame.meridians(true)));
                 }
                 path(behind, "shadow dim", frame.shadow(true));
-                behind.append("</g>\n");
+                behind.append(frame.zeroLine(level, true)).append("</g>\n");
             }
-            front.append(open).append(frame.inside(level, rod));
+            front.append(open).append(frame.inside(level));
             path(front, level == Level.ICON ? "land bare" : "land", compact(frame.land(level, false)));
             if (lines) {
                 front.append(use(meridians, "grid", frame.meridians(false)));
             }
             path(front, "shadow", frame.shadow(false));
-            front.append(frame.places(level));
+            front.append(frame.zeroLine(level, false)).append(frame.places(level));
             if (clock != null) {
                 front.append(time(clock.plusSeconds(Math.round(86400.0 * i / frames))));
             }
@@ -617,16 +705,13 @@ public final class CuGlobe {
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(size).append("\" height=\"").append(size)
             .append("\" viewBox=\"").append(viewBox()).append("\" role=\"img\">\n<title>The Earth, turning</title>\n<style>")
             .append(responsive ? frame(longitude).css() : css()).append(spinCss(frames, seconds))
-            .append(responsive ? SMALLER : "").append("</style>\n").append(labels()).append("<defs>\n");
+            .append(responsive ? SMALLER : "").append("</style>\n").append(tubeDefs()).append(labels()).append("<defs>\n");
         meridians.forEach((d, id) -> sb.append("<path id=\"").append(id).append("\" d=\"").append(d).append("\"/>\n"));
-        if (rodSeen()) {
-            sb.append("<path id=\"rod\" d=\"").append(axisLine(-1, 1)).append("\"/>\n");
-        }
         sb.append("</defs>\n");
         if (responsive) {
             sb.append("<g class=\"small\">\n").append(frame(longitude).picture(Level.ICON)).append("</g>\n<g class=\"big\">\n");
         }
-        sb.append(axisBehind()).append(behind);
+        sb.append(axisEnds(false)).append(behind);
         if (far && lines) {
             path(sb, "grid back", parallels(grid, true));
         }
@@ -638,7 +723,7 @@ public final class CuGlobe {
             path(sb, "grid", parallels(grid, false));
         }
         sb.append(circles(level, false));
-        return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append(axisInFront()).append(date()).append(responsive ? "</g>\n" : "")
+        return SvgScope.svgScope(sb.append(shadeAndEdge(level)).append(axisEnds(true)).append(date()).append(responsive ? "</g>\n" : "")
             .append("</svg>\n").toString());
     }
 
@@ -650,6 +735,7 @@ public final class CuGlobe {
         frame.gridStrength = gridStrength;
         frame.tropics = tropics;
         frame.axis = axis;
+        frame.zero = zero;
         frame.clock = clock;
         frame.longitude = longitude;
         frame.grid = grid;
@@ -677,7 +763,7 @@ public final class CuGlobe {
     private static final String SMALLER = ".small{display:none}"
         + "@media (max-width:319.98px){.name,.clock{display:none}.dot{stroke-width:2}.t1{stroke-width:4}.t2{stroke-width:5}"
         + ".c1{stroke-width:7}.c2{stroke-width:8}}"
-        + "@media (max-width:159.98px){.grid,.shaft,.circle,.axis,.glow,.lamp,.dot,.dim{display:none}.t0{stroke-width:4}.t1{stroke-width:7}"
+        + "@media (max-width:159.98px){.grid,.shaft,.circle,.axis,.zero,.glow,.lamp,.dot,.dim{display:none}.t0{stroke-width:4}.t1{stroke-width:7}"
         + ".t2{stroke-width:9}.c0{stroke-width:6}.c1{stroke-width:11}.c2{stroke-width:14}.shadow{stroke-width:4}}"
         + "@media (max-width:95.98px){.big{display:none}.small{display:inline}}";
 
@@ -763,10 +849,10 @@ public final class CuGlobe {
     }
 
     private String css() {
-        String[] c = switch (style) {   // ocean, land, coast, grid, edge, tunnels, places, the light on the axis
-            case "paper" -> new String[]{"#f7f0df", "#dcc196", "#8a6a3b", "#8a6a3b", "#8a6a3b", "#a8321a", "#3b2a12", "#e9d3a4"};
-            case "ink" -> new String[]{"#fff", "#5b7fb5", "#2f558f", "#2f558f", "#2f558f", "#d1490b", "#14294a", "#dbe4f3"};
-            default -> new String[]{"#cbe3f6", "#a5cc95", "#5d8f55", "#3f739f", "#3f739f", "#d1490b", "#12304a", "#dfe8ee"};
+        String[] c = switch (style) {   // ocean, land, coast, grid, edge, tunnels, places, the axis, the zero meridian
+            case "paper" -> new String[]{"#f7f0df", "#dcc196", "#8a6a3b", "#8a6a3b", "#8a6a3b", "#a8321a", "#3b2a12", "#e9d3a4", "#5b3a8c"};
+            case "ink" -> new String[]{"#fff", "#5b7fb5", "#2f558f", "#2f558f", "#2f558f", "#d1490b", "#14294a", "#dbe4f3", "#7b3fa0"};
+            default -> new String[]{"#cbe3f6", "#a5cc95", "#5d8f55", "#3f739f", "#3f739f", "#d1490b", "#12304a", "#dfe8ee", "#8e24aa"};
         };
         StringBuilder sb = new StringBuilder();
         sb.append(".sea{fill:").append(c[0]).append(";fill-opacity:").append(n2(1 - transparency)).append('}')
@@ -795,10 +881,18 @@ public final class CuGlobe {
             sb.append(".circle{fill:none;stroke:").append(c[3]).append(";stroke-width:1.5;stroke-opacity:.8}.dash{stroke-dasharray:6 4;stroke-width:1.3}")
                 .append(".beyond{stroke-opacity:.3;stroke-width:1}");
         }
-        if (axis) {
-            sb.append(".axis{fill:none;stroke-linecap:round}.rod{stroke:").append(c[6]).append(";stroke-width:5.4}.core{stroke:")
-                .append(c[7]).append(";stroke-width:2.6}.rod.glass{stroke-opacity:.5}.core.glass{stroke-opacity:.85}")
-                .append(".hole{fill:").append(c[6]).append(";fill-opacity:.3;stroke:").append(c[6]).append(";stroke-width:1.2}");
+        if (axis) {     // no gradients (SvgRaster has none): the light and the shade are strips along the tube
+            sb.append(".wall,.mouth{fill:").append(c[7]).append("}.dusk,.throat{fill:").append(c[6]).append("}.d1{fill-opacity:.13}.d2{fill-opacity:.2}")
+                .append(".shine{fill:#fff;fill-opacity:.7}.rim{fill:none}.rim,.mouth{stroke:").append(c[6])
+                .append(";stroke-width:.9;stroke-opacity:.8}.glass{opacity:.92}")
+                .append(".hole{fill:").append(c[6]).append(";fill-opacity:.3;stroke:").append(c[6]).append(";stroke-width:1.2}")
+                .append(".point{fill:").append(zero == null ? c[6] : c[8]).append("}");
+        }
+        if (zero != null) {
+            sb.append(".arc{fill:none;stroke:").append(c[8]).append(";stroke-width:1.6;stroke-opacity:.6;stroke-linecap:round}")
+                .append(".behind{stroke-width:1.1;stroke-opacity:.3}.plane{fill:").append(c[8]).append(";fill-opacity:").append(n2(zero.fill()))
+                .append("}.cable{fill:none;stroke:").append(c[8]).append(";stroke-width:.8;stroke-opacity:.75}.knot{fill:").append(c[8])
+                .append(";stroke:#fff;stroke-width:.8}.hid{fill-opacity:.5;stroke:none}.case{stroke-linecap:butt}");
         }
         if (clock != null) {
             sb.append(".clock{fill:").append(c[6]).append(";stroke:#fff;stroke-width:3;stroke-linejoin:round;paint-order:stroke}");
@@ -845,7 +939,7 @@ public final class CuGlobe {
         StringBuilder sb = new StringBuilder();
         boolean icon = level == Level.ICON && !tunnels.isEmpty();
         if (!icon) {
-            sb.append(axisBehind());
+            sb.append(axisEnds(false));
         }
         if (far) {
             path(sb, "land far", land(level, true));
@@ -854,14 +948,15 @@ public final class CuGlobe {
             }
             sb.append(circles(level, true));
             path(sb, "shadow dim", shadow(true));
+            sb.append(zeroLine(level, true));
         }
         if (icon) {                      // nothing is seen through an icon
             sb.append(circle("sea solid"));
             path(sb, "land bare solid", land(level, false));
             path(sb, "shade", crescent(0.3));
-            return sb.append(tunnels(level, false)).append(circle("edge")).toString();
+            return sb.append(tunnels(level)).append(circle("edge")).toString();
         }
-        sb.append(circle("sea")).append(inside(level, axisInside()));
+        sb.append(circle("sea")).append(inside(level));
         path(sb, level == Level.ICON ? "land bare" : "land", land(level, false));
         if (lines) {
             int fine = grid % 3 == 0 ? grid / 3 : grid / 2;
@@ -872,7 +967,7 @@ public final class CuGlobe {
         }
         sb.append(circles(level, false));
         path(sb, "shadow", shadow(false));
-        return sb.append(shadeAndEdge(level)).append(axisInFront()).append(places(level)).toString();
+        return sb.append(zeroLine(level, false)).append(shadeAndEdge(level)).append(axisEnds(true)).append(places(level)).toString();
     }
 
     private static String circle(String cls) {
@@ -908,75 +1003,280 @@ public final class CuGlobe {
         return n(BOX / 2 - half) + " " + n(BOX / 2 - half) + " " + n(2 * half) + " " + n(2 * half);
     }
 
-    /** how far the axis goes from the center, and the hole around it at a pole, degrees */
-    private static final double AXIS = 1.1;
-    private static final double HOLE = 3;
+    /** the tube of the axis, the radius of the Earth is 1: how far it goes from the center, its radius, that of a point on it */
+    private static final double AXIS = 1.12;
+    private static final double TUBE = 0.012;
+    private static final double POINT = 0.0068;
+    /** the height where the tube comes out of the Earth */
+    private static final double OUTSIDE = Math.sqrt(1 - TUBE * TUBE);
+    /** the hole around the tube at a pole, and how far from the pole the grid stops, degrees */
+    private static final double HOLE = 1.7;
+    private static final double GRID_HOLE = 3;
+    /** where the zero meridian has a dot, and the tube a point: the polar circles, the tropics and the equator */
+    private static final double[] MARKS = {-66.56, -23.44, 0, 23.44, 66.56};
 
-    /** a piece of the axis, a rod with light on it, for points from -1 (the south pole) to 1 (the north pole) and outside */
-    private String rod(double from, double to, String glass) {
-        StringBuilder sb = new StringBuilder();
-        path(sb, "axis rod" + glass, axisLine(from, to));
-        path(sb, "axis core" + glass, axisLine(from, to));
-        return sb.toString();
+    /** the wall of the tube, painted from the first strip to the last one: the light comes from the upper left */
+    private static final List<Strip> WALL = List.of(new Strip("wall", -90, 90), new Strip("dusk d1", 5, 90), new Strip("dusk d1", 30, 90),
+        new Strip("dusk d2", 50, 90), new Strip("dusk d2", 68, 90), new Strip("dusk d1", -90, -68), new Strip("shine", -52, -22),
+        new Strip("rim", -90, 90));
+
+    /** how long the axis is on the picture; 0: we look along it */
+    private static double flat(double[] north) {
+        return Math.hypot(north[0], north[1]);
     }
 
-    private String axisLine(double from, double to) {
-        StringBuilder d = new StringBuilder("M");
-        double[] a = turn(0, from, 0);
-        double[] b = turn(0, to, 0);
-        xy(d, a[0], a[1]);
-        xy(d.append('L'), b[0], b[1]);
-        return d.toString();
+    /** a point at a height on the axis and at a distance from it; the angle is 0 on the line nearest to us, 90 on the right */
+    private double[] around(double height, double radius, double angle) {
+        double[] north = turn(0, 1, 0);
+        double flat = flat(north);
+        double[] side = flat < 1e-9 ? new double[]{1, 0, 0} : new double[]{north[1] / flat, -north[0] / flat, 0};
+        double[] face = flat < 1e-9 ? new double[]{0, 1, 0}
+            : new double[]{-north[0] * north[2] / flat, -north[1] * north[2] / flat, flat};
+        double p = radius * Math.sin(Math.toRadians(angle));
+        double q = radius * Math.cos(Math.toRadians(angle));
+        double[] point = new double[3];
+        for (int i = 0; i < 3; i++) {
+            point[i] = height * north[i] + p * side[i] + q * face[i];
+        }
+        return point;
     }
 
-    /** the hole at a pole, the part of it on one side of the horizon */
-    private String hole(int pole, boolean far) {
+    private void around(StringBuilder sb, double height, double radius, double from, double to, int steps) {
+        for (int i = 0; i <= steps; i++) {
+            double[] p = around(height, radius, from + (to - from) * i / steps);
+            xy(sb.append(sb.isEmpty() ? 'M' : 'L'), p[0], p[1]);
+        }
+    }
+
+    private String outline(Strip strip, double bottom, double top) {
         StringBuilder d = new StringBuilder();
-        parallel(d, pole * (90 - HOLE), far);
-        StringBuilder sb = new StringBuilder();
-        path(sb, far ? "axis hole glass" : "axis hole", d.toString());
-        return sb.toString();
+        around(d, bottom, TUBE, strip.left(), strip.right(), 6);
+        around(d, top, TUBE, strip.right(), strip.left(), 6);
+        return d.append('Z').toString();
     }
 
-    /** the end of the axis behind the Earth: where the disc covers it, it is seen through the glass only */
-    private String axisBehind() {
+    /** the ends of the tube outside the Earth: those on our side, or those behind it, which are drawn before all the rest */
+    private String axisEnds(boolean near) {
         StringBuilder sb = new StringBuilder();
         for (int pole = -1; axis && pole <= 1; pole += 2) {
-            double[] p = turn(0, pole, 0);
-            if (p[2] < -1e-9) {
-                double out = Math.min(AXIS, 1 / Math.max(1e-9, Math.hypot(p[0], p[1])));
-                if (out < AXIS) {
-                    sb.append(rod(pole * out, pole * AXIS, ""));
-                }
-                sb.append(rod(pole, pole * out, " glass"));
+            double z = turn(0, pole, 0)[2];
+            StringBuilder hole = new StringBuilder();
+            parallel(hole, pole * (90 - HOLE), !near);
+            path(sb, near ? "axis hole" : "axis hole glass", hole.toString());
+            if (z >= -1e-9 != near) {
+                continue;
             }
-            sb.append(hole(pole, true));
-        }
-        return sb.toString();
-    }
-
-    private String axisInFront() {
-        StringBuilder sb = new StringBuilder();
-        for (int pole = -1; axis && pole <= 1; pole += 2) {
-            sb.append(hole(pole, false));
-            if (turn(0, pole, 0)[2] >= -1e-9) {
-                sb.append(rod(pole, pole * AXIS, ""));
+            for (Strip strip : WALL) {
+                path(sb, "axis " + strip.cls(), outline(strip, pole * OUTSIDE, pole * AXIS));
+            }
+            if (z > 1e-6) {       // we look into the tube
+                StringBuilder mouth = new StringBuilder();
+                around(mouth, pole * AXIS, TUBE, 0, 345, 23);
+                path(sb, "axis mouth", mouth.append('Z').toString());
+                StringBuilder throat = new StringBuilder();
+                around(throat, pole * AXIS, 0.68 * TUBE, 0, 345, 23);
+                path(sb, "axis throat", throat.append('Z').toString());
             }
         }
         return sb.toString();
     }
 
-    private boolean rodSeen() {
+    private boolean tubeSeen() {
         return axis && transparency > 0;
     }
 
-    private String axisInside() {
-        return rodSeen() ? rod(-1, 1, " glass") : "";
+    /** the tube and its points inside the Earth, drawn once: every frame of a turning globe has the same tube */
+    private String tubeDefs() {
+        if (!tubeSeen()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder("<defs>\n");
+        for (int i = 0; i < WALL.size(); i++) {
+            sb.append("<path id=\"w").append(i).append("\" d=\"").append(outline(WALL.get(i), -OUTSIDE, OUTSIDE)).append("\"/>\n");
+        }
+        double flat = flat(turn(0, 1, 0));
+        sb.append("<g id=\"points\">");       // face to face with us, the axis upright
+        for (double mark : MARKS) {
+            sb.append("<ellipse cx=\"0\" cy=\"").append(n(-RADIUS * flat * Math.sin(Math.toRadians(mark)))).append("\" rx=\"")
+                .append(n2(RADIUS * POINT)).append("\" ry=\"").append(n2(RADIUS * POINT * flat)).append("\"/>");
+        }
+        return sb.append("</g>\n</defs>\n").toString();
     }
 
-    /** all that is inside the Earth, from the far things to the near ones; the axis goes between the tunnels */
-    private String inside(Level level, String rod) {
-        return rays(true) + tunnels(level, true) + (rodSeen() ? farPlaces() + rod : "") + rays(false) + tunnels(level, false);
+    private String tube() {
+        // the classes are on <use>: inside it a browser does not see the id of the picture, which every rule of SvgScope begins with
+        StringBuilder sb = new StringBuilder("<g class=\"glass\">");
+        for (int i = 0; i < WALL.size(); i++) {
+            sb.append("<use class=\"axis ").append(WALL.get(i).cls()).append("\" href=\"#w").append(i).append("\"/>");
+        }
+        return sb.append("</g>\n").toString();
+    }
+
+    /** the points of the tube, moved and narrowed as the wall turns; nothing when they are behind it */
+    private String points() {
+        double[] north = turn(0, 1, 0);
+        double[] zeroSide = turn(0, 0, 1);
+        double flat = flat(north);
+        if (flat < 1e-3 || zeroSide[2] / flat < 0.06) {
+            return "";
+        }
+        double sin = (zeroSide[0] * north[1] - zeroSide[1] * north[0]) / flat;
+        double cos = Math.min(1, zeroSide[2] / flat);
+        return "<use class=\"axis point\" href=\"#points\" transform=\"translate(240 240) rotate("
+            + n(Math.toDegrees(Math.atan2(north[0], north[1]))) + ") translate(" + n(RADIUS * TUBE * sin) + " "
+            + n(RADIUS * TUBE * cos * north[2]) + ") scale(" + n2(cos) + " 1)\"/>\n";
+    }
+
+    // --------------------------------------------------------------------------------------- the zero meridian ---
+
+    /** a place on the zero meridian (side 1) or on that of 180 degrees (side -1) */
+    private double[] onZero(int side, double lat) {
+        double f = Math.toRadians(lat);
+        return turn(0, Math.sin(f), side * Math.cos(f));
+    }
+
+    /** the line of the zero meridian on the surface and the dots on it, on one side of the horizon */
+    private String zeroLine(Level level, boolean far) {
+        if (zero == null || level == Level.ICON) {
+            return "";
+        }
+        StringBuilder d = new StringBuilder();
+        List<long[]> dashes = new ArrayList<>();
+        for (int side = 1; side >= (zero.circle() ? -1 : 1); side -= 2) {
+            double end = Math.toRadians(90 - HOLE);
+            if (!zero.dashed()) {
+                circle(d, new double[3], turn(0, 0, side), turn(0, 1, 0), -end, end, far);
+            }
+            // the dashes lie on the Earth, every 6 degrees: they turn with it and do not run along the line
+            for (int lat = -84; zero.dashed() && lat < 84; lat += 6) {
+                double[] a = onZero(side, lat + 1.4);
+                double[] b = onZero(side, lat + 4.6);
+                if (a[2] + b[2] < 0 == far) {
+                    dashes.add(stroke(a, b));
+                }
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        path(sb, far ? "zero arc behind" : "zero arc", d + strokes(dashes));
+        for (double mark : MARKS) {
+            double[] p = onZero(1, mark);
+            if (p[2] < 0 == far) {
+                sb.append("<circle class=\"zero knot").append(far ? " hid" : "").append("\" cx=\"").append(n(BOX / 2 + RADIUS * p[0]))
+                    .append("\" cy=\"").append(n(BOX / 2 - RADIUS * p[1])).append("\" r=\"").append(far ? "1.6" : "2.2").append("\"/>\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    /** the half of the plane of the zero meridian on one side of the axis, and the cables in it */
+    private String zeroPlane(int side, Level level) {
+        if (zero == null || level == Level.ICON || side < 0 && !zero.circle()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        if (zero.fill() > 0) {
+            StringBuilder d = new StringBuilder();
+            double end = Math.asin(OUTSIDE);
+            arc(d, new double[3], turn(0, 0, side), turn(0, 1, 0), -end, end, true);
+            path(sb, "zero plane", d.append('Z').toString());
+        }
+        if (axis && side > 0) {
+            path(sb, "zero cable", strokes(Arrays.stream(MARKS)
+                .mapToObj(mark -> stroke(turn(0, Math.sin(Math.toRadians(mark)), TUBE), onZero(1, mark))).toList()));
+        }
+        return sb.toString();
+    }
+
+    private static long[] stroke(double[] a, double[] b) {
+        return new long[]{Math.round(10 * RADIUS * a[0]), Math.round(-10 * RADIUS * a[1]),
+            Math.round(10 * RADIUS * b[0]), Math.round(-10 * RADIUS * b[1])};
+    }
+
+    // ------------------------------------------------------------------------------------- inside the Earth ---
+
+    /** is there anything the tunnels may go in front of or behind? */
+    private boolean sorted(Level level) {
+        return level != Level.ICON && (axis || zero != null);
+    }
+
+    /**
+     * All that is inside the Earth, from the far things to the near ones. The plane of the zero meridian cuts the tunnels, and
+     * the tube is in that plane; so what is on the far side of the plane, the plane itself and what is on our side of it
+     * follow one another, once behind the tube and once in front of it, see {@link #order}.
+     */
+    private String inside(Level level) {
+        if (transparency == 0) {
+            return "";
+        }
+        if (!sorted(level)) {
+            return rays(true) + (tubeSeen() ? tube() : "") + rays(false) + tunnels(level);
+        }
+        List<Section> sections = sections();
+        boolean inFront = turn(0, 0, 1)[2] > 0;     // is the zero meridian on our side of the tube?
+        StringBuilder sb = new StringBuilder(farPlaces());
+        for (int order = 0; order < 4; order++) {
+            sb.append(rays(order)).append(tunnels(sections, order));
+            if (order == 0) {
+                sb.append(zeroPlane(inFront ? -1 : 1, level));
+            } else if (order == 1) {
+                sb.append(tubeSeen() ? tube() : "").append(lamp()).append(axis ? points() : "");
+            } else if (order == 2) {
+                sb.append(zeroPlane(inFront ? 1 : -1, level));
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Where a straight line inside the Earth (its ends turned to us) is drawn: 0 and 1 before the tube, 2 and 3 after it; 0
+     * and 2 are on the far side of the plane of the zero meridian, 1 and 3 on our side. It must not cross that plane.
+     */
+    private int order(double[] a, double[] b) {
+        double[] east = turn(1, 0, 0);
+        boolean near = (dot(a, east) + dot(b, east)) * (east[2] < 0 ? -1 : 1) > 0;
+        boolean inFront = near;
+        if (axis) {
+            double[] north = turn(0, 1, 0);
+            double flat = Math.max(1e-9, flat(north));
+            double sideA = (a[0] * north[1] - a[1] * north[0]) / flat;
+            double sideB = (b[0] * north[1] - b[1] * north[0]) / flat;
+            // where it covers the tube, or is covered by it, only the tube decides
+            if (zero == null || sideA * sideB <= 0 || Math.min(Math.abs(sideA), Math.abs(sideB)) < 1.2 * TUBE) {
+                inFront = !behindAxis(a, b);
+            }
+        }
+        return (inFront ? 2 : 0) + (near ? 1 : 0);
+    }
+
+    /** the tunnels, cut by the plane of the zero meridian where it is drawn */
+    private List<Section> sections() {
+        List<Section> sections = new ArrayList<>();
+        for (Tunnel tunnel : tunnels) {
+            double[] from = tunnel.from();
+            double[] to = tunnel.to();
+            double[] a = turn(from);
+            double[] b = turn(to);
+            int layer = layer(a, b);
+            if (zero != null && from[0] * to[0] < -1e-12) {
+                double t = from[0] / (from[0] - to[0]);
+                double[] cut = turn(0, from[1] + t * (to[1] - from[1]), from[2] + t * (to[2] - from[2]));
+                sections.add(new Section(a, cut, layer, order(a, cut)));
+                sections.add(new Section(cut, b, layer, order(cut, b)));
+            } else {
+                sections.add(new Section(a, b, layer, order(a, b)));
+            }
+        }
+        return sections;
+    }
+
+    private static String tunnels(List<Section> sections, int order) {
+        StringBuilder[] layers = {new StringBuilder(), new StringBuilder(), new StringBuilder()};
+        for (Section section : sections) {
+            if (section.order() == order) {
+                line(layers[section.layer()], section.from(), section.to());
+            }
+        }
+        return tubes(layers);
     }
 
     /** is a tunnel (its ends turned to us) behind the axis, where it crosses it on the picture or comes nearest to it? */
@@ -1041,8 +1341,8 @@ public final class CuGlobe {
     }
 
     /** the tunnels in three layers, from the far ones to the near ones: thicker, and with a white edge over the others */
-    private String tunnels(Level level, boolean behindAxis) {
-        if (tunnels.isEmpty() || transparency == 0 || behindAxis && (!axis || level == Level.ICON)) {
+    private String tunnels(Level level) {
+        if (tunnels.isEmpty() || transparency == 0) {
             return "";
         }
         if (level == Level.ICON) {       // only the near ones, thick
@@ -1051,8 +1351,7 @@ public final class CuGlobe {
                 double[] a = turn(tunnel.from());
                 double[] b = turn(tunnel.to());
                 if (a[2] + b[2] > 0) {
-                    xy(d.append('M'), a[0], a[1]);
-                    xy(d.append('L'), b[0], b[1]);
+                    line(d, a, b);
                 }
             }
             StringBuilder sb = new StringBuilder();
@@ -1064,16 +1363,24 @@ public final class CuGlobe {
         for (Tunnel tunnel : tunnels) {
             double[] a = turn(tunnel.from());
             double[] b = turn(tunnel.to());
-            if (axis && behindAxis(a, b) != behindAxis) {
-                continue;
-            }
-            double z = (a[2] + b[2]) / 2;
-            StringBuilder d = layers[z < -0.2 ? 0 : z < 0.3 ? 1 : 2];
-            xy(d.append('M'), a[0], a[1]);
-            xy(d.append('L'), b[0], b[1]);
+            line(layers[layer(a, b)], a, b);
         }
+        return tubes(layers);
+    }
+
+    private static int layer(double[] a, double[] b) {
+        double z = (a[2] + b[2]) / 2;
+        return z < -0.2 ? 0 : z < 0.3 ? 1 : 2;
+    }
+
+    private static void line(StringBuilder sb, double[] a, double[] b) {
+        xy(sb.append('M'), a[0], a[1]);
+        xy(sb.append('L'), b[0], b[1]);
+    }
+
+    private static String tubes(StringBuilder[] layers) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < layers.length; i++) {
             path(sb, "tube case c" + i, layers[i].toString());
             path(sb, "tube t" + i, layers[i].toString());
         }
@@ -1126,15 +1433,12 @@ public final class CuGlobe {
         return sb.toString();
     }
 
-    /** the shafts from the tunnels to their shadows, every one points at the light: the far ones, or the light and the near ones */
-    private String rays(boolean far) {
-        if (!lit()) {
-            return "";
-        }
-        List<long[]> lines = new ArrayList<>();
-        for (Tunnel tunnel : tunnels) {
+    /** the shafts from the tunnels to their shadows, every one points at the light: where it begins and where it ends */
+    private List<double[][]> shafts() {
+        List<double[][]> lines = new ArrayList<>();
+        for (Tunnel tunnel : lit() && shafts > 0 ? tunnels : List.<Tunnel>of()) {
             double[][] t = thrown(tunnel);
-            if (t == null || shafts == 0) {
+            if (t == null) {
                 continue;
             }
             double[] a = turn(tunnel.from());
@@ -1145,26 +1449,42 @@ public final class CuGlobe {
             int n = Math.max(1, (int) Math.round(Math.toDegrees(whole) / shafts));
             for (int i = 0; i <= n; i++) {
                 double angle = whole * i / n;
-                double[] up = new double[3];
-                for (int k = 0; k < 3; k++) {
-                    up[k] = t[0][k] * Math.cos(angle) + t[1][k] * Math.sin(angle);
-                }
                 // the tunnel crosses the ray at this angle at the depth r (the area of a triangle in two ways)
                 double r = ra * rb * Math.sin(whole) / (ra * Math.sin(angle) + rb * Math.sin(whole - angle));
-                if (1 - r > 0.004 && up[2] < 0 == far) {
-                    lines.add(new long[]{Math.round(10 * RADIUS * up[0] * r), Math.round(-10 * RADIUS * up[1] * r),
-                        Math.round(10 * RADIUS * up[0]), Math.round(-10 * RADIUS * up[1])});
+                double[] up = new double[3];
+                double[] down = new double[3];
+                for (int k = 0; k < 3; k++) {
+                    up[k] = t[0][k] * Math.cos(angle) + t[1][k] * Math.sin(angle);
+                    down[k] = up[k] * r;
+                }
+                if (1 - r > 0.004) {
+                    lines.add(new double[][]{down, up});
                 }
             }
         }
-        StringBuilder sb = new StringBuilder();
-        if (far) {
-            path(sb, "shaft deep", strokes(lines));
-            return sb.toString();
-        }
-        sb.append("<circle class=\"glow\" cx=\"240\" cy=\"240\" r=\"11\"/>\n<circle class=\"lamp\" cx=\"240\" cy=\"240\" r=\"5\"/>\n");
-        path(sb, "shaft", strokes(lines));
+        return lines;
+    }
+
+    /** the shafts on the far side, or the light and the shafts on our side */
+    private String rays(boolean far) {
+        StringBuilder sb = new StringBuilder(far ? "" : lamp());
+        path(sb, far ? "shaft deep" : "shaft", strokes(shafts().stream().filter(line -> line[1][2] < 0 == far)
+            .map(line -> stroke(line[0], line[1])).toList()));
         return sb.toString();
+    }
+
+    /** the shafts of one step of {@link #inside(Level)} */
+    private String rays(int order) {
+        List<double[][]> lines = shafts().stream().filter(line -> order(line[0], line[1]) == order).toList();
+        StringBuilder sb = new StringBuilder();
+        path(sb, "shaft deep", strokes(lines.stream().filter(line -> line[1][2] < 0).map(line -> stroke(line[0], line[1])).toList()));
+        path(sb, "shaft", strokes(lines.stream().filter(line -> line[1][2] >= 0).map(line -> stroke(line[0], line[1])).toList()));
+        return sb.toString();
+    }
+
+    private String lamp() {
+        return !lit() ? "" : "<circle class=\"glow\" cx=\"240\" cy=\"240\" r=\"11\"/>\n"
+            + "<circle class=\"lamp\" cx=\"240\" cy=\"240\" r=\"5\"/>\n";
     }
 
     /** short lines x1, y1, x2, y2 in tenths from the center of the picture, each written from the end of the one before */
@@ -1232,7 +1552,7 @@ public final class CuGlobe {
         for (int i : nearFirst) {
             double[] p = turn(places.get(i).xyz());
             boolean pale = p[2] < 0;
-            if (pale && (transparency == 0 || axis)) {      // with an axis: they are behind it already
+            if (pale && (transparency == 0 || sorted(level))) {      // sorted: they are behind all the rest already
                 continue;
             }
             double x = BOX / 2 + RADIUS * p[0];
@@ -1295,7 +1615,7 @@ public final class CuGlobe {
     private String meridians(int step, boolean far) {
         StringBuilder sb = new StringBuilder();
         // all the meridians meet at the poles: most of them stop before, or at the hole of the axis
-        double end = Math.toRadians(90 - (axis ? HOLE : step));
+        double end = Math.toRadians(90 - (axis ? GRID_HOLE : step));
         for (int lon = 0; lon < 360; lon += step) {
             double t = Math.toRadians(lon);
             double to = !moving && !axis && lon % 90 == 0 ? Math.PI / 2 : end;
