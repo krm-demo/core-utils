@@ -1,6 +1,7 @@
 package org.krmdemo.thtool;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -15,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Renders {@code examples/th-tool/viewport} (SVG and the viewport: the pictures in resizable boxes) and checks that
  * every SVG file is in the page, as it is, once, so the page is one self-contained file. That the committed pages are
  * exactly what the templates give today is {@code ProcessDirGoldenTest}'s job.
+ * Its demo page: {@code viewport/index.html} (main/viewport/ on GitHub Pages), linked from the test report.
  */
 class ViewportExampleTest {
 
@@ -27,7 +29,8 @@ class ViewportExampleTest {
     Path tmp;
 
     @Test
-    void everyPictureIsInThePageAsItIs() throws Exception {
+    void everyPictureIsInThePageAsItIs(TestReporter reporter) throws Exception {
+        reporter.publishEntry("demo page", "viewport/index.html");
         ProcessDirGolden.Demo demo = ProcessDirGolden.DEMOS.stream().filter(d -> d.name().equals("viewport")).findFirst().orElseThrow();
         ProcessDirGolden.render(demo, tmp, null);
         String page = Files.readString(tmp.resolve("index.html"));

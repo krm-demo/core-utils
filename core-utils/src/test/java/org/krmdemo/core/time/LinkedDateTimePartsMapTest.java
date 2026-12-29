@@ -1,9 +1,14 @@
 package org.krmdemo.core.time;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MediaType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestReporter;
 import org.krmdemo.core.time.LinkedDateTimePartsMap.LinkedParts;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.SequencedMap;
@@ -15,8 +20,10 @@ import static org.krmdemo.core.collect.CuCollectors.toLinkedMap;
 import static org.krmdemo.core.text.CuStrings.multiLine;
 
 /**
- * A unit-test for {@link LinkedDateTimePartsMap}
+ * A unit-test for {@link LinkedDateTimePartsMap}. A demo test: each case publishes its schedules (the original one,
+ * with the linked date-time parts, and reversed) as text, shown in the test report.
  */
+@Tag("demo")
 public class LinkedDateTimePartsMapTest {
 
     private static int eventCount = 0;
@@ -47,10 +54,21 @@ public class LinkedDateTimePartsMapTest {
         }
     }
 
+    /** the three schedules of the events as text files of the test report, instead of the console */
+    private void publishSchedules(TestReporter reporter, SequencedMap<Integer, Event> events) {
+        publishText(reporter, "1-schedule--original.txt", buildSchedule(events));
+        publishText(reporter, "2-schedule--linked date-time parts.txt", buildScheduleLinked(events));
+        publishText(reporter, "3-schedule--reversed, linked date-time parts.txt", buildScheduleLinkedReversed(events));
+    }
+
+    private static void publishText(TestReporter reporter, String name, String text) {
+        reporter.publishFile(name, MediaType.TEXT_PLAIN_UTF_8, file -> Files.writeString(file, text + "\n", StandardCharsets.UTF_8));
+    }
+
     // --------------------------------------------------------------------------------------------
 
     @Test
-    void testEventsForTwoDays() {
+    void testEventsForTwoDays(TestReporter reporter) {
         SequencedMap<Integer, Event> eventsMapForTwoDays = Stream.of(
             new Event(2025, 10, 15, 7, 40, "alarm-clock is ringing"),
             new Event(2025, 10, 15, 7, 40, "wake up today!"),
@@ -61,14 +79,7 @@ public class LinkedDateTimePartsMapTest {
             new Event(2025, 10, 16, 8, 53, "wake up tomorrow !!!")
         ).collect(toLinkedMap(Event::eventNum, Function.identity()));
 
-//        System.out.println("eventsMapForTwoDays --> " + dumpAsJsonTxt(eventsMapForTwoDays));
-        System.out.println("---- original schedule of events for two days: ----");
-        System.out.println(buildSchedule(eventsMapForTwoDays));
-        System.out.println("---- schedule of events for two days with linked date-time parts: ----");
-        System.out.println(buildScheduleLinked(eventsMapForTwoDays));
-        System.out.println("---- reversed schedule of events for two days with reversed linked date-time parts: ----");
-        System.out.println(buildScheduleLinkedReversed(eventsMapForTwoDays));
-        System.out.println();
+        publishSchedules(reporter, eventsMapForTwoDays);
 
         assertThat(buildSchedule(eventsMapForTwoDays)).isEqualToNormalizingNewlines("""
             |  1) 2025-10-15 (Wed) 07:40 | alarm-clock is ringing
@@ -99,7 +110,7 @@ public class LinkedDateTimePartsMapTest {
     // --------------------------------------------------------------------------------------------
 
     @Test
-    void testEventsForVacation() {
+    void testEventsForVacation(TestReporter reporter) {
         SequencedMap<Integer, Event> eventsMapForVacation = Stream.of(
             new Event(2024, 10, 15, 17, 40, "book a hotel"),
             new Event(2024, 10, 15, 19, 30, "book a flight"),
@@ -113,14 +124,7 @@ public class LinkedDateTimePartsMapTest {
             new Event(2025, 1, 8, 9, 0, "vacation end")
         ).collect(toLinkedMap(Event::eventNum, Function.identity()));
 
-//        System.out.println("eventsMapForVacation --> " + dumpAsJsonTxt(eventsMapForVacation));
-        System.out.println("---- original schedule of events for vacation: ----");
-        System.out.println(buildSchedule(eventsMapForVacation));
-        System.out.println("---- schedule of events for vacation with linked date-time parts: ----");
-        System.out.println(buildScheduleLinked(eventsMapForVacation));
-        System.out.println("---- reversed schedule of events for vacation with reversed linked date-time parts: ----");
-        System.out.println(buildScheduleLinkedReversed(eventsMapForVacation));
-        System.out.println();
+        publishSchedules(reporter, eventsMapForVacation);
 
         assertThat(buildSchedule(eventsMapForVacation)).isEqualToNormalizingNewlines("""
             |  1) 2024-10-15 (Tue) 17:40 | book a hotel

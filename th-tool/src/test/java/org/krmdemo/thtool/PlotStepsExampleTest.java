@@ -3,6 +3,7 @@ package org.krmdemo.thtool;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestReporter;
 import org.krmdemo.core.dump.StringBuilderOut;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -21,6 +22,7 @@ import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
  * {@code vars/var-steps.json}): renders the gallery into {@code build/examples/gallery-steps} and checks that the code
  * the section shows is the code that made its pictures, and that the old addresses of the steps lead to their place.
  * {@link GalleryExampleTest} checks that the committed gallery is what the templates give today.
+ * Its demo page: {@code gallery/index.html#five-steps}, linked from the test report.
  */
 class PlotStepsExampleTest {
 
@@ -33,7 +35,8 @@ class PlotStepsExampleTest {
         "steps/parabola-crosshair.svg", "steps/parabola.json");
 
     @Test
-    void stepsRenderAndShowTheirOwnCode() throws Exception {
+    void stepsRenderAndShowTheirOwnCode(TestReporter reporter) throws Exception {
+        reporter.publishEntry("demo page", "gallery/index.html#five-steps");
         int exitCode = ThymeleafTool.executeMain("--vars-dir", GALLERY.resolve("vars").toString(),
             "process-dir", "--input-dir", GALLERY.resolve("src").toString(), "--output-dir", RENDERED.toString(), "--clean-output");
         assertThat(exitCode).as("stderr: %s", sbErr).isZero();

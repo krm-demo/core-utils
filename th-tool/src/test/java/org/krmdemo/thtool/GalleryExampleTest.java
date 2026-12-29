@@ -3,6 +3,7 @@ package org.krmdemo.thtool;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestReporter;
 import org.krmdemo.core.dump.StringBuilderOut;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Renders {@code examples/th-tool/gallery} (plots, Euler's identity in Markdown, HTML and SVG from one JSON file)
  * and checks the result; when the rendered pages are committed in {@code examples/th-tool/gallery/rendered}, they must
  * be exactly what the templates give today, so the example never goes stale.
+ * Its demo page: {@code gallery/index.html} (main/gallery/ on GitHub Pages), linked from the test report.
  */
 class GalleryExampleTest {
 
@@ -25,7 +27,8 @@ class GalleryExampleTest {
     static final Path RENDERED = Path.of("build/examples/gallery");
 
     @Test
-    void galleryRendersAndStaysInSync() throws Exception {
+    void galleryRendersAndStaysInSync(TestReporter reporter) throws Exception {
+        reporter.publishEntry("demo page", "gallery/index.html");
         int exitCode = ThymeleafTool.executeMain(
             "--vars-dir", GALLERY.resolve("vars").toString(),
             "process-dir", "--input-dir", GALLERY.resolve("src").toString(), "--output-dir", RENDERED.toString());
