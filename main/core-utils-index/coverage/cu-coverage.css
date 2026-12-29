@@ -7,7 +7,10 @@
 body { margin: 0; background: var(--bg); color: var(--fg);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
-.cu-report { max-width: 1800px; margin: 0 auto; padding: 12px 20px 20px; overflow-wrap: anywhere; }
+/* the whole width of the window, with the side margins of the krm-demo.org header (added on GitHub Pages),
+   whose edges line up with the report's */
+.krm-head { --krm-head-width: none; }
+.cu-report { margin: 0; padding: 12px 1.25rem 20px; overflow-wrap: anywhere; }
 h1 { font-size: 1.5em; margin: .2em 0 .4em; } h2 { font-size: 1.05em; margin: 1.2em 0 .4em; }
 a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
 .cu-totals { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -109,10 +112,14 @@ pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); fo
 pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
 .cu-next { margin-left: 1.5em; font-size: .9em; user-select: none; }
 
-/* from 900 pixels: side by side, each as high as the window, the border can be dragged */
+/* from 900 pixels: side by side, each as high as the window, the border can be dragged (resize: CSS only).
+   The tree is as wide as its widest row (--cu-names, set per report, plus the numbers), at most half the
+   window; a longer name is cut with "…" and shown whole on hover. The source gets the rest. */
 @media (min-width: 900px) {
   .cu-split { grid-template-columns: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
-  .cu-tree { width: 46vw; min-width: 340px; max-width: 75vw; overflow: auto; resize: horizontal;
+  .cu-tree { --cu-numbers: calc(21.8em + 30px); box-sizing: border-box;
+    width: min(calc(var(--cu-names, 16em) + 1.1em + 19px + var(--cu-numbers) + 6px + 4px + 16px), 50vw);
+    min-width: 300px; max-width: 80vw; overflow: auto; resize: horizontal;
     border-right: 1px solid var(--line); padding-right: 4px; }
   .cu-panel { overflow: auto; padding-left: 14px; }
   .cu-back { display: none; }
@@ -120,11 +127,12 @@ pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px
 /* a narrow desktop: the tree is narrow too, so its rows keep the bar and the percents only */
 @media (min-width: 900px) and (max-width: 1279.98px) {
   .cu-row { grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em; }
+  .cu-tree { --cu-numbers: calc(12.8em + 18px); }
   .cu-ln, .cu-mt { display: none; }
 }
 /* a phone: the tree fills the width with name, bar and percent; an open source covers the screen */
 @media (max-width: 899.98px) {
-  .cu-report { padding: 10px 10px 16px; }
+  .cu-report { padding: 10px 1.25rem 16px; }
   h1 { font-size: 1.25em; }
   .cu-row { grid-template-columns: 1em minmax(0, 1fr) 7.6em; }
   .cu-br, .cu-ln, .cu-mt { display: none; }
@@ -135,6 +143,12 @@ pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px
   .cu-src-head { position: static; }
   pre.cu-code > span::before { width: 3em; }
 }
+/* a phone like the header: smaller side margins */
+@media (max-width: 40rem) {
+  .cu-report { padding-left: 1rem; padding-right: 1rem; }
+}
+/* the tree as wide as its widest row: the indentation and the name of the longest one */
+.cu-tree { --cu-names: calc(2 * (.95em + 1px) + 7.2em); }
 /* the row of the open file */
 main:has([id="f-org/krmdemo/cu/CU.java"]:target, [id="f-org/krmdemo/cu/CU.java"] :target) [id="t-org/krmdemo/cu/CU.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/cu/CuIndex.java"]:target, [id="f-org/krmdemo/cu/CuIndex.java"] :target) [id="t-org/krmdemo/cu/CuIndex.java"] > summary { background: var(--sel); }
