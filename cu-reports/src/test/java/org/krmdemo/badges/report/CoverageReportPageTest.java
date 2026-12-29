@@ -287,6 +287,15 @@ class CoverageReportPageTest {
               out.push('the source does not take the rest of the width: it ends at ' + Math.round(p.right) + ' of ' + Math.round(end));
             }
           }
+          // the right pane has its own compact header: one bar, not the boxes of the page
+          for (const head of document.querySelectorAll('.cu-pane-head')) {
+            if (!shown(head)) continue;
+            if (head.querySelector('.cu-total')) out.push('the header of the right pane has the boxes of the page');
+            const limit = W >= 900 ? 120 : 220;
+            if (head.closest('.cu-pkgv') && head.getBoundingClientRect().height > limit) {
+              out.push('the header of the package is not compact: ' + Math.round(head.getBoundingClientRect().height) + ' px high');
+            }
+          }
           // the krm-demo.org header (on GitHub Pages) has the side edges of the report
           const head = document.querySelector('.krm-head-row'), main = document.querySelector('.cu-report');
           if (head && main) {
