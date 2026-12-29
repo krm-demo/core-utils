@@ -7,10 +7,10 @@
 Maven coordinates: `io.github.krm-demo:core-utils` and `io.github.krm-demo:th-tool` on Maven Central.
 Install th-tool: `brew`, `scoop`, `apt` or `dnf` (native binaries, see th-tool-native), or run it with JBang:
 `jbang th-tool@krm-demo/core-utils --help`. Try it: `th-tool eval '1 + 2 * 3'` prints `7`.
-From Python: the package th-tool (`import th_tool as th`; `th.run`, `th.eval`, `th.process`), installed from the
-repository (`pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"`).
+From Python: the package th-tool (`import th_tool as th`; `th.run`, `th.eval`, `th.process`): `pip install th-tool`,
+which brings the native binary along (macOS, Linux with glibc 2.34+, Windows x64).
 From Node.js: the npm package th-tool (`import { run, evaluate, processTemplate } from "th-tool"`, and `...Sync`
-forms), installed from a checkout (`npm install ./core-utils/th-tool-node`) until its npm channel is live.
+forms): `npm install th-tool`, which brings the native binary along for this system.
 
 ## Docs
 

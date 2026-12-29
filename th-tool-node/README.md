@@ -9,10 +9,13 @@ line of th-tool. It works as an ES module and with `require`, and has its TypeSc
 
 ## Install
 
-`npm install th-tool` works once the channel on npm is live
-([krm-demo/th-tool-native#7](https://github.com/krm-demo/th-tool-native/issues/7)); it will bring the native binary of
-th-tool along, as the optional dependency `@krm-demo/th-tool-<platform>` for this system. Until then, from a checkout
-of this repository (`<version>`: a release, like `21.52.1`):
+```bash
+npm install th-tool
+```
+
+The package on [npm](https://www.npmjs.com/package/th-tool) brings the native binary of th-tool along, as the optional
+dependency `@krm-demo/th-tool-<platform>` for this system. The alternative, from a checkout of this repository
+(`<version>`: a release, like `21.58.1`):
 
 ```bash
 git clone --depth 1 --branch <version> https://github.com/krm-demo/core-utils.git
@@ -21,7 +24,8 @@ npm install ./core-utils/th-tool-node
 
 The package needs th-tool itself, found in this order:
 
-1. the environment variable `TH_TOOL_BIN`: the path of an executable of th-tool;
+1. the environment variable `TH_TOOL_BIN`: the path of an executable of th-tool (the program, not its folder: for
+   `install.sh` of th-tool-native the same name means the folder to install into);
 2. the native binary of the package `@krm-demo/th-tool-<platform>` (linux-x64, linux-arm64, macos-arm64, macos-x64,
    windows-x64), which `npm install th-tool` adds for this system;
 3. `th-tool` on `PATH`: a native binary (`brew install krm-demo/native/th-tool`, Scoop, apt, dnf; see

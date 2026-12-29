@@ -187,7 +187,9 @@ The pages of the reports and demos open from the disk: the last section below bu
 | macOS, Linux with [Homebrew](https://brew.sh) | `brew install krm-demo/native/th-tool` ([krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native)) |
 | Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native`, then `scoop install krm-demo-native/th-tool` ([krm-demo/scoop-native](https://github.com/krm-demo/scoop-native)) |
 | Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023 | `apt` or `dnf` from [krm-demo/linux-native](https://github.com/krm-demo/linux-native) |
-| any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` |
+| any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` (another folder: `TH_TOOL_BIN=<folder>` before `sh`) |
+| Python, with the native binary for this system | `pip install th-tool` (below) |
+| Node.js, with the native binary for this system | `npm install th-tool` (below) |
 
 **On the JVM** with [JBang](https://www.jbang.dev/), the same release from Maven Central:
 
@@ -212,12 +214,13 @@ jbang app install --force th-tool@krm-demo/core-utils  # the command th-tool now
 plugin `io.github.krm-demo:th-tool-maven-plugin`, and the GitHub Action `krm-demo/core-utils/.github/actions/th-tool`;
 every example of th-tool in each of these forms: [docs/th-tool-everywhere.md](docs/th-tool-everywhere.md).
 
-**From Python and Jupyter**, the package [th-tool](th-tool-python/README.md) runs the installed th-tool (the native
-binary, or `TH_TOOL_BIN` set to any executable of th-tool); in Jupyter an SVG result shows as a picture, and
-`help(th)` documents it all:
+**From Python and Jupyter**, the package [th-tool](th-tool-python/README.md) runs th-tool: its wheels bring the native
+binary along (macOS, Linux with glibc 2.34+, Windows x64); elsewhere it runs an installed th-tool, or `TH_TOOL_BIN`
+set to the path of any executable of th-tool. In Jupyter an SVG result shows as a picture, and `help(th)` documents
+it all:
 
 ```python
-# pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"
+# pip install th-tool
 import th_tool as th
 th.eval("1 + 2 * 3").text                                   # '7'
 th.eval('cu.latex("x^2 - 1").svg()')                        # the formula, as a picture in Jupyter
@@ -229,7 +232,7 @@ th.process("page.html.th", output="page.html", vars={"items": [1, 2, 3]})
 with TypeScript types:
 
 ```js
-// npm install ./core-utils/th-tool-node   (a checkout of a release tag; npm install th-tool once its channel is live)
+// npm install th-tool   (with the native binary for this system, as the package @krm-demo/th-tool-<platform>)
 import { evaluate, processTemplate, runSync } from "th-tool";
 (await evaluate("1 + 2 * 3")).text;                                 // '7'
 (await evaluate("person", { format: "yaml", vars: { person: { name: "Ann", age: 7 } } })).text;

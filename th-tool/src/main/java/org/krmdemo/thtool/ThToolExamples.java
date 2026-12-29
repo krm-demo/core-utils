@@ -191,7 +191,7 @@ public final class ThToolExamples {
             "home: /home/ann\nuser: ann\nshell: /bin/bash", "home: .+\nuser: .+\nshell: .+", null, MAIN, "eval"),
         ex("th-tool eval --only '$[\"java.class.path\"]' --only '$[\"os.name\"]' cu.sys",
             "system properties as JSON: path lists of cu.sys and cu.env are arrays (--no-split-paths: strings)",
-            "{\n  \"java.class.path\": [\n    \"/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar\"\n"
+            "{\n  \"java.class.path\": [\n    \"/home/ann/.m2/repository/io/github/krm-demo/th-tool/21.48.1/th-tool-21.48.1.jar\"\n"
                 + "  ],\n  \"os.name\": \"Linux\"\n}",
             "\\{\n  \"java.class.path\": \\[.*\\],\n  \"os.name\": \".+\"\n\\}", null, "eval"),
         ex("th-tool eval 'cu.sys[\"java.version\"] + \" on \" + cu.sys[\"os.name\"]'",

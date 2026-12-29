@@ -33,11 +33,20 @@ def find_binary() -> str:
     if env:
         if os.path.isfile(env):
             return env
+        if os.path.isdir(env):
+            raise ThToolError(_folder_message(env))
         raise ThToolError(f"TH_TOOL_BIN is {env!r}, which is not a file")
     found = _in_scripts_dir() or shutil.which("th-tool")
     if found:
         return found
     raise ThToolError(INSTALL_HINT)
+
+
+def _folder_message(folder: str) -> str:
+    """TH_TOOL_BIN names a folder: right for install.sh of th-tool-native, wrong here."""
+    return (f"TH_TOOL_BIN is {folder!r}, which is a folder, not a file: here it is the path of th-tool itself, "
+            f"like {os.path.join(folder, _NAMES[0])!r} (for install.sh of th-tool-native the same name is the folder "
+            f"to install into)")
 
 
 def _in_scripts_dir() -> Optional[str]:

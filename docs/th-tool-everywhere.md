@@ -103,12 +103,15 @@ the property `threads` of the task `ThToolProcessDir` does the same.
 ### Python
 
 The package [th-tool](../th-tool-python/README.md) (`import th_tool`) runs the command `th-tool`: the native binary or
-th-tool on the JVM, whichever it finds first (`TH_TOOL_BIN`, the environment's scripts, `PATH`). Until the channel on
-PyPI is live, it installs from this repository (`<version>`: a release tag, like `21.52.1`):
+th-tool on the JVM, whichever it finds first (`TH_TOOL_BIN`, the environment's scripts, `PATH`). Its wheels bring the
+native binary along (macOS, Linux with glibc 2.34+, Windows x64):
 
 ```bash
-pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"
+pip install th-tool
 ```
+
+The alternative is a release from this repository (`<version>`: a release tag, like `21.58.1`):
+`pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"`. `TH_TOOL_BIN` here is the path of the program itself, like `/usr/local/bin/th-tool`; for `install.sh` of th-tool-native it is the folder to install into, like `/usr/local/bin`.
 
 ```python
 import th_tool as th
@@ -126,11 +129,13 @@ shows as SVG or HTML. A failure raises `ThToolError` with the exit code and the 
 
 The npm package [th-tool](../th-tool-node/README.md) runs the command `th-tool` the same way (`TH_TOOL_BIN`, the
 native package `@krm-demo/th-tool-<platform>` of the npm channel, `PATH`), from Node.js 18+, as an ES module or with
-`require`. `npm install th-tool` works once its channel on npm is live; until then, from a checkout of this repository:
+`require`. It brings the native binary along for this system:
 
 ```bash
-npm install /path/to/core-utils/th-tool-node
+npm install th-tool
 ```
+
+The alternative, from a checkout of this repository: `npm install /path/to/core-utils/th-tool-node`.
 
 ```js
 import { evaluate, processTemplate, runSync } from "th-tool";
@@ -616,7 +621,7 @@ process.stdout.write(runSync(["eval", "--format", "yaml", '#{"home": cu.env.HOME
 $ th-tool eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
 {
   "java.class.path": [
-    "/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar"
+    "/home/ann/.m2/repository/io/github/krm-demo/th-tool/21.48.1/th-tool-21.48.1.jar"
   ],
   "os.name": "Linux"
 }

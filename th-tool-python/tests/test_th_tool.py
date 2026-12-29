@@ -274,6 +274,11 @@ class TestFindBinary:
         with pytest.raises(th.ThToolError, match="TH_TOOL_BIN"):
             th.find_binary()
 
+    def test_th_tool_bin_that_is_a_folder(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("TH_TOOL_BIN", str(tmp_path))
+        with pytest.raises(th.ThToolError, match="which is a folder, not a file: here it is the path of th-tool"):
+            th.find_binary()
+
     def test_the_scripts_directory_before_path(self, monkeypatch, tmp_path):
         monkeypatch.delenv("TH_TOOL_BIN")
         scripts = fake(tmp_path / "scripts")
