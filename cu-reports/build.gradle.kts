@@ -45,3 +45,9 @@ publishing.publications.create<MavenPublication>("oldName") {
         }
     }
 }
+
+// the layout tests read the header kit of the site (CoverageReportPageTest, KrmHeadLinksTest): a change of it runs them again
+tasks.test {
+    inputs.file(rootProject.layout.projectDirectory.file("site/kit/v1/head.css"))
+        .withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("krmKit")
+}
