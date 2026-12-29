@@ -38,6 +38,8 @@ public class CuReportsPlugin implements Plugin<Project> {
             task.setDescription("The tests of all Test tasks as one HTML page without JavaScript: build/reports/cu-tests/index.html");
             task.getTitle().convention(project.getName() + " tests");
             task.getExpand().convention(false);
+            task.getDemoBase().convention("");
+            task.getRunPages().convention(java.util.Map.of());
             task.getOutputFile().convention(project.getLayout().getBuildDirectory().file("reports/cu-tests/index.html"));
             // the runs: every test task of the project, "test" first, then the others by name
             project.getTasks().withType(Test.class).stream()

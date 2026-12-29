@@ -585,8 +585,10 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
       <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
     <div class="body">
       <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
-         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
-         dashed lines are the axis, the tropics and the polar circles. Pick a day, move the lens:</p>
+         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The tube
+         through the poles is the axis. The half of a circle that leans on it is the plane of the zero meridian: where the
+         meridian crosses the equator, the tropics and the polar circles (the dashed lines), a thin cable goes to a point on the
+         tube, so the axis is seen to roll. Pick a day, move the lens:</p>
       <div class="try" id="day-try">
         <span class="presets">
           <button type="button" th:each="d : ${tunnels.days}" th:data-day="${d.name}" th:data-about="${d.about}"
@@ -634,7 +636,7 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
           box.querySelector("b").textContent = k;
           img.style.transform = "scale(" + k + ")";
           document.getElementById("day-code").textContent =
-            "cu.globe().fromSun('" + now.dataset.date + "').axis().tropics().focal(" + k + ")";
+            "cu.globe().fromSun('" + now.dataset.date + "').rollingTube().zeroMeridian().tropics().focal(" + k + ")";
         }
         function pick(button) {
           now = button;
@@ -1550,7 +1552,8 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
   "globes": {
     "april": {
       "fromSun": "2027-04-12T14:00",
-      "axis": true,
+      "rollingTube": true,
+      "zeroMeridian": true,
       "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
@@ -1561,7 +1564,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       "places": [
         {"name": "Moscow", "at": [55.76, 37.62]},
         {"name": "New York", "at": [40.71, -74.01]},
-        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Tokyo", "at": [35.68, 139.69]},
         {"name": "Delhi", "at": [28.61, 77.21]},
         {"name": "Johannesburg", "at": [-26.2, 28.05]},
         {"name": "London", "at": [51.51, -0.13]},
@@ -1573,7 +1576,8 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     },
     "march": {
       "fromSun": "2027-03-20T14:00",
-      "axis": true,
+      "rollingTube": true,
+      "zeroMeridian": true,
       "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
@@ -1584,7 +1588,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       "places": [
         {"name": "Moscow", "at": [55.76, 37.62]},
         {"name": "New York", "at": [40.71, -74.01]},
-        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Tokyo", "at": [35.68, 139.69]},
         {"name": "Delhi", "at": [28.61, 77.21]},
         {"name": "Johannesburg", "at": [-26.2, 28.05]},
         {"name": "London", "at": [51.51, -0.13]},
@@ -1596,7 +1600,8 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     },
     "june": {
       "fromSun": "2027-06-21T14:00",
-      "axis": true,
+      "rollingTube": true,
+      "zeroMeridian": true,
       "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
@@ -1607,7 +1612,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       "places": [
         {"name": "Moscow", "at": [55.76, 37.62]},
         {"name": "New York", "at": [40.71, -74.01]},
-        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Tokyo", "at": [35.68, 139.69]},
         {"name": "Delhi", "at": [28.61, 77.21]},
         {"name": "Johannesburg", "at": [-26.2, 28.05]},
         {"name": "London", "at": [51.51, -0.13]},
@@ -1619,7 +1624,8 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     },
     "september": {
       "fromSun": "2027-09-23T14:00",
-      "axis": true,
+      "rollingTube": true,
+      "zeroMeridian": true,
       "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
@@ -1630,7 +1636,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       "places": [
         {"name": "Moscow", "at": [55.76, 37.62]},
         {"name": "New York", "at": [40.71, -74.01]},
-        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Tokyo", "at": [35.68, 139.69]},
         {"name": "Delhi", "at": [28.61, 77.21]},
         {"name": "Johannesburg", "at": [-26.2, 28.05]},
         {"name": "London", "at": [51.51, -0.13]},
@@ -1642,7 +1648,8 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     },
     "december": {
       "fromSun": "2027-12-22T14:00",
-      "axis": true,
+      "rollingTube": true,
+      "zeroMeridian": true,
       "responsive": true,
       "tropics": true,
       "gridStrength": 1.5,
@@ -1653,7 +1660,7 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
       "places": [
         {"name": "Moscow", "at": [55.76, 37.62]},
         {"name": "New York", "at": [40.71, -74.01]},
-        {"name": "Beijing", "at": [39.9, 116.41]},
+        {"name": "Tokyo", "at": [35.68, 139.69]},
         {"name": "Delhi", "at": [28.61, 77.21]},
         {"name": "Johannesburg", "at": [-26.2, 28.05]},
         {"name": "London", "at": [51.51, -0.13]},
@@ -1665,14 +1672,14 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
     }
   },
   "levels": [
-    {"name": "all", "min": 320, "width": "320 px and more", "shows": "names, the clock, the grid, the tropics, the shafts"},
+    {"name": "all", "min": 320, "width": "320 px and more", "shows": "names, the clock, the grid, the tropics, the shafts, the axis with its cables"},
     {"name": "no names", "min": 160, "width": "160 to 319 px", "shows": "no names and no clock, thicker tunnels"},
     {"name": "no grid", "min": 96, "width": "96 to 159 px", "shows": "only the land, the tunnels and their shadows, still turning"},
     {"name": "icon", "min": 0, "width": "less than 96 px", "shows": "an icon that stands still: the continents and the near tunnels"}
   ],
   "code": {
     "cli": "th-tool --vars-dir vars eval --output april.svg \"cu.globeOf(tunnels.globes.april).spin(72, 10)\"",
-    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").axis().tropics().grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().responsive().spin(144, 14.4)"
+    "java": "CuGlobe.globe().fromSun(\"2027-04-12T14:00\").rollingTube().zeroMeridian().tropics()\n    .grid(15, 1.5).transparent(0.75)\n    .place(\"London\", 51.51, -0.13) // ... ten cities\n    .network().shadows().responsive().spin(144, 14.4)"
   },
   "bodiesTitle": "Shortest networks in glass",
   "bodies": {

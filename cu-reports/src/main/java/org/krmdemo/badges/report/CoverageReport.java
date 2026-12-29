@@ -47,14 +47,35 @@ public record CoverageReport(String name, Coverage counters, List<Pkg> packages)
      * @param name     like {@code Strings.java}
      * @param counters the totals of the file
      * @param methods  its methods, in the order of their lines
+     * @param classes  its classes (nested ones too), with their own counters, in the order of their first lines
      * @param lines    the lines that have code, by number
      */
-    public record SourceFile(String pkg, String name, Coverage counters, List<Method> methods,
+    public record SourceFile(String pkg, String name, Coverage counters, List<Method> methods, List<Cls> classes,
                              SortedMap<Integer, Line> lines) {
 
         /** @return like {@code org/krmdemo/core/Strings.java} */
         public String path() {
             return pkg.isEmpty() ? name : pkg + "/" + name;
+        }
+    }
+
+    /**
+     * A class with JaCoCo's own counters: the lines of a class are not the sum of its methods.
+     *
+     * @param name     like {@code org/krmdemo/core/Strings$Inner}
+     * @param counters its totals
+     * @param methods  its methods, in the order of their lines
+     */
+    public record Cls(String name, Coverage counters, List<Method> methods) {
+
+        /** @return the name without its package, nested classes after a dot: {@code Strings.Inner} */
+        public String simpleName() {
+            return name.substring(name.lastIndexOf('/') + 1).replace('$', '.');
+        }
+
+        /** @return the first line of its methods, or {@link Integer#MAX_VALUE} without any */
+        public int line() {
+            return methods.stream().mapToInt(Method::line).filter(l -> l > 0).min().orElse(Integer.MAX_VALUE);
         }
     }
 
@@ -115,14 +136,19 @@ public record CoverageReport(String name, Coverage counters, List<Pkg> packages)
         for (Element pkg : children(report, "package")) {
             String pkgName = pkg.getAttribute("name");
             Map<String, List<Method>> methods = new TreeMap<>();
+            Map<String, List<Cls>> classes = new TreeMap<>();
             for (Element cls : children(pkg, "class")) {
                 String file = cls.getAttribute("sourcefilename");
+                List<Method> own = new ArrayList<>();
                 for (Element m : children(cls, "method")) {
                     String line = m.getAttribute("line");
-                    methods.computeIfAbsent(file, k -> new ArrayList<>()).add(new Method(cls.getAttribute("name"),
-                        m.getAttribute("name"), m.getAttribute("desc"), line.isEmpty() ? 0 : Integer.parseInt(line),
-                        counters(m)));
+                    own.add(new Method(cls.getAttribute("name"), m.getAttribute("name"), m.getAttribute("desc"),
+                        line.isEmpty() ? 0 : Integer.parseInt(line), counters(m)));
                 }
+                own.sort((a, b) -> Integer.compare(a.line(), b.line()));
+                methods.computeIfAbsent(file, k -> new ArrayList<>()).addAll(own);
+                classes.computeIfAbsent(file, k -> new ArrayList<>())
+                    .add(new Cls(cls.getAttribute("name"), counters(cls), List.copyOf(own)));
             }
             List<SourceFile> files = new ArrayList<>();
             for (Element sf : children(pkg, "sourcefile")) {
@@ -133,8 +159,10 @@ public record CoverageReport(String name, Coverage counters, List<Pkg> packages)
                 }
                 List<Method> ms = new ArrayList<>(methods.getOrDefault(sf.getAttribute("name"), List.of()));
                 ms.sort((a, b) -> Integer.compare(a.line(), b.line()));
+                List<Cls> cs = new ArrayList<>(classes.getOrDefault(sf.getAttribute("name"), List.of()));
+                cs.sort((a, b) -> a.line() != b.line() ? Integer.compare(a.line(), b.line()) : a.name().compareTo(b.name()));
                 files.add(new SourceFile(pkgName, sf.getAttribute("name"), counters(sf), List.copyOf(ms),
-                    Collections.unmodifiableSortedMap(lines)));
+                    List.copyOf(cs), Collections.unmodifiableSortedMap(lines)));
             }
             files.sort((a, b) -> a.name().compareTo(b.name()));
             packages.add(new Pkg(pkgName, counters(pkg), List.copyOf(files)));

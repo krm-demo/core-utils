@@ -489,8 +489,10 @@ t = √2h/g</pre>
       <span class="thumbs"><img src="tunnels/april.svg" alt=""><img src="tunnels/cube.svg" alt=""></span></summary>
     <div class="body">
       <p>The orange lines are the tunnels, the dark arcs their shadows on the surface from a lamp in the center of the Earth,
-         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The
-         dashed lines are the axis, the tropics and the polar circles. Pick a day, move the lens:</p>
+         the thin lines are shafts straight up. We look from the Sun, so one turn is one day, with the time in UTC. The tube
+         through the poles is the axis. The half of a circle that leans on it is the plane of the zero meridian: where the
+         meridian crosses the equator, the tropics and the polar circles (the dashed lines), a thin cable goes to a point on the
+         tube, so the axis is seen to roll. Pick a day, move the lens:</p>
       <div class="try" id="day-try">
         <span class="presets">
           <button type="button" data-day="april" data-about="the axis leans, the parallels bend: both hemispheres are seen well"
@@ -518,7 +520,7 @@ t = √2h/g</pre>
       <table class="levels" data-frame="frame-tunnels">
         <tr><th>Level</th><th>Width of the picture</th><th>What it shows</th></tr>
         <tr data-min="320"><td>all</td>
-          <td>320 px and more</td><td>names, the clock, the grid, the tropics, the shafts</td></tr>
+          <td>320 px and more</td><td>names, the clock, the grid, the tropics, the shafts, the axis with its cables</td></tr>
         <tr data-min="160"><td>no names</td>
           <td>160 to 319 px</td><td>no names and no clock, thicker tunnels</td></tr>
         <tr data-min="96"><td>no grid</td>
@@ -529,7 +531,8 @@ t = √2h/g</pre>
       <p id="day-about">&nbsp;</p>
       <pre><code id="day-code">cu.globe().fromSun('2027-04-12').focal(1)</code></pre>
       <p>In Java, smoother, and in the shell, from <code>vars/var-tunnels.json</code>:</p>
-      <pre><code>CuGlobe.globe().fromSun(&quot;2027-04-12T14:00&quot;).axis().tropics().grid(15, 1.5).transparent(0.75)
+      <pre><code>CuGlobe.globe().fromSun(&quot;2027-04-12T14:00&quot;).rollingTube().zeroMeridian().tropics()
+    .grid(15, 1.5).transparent(0.75)
     .place(&quot;London&quot;, 51.51, -0.13) // ... ten cities
     .network().shadows().responsive().spin(144, 14.4)</code></pre>
       <pre><code>th-tool --vars-dir vars eval --output april.svg &quot;cu.globeOf(tunnels.globes.april).spin(72, 10)&quot;</code></pre>
@@ -557,7 +560,7 @@ t = √2h/g</pre>
           box.querySelector("b").textContent = k;
           img.style.transform = "scale(" + k + ")";
           document.getElementById("day-code").textContent =
-            "cu.globe().fromSun('" + now.dataset.date + "').axis().tropics().focal(" + k + ")";
+            "cu.globe().fromSun('" + now.dataset.date + "').rollingTube().zeroMeridian().tropics().focal(" + k + ")";
         }
         function pick(button) {
           now = button;

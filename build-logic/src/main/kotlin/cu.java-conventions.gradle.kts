@@ -125,6 +125,7 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 //       tests/index.html      the test report: one page, no JavaScript (org.krmdemo.badges.report, cu-reports)
 //       coverage/index.html   the coverage report with every source: one page, no JavaScript (the same)
 //       badges/tests.json, badges/coverage.json   shields.io endpoints of the README badges (cu-reports)
+//       badges/demo.json      the number of demo tests (@Tag("demo")), for the card of the module on the landing page
 //       apidocs/              JavaDoc (modules with the cu.javadoc-conventions plugin)
 
 val badgesTool = configurations.create("badgesTool") {
@@ -146,7 +147,6 @@ val testReport = tasks.register<JavaExec>("testReport") {
     val html = layout.buildDirectory.file("reports/cu-tests/index.html")
     val openTestXmlFiles = fileTree(layout.buildDirectory.dir("test-results/open-xml")) {
         include("*/open-test-report*.xml")
-        exclude("demoTest/**")            // th-tool's demo tests have a report of their own, next to their pictures
     }
     val title = "${project.name} tests"
     inputs.files(openTestXmlFiles)
@@ -154,11 +154,15 @@ val testReport = tasks.register<JavaExec>("testReport") {
     outputs.file(layout.buildDirectory.file("reports/cu-tests/cu-tests.css"))   // the stylesheet next to the page
     classpath = badgesTool
     mainClass = "org.krmdemo.badges.report.Reports"
-    args("tests", html.get().asFile.path, title)
-    // the runs in the order of the build: test first, then the others by name
+    // the demo pages that tests name ("demo page": gallery/index.html ...) are under main/, two levels above
+    // main/<module>/tests/ (docs/tests.md)
+    args("tests", html.get().asFile.path, title, "--demo-base", "../../")
+    // the runs in the order of the build: test first, then the others by name; th-tool's demo tests have a page of
+    // their own next to their pictures (main/th-tool/demo/, build/reports/demo/): listed and counted here, linked there
     argumentProviders.add(CommandLineArgumentProvider {
-        openTestXmlFiles.files.sortedWith(compareBy({ it.parentFile.name != "test" }, { it.parentFile.name }))
-            .map { "${it.parentFile.name}=${it.path}" }
+        val files = openTestXmlFiles.files.sortedWith(compareBy({ it.parentFile.name != "test" }, { it.parentFile.name }))
+        files.map { "${it.parentFile.name}=${it.path}" } +
+            (if (files.any { it.parentFile.name == "demoTest" }) listOf("--run-page", "demoTest=../demo/index.html") else listOf())
     })
 }
 
@@ -182,18 +186,19 @@ val coverageReport = tasks.register<JavaExec>("coverageReport") {
 }
 
 val badgeJson = tasks.register<JavaExec>("badgeJson") {
-    description = "Writes the README badges of this module (tests, coverage) as shields.io endpoints into build/badges"
+    description = "Writes the README badges of this module (tests, coverage, demo tests) as shields.io endpoints into build/badges"
     group = "verification"
     dependsOn(tasks.withType<Test>(), tasks.jacocoTestReport)
     val outDir = layout.buildDirectory.dir("badges")
     val junitXml = layout.buildDirectory.dir("test-results")   // all test tasks (searched recursively)
     val jacocoXml = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
+    val openXml = layout.buildDirectory.dir("test-results/open-xml")   // has the tags: demo.json (the demo tests)
     inputs.dir(junitXml)
     inputs.file(jacocoXml)
     outputs.dir(outDir)
     classpath = badgesTool
     mainClass = "org.krmdemo.badges.BadgeEndpoints"
-    args(outDir.get().asFile.path, junitXml.get().asFile.path, jacocoXml.get().asFile.path)
+    args(outDir.get().asFile.path, junitXml.get().asFile.path, jacocoXml.get().asFile.path, openXml.get().asFile.path)
 }
 
 // the header of krm-demo.org on every page of the reports: [( core-utils / <module> tests )] (site/kit/v1, AddKrmHead)

@@ -30,6 +30,18 @@ import java.util.Objects;
  */
 public record TestRun(String name, Path dir, Map<String, String> system, List<Item> roots) {
 
+    /**
+     * The tag of a demo test: its output is worth a look (pictures, HTML, colored text), which it publishes with
+     * {@code TestReporter.publishFile}. A test is a demo test when it, or a container around it, has this tag.
+     */
+    public static final String DEMO_TAG = "demo";
+
+    /**
+     * The key of the entry that names a demo page, a page for readers that the test makes or checks:
+     * {@code publishEntry("demo page", "gallery/index.html")}, relative to where the pages are published.
+     */
+    public static final String DEMO_PAGE = "demo page";
+
     /** the result of a container or a test */
     public enum Status {
         /** passed */
@@ -110,6 +122,67 @@ public record TestRun(String name, Path dir, Map<String, String> system, List<It
             return status.bad() || children.stream().anyMatch(Item::bad);
         }
 
+        /** @return it has the tag {@value TestRun#DEMO_TAG} itself */
+        public boolean demoTagged() {
+            return tags.contains(DEMO_TAG);
+        }
+
+        /**
+         * @param inherited a container around it has the tag {@value TestRun#DEMO_TAG}
+         * @return the demo tests in it (itself when it is one)
+         */
+        public long demoTests(boolean inherited) {
+            boolean demo = inherited || demoTagged();
+            long count = test && demo ? 1 : 0;
+            for (Item child : children) {
+                count += child.demoTests(demo);
+            }
+            return count;
+        }
+
+        /** @return it published something to look at: a file, or a value other than its output */
+        public boolean published() {
+            return !attachments.isEmpty()
+                || entries.keySet().stream().anyMatch(k -> !k.equals("stdout") && !k.equals("stderr"));
+        }
+
+        /** @return the first picture it published */
+        public java.util.Optional<Attachment> firstImage() {
+            return attachments.stream().filter(Attachment::image).findFirst();
+        }
+
+        /** @return the pictures it published itself: the files a browser shows, whatever the tags */
+        public long images() {
+            return attachments.stream().filter(Attachment::image).count();
+        }
+
+        /** @return the tests in it (itself when it is one) that published a picture, whatever the tags */
+        public long pictureTests() {
+            long count = test && images() > 0 ? 1 : 0;
+            for (Item child : children) {
+                count += child.pictureTests();
+            }
+            return count;
+        }
+
+        /** @return the demo page it names itself (the entry {@value TestRun#DEMO_PAGE}), or empty */
+        public String demoPage() {
+            return entries.getOrDefault(DEMO_PAGE, "").strip();
+        }
+
+        /** @return the demo pages it or a test in it names (the entry {@value TestRun#DEMO_PAGE}), with the tests */
+        public List<Map.Entry<String, Item>> demoPages() {
+            List<Map.Entry<String, Item>> pages = new ArrayList<>();
+            String page = demoPage();
+            if (!page.isEmpty()) {
+                pages.add(Map.entry(page, this));
+            }
+            for (Item child : children) {
+                pages.addAll(child.demoPages());
+            }
+            return pages;
+        }
+
     }
 
     /**
@@ -149,6 +222,16 @@ public record TestRun(String name, Path dir, Map<String, String> system, List<It
     /** @return the tests of the whole run */
     public Counts counts() {
         return roots.stream().map(Item::counts).reduce(Counts.ZERO, Counts::plus);
+    }
+
+    /** @return the demo tests of the whole run: tagged {@value #DEMO_TAG}, themselves or by a container around them */
+    public long demoTests() {
+        return roots.stream().mapToLong(r -> r.demoTests(false)).sum();
+    }
+
+    /** @return the demo pages that the tests of the run name, with the tests, in the order of the run */
+    public List<Map.Entry<String, Item>> demoPages() {
+        return roots.stream().flatMap(r -> r.demoPages().stream()).toList();
     }
 
     /** @return from the start of the first engine to the end of the last */

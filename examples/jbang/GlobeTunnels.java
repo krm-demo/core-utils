@@ -18,7 +18,8 @@ import java.util.List;
  * </pre>
  * The network is a Steiner tree, found by core-utils' CuSteiner; CuGlobe draws it. The dark arcs are the shadows of the
  * tunnels on the surface, from a light in the center of the Earth: each is the shortest way over the surface between the
- * ends of its tunnel. All of them together are not the shortest network of roads: that is another problem.
+ * ends of its tunnel. The axis of the Earth is a thin tube, and five cables join it to the zero meridian, so that it is
+ * seen to roll. All of the arcs together are not the shortest network of roads: that is another problem.
  */
 public class GlobeTunnels {
 
@@ -26,7 +27,7 @@ public class GlobeTunnels {
     }
 
     static final List<City> CITIES = List.of(
-        new City("Moscow", 55.76, 37.62), new City("New York", 40.71, -74.01), new City("Beijing", 39.90, 116.41),
+        new City("Moscow", 55.76, 37.62), new City("New York", 40.71, -74.01), new City("Tokyo", 35.68, 139.69),
         new City("Delhi", 28.61, 77.21), new City("Johannesburg", -26.20, 28.05), new City("London", 51.51, -0.13),
         new City("Istanbul", 41.01, 28.98), new City("Rio de Janeiro", -22.91, -43.17), new City("Sydney", -33.87, 151.21),
         new City("Honolulu", 21.31, -157.86));
@@ -36,7 +37,8 @@ public class GlobeTunnels {
         List<City> cities = args.length > 1 ? read(Path.of(args[1])) : CITIES;
 
         // a day seen from the Sun, 144 frames of 10 minutes; the first one is over the Atlantic
-        CuGlobe globe = CuGlobe.globe().fromSun("2027-04-12T14:00").axis().tropics().grid(15, 1.5).transparent(0.75);
+        CuGlobe globe = CuGlobe.globe().fromSun("2027-04-12T14:00").rollingTube().zeroMeridian()
+            .tropics().grid(15, 1.5).transparent(0.75);
         cities.forEach(city -> globe.place(city.name(), city.latitude(), city.longitude()));
         Files.writeString(out, globe.network().shadows().coast(3).responsive().spin(144, 14.4));
 
