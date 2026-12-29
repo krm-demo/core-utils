@@ -276,4 +276,4 @@ One page per area, every example with its imports and output:
 - [references/collections-text.md](references/collections-text.md): collectors, words, banners
 - [references/reactor.md](references/reactor.md): replays of recorded events, delayed and flaky `Mono`s
 
-The JavaDoc of every class: https://krm-demo.github.io/core-utils/main/core-utils/apidocs/index.html
+The JavaDoc of every class: https://krm-demo.github.io/core-utils/main/core-utils/index.html

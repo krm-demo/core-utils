@@ -55,18 +55,19 @@ tasks.javadoc {
     opts.docTitle = null
     opts.windowTitle = "${project.name} ${project.version}"
     val ref = repoRef.get()
+    val version = project.version.toString()
+    // the version this JavaDoc belongs to, the same page in the other versions (SiteLinks), and the gallery and the
+    // demo tests of this very version (a release has its own since 21.64, #270)
     opts.addStringOption("top",
-        AddKrmHead.header("core-utils", "https://krm-demo.github.io/core-utils/", "${project.name} API",
+        AddKrmHead.header("core-utils", SiteLinks.ROOT, "${project.name} JavaDoc",
             "{@docRoot}/index.html",
+            SiteLinks.nav(version, "${project.name}/index.html", "${project.name}/index.html") +
             "<a class=\"krm-aside\" href=\"https://github.com/krm-demo/core-utils/tree/$ref\">${project.version} &middot; " +
-                "sources at ${ref.take(12)}</a>") +
-        "<nav class=\"cu-top\">" +
-        "<a href=\"https://krm-demo.github.io/core-utils/\">release catalog</a>" +
-        "<a href=\"{@docRoot}/test-report/index.html\">test report</a>" +
-        "<a href=\"{@docRoot}/coverage/index.html\">coverage</a>" +
-        "<a href=\"https://krm-demo.github.io/core-utils/main/th-tool/demo/\">demo tests</a>" +
-        "<a href=\"https://krm-demo.github.io/core-utils/main/gallery/\">gallery</a>" +
-        "</nav>")
+                "sources at ${ref.take(12)}</a>",
+            SiteLinks.parent(version), SiteLinks.parentHref(version),
+            // the row of every page (#270): the docs are <version>/<module>/, so the folder of the version is one up;
+            // in main the tests of the row are main/<module>/tests/, the same report as test-report/ here
+            SiteLinks.row(version, project.name, "javadoc", "{@docRoot}/../")))
     opts.jFlags(
         "-Dcu.repo.url=https://github.com/krm-demo/core-utils",
         "-Dcu.repo.ref=${repoRef.get()}",
@@ -96,6 +97,14 @@ val headTestReport = tasks.register<AddKrmHead>("headTestReport") {
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "${project.name} tests"
     repeatedHeadings = setOf("${project.name} tests")
+    unpublished = "(^|/)test-results/"    // the attachments of the tests stay in the build (the CI artifact reports)
+    project.version.toString().let { v ->
+        parent = SiteLinks.parent(v)
+        parentHref = SiteLinks.parentHref(v)
+        versions = SiteLinks.nav(v, "${project.name}/test-report/index.html", "${project.name}/tests/index.html")
+        row = SiteLinks.row(v, project.name, "tests", "{up}")
+    }
+    rowUp = "../../"                      // <version>/<module>/test-report
     aside = project.version.toString().let { v ->
         providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
     into = layout.buildDirectory.dir("headed/test-report")
@@ -117,7 +126,10 @@ tasks.withType<Jar>().matching { it.name == "javadocJar" }.configureEach {
 }
 
 // the JavaDoc is part of the GitHub Pages of main too (see cu.java-conventions: "pages"), with the reports that its
-// navigation bar and {@cu.tested} link to (test-report/, coverage/), as in the docs of a release
+// navigation bar and {@cu.tested} link to (test-report/, coverage/): main/<module>/ is laid out as /<version>/<module>/
+// of a release, so the same page in another version is the same path (#270); apidocs/, its old address, redirects
 tasks.named<Sync>("pages") {
-    from(docs) { into("apidocs") }
+    from(docs)
+    from(rootProject.layout.projectDirectory.dir("site/redirects/apidocs")) { into("apidocs") }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE   // coverage/ is the same in the docs and in the reports of main
 }

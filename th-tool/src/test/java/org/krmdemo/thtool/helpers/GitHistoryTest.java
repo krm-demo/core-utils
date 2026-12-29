@@ -323,6 +323,16 @@ class GitHistoryTest {
         assertThat(releases.get("21.1.2").testsUrl()).isNull();
         assertThat(releases.get("21.1.2").isPublic()).isTrue();
         assertThat(releases.get("21.1").docsUrl()).isNull();
+        // a public release whose folder left the site keeps its JavaDoc on javadoc.io; one with a folder does not need it
+        assertThat(releases.get("21.1").javadocIoUrl()).isEqualTo("https://javadoc.io/doc/io.github.krm-demo/core-utils/21.1");
+        assertThat(releases.get("21.1.2").javadocIoUrl()).isNull();
+        assertThat(releases.get("21.2.1").javadocIoUrl()).as("internal: not on Maven Central").isNull();
+        // the gallery and the demo tests of a release are on the site since 21.64.1 (#270)
+        assertThat(releases.get("21.1.1").galleryUrl()).isNull();
+        assertThat(releases.get("21.1.1").demoUrl()).isNull();
+        assertThat(CatalogHelper.compareLines("21.64.1", CatalogHelper.FIRST_WITH_GALLERY)).isZero();
+        assertThat(CatalogHelper.compareLines("21.64.2", CatalogHelper.FIRST_WITH_GALLERY)).isPositive();
+        assertThat(CatalogHelper.compareLines("21.63.9", CatalogHelper.FIRST_WITH_GALLERY)).isNegative();
         assertThat(releases.get("21.1").releaseUrl()).endsWith("/releases/tag/21.1");
         assertThat(releases.get("21.2.1").isPublic()).isFalse();
         assertThat(page.latestInternal().version()).isEqualTo("21.3.1");

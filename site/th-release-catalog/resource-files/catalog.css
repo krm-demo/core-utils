@@ -73,6 +73,9 @@ a:hover { text-decoration: underline; }
 
 /* ---------------------------------------------- summary --------------------------------------------- */
 
+/* public, internal and main in one short paragraph, above the cards (the same words as the site map and the README) */
+.kinds { margin: 1.2rem 0 0; max-width: 62rem; font-size: 0.92rem; line-height: 1.5; opacity: 0.85; }
+
 .overview {
   display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: stretch;
   margin: 1.25rem 0 0.75rem;

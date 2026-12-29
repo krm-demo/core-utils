@@ -201,10 +201,10 @@ jobs:
           # were already published in GitHub Packages (21.38.1), and a version there cannot be published again.
           if [ "$TESTS_REUSED" = true ]; then
             # the tests passed in CI on this commit: their results make the reports, and the coverage must be the same
-            ./gradlew assemble docs -Pcu.tests.reused
+            ./gradlew assemble docs :th-tool:releasePages -Pcu.tests.reused
             python3 -I .github/coverage-same.py "$RUNNER_TEMP/ci-reports"
           else
-            ./gradlew build docs
+            ./gradlew build docs :th-tool:releasePages
           fi
           ./gradlew publishAllPublicationsToStagingRepository
           # Nothing of this version may be in GitHub Packages yet: after a partial upload a run would fail with
@@ -298,9 +298,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs
+          # and the gallery, recordings, viewport demo and demo tests of this release (#270)
           path: |
             core-utils/build/docs-site/
             th-tool/build/docs-site/
+            th-tool/build/release-pages/
           retention-days: 1
 
   pages:

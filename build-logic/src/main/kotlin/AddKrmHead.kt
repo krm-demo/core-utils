@@ -57,7 +57,7 @@ abstract class AddKrmHead : DefaultTask() {
     @get:Optional
     abstract val parent: Property<String>
 
-    /** where [parent] leads, relative to the folder: `../index.html` */
+    /** where [parent] leads, relative to the folder (`../index.html`) or absolute (`https://...`) */
     @get:Input
     @get:Optional
     abstract val parentHref: Property<String>
@@ -66,6 +66,33 @@ abstract class AddKrmHead : DefaultTask() {
     @get:Input
     @get:Optional
     abstract val aside: Property<String>
+
+    /** the links to the same page in the other versions ([SiteLinks.nav]), before [aside]; empty: none */
+    @get:Input
+    @get:Optional
+    abstract val versions: Property<String>
+
+    /**
+     * the second line of the header ([SiteLinks.row]): its `{up}` becomes the way from each page to the folder of its
+     * version, that is [rowUp] after the way to the top of this folder; empty: none
+     */
+    @get:Input
+    @get:Optional
+    abstract val row: Property<String>
+
+    /** the way from the top of this folder to the folder of its version: `../../` for `main/core-utils/tests/` */
+    @get:Input
+    @get:Optional
+    abstract val rowUp: Property<String>
+
+    /**
+     * links to files that the copy does not publish (a regular expression of their relative path, like
+     * `(^|/)test-results/`: the attachments of tests outside the report's folder): they become `data-unpublished`,
+     * plain text instead of a link that leads nowhere on the site; empty: every link stays
+     */
+    @get:Input
+    @get:Optional
+    abstract val unpublished: Property<String>
 
     /** whether the first `<h1>` of a page goes: it would repeat the header */
     @get:Input
@@ -103,9 +130,18 @@ abstract class AddKrmHead : DefaultTask() {
         val target = pageHref.getOrElse("index.html")
         val parentName = parent.getOrElse("")
         val parentTarget = parentHref.getOrElse("../index.html")
+        val rowHtml = row.getOrElse("")
+        val toVersion = rowUp.getOrElse("")
+        val unlinked = unpublished.getOrElse("").let { if (it.isEmpty()) null else Regex(it) }
         dst.walkTopDown().filter { it.isFile && it.extension == "html" }.forEach { file ->
             val up = "../".repeat(file.relativeTo(dst).invariantSeparatorsPath.count { it == '/' })
             val text = file.readText().let { if (drop) H1.replaceFirst(it, "") else it }.let { page ->
+                if (unlinked == null) page
+                else LINK.replace(page) { m ->
+                    val value = m.groupValues[2]
+                    if (!value.contains(':') && unlinked.containsMatchIn(value)) "data-unpublished=\"$value\"" else m.value
+                }
+            }.let { page ->
                 if (repeated.isEmpty()) page
                 else H1.replace(page) { h -> if (plain(h.value) in repeated) "" else h.value }
             }
@@ -115,22 +151,24 @@ abstract class AddKrmHead : DefaultTask() {
                 } ?: text
             file.writeText(withHead(described, up + "krm-kit/head.css",
                 header(projectName.get(), projectHome.get(), page.get(), up + target,
-                    if (asideText.isEmpty()) "" else "<span class=\"krm-aside\">${esc(asideText)}</span>",
-                    parentName, if (parentName.isEmpty()) "" else up + parentTarget)))
+                    versions.getOrElse("") + (if (asideText.isEmpty()) "" else "<span class=\"krm-aside\">${esc(asideText)}</span>"),
+                    parentName, if (parentName.isEmpty()) "" else if (parentTarget.startsWith("https://")) parentTarget else up + parentTarget,
+                    rowHtml.replace("{up}", up + toVersion))))
         }
     }
 
     companion object {
         private val HEAD_END = Regex("</head>", RegexOption.IGNORE_CASE)
         private val BODY = Regex("<body\\b[^>]*>", RegexOption.IGNORE_CASE)
+        private val LINK = Regex("\\b(href|src)=\"([^\"]*)\"")
         private val H1 = Regex("\\s*<h1\\b[^>]*>.*?</h1>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 
         /**
          * the markup of the kit: brackets to krm-demo.org, the name to the project's home, the page to itself, and
-         * after them `asideHtml` (a `krm-aside`, or empty)
+         * after them `asideHtml` (a `krm-aside`, or empty); `rowHtml` (a second `krm-head-row`, or empty) under them
          */
         fun header(project: String, home: String, page: String, pageHref: String, asideHtml: String = "",
-                   parent: String = "", parentHref: String = ""): String =
+                   parent: String = "", parentHref: String = "", rowHtml: String = ""): String =
             "<header class=\"krm-head\"><div class=\"krm-head-row\"><span class=\"krm-brand\">" +
                 "<a class=\"krm-br\" href=\"https://krm-demo.org/\" aria-label=\"krm-demo.org\">[(</a>" +
                 "<a class=\"krm-name\" href=\"${esc(home)}\">${esc(project)}</a>" +
@@ -139,7 +177,7 @@ abstract class AddKrmHead : DefaultTask() {
                     "<span class=\"krm-sep\" aria-hidden=\"true\">/</span>") +
                 "<a class=\"krm-page\" href=\"${esc(pageHref)}\">${esc(page)}</a>" +
                 "<a class=\"krm-br\" href=\"https://krm-demo.org/\" aria-hidden=\"true\" tabindex=\"-1\">)]</a>" +
-                "</span>" + asideHtml + "</div></header>"
+                "</span>" + asideHtml + "</div>" + rowHtml + "</header>"
 
         /** the page with the stylesheet in its head and the header first in its body; a page with one already, as it is */
         fun withHead(html: String, cssHref: String, header: String): String {

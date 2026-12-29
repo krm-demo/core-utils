@@ -58,7 +58,7 @@ Regular tests, demo tests (`@Tag("demo")`) and the tests of demo pages, and how 
 
 ```bash
 ./gradlew docs      # <module>/build/docs-site: JavaDoc + test-report/ + coverage/
-./gradlew pages     # <module>/build/pages: tests/ + coverage/ + badges/*.json (+ apidocs/), as on GitHub Pages under main/
+./gradlew pages     # <module>/build/pages: tests/ + coverage/ + badges/*.json (+ JavaDoc), as on GitHub Pages under main/
 ```
 
 The workflow [`main-pages`](../.github/workflows/main-pages.yml) publishes the same pages for every push to `main`:

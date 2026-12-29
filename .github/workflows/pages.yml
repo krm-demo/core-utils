@@ -4,9 +4,14 @@ name: pages
 #   /index.html              the site map: every page as a miniature, rendered by th-tool from site/th-templates/site-map.html.th
 #   /releases/index.html     the release catalog, rendered by th-tool from site/th-templates/release-catalog.html.th
 #   /sitemap.xml, /google…html  Google Search Console: the sitemap and the verification file (site/search-console/)
-#   /<version>/core-utils/   JavaDoc with test-report/ and coverage/ of a release (and /<version>/th-tool/)
-#   /latest/                 a copy of the documentation of the newest release
-# The documentation of releases older than the catalog lists (CatalogHelper.SINCE_LINE, 21.46) is removed: no page links it.
+#   /<version>/core-utils/   JavaDoc with test-report/ and coverage/ of a release (and /<version>/th-tool/); since 21.64
+#                            also its gallery/, record/, viewport/ and th-tool/demo/ (#270)
+#   /latest/, /latest-internal/  stable addresses: small pages that redirect to the same page of the latest public and
+#                            the latest internal release (.github/site-releases.sh)
+# Only the folders of the 10 newest releases stay (and the latest public and internal ones), ~48 MB each: GitHub Pages
+# allows 1 GB a site; the catalog keeps a row for every release since 21.46, with Maven Central and javadoc.io.
+# After the push the links of the new release, the catalog, the map and the stable addresses are checked
+# (.github/check-site-links.py); main-pages.yml checks those of /main/.
 #
 # release-internal.yml calls it with the version and the documentation of a new release;
 # every push to main re-renders only the map and the catalog (their "next release" follows main), and so does a manual run.
@@ -64,11 +69,18 @@ jobs:
         run: |
           set -euo pipefail
           cd gh-pages
-          rm -rf "$VERSION" latest
+          rm -rf "$VERSION"
           mkdir -p "$VERSION"
           cp -r ../docs/core-utils/build/docs-site "$VERSION/core-utils"
           if [ -d ../docs/th-tool/build/docs-site ]; then cp -r ../docs/th-tool/build/docs-site "$VERSION/th-tool"; fi
-          cp -r "$VERSION" latest
+          # its gallery, recordings, viewport demo and demo tests (th-tool/demo/ goes next to th-tool's docs)
+          if [ -d ../docs/th-tool/build/release-pages ]; then cp -r ../docs/th-tool/build/release-pages/. "$VERSION/"; fi
+
+      - name: Release folders and the stable addresses latest/, latest-internal/
+        run: |
+          set -euo pipefail
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isPrerelease > "$RUNNER_TEMP/releases.json"
+          src/.github/site-releases.sh gh-pages "$RUNNER_TEMP/releases.json"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -103,11 +115,8 @@ jobs:
           # the files of the previous catalog page, and pages nothing links to (the old error page and its demo)
           rm -f a.txt git-log.txt release-catalog.css stylesheet.css up-down-triangle--jd-navbar.svg \
                 git-hub-logo--white.svg git-hub-logo--white-inv.svg error.html krm-demo.html
-          # the documentation of the releases older than the catalog lists (and of those before the Gradle build)
+          # the documentation of the releases before the Gradle build (the older folders: .github/site-releases.sh)
           rm -rf core-utils-21.28*
-          for dir in 21.*; do
-            if [ -d "$dir" ] && [ "$(printf '%s\n' "$dir" 21.46 | sort -V | head -1)" != 21.46 ]; then rm -rf "$dir"; fi
-          done
           cp ../src/build/catalog/index.html index.html
           rm -rf releases
           cp -r ../src/build/catalog/releases releases
@@ -127,3 +136,8 @@ jobs:
           cd gh-pages
           git add -A
           ../src/.github/gh-pages-push.sh "Release catalog${VERSION:+ and documentation of $VERSION}"
+
+      - name: Check the links of the release, the catalog, the map and the stable addresses
+        run: |
+          set -euo pipefail
+          python3 -I src/.github/check-site-links.py gh-pages releases index.html 404.html latest latest-internal ${VERSION:+"$VERSION"}

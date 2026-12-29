@@ -126,7 +126,8 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 //       coverage/index.html   the coverage report with every source: one page, no JavaScript (the same)
 //       badges/tests.json, badges/coverage.json   shields.io endpoints of the README badges (cu-reports)
 //       badges/demo.json      the number of demo tests (@Tag("demo")), for the card of the module on the landing page
-//       apidocs/              JavaDoc (modules with the cu.javadoc-conventions plugin)
+//       index.html, test-report/  JavaDoc and the test report it links to, as in a release (cu.javadoc-conventions);
+//       apidocs/              its old address, a redirect
 
 val badgesTool = configurations.create("badgesTool") {
     isCanBeConsumed = false
@@ -207,6 +208,10 @@ val krmHome = "https://krm-demo.github.io/core-utils/"
 // what the wordmark cannot hold, at the right end of the header: the version, and the commit when CI builds it
 val krmAside = project.version.toString().let { v ->
     providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
+// the header names the version the page belongs to (a release or main) and links to the same page in the other
+// versions (SiteLinks); releases have the reports of core-utils and th-tool only (their docs, release-internal.yml)
+val krmVersion = project.version.toString()
+val inReleases = project.name in setOf("core-utils", "th-tool")
 val headTests = tasks.register<AddKrmHead>("headTests") {
     description = "The test report of this module with the krm-demo.org header, in build/headed/tests"
     group = "documentation"
@@ -216,10 +221,15 @@ val headTests = tasks.register<AddKrmHead>("headTests") {
     projectName = "core-utils"
     projectHome = krmHome
     page = "${project.name} tests"
-    parent = "main"                       // main/<module>/tests: the build of main is two levels up
-    parentHref = "../../index.html"
+    parent = SiteLinks.parent(krmVersion)      // main/<module>/tests: the build of main is two levels up
+    parentHref = if (SiteLinks.isRelease(krmVersion)) SiteLinks.parentHref(krmVersion) else "../../index.html"
+    versions = SiteLinks.nav(krmVersion, if (inReleases) "${project.name}/test-report/index.html" else null,
+        "${project.name}/tests/index.html")
+    row = SiteLinks.row(krmVersion, project.name, "tests", "{up}")
+    rowUp = "../../"                      // main/<module>/tests: the folder of main is two levels up
     aside = krmAside
     repeatedHeadings = setOf("${project.name} tests")   // the header says it already
+    unpublished = "(^|/)test-results/"    // the attachments of the tests stay in the build (the CI artifact reports)
     into = layout.buildDirectory.dir("headed/tests")
 }
 val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
@@ -231,8 +241,12 @@ val headCoverage = tasks.register<AddKrmHead>("headCoverage") {
     projectName = "core-utils"
     projectHome = krmHome
     page = "${project.name} coverage"
-    parent = "main"                       // main/<module>/coverage: the build of main is two levels up
-    parentHref = "../../index.html"
+    parent = SiteLinks.parent(krmVersion)      // main/<module>/coverage: the build of main is two levels up
+    parentHref = if (SiteLinks.isRelease(krmVersion)) SiteLinks.parentHref(krmVersion) else "../../index.html"
+    versions = SiteLinks.nav(krmVersion, if (inReleases) "${project.name}/coverage/index.html" else null,
+        "${project.name}/coverage/index.html")
+    row = SiteLinks.row(krmVersion, project.name, "coverage", "{up}")
+    rowUp = "../../"                      // <version>/<module>/coverage
     aside = krmAside
     repeatedHeadings = setOf("${project.name} coverage")   // the header says it already
     into = layout.buildDirectory.dir("headed/coverage")
