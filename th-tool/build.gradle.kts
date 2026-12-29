@@ -47,9 +47,6 @@ dependencies {
     annotationProcessor(libs.picocli.codegen)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
-    // the official MCP client, only to test the server of `th-tool mcp` (ThToolMcpTest); never in the tool itself
-    testImplementation(libs.mcp.core)
-    testImplementation(libs.mcp.jackson2)
 }
 
 // the option of picocli's annotation processor, which runs only on the main sources (not on the tests)
@@ -289,3 +286,16 @@ val checkRuntimeJava by tasks.registering {
     }
 }
 tasks.named("check") { dependsOn(checkRuntimeJava) }
+
+// The official MCP Java client, only to test the server of `th-tool mcp` (ThToolMcpClientTest, src/test-mcp/java);
+// never in the tool itself. A rare artifact that a corporate Artifactory mirror may lack in this version (#276), so
+// only in CI by default, like the plugin modules: -Pcu.mcp=true adds it locally, -Pcu.mcp=false leaves it out.
+// ThToolMcpTest (the protocol line by line) runs in every build.
+if (providers.gradleProperty("cu.mcp").getOrElse((providers.environmentVariable("CI").getOrElse("") == "true").toString()) != "false") {
+    sourceSets.test { java.srcDir("src/test-mcp/java") }
+    dependencies {
+        testImplementation(libs.mcp.core)
+        testImplementation(libs.mcp.jackson2)
+    }
+}
+

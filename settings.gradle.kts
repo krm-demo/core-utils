@@ -17,6 +17,8 @@
 //   cu.node=true|false       th-tool-node, the npm package of th-tool, and its tests (node --test against th-tool on
 //                            the JVM, the package packed and installed in build/npm-test): they need Node.js 18+ and
 //                            npm, no registry; -Pcu.node.cmd=<node> picks it
+//   cu.mcp=true|false        the official MCP Java SDK and the test of th-tool mcp through it (th-tool/src/test-mcp):
+//                            a rare artifact, which a mirror may have only in an older version (th-tool/build.gradle.kts)
 //   cu.sbom=true|false       the CycloneDX SBOM of every library (<artifact>-<version>-cyclonedx.json/.xml): its plugin
 //                            org.cyclonedx.bom is on the Gradle Plugin Portal only, which a mirror may lack (build-logic)
 //   cu.version.<name>=<v>    another version of a library or plugin of gradle/libs.versions.toml, like
