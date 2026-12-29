@@ -74,6 +74,18 @@ span.cu-name { color: var(--fg); }
 .r-good { background: #4c1; } .r-acceptable { background: #a3c51c; } .r-medium { background: #dfb317; }
 .r-low { background: #e05d44; } .r-unknown { background: #9f9f9f; }
 .cu-zero, .cu-none { color: var(--mute); }
+/* the numbers show what is part of what: the module's and a package's bold on a tinted row, a file's
+   plain, a class's and a method's smaller, lighter, with thinner bars and set in from the right edge */
+.cu-root > summary .cu-n { font-weight: 700; }
+.cu-dir > summary .cu-n, .cu-pkgv-sub .cu-n { font-weight: 600; }
+.cu-root > summary .cu-pc, .cu-dir > summary .cu-pc, .cu-pkgv-sub .cu-pc { font-weight: 700; }
+.cu-dir > summary .cu-bar, .cu-pkgv-sub .cu-bar { height: 9px; }
+.cu-file > summary .cu-n:not(.cu-pc) { font-weight: 400; }
+.cu-file > summary .cu-bar { height: 7px; }
+.cu-cls > summary .cu-c, .cu-m .cu-c { font-size: .86em; padding-right: .6em; }
+.cu-cls > summary .cu-n:not(.cu-missed):not(.cu-pc), .cu-m .cu-n:not(.cu-missed):not(.cu-pc) { color: var(--mute); }
+.cu-cls > summary .cu-pc, .cu-m .cu-pc { font-weight: 500; }
+.cu-cls > summary .cu-bar, .cu-m .cu-bar { height: 4px; }
 .cu-kids { margin-left: .5em; padding-left: .45em; border-left: 1px solid var(--line); }
 /* a package merged into a row: its address scrolls to the row and marks it */
 .cu-anchor { position: absolute; width: 0; height: 0; overflow: hidden; scroll-margin-top: 3em; }
@@ -93,7 +105,6 @@ span.cu-name { color: var(--fg); }
 .cu-worst { padding-left: 1.6em; margin: 0; } .cu-worst li { margin: 2px 0; }
 .cu-src, .cu-pkgv { display: none; }
 .cu-pkgv { padding: 10px 4px 16px; }
-.cu-pkgv h2 { margin: .2em 0 .3em; font-weight: 400; }
 .cu-pkgv-files { font-size: .92em; max-width: 60em; margin-top: 14px; }
 .cu-pkgv-sub { background: var(--pkg); margin-bottom: 1px; }
 .cu-pkgv-sub .cu-label-t, .cu-dir > summary a.cu-name .cu-label-t { font-weight: 600; }
@@ -105,7 +116,17 @@ main:has(.cu-tree .cu-dir:not(.cu-root):target, .cu-tree .cu-anchor:target) .cu-
 .cu-panel:has(.cu-src:target, .cu-src :target) > .cu-start { display: none; }
 .cu-src-head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 4px 6px;
   border-bottom: 1px solid var(--line); }
-.cu-src-head small { color: var(--mute); }
+/* the header of the right pane (a package, a file): one compact tinted bar, not the boxes of the page */
+.cu-pane-head { background: var(--box); border: 1px solid var(--line); border-left: 4px solid var(--link);
+  border-radius: 6px; padding: 6px 10px; font-size: .92em; }
+.cu-pane-title { line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-kind { display: inline-block; font-size: .72em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--mute); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px;
+  vertical-align: 1px; margin-right: 2px; }
+.cu-minis { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 3px; }
+.cu-mini { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.cu-mini-l, .cu-mini-of { color: var(--mute); font-size: .88em; }
+.cu-mini .cu-bar { height: 6px; }
 .cu-back { margin-right: 6px; white-space: nowrap; }
 .cu-methods { font-size: .88em; margin: 4px 0 0; }
 .cu-code-box { display: grid; grid-template-columns: minmax(0, 1fr) 10px; gap: 4px; margin: 6px 0 12px; }
@@ -158,6 +179,11 @@ pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px
   .cu-row { grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em; }
   .cu-tree { --cu-numbers: calc(12.8em + 18px); }
   .cu-ln, .cu-mt { display: none; }
+}
+/* below 1280 pixels the header of the right pane keeps the percents and the bars, not the counts */
+@media (max-width: 1279.98px) {
+  .cu-mini-of { display: none; }
+  .cu-mini { white-space: normal; flex-wrap: wrap; }
 }
 /* a phone: the tree fills the width with name, bar and percent; an open source covers the screen */
 @media (max-width: 899.98px) {
