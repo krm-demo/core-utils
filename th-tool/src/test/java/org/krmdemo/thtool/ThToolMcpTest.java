@@ -55,8 +55,8 @@ class ThToolMcpTest {
             List<McpSchema.Tool> tools = client.listTools().tools();
             assertThat(tools).extracting(McpSchema.Tool::name).containsExactly("draw_formula", "draw_plot", "compare_data");
 
-            McpSchema.CallToolResult formula = client.callTool(new McpSchema.CallToolRequest("draw_formula",
-                Map.of("latex", "\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}")));
+            McpSchema.CallToolResult formula = call(client, "draw_formula",
+                Map.of("latex", "\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}"));
             assertThat(formula.isError()).isFalse();
             assertPng(formula.content().get(0));
             String text = ((McpSchema.TextContent) formula.content().get(1)).text();
@@ -64,20 +64,20 @@ class ThToolMcpTest {
             Path svg = Path.of(text.replaceAll("(?s).*saved as (.*\\.svg)\\..*", "$1"));
             assertThat(svg).exists().startsWith(dir.resolve("svg").toAbsolutePath());
 
-            McpSchema.CallToolResult plot = client.callTool(new McpSchema.CallToolRequest("draw_plot",
+            McpSchema.CallToolResult plot = call(client, "draw_plot",
                 Map.of("plot", Map.of("title", "y = x^2 - 2x - 3", "functions", List.of(Map.of("f", "x^2 - 2x - 3")),
-                    "markIntercepts", true, "markExtrema", true))));
+                    "markIntercepts", true, "markExtrema", true)));
             assertThat(plot.isError()).isFalse();
             assertPng(plot.content().get(0));
 
-            McpSchema.CallToolResult diff = client.callTool(new McpSchema.CallToolRequest("compare_data", Map.of(
+            McpSchema.CallToolResult diff = call(client, "compare_data", Map.of(
                 "before", "{\"users\": [{\"id\": 7, \"name\": \"Ann\"}, {\"id\": 8, \"name\": \"Bob\"}]}",
                 "after", "users:\n- id: 8\n  name: Bob\n- id: 7\n  name: Anna\n",
-                "match_by", List.of("$.users=id"))));
+                "match_by", List.of("$.users=id")));
             assertThat(((McpSchema.TextContent) diff.content().get(0)).text())
                 .isEqualTo("0 added, 0 removed, 1 changed:\n~ $.users[?(@.id == 7)].name: \"Ann\" -> \"Anna\"");
 
-            McpSchema.CallToolResult bad = client.callTool(new McpSchema.CallToolRequest("draw_formula", Map.of()));
+            McpSchema.CallToolResult bad = call(client, "draw_formula", Map.of());
             assertThat(bad.isError()).isTrue();
             assertThat(((McpSchema.TextContent) bad.content().get(0)).text()).isEqualTo("the argument \"latex\" is missing");
         }
@@ -95,6 +95,10 @@ class ThToolMcpTest {
             var result = client.tool("compare_data").arguments(Map.of("before", "{\"a\": 1}", "after", "{\"a\": 2}")).call();
             assertThat(result.toString()).contains("~ $.a: 1 -> 2");
         }
+    }
+
+    private static McpSchema.CallToolResult call(McpSyncClient client, String name, Map<String, Object> arguments) {
+        return client.callTool(McpSchema.CallToolRequest.builder(name).arguments(arguments).build());
     }
 
     private static void assertPng(McpSchema.Content content) {
