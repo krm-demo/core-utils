@@ -88,29 +88,6 @@ public class GitHelperTest {
         Map<String, List<CommitInfo>> commitsByCommiterName =
             sortedMap(gitLog.commitsList().stream().collect(
                 Collectors.groupingBy(CommitInfo::getCommitterName)));
-        System.out.println("--------------  GitLogInfo by 'committerName' : ----------------");
-        System.out.println("- total commits count: " + gitLog.commitsList().size() + "; ");
-        System.out.println("- total committers count: " + commitsByCommiterName.size() + "; ");
-        System.out.println("- all committers' names --> " + commitsByCommiterName.keySet() + "; ");
-        for (String committerName : commitsByCommiterName.keySet()) {
-            List<CommitInfo> commits = commitsByCommiterName.get(committerName);
-            CommitInfo firstCommit = commits.getLast();  // git-log has reversed chronological order (the last is the first)
-            CommitInfo lastCommit = commits.getFirst();  // git-log has reversed chronological order (the first is the last)
-            System.out.printf("--** commiterName = '%s', commiterEmail = '%s', commitsCount = %d;%n",
-                committerName, firstCommit.getCommitterEmail(), commits.size());
-            System.out.println("-->  firstCommit parts --> " + gitLog.linkedParts(firstCommit));
-            System.out.printf( "--   firstCommit ID = '%s';%n", firstCommit.commitID);
-            System.out.printf( "--   firstCommit msg = '%s';%n", firstCommit.getMessageShort());
-            if (firstCommit.hasVersionTag()) {
-                System.out.printf("--<  firstCommit VersionTag is '%s';%n", firstCommit.getVersionTag());
-            }
-            System.out.println("-->  lastCommit parts --> " + gitLog.linkedParts(lastCommit));
-            System.out.printf( "--   lastCommit ID = '%s';%n", lastCommit.commitID);
-            System.out.printf( "--   lastCommit msg = '%s';%n", lastCommit.getMessageShort());
-            if (lastCommit.hasVersionTag()) {
-                System.out.printf("--<  lastCommit VersionTag is '%s';%n", lastCommit.getVersionTag());
-            }
-        }
 
         Map<Boolean, List<CommitInfo>> commitsByTechnical =
             gitLog.commitsList().stream().collect(
@@ -118,8 +95,6 @@ public class GitHelperTest {
         int countWorking = commitsByTechnical.get(Boolean.FALSE).size();
         int countTechnical = commitsByTechnical.get(Boolean.TRUE).size();
         assertThat(countWorking + countTechnical).isEqualTo(gitLog.commitsList().size());
-        System.out.println("countWorking = " + countWorking);
-        System.out.println("countTechnical = " + countTechnical);
 
         // none in a shallow clone, or in a fork without the release bot
         List<CommitInfo> technicalCommits = commitsByCommiterName.getOrDefault(CommitInfo.TECH_COMMITTER_NAME, List.of());

@@ -10,7 +10,7 @@
     - the introduction and every section after the modules are README.md itself, through md.file(...): the same
       badges, words and pictures (relative links go to GitHub, links into /main/ stay on this site);
     - the modules are those of settings.gradle.kts, in its order, that have <module>/build/pages in this build: tests and coverage from badges/tests.json and coverage.json (the
-      same files the shields.io badges read), the description from the module's build.gradle.kts;
+      same files the shields.io badges read), the demo tests from badges/demo.json (linked to the demo page when there is one), the description from the module's build.gradle.kts;
     - a demo is listed only when its folder is on the site (page.site).
   page: {"sha": "<commit>", "site": "<the site folder>", "local": true|false}
 */-->
@@ -79,7 +79,7 @@
 
     h2 { font-size: 1.55rem; margin: 2.6rem 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
     h2 small { font-size: 0.9rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 0.9rem; }
     .card { border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; background: var(--bg); display: flex; flex-direction: column; gap: 0.45rem; }
     .card:hover { border-color: color-mix(in srgb, var(--link) 50%, var(--line)); }
     .card h3 { margin: 0; font: 600 1rem var(--mono); }
@@ -198,6 +198,7 @@
       <div class="card" th:each="m : ${modules}" th:if="${files.exists(m + '/build/pages/badges/tests.json')}"
            th:with="tj=${files.json(m + '/build/pages/badges/tests.json')},
                     cj=${files.exists(m + '/build/pages/badges/coverage.json') ? files.json(m + '/build/pages/badges/coverage.json') : null},
+                    dj=${files.exists(m + '/build/pages/badges/demo.json') ? files.json(m + '/build/pages/badges/demo.json') : null},
                     gradleKts=${files.exists(m + '/build.gradle.kts') ? files.text(m + '/build.gradle.kts') : ''},
                     desc=${gradleKts.replaceAll('(?s)^.*?\ndescription = &quot;([^&quot;]*)&quot;.*$', '$1')}">
         <h3><a th:href="${repo + '/tree/main/' + m}" th:text="${m}" href="#">core-utils</a></h3>
@@ -205,6 +206,7 @@
         <div class="stats">
           <a class="pill" th:href="${m + '/tests/'}" href="#" th:style="${'--c: ' + (tj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + tj.color : tj.color)}"><b>tests</b><span th:text="${tj.message}">123 passed</span></a>
           <a class="pill" th:if="${cj != null}" th:href="${m + '/coverage/'}" href="#" th:style="${'--c: ' + (cj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + cj.color : cj.color)}"><b>coverage</b><span th:text="${cj.message}">87%</span></a>
+          <a class="pill" th:if="${dj != null and dj.message.matches('[1-9][0-9]*')}" th:href="${m + (files.exists(m + '/build/pages/demo/index.html') ? '/demo/' : '/tests/')}" href="#" th:style="${'--c: ' + (dj.color.matches('[0-9a-fA-F]{3,6}') ? '#' + dj.color : dj.color)}"><b>demo</b><span th:text="${dj.message + (dj.message.matches('1') ? ' test' : ' tests')}">82 tests</span></a>
         </div>
         <div class="links">
           <a th:href="${m + '/tests/'}" href="#">tests</a>

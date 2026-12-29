@@ -1,5 +1,6 @@
 package org.krmdemo.thtool;
 
+import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.krmdemo.core.dump.CuAnsi;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * each {@code .cast} is rendered the way {@code th-tool record} does it, into {@code build/examples/record}, and the
  * committed pictures and pages next to the {@code .cast} must be exactly that, so the example never goes stale.
  * After a change of the renderer: {@code cp build/examples/record/* examples/th-tool/record/}.
+ * Its demo page: {@code gallery/index.html#recordings}, linked from the test report.
  */
 class RecordExampleTest {
 
@@ -52,7 +54,8 @@ class RecordExampleTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"git-log", "gradle-build", "ls-color"})
-    void recordingRendersAndStaysInSync(String name) throws Exception {
+    void recordingRendersAndStaysInSync(String name, TestReporter reporter) throws Exception {
+        reporter.publishEntry("demo page", "gallery/index.html#recordings");
         CuAnsi ansi = CuAnsi.cast(Files.readString(RECORD.resolve(name + ".cast"), StandardCharsets.UTF_8));
         assertThat(ansi.skin()).isEqualTo(TerminalSkin.MACOS);     // the window was kept in the recording
         for (Path file : render(name)) {
