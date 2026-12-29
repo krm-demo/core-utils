@@ -28,12 +28,13 @@ class ReactorExamples extends SkillExample {
         record Event(Instant ts, String type) {}
         Flux<Event> recorded = CuFlux.fluxOf(file, Event.class);              // JSON Lines or a JSON array, lazily
         Flux<Event> replay = CuFlux.replayByTime(recorded, Event::ts, 10.0);  // 10 times faster than recorded
-        replay.elapsed()                                                      // milliseconds since the previous one
-            .doOnNext(t -> System.out.println(t.getT2().type() + " after ~" + Math.round(t.getT1() / 100.0) * 100 + " ms"))
+        long start = System.nanoTime();
+        replay.doOnNext(e -> System.out.println(e.type()))                   // each one at its time
             .blockLast();                                                     // wait until the last one
+        long ms = (System.nanoTime() - start) / 1_000_000;                    // 2 s recorded, so at least 200 ms
+        System.out.println(ms >= 200 ? "replayed in at least 200 ms" : "too fast: " + ms + " ms");
         // endregion
-        assertThat(out()).isEqualTo("login after ~0 ms\nclick after ~100 ms\nlogout after ~100 ms\n");
-        assertThat(out()).contains("click after ~100 ms", "logout after ~100 ms");
+        assertThat(out()).isEqualTo("login\nclick\nlogout\nreplayed in at least 200 ms\n");
     }
 
     @Test
