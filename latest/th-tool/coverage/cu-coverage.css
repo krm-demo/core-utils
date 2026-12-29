@@ -1,49 +1,172 @@
 /* the coverage report of cu-reports (org.krmdemo.badges.report.CoverageReportPage): one look, light */
 :root { color-scheme: only light;
   --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
-  --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
+  --cov: #2da44e; --miss: #cf222e; --fc: #eefbf1; --pc: #fff7dd; --nc: #ffeceb; --brk: #9a6700;
+  --hover: #f3f6f9; --sel: #ddf4ff; --row: 1.9em; }
 body { margin: 0; background: var(--bg); color: var(--fg);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
-.cu-report { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
-h1 { font-size: 1.6em; margin: .4em 0 .4em; } h2 { font-size: 1.2em; margin: 1.6em 0 .4em; }
-h3 { font-size: 1.05em; margin: 0 0 .4em; } h3 small { color: var(--mute); font-weight: normal; }
+.cu-report { max-width: 1800px; margin: 0 auto; padding: 12px 20px 20px; overflow-wrap: anywhere; }
+h1 { font-size: 1.5em; margin: .2em 0 .4em; } h2 { font-size: 1.05em; margin: 1.2em 0 .4em; }
 a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
-.cu-totals { display: flex; flex-wrap: wrap; gap: 12px; }
-.cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.cu-totals { display: flex; flex-wrap: wrap; gap: 10px; }
+.cu-total { flex: 1 1 130px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-width: 0; }
 .cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
-.cu-pct { font-size: 1.5em; font-weight: 600; }
+.cu-pct { font-size: 1.4em; font-weight: 600; }
 .cu-total .cu-bar { display: block; width: 100%; margin: 4px 0; }
-.cu-bar { display: inline-block; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
-  background: var(--cov); vertical-align: middle; }
-.cu-opts { margin: 14px 0 4px; }
-.cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+.cu-bar { display: inline-block; height: 8px; border-radius: 4px; overflow: hidden; background: var(--cov);
+  vertical-align: middle; flex: none; }
+.cu-opts { margin: 12px 0 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cu-opts label { display: inline-block; padding: 2px 12px; border: 1px solid var(--line);
   border-radius: 14px; cursor: pointer; user-select: none; }
-#cu-every-source:checked ~ main label[for="cu-every-source"],
-#cu-only-missed:checked ~ main label[for="cu-only-missed"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-#cu-every-source:focus-visible ~ main label[for="cu-every-source"],
-#cu-only-missed:focus-visible ~ main label[for="cu-only-missed"] { outline: 2px solid var(--link); }
-#cu-only-missed:checked ~ main tr.cu-complete { display: none; }
+.cu-opts .cu-opt-all { display: none; }
+#cu-every-source:checked ~ main label[for="cu-every-source"], #cu-only-missed:checked ~ main label[for="cu-only-missed"],
+#cu-all-open:checked ~ main label[for="cu-all-open"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#cu-every-source:focus-visible ~ main label[for="cu-every-source"], #cu-only-missed:focus-visible ~ main label[for="cu-only-missed"],
+#cu-all-open:focus-visible ~ main label[for="cu-all-open"] { outline: 2px solid var(--link); }
+#cu-only-missed:checked ~ main .cu-complete { display: none; }
 .cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
-.cu-key { margin-left: 10px; }
-.fc { background: var(--fc); } .pc { background: var(--pc); } .nc { background: var(--nc); }
-.cu-table { border-collapse: collapse; width: 100%; font-size: .92em; }
-.cu-table th, .cu-table td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.cu-table th:first-child, .cu-table td:first-child { text-align: left; white-space: normal; }
-.cu-table th { color: var(--mute); font-weight: 600; }
-.cu-num { display: inline-block; min-width: 3.2em; } .cu-bar + .cu-num { margin-left: 6px; }
+.cu-key { margin-left: 6px; }
+.cu-key .fc { background: #dafbe1; } .cu-key .pc { background: #fff1c2; } .cu-key .nc { background: #ffd8d3; }
 .cu-missed { color: var(--miss); }
-.cu-src { border-top: 1px solid var(--line); padding: 8px 0; }
-.cu-code-box { display: none; }
-.cu-src:target .cu-code-box, .cu-src:has(:target) .cu-code-box,
-#cu-every-source:checked ~ main .cu-code-box { display: block; }
-.cu-src:target, .cu-src:has(:target) { scroll-margin-top: 8px; }
-.cu-methods { font-size: .9em; margin: 4px 0; }
-pre.cu-code { counter-reset: ln; background: var(--box); border: 1px solid var(--line); border-radius: 6px;
-  padding: 6px 0; overflow: auto; margin: 4px 0; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; }
-pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: 1em;
-  text-align: right; color: var(--mute); user-select: none; }
+
+/* the tree */
+.cu-split { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+.cu-tree { min-width: 0; font-size: .92em; padding-bottom: 12px; }
+.cu-row { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em 4.4em 4.6em;
+  align-items: center; column-gap: 6px; min-height: var(--row); padding-right: 6px; border-radius: 4px; }
+.cu-row::before { content: ""; color: var(--mute); font-size: .8em; text-align: center; }
+summary.cu-row { cursor: pointer; list-style: none; }
+summary.cu-row::-webkit-details-marker { display: none; }
+summary.cu-row::before { content: "▸"; }
+details[open] > summary.cu-row::before { content: "▾"; }
+.cu-row:hover { background: var(--hover); }
+summary.cu-row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.cu-th { position: sticky; top: 0; z-index: 2; background: var(--bg); color: var(--mute); font-weight: 600;
+  font-size: .85em; line-height: 1.2; border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 4px; }
+.cu-th:hover { background: var(--bg); }
+.cu-th .cu-c { white-space: normal; overflow-wrap: normal; }
+.cu-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
+.cu-label-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+span.cu-name { color: var(--fg); }
+.cu-i { flex: none; fill: #8c959f; }
+.cu-root > summary .cu-i { fill: #8250df; } .cu-dir > summary .cu-i { fill: #54aeff; }
+.cu-file > summary .cu-i { fill: #8c959f; } .cu-cls > summary .cu-i { fill: #bf8700; } .cu-m .cu-i { fill: #a475f9; }
+.cu-root > summary { font-weight: 600; }
+.cu-c { display: flex; justify-content: flex-end; align-items: center; gap: 5px; white-space: nowrap;
+  min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.cu-n { white-space: nowrap; flex: none; }
+.cu-pc { display: inline-block; min-width: 3.1em; padding: 0 4px; border-radius: 3px; font-weight: 600; text-align: right; }
+.r-good { background: #4c1; } .r-acceptable { background: #a3c51c; } .r-medium { background: #dfb317; }
+.r-low { background: #e05d44; } .r-unknown { background: #9f9f9f; }
+.cu-zero, .cu-none { color: var(--mute); }
+.cu-kids { margin-left: .5em; padding-left: .45em; border-left: 1px solid var(--line); }
+.cu-anchor { display: none; }
+.cu-node:target > summary { box-shadow: inset 0 0 0 2px var(--link); }
+.cu-node, .cu-src > header, pre.cu-code > span { scroll-margin-top: 3em; }
+@supports selector(::details-content) {
+  .cu-opts .cu-opt-all { display: inline-block; }
+  #cu-all-open:checked ~ main details.cu-dir::details-content { content-visibility: visible; display: block; }
+  #cu-all-open:checked ~ main details.cu-dir > summary.cu-row::before { content: "▾"; }
+}
+
+/* the panel */
+.cu-panel { min-width: 0; }
+.cu-start { padding: 10px 4px 16px; }
+.cu-ring-box { display: flex; align-items: center; gap: 14px; }
+.cu-ring { flex: none; }
+.cu-worst { padding-left: 1.6em; margin: 0; } .cu-worst li { margin: 2px 0; }
+.cu-src { display: none; }
+.cu-src:target, .cu-src:has(:target), #cu-every-source:checked ~ main .cu-src { display: block; }
+.cu-panel:has(.cu-src:target, .cu-src :target) > .cu-start { display: none; }
+.cu-src-head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 4px 6px;
+  border-bottom: 1px solid var(--line); }
+.cu-src-head small { color: var(--mute); }
+.cu-back { margin-right: 6px; white-space: nowrap; }
+.cu-methods { font-size: .88em; margin: 4px 0 0; }
+.cu-code-box { display: grid; grid-template-columns: minmax(0, 1fr) 10px; gap: 4px; margin: 6px 0 12px; }
+.cu-strip { position: sticky; top: 7em; width: 10px; height: calc(100vh - 9em); max-height: 100%;
+  background: var(--box); border: 1px solid var(--line); border-radius: 3px; box-sizing: border-box; }
+pre.cu-code { counter-reset: ln; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 0; overflow: auto; margin: 0; overflow-wrap: normal;
+  font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; width: max-content; min-width: 100%; box-sizing: border-box; }
+pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: .8em; margin-right: .6em;
+  text-align: right; color: var(--mute); user-select: none; border-right: 3px solid transparent; }
+pre.cu-code > span.fc { background: var(--fc); } pre.cu-code > span.fc::before { border-right-color: var(--cov); }
+pre.cu-code > span.pc { background: var(--pc); } pre.cu-code > span.pc::before { border-right-color: #d4a72c; }
+pre.cu-code > span.nc { background: var(--nc); } pre.cu-code > span.nc::before { border-right-color: var(--miss); }
 pre.cu-code > span[data-br]::after { content: "  ◆ " attr(data-br); color: var(--brk); font-style: italic; }
 pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); font-style: normal; }
 pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
+.cu-next { margin-left: 1.5em; font-size: .9em; user-select: none; }
+
+/* from 900 pixels: side by side, each as high as the window, the border can be dragged */
+@media (min-width: 900px) {
+  .cu-split { grid-template-columns: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
+  .cu-tree { width: 46vw; min-width: 340px; max-width: 75vw; overflow: auto; resize: horizontal;
+    border-right: 1px solid var(--line); padding-right: 4px; }
+  .cu-panel { overflow: auto; padding-left: 14px; }
+  .cu-back { display: none; }
+}
+/* a narrow desktop: the tree is narrow too, so its rows keep the bar and the percents only */
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .cu-row { grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em; }
+  .cu-ln, .cu-mt { display: none; }
+}
+/* a phone: the tree fills the width with name, bar and percent; an open source covers the screen */
+@media (max-width: 899.98px) {
+  .cu-report { padding: 10px 10px 16px; }
+  h1 { font-size: 1.25em; }
+  .cu-row { grid-template-columns: 1em minmax(0, 1fr) 7.6em; }
+  .cu-br, .cu-ln, .cu-mt { display: none; }
+  .cu-kids { margin-left: .35em; padding-left: .3em; }
+  .cu-panel:has(.cu-src:target, .cu-src :target) { position: fixed; inset: 0; z-index: 10; overflow: auto;
+    background: var(--bg); padding: 0 8px; }
+  .cu-strip { display: none; } .cu-code-box { grid-template-columns: minmax(0, 1fr); }
+  .cu-src-head { position: static; }
+  pre.cu-code > span::before { width: 3em; }
+}
+/* the row of the open file */
+main:has([id="f-org/krmdemo/thtool/SvgSource.java"]:target, [id="f-org/krmdemo/thtool/SvgSource.java"] :target) [id="t-org/krmdemo/thtool/SvgSource.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolClipboard.java"]:target, [id="f-org/krmdemo/thtool/ThToolClipboard.java"] :target) [id="t-org/krmdemo/thtool/ThToolClipboard.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolData.java"]:target, [id="f-org/krmdemo/thtool/ThToolData.java"] :target) [id="t-org/krmdemo/thtool/ThToolData.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolErrors.java"]:target, [id="f-org/krmdemo/thtool/ThToolErrors.java"] :target) [id="t-org/krmdemo/thtool/ThToolErrors.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolExamples.java"]:target, [id="f-org/krmdemo/thtool/ThToolExamples.java"] :target) [id="t-org/krmdemo/thtool/ThToolExamples.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolException.java"]:target, [id="f-org/krmdemo/thtool/ThToolException.java"] :target) [id="t-org/krmdemo/thtool/ThToolException.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolHelp.java"]:target, [id="f-org/krmdemo/thtool/ThToolHelp.java"] :target) [id="t-org/krmdemo/thtool/ThToolHelp.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThToolTerminal.java"]:target, [id="f-org/krmdemo/thtool/ThToolTerminal.java"] :target) [id="t-org/krmdemo/thtool/ThToolTerminal.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafTool.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafTool.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafTool.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolAnsi.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolAnsi.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolAnsi.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolBanner.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolBanner.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolBanner.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolCtx.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolCtx.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolCtx.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolDiff.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolDiff.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolDiff.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolEval.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolEval.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolEval.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolExample.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolExample.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolExample.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolProc.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolProc.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolProc.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolProcDir.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolProcDir.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolProcDir.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolRecord.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolRecord.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolRecord.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolReplay.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolReplay.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolReplay.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuException.java"]:target, [id="f-org/krmdemo/thtool/cu/CuException.java"] :target) [id="t-org/krmdemo/thtool/cu/CuException.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuMemberAccess.java"]:target, [id="f-org/krmdemo/thtool/cu/CuMemberAccess.java"] :target) [id="t-org/krmdemo/thtool/cu/CuMemberAccess.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuNamespace.java"]:target, [id="f-org/krmdemo/thtool/cu/CuNamespace.java"] :target) [id="t-org/krmdemo/thtool/cu/CuNamespace.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuOgnl.java"]:target, [id="f-org/krmdemo/thtool/cu/CuOgnl.java"] :target) [id="t-org/krmdemo/thtool/cu/CuOgnl.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuRegistry.java"]:target, [id="f-org/krmdemo/thtool/cu/CuRegistry.java"] :target) [id="t-org/krmdemo/thtool/cu/CuRegistry.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuRuntime.java"]:target, [id="f-org/krmdemo/thtool/cu/CuRuntime.java"] :target) [id="t-org/krmdemo/thtool/cu/CuRuntime.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/cu/CuScope.java"]:target, [id="f-org/krmdemo/thtool/cu/CuScope.java"] :target) [id="t-org/krmdemo/thtool/cu/CuScope.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/BadgesHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/BadgesHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/BadgesHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/CatalogHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/CatalogHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/CatalogHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/CommitGroupMajor.java"]:target, [id="f-org/krmdemo/thtool/helpers/CommitGroupMajor.java"] :target) [id="t-org/krmdemo/thtool/helpers/CommitGroupMajor.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/CommitGroupMinor.java"]:target, [id="f-org/krmdemo/thtool/helpers/CommitGroupMinor.java"] :target) [id="t-org/krmdemo/thtool/helpers/CommitGroupMinor.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/CommitInfo.java"]:target, [id="f-org/krmdemo/thtool/helpers/CommitInfo.java"] :target) [id="t-org/krmdemo/thtool/helpers/CommitInfo.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/CommitTagInfo.java"]:target, [id="f-org/krmdemo/thtool/helpers/CommitTagInfo.java"] :target) [id="t-org/krmdemo/thtool/helpers/CommitTagInfo.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/CoreUtilsHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/CoreUtilsHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/CoreUtilsHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/FilesHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/FilesHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/FilesHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/GitHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/GitHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/GitHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/GitLogInfo.java"]:target, [id="f-org/krmdemo/thtool/helpers/GitLogInfo.java"] :target) [id="t-org/krmdemo/thtool/helpers/GitLogInfo.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/MarkdownHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/MarkdownHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/MarkdownHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/MavenHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/MavenHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/MavenHelper.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/PathHistory.java"]:target, [id="f-org/krmdemo/thtool/helpers/PathHistory.java"] :target) [id="t-org/krmdemo/thtool/helpers/PathHistory.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/ReleaseCatalog.java"]:target, [id="f-org/krmdemo/thtool/helpers/ReleaseCatalog.java"] :target) [id="t-org/krmdemo/thtool/helpers/ReleaseCatalog.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/VersionTag.java"]:target, [id="f-org/krmdemo/thtool/helpers/VersionTag.java"] :target) [id="t-org/krmdemo/thtool/helpers/VersionTag.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/helpers/ZeroSpaceHelper.java"]:target, [id="f-org/krmdemo/thtool/helpers/ZeroSpaceHelper.java"] :target) [id="t-org/krmdemo/thtool/helpers/ZeroSpaceHelper.java"] > summary { background: var(--sel); }
