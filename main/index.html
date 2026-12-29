@@ -102,9 +102,9 @@
   <a class="krm-page" href="./">build of main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-29 (Tue) 06:06 UTC by GitHub Actions, run 52460667537">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/52460667537">2026-12-29 Tue</a>
-  <span>06:06 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/b32bcf0eadb1aff26717752d0bf6681c5641eddb">b32bcf0e</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-29 (Tue) 06:39 UTC by GitHub Actions, run 52464739420">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/52464739420">2026-12-29 Tue</a>
+  <span>06:39 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/55f685482b425e67c7a84361a30e5e889b4bf0e7">55f68548</a></span></span></span>
 </div></header>
 
 <nav class="top" aria-label="this page and the site"><div class="wrap">
@@ -123,7 +123,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.61-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/b32bcf0eadb1aff26717752d0bf6681c5641eddb">commit b32bcf0e</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/55f685482b425e67c7a84361a30e5e889b4bf0e7">commit 55f68548</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="#install-th-tool">Install th-tool</a>
@@ -342,7 +342,9 @@ jbang io.github.krm-demo:th-tool:21.50-SNAPSHOT --version             # th-tool 
 <tr><td>macOS, Linux with <a href="https://brew.sh">Homebrew</a></td><td><code>brew install krm-demo/native/th-tool</code> (<a href="https://github.com/krm-demo/homebrew-native">krm-demo/homebrew-native</a>)</td></tr>
 <tr><td>Windows with <a href="https://scoop.sh">Scoop</a></td><td><code>scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native</code>, then <code>scoop install krm-demo-native/th-tool</code> (<a href="https://github.com/krm-demo/scoop-native">krm-demo/scoop-native</a>)</td></tr>
 <tr><td>Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023</td><td><code>apt</code> or <code>dnf</code> from <a href="https://github.com/krm-demo/linux-native">krm-demo/linux-native</a></td></tr>
-<tr><td>any Linux or macOS</td><td><code>curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh</code></td></tr>
+<tr><td>any Linux or macOS</td><td><code>curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh</code> (another folder: <code>TH_TOOL_BIN=&lt;folder&gt;</code> before <code>sh</code>)</td></tr>
+<tr><td>Python, with the native binary for this system</td><td><code>pip install th-tool</code> (below)</td></tr>
+<tr><td>Node.js, with the native binary for this system</td><td><code>npm install th-tool</code> (below)</td></tr>
 </tbody>
 </table>
 <p><strong>On the JVM</strong> with <a href="https://www.jbang.dev/">JBang</a>, the same release from Maven Central:</p>
@@ -360,10 +362,11 @@ jbang app install --force th-tool@krm-demo/core-utils  # the command th-tool now
 <p><strong>In a build or a workflow</strong>, with the same command line: the Gradle plugin <code>io.github.krm-demo.th-tool</code>, the Maven
 plugin <code>io.github.krm-demo:th-tool-maven-plugin</code>, and the GitHub Action <code>krm-demo/core-utils/.github/actions/th-tool</code>;
 every example of th-tool in each of these forms: <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md">docs/th-tool-everywhere.md</a>.</p>
-<p><strong>From Python and Jupyter</strong>, the package <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool-python/README.md">th-tool</a> runs the installed th-tool (the native
-binary, or <code>TH_TOOL_BIN</code> set to any executable of th-tool); in Jupyter an SVG result shows as a picture, and
-<code>help(th)</code> documents it all:</p>
-<pre><code class="language-python"># pip install &quot;git+https://github.com/krm-demo/core-utils@&lt;version&gt;#subdirectory=th-tool-python&quot;
+<p><strong>From Python and Jupyter</strong>, the package <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool-python/README.md">th-tool</a> runs th-tool: its wheels bring the native
+binary along (macOS, Linux with glibc 2.34+, Windows x64); elsewhere it runs an installed th-tool, or <code>TH_TOOL_BIN</code>
+set to the path of any executable of th-tool. In Jupyter an SVG result shows as a picture, and <code>help(th)</code> documents
+it all:</p>
+<pre><code class="language-python"># pip install th-tool
 import th_tool as th
 th.eval(&quot;1 + 2 * 3&quot;).text                                   # '7'
 th.eval('cu.latex(&quot;x^2 - 1&quot;).svg()')                        # the formula, as a picture in Jupyter
@@ -372,7 +375,7 @@ th.process(&quot;page.html.th&quot;, output=&quot;page.html&quot;, vars={&quot;i
 </code></pre>
 <p><strong>From Node.js</strong>, the npm package <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool-node/README.md">th-tool</a> does the same, as an ES module or with <code>require</code>,
 with TypeScript types:</p>
-<pre><code class="language-js">// npm install ./core-utils/th-tool-node   (a checkout of a release tag; npm install th-tool once its channel is live)
+<pre><code class="language-js">// npm install th-tool   (with the native binary for this system, as the package @krm-demo/th-tool-&lt;platform&gt;)
 import { evaluate, processTemplate, runSync } from &quot;th-tool&quot;;
 (await evaluate(&quot;1 + 2 * 3&quot;)).text;                                 // '7'
 (await evaluate(&quot;person&quot;, { format: &quot;yaml&quot;, vars: { person: { name: &quot;Ann&quot;, age: 7 } } })).text;
