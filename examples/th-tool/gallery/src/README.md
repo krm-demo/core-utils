@@ -142,7 +142,7 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
 A root in a terminal, with a real bar over everything under it, not only `√(...)`. The same LaTeX as the cards above,
 three more text forms next to the plain text (`cu.latex(f)` gives `[(${cu.latex(gallery.radicals.formulas[1].latex)})]`):
 `.ansi()` lets the terminal draw the bar (SGR 53, even and solid), `.overline()` puts U+0305 COMBINING OVERLINE after
-every character under the root (one line to copy; the font draws the bar), `.twoLine()` draws it as a line of `‾`
+every character under the root (one line to copy; the font draws the bar), `.twoLine()` draws it as a line of `_`
 above (even in any font, in a chat too). The formulas of `radicals` in [`vars/var-gallery.json`](../vars/var-gallery.json),
 through [`src/radicals.svg`](../src/radicals.svg) (`cu.ansi(...)` draws the terminal):
 
@@ -153,8 +153,8 @@ from [`src/radicals.txt`](../src/radicals.txt)):
 
 <th:block th:with="R=${gallery.radicals}">```text
 <th:block th:each="f : ${R.formulas}">[(${cu.latex(f.latex).twoLine()})]
-</th:block>
-h = [(${R.h})] m, g = [(${R.g})] m/s²: t = [(${#numbers.formatDecimal(cu.Math.sqrt(2 * R.h / R.g), 1, 'NONE', 2, 'POINT')})] s, v = [(${#numbers.formatDecimal(cu.Math.sqrt(2 * R.g * R.h), 1, 'NONE', 2, 'POINT')})] m/s
+
+</th:block>h = [(${R.h})] m, g = [(${R.g})] m/s²: t = [(${#numbers.formatDecimal(cu.Math.sqrt(2 * R.h / R.g), 1, 'NONE', 2, 'POINT')})] s, v = [(${#numbers.formatDecimal(cu.Math.sqrt(2 * R.g * R.h), 1, 'NONE', 2, 'POINT')})] m/s
 ```</th:block>
 
 How do your font and your terminal draw it? The test card [`radicals-test-card.txt`](radicals-test-card.txt) has one

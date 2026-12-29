@@ -119,7 +119,7 @@ part of the text and drawn by the font:
 
 SGR is for a terminal: one solid line, and the text stays clean for `grep` and copying. Combining characters are for
 text pasted elsewhere: the line travels with the text, but its height and the gaps between letters depend on the
-font. The bar of a root in a formula uses both, and a third way, a line of `‾` above: see
+font. The bar of a root in a formula uses both, and a third way, a line of `_` above: see
 [A real radical in the terminal](th-tool.md#a-real-radical-in-the-terminal) (`cu.latex(f).ansi()`, `.overline()`,
 `.twoLine()`).
 

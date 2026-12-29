@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * A root in the text forms of a formula: {@link LaTeX#plain()} (no bar, unchanged), {@link LaTeX#overline()} (U+0305),
- * {@link LaTeX#ansi()} (SGR 53) and {@link LaTeX#twoLine()} (a line of {@code ‾} above), all from one renderer.
+ * {@link LaTeX#ansi()} (SGR 53) and {@link LaTeX#twoLine()} (a line of {@code _} above), all from one renderer.
  */
 class LaTeXRadicalsTest {
 
@@ -17,7 +17,7 @@ class LaTeXRadicalsTest {
 
     /** the text of {@link LaTeX#plain()} once the bars of every form are taken away (and the parentheses of plain) */
     static String symbols(String text) {
-        return text.replace("̅", "").replaceAll("\u001B\\[[0-9;]*m", "").replaceAll("(?m)^[‾ ]*\n", "");
+        return text.replace("̅", "").replaceAll("\u001B\\[[0-9;]*m", "").replaceAll("(?m)^[_ ]*\n", "");
     }
 
     @ParameterizedTest(name = "{0}")
@@ -48,21 +48,21 @@ class LaTeXRadicalsTest {
     @Test
     void twoLine_barOverTheRadicandOnly() {
         assertThat(LaTeX.of("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}").twoLine()).isEqualTo("""
-                       ‾‾‾‾‾‾‾‾
+                       ________
             x = (−b ± √b² − 4ac)/2a""");
         assertThat(LaTeX.of("\\varphi = \\frac{1 + \\sqrt{5}}{2}").twoLine()).isEqualTo("""
-                      ‾
+                      _
             φ = (1 + √5)/2""");
         assertThat(LaTeX.of("t = \\sqrt{\\frac{2h}{g}}").twoLine()).isEqualTo("""
-                 ‾‾‾‾
+                 ____
             t = √2h/g""");
         // two roots side by side: two bars on one line
         assertThat(LaTeX.of("\\sqrt{a} + \\sqrt{bc}").twoLine()).isEqualTo("""
-             ‾    ‾‾
+             _    __
             √a + √bc""");
         // nested: the outer bar only (it covers the inner root)
         assertThat(LaTeX.of("\\sqrt{1 + \\sqrt{x}}").twoLine()).isEqualTo("""
-             ‾‾‾‾‾‾
+             ______
             √1 + √x""");
         // no root: one line, as the other forms
         assertThat(LaTeX.of("y = x^2").twoLine()).isEqualTo("y = x²");
@@ -72,9 +72,9 @@ class LaTeXRadicalsTest {
     void twoLine_countsTerminalCells() {
         // a wide character takes two cells, a combining mark none
         assertThat(LaTeX.of("\\sqrt{中x} + y").twoLine()).isEqualTo("""
-             ‾‾‾
+             ___
             √中x + y""");
-        assertThat(LaTeX.of("\\text{e\u0301} \\sqrt{x}").twoLine()).isEqualTo("   ‾\ne\u0301 √x");
+        assertThat(LaTeX.of("\\text{e\u0301} \\sqrt{x}").twoLine()).isEqualTo("   _\ne\u0301 √x");
         assertThat(SvgText.cellWidth(0x0305)).as("COMBINING OVERLINE").isZero();
         assertThat(SvgText.cellWidth(0x203E)).as("OVERLINE").isEqualTo(1);
         assertThat(SvgText.cellWidth("√1̅ ̅+̅ ̅x̅²̅")).isEqualTo(7);
@@ -99,7 +99,7 @@ class LaTeXRadicalsTest {
         LaTeX colored = LaTeX.of("\\sqrt{\\color{C1}{x}}");
         assertThat(colored.plain()).isEqualTo("√x");
         assertThat(colored.overline()).isEqualTo("√x̅");
-        assertThat(colored.twoLine()).isEqualTo(" ‾\n√x");
+        assertThat(colored.twoLine()).isEqualTo(" _\n√x");
     }
 
     @Test
