@@ -161,7 +161,8 @@ final class McpServer {
         ObjectNode plotProps = JSON.objectNode();
         plotProps.set("plot", JSON.objectNode().put("type", "object").put("description",
             "{\"title\": \"y = x^2 - 2x - 3\", \"x\": [-3, 5], \"functions\": [{\"f\": \"x^2 - 2x - 3\"}], "
-                + "\"markIntercepts\": true, \"markExtrema\": true}; also \"y\", \"labels\", \"points\": "
+                + "\"markIntercepts\": true, \"markExtrema\": true}. By default the picture frames the roots and "
+                + "extrema; give \"y\": [-5, 13] when the whole curve must show. Also \"labels\", \"points\": "
                 + "[{\"data\": [[0, 1], [1, 2]], \"label\": \"measured\"}], \"marks\": [{\"x\": 1, \"y\": -4, "
                 + "\"label\": \"vertex\"}]. Functions as people write them: sin(x)/x, e^(-x^2/2). Labels take LaTeX."));
         tools.add(tool("draw_plot", "Draw a plot",
