@@ -930,7 +930,11 @@ public final class CoverageReportPage {
           .cu-row { grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em; }
           .cu-tree { --cu-numbers: calc(12.8em + 18px); }
           .cu-ln, .cu-mt { display: none; }
+        }
+        /* below 1280 pixels the header of the right pane keeps the percents and the bars, not the counts */
+        @media (max-width: 1279.98px) {
           .cu-mini-of { display: none; }
+          .cu-mini { white-space: normal; flex-wrap: wrap; }
         }
         /* a phone: the tree fills the width with name, bar and percent; an open source covers the screen */
         @media (max-width: 899.98px) {
