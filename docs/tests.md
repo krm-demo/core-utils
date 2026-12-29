@@ -29,6 +29,12 @@ them all, like `82 demo tests · 279 regular · 2 demo pages`, and the button `d
 The demo pages are listed at the top and linked from their tests. Two things get a mark when they don't fit: a demo
 test that published nothing, and a test without the tag that published files (a paperclip with their number).
 
+**Pictures and demo pages are found from the output**, whatever the tags. A test that published pictures gets a teal
+edge and a picture mark with their number; a test that names a demo page gets an orange edge and a page mark that is
+the link. A class shows the same marks with the number of such tests, the buttons `pictures` and `demo page` show only
+those tests, and a short legend under the buttons says what each mark means. Every mark has an icon and a word or a
+number, so the color is never the only sign. The paperclip now counts only the files that are not pictures.
+
 **Where the pages are** is something only the build knows. The test knows the page, so the report is given the base
 address: `--demo-base ../../` on the command line (`demoBase` in the Gradle and Maven plugins). It takes only
 `http(s)` and relative addresses. Without it, a relative page stays text. A run that has a page of its own, like the

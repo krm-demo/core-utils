@@ -167,7 +167,7 @@ class CuReportsPluginTest {
             // the demo test is counted and marked, and its page is a link under demoBase
             .contains("<p class=\"cu-kinds\">1 demo test · 3 regular · 1 demo page</p>")
             .contains("<label for=\"cu-show-demo\">demo 1</label>")
-            .contains("<a class=\"cu-page\" href=\"../../site/plots/index.html\">demo page</a>");
+            .contains("<a class=\"cu-page\" href=\"../../site/plots/index.html\">").contains(" demo page</a>");
         assertThat(projectDir.resolve("build/reports/cu-tests/cu-tests.css")).exists();
     }
 }

@@ -151,10 +151,29 @@ public record TestRun(String name, Path dir, Map<String, String> system, List<It
             return attachments.stream().filter(Attachment::image).findFirst();
         }
 
+        /** @return the pictures it published itself: the files a browser shows, whatever the tags */
+        public long images() {
+            return attachments.stream().filter(Attachment::image).count();
+        }
+
+        /** @return the tests in it (itself when it is one) that published a picture, whatever the tags */
+        public long pictureTests() {
+            long count = test && images() > 0 ? 1 : 0;
+            for (Item child : children) {
+                count += child.pictureTests();
+            }
+            return count;
+        }
+
+        /** @return the demo page it names itself (the entry {@value TestRun#DEMO_PAGE}), or empty */
+        public String demoPage() {
+            return entries.getOrDefault(DEMO_PAGE, "").strip();
+        }
+
         /** @return the demo pages it or a test in it names (the entry {@value TestRun#DEMO_PAGE}), with the tests */
         public List<Map.Entry<String, Item>> demoPages() {
             List<Map.Entry<String, Item>> pages = new ArrayList<>();
-            String page = entries.getOrDefault(DEMO_PAGE, "").strip();
+            String page = demoPage();
             if (!page.isEmpty()) {
                 pages.add(Map.entry(page, this));
             }

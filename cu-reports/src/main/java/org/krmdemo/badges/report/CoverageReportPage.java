@@ -32,6 +32,8 @@ import static org.krmdemo.badges.report.TestReportPage.esc;
  *     <li>on the left a tree that opens and closes: the module, its folders (a chain of folders without files in
  *     one row, like {@code org.krmdemo.core}), files, classes (when a file has several) and methods, each row with
  *     a bar and the percent of instructions, the percent of branches, missed lines and missed methods;</li>
+ *     <li>a package row is tinted with a bold name, a file or class row stays white, a method row is lighter; each
+ *     kind has its own icon too, so the color is never the only sign;</li>
  *     <li>on the right the source of the file in the address ({@code #f-path/Name.java}, a line
  *     {@code #f-path/Name.java-L5}), its lines colored as covered, partly covered and not covered, the branches of
  *     a line written at its end, each missed block linked to the next one, and a strip that shows where they are;
@@ -144,7 +146,7 @@ public final class CoverageReportPage {
             .append("<label for=\"cu-every-source\">every source</label>")
             .append("<label for=\"cu-all-open\" class=\"cu-opt-all\">all folders</label>")
             .append("<span class=\"cu-key\"><span class=\"fc\">covered</span> <span class=\"pc\">partly</span> ")
-            .append("<span class=\"nc\">not covered</span></span></nav>\n</header>\n");
+            .append("<span class=\"nc\">not covered</span> <span class=\"cu-k-pkg\">package</span></span></nav>\n</header>\n");
 
         sb.append("<div class=\"cu-split\">\n<nav class=\"cu-tree\" aria-label=\"folders and files\">\n")
             .append("<div class=\"cu-row cu-th\"><span class=\"cu-name\">name</span>")
@@ -627,7 +629,8 @@ public final class CoverageReportPage {
         :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
           --cov: #2da44e; --miss: #cf222e; --fc: #eefbf1; --pc: #fff7dd; --nc: #ffeceb; --brk: #9a6700;
-          --hover: #f3f6f9; --sel: #ddf4ff; --row: 1.9em; }
+          --hover: #f3f6f9; --sel: #ddf4ff; --row: 1.9em;
+          --pkg: #eef3f9; --pkg-hover: #e1eaf4; }
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
@@ -653,6 +656,7 @@ public final class CoverageReportPage {
         .cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
         .cu-key { margin-left: 6px; }
         .cu-key .fc { background: #dafbe1; } .cu-key .pc { background: #fff1c2; } .cu-key .nc { background: #ffd8d3; }
+        .cu-key .cu-k-pkg { background: var(--pkg); font-weight: 600; border: 1px solid var(--line); }
         .cu-missed { color: var(--miss); }
 
         /* the tree */
@@ -678,6 +682,12 @@ public final class CoverageReportPage {
         .cu-root > summary .cu-i { fill: #8250df; } .cu-dir > summary .cu-i { fill: #54aeff; }
         .cu-file > summary .cu-i { fill: #8c959f; } .cu-cls > summary .cu-i { fill: #bf8700; } .cu-m .cu-i { fill: #a475f9; }
         .cu-root > summary { font-weight: 600; }
+        /* a package: a tinted row and a bold name; a class stays white; a method is lighter (the icons differ too) */
+        .cu-dir > summary.cu-row { background: var(--pkg); margin-bottom: 1px; }
+        .cu-dir > summary.cu-row:hover { background: var(--pkg-hover); }
+        .cu-dir > summary .cu-label-t { font-weight: 600; }
+        .cu-m .cu-label-t { color: var(--mute); }
+        .cu-m a.cu-name:hover .cu-label-t { color: var(--link); }
         .cu-c { display: flex; justify-content: flex-end; align-items: center; gap: 5px; white-space: nowrap;
           min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
         .cu-n { white-space: nowrap; flex: none; }

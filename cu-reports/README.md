@@ -12,9 +12,12 @@ would be in the way. `io.github.krm-demo:cu-reports`, until 21.57 called `core-u
   XML (with the pictures, text and values the tests published) or from the ordinary JUnit XML of Surefire and Gradle
   (`TEST-*.xml`). `TestReportPage` writes the page: each class a section that opens, failures open with their stack
   traces, buttons for all, failed and skipped tests. Demo tests (`@Tag("demo")`) stand out and are counted, and the demo
-  pages that tests name are linked: [the three kinds of tests](../docs/tests.md).
+  pages that tests name are linked: [the three kinds of tests](../docs/tests.md). Whatever the tags, a test that
+  published pictures and a test that names a demo page get marks of their own, with a button each; the layout is
+  checked in headless Chrome at the same five widths as the coverage report (`TestReportPageLayoutTest`).
 - **Coverage**: `CoverageReport` reads the XML report of JaCoCo down to its lines, with the counters of every class;
-  `CoverageReportPage` writes a tree that opens and closes on the left (folders, files, classes, methods, each row with
+  `CoverageReportPage` writes a tree that opens and closes on the left (folders tinted, files and classes white,
+  methods lighter, each row with
   a bar and the percent of instructions and branches, missed lines and missed methods) and the source of the file in the
   address on the right (`#f-org/sample/Calc.java`, a line `#f-org/sample/Calc.java-L5`): its lines colored, the missed
   branches at their end, each missed block linked to the next, a strip that shows where they are. Before the first

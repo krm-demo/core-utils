@@ -127,7 +127,7 @@ class ReportsTest {
             .contains("✘ 3 tests: 1 passed, 1 failed, 1 skipped, in 2.0 s")
             .contains("<label for=\"cu-show-failed\">failed 1</label>")
             // the class with a failure is open, and is the target of {@cu.tested}
-            .contains("<details class=\"cu-c bad has-skip\" open><summary>")
+            .contains("<details class=\"cu-c bad has-skip has-pic\" open><summary>")
             .contains("<div class=\"cu-body\" id=\"c-org.sample.CalcTest\">")
             .contains("<span class=\"cu-tag\">fast</span>")
             .contains("<pre class=\"cu-trace bad\">expected: &lt;2&gt; but was: &lt;3&gt;")
@@ -334,11 +334,21 @@ class ReportsTest {
             // the count under the totals, and the button beside failed and skipped
             .contains("<p class=\"cu-kinds\">4 demo tests · 3 regular · 3 demo pages</p>")
             .contains("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">")
-            .contains("<label for=\"cu-show-skipped\">skipped 1</label><label for=\"cu-show-demo\">demo 4</label></nav>")
+            .contains("<label for=\"cu-show-skipped\">skipped 1</label><label for=\"cu-show-demo\">demo 4</label>"
+                + "<label for=\"cu-show-pics\">" + TestReportPage.PIC_ICON + " pictures 1</label>"
+                + "<label for=\"cu-show-pages\">" + TestReportPage.PAGE_ICON + " demo page 3</label></nav>")
+            // what the marks mean, under the buttons
+            .contains("<p class=\"cu-legend\"><span><span class=\"cu-demo\">" + TestReportPage.DEMO_ICON + " demo</span> tagged demo")
             // the mark: an icon and the word, on a test and with the number on its class; the tag is no grey label
-            .contains("<details class=\"cu-c ok has-skip has-demo\"><summary>")
+            .contains("<details class=\"cu-c ok has-skip has-demo has-pic has-page\"><summary>")
             .contains("<span class=\"cu-demo\">" + TestReportPage.DEMO_ICON + " 3 demo</span>")
             .contains("<details class=\"cu-t ok demo\"><summary>")
+            // a test with a picture and a demo page: both marks, the picture with its number, the page linked
+            .contains("<details class=\"cu-t ok demo pic page\"><summary>")
+            .contains("<span class=\"cu-pics\" title=\"1 picture\">" + TestReportPage.PIC_ICON + " 1</span>")
+            // the class: the number of tests with pictures, and of the demo pages inside
+            .contains("<span class=\"cu-pics\" title=\"1 test with pictures\">" + TestReportPage.PIC_ICON + " 1</span>")
+            .contains("<span class=\"cu-page\" title=\"2 demo pages named inside\">" + TestReportPage.PAGE_ICON + " 2</span>")
             .contains("<span class=\"cu-demo\">" + TestReportPage.DEMO_ICON + " demo</span>")
             .doesNotContain("<span class=\"cu-tag\">demo</span>")
             // the first picture of a closed demo test, small, in its line
@@ -350,17 +360,20 @@ class ReportsTest {
             // the demo pages: listed at the top, linked from the tests under --demo-base; http(s) as it is
             .contains("<ul class=\"cu-pages\">\n<li><a href=\"../../gallery/index.html#five-steps\">gallery/index.html#five-steps</a>"
                 + " <span class=\"cu-meta\">DrawTest › parabola()</span></li>")
-            .contains("<a class=\"cu-page\" href=\"../../gallery/index.html#five-steps\">demo page</a>")
+            .contains("<a class=\"cu-page\" href=\"../../gallery/index.html#five-steps\">" + TestReportPage.PAGE_ICON + " demo page</a>")
             .contains("<b>demo page</b> <a href=\"../../gallery/index.html#five-steps\">gallery/index.html#five-steps</a>")
-            .contains("<a class=\"cu-page\" href=\"https://example.org/viewport/index.html\">demo page</a>")
+            .contains("<a class=\"cu-page\" href=\"https://example.org/viewport/index.html\">" + TestReportPage.PAGE_ICON + " demo page</a>")
             // any other scheme is never a link
             .contains("<li><code>javascript:alert(1)</code> <span class=\"cu-meta\">sneaky()</span></li>")
             .doesNotContain("href=\"javascript:")
+            .contains("<span class=\"cu-page\" title=\"javascript:alert(1)\">" + TestReportPage.PAGE_ICON + " demo page</span>")
             .contains("<b>demo page</b> <pre>javascript:alert(1)</pre>");
         assertThat(html.split("cu-warn", -1)).as("only one demo test published nothing").hasSize(2);
-        assertThat(html.split("cu-clip", -1)).as("only one regular test with files").hasSize(2);
+        assertThat(html.split("class=\"cu-clip\" title=", -1)).as("only one regular test with files (the legend shows the mark too)").hasSize(2);
         assertThat(TestReportPage.css()).contains("#cu-show-demo:checked ~ main .cu-t:not(.demo)")
-            .contains(".cu-t.demo { border-left: 3px solid var(--demo);");
+            .contains(".cu-t.demo { border-left: 3px solid var(--demo);")
+            .contains("#cu-show-pics:checked ~ main .cu-t:not(.pic)").contains("#cu-show-pages:checked ~ main .cu-c:not(.has-page)")
+            .contains(".cu-t.page { border-left-color: var(--page); }");
 
         // without --demo-base a relative page stays text, as before
         String plain = TestReportPage.html("t", List.of(TestRun.read("demoTest", demoXml())), dir, false);
@@ -423,13 +436,18 @@ class ReportsTest {
             .noneMatch(TestReportPage::linkable);
     }
 
-    /** a report without the tag looks as it did before #245: no mark, no count, no button, no paperclip */
+    /**
+     * a report without the tag has no demo mark, count, button or paperclip (as before #245); a test that published a
+     * picture gets its mark and its button all the same: they are found from the output, whatever the tags (#252)
+     */
     @Test
     void testReportPage_withoutTheTagAsBefore() throws IOException {
         String html = TestReportPage.html("calc", List.of(TestRun.read("test", openXml())), dir, false);
         assertThat(html).doesNotContain("cu-show-demo").doesNotContain("cu-kinds").doesNotContain("cu-pages")
             .doesNotContain("cu-demo").doesNotContain("cu-clip").doesNotContain("cu-warn").doesNotContain("cu-thumb")
-            .contains("<details class=\"cu-c bad has-skip\" open><summary>");
+            .contains("<details class=\"cu-c bad has-skip has-pic\" open><summary>")
+            .contains("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-pics\">").doesNotContain("cu-show-pages")
+            .contains("<p class=\"cu-legend\"><span><span class=\"cu-pics\">");
     }
 
     @Test
