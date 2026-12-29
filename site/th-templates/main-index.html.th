@@ -128,6 +128,12 @@
   <a class="krm-page" href="./" th:text="${page.local ? 'this build' : 'build of main'}">build of main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
+<nav class="krm-versions" aria-label="this page in other versions" th:unless="${page.local}"><!--/* main only: a release has no such page,
+  so public and internal lead to their cards in the catalog (SiteLinks of build-logic does the same for the reports) */-->
+  <a th:href="${pages + 'releases/index.html#latest-public'}" href="#" title="the latest public release (Maven Central)">public</a>
+  <a th:href="${pages + 'releases/index.html#latest-internal'}" href="#" title="the latest internal release">internal</a>
+  <a href="index.html" aria-current="page" title="the build of the latest push to main">main</a>
+  <a th:href="${pages + 'releases/index.html'}" href="#" title="the release catalog: every public and internal release">all releases</a></nav>
 <span class="krm-aside krm-stamp" th:with="runId=${cu.env('GITHUB_RUN_ID', '')}, now=${cu.now}"
   th:title="${'generated ' + #temporals.format(now, 'yyyy-MM-dd (EEE) HH:mm z') + (runId.isEmpty() ? ' by a local build' : ' by GitHub Actions, run ' + runId)}"><!--/*
   the stamp of the kit (site/kit/v1/head.css): the date, a link to the run that made the page; the time and the rest */-->
@@ -136,16 +142,21 @@
      th:text="${#temporals.format(now, 'yyyy-MM-dd EEE')}">2026-12-11 Fri</span>
   <span>[[${#temporals.format(now, 'HH:mm z')}]]<th:block th:if="${runId.isEmpty()}"> · local</th:block><span class="krm-opt"> · <a th:href="${repo + '/commit/' + sha}"
     th:text="${#strings.substring(sha + '        ', 0, 8)}">abcdef12</a></span></span></span>
-</div></header>
+</div>
+<nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><!--/* the row of every page, as SiteLinks.row of build-logic writes it */-->
+  <a href="gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a>
+  <a href="th-tool/demo/index.html" title="every picture of the tests next to its source, main">Demo tests</a>
+  <a href="core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a>
+  <a href="core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a>
+  <a href="core-utils/index.html" title="the JavaDoc of core-utils, main">JavaDoc</a>
+  <a th:href="${pages + 'releases/index.html'}" href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
 
 <nav class="top" aria-label="this page and the site"><div class="wrap">
   <a class="sitemap" th:href="${pages}" href="https://krm-demo.github.io/core-utils/" title="every page of core-utils on one map"><svg
     viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6 L8.5 4 L15 6 L21 4 V18 L15 20 L8.5 18 L3 20 Z M8.5 4 V18 M15 6 V20"/></svg>Site map</a>
   <span class="group"><a href="#demos">Demos</a><a href="#get-it">Get it</a><a href="#install-th-tool">Install th-tool</a>
     <a href="#what-it-can-do">What it can do</a><a href="#docs">Docs</a><a href="#modules">Tests and coverage</a></span>
-  <span class="group ext"><a th:href="${pages + 'releases/'}" href="https://krm-demo.github.io/core-utils/releases/">Releases</a>
-    <a th:href="${pages + 'latest/core-utils/'}" href="https://krm-demo.github.io/core-utils/latest/core-utils/">JavaDoc</a>
-    <a th:href="${repo}" href="https://github.com/krm-demo/core-utils">GitHub</a></span>
+  <span class="group ext"><!--/* Releases and JavaDoc are in the row of the header */--><a th:href="${repo}" href="https://github.com/krm-demo/core-utils">GitHub</a></span>
 </div></nav>
 
 <main class="wrap">
@@ -211,7 +222,7 @@
         <div class="links">
           <a th:href="${m + '/tests/'}" href="#">tests</a>
           <a th:href="${m + '/coverage/'}" href="#">coverage</a>
-          <a th:if="${files.exists(m + '/build/pages/apidocs/index.html')}" th:href="${m + '/apidocs/'}" href="#">JavaDoc of main</a>
+          <a th:if="${files.exists(m + '/build/pages/index.html')}" th:href="${m + '/index.html'}" href="#">JavaDoc of main</a>
           <a th:href="${repo + '/blob/main/' + m + '/README.md'}" th:if="${files.exists(m + '/README.md')}" href="#">README</a>
         </div>
       </div>

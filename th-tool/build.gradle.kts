@@ -123,7 +123,7 @@ tasks.check { dependsOn(integrationTest) }
 // the test report (TestReporter.publishFile). Their report is written next to its XML and the attached files, so the
 // whole directory is the page: build/test-results/open-xml/demoTest -> GitHub Pages /main/th-tool/demo/.
 /** the title of the page of the demo tests (and its first heading, which the copy with the header drops) */
-val DEMO_TITLE = "th-tool demo: what th-tool and core-utils draw, each picture next to its source"
+val DEMO_TITLE = "Demo tests: what th-tool and core-utils draw, each picture next to its source"
 val demoDir = layout.buildDirectory.dir("test-results/open-xml/demoTest")
 val demoTest = tasks.register<Test>("demoTest") {
     description = "Runs the demo tests (tagged 'demo'): what th-tool and core-utils draw, with the sources"
@@ -166,9 +166,13 @@ val headDemo = tasks.register<AddKrmHead>("headDemo") {
     kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
-    page = "th-tool demo"
-    parent = "main"                       // main/th-tool/demo: the build of main is two levels up
-    parentHref = "../../index.html"
+    page = "demo tests"
+    parent = SiteLinks.parent(project.version.toString())   // main/th-tool/demo: the build of main is two levels up
+    parentHref = if (SiteLinks.isRelease(project.version.toString())) SiteLinks.parentHref(project.version.toString())
+        else "../../index.html"
+    versions = SiteLinks.nav(project.version.toString(), "th-tool/demo/index.html", "th-tool/demo/index.html")
+    row = SiteLinks.row(project.version.toString(), null, "demo", "{up}")
+    rowUp = "../../"
     repeatedHeadings = setOf(DEMO_TITLE)
     metaDescription = "The demo tests of th-tool and core-utils (Java): plots, LaTeX formulas, colored JSON and YAML, " +
         "terminal recordings and responsive SVG with a coordinate cross, each picture next to the template or the code " +
@@ -187,7 +191,12 @@ val headGallery = tasks.register<AddKrmHead>("headGallery") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "gallery"
-    parent = "main"
+    parent = SiteLinks.parent(project.version.toString())
+    parentHref = if (SiteLinks.isRelease(project.version.toString())) SiteLinks.parentHref(project.version.toString())
+        else "../index.html"
+    versions = SiteLinks.nav(project.version.toString(), "gallery/index.html", "gallery/index.html")
+    row = SiteLinks.row(project.version.toString(), null, "gallery", "{up}")
+    rowUp = "../"
     metaDescription = "Plots, formulas and SVG that adapts, made by th-tool and core-utils (Java): plots of functions, LaTeX " +
         "formulas as paths, a plot in five steps up to a responsive picture with a coordinate cross, SVG and the viewport, recordings."
     dropFirstHeading = true   // "th-tool gallery: ..." would repeat the header
@@ -203,7 +212,12 @@ val headViewport = tasks.register<AddKrmHead>("headViewport") {
     projectName = "core-utils"
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "svg viewport"
-    parent = "main"
+    parent = SiteLinks.parent(project.version.toString())
+    parentHref = if (SiteLinks.isRelease(project.version.toString())) SiteLinks.parentHref(project.version.toString())
+        else "../index.html"
+    versions = SiteLinks.nav(project.version.toString(), "viewport/index.html", "viewport/index.html")
+    row = SiteLinks.row(project.version.toString(), null, null, "{up}")
+    rowUp = "../"
     metaDescription = "SVG and the viewport, live: resize a picture and see which of its @media and @container rules match, and " +
         "why; an <img> measures its box, an inline <svg> the window."
     into = layout.buildDirectory.dir("headed/viewport")
@@ -217,7 +231,12 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
     projectHome = "https://krm-demo.github.io/core-utils/"
     page = "recordings"
     pageHref = "../gallery/index.html#recordings"   // the folder has no index: its section of the gallery shows them all
-    parent = "main"
+    parent = SiteLinks.parent(project.version.toString())
+    parentHref = if (SiteLinks.isRelease(project.version.toString())) SiteLinks.parentHref(project.version.toString())
+        else "../index.html"
+    versions = SiteLinks.nav(project.version.toString(), "gallery/index.html#recordings", "gallery/index.html#recordings")
+    row = SiteLinks.row(project.version.toString(), null, null, "{up}")
+    rowUp = "../"
     metaDescription = "th-tool record: a terminal pipe recorded and drawn as the terminal showed it, as SVG, an animated SVG, PNG, " +
         "GIF and an HTML player."
     into = layout.buildDirectory.dir("headed/record")
@@ -225,6 +244,18 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
 tasks.named<Sync>("pages") {
     from(headDemo) { into("demo") }
     dependsOn(headGallery, headRecord, headViewport)
+}
+// what a release publishes besides the docs of its modules (#270): its own gallery (with the recordings and the
+// viewport demo it links to) and its demo tests, laid out as on GitHub Pages: /<version>/gallery/, /<version>/record/,
+// /<version>/viewport/, /<version>/th-tool/demo/ (release-internal.yml uploads it, pages.yml puts it there)
+tasks.register<Sync>("releasePages") {
+    description = "The gallery, the recordings, the viewport demo and the demo tests of a release, in build/release-pages"
+    group = "documentation"
+    from(headGallery) { into("gallery") }
+    from(headRecord) { into("record") }
+    from(headViewport) { into("viewport") }
+    from(headDemo) { into("th-tool/demo") }
+    into(layout.buildDirectory.dir("release-pages"))
 }
 
 tasks.named<JavaExec>("run") {

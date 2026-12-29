@@ -6,7 +6,7 @@ run-name: reports of main ${{ github.sha }}
 #   https://krm-demo.github.io/core-utils/main/                       the landing page: README.md, every module, the demos (scripts/main-index.sh)
 #   https://krm-demo.github.io/core-utils/main/<module>/tests/        test results: one page, no JavaScript (org.krmdemo.badges.report)
 #   https://krm-demo.github.io/core-utils/main/<module>/coverage/     coverage with every source: one page, no JavaScript
-#   https://krm-demo.github.io/core-utils/main/<module>/apidocs/      JavaDoc (core-utils, th-tool)
+#   https://krm-demo.github.io/core-utils/main/<module>/              JavaDoc (core-utils, th-tool), as in a release
 #   https://krm-demo.github.io/core-utils/main/<module>/badges/tests.json, coverage.json   shields.io endpoints
 #   https://krm-demo.github.io/core-utils/main/gallery/                 examples/th-tool/gallery/rendered (plots, formulas)
 #   https://krm-demo.github.io/core-utils/main/record/                  examples/th-tool/record (th-tool record: pipes recorded)
@@ -93,6 +93,9 @@ jobs:
         run: |
           git add -A main .nojekyll llms.txt
           ../src/.github/gh-pages-push.sh "Reports of main ${GITHUB_SHA:0:8}"
+
+      - name: Check the links of main
+        run: python3 -I src/.github/check-site-links.py --inside gh-pages main
 
       - name: Fail on failed tests
         run: |

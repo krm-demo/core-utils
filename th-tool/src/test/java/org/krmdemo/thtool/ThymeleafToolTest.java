@@ -57,7 +57,7 @@ public class ThymeleafToolTest {
         assertThat(sbOut).isEmpty();
 
         assertThat(loadFileAsText(RELEASE_CATALOG))
-            .contains("core-utils · release catalog")
+            .contains("core-utils · releases")
             .contains("https://github.com/krm-demo/core-utils/commit/");
     }
 

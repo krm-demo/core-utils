@@ -15,4 +15,8 @@ This copy is ahead of the kit by two additive pieces. A breadcrumb level between
 width while the page gives way. And the stamp `krm-aside krm-stamp` (when the page was made and the
 CI run that made it, in two small lines; on phones it gets shorter, on the narrowest screens it goes): the markup is
 in the comment above it in `head.css`. A plain `krm-aside` now gives way (an ellipsis) instead of running over the
-wordmark on narrow screens. Old markup looks as before.
+wordmark on narrow screens. A third one, `krm-versions`: the same page in the other versions of the project (the
+latest public and internal releases, main, all releases) between the wordmark and the aside, gone below 52rem (#270).
+A fourth, `krm-pages`: a second `krm-head-row` under the wordmark with the pages of the project, the current one marked
+and not a link. Two variables line the header up with the text of a page: `--krm-head-width` (72rem; `none` for the
+whole window) and `--krm-head-pad` (1.25rem). Old markup looks as before.

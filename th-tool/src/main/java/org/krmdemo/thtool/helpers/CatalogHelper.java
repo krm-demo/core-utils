@@ -48,10 +48,14 @@ public class CatalogHelper {
                          boolean technical, boolean sameDayAsPrevious, boolean tagged) {
     }
 
-    /** one release (a version tag and the commits since the previous one) */
+    /**
+     * One release (a version tag and the commits since the previous one). Its pages on GitHub Pages are there for the
+     * 10 newest releases ({@code docsUrl}, {@code testsUrl}, and since {@value #FIRST_WITH_GALLERY} {@code galleryUrl}
+     * and {@code demoUrl}); a public release whose folder went keeps its JavaDoc on javadoc.io ({@code javadocIoUrl}).
+     */
     public record Release(String version, boolean isPublic, String date, String time,
                           String treeUrl, String releaseUrl, String docsUrl, String testsUrl, String mavenCentralUrl,
-                          List<Commit> commits) {
+                          String galleryUrl, String demoUrl, String javadocIoUrl, List<Commit> commits) {
         /** @return the anchor of this release on the page */
         public String anchor() {
             return "v" + version;
@@ -141,6 +145,9 @@ public class CatalogHelper {
     static final String REPO_URL = "https://github.com/krm-demo/core-utils";
     static final String PAGES_URL = "https://krm-demo.github.io/core-utils/";
     static final String CENTRAL_URL = "https://central.sonatype.com/artifact/io.github.krm-demo/core-utils";
+    static final String JAVADOC_IO_URL = "https://javadoc.io/doc/io.github.krm-demo/core-utils/";
+    /** the first release with its own gallery and demo tests on GitHub Pages (#270) */
+    static final String FIRST_WITH_GALLERY = "21.64.1";
 
     /**
      * @param gitLogNewestFirst commits as {@link GitHelper#getGitLog()} returns them (the newest first)
@@ -175,13 +182,18 @@ public class CatalogHelper {
                 boolean isPublic = tag.isPublicRelease() || publicTags.contains(version);
                 ZonedDateTime at = utc(commit.commitTime);
                 String docs = docsUrl(version, pagesDirs);
+                boolean folder = docs != null && docs.endsWith("/core-utils/");
+                boolean gallery = folder && compareLines(version, FIRST_WITH_GALLERY) >= 0;
                 releasesOldestFirst.add(new Release(
                     version, isPublic, DATE.format(at), TIME.format(at),
                     REPO_URL + "/tree/" + version,
                     releaseTags == null || releaseTags.contains(version) ? REPO_URL + "/releases/tag/" + version : null,
                     docs,
-                    docs != null && docs.endsWith("/core-utils/") ? docs + "test-report/" : null,
+                    folder ? docs + "test-report/" : null,
                     isPublic ? CENTRAL_URL + "/" + version : null,
+                    gallery ? version + "/gallery/index.html" : null,
+                    gallery ? version + "/th-tool/demo/index.html" : null,
+                    isPublic && docs == null ? JAVADOC_IO_URL + version : null,
                     commits(pending)));
                 pending = new ArrayList<>();
             }
