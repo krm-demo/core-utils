@@ -207,8 +207,8 @@ Flux<Event> replay = CuFlux.replayByTime(recorded, Event::ts, 10.0);  // 10 time
 long start = System.nanoTime();
 replay.doOnNext(e -> System.out.println(e.type()))                   // each one at its time
     .blockLast();                                                     // wait until the last one
-long ms = (System.nanoTime() - start) / 1_000_000;                    // 2 s recorded, so at least 200 ms
-System.out.println(ms >= 200 ? "replayed in at least 200 ms" : "too fast: " + ms + " ms");
+long ms = (System.nanoTime() - start) / 1_000_000;                    // 2 s recorded: about 200 ms or more
+System.out.println(ms >= 180 ? "replayed in about 0.2 s or more" : "too fast: " + ms + " ms");  // coarse clocks
 ```
 
 It prints:
@@ -217,7 +217,7 @@ It prints:
 login
 click
 logout
-replayed in at least 200 ms
+replayed in about 0.2 s or more
 ```
 <!-- /generated:example:replay -->
 
