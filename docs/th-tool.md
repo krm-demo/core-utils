@@ -75,6 +75,8 @@ Your own utilities: annotate the class and add the annotation processor, and the
 with no configuration:
 
 ```java
+import org.krmdemo.cu.CU;   // the module core-utils-index (compileOnly), with its annotation processor
+
 @CU                                     // cu.slug(...), and cu.TextUtils.slug(...)
 public final class TextUtils {
     public static String slug(String title) { ... }

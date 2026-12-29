@@ -44,3 +44,13 @@ tasks.javadoc {
             .joinToString(File.pathSeparator) { file(it).path })
     }
 }
+
+// The examples of the Agent Skill skills/core-utils are tests (org.krmdemo.examples); this writes them into its pages
+// with their imports and what they print (SkillDocsTest fails when a page is behind)
+tasks.register<JavaExec>("updateDocs") {
+    description = "Writes the examples of the Agent Skill skills/core-utils into its pages"
+    group = "documentation"
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "org.krmdemo.examples.SkillDocs"
+    workingDir = rootDir
+}

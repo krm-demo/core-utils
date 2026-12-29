@@ -13,6 +13,12 @@ have output worth a look, and how many there are.
 | **Demo page** | a page for readers, not a test; a test makes or checks it | that test publishes its address: `publishEntry("demo page", "gallery/index.html")` |
 
 ```java
+import org.junit.jupiter.api.MediaType;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestReporter;
+import java.nio.file.Files;
+
 @Tag("demo")
 class PlotExampleTest {
     @Test

@@ -83,6 +83,34 @@ class SkillTest {
         assertThat(svg).contains("vertex", "x² − 2x − 3");
     }
 
+    /** the second skill, {@code skills/core-utils}: the Java library; its examples are checked by {@code SkillDocsTest} */
+    @Test
+    void theSkillOfTheLibrary() throws IOException {
+        Path skill = SkillDocs.SKILL.resolveSibling("core-utils");
+        String md = Files.readString(skill.resolve("SKILL.md"));
+        assertThat(md).startsWith("---\n");
+        String front = md.substring(4, md.indexOf("\n---\n", 4));
+        assertThat(front).contains("name: core-utils\n", "license: Apache-2.0\n");
+        Matcher description = Pattern.compile("description: >-\\n((?:  .*\\n?)+)").matcher(front);
+        assertThat(description.find()).isTrue();
+        assertThat(description.group(1).replaceAll("\\s+", " ").strip()).hasSizeBetween(100, 1024)
+            .contains("Java", "io.github.krm-demo:core-utils", "plot", "LaTeX", "YAML", "Reactor");
+        assertThat(md.substring(md.indexOf("\n---\n", 4) + 5).lines().count()).isLessThan(300);
+        Matcher link = Pattern.compile("\\]\\((references/[^)#]+)\\)").matcher(md);
+        List<String> links = new ArrayList<>();
+        while (link.find()) {
+            links.add(link.group(1));
+        }
+        assertThat(links).contains("references/pictures.md", "references/dumps.md", "references/json-files.md",
+            "references/collections-text.md", "references/reactor.md");
+        for (String path : links) {
+            assertThat(skill.resolve(path)).as(path).isRegularFile();
+        }
+        // both skills are in the marketplace of Claude Code
+        JsonNode plugins = new ObjectMapper().readTree(Path.of(".claude-plugin/marketplace.json").toFile()).get("plugins");
+        assertThat(plugins.findValuesAsText("name")).contains("th-tool", "core-utils");
+    }
+
     @Test
     void evals() throws IOException {
         JsonNode evals = new ObjectMapper().readTree(SkillDocs.SKILL.resolve("evals/evals.json").toFile());

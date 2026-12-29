@@ -1,32 +1,14 @@
 # TODO
 
-What is open in core-utils, as of 4 Dec 2026. Everything else is merged on `main` (PRs up to #25, all green). Every release note says which license applies
+What is open in core-utils; everything else is on `main`. Every release note says which license applies
 (Apache 2.0 since 21.30.4, MIT up to 21.30.3).
 Remove an item when it is done.
 
-## 1. A public release to Maven Central
+## 1. The JBang alias `replay`
 
-The newest version on Maven Central is `21.28.001` (Nov 2025), `core-utils` only. `core-utils-badges`,
-`core-utils-index`, `core-utils-javadoc` and `th-tool` have never been published there; `21.30.1`–`21.30.4` are
-internal releases (GitHub Packages and a GitHub pre-release with the bundle).
-
-What stood in the way, and where it stands:
-
-- **Signatures.** Up to `21.30.4` the bundles had no `.asc` files: the gnupg signing never saw its key name
-  through `ORG_GRADLE_PROJECT_*`. `release-internal` now signs in memory with the armored key and fails when any
-  jar, pom or module file is unsigned.
-- **Maven Central secrets.** `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (a user token of
-  central.sonatype.com) must be set, or the bundle is not validated and `release-public` cannot upload it.
-
-Then: an internal release (validated by Central), and `release-public` (approved in the environment `maven-central`).
-Until then `jbang th-tool@krm-demo/core-utils` and the `th-tool` action, which resolve `RELEASE` from Maven Central,
-do not find th-tool; other repositories build what they need from source or read GitHub Packages.
-The secrets and the environment are listed in [docs/structure.md](docs/structure.md#versions-and-releases).
-
-## 2. After the public release: the JBang alias `replay`
-
-`CuFlux` and `CuMono` (line `21.41`) are not on Maven Central yet, so the scripts that use them resolve
-`${cu.version:RELEASE}` to `21.28.001` and fail to compile. After the public release, add to `jbang-catalog.json`:
+Every module of core-utils is on Maven Central (the releases: [docs/release-log.md](docs/release-log.md)), `CuFlux` and
+`CuMono` included, so the scripts that use them resolve `${cu.version:RELEASE}` to a version that has them. Add to
+`jbang-catalog.json`:
 
 ```json
 "replay": {
@@ -35,6 +17,5 @@ The secrets and the environment are listed in [docs/structure.md](docs/structure
 }
 ```
 
-and drop the note about `21.41-SNAPSHOT` at the top of [examples/reactive.md](examples/reactive.md).
 Next helpers to consider: load generators of
 `CuFlux` (constant rate, Poisson arrivals, bursts), `CuFlux.record` (the opposite of a replay).

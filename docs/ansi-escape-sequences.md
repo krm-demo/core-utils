@@ -257,6 +257,10 @@ text is also kept in the `<desc>` of the picture, for screen readers and search.
 In Java:
 
 ```java
+import org.krmdemo.core.dump.CuAnsi;
+import org.krmdemo.core.dump.DumpTheme;
+import java.nio.file.Path;
+
 String out = "This is a \u001B[31mred fragment\u001B[39m of text";
 CuAnsi.of(out).text();                                              // This is a red fragment of text
 CuAnsi.of(out).html();                                              // <pre class="cu-ansi ..."> with a red span
