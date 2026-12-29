@@ -120,9 +120,11 @@ class CoverageReportPageTest {
         String css = CoverageReportPage.css(report);
         String pkg = "org/example/" + HardReport.LONG_PKG;
         String file = pkg + "/" + HardReport.LONG_CLASS + ".java";
+        // the totals of the page (a package of its own that misses nothing may say 100.0 % on the right)
+        assertThat(html.substring(0, html.indexOf("</header>"))).doesNotContain("<div class=\"cu-pct\">100.0 %</div>");
         assertThat(html).doesNotContain("<script").doesNotContain("<style").doesNotContainPattern("(?i)<[^>]*\\sstyle\\s*=")
             // 99.96 % is never 100: the totals and the rows round down
-            .contains("<div class=\"cu-pct\">99.9 %</div>").doesNotContain("<div class=\"cu-pct\">100.0 %</div>")
+            .contains("<div class=\"cu-pct\">99.9 %</div>")
             .contains("title=\"2499 of 2500 covered\">99 %</span>")
             .contains("title=\"1234567 of 1234567 covered\">100 %</span>")
             .contains("title=\"0 of 40 covered\">0 %</span>")
@@ -348,7 +350,8 @@ class CoverageReportPageTest {
         new String[] {"a mark on the right edge", ".cu-src:is(:target, :has(:target)) .cu-strip a"},
         new String[] {"the package", ".cu-src:is(:target, :has(:target)) .cu-path a"},
         new String[] {"a file of the package on the right", ".cu-pkgv a.cu-name"},
-        new String[] {"a file in the tree", ".cu-tree .cu-file > summary a.cu-name"});
+        new String[] {"a file in the tree", ".cu-tree .cu-file > summary a.cu-name"},
+        new String[] {"a package in the tree", ".cu-tree .cu-dir > summary a.cu-name"});
 
     /**
      * @return the problems of the page at every width and state; the pictures go to the test report
@@ -369,6 +372,8 @@ class CoverageReportPageTest {
                     chrome.settle();
                 });
                 states.put("source", () -> chrome.open(url + sourceHash));
+                // the package of that source, on the right
+                states.put("package", () -> chrome.open(url + "#p-" + sourceHash.substring(3, sourceHash.lastIndexOf('/'))));
                 states.put("every", () -> {     // "every source" and "all folders" on
                     chrome.open(url);
                     chrome.eval("(document.getElementById('cu-every-source').checked = true,"

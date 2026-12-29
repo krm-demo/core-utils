@@ -38,8 +38,9 @@ import static org.krmdemo.badges.report.TestReportPage.esc;
  *     {@code #f-path/Name.java-L5}), its lines colored as covered, partly covered and not covered, the branches of
  *     a line written at its end, each missed block linked to the next one, and a strip that shows where they are;
  *     before the first click the totals and the ten files with the most missed lines;</li>
- *     <li>a package name links to its row in the tree, which is marked, and shows the package's numbers and own
- *     files on the right;</li>
+ *     <li>a package (its name in the tree, or above a source) shows on the right its numbers, its sub-packages and
+ *     its own files, the most missed lines first, and its row in the tree is marked; the rest of its row opens and
+ *     closes it;</li>
  *     <li>the whole width of the window, with the side margins of the krm-demo.org header; from 900 pixels the page
  *     is one window high and never scrolls (a link never moves the header), the two panes side by side, each
  *     scrolling on its own, and in an open source only the code scrolls, below its title: the tree as wide as its widest package or file (estimated from the
@@ -182,7 +183,11 @@ public final class CoverageReportPage {
         sb.append("</div></details>\n</nav>\n<div class=\"cu-panel\">\n");
         start(report);
         for (Pkg pkg : report.packages()) {
-            pkgView(pkg);
+            int keepDepth = widestDepth;     // the rows on the right do not set the width of the tree
+            double keepName = widestName;
+            pkgView(pkg, report.packages());
+            widestDepth = keepDepth;
+            widestName = keepName;
         }
         for (Pkg pkg : report.packages()) {
             for (SourceFile file : pkg.files()) {
@@ -279,7 +284,8 @@ public final class CoverageReportPage {
         Coverage counters = folder.counters();
         sb.append("<details class=\"cu-node cu-dir").append(complete(counters) ? " cu-complete" : "")
             .append("\" id=\"").append(esc("p-" + folder.path)).append("\"><summary class=\"cu-row\">");
-        name(null, ICON_DIR, folder.label, folder.label);
+        // a package's name opens its numbers and files on the right; the rest of the row opens and closes it
+        name(folder.pkgs.contains(folder.path) ? "#p-" + folder.path : null, ICON_DIR, folder.label, folder.label);
         for (String pkg : folder.pkgs) {
             if (!pkg.equals(folder.path)) {
                 // a package merged into this row keeps its address
@@ -448,29 +454,73 @@ public final class CoverageReportPage {
             .append("</section>\n");
     }
 
-    /** a package of the address (its row in the tree is marked): its numbers and its own files, on the right */
-    private void pkgView(Pkg pkg) {
+    /**
+     * A package of the address, on the right (its row in the tree is marked): its numbers as boxes, then its
+     * sub-packages (with everything below them) and its own files, the most missed lines first, each with a link.
+     */
+    private void pkgView(Pkg pkg, List<Pkg> all) {
+        String prefix = pkg.name().isEmpty() ? "" : pkg.name() + "/";
+        List<Pkg> below = all.stream().filter(p -> !p.name().isEmpty() && !p.name().equals(pkg.name())
+            && p.name().startsWith(prefix)).toList();
+        // the direct sub-packages: no other package below this one lies between
+        List<Pkg> subs = pkg.name().isEmpty() ? List.of() : below.stream()
+            .filter(p -> below.stream().noneMatch(q -> p.name().startsWith(q.name() + "/"))).toList();
         sb.append("<section class=\"cu-pkgv\" id=\"").append(esc("v-" + pkg.name())).append("\">\n<h2>package <b>")
-            .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("</b></h2>\n<p class=\"cu-hint\">");
-        String sep = "";
-        for (Counter counter : List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE)) {
-            Optional<Count> count = pkg.counters().count(counter).filter(c -> c.total() > 0);
-            if (count.isPresent()) {
-                sb.append(sep).append(label(counter).toLowerCase(Locale.ROOT)).append(' ').append(pct1(count.get())).append(" %");
-                sep = " · ";
-            }
+            .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("</b> <span class=\"cu-hint\">")
+            .append(pkg.files().size()).append(pkg.files().size() == 1 ? " file" : " files");
+        if (!subs.isEmpty()) {
+            sb.append(", ").append(subs.size()).append(subs.size() == 1 ? " sub-package" : " sub-packages");
         }
-        sb.append(sep).append(pkg.files().size()).append(pkg.files().size() == 1 ? " file" : " files").append("</p>\n")
-            .append("<div class=\"cu-pkgv-files\">\n<div class=\"cu-row cu-th\"><span class=\"cu-name\">file</span>")
+        sb.append("</span></h2>\n<div class=\"cu-totals\">\n");
+        for (Counter counter : TOTALS) {
+            Optional<Count> count = pkg.counters().count(counter).filter(c -> c.total() > 0);
+            sb.append("<div class=\"cu-total\"><div class=\"cu-label\">").append(label(counter)).append("</div>");
+            if (count.isPresent()) {
+                Count c = count.get();
+                sb.append("<div class=\"cu-pct\">").append(pct1(c)).append(" %</div>");
+                bar(c, "100%");
+                sb.append("<div class=\"cu-of\">").append(c.covered()).append(" of ").append(c.total()).append("</div>");
+            } else {
+                sb.append("<div class=\"cu-pct\">–</div>");
+            }
+            sb.append("</div>\n");
+        }
+        sb.append("</div>\n");
+        if (subs.isEmpty() && pkg.files().isEmpty()) {
+            sb.append("<p class=\"cu-hint\">No files of its own.</p>\n</section>\n");
+            return;
+        }
+        sb.append("<div class=\"cu-pkgv-files\">\n<div class=\"cu-row cu-th\"><span class=\"cu-name\">")
+            .append(subs.isEmpty() ? "file" : "sub-package or file").append("</span>")
             .append("<span class=\"cu-c cu-ins\">instructions</span><span class=\"cu-c cu-br\">branches</span>")
             .append("<span class=\"cu-c cu-ln\">missed lines</span><span class=\"cu-c cu-mt\">missed methods</span></div>\n");
-        for (SourceFile file : pkg.files().stream().sorted(Comparator.comparing(SourceFile::name)).toList()) {
+        for (Pkg sub : subs) {
+            Map<Counter, long[]> sums = new EnumMap<>(Counter.class);
+            all.stream().filter(p -> p.name().equals(sub.name()) || p.name().startsWith(sub.name() + "/"))
+                .forEach(p -> p.counters().counters().forEach((counter, count) -> {
+                    long[] sum = sums.computeIfAbsent(counter, k -> new long[2]);
+                    sum[0] += count.missed();
+                    sum[1] += count.covered();
+                }));
+            Map<Counter, Count> counts = new EnumMap<>(Counter.class);
+            sums.forEach((counter, sum) -> counts.put(counter, new Count(sum[0], sum[1])));
+            sb.append("<div class=\"cu-row cu-pkgv-sub\">");
+            name("#p-" + sub.name(), ICON_DIR, sub.name().substring(prefix.length()).replace('/', '.'), sub.dotted());
+            cells(new Coverage(counts));
+            sb.append("</div>\n");
+        }
+        List<SourceFile> files = pkg.files().stream()
+            .sorted(Comparator.comparingLong((SourceFile f) -> missed(f.counters(), Counter.LINE)).reversed()
+                .thenComparing(SourceFile::name))
+            .toList();
+        for (SourceFile file : files) {
             sb.append("<div class=\"cu-row\">");
             name("#f-" + file.path(), ICON_FILE, file.name(), file.path());
             cells(file.counters());
             sb.append("</div>\n");
         }
-        sb.append("</div>\n</section>\n");
+        sb.append("</div>\n<p class=\"cu-hint\">The numbers above are those of the package's own files; a sub-package counts ")
+            .append("everything below it. The most missed lines come first.</p>\n</section>\n");
     }
 
     private void source(Pkg pkg, SourceFile file) {
@@ -789,7 +839,12 @@ public final class CoverageReportPage {
         .cu-src, .cu-pkgv { display: none; }
         .cu-pkgv { padding: 10px 4px 16px; }
         .cu-pkgv h2 { margin: .2em 0 .3em; font-weight: 400; }
-        .cu-pkgv-files { font-size: .92em; max-width: 60em; margin-top: 10px; }
+        .cu-pkgv-files { font-size: .92em; max-width: 60em; margin-top: 14px; }
+        .cu-pkgv-sub { background: var(--pkg); margin-bottom: 1px; }
+        .cu-pkgv-sub .cu-label-t, .cu-dir > summary a.cu-name .cu-label-t { font-weight: 600; }
+        .cu-pkgv-sub .cu-i { fill: #54aeff; }
+        .cu-dir > summary a.cu-name { color: var(--fg); }
+        .cu-dir > summary a.cu-name:hover .cu-label-t { color: var(--link); text-decoration: underline; }
         main:has(.cu-tree .cu-dir:not(.cu-root):target, .cu-tree .cu-anchor:target) .cu-start { display: none; }
         .cu-src:target, .cu-src:has(:target), #cu-every-source:checked ~ main .cu-src { display: block; }
         .cu-panel:has(.cu-src:target, .cu-src :target) > .cu-start { display: none; }
