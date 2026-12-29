@@ -259,6 +259,16 @@ from the examples of this repository, with a script that checks the result.
 Its references (every command, every example with its output, the gallery) are generated from the help and the
 examples, and the tests fail when they are stale: `./gradlew :th-tool:updateDocs`.
 
+[skills/core-utils](skills/core-utils/SKILL.md) is the second skill: for writing Java with the library. It names the
+class and the import for each task and shows examples that compile, each one a test of the library written into the
+pages with its imports and its output (`./gradlew :core-utils:updateDocs`).
+
+| Agent | Install |
+|---|---|
+| Claude Code | `/plugin install core-utils@krm-demo` (after `/plugin marketplace add krm-demo/core-utils`) |
+| any agent that reads skills | `npx skills add krm-demo/core-utils --skill core-utils` |
+| claude.ai | upload `core-utils-<version>.skill` from a [release](https://github.com/krm-demo/core-utils/releases) |
+
 ## The reports on your machine
 
 The reports of the build (tests, coverage, JavaDoc, the th-tool demos), as on
