@@ -145,22 +145,29 @@ class CuReportsPluginTest {
                 systemProperty("junit.platform.reporting.open.xml.enabled", "true")
                 systemProperty("junit.platform.reporting.output.dir", layout.buildDirectory.dir("open-xml").get().asFile.path)
             }
+            tasks.cuTestReport { demoBase = "../../site/" }
             """));
         write("src/test/java/org/sample/PlotTest.java", """
             package org.sample;
             import org.junit.jupiter.api.*;
             import java.nio.file.Files;
+            @Tag("demo")
             class PlotTest {
                 @Test void draws(TestReporter reporter) {
                     reporter.publishFile("1-picture--plot.svg", MediaType.create("image", "svg+xml"),
                         file -> Files.writeString(file, "<svg xmlns='http://www.w3.org/2000/svg'/>"));
+                    reporter.publishEntry("demo page", "plots/index.html");
                 }
             }
             """);
         BuildResult result = gradle("test").build();
         assertThat(result.task(":cuTestReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
         assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
-            .contains("4 tests: 3 passed, 0 failed, 1 skipped").contains("<img src=\"../../open-xml/").contains("plot.svg");
+            .contains("4 tests: 3 passed, 0 failed, 1 skipped").contains("<img src=\"../../open-xml/").contains("plot.svg")
+            // the demo test is counted and marked, and its page is a link under demoBase
+            .contains("<p class=\"cu-kinds\">1 demo test · 3 regular · 1 demo page</p>")
+            .contains("<label for=\"cu-show-demo\">demo 1</label>")
+            .contains("<a class=\"cu-page\" href=\"../../site/plots/index.html\">demo page</a>");
         assertThat(projectDir.resolve("build/reports/cu-tests/cu-tests.css")).exists();
     }
 }

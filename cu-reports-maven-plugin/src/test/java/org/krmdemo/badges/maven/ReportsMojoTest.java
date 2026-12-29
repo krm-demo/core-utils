@@ -152,6 +152,15 @@ class ReportsMojoTest {
             .contains("<a href=\"#run-test\">test</a>", "<a href=\"#run-it\">it</a>").doesNotContain("CalcTest");
         assertThat(html.indexOf("#run-test")).isLessThan(html.indexOf("#run-it"));
         assertThat(mojo.output.toPath().resolveSibling("cu-tests.css")).exists();
+        // a run with a page of its own, and the demo base
+        mojo.runPages = java.util.Map.of("it", "../it/index.html");
+        mojo.demoBase = "../../";
+        mojo.execute();
+        assertThat(Files.readString(mojo.output.toPath()))
+            .contains("<a href=\"../it/index.html\">it</a> <span class=\"cu-meta\">its own page</span>")
+            .contains("2 tests: 2 passed, 0 failed, 0 skipped");
+        mojo.runPages = null;
+        mojo.demoBase = null;
         // a file given directly
         mojo.openTestReports = dir.resolve("target/open-test-report/test/open-test-report.xml").toFile();
         mojo.execute();

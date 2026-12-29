@@ -55,6 +55,20 @@ public class TestsMojo extends AbstractMojo {
     @Parameter(property = "cu-reports.expand", defaultValue = "false")
     boolean expand;
 
+    /**
+     * where the demo pages are, seen from the report: an {@code http(s)} or a relative address; the entry
+     * {@code demo page} that a test publishes becomes a link under it. Empty (the default): it stays text
+     */
+    @Parameter(property = "cu-reports.demoBase", defaultValue = "")
+    String demoBase;
+
+    /**
+     * by the names of runs: a run with a page of its own (an {@code http(s)} or a relative address), listed with its
+     * numbers and counted in the totals, but its tests not shown here; {@code <runPages><it>../it/index.html</it></runPages>}
+     */
+    @Parameter
+    java.util.Map<String, String> runPages;
+
     /** the page */
     @Parameter(property = "cu-reports.testsOutput", defaultValue = "${project.build.directory}/reports/cu-tests/index.html")
     File output;
@@ -84,7 +98,7 @@ public class TestsMojo extends AbstractMojo {
             getLog().info("cu-reports: no test results in " + surefireReports + " or " + failsafeReports);
             return;
         }
-        TestReportPage.write(title, runs, output.toPath(), expand);
+        TestReportPage.write(title, runs, output.toPath(), new TestReportPage.Options(expand, demoBase, runPages));
         getLog().info("The test report: " + output.toPath().toUri());
     }
 

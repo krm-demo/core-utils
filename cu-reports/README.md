@@ -11,7 +11,8 @@ would be in the way. `io.github.krm-demo:cu-reports`, until 21.57 called `core-u
 - **Tests**: `TestRun` reads a run of JUnit from its [Open Test Reporting](https://github.com/ota4j-team/open-test-reporting)
   XML (with the pictures, text and values the tests published) or from the ordinary JUnit XML of Surefire and Gradle
   (`TEST-*.xml`). `TestReportPage` writes the page: each class a section that opens, failures open with their stack
-  traces, buttons for all, failed and skipped tests.
+  traces, buttons for all, failed and skipped tests. Demo tests (`@Tag("demo")`) stand out and are counted, and the demo
+  pages that tests name are linked: [the three kinds of tests](../docs/tests.md).
 - **Coverage**: `CoverageReport` reads the XML report of JaCoCo down to its lines; `CoverageReportPage` writes the
   totals, the packages and files with bars, and every source line by line, colored, with the missed branches.
 
@@ -24,7 +25,8 @@ script, so it keeps its look behind the Content-Security-Policy of Jenkins. Publ
 `Badges` makes the badges of a project as shields.io links, Markdown, HTML or locally drawn SVG: the version, Maven
 Central, the tests (`TestSummary`, counted by `TestRun`), the coverage (`Coverage`, read by `CoverageReport`), the
 license. `BadgeEndpoints` writes `tests.json` and `coverage.json`, [shields.io endpoints](https://shields.io/badges/endpoint-badge)
-that a README shows with the numbers of the latest build. The template variable `badges` of [th-tool](../th-tool) uses
+that a README shows with the numbers of the latest build, and, given the Open Test Reporting XML, `demo.json` with the
+number of demo tests. The template variable `badges` of [th-tool](../th-tool) uses
 this library.
 
 ## The command line
@@ -33,8 +35,19 @@ this library.
 java -cp cu-reports.jar org.krmdemo.badges.report.Reports tests  OUT.html TITLE [--expand] NAME=open-test-report.xml ...
 java -cp cu-reports.jar org.krmdemo.badges.report.Reports tests  OUT.html TITLE NAME=target/surefire-reports ...
 java -cp cu-reports.jar org.krmdemo.badges.report.Reports coverage OUT.html TITLE jacoco.xml SOURCE_DIR ...
-java -cp cu-reports.jar org.krmdemo.badges.BadgeEndpoints OUT_DIR JUNIT_XML_DIR JACOCO_XML
+java -cp cu-reports.jar org.krmdemo.badges.BadgeEndpoints OUT_DIR JUNIT_XML_DIR JACOCO_XML [OPEN_TEST_XML ...]
 ```
+
+Options of `tests`:
+
+- `--expand`: every class and test open, not only the failed ones;
+- `--demo-base HREF`: where the demo pages are, seen from the report (`http(s)` or relative): the entry `demo page` of a
+  test becomes a link under it; without it a relative page stays text;
+- `--run-page NAME=HREF`: the run NAME has a page of its own; it is listed with its numbers, counted in the totals and
+  linked, and its tests are not repeated (may be given more than once).
+
+`BadgeEndpoints` writes `demo.json` only when it gets Open Test Reporting XML files or directories (searched for
+`open-test-report*.xml`): the JUnit XML has no tags.
 
 ## In a build
 

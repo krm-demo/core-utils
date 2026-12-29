@@ -44,6 +44,18 @@ tasks.cuTestReport {
 tasks.cuCoverageReport { title = "Calc: the coverage" }
 ```
 
+**Demo tests and demo pages** ([the three kinds of tests](../docs/tests.md)): a test tagged `demo` is marked and counted
+in the report (it needs the Open Test Reporting XML below, which has the tags). A test that publishes
+`publishEntry("demo page", "gallery/index.html")` links that page once the report knows where the pages are. A run with
+a page of its own is listed with its numbers and a link instead of its tests:
+
+```kotlin
+tasks.cuTestReport {
+    demoBase = "../../site/"                          // http(s) or relative, seen from the report; empty: no links
+    runPages.put("demoTest", "../demo/index.html")    // listed, counted, linked
+}
+```
+
 **The pictures and files that the tests published** (`TestReporter.publishFile`) are not in the JUnit XML. JUnit
 writes them into its Open Test Reporting XML; a test task that writes it is read from there instead:
 

@@ -8,12 +8,19 @@ import java.util.List;
 /**
  * The command line of the reports, for a build tool:
  * <pre>
- * java org.krmdemo.badges.report.Reports tests OUT.html TITLE [--expand] NAME=open-test-report.xml ...
+ * java org.krmdemo.badges.report.Reports tests OUT.html TITLE [--expand] [--demo-base HREF] [--run-page NAME=HREF] NAME=open-test-report.xml ...
  * java org.krmdemo.badges.report.Reports tests OUT.html TITLE NAME=target/surefire-reports ...   (JUnit XML)
  * java org.krmdemo.badges.report.Reports coverage OUT.html TITLE jacoco.xml SOURCE_DIR ...
  * </pre>
  * A run is an Open Test Reporting XML file, or JUnit XML: a {@code TEST-*.xml} file or a directory of them. A missing
  * file or directory of a run is left out (the task did not run).
+ * <ul>
+ *   <li>{@code --expand}: every class and test open, not only the failed ones;</li>
+ *   <li>{@code --demo-base HREF}: where the demo pages are, seen from the report ({@code http(s)} or relative): the
+ *       entry {@code demo page} of a test becomes a link (see {@link TestReportPage.Options#demoBase()});</li>
+ *   <li>{@code --run-page NAME=HREF}: the run NAME has a page of its own; it is listed with its numbers, counted in
+ *       the totals and linked to HREF, but its tests are not shown here (it may be repeated).</li>
+ * </ul>
  */
 public final class Reports {
 
@@ -23,17 +30,36 @@ public final class Reports {
     public static void main(String... args) {
         if (args.length < 3) {
             throw new IllegalArgumentException(
-                "usage: Reports tests OUT.html TITLE [--expand] NAME=XML ... | coverage OUT.html TITLE JACOCO_XML SOURCE_DIR ...");
+                "usage: Reports tests OUT.html TITLE [--expand] [--demo-base HREF] [--run-page NAME=HREF] NAME=XML ..."
+                    + " | coverage OUT.html TITLE JACOCO_XML SOURCE_DIR ...");
         }
         Path out = Path.of(args[1]);
         String title = args[2];
         switch (args[0]) {
             case "tests" -> {
                 boolean expand = false;
+                String demoBase = "";
+                java.util.Map<String, String> runPages = new java.util.LinkedHashMap<>();
                 List<TestRun> runs = new ArrayList<>();
                 for (int i = 3; i < args.length; i++) {
                     if (args[i].equals("--expand")) {
                         expand = true;
+                        continue;
+                    }
+                    if (args[i].equals("--demo-base") || args[i].equals("--run-page")) {
+                        if (i + 1 >= args.length) {
+                            throw new IllegalArgumentException(args[i] + " needs a value");
+                        }
+                        String value = args[++i];
+                        if (args[i - 1].equals("--demo-base")) {
+                            demoBase = value;
+                        } else {
+                            int sep = value.indexOf('=');
+                            if (sep <= 0) {
+                                throw new IllegalArgumentException("--run-page needs NAME=HREF, not " + value);
+                            }
+                            runPages.put(value.substring(0, sep), value.substring(sep + 1));
+                        }
                         continue;
                     }
                     int eq = args[i].indexOf('=');
@@ -42,7 +68,7 @@ public final class Reports {
                         runs.add(TestRun.read(eq < 0 ? xml.getParent().getFileName().toString() : args[i].substring(0, eq), xml));
                     }
                 }
-                TestReportPage.write(title, runs, out, expand);
+                TestReportPage.write(title, runs, out, new TestReportPage.Options(expand, demoBase, runPages));
             }
             case "coverage" -> {
                 List<Path> sources = new ArrayList<>();
