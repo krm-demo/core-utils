@@ -327,7 +327,8 @@ jobs:
     steps:
       - name: Without the secret CONTEXT7_API_KEY
         if: env.CONTEXT7_API_KEY == ''
-        run: echo "### Context7: skipped, the secret CONTEXT7_API_KEY is not set (Context7 reads the docs on its own schedule)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "### Context7: skipped, the secret CONTEXT7_API_KEY is not set (Context7 reads the docs on its own schedule)" >> "$GITHUB_STEP_SUMMARY"
       - name: Ask Context7 to read the docs again
         if: env.CONTEXT7_API_KEY != ''
         run: |
