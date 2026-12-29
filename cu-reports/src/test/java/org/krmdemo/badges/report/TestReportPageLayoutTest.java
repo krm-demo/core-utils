@@ -54,21 +54,26 @@ class TestReportPageLayoutTest {
     @DisplayName("the test reports of core-utils and th-tool fit any width")
     void layout_realPages(TestReporter reporter) {
         Path chrome = chromeOrSkip();
-        Map<String, Path> runs = new LinkedHashMap<>();
+        Map<String, TestRun> runs = new LinkedHashMap<>();
         for (String run : List.of("core-utils/build/test-results/open-xml/test", "th-tool/build/test-results/open-xml/test",
             "th-tool/build/test-results/open-xml/demoTest")) {
             Path xml = Path.of("..", run, "open-test-report.xml");
-            if (Files.isRegularFile(xml)) {
-                runs.put(run.replaceAll("^([^/]+)/.*/([^/]+)$", "$1-$2"), xml);
+            String name = run.replaceAll("^([^/]+)/.*/([^/]+)$", "$1-$2");
+            try {
+                if (Files.isRegularFile(xml)) {
+                    runs.put(name, TestRun.read(name, xml));
+                }
+            } catch (IllegalArgumentException notYet) {
+                // a parallel build is still writing it (CI builds the modules at the same time): not a page to check
+                reporter.publishEntry("skipped", name + ": " + notYet.getMessage());
             }
         }
-        Assumptions.assumeFalse(runs.isEmpty(), "the test results of core-utils and th-tool are not built: "
-            + "the check of the real pages is skipped (scripts/site-local.sh builds them)");
+        Assumptions.assumeFalse(runs.isEmpty(), "the test results of core-utils and th-tool are not built (or not "
+            + "complete yet): the check of the real pages is skipped (scripts/site-local.sh builds them)");
         List<String> problems = new ArrayList<>();
-        runs.forEach((name, xml) -> {
+        runs.forEach((name, run) -> {
             Path page = dir.resolve(name + "/index.html");   // the pictures are linked from it by relative paths
-            TestReportPage.write(name, List.of(TestRun.read(name, xml)), page,
-                new TestReportPage.Options(false, "../../", Map.of()));
+            TestReportPage.write(name, List.of(run), page, new TestReportPage.Options(false, "../../", Map.of()));
             problems.addAll(checkLayout(chrome, page, name, reporter));
         });
         assertThat(problems).isEmpty();
