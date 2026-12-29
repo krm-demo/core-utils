@@ -784,7 +784,7 @@ public final class CoverageReportPage {
         /* the tree */
         .cu-split { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
         .cu-tree { min-width: 0; font-size: .92em; padding-bottom: 12px; }
-        .cu-row { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em 6em 7.2em;
+        .cu-row { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em 6.4em 8.2em;
           align-items: center; column-gap: 6px; min-height: var(--row); padding-right: 6px; border-radius: 4px; }
         .cu-row::before { content: ""; color: var(--mute); font-size: .8em; text-align: center; }
         summary.cu-row { cursor: pointer; list-style: none; }
@@ -793,7 +793,8 @@ public final class CoverageReportPage {
         details[open] > summary.cu-row::before { content: "▾"; }
         .cu-row:hover { background: var(--hover); }
         summary.cu-row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-        /* the headings in a smaller font, their columns in the font of the rows (em), so both line up */
+        /* the headings in a smaller font, their columns in the font of the rows (em), so both line up; the columns
+           fit "missed methods" also in the wider fonts of Linux (108 px there, 95 on macOS) */
         .cu-th { position: sticky; top: 0; z-index: 2; background: var(--bg); color: var(--mute); font-weight: 600;
           line-height: 1.2; border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 4px; }
         .cu-th:hover { background: var(--bg); }
@@ -880,7 +881,7 @@ public final class CoverageReportPage {
           .cu-report { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; }
           .cu-split { flex: 1 1 0; min-height: 18rem; grid-template-columns: auto minmax(0, 1fr);
             grid-template-rows: minmax(0, 1fr); }
-          .cu-tree { --cu-numbers: calc(26em + 30px); box-sizing: border-box;
+          .cu-tree { --cu-numbers: calc(27.4em + 30px); box-sizing: border-box;
             width: min(calc(var(--cu-names, 16em) + 1.1em + 19px + var(--cu-numbers) + 6px + 4px + 16px), 50vw);
             min-width: 300px; max-width: 80vw; overflow: auto; resize: horizontal;
             border-right: 1px solid var(--line); padding-right: 4px; }
