@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "core-utils and th-tool",
+  "description": "Java utilities that draw plots and LaTeX formulas as SVG and dump any object as JSON or YAML, and th-tool, a command-line template tool built on them",
+  "folders": ["docs", "examples", "skills", "th-tool", "th-tool-python", "th-tool-node", "cu-reports"],
+  "excludeFolders": ["docs/design", "examples/th-tool/record", "examples/th-tool/viewport", "skills/th-tool/evals", "skills/th-tool/scripts", "**/src", "**/build", "**/node_modules"],
+  "excludeFiles": ["release-log.md", "how-it-is-built.md", "corporate-laptop.md", "build.md", "th-tool-everywhere.md", "index.html", "CHANGELOG.md", "LICENSE.md"],
+  "rules": [
+    "Maven coordinates: io.github.krm-demo:core-utils, Java 21 or newer.",
+    "Write the import of every core-utils class; the packages start with org.krmdemo.core.",
+    "The variable cu exists only in th-tool templates and expressions, not in Java code."
+  ]
+}

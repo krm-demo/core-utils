@@ -269,6 +269,12 @@ pages with its imports and its output (`./gradlew :core-utils:updateDocs`).
 | any agent that reads skills | `npx skills add krm-demo/core-utils --skill core-utils` |
 | claude.ai | upload `core-utils-<version>.skill` from a [release](https://github.com/krm-demo/core-utils/releases) |
 
+Agents that install nothing of ours can ask a docs service:
+
+| Service | How an agent uses it |
+|---|---|
+| [Context7](https://context7.com) | its MCP server or `npx ctx7 library core-utils`, then `npx ctx7 docs <library id> "<question>"`: the pages of `docs/`, `examples/` and `skills/` as [context7.json](context7.json) lists them |
+
 ## The reports on your machine
 
 The reports of the build (tests, coverage, JavaDoc, the th-tool demos), as on

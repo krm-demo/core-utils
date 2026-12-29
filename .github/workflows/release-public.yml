@@ -10,6 +10,7 @@ run-name: public release ${{ inputs.version || '(latest internal)' }} by ${{ git
 # - "native": th-tool-native builds the binaries from the release bundle of this GitHub release, in parallel with the
 #   upload to Maven Central, as a draft; the draft becomes public once Maven Central serves the same th-tool jar;
 # - "channels": then Homebrew, Scoop, apt/dnf, PyPI and npm, waited for until each one serves the version;
+# - "context7": asks Context7 to read the docs again (with the secret CONTEXT7_API_KEY, else skipped);
 # - "timeline": a table and a chart of every stage with its times; anything that failed opens an issue.
 # Each of those repositories retries a failed run itself; their schedules are only the safety net.
 #
@@ -314,6 +315,33 @@ jobs:
           ./gradlew :th-tool-gradle-plugin:publishPlugins :cu-reports-gradle-plugin:publishPlugins "-Pversion=$VERSION" "-Pcu.repo.ref=$VERSION"
           echo "### th-tool-gradle-plugin $VERSION: https://plugins.gradle.org/plugin/io.github.krm-demo.th-tool/$VERSION" >> "$GITHUB_STEP_SUMMARY"
           echo "### cu-reports-gradle-plugin $VERSION: https://plugins.gradle.org/plugin/io.github.krm-demo.cu-reports/$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  # Context7 (context7.com) serves the docs of core-utils to AI agents; it reads them again when asked (#255).
+  # Without the secret CONTEXT7_API_KEY (a key of the owner's account there) the job is skipped and stays green.
+  # A refused refresh (the library not added yet, a rate limit) is reported in the summary, not a failed release.
+  context7:
+    needs: [promote, verify]
+    runs-on: ubuntu-latest
+    env:
+      CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
+    steps:
+      - name: Without the secret CONTEXT7_API_KEY
+        if: env.CONTEXT7_API_KEY == ''
+        run: echo "### Context7: skipped, the secret CONTEXT7_API_KEY is not set (Context7 reads the docs on its own schedule)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask Context7 to read the docs again
+        if: env.CONTEXT7_API_KEY != ''
+        run: |
+          set -uo pipefail
+          code=$(curl -sS -o response.json -w '%{http_code}' -X POST https://context7.com/api/v1/refresh \
+            -H "Authorization: Bearer $CONTEXT7_API_KEY" -H 'Content-Type: application/json' \
+            -d "{\"libraryName\": \"/$GITHUB_REPOSITORY\"}") || code=000
+          if [ "$code" = 200 ]; then
+            echo "### Context7: asked to read the docs of /$GITHUB_REPOSITORY again" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # the answer names the error (invalid_api_key, library_not_found, rate_limit_exceeded); it holds no secret
+            echo "::warning::Context7 did not take the refresh: HTTP $code $(head -c 300 response.json 2>/dev/null)"
+            echo "### Context7: the refresh was refused (HTTP $code); the docs are read on Context7's own schedule" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # The timeline of the whole release: every stage with its times (a table and a chart in the summary of this run).
   # Anything that failed, or a channel that never served the version, opens an issue: a release never ends silently.
