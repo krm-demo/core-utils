@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"org.krmdemo.thtool"},{"l":"org.krmdemo.thtool.cu"},{"l":"org.krmdemo.thtool.helpers"}];updateSearchResults();

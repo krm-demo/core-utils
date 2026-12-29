@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="th-tool">
-  <title>core-utils · release catalog</title>
+  <title>core-utils · releases</title>
   <meta name="description" content="All releases of core-utils: internal and public versions, their commits, documentation and test reports">
   <link rel="stylesheet" href="../resource-files/catalog.css">
   <!-- the header of krm-demo.org (https://krm-demo.org/kit/v1/), its copy next to the page: the fonts of
@@ -19,10 +19,17 @@
   <a class="krm-page" href="./">releases</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-29 (Tue) 21:26 UTC by GitHub Actions, run 52617016571">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/52617016571">2026-12-29 Tue</a>
-  <span>21:26 UTC</span></span>
-</div></header>
+<span class="krm-aside krm-stamp" title="generated 2026-12-29 (Tue) 21:56 UTC by GitHub Actions, run 52622035746">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/52622035746">2026-12-29 Tue</a>
+  <span>21:56 UTC</span></span>
+</div>
+<nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main">
+  <a href="../main/gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a>
+  <a href="../main/th-tool/demo/index.html" title="every picture of the tests next to its source, main">Demo tests</a>
+  <a href="../main/core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a>
+  <a href="../main/core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a>
+  <a href="../main/core-utils/index.html" title="the JavaDoc of core-utils, main">JavaDoc</a>
+  <span aria-current="page">Releases</span></nav></header>
 
 
 <!-- the chevron of every collapsible section: points right when closed, down when open (see catalog.css) -->
@@ -38,9 +45,9 @@
       <a href="https://github.com/krm-demo/core-utils/releases">GitHub releases</a>
       <a href="https://github.com/krm-demo/core-utils#get-it">Usage</a>
       <a href="../">Site map</a>
-      <a href="../latest/core-utils/">Latest docs</a>
-      <a href="../main/">Build of main</a>
-      <a href="../main/gallery/">Gallery</a>
+      <a href="../latest/core-utils/index.html" title="JavaDoc, tests and coverage of the latest public release">Latest public docs</a>
+      <a href="../latest-internal/core-utils/index.html" title="JavaDoc, tests and coverage of the latest internal release">Latest internal docs</a>
+      <a href="../main/index.html">Build of main</a>
       <a href="../os-matrix/">Four systems</a>
       <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils">Maven Central</a>
     </nav>
@@ -49,30 +56,37 @@
 
 <main class="wrap">
 
+  <p class="kinds"><b>Public</b>: on Maven Central, the one for users of the library.
+    <b>Internal</b>: every release is built and tested first as an internal one (a GitHub pre-release), and a good one is
+    promoted to public. <b>Main</b>: the build of the latest push, not a release.
+    Each release of the last ten has its own docs, tests, coverage, gallery and demo tests here.</p>
+
   <section class="overview">
     <div class="card">
       <div class="label">Next internal release</div>
       <div class="value">21.64.1</div>
       <div class="links">
-        <a href="https://github.com/krm-demo/core-utils/commits/main">5 unreleased commits</a>
-        <a href="../main/">build of main</a>
-        <a href="../main/gallery/">gallery</a>
+        <a href="https://github.com/krm-demo/core-utils/commits/main">7 unreleased commits</a>
+        <a href="../main/index.html">build of main</a>
+        <a href="../main/gallery/index.html">gallery</a>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="latest-internal">
       <div class="label">Latest internal release</div>
       <div class="value"><a href="#v21.63.1">21.63.1</a></div>
       
       <div class="links"><span>promoted to public: no newer internal one</span></div>
       
     </div>
-    <div class="card">
+    <div class="card" id="latest-public">
       <div class="label">Latest public release</div>
       <div class="value"><a href="#v21.63.1">21.63.1</a></div>
       
       <div class="links">
         <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.63.1">Maven Central</a>
-        <a href="../21.63.1/core-utils/">docs</a>
+        <a href="../21.63.1/core-utils/index.html">docs</a>
+        
+        
       </div>
     </div>
   </section>
@@ -87,11 +101,23 @@
       <svg class="chev"><use href="#chev"/></svg>
       <span class="name">Unreleased</span>
       <span class="pill snapshot">next 21.64.1</span>
-      <span class="meta">5 commits on main after the latest release</span>
+      <span class="meta">7 commits on main after the latest release</span>
     </summary>
     <ol class="commits">
       <li>
         <time>2026-12-29 (Tue)</time>
+        <time class="hm">21:54</time>
+        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/710cd15dd2ab9934c7955ab7b05888c7e8b8b71e">710cd15</a>
+        <span class="msg">Merge pull request #274 from krm-demo/site-versions</span>
+      </li>
+      <li>
+        <time class="same">2026-12-29 (Tue)</time>
+        <time class="hm">21:34</time>
+        <a class="sha" href="https://github.com/krm-demo/core-utils/commit/482251958a8190723cd007c5bd62883d6747006d">4822519</a>
+        <span class="msg">Site: every page says its version, leads to the others, and has one row of pages</span>
+      </li>
+      <li>
+        <time class="same">2026-12-29 (Tue)</time>
         <time class="hm">21:24</time>
         <a class="sha" href="https://github.com/krm-demo/core-utils/commit/952d7238dd3bf612836632d64467a3a918375339">952d723</a>
         <span class="msg">Merge pull request #271 from krm-demo/coverage-hierarchy</span>
@@ -139,8 +165,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-29 (Tue) 17:54 · 8 commits</span>
         <span class="links">
-          <a href="../21.63.1/core-utils/">docs</a>
-          <a href="../21.63.1/core-utils/test-report/">tests</a>
+          <a href="../21.63.1/core-utils/index.html">docs</a>
+          <a href="../21.63.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.63.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.63.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.63.1">Maven Central</a>
@@ -213,8 +242,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-29 (Tue) 08:32 · 19 commits</span>
         <span class="links">
-          <a href="../21.62.1/core-utils/">docs</a>
-          <a href="../21.62.1/core-utils/test-report/">tests</a>
+          <a href="../21.62.1/core-utils/index.html">docs</a>
+          <a href="../21.62.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.62.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.62.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.62.1">Maven Central</a>
@@ -353,8 +385,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-29 (Tue) 05:59 · 6 commits</span>
         <span class="links">
-          <a href="../21.61.1/core-utils/">docs</a>
-          <a href="../21.61.1/core-utils/test-report/">tests</a>
+          <a href="../21.61.1/core-utils/index.html">docs</a>
+          <a href="../21.61.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.61.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.61.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.61.1">Maven Central</a>
@@ -415,8 +450,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-29 (Tue) 02:45 · 9 commits</span>
         <span class="links">
-          <a href="../21.60.2/core-utils/">docs</a>
-          <a href="../21.60.2/core-utils/test-report/">tests</a>
+          <a href="../21.60.2/core-utils/index.html">docs</a>
+          <a href="../21.60.2/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.60.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.60.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.60.2">Maven Central</a>
@@ -485,8 +523,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-28 (Mon) 11:30 · 4 commits</span>
         <span class="links">
-          <a href="../21.60.1/core-utils/">docs</a>
-          <a href="../21.60.1/core-utils/test-report/">tests</a>
+          <a href="../21.60.1/core-utils/index.html">docs</a>
+          <a href="../21.60.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.60.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.60.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.60.1">Maven Central</a>
@@ -535,8 +576,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-28 (Mon) 01:09 · 6 commits</span>
         <span class="links">
-          <a href="../21.59.1/core-utils/">docs</a>
-          <a href="../21.59.1/core-utils/test-report/">tests</a>
+          <a href="../21.59.1/core-utils/index.html">docs</a>
+          <a href="../21.59.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.59.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.59.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.59.1">Maven Central</a>
@@ -597,8 +641,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-25 (Fri) 22:21 · 7 commits</span>
         <span class="links">
-          <a href="../21.58.1/core-utils/">docs</a>
-          <a href="../21.58.1/core-utils/test-report/">tests</a>
+          <a href="../21.58.1/core-utils/index.html">docs</a>
+          <a href="../21.58.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.58.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.58.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.58.1">Maven Central</a>
@@ -665,8 +712,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-25 (Fri) 03:55 · 24 commits</span>
         <span class="links">
-          <a href="../21.57.2/core-utils/">docs</a>
-          <a href="../21.57.2/core-utils/test-report/">tests</a>
+          <a href="../21.57.2/core-utils/index.html">docs</a>
+          <a href="../21.57.2/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.57.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.57.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.57.2">Maven Central</a>
@@ -825,8 +875,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-18 (Fri) 18:04 · 11 commits</span>
         <span class="links">
-          <a href="../21.57.1/core-utils/">docs</a>
-          <a href="../21.57.1/core-utils/test-report/">tests</a>
+          <a href="../21.57.1/core-utils/index.html">docs</a>
+          <a href="../21.57.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.57.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.57.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.57.1">Maven Central</a>
@@ -917,8 +970,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-18 (Fri) 04:10 · 5 commits</span>
         <span class="links">
-          <a href="../21.56.1/core-utils/">docs</a>
-          <a href="../21.56.1/core-utils/test-report/">tests</a>
+          <a href="../21.56.1/core-utils/index.html">docs</a>
+          <a href="../21.56.1/core-utils/test-report/index.html">tests</a>
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.56.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.56.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.56.1">Maven Central</a>
@@ -973,8 +1029,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-17 (Thu) 16:19 · 4 commits</span>
         <span class="links">
-          <a href="../21.55.1/core-utils/">docs</a>
-          <a href="../21.55.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.55.1" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.55.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.55.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.55.1">Maven Central</a>
@@ -1023,8 +1082,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-17 (Thu) 06:42 · 9 commits</span>
         <span class="links">
-          <a href="../21.54.2/core-utils/">docs</a>
-          <a href="../21.54.2/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.54.2" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.54.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.54.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.54.2">Maven Central</a>
@@ -1093,8 +1155,11 @@
         <span class="pill internal">internal</span>
         <span class="meta">2026-12-16 (Wed) 20:04 · 15 commits</span>
         <span class="links">
-          <a href="../21.54.1/core-utils/">docs</a>
-          <a href="../21.54.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.54.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.54.1">release</a>
           
@@ -1209,8 +1274,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-15 (Tue) 23:30 · 22 commits</span>
         <span class="links">
-          <a href="../21.53.2/core-utils/">docs</a>
-          <a href="../21.53.2/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.53.2" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.53.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.53.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.53.2">Maven Central</a>
@@ -1357,8 +1425,11 @@
         <span class="pill internal">internal</span>
         <span class="meta">2026-12-13 (Sun) 17:40 · 5 commits</span>
         <span class="links">
-          <a href="../21.53.1/core-utils/">docs</a>
-          <a href="../21.53.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.53.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.53.1">release</a>
           
@@ -1413,8 +1484,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-13 (Sun) 07:08 · 4 commits</span>
         <span class="links">
-          <a href="../21.52.2/core-utils/">docs</a>
-          <a href="../21.52.2/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.52.2" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.52.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.52.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.52.2">Maven Central</a>
@@ -1453,8 +1527,11 @@
         <span class="pill internal">internal</span>
         <span class="meta">2026-12-13 (Sun) 05:33 · 11 commits</span>
         <span class="links">
-          <a href="../21.52.1/core-utils/">docs</a>
-          <a href="../21.52.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.52.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.52.1">release</a>
           
@@ -1545,8 +1622,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-13 (Sun) 00:25 · 7 commits</span>
         <span class="links">
-          <a href="../21.51.2/core-utils/">docs</a>
-          <a href="../21.51.2/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.51.2" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.51.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.51.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.51.2">Maven Central</a>
@@ -1603,8 +1683,11 @@
         <span class="pill internal">internal</span>
         <span class="meta">2026-12-12 (Sat) 00:47 · 11 commits</span>
         <span class="links">
-          <a href="../21.51.1/core-utils/">docs</a>
-          <a href="../21.51.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.51.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.51.1">release</a>
           
@@ -1695,8 +1778,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-11 (Fri) 04:02 · 36 commits</span>
         <span class="links">
-          <a href="../21.50.1/core-utils/">docs</a>
-          <a href="../21.50.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.50.1" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.50.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.50.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.50.1">Maven Central</a>
@@ -1937,8 +2023,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-10 (Thu) 03:58 · 28 commits</span>
         <span class="links">
-          <a href="../21.49.1/core-utils/">docs</a>
-          <a href="../21.49.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.49.1" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.49.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.49.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.49.1">Maven Central</a>
@@ -2131,8 +2220,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-09 (Wed) 23:54 · 21 commits</span>
         <span class="links">
-          <a href="../21.48.1/core-utils/">docs</a>
-          <a href="../21.48.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.48.1" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.48.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.48.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.48.1">Maven Central</a>
@@ -2283,8 +2375,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-09 (Wed) 19:00 · 4 commits</span>
         <span class="links">
-          <a href="../21.47.2/core-utils/">docs</a>
-          <a href="../21.47.2/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.47.2" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.47.2">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.47.2">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.47.2">Maven Central</a>
@@ -2323,8 +2418,11 @@
         <span class="pill internal">internal</span>
         <span class="meta">2026-12-09 (Wed) 17:50 · 38 commits</span>
         <span class="links">
-          <a href="../21.47.1/core-utils/">docs</a>
-          <a href="../21.47.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          
           <a href="https://github.com/krm-demo/core-utils/tree/21.47.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.47.1">release</a>
           
@@ -2577,8 +2675,11 @@
         <span class="pill public">public</span>
         <span class="meta">2026-12-08 (Tue) 20:33 · 18 commits</span>
         <span class="links">
-          <a href="../21.46.1/core-utils/">docs</a>
-          <a href="../21.46.1/core-utils/test-report/">tests</a>
+          
+          
+          
+          
+          <a href="https://javadoc.io/doc/io.github.krm-demo/core-utils/21.46.1" title="the folder of this release left the site: its JavaDoc stays on javadoc.io">javadoc.io</a>
           <a href="https://github.com/krm-demo/core-utils/tree/21.46.1">sources</a>
           <a href="https://github.com/krm-demo/core-utils/releases/tag/21.46.1">release</a>
           <a href="https://central.sonatype.com/artifact/io.github.krm-demo/core-utils/21.46.1">Maven Central</a>
@@ -2705,7 +2806,7 @@
 
   <footer>
     Generated by <a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a> from the git history
-    on 2026-12-29 (Tue) 21:26 UTC. Every release links to its sources at the tag, its GitHub release, its documentation
+    on 2026-12-29 (Tue) 21:56 UTC. Every release links to its sources at the tag, its GitHub release, its documentation
     (JavaDoc with test report and coverage) and, when it is public, Maven Central.
   </footer>
 </main>
