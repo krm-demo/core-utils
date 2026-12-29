@@ -1,0 +1,1 @@
+$ ... | th-tool record --skin none [--theme dark]

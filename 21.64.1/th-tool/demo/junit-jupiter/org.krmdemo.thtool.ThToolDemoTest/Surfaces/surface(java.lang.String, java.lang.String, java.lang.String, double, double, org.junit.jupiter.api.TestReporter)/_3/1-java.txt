@@ -1,0 +1,1 @@
+CuSurface.surface("sin(x)*cos(y)").view(40.0, 45.0).svg();     // waves over the square [-3, 3]², seen from higher

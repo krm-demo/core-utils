@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="vp-flow-v" viewBox="0 0 300 900" width="300" height="900" role="img"
+     aria-label="A pipeline of three steps, vertical: fetch, render, publish"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Pipeline, vertical (300 × 900, aspect ratio 1/3)</title>
+<!-- One of the three variants of a family; the page, not the picture, chooses which one a pane shows. -->
+<style>
+#vp-flow-v { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --a: #1f77b4; --b: #ff7f0e; --c: #2ca02c; --line: #8c959f; }
+@media (prefers-color-scheme: dark) { #vp-flow-v { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --a: #58a6ff; --b: #ffa657; --c: #56d364; --line: #6e7681; } }
+#vp-flow-v .bg { fill: var(--bg); } #vp-flow-v .ink { fill: var(--ink); } #vp-flow-v .soft { fill: var(--soft); }
+#vp-flow-v .s1 { fill: var(--a); } #vp-flow-v .s2 { fill: var(--b); } #vp-flow-v .s3 { fill: var(--c); }
+#vp-flow-v .w { fill: #fff; font-weight: 700; text-anchor: middle; }
+#vp-flow-v .arrow { stroke: var(--line); stroke-width: 6; fill: none; marker-end: url(#vp-flow-v-head); }
+</style>
+<defs><marker id="vp-flow-v-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/></marker></defs>
+<rect class="bg" width="300" height="900" rx="16"/>
+<text class="soft" x="150" y="50" font-size="24" text-anchor="middle">vertical · 300 × 900</text>
+<rect class="s1" x="40" y="90"  width="220" height="190" rx="18"/><text class="w" x="150" y="198" font-size="34">Fetch</text>
+<path class="arrow" d="M150,292 V348"/>
+<rect class="s2" x="40" y="370" width="220" height="190" rx="18"/><text class="w" x="150" y="478" font-size="34">Render</text>
+<path class="arrow" d="M150,572 V628"/>
+<rect class="s3" x="40" y="650" width="220" height="190" rx="18"/><text class="w" x="150" y="758" font-size="34">Publish</text>
+</svg>

@@ -1,0 +1,4 @@
+a^2 + b^2 = c^2
+
+GitHub Markdown / KaTeX:  $a^2 + b^2 = c^2$
+plain text (alt texts):   a² + b² = c²

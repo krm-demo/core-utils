@@ -1,0 +1,6 @@
+$ th-tool --var-file page=build/demo-typos/null/page.json process build/demo-typos/null/page.html
+error: build/demo-typos/null/page.html:2:6: 'page.author' is null, so .name cannot be used
+   2 | <i>[(${page.author.name})]</i>
+     |                    ^^^^
+  hint: check the data, or guard it: th:if="${page.author != null}"
+  (--debug or TH_TOOL_DEBUG=1 for details)
