@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.krmdemo.core.dump.DumpUtils.dumpAsJsonTxt;
 
 /**
- * TODO: get rid of extra garbage in standard output
+ * A unit-test for {@link CuClassInfo}: the class, where it was loaded from, and its jar, as JSON.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class CuClassInfoTest {
@@ -27,35 +27,35 @@ public class CuClassInfoTest {
     @Order(1)
     void testClassInfo_This() {
         CuClassInfo thisClassInfo = new CuClassInfo(getClass());
-        System.out.println("thisClassInfo --> " + dumpAsJsonTxt(thisClassInfo));
+        assertThat(dumpAsJsonTxt(thisClassInfo)).contains("\"" + CuClassInfoTest.class.getName() + "\"");
     }
 
     @Test
     @Order(2)
     void testClassInfo_System() {
         CuClassInfo systemClassInfo = new CuClassInfo(System.class);
-        System.out.println("systemClassInfo --> " + dumpAsJsonTxt(systemClassInfo));
+        assertThat(dumpAsJsonTxt(systemClassInfo)).contains("\"" + System.class.getName() + "\"");
     }
 
     @Test
     @Order(3)
     void testClassInfo_JdbcDriverManager() {
         CuClassInfo driverManagerClassInfo = new CuClassInfo(DriverManager.class);
-        System.out.println("driverManagerClassInfo --> " + dumpAsJsonTxt(driverManagerClassInfo));
+        assertThat(dumpAsJsonTxt(driverManagerClassInfo)).contains("\"" + DriverManager.class.getName() + "\"");
     }
 
     @Test
     @Order(4)
     void testClassInfo_Sl4j() {
         CuClassInfo sl4jLoggerClassInfo = new CuClassInfo(Logger.class);
-        System.out.println("sl4jLoggerClassInfo --> " + dumpAsJsonTxt(sl4jLoggerClassInfo));
+        assertThat(dumpAsJsonTxt(sl4jLoggerClassInfo)).contains("\"" + Logger.class.getName() + "\"");
     }
 
     @Test
     @Order(5)
     void testClassInfo_Jackson() {
         CuClassInfo objectMapperClassInfo = new CuClassInfo(ObjectMapper.class);
-        System.out.println("objectMapperClassInfo --> " + dumpAsJsonTxt(objectMapperClassInfo));
+        assertThat(dumpAsJsonTxt(objectMapperClassInfo)).contains("\"" + ObjectMapper.class.getName() + "\"");
     }
 
     @Test
