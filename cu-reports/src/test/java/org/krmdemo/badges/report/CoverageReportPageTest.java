@@ -28,14 +28,14 @@ import static org.krmdemo.badges.report.ReportsTest.JACOCO_XML;
 /**
  * The coverage report: what it reads, the tree and the sources of its page, the hard cases (long names, deep
  * folders, numbers that must not read wrong, files that are empty, huge or missing), and the layout in headless
- * Chrome at five widths, with pictures in the test report.
+ * Chrome at six widths, with pictures in the test report.
  */
 class CoverageReportPageTest {
 
     static final MediaType PNG = MediaType.parse("image/png");
 
-    /** the widths of the layout check: two phones, the border of the two panels, two desktops */
-    static final List<Integer> WIDTHS = List.of(360, 412, 900, 1280, 1920);
+    /** the widths of the layout check: two phones, the border of the two panels, two desktops, a wide monitor */
+    static final List<Integer> WIDTHS = List.of(360, 412, 900, 1280, 1920, 2560);
 
     @TempDir
     Path dir;
@@ -157,9 +157,11 @@ class CoverageReportPageTest {
     }
 
     /**
-     * The layout of the hard cases: closed, every folder and file open, and a source open, at 360, 412, 900, 1280
-     * and 1920 pixels. The page is never wider than the window, no two cells of a row overlap, only names are cut,
-     * never numbers. Without Chrome it is skipped and says so.
+     * The layout of the hard cases: closed, every folder and file open, a source open, and "every source" with "all
+     * folders", at 360, 412, 900, 1280, 1920 and 2560 pixels. The page is never wider than the window, no two cells
+     * of a row overlap, only names are cut, never numbers; from 900 pixels the tree is no wider than its names need
+     * (at most half the window) and the source takes the rest; the header lines up with the report. Without Chrome
+     * it is skipped and says so.
      */
     @Test
     @Tag("demo")
@@ -213,7 +215,9 @@ class CoverageReportPageTest {
         (() => {
           const out = [];
           const W = window.innerWidth;
-          const shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+          // inside a closed <details> Chrome still lays the rows out (content-visibility: hidden): checkVisibility tells
+          const shown = e => { const r = e.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && (!e.checkVisibility || e.checkVisibility()); };
           const name = e => (e.closest('[id]') || e).id || e.className;
           if (document.documentElement.scrollWidth > W + 1) {
             out.push('the page is ' + document.documentElement.scrollWidth + ' px wide in a window of ' + W);
@@ -236,6 +240,46 @@ class CoverageReportPageTest {
           for (const n of document.querySelectorAll('.cu-c, .cu-n, .cu-pct, .cu-of')) {
             if (shown(n) && n.scrollWidth > n.clientWidth + 1) out.push('a number is cut: "' + n.textContent + '" in ' + name(n));
           }
+          // from 900 px: the tree is no wider than its widest row needs (no gap between names and numbers),
+          // at most half the window, and the source gets all the rest
+          const tree = document.querySelector('.cu-tree'), panel = document.querySelector('.cu-panel');
+          if (W >= 900 && tree && panel) {
+            const t = tree.getBoundingClientRect(), p = panel.getBoundingClientRect();
+            if (t.width > W / 2 + 1) out.push('the tree takes more than half the window: ' + Math.round(t.width));
+            let spare = Infinity, widest = '';
+            for (const row of tree.querySelectorAll('.cu-dir > .cu-row, .cu-file > .cu-row')) {   // these set the width
+              if (!shown(row)) continue;
+              const label = row.querySelector('.cu-label-t'), n = row.querySelector('.cu-c');
+              if (!label || !n) continue;
+              const gap = n.getBoundingClientRect().left - label.getBoundingClientRect().left - label.scrollWidth;
+              if (gap < spare) {
+                spare = gap;
+                widest = label.textContent + ' (' + label.textContent.length + ' letters, '
+                  + (label.scrollWidth / label.textContent.length).toFixed(2) + ' px each)';
+              }
+            }
+            // the width is estimated from the letters, and fonts differ from system to system: 6 % or 48 px is fine
+            // with "all folders" on, every row that sets the width is shown (closed folders leave room for theirs)
+            const allOpen = document.getElementById('cu-all-open').checked;
+            if (allOpen && t.width > 300 + 1 && spare > Math.max(48, t.width * 0.06)) {
+              out.push('a gap of ' + Math.round(spare) + ' px between the widest name and its numbers: ' + widest + ', the tree ' + Math.round(t.width) + ' px, --cu-names ' + getComputedStyle(tree).getPropertyValue('--cu-names'));
+            }
+            const rep = document.querySelector('.cu-report');
+            const end = rep.getBoundingClientRect().right - parseFloat(getComputedStyle(rep).paddingRight);
+            if (end - p.right > 1 || p.left - t.right > 1) {
+              out.push('the source does not take the rest of the width: it ends at ' + Math.round(p.right) + ' of ' + Math.round(end));
+            }
+          }
+          // the krm-demo.org header (on GitHub Pages) has the side edges of the report
+          const head = document.querySelector('.krm-head-row'), main = document.querySelector('.cu-report');
+          if (head && main) {
+            const edges = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+              return [r.left + parseFloat(s.paddingLeft), r.right - parseFloat(s.paddingRight)]; };
+            const [hl, hr] = edges(head), [ml, mr] = edges(main);
+            if (Math.abs(hl - ml) > 1 || Math.abs(hr - mr) > 1) {
+              out.push('the header is not in line with the report: ' + [hl, hr, ml, mr].map(Math.round).join(' / '));
+            }
+          }
           return out.join('\\n');
         })()
         """;
@@ -245,6 +289,7 @@ class CoverageReportPageTest {
      */
     static List<String> checkLayout(Path chromePath, Path page, String sourceHash, String label, TestReporter reporter) {
         List<String> problems = new ArrayList<>();
+        withKrmHead(page);
         String url = page.toUri().toString();
         try (Chrome chrome = Chrome.start(chromePath)) {
             for (int width : WIDTHS) {
@@ -258,6 +303,12 @@ class CoverageReportPageTest {
                     chrome.settle();
                 });
                 states.put("source", () -> chrome.open(url + sourceHash));
+                states.put("every", () -> {     // "every source" and "all folders" on
+                    chrome.open(url);
+                    chrome.eval("(document.getElementById('cu-every-source').checked = true,"
+                        + " document.getElementById('cu-all-open').checked = true, '')");
+                    chrome.settle();
+                });
                 states.forEach((state, show) -> {
                     show.run();
                     String found = chrome.eval(MEASURE);
@@ -272,6 +323,22 @@ class CoverageReportPageTest {
             }
         }
         return problems;
+    }
+
+    /** the header of krm-demo.org as GitHub Pages adds it (AddKrmHead): the kit's stylesheet and its row */
+    private static void withKrmHead(Path page) {
+        Path css = Path.of("..", "site", "kit", "v1", "head.css").toAbsolutePath().normalize();
+        if (!Files.isRegularFile(css)) {
+            return;
+        }
+        try {
+            String html = Files.readString(page);
+            Files.writeString(page, html.replaceFirst("<body>\n", "<body>\n<link rel=\"stylesheet\" href=\""
+                + css.toUri() + "\">\n<header class=\"krm-head\"><div class=\"krm-head-row\"><span class=\"krm-brand\">"
+                + "core-utils</span><span class=\"krm-aside\">29 Dec 2026</span></div></header>\n"));
+        } catch (IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
     }
 
     /** a small made-up JaCoCo report with sources, harder than any real one */
