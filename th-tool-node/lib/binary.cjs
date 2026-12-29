@@ -65,6 +65,9 @@ function findBinary() {
     if (isFile(env)) {
       return env;
     }
+    if (isDirectory(env)) {
+      throw new ThToolError(folderMessage(env));
+    }
     throw new ThToolError(`TH_TOOL_BIN is '${env}', which is not a file`);
   }
   const found = inPackage() || onPath();
@@ -100,6 +103,21 @@ function onPath() {
     }
   }
   return null;
+}
+
+/** TH_TOOL_BIN names a folder: right for install.sh of th-tool-native, wrong here */
+function folderMessage(folder) {
+  const program = path.join(folder, WINDOWS ? "th-tool.exe" : "th-tool");
+  return `TH_TOOL_BIN is '${folder}', which is a folder, not a file: here it is the path of th-tool itself, `
+    + `like '${program}' (for install.sh of th-tool-native the same name is the folder to install into)`;
+}
+
+function isDirectory(file) {
+  try {
+    return fs.statSync(file).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 function isFile(file) {

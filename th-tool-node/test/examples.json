@@ -75,7 +75,7 @@
   "setup" : "",
   "args" : [ "eval", "--only", "$[\"java.class.path\"]", "--only", "$[\"os.name\"]", "cu.sys" ],
   "javascript" : "import { runSync } from \"th-tool\";\nprocess.stdout.write(runSync([\"eval\", \"--only\", '$[\"java.class.path\"]', \"--only\", '$[\"os.name\"]', \"cu.sys\"]).stdout);\n",
-  "output" : "{\n  \"java.class.path\": [\n    \"/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar\"\n  ],\n  \"os.name\": \"Linux\"\n}",
+  "output" : "{\n  \"java.class.path\": [\n    \"/home/ann/.m2/repository/io/github/krm-demo/th-tool/21.48.1/th-tool-21.48.1.jar\"\n  ],\n  \"os.name\": \"Linux\"\n}",
   "check" : "\\{\n  \"java.class.path\": \\[.*\\],\n  \"os.name\": \".+\"\n\\}",
   "file" : null
 }, {

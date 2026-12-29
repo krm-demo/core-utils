@@ -13,11 +13,10 @@ a template, a diff of two YAML documents. GitHub shows it with its outputs; Cola
 Earth (a Steiner tree), with `cu.steiner`, `cu.tunnels`, `cu.spaceOf` and `cu.globeOf`: change the points or the cities
 and run the cell again. [Open it in Colab](https://colab.research.google.com/github/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/steiner-networks.ipynb).
 
-**Where it runs.** Anywhere with Python and th-tool: Jupyter or VS Code on your machine, after
-`pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"` and th-tool
-installed ([the ways](../../../README.md#install-th-tool)); Colab once `pip install th-tool` is live on PyPI (the
-first cell installs it). Not in JupyterLite or Pyodide (Python in the browser cannot start a program), and not where
-there is no native th-tool (Alpine, Windows on ARM) unless `TH_TOOL_BIN` points at th-tool on the JVM.
+**Where it runs.** Anywhere with Python and th-tool: Jupyter or VS Code on your machine after `pip install th-tool`
+(its wheels bring the native binary along), and Colab, where the first cell runs that install. Not in JupyterLite or
+Pyodide (Python in the browser cannot start a program), and not where there is no native th-tool (Alpine, Windows on
+ARM) unless `TH_TOOL_BIN` is the path of th-tool on the JVM ([the ways to install it](../../../README.md#install-th-tool)).
 
 **Tested.** CI runs the notebooks against th-tool on the JVM and compares every output with the saved one, SVG byte
 for byte (`./gradlew :th-tool-python:notebookTest -Pcu.python=true`). After an intended change of th-tool's output,

@@ -399,6 +399,12 @@ describe("findBinary", { skip: !POSIX && "fake binaries are shell scripts" }, ()
     assert.match(find(prefix, { TH_TOOL_BIN: path.join(tempDir(), "missing") }), /TH_TOOL_BIN is '.*missing', which is not a file/);
   });
 
+  test("TH_TOOL_BIN that is a folder", () => {
+    const folder = tempDir();
+    assert.match(find(prefix, { TH_TOOL_BIN: folder }),
+      /TH_TOOL_BIN is '.*', which is a folder, not a file: here it is the path of th-tool itself/);
+  });
+
   test("the package of the native binary before PATH", () => {
     const { dir, native } = project({ platformPackage: true });
     assert.equal(find(dir, { TH_TOOL_BIN: undefined, PATH: path.dirname(fake(path.join(dir, "path"))) }), native);

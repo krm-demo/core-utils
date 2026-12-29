@@ -40,7 +40,9 @@ and has the archives for unpacking by hand:
 | macOS, Linux with [Homebrew](https://brew.sh) | `brew install krm-demo/native/th-tool` ([krm-demo/homebrew-native](https://github.com/krm-demo/homebrew-native)) |
 | Windows with [Scoop](https://scoop.sh) | `scoop bucket add krm-demo-native https://github.com/krm-demo/scoop-native`, then `scoop install krm-demo-native/th-tool` ([krm-demo/scoop-native](https://github.com/krm-demo/scoop-native)) |
 | Ubuntu 22.04+, Debian 12+, RHEL 9, Amazon Linux 2023 | `apt` or `dnf` from [krm-demo/linux-native](https://github.com/krm-demo/linux-native) |
-| any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` |
+| any Linux or macOS | `curl -fsSL https://raw.githubusercontent.com/krm-demo/th-tool-native/main/install.sh \| sh` (another folder: `TH_TOOL_BIN=<folder>` before `sh`) |
+| Python, with the native binary for this system | `pip install th-tool` ([From Python and Jupyter](#from-python-and-jupyter)) |
+| Node.js, with the native binary for this system | `npm install th-tool` ([From Node.js](#from-nodejs)) |
 
 ### JBang app install
 
@@ -117,28 +119,35 @@ Nothing to install but JBang (step 1 above): one line in the startup file of you
 
 The package [th-tool](../th-tool-python/README.md) (`import th_tool as th`) runs th-tool from Python:
 `th.eval("1 + 2 * 3")`, `th.process("page.html.th", vars={...})`, `th.run(...)` for any command line; in Jupyter
-an SVG result shows as a picture. `pip install th-tool` works once its channel on PyPI is live; until then:
+an SVG result shows as a picture.
 
 ```bash
-pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"
+pip install th-tool
 ```
 
-It runs a th-tool installed in one of the ways above: the native binary, or `TH_TOOL_BIN` set to the path of any
-executable of th-tool. A shell alias is not a command that Python can see.
+Its wheels bring the native binary of th-tool along (macOS, Linux with glibc 2.34+, Windows x64). Elsewhere, it runs
+a th-tool installed in one of the ways above, or `TH_TOOL_BIN` set to the path of any executable of th-tool. A shell
+alias is not a command that Python can see. `TH_TOOL_BIN` here is the path of the program itself, like `/usr/local/bin/th-tool`; for `install.sh` of th-tool-native it is the folder to install into, like `/usr/local/bin`. The alternative, a release from this repository:
+`pip install "git+https://github.com/krm-demo/core-utils@<version>#subdirectory=th-tool-python"`.
 
 ### From Node.js
 
 The npm package [th-tool](../th-tool-node/README.md) does the same for Node.js 18+ (ES module or `require`, with
 TypeScript types): `await evaluate("1 + 2 * 3")`, `await processTemplate("page.html.th", { vars })`, `runSync([...])`
-for any command line. `npm install th-tool` works once its channel on npm is live; until then, from a checkout of a
-release tag:
+for any command line.
+
+```bash
+npm install th-tool
+```
+
+It brings the native binary along for this system, as the optional dependency `@krm-demo/th-tool-<platform>`.
+Elsewhere, it runs a th-tool installed in one of the ways above, or `TH_TOOL_BIN`, like the Python package. The
+alternative, from a checkout of a release tag:
 
 ```bash
 git clone --depth 1 --branch <version> https://github.com/krm-demo/core-utils.git
 npm install ./core-utils/th-tool-node
 ```
-
-It runs a th-tool installed in one of the ways above, or `TH_TOOL_BIN`, like the Python package.
 
 ## Where th-tool comes from
 
@@ -332,7 +341,7 @@ System properties as JSON: path lists of cu.sys and cu.env are arrays (--no-spli
 $ th-tool eval --only '$["java.class.path"]' --only '$["os.name"]' cu.sys
 {
   "java.class.path": [
-    "/home/ann/.m2/repository/org/krmdemo/th-tool/21.48.1/th-tool-21.48.1.jar"
+    "/home/ann/.m2/repository/io/github/krm-demo/th-tool/21.48.1/th-tool-21.48.1.jar"
   ],
   "os.name": "Linux"
 }
