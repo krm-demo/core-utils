@@ -30,7 +30,13 @@ import java.util.Map;
  * picture of a closed one in its line, a line with their number under the totals and a button that shows only them.
  * A demo test that published nothing says so; in a report with demo tests, a test without the tag that published files
  * gets a paperclip with their number. The demo pages that tests name ({@link TestRun#DEMO_PAGE}) are listed at the top and linked from the tests,
- * when {@link Options#demoBase()} says where they are. A report without the tag looks as it did before.
+ * when {@link Options#demoBase()} says where they are.
+ * <p>
+ * Two kinds are found from the output itself, whatever the tags: a test that published pictures gets a teal edge and a
+ * picture mark with their number, a test that names a demo page an orange edge and a page mark that keeps the link.
+ * A class shows the same marks with the number of such tests, a button for each kind shows only those tests, and a
+ * short legend says what the marks mean. The color is never the only sign: every mark has an icon and a word or a
+ * number. A report without pictures, demo pages or the tag looks as it did before.
  */
 public final class TestReportPage {
 
@@ -151,15 +157,19 @@ public final class TestReportPage {
         runs.forEach(run -> run.demoPages().forEach(p -> pages.putIfAbsent(p.getKey(), p.getValue())));
         demoReport = demo > 0;
         // the button shows the demo tests of this page: those of a run with a page of its own are only counted
-        long shownDemo = runs.stream().filter(run -> !options.runPages().containsKey(run.name()))
-            .mapToLong(TestRun::demoTests).sum();
+        List<TestRun> shown = runs.stream().filter(run -> !options.runPages().containsKey(run.name())).toList();
+        long shownDemo = shown.stream().mapToLong(TestRun::demoTests).sum();
+        long shownPics = shown.stream().flatMap(run -> run.roots().stream()).mapToLong(Item::pictureTests).sum();
+        long shownPages = shown.stream().mapToLong(run -> run.demoPages().size()).sum();
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
             .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-all\" checked>")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-failed\">")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-skipped\">")
-            .append(shownDemo > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">" : "").append('\n')
+            .append(shownDemo > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">" : "")
+            .append(shownPics > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-pics\">" : "")
+            .append(shownPages > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-pages\">" : "").append('\n')
             .append("<main class=\"cu-report\">\n<h1>").append(esc(title)).append("</h1>\n");
         sb.append("<p class=\"cu-total ").append(all.failed() > 0 ? "bad" : "ok").append("\">")
             .append(all.failed() > 0 ? "✘ " : "✔ ").append(tests(all.total())).append(": ")
@@ -190,7 +200,17 @@ public final class TestReportPage {
         if (shownDemo > 0) {
             sb.append("<label for=\"cu-show-demo\">demo ").append(shownDemo).append("</label>");
         }
+        if (shownPics > 0) {
+            sb.append("<label for=\"cu-show-pics\">").append(PIC_ICON).append(" pictures ").append(shownPics).append("</label>");
+        }
+        if (shownPages > 0) {
+            sb.append("<label for=\"cu-show-pages\">").append(PAGE_ICON).append(" demo page ").append(shownPages).append("</label>");
+        }
         sb.append("</nav>\n");
+        if (shownDemo > 0 || shownPics > 0 || shownPages > 0) {
+            long clips = demoReport ? shown.stream().flatMap(run -> run.roots().stream()).mapToLong(r -> clipTests(r, false)).sum() : 0;
+            legend(shownDemo > 0, shownPics > 0, shownPages > 0, clips > 0);
+        }
         if (runs.size() > 1) {
             sb.append("<table class=\"cu-runs\"><thead><tr><th>run</th><th>tests</th><th>passed</th><th>failed</th>")
                 .append("<th>skipped</th><th>time</th></tr></thead><tbody>\n");
@@ -289,7 +309,9 @@ public final class TestReportPage {
         long demoTests = item.demoTests(inheritedDemo);
         String classes = (item.test() ? "cu-t " : "cu-c ") + state(item.test() || skipped(item) ? item.status() : null, item)
             + (c.skipped() > 0 || skipped(item) ? " has-skip" : "")
-            + (item.test() ? demo ? " demo" : "" : demoTests > 0 ? " has-demo" : "");
+            + (item.test() ? demo ? " demo" : "" : demoTests > 0 ? " has-demo" : "")
+            + (item.test() ? item.images() > 0 ? " pic" : "" : item.pictureTests() > 0 ? " has-pic" : "")
+            + (item.test() ? item.demoPage().isEmpty() ? "" : " page" : item.demoPages().isEmpty() ? "" : " has-page");
         boolean folds = !item.test() || !item.attachments().isEmpty() || !item.entries().isEmpty() || !item.reason().isEmpty();
         if (!folds) {
             sb.append("<div class=\"").append(classes).append("\">");
@@ -347,17 +369,31 @@ public final class TestReportPage {
             if (!item.published() && !skipped(item)) {
                 sb.append(" <span class=\"cu-warn\">published nothing</span>");
             }
-        } else if (item.test() && demoReport && !item.attachments().isEmpty()) {
-            int n = item.attachments().size();
+        } else if (item.test() && demoReport && item.attachments().size() > item.images()) {
+            long n = item.attachments().size() - item.images();
             sb.append(" <span class=\"cu-clip\" title=\"").append(plural(n, "file", "files"))
                 .append(" published, without the tag demo\">").append(CLIP_ICON).append(' ').append(n).append("</span>");
         } else if (!item.test() && demoTests > 0) {
             sb.append(" <span class=\"cu-demo\">").append(DEMO_ICON).append(' ').append(demoTests).append(" demo</span>");
         }
-        String page = item.entries().getOrDefault(TestRun.DEMO_PAGE, "").strip();
+        long pics = item.test() ? item.images() : item.pictureTests();
+        if (pics > 0) {
+            sb.append(" <span class=\"cu-pics\" title=\"").append(item.test() ? plural(pics, "picture", "pictures")
+                    : plural(pics, "test", "tests") + " with pictures").append("\">").append(PIC_ICON).append(' ')
+                .append(pics).append("</span>");
+        }
+        String page = item.demoPage();
         String pageHref = page.isEmpty() ? null : demoHref(page);
         if (pageHref != null) {
-            sb.append(" <a class=\"cu-page\" href=\"").append(esc(pageHref)).append("\">demo page</a>");
+            sb.append(" <a class=\"cu-page\" href=\"").append(esc(pageHref)).append("\">").append(PAGE_ICON).append(" demo page</a>");
+        } else if (!page.isEmpty()) {
+            // not linked (no demo base, or not an address): the mark stays, the page is in the body
+            sb.append(" <span class=\"cu-page\" title=\"").append(esc(page)).append("\">").append(PAGE_ICON).append(" demo page</span>");
+        }
+        long innerPages = item.test() ? 0 : item.demoPages().size() - (page.isEmpty() ? 0 : 1);
+        if (innerPages > 0) {
+            sb.append(" <span class=\"cu-page\" title=\"").append(plural(innerPages, "demo page", "demo pages"))
+                .append(" named inside\">").append(PAGE_ICON).append(' ').append(innerPages).append("</span>");
         }
         if (item.test() && demo && closed) {
             item.firstImage().ifPresent(a -> sb.append(" <img class=\"cu-thumb\" src=\"")
@@ -387,10 +423,54 @@ public final class TestReportPage {
         }
     }
 
-    /** the mark of a demo test: a picture in a frame (no style attribute: the color is the text's) */
+    /** what the marks mean, one line under the buttons, each mark as it looks in the rows */
+    private void legend(boolean demo, boolean pics, boolean pages, boolean clips) {
+        sb.append("<p class=\"cu-legend\">");
+        String sep = "";
+        if (demo) {
+            sb.append("<span><span class=\"cu-demo\">").append(DEMO_ICON).append(" demo</span> tagged demo</span>");
+            sep = " ";
+        }
+        if (pics) {
+            sb.append(sep).append("<span><span class=\"cu-pics\">").append(PIC_ICON)
+                .append(" n</span> n pictures; on a class, n tests with them</span>");
+            sep = " ";
+        }
+        if (pages) {
+            sb.append(sep).append("<span><span class=\"cu-page\">").append(PAGE_ICON).append(" demo page</span> links its demo page</span>");
+            sep = " ";
+        }
+        if (clips) {
+            sb.append(sep).append("<span><span class=\"cu-clip\">").append(CLIP_ICON)
+                .append(" n</span> n other files, not tagged demo</span>");
+        }
+        sb.append("</p>\n");
+    }
+
+    /** @return the tests in it that get a paperclip: files other than pictures, without the tag demo */
+    private static long clipTests(Item item, boolean inheritedDemo) {
+        boolean demo = inheritedDemo || item.demoTagged();
+        long count = item.test() && !demo && item.attachments().size() > item.images() ? 1 : 0;
+        for (Item child : item.children()) {
+            count += clipTests(child, demo);
+        }
+        return count;
+    }
+
+    /** the mark of a demo test: an eye, worth a look (no style attribute: the color is the text's) */
     static final String DEMO_ICON = "<svg class=\"cu-icon\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<path d=\"M1.2 8S3.8 3.5 8 3.5 14.8 8 14.8 8 12.2 12.5 8 12.5 1.2 8 1.2 8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/>"
+        + "<circle cx=\"8\" cy=\"8\" r=\"2.2\" fill=\"currentColor\"/></svg>";
+
+    /** the mark of pictures in the output: a picture in a frame */
+    static final String PIC_ICON = "<svg class=\"cu-icon\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
         + "<rect x=\"1.5\" y=\"2.5\" width=\"13\" height=\"11\" rx=\"1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/>"
         + "<path d=\"M3.5 12 7 7.5l2.5 3 1.5-1.5 2 3z\" fill=\"currentColor\"/><circle cx=\"11\" cy=\"6\" r=\"1.4\" fill=\"currentColor\"/></svg>";
+
+    /** the mark of a demo page: a page with lines */
+    static final String PAGE_ICON = "<svg class=\"cu-icon\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<path d=\"M3.5 1.5h6l3 3v10h-9z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>"
+        + "<path d=\"M9.5 1.5v3h3M5.5 8h5M5.5 10.5h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/></svg>";
 
     /** a paperclip: files published by a test without the tag demo */
     static final String CLIP_ICON = "<svg class=\"cu-icon\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
@@ -554,7 +634,8 @@ public final class TestReportPage {
         /* the test report of cu-reports (org.krmdemo.badges.report.TestReportPage): one look, light */
         :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
-          --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; --demo: #8250df; }
+          --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; --demo: #8250df;
+          --pic: #0a7480; --page: #b04400; }
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
@@ -571,13 +652,20 @@ public final class TestReportPage {
           border-radius: 14px; cursor: pointer; user-select: none; }
         #cu-show-all:checked ~ main label[for="cu-show-all"], #cu-show-failed:checked ~ main label[for="cu-show-failed"],
         #cu-show-skipped:checked ~ main label[for="cu-show-skipped"],
-        #cu-show-demo:checked ~ main label[for="cu-show-demo"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+        #cu-show-demo:checked ~ main label[for="cu-show-demo"], #cu-show-pics:checked ~ main label[for="cu-show-pics"],
+        #cu-show-pages:checked ~ main label[for="cu-show-pages"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
         #cu-show-all:focus-visible ~ main label[for="cu-show-all"], #cu-show-failed:focus-visible ~ main label[for="cu-show-failed"],
         #cu-show-skipped:focus-visible ~ main label[for="cu-show-skipped"],
-        #cu-show-demo:focus-visible ~ main label[for="cu-show-demo"] { outline: 2px solid var(--link); }
+        #cu-show-demo:focus-visible ~ main label[for="cu-show-demo"], #cu-show-pics:focus-visible ~ main label[for="cu-show-pics"],
+        #cu-show-pages:focus-visible ~ main label[for="cu-show-pages"] { outline: 2px solid var(--link); }
         #cu-show-failed:checked ~ main .cu-t:not(.bad), #cu-show-failed:checked ~ main .cu-c:not(.bad),
         #cu-show-skipped:checked ~ main .cu-t:not(.skip), #cu-show-skipped:checked ~ main .cu-c:not(.has-skip),
-        #cu-show-demo:checked ~ main .cu-t:not(.demo), #cu-show-demo:checked ~ main .cu-c:not(.has-demo) { display: none; }
+        #cu-show-demo:checked ~ main .cu-t:not(.demo), #cu-show-demo:checked ~ main .cu-c:not(.has-demo),
+        #cu-show-pics:checked ~ main .cu-t:not(.pic), #cu-show-pics:checked ~ main .cu-c:not(.has-pic),
+        #cu-show-pages:checked ~ main .cu-t:not(.page), #cu-show-pages:checked ~ main .cu-c:not(.has-page) { display: none; }
+        .cu-show label { margin-bottom: 4px; white-space: nowrap; }
+        .cu-legend { margin: 2px 0 10px; color: var(--mute); font-size: .85em; line-height: 1.9; }
+        .cu-legend > span { display: inline-block; max-width: 100%; margin-right: 14px; }
         .cu-kinds { margin: 0 0 8px; color: var(--mute); }
         .cu-pages { margin: 4px 0 12px; padding-left: 1.2em; }
         .cu-own { color: var(--mute); }
@@ -593,11 +681,16 @@ public final class TestReportPage {
         .cu-st { display: inline-block; width: 1.1em; text-align: center; font-weight: bold; }
         .cu-tag { font-size: .75em; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; color: var(--mute); }
         .cu-t.demo { border-left: 3px solid var(--demo); padding-left: 6px; }
+        .cu-t.pic, .cu-t.page { border-left: 3px solid var(--pic); padding-left: 6px; }
+        .cu-t.page { border-left-color: var(--page); }
         .cu-demo { font-size: .75em; padding: 0 6px; border: 1px solid var(--demo); border-radius: 8px; color: var(--demo); white-space: nowrap; }
-        .cu-warn { font-size: .75em; padding: 0 6px; border: 1px dashed var(--bad); border-radius: 8px; color: var(--bad); }
+        .cu-warn { font-size: .75em; padding: 0 6px; border: 1px dashed var(--bad); border-radius: 8px; color: var(--bad); white-space: nowrap; }
         .cu-clip { font-size: .8em; color: var(--mute); white-space: nowrap; }
         .cu-icon { vertical-align: -1px; }
-        .cu-page { font-size: .85em; }
+        .cu-pics, .cu-page { font-size: .75em; padding: 0 6px; border: 1px solid var(--pic); border-radius: 8px;
+          color: var(--pic); white-space: nowrap; }
+        .cu-page { border-color: var(--page); color: var(--page); }
+        a.cu-page:hover { background: var(--page); color: var(--bg); text-decoration: none; }
         .cu-thumb { height: 28px; width: auto; max-width: 120px; vertical-align: middle; border: 1px solid var(--line);
           border-radius: 3px; background: var(--bg); }
         details[open] > summary .cu-thumb { display: none; }
@@ -614,7 +707,7 @@ public final class TestReportPage {
         /* a phone: less indentation, so that six levels of nesting still leave room for the names */
         @media (max-width: 600px) {
           .cu-report { padding: 12px 10px 32px; } h1 { font-size: 1.3em; }
-          .cu-body { padding-left: 12px; } .cu-t.demo { padding-left: 4px; }
+          .cu-body { padding-left: 12px; } .cu-t.demo, .cu-t.pic, .cu-t.page { padding-left: 4px; }
         }
         footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
         """;
