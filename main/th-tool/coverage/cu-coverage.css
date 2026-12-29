@@ -136,6 +136,7 @@ pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px
   pre.cu-code > span::before { width: 3em; }
 }
 /* the row of the open file */
+main:has([id="f-org/krmdemo/thtool/McpServer.java"]:target, [id="f-org/krmdemo/thtool/McpServer.java"] :target) [id="t-org/krmdemo/thtool/McpServer.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/SvgSource.java"]:target, [id="f-org/krmdemo/thtool/SvgSource.java"] :target) [id="t-org/krmdemo/thtool/SvgSource.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThToolClipboard.java"]:target, [id="f-org/krmdemo/thtool/ThToolClipboard.java"] :target) [id="t-org/krmdemo/thtool/ThToolClipboard.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThToolData.java"]:target, [id="f-org/krmdemo/thtool/ThToolData.java"] :target) [id="t-org/krmdemo/thtool/ThToolData.java"] > summary { background: var(--sel); }
@@ -151,6 +152,7 @@ main:has([id="f-org/krmdemo/thtool/ThymeleafToolCtx.java"]:target, [id="f-org/kr
 main:has([id="f-org/krmdemo/thtool/ThymeleafToolDiff.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolDiff.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolDiff.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThymeleafToolEval.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolEval.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolEval.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThymeleafToolExample.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolExample.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolExample.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/thtool/ThymeleafToolMcp.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolMcp.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolMcp.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThymeleafToolProc.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolProc.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolProc.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThymeleafToolProcDir.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolProcDir.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolProcDir.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/thtool/ThymeleafToolRecord.java"]:target, [id="f-org/krmdemo/thtool/ThymeleafToolRecord.java"] :target) [id="t-org/krmdemo/thtool/ThymeleafToolRecord.java"] > summary { background: var(--sel); }
