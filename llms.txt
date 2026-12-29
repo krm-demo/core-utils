@@ -24,7 +24,7 @@ expressions, not in Java code.
 - [JSON and files](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/json-files.md): `CuJson` (`org.krmdemo.core.json`), `CuFiles` (`org.krmdemo.core.io`)
 - [Collections and text](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/collections-text.md): `CuCollectors`, `CuStreams`, `CuStrings`, `CuBanner`
 - [Reactor helpers](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/reactor.md): `CuFlux` replays of recorded events, `CuMono`
-- [JavaDoc](https://krm-demo.github.io/core-utils/main/core-utils/apidocs/index.html)
+- [JavaDoc](https://krm-demo.github.io/core-utils/main/core-utils/index.html)
 
 ## Docs
 

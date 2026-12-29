@@ -15,7 +15,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
     main { margin: 0 auto; max-width: 980px; padding: 0 24px 40px; }
-    .krm-head { --krm-head-width: 1030px; }
+    .krm-head { --krm-head-width: 980px; --krm-head-pad: 24px; }   /* lines up with the page */
     h1 { font-size: 28px; margin: 24px 0 8px; }
     h2 { margin-top: 44px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     code { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
@@ -119,7 +119,7 @@
       table { display: block; overflow-x: auto; } td.cond code { white-space: normal; }
       .vpbar .hint { display: none; } .controls fieldset { flex-wrap: wrap; }
     }
-    @media (min-width: 1240px) { main { max-width: 1180px; } .krm-head { --krm-head-width: 1230px; } }
+    @media (min-width: 1240px) { main { max-width: 1180px; } .krm-head { --krm-head-width: 1180px; } }
   </style>
   <!-- the variant of every pane, by container queries alone: the pane is the container (.fit, container-type: size).
        Horizontal (900 × 300) and vertical (300 × 900) show equally large at aspect ratio 1, the geometric mean of 3
@@ -133,7 +133,7 @@
   </style>
 <meta name="description" content="SVG and the viewport, live: resize a picture and see which of its @media and @container rules match, and why; an &lt;img> measures its box, an inline &lt;svg> the window.">
 <link rel="stylesheet" href="krm-kit/head.css"></head>
-<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">svg viewport</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span></div></header>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">svg viewport</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/viewport/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/viewport/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/viewport/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><a href="../th-tool/demo/index.html" title="every picture of the tests next to its source, main">Demo tests</a><a href="../core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a><a href="../core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a><a href="../core-utils/index.html" title="the JavaDoc of core-utils, main">JavaDoc</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
 <main>
   <h1>SVG and the viewport: what the picture sees and why it looks so</h1>
 
