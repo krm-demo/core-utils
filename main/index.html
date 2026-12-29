@@ -53,7 +53,7 @@
 
     h2 { font-size: 1.55rem; margin: 2.6rem 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
     h2 small { font-size: 0.9rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 0.9rem; }
     .card { border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; background: var(--bg); display: flex; flex-direction: column; gap: 0.45rem; }
     .card:hover { border-color: color-mix(in srgb, var(--link) 50%, var(--line)); }
     .card h3 { margin: 0; font: 600 1rem var(--mono); }
@@ -102,9 +102,9 @@
   <a class="krm-page" href="./">build of main</a>
   <a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a>
 </span>
-<span class="krm-aside krm-stamp" title="generated 2026-12-29 (Tue) 02:16 UTC by GitHub Actions, run 52430716754">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/52430716754">2026-12-29 Tue</a>
-  <span>02:16 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/ed5e0b02e6a0600549dc8c983fc5f6d905a39944">ed5e0b02</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-29 (Tue) 02:26 UTC by GitHub Actions, run 52430762282">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/52430762282">2026-12-29 Tue</a>
+  <span>02:26 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/b6fa25e3d2afb3f153d0e9435c5445aaa2129811">b6fa25e3</a></span></span></span>
 </div></header>
 
 <nav class="top" aria-label="this page and the site"><div class="wrap">
@@ -123,7 +123,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.60-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/ed5e0b02e6a0600549dc8c983fc5f6d905a39944">commit ed5e0b02</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/b6fa25e3d2afb3f153d0e9435c5445aaa2129811">commit b6fa25e3</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="#install-th-tool">Install th-tool</a>
@@ -416,6 +416,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="core-utils/tests/" style="--c: #4c1"><b>tests</b><span>559 passed</span></a>
           <a class="pill" href="core-utils/coverage/" style="--c: #4c1"><b>coverage</b><span>97.6%</span></a>
+          <a class="pill" href="core-utils/tests/" style="--c: #8250df"><b>demo</b><span>2 tests</span></a>
         </div>
         <div class="links">
           <a href="core-utils/tests/">tests</a>
@@ -430,6 +431,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="cu-reports/tests/" style="--c: #4c1"><b>tests</b><span>40 passed</span></a>
           <a class="pill" href="cu-reports/coverage/" style="--c: #4c1"><b>coverage</b><span>95.8%</span></a>
+          
         </div>
         <div class="links">
           <a href="cu-reports/tests/">tests</a>
@@ -444,6 +446,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="core-utils-javadoc/tests/" style="--c: #4c1"><b>tests</b><span>12 passed</span></a>
           <a class="pill" href="core-utils-javadoc/coverage/" style="--c: #4c1"><b>coverage</b><span>100.0%</span></a>
+          
         </div>
         <div class="links">
           <a href="core-utils-javadoc/tests/">tests</a>
@@ -458,6 +461,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="core-utils-index/tests/" style="--c: #4c1"><b>tests</b><span>3 passed</span></a>
           <a class="pill" href="core-utils-index/coverage/" style="--c: #a3c51c"><b>coverage</b><span>93.7%</span></a>
+          
         </div>
         <div class="links">
           <a href="core-utils-index/tests/">tests</a>
@@ -470,8 +474,9 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <h3><a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a></h3>
         <p>Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables</p>
         <div class="stats">
-          <a class="pill" href="th-tool/tests/" style="--c: #4c1"><b>tests</b><span>359 passed, 5 skipped</span></a>
+          <a class="pill" href="th-tool/tests/" style="--c: #4c1"><b>tests</b><span>385 passed, 5 skipped</span></a>
           <a class="pill" href="th-tool/coverage/" style="--c: #a3c51c"><b>coverage</b><span>90.6%</span></a>
+          <a class="pill" href="th-tool/demo/" style="--c: #8250df"><b>demo</b><span>108 tests</span></a>
         </div>
         <div class="links">
           <a href="th-tool/tests/">tests</a>
@@ -486,6 +491,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="th-tool-gradle-plugin/tests/" style="--c: #4c1"><b>tests</b><span>49 passed, 3 skipped</span></a>
           <a class="pill" href="th-tool-gradle-plugin/coverage/" style="--c: #dfb317"><b>coverage</b><span>87.9%</span></a>
+          
         </div>
         <div class="links">
           <a href="th-tool-gradle-plugin/tests/">tests</a>
@@ -500,6 +506,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="th-tool-maven-plugin/tests/" style="--c: #4c1"><b>tests</b><span>49 passed, 3 skipped</span></a>
           <a class="pill" href="th-tool-maven-plugin/coverage/" style="--c: #dfb317"><b>coverage</b><span>85.6%</span></a>
+          
         </div>
         <div class="links">
           <a href="th-tool-maven-plugin/tests/">tests</a>
@@ -514,6 +521,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="cu-reports-gradle-plugin/tests/" style="--c: #4c1"><b>tests</b><span>4 passed</span></a>
           <a class="pill" href="cu-reports-gradle-plugin/coverage/" style="--c: #4c1"><b>coverage</b><span>100.0%</span></a>
+          
         </div>
         <div class="links">
           <a href="cu-reports-gradle-plugin/tests/">tests</a>
@@ -528,6 +536,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <div class="stats">
           <a class="pill" href="cu-reports-maven-plugin/tests/" style="--c: #4c1"><b>tests</b><span>6 passed</span></a>
           <a class="pill" href="cu-reports-maven-plugin/coverage/" style="--c: #4c1"><b>coverage</b><span>95.5%</span></a>
+          
         </div>
         <div class="links">
           <a href="cu-reports-maven-plugin/tests/">tests</a>
