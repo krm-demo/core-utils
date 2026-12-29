@@ -52,6 +52,8 @@ jbang th-tool@krm-demo/core-utils banner --font small th-tool
 ## Plots like matplotlib, in pure Java
 
 ```java
+import org.krmdemo.core.plot.CuPlot;
+
 String svg = CuPlot.plot()
     .title("The most beautiful parabola: y = x^2 - 2x - 3")
     .function("x^2 - 2x - 3")                 // written the way people write it
@@ -69,6 +71,8 @@ LaTeX labels, poles (`tan x`, `1/x`) without lines across them: see the
 ## LaTeX written once, the same in every output
 
 ```java
+import org.krmdemo.core.plot.LaTeX;
+
 LaTeX euler = LaTeX.of("\\color{C0}{e}^{\\color{C3}{i}\\color{C2}{\\pi}} + \\color{C1}{1} = \\color{C4}{0}");
 euler.svg();      // a picture: every letter a path, laid out like LaTeX, no fonts
 euler.html();     // the same picture, inline in a page
@@ -102,6 +106,10 @@ read offline, a terminal (plain text), and it looks the same everywhere. For a f
 ## Any object as colored JSON or YAML
 
 ```java
+import org.krmdemo.core.dump.CuDump;
+import org.krmdemo.core.dump.DumpTheme;
+import java.nio.file.Path;
+
 CuDump.json(order).text();                                    // pretty JSON, types kept
 CuDump.yaml(order).print(System.out);                         // colored in a terminal, plain in a file
 CuDump.yaml(order).html();                                    // <pre> with colored, escaped spans
@@ -142,6 +150,10 @@ single backslash, unbalanced brackets: each is reported at its line and column, 
 ## Badges and JavaDoc that documents itself
 
 ```java
+import org.krmdemo.badges.Badges;
+import org.krmdemo.badges.Coverage;   // the module cu-reports
+import java.nio.file.Path;
+
 Badges.coverage(Coverage.fromJacocoXml(Path.of("build/reports/jacoco/test/jacocoTestReport.xml"))).svg();
 Badges.mavenCentral("io.github.krm-demo", "core-utils", "21.30.2").markdown();
 ```

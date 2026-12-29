@@ -276,15 +276,16 @@ jobs:
           - \`core-utils-$VERSION-bundle.zip\`: the signed Maven Central bundle that a public release uploads as it is
           - \`core-utils-$VERSION-cyclonedx.json\`: the CycloneDX SBOM of core-utils; every asset has a detached GPG signature \`*.asc\`
           - \`th-tool-$VERSION.skill\`: the [Agent Skill](https://github.com/krm-demo/core-utils/tree/$VERSION/skills/th-tool) of th-tool, to upload into claude.ai
+          - \`core-utils-$VERSION.skill\`: the [Agent Skill](https://github.com/krm-demo/core-utils/tree/$VERSION/skills/core-utils) of the Java library, to upload into claude.ai
           - License: [Apache License 2.0](https://github.com/krm-demo/core-utils/blob/$VERSION/LICENSE) since 21.30.4; releases up to 21.30.3 were published under MIT
           EOF
-          # the Agent Skill of th-tool as one file, to upload into claude.ai (a zip with the folder th-tool/)
-          (cd skills && zip -qr "../build/th-tool-$VERSION.skill" th-tool)
+          # the Agent Skills of th-tool and of the library as one file each, to upload into claude.ai (a zip with the folder)
+          (cd skills && zip -qr "../build/th-tool-$VERSION.skill" th-tool && zip -qr "../build/core-utils-$VERSION.skill" core-utils)
           # the SBOM of core-utils next to the jars, and a detached signature of every asset
           # (Scorecard Signed-Releases looks for *.asc among the release assets, #163)
           cp "build/staging-deploy/io/github/krm-demo/core-utils/$VERSION/core-utils-$VERSION-cyclonedx.json" build/
           ASSETS=("build/core-utils-$VERSION-bundle.zip" "build/core-utils-$VERSION-docs.zip" "build/th-tool-$VERSION.jar"
-                  "build/th-tool-$VERSION.skill" "build/core-utils-$VERSION-cyclonedx.json")
+                  "build/th-tool-$VERSION.skill" "build/core-utils-$VERSION.skill" "build/core-utils-$VERSION-cyclonedx.json")
           for f in "${ASSETS[@]}"; do
             gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" --local-user "$GPG_KEY_ID" \
                 --armor --detach-sign "$f"

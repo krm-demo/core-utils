@@ -5,7 +5,7 @@
     "url": "https://github.com/krm-demo"
   },
   "metadata": {
-    "description": "Agent Skills of krm-demo: th-tool draws LaTeX formulas and plots as pure SVG and renders templates"
+    "description": "Agent Skills of krm-demo: th-tool draws LaTeX formulas and plots as pure SVG and renders templates; core-utils is the Java library behind it"
   },
   "plugins": [
     {
@@ -15,7 +15,20 @@
       "homepage": "https://github.com/krm-demo/core-utils/tree/main/skills/th-tool",
       "license": "Apache-2.0",
       "strict": false,
-      "skills": ["./skills/th-tool"]
+      "skills": [
+        "./skills/th-tool"
+      ]
+    },
+    {
+      "name": "core-utils",
+      "source": "./",
+      "description": "Write Java with the library core-utils: plots and LaTeX as SVG or PNG, colored JSON/YAML dumps, diffs matched by a key, JSON Lines, Reactor replays; which class, which import, examples that compile",
+      "homepage": "https://github.com/krm-demo/core-utils/tree/main/skills/core-utils",
+      "license": "Apache-2.0",
+      "strict": false,
+      "skills": [
+        "./skills/core-utils"
+      ]
     }
   ]
 }

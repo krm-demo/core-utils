@@ -1608,6 +1608,9 @@ implementation("io.github.krm-demo:th-tool:<version>")
 ```
 
 ```java
+import org.krmdemo.thtool.ThymeleafTool;
+import org.krmdemo.thtool.helpers.CoreUtilsHelper;
+
 ThymeleafTool tt = new ThymeleafTool(CoreUtilsHelper::register, ctx -> ctx.setVariable("name", "Ann"));
 Object value = tt.evaluate("'Hello, ' + name");                 // "Hello, Ann": the value itself, not text
 String html = tt.processTemplateContent("<p>[(${name})]</p>");  // "<p>Ann</p>"

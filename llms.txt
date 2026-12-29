@@ -12,6 +12,20 @@ which brings the native binary along (macOS, Linux with glibc 2.34+, Windows x64
 From Node.js: the npm package th-tool (`import { run, evaluate, processTemplate } from "th-tool"`, and `...Sync`
 forms): `npm install th-tool`, which brings the native binary along for this system.
 
+## Java
+
+Add `io.github.krm-demo:core-utils:<version>` (Java 21+; Jackson and Reactor come with it). Every class is in a package
+under `org.krmdemo.core`; write the import of each one. The variable `cu` exists only in th-tool templates and
+expressions, not in Java code.
+
+- [Agent Skill for the Java library](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/SKILL.md): which class and which import for each task, examples that compile, pitfalls
+- [Pictures and formulas](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/pictures.md): `CuPlot`, `LaTeX` (`org.krmdemo.core.plot`)
+- [Dumps and diffs](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/dumps.md): `CuDump`, `CuReconcile`, `CuAnsi` (`org.krmdemo.core.dump`)
+- [JSON and files](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/json-files.md): `CuJson` (`org.krmdemo.core.json`), `CuFiles` (`org.krmdemo.core.io`)
+- [Collections and text](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/collections-text.md): `CuCollectors`, `CuStreams`, `CuStrings`, `CuBanner`
+- [Reactor helpers](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/reactor.md): `CuFlux` replays of recorded events, `CuMono`
+- [JavaDoc](https://krm-demo.github.io/core-utils/main/core-utils/apidocs/index.html)
+
 ## Docs
 
 - [README](https://github.com/krm-demo/core-utils/blob/main/README.md): what core-utils is, how to get it

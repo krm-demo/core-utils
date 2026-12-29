@@ -18,9 +18,8 @@ Run them from the root of a clone. The JUnit tests of the helpers are examples t
 [`CuFluxTest`](../core-utils/src/test/java/org/krmdemo/core/reactive/CuFluxTest.java),
 [`CuMonoTest`](../core-utils/src/test/java/org/krmdemo/core/reactive/CuMonoTest.java); the JavaDoc shows parts of them.
 
-> These helpers are new in the line `21.41` and reach Maven Central with its public release. Until then, the scripts
-> that use core-utils run from a clone: `./gradlew publishToMavenLocal`, then add `-Dcu.version=21.41-SNAPSHOT`
-> after `jbang`. `TimedReplayPlain.java` needs nothing but JBang.
+> These helpers are on Maven Central since the line `21.41`: add `io.github.krm-demo:core-utils` and nothing else
+> (`reactor-core` comes with it). `TimedReplayPlain.java` needs nothing but JBang.
 
 ## A recorded workload, replayed in time
 
@@ -69,6 +68,11 @@ The same script twice, with the same output:
 The heart of the script with core-utils:
 
 ```java
+import com.fasterxml.jackson.databind.JsonNode;
+import org.krmdemo.core.reactive.CuFlux;
+import reactor.core.publisher.Flux;
+import java.time.Instant;
+
 record Event(Instant ts, Long delayMs, String type, JsonNode payload) {}
 
 Flux<Event> events = CuFlux.fluxOf(file, Event.class);
@@ -82,6 +86,10 @@ What `replayByTime` does inside, in short: every item is delayed until
 previous item, so the small delays of the timer don't add up over an hour of replay:
 
 ```java
+import reactor.core.publisher.Mono;
+import java.time.Duration;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
 sorted.concatMap(item -> {
     long wait = startMs + offsetMs(item) - timer.now(MILLISECONDS);
     return wait <= 0 ? Mono.just(item) : Mono.just(item).delayElement(Duration.ofMillis(wait), timer);
@@ -94,6 +102,11 @@ sorted.concatMap(item -> {
 exactly and takes milliseconds. From [`CuFluxTest`](../core-utils/src/test/java/org/krmdemo/core/reactive/CuFluxTest.java):
 
 ```java
+import org.krmdemo.core.reactive.CuFlux;
+import reactor.core.publisher.Flux;
+import reactor.test.StepVerifier;   // reactor-test, for tests
+import java.time.Duration;
+
 Flux<Tick> recorded = Flux.just(
     new Tick(T0, "a"),
     new Tick(T0.plusMillis(500), "b"),
@@ -121,6 +134,10 @@ jbang examples/jbang/ValueLater.java
 ```
 
 ```java
+import org.krmdemo.core.reactive.CuMono;
+import reactor.core.publisher.Mono;
+import java.time.Duration;
+
 Mono<String> later = CuMono.after(Duration.ofMillis(300), () -> "order #42").cache();
 
 later.blockOptional();        // Optional<String>
@@ -185,6 +202,11 @@ What to see in it:
 The same in tests, with virtual time, from [`CuMonoTest`](../core-utils/src/test/java/org/krmdemo/core/reactive/CuMonoTest.java):
 
 ```java
+import org.krmdemo.core.reactive.CuMono;
+import reactor.test.StepVerifier;
+import reactor.util.retry.Retry;
+import java.time.Duration;
+
 // waits 100 ms, then 200 ms (doubling, no random jitter): the value comes at 300 ms
 StepVerifier.withVirtualTime(() -> CuMono.flaky(2, () -> "ready")
         .retryWhen(Retry.backoff(3, Duration.ofMillis(100)).jitter(0)))
@@ -196,6 +218,11 @@ StepVerifier.withVirtualTime(() -> CuMono.flaky(2, () -> "ready")
 ```
 
 ```java
+import org.krmdemo.core.reactive.CuMono;
+import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
+import reactor.util.retry.Retry;
+
 // a bad request does not get better: retry only the failures that may pass next time
 Mono<String> badRequest = CuMono.flaky(1, () -> "ready", (failure, of) -> new IllegalArgumentException("bad request"))
     .retryWhen(Retry.max(3).filter(CuMono.FlakyException.class::isInstance));
@@ -206,6 +233,9 @@ Without core-utils, `flaky` is a counter and a `Mono.defer`; core-utils adds the
 that says which failure it is, and the tests:
 
 ```java
+import reactor.core.publisher.Mono;
+import java.util.concurrent.atomic.AtomicInteger;
+
 AtomicInteger subscriptions = new AtomicInteger();
 Mono<String> service = Mono.defer(() -> subscriptions.incrementAndGet() <= 3
     ? Mono.error(new IllegalStateException("not ready"))
@@ -217,6 +247,10 @@ Mono<String> service = Mono.defer(() -> subscriptions.incrementAndGet() <= 3
 The reading part needs no Reactor at all:
 
 ```java
+import org.krmdemo.core.json.CuJson;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+
 try (Stream<Trade> trades = CuJson.jsonStreamFromFile(Path.of("trades.jsonl"), Trade.class)) {
     trades.filter(t -> t.qty() > 100).forEach(System.out::println);
 }

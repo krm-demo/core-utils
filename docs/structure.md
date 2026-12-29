@@ -35,11 +35,14 @@ The numbers count every test task of a module: for `th-tool` its unit tests and 
 | Package | Contents |
 |---|---|
 | `org.krmdemo.core.collect` | `CuCollectors` (sorted and linked maps and sets, reversed lists), `CuStreams`, `Counting`, `MergeFunction` |
-| `org.krmdemo.core.text` | `CuStrings` |
+| `org.krmdemo.core.text` | `CuStrings` (words, multi-line joins), `CuBanner` (big letters, FIGlet fonts) |
 | `org.krmdemo.core.io` | `CuFiles`, `CuResources` (classpath), `CuProperties` |
 | `org.krmdemo.core.json` | `CuJson`: reading JSON with Jackson from strings, files and resources; many values of a file as a lazy `Stream` |
 | `org.krmdemo.core.reactive` | `CuFlux` (a JSON file as a `Flux`, replays of recorded items in time), `CuMono` (a value later, a blocking call, a service that fails on purpose): [examples](../examples/reactive.md) |
 | `org.krmdemo.core.dump` | `CuDump`, `DumpTheme`, `DumpToken`: any object as JSON or YAML in text, ANSI, HTML or SVG; `CuAnsi`: colored output of commands (ANSI escape sequences) as text, HTML or SVG ([docs](ansi-escape-sequences.md)) |
+| `org.krmdemo.core.plot` | `CuPlot` (plots of y = f(x) and of data), `LaTeX` (formulas), `MathExpr` (functions written as text), `CuSurface`, `CuGlobe`, `CuSpace`: SVG with no fonts, and PNG |
+| `org.krmdemo.core.math` | `CuSteiner`: the shortest network that joins points in space or cities on the Earth |
+| `org.krmdemo.core.lang` | `ObjectProps`: properties of any Java object |
 | `org.krmdemo.core.time` | `DateTimeParts` and friends: a date-time as three parts (year-month, day and weekday, hours:minutes) for chronological lists |
 | `org.krmdemo.core.buildinfo`, `org.krmdemo.core.sysinfo` | build information of a jar, the running JVM and host |
 
