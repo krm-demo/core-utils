@@ -120,9 +120,11 @@ class CoverageReportPageTest {
         String css = CoverageReportPage.css(report);
         String pkg = "org/example/" + HardReport.LONG_PKG;
         String file = pkg + "/" + HardReport.LONG_CLASS + ".java";
+        // the totals of the page (a package of its own that misses nothing may say 100.0 % on the right)
+        assertThat(html.substring(0, html.indexOf("</header>"))).doesNotContain("<div class=\"cu-pct\">100.0 %</div>");
         assertThat(html).doesNotContain("<script").doesNotContain("<style").doesNotContainPattern("(?i)<[^>]*\\sstyle\\s*=")
             // 99.96 % is never 100: the totals and the rows round down
-            .contains("<div class=\"cu-pct\">99.9 %</div>").doesNotContain("<div class=\"cu-pct\">100.0 %</div>")
+            .contains("<div class=\"cu-pct\">99.9 %</div>")
             .contains("title=\"2499 of 2500 covered\">99 %</span>")
             .contains("title=\"1234567 of 1234567 covered\">100 %</span>")
             .contains("title=\"0 of 40 covered\">0 %</span>")
@@ -237,6 +239,21 @@ class CoverageReportPageTest {
               }
             }
           }
+          // a heading of the columns stays on one line, and its text keeps clear of the next one
+          for (const th of document.querySelectorAll('.cu-th')) {
+            if (!shown(th)) continue;
+            const texts = [...th.children].filter(shown).map(c => {
+              const r = document.createRange(); r.selectNodeContents(c); return [c.textContent, r.getClientRects()]; });
+            for (let i = 0; i < texts.length; i++) {
+              if (texts[i][1].length > 1) out.push('a heading takes two lines: ' + texts[i][0]);
+              if (i > 0 && texts[i][1].length && texts[i - 1][1].length
+                  && texts[i][1][0].left - texts[i - 1][1][0].right < 4) {
+                out.push('two headings touch: ' + texts[i - 1][0] + ' / ' + texts[i][0] + ' ('
+                  + Math.round(texts[i][1][0].left - texts[i - 1][1][0].right) + ' px apart; texts ' + Math.round(texts[i - 1][1][0].width)
+                  + ' and ' + Math.round(texts[i][1][0].width) + ' px in cells of ' + th.children[i - 1].clientWidth + ' and ' + th.children[i].clientWidth + ')');
+              }
+            }
+          }
           for (const n of document.querySelectorAll('.cu-c, .cu-n, .cu-pct, .cu-of')) {
             if (shown(n) && n.scrollWidth > n.clientWidth + 1) out.push('a number is cut: "' + n.textContent + '" in ' + name(n));
           }
@@ -284,6 +301,58 @@ class CoverageReportPageTest {
         })()
         """;
 
+    /** clicks a link of the page (a selector), as a person does, and remembers where the header was */
+    static final String CLICK = """
+        ((sel) => {
+          const a = [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).pop();
+          if (!a) return 'nothing to click: ' + sel;
+          window.cuHeadTop = document.querySelector('.cu-head').getBoundingClientRect().top;
+          a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window}));
+          return '';
+        })('%s')
+        """;
+
+    /** after a click: the header stays where it was, the page did not scroll, and the target of the address is visible */
+    static final String LANDED = """
+        (() => {
+          const out = [];
+          const head = document.querySelector('.cu-head').getBoundingClientRect().top;
+          const scrolled = document.scrollingElement.scrollTop;
+          if (Math.abs(head - window.cuHeadTop) > 1 || scrolled > 0) {
+            out.push('the page jumped: the header moved from ' + Math.round(window.cuHeadTop) + ' to ' + Math.round(head)
+              + ' px, the page scrolled ' + Math.round(scrolled) + ' px');
+          }
+          const id = decodeURIComponent(location.hash.slice(1));
+          let t = document.getElementById(id);
+          if (!t) return out.concat('no element ' + id).join('\\n');
+          if (t.classList.contains('cu-anchor')) t = t.parentElement;
+          if (t.tagName === 'DETAILS') t = t.querySelector(':scope > summary');
+          if (t.tagName === 'SECTION') t = t.querySelector(':scope > header') || t;
+          const r = t.getBoundingClientRect();
+          const x = r.left + Math.min(40, r.width / 2), y = r.top + Math.min(8, r.height / 2);
+          const e = document.elementFromPoint(x, y);
+          if (!e || !(t.contains(e) || e.contains(t))) {
+            out.push(id + ' is not visible: at ' + Math.round(x) + ', ' + Math.round(y) + ' there is '
+              + (e ? e.tagName + '.' + e.className : 'nothing'));
+          }
+          if (id.startsWith('p-')) {
+            const view = document.getElementById('v-' + id.slice(2));
+            if (!view || !view.checkVisibility()) out.push('the files of the package ' + id + ' are not on the right');
+          }
+          return out.join('\\n');
+        })()
+        """;
+
+    /** the clicks of the layout check, one after another: what to click, and what it is */
+    static final List<String[]> CLICKS = List.of(
+        new String[] {"a file in the list of the ten", ".cu-worst a"},
+        new String[] {"a missed method", ".cu-src:is(:target, :has(:target)) .cu-methods a"},
+        new String[] {"a mark on the right edge", ".cu-src:is(:target, :has(:target)) .cu-strip a"},
+        new String[] {"the package", ".cu-src:is(:target, :has(:target)) .cu-path a"},
+        new String[] {"a file of the package on the right", ".cu-pkgv a.cu-name"},
+        new String[] {"a file in the tree", ".cu-tree .cu-file > summary a.cu-name"},
+        new String[] {"a package in the tree", ".cu-tree .cu-dir > summary a.cu-name"});
+
     /**
      * @return the problems of the page at every width and state; the pictures go to the test report
      */
@@ -303,6 +372,8 @@ class CoverageReportPageTest {
                     chrome.settle();
                 });
                 states.put("source", () -> chrome.open(url + sourceHash));
+                // the package of that source, on the right
+                states.put("package", () -> chrome.open(url + "#p-" + sourceHash.substring(3, sourceHash.lastIndexOf('/'))));
                 states.put("every", () -> {     // "every source" and "all folders" on
                     chrome.open(url);
                     chrome.eval("(document.getElementById('cu-every-source').checked = true,"
@@ -320,6 +391,28 @@ class CoverageReportPageTest {
                     byte[] png = chrome.screenshot();
                     reporter.publishFile(label + "-" + width + "-" + state + ".png", PNG, f -> Files.write(f, png));
                 });
+                if (width >= 1920) {
+                    chrome.open(url);
+                    for (String[] click : CLICKS) {
+                        if (click[0].startsWith("a file in the tree")) {
+                            chrome.eval("(document.querySelectorAll('.cu-tree details').forEach(d => d.open = true), '')");
+                            chrome.settle();
+                        }
+                        String found = chrome.eval(CLICK.formatted(click[1]));
+                        chrome.settle();
+                        if (found.isEmpty()) {
+                            found = chrome.eval(LANDED);
+                        }
+                        if (!found.isEmpty()) {
+                            for (String p : found.split("\n")) {
+                                problems.add(label + " " + width + " px, a click on " + click[0] + ": " + p);
+                            }
+                        }
+                        byte[] png = chrome.screenshot();
+                        String name = label + "-" + width + "-click-" + click[0].replace(' ', '-') + ".png";
+                        reporter.publishFile(name, PNG, f -> Files.write(f, png));
+                    }
+                }
             }
         }
         return problems;
