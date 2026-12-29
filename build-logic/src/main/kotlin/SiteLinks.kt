@@ -78,12 +78,15 @@ object SiteLinks {
      */
     fun nav(version: String, releasePath: String?, mainPath: String): String {
         val release = isRelease(version)
+        // latest/ and latest-internal/ are redirect pages: a #fragment does not survive them, so their links lead to
+        // the page itself (the recordings: the gallery, not its section)
+        val stable = releasePath?.substringBefore('#')
         fun link(label: String, href: String, title: String, current: Boolean = false) =
             "<a href=\"$href\" title=\"$title\"" + (if (current) " aria-current=\"page\"" else "") + ">$label</a>"
         return "<nav class=\"krm-versions\" aria-label=\"this page in other versions\">" +
-            link("public", releasePath?.let { ROOT + "latest/" + it } ?: (ROOT + "releases/index.html#latest-public"),
+            link("public", stable?.let { ROOT + "latest/" + it } ?: (ROOT + "releases/index.html#latest-public"),
                 "this page in the latest public release (Maven Central)") +
-            link("internal", releasePath?.let { ROOT + "latest-internal/" + it } ?: (ROOT + "releases/index.html#latest-internal"),
+            link("internal", stable?.let { ROOT + "latest-internal/" + it } ?: (ROOT + "releases/index.html#latest-internal"),
                 "this page in the latest internal release (built and tested, not on Maven Central yet)") +
             link("main", ROOT + "main/" + mainPath, "this page in the build of the latest push to main", current = !release) +
             link("all releases", ROOT + "releases/index.html" + (if (release) "#v$version" else ""),
