@@ -305,6 +305,172 @@ class ReportsTest {
             .contains("<pre class=\"cu-trace bad\">boom</pre>").doesNotContain("someone");
     }
 
+    /**
+     * The three kinds of #245: a demo test (tag {@code demo} on its class or on itself), a regular test, and a demo
+     * page that a test names ({@code publishEntry("demo page", ...)}).
+     */
+    static final String DEMO_XML = """
+        <?xml version='1.0' encoding='UTF-8'?>
+        <e:events xmlns="https://schemas.opentest4j.org/reporting/core/0.2.0" xmlns:e="https://schemas.opentest4j.org/reporting/events/0.2.0" xmlns:java="https://schemas.opentest4j.org/reporting/java/0.2.0" xmlns:junit="https://schemas.junit.org/open-test-reporting">
+        <e:started id="1" name="JUnit Jupiter" time="2026-12-09T10:00:00Z"><metadata><junit:type>CONTAINER</junit:type></metadata></e:started>
+        <e:started id="2" name="DrawTest" parentId="1" time="2026-12-09T10:00:00Z"><metadata><junit:type>CONTAINER</junit:type></metadata><sources><java:classSource className="org.sample.DrawTest"/></sources><tags><tag>demo</tag></tags></e:started>
+        <e:started id="3" name="parabola()" parentId="2" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata><sources><java:methodSource className="org.sample.DrawTest" methodName="parabola"/></sources></e:started>
+        <e:reported id="3" time="2026-12-09T10:00:00Z"><attachments><file mediaType="image/svg+xml" path="files/1-picture--parabola.svg"/></attachments></e:reported>
+        <e:reported id="3" time="2026-12-09T10:00:00Z"><attachments><data><entry key="demo page">gallery/index.html#five-steps</entry></data></attachments></e:reported>
+        <e:finished id="3" time="2026-12-09T10:00:00.010Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:started id="4" name="nothing()" parentId="2" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata></e:started>
+        <e:reported id="4" time="2026-12-09T10:00:00Z"><attachments><output source="stdout">only a print</output></attachments></e:reported>
+        <e:finished id="4" time="2026-12-09T10:00:00Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:started id="5" name="later()" parentId="2" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata></e:started>
+        <e:finished id="5" time="2026-12-09T10:00:00Z"><result status="SKIPPED"><reason>not yet</reason></result></e:finished>
+        <e:finished id="2" time="2026-12-09T10:00:00.020Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:started id="6" name="PlainTest" parentId="1" time="2026-12-09T10:00:00Z"><metadata><junit:type>CONTAINER</junit:type></metadata><sources><java:classSource className="org.sample.PlainTest"/></sources></e:started>
+        <e:started id="7" name="files()" parentId="6" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata></e:started>
+        <e:reported id="7" time="2026-12-09T10:00:00Z"><attachments><file mediaType="text/plain" path="files/a.txt"/><file mediaType="text/plain" path="files/b.txt"/></attachments></e:reported>
+        <e:finished id="7" time="2026-12-09T10:00:00Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:started id="8" name="plain()" parentId="6" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata></e:started>
+        <e:finished id="8" time="2026-12-09T10:00:00Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:started id="9" name="alone()" parentId="6" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata><tags><tag>demo</tag></tags></e:started>
+        <e:reported id="9" time="2026-12-09T10:00:00Z"><attachments><file mediaType="text/html" path="files/page.html"/></attachments></e:reported>
+        <e:reported id="9" time="2026-12-09T10:00:00Z"><attachments><data><entry key="demo page">https://example.org/viewport/index.html</entry></data></attachments></e:reported>
+        <e:finished id="9" time="2026-12-09T10:00:00Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:started id="10" name="sneaky()" parentId="6" time="2026-12-09T10:00:00Z"><metadata><junit:type>TEST</junit:type></metadata></e:started>
+        <e:reported id="10" time="2026-12-09T10:00:00Z"><attachments><data><entry key="demo page">javascript:alert(1)</entry></data></attachments></e:reported>
+        <e:finished id="10" time="2026-12-09T10:00:00Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:finished id="6" time="2026-12-09T10:00:00Z"><result status="SUCCESSFUL"/></e:finished>
+        <e:finished id="1" time="2026-12-09T10:00:00.030Z"><result status="SUCCESSFUL"/></e:finished>
+        </e:events>
+        """;
+
+    Path demoXml() throws IOException {
+        Path xml = dir.resolve("results/demoTest/open-test-report.xml");
+        Files.createDirectories(xml.getParent().resolve("files"));
+        Files.writeString(xml, DEMO_XML);
+        for (String f : List.of("1-picture--parabola.svg", "a.txt", "b.txt", "page.html")) {
+            Files.writeString(xml.getParent().resolve("files/" + f), f.endsWith(".svg") ? "<svg/>" : "x");
+        }
+        return xml;
+    }
+
+    @Test
+    void testRun_countsDemoTestsByTheirTagOrTheTagOfAContainer() throws IOException {
+        TestRun run = TestRun.read("demoTest", demoXml());
+        assertThat(run.counts().total()).isEqualTo(7);
+        assertThat(run.demoTests()).as("parabola, nothing, later (the class) and alone (the method)").isEqualTo(4);
+        assertThat(run.demoPages()).extracting(java.util.Map.Entry::getKey)
+            .containsExactly("gallery/index.html#five-steps", "https://example.org/viewport/index.html", "javascript:alert(1)");
+        TestRun.Item draw = run.roots().getFirst().children().getFirst();
+        assertThat(draw.demoTests(false)).isEqualTo(3);
+        assertThat(draw.children().get(1).published()).as("output alone is not published").isFalse();
+        assertThat(TestRun.read("test", openXml()).demoTests()).isZero();
+    }
+
+    @Test
+    void testReportPage_demoTestsStandOutAreCountedAndLinkTheirPages() throws IOException {
+        Path out = dir.resolve("report/index.html");
+        Reports.main("tests", out.toString(), "draw tests", "--demo-base", "../../", "demoTest=" + demoXml());
+        String html = Files.readString(out, StandardCharsets.UTF_8);
+        assertThat(html).doesNotContain("<script").doesNotContainPattern("(?i)<[^>]*\\sstyle\\s*=")
+            // the count under the totals, and the button beside failed and skipped
+            .contains("<p class=\"cu-kinds\">4 demo tests · 3 regular · 3 demo pages</p>")
+            .contains("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">")
+            .contains("<label for=\"cu-show-skipped\">skipped 1</label><label for=\"cu-show-demo\">demo 4</label></nav>")
+            // the mark: an icon and the word, on a test and with the number on its class; the tag is no grey label
+            .contains("<details class=\"cu-c ok has-skip has-demo\"><summary>")
+            .contains("<span class=\"cu-demo\">" + TestReportPage.DEMO_ICON + " 3 demo</span>")
+            .contains("<details class=\"cu-t ok demo\"><summary>")
+            .contains("<span class=\"cu-demo\">" + TestReportPage.DEMO_ICON + " demo</span>")
+            .doesNotContain("<span class=\"cu-tag\">demo</span>")
+            // the first picture of a closed demo test, small, in its line
+            .contains("<img class=\"cu-thumb\" src=\"../results/demoTest/files/1-picture--parabola.svg\" alt=\"\" height=\"28\" loading=\"lazy\">")
+            // mismatches: a demo test that published nothing (not the skipped one), a regular test with files
+            .contains("nothing()</span> <span class=\"cu-demo\">" + TestReportPage.DEMO_ICON
+                + " demo</span> <span class=\"cu-warn\">published nothing</span>")
+            .contains("<span class=\"cu-clip\" title=\"2 files published, without the tag demo\">" + TestReportPage.CLIP_ICON + " 2</span>")
+            // the demo pages: listed at the top, linked from the tests under --demo-base; http(s) as it is
+            .contains("<ul class=\"cu-pages\">\n<li><a href=\"../../gallery/index.html#five-steps\">gallery/index.html#five-steps</a>"
+                + " <span class=\"cu-meta\">DrawTest › parabola()</span></li>")
+            .contains("<a class=\"cu-page\" href=\"../../gallery/index.html#five-steps\">demo page</a>")
+            .contains("<b>demo page</b> <a href=\"../../gallery/index.html#five-steps\">gallery/index.html#five-steps</a>")
+            .contains("<a class=\"cu-page\" href=\"https://example.org/viewport/index.html\">demo page</a>")
+            // any other scheme is never a link
+            .contains("<li><code>javascript:alert(1)</code> <span class=\"cu-meta\">sneaky()</span></li>")
+            .doesNotContain("href=\"javascript:")
+            .contains("<b>demo page</b> <pre>javascript:alert(1)</pre>");
+        assertThat(html.split("cu-warn", -1)).as("only one demo test published nothing").hasSize(2);
+        assertThat(html.split("cu-clip", -1)).as("only one regular test with files").hasSize(2);
+        assertThat(TestReportPage.css()).contains("#cu-show-demo:checked ~ main .cu-t:not(.demo)")
+            .contains(".cu-t.demo { border-left: 3px solid var(--demo);");
+
+        // without --demo-base a relative page stays text, as before
+        String plain = TestReportPage.html("t", List.of(TestRun.read("demoTest", demoXml())), dir, false);
+        assertThat(plain).contains("<li><code>gallery/index.html#five-steps</code>")
+            .contains("<b>demo page</b> <pre>gallery/index.html#five-steps</pre>")
+            .doesNotContain("href=\"gallery/");
+        // an expanded report has no thumbnails: the pictures are open anyway
+        assertThat(TestReportPage.html("t", List.of(TestRun.read("demoTest", demoXml())), dir, true)).doesNotContain("cu-thumb");
+    }
+
+    @Test
+    void testReportPage_aRunWithAPageOfItsOwn() throws IOException {
+        Path out = dir.resolve("report/index.html");
+        Reports.main("tests", out.toString(), "all tests", "test=" + openXml(), "demoTest=" + demoXml(),
+            "--run-page", "demoTest=../demo/index.html");
+        String html = Files.readString(out, StandardCharsets.UTF_8);
+        assertThat(html)
+            // counted in the totals and in the table, linked to its page
+            .contains("10 tests: 7 passed, 1 failed, 2 skipped")
+            .contains("<p class=\"cu-kinds\">4 demo tests · 6 regular · 3 demo pages</p>")
+            .contains("<tr><td><a href=\"../demo/index.html\">demoTest</a> <span class=\"cu-meta\">its own page</span></td><td>7</td>")
+            .contains("<p class=\"cu-own\">The tests of this run have <a href=\"../demo/index.html\">a page of their own</a>.</p>")
+            // its tests are on that page, not here (its demo pages are still listed at the top)
+            .doesNotContain("<span class=\"cu-name\">parabola()</span>").doesNotContain("id=\"c-org.sample.DrawTest\"");
+        assertThatThrownBy(() -> Reports.main("tests", out.toString(), "t", "--run-page", "demoTest=javascript:x"))
+            .hasMessageContaining("not an http(s) or a relative address");
+        assertThatThrownBy(() -> Reports.main("tests", out.toString(), "t", "--demo-base", "file:///etc/"))
+            .hasMessageContaining("not an http(s) or a relative address");
+        assertThatThrownBy(() -> Reports.main("tests", out.toString(), "t", "--run-page", "nothing"))
+            .hasMessageContaining("NAME=HREF");
+        assertThatThrownBy(() -> Reports.main("tests", out.toString(), "t", "--demo-base"))
+            .hasMessage("--demo-base needs a value");
+    }
+
+    @Test
+    void linkableAddresses() {
+        assertThat(List.of("gallery/index.html", "../../", "#five-steps", "/x/index.html", "https://example.org/a", "HTTP://h"))
+            .allMatch(TestReportPage::linkable);
+        assertThat(List.of("javascript:alert(1)", "file:///etc/passwd", "data:text/html,x", "//evil.org/x", "a b", "a\\b", "", "https://"))
+            .noneMatch(TestReportPage::linkable);
+    }
+
+    /** a report without the tag looks as it did before #245: no mark, no count, no button, no paperclip */
+    @Test
+    void testReportPage_withoutTheTagAsBefore() throws IOException {
+        String html = TestReportPage.html("calc", List.of(TestRun.read("test", openXml())), dir, false);
+        assertThat(html).doesNotContain("cu-show-demo").doesNotContain("cu-kinds").doesNotContain("cu-pages")
+            .doesNotContain("cu-demo").doesNotContain("cu-clip").doesNotContain("cu-warn").doesNotContain("cu-thumb")
+            .contains("<details class=\"cu-c bad has-skip\" open><summary>");
+    }
+
+    @Test
+    void badgeEndpoints_demoJsonFromTheOpenTestReportingXml() throws IOException {
+        demoXml();
+        Path reports = Files.createDirectories(dir.resolve("junit"));
+        Files.writeString(reports.resolve("TEST-org.sample.CalcTest.xml"), SUREFIRE_XML);
+        Path badges = dir.resolve("badges");
+        org.krmdemo.badges.BadgeEndpoints.main(badges.toString(), reports.toString(), dir.resolve("none.xml").toString());
+        assertThat(badges.resolve("tests.json")).exists();
+        assertThat(badges.resolve("demo.json")).as("only with the Open Test Reporting XML").doesNotExist();
+        org.krmdemo.badges.BadgeEndpoints.main(badges.toString(), reports.toString(), dir.resolve("none.xml").toString(),
+            dir.resolve("results").toString(), dir.resolve("missing").toString());
+        assertThat(Files.readString(badges.resolve("demo.json")))
+            .isEqualTo("{\"schemaVersion\":1,\"label\":\"demo tests\",\"message\":\"4\",\"color\":\"8250df\"}\n");
+        openXml();
+        assertThat(org.krmdemo.badges.BadgeEndpoints.writeDemo(badges, List.of(dir.resolve("results/test/open-test-report.xml"))))
+            .isZero();
+        assertThat(Files.readString(badges.resolve("demo.json"))).contains("\"message\":\"0\"");
+    }
+
     @Test
     void wrongArguments() {
         assertThatThrownBy(() -> Reports.main("tests")).hasMessageStartingWith("usage: Reports");

@@ -51,6 +51,9 @@ file-system watching can miss changes made from a shell while the IDE is running
 ./gradlew :th-tool:cliExamplesTest          # every example of th-tool's help, in bash and zsh, through its launcher
 ```
 
+Regular tests, demo tests (`@Tag("demo")`) and the tests of demo pages, and how the test report shows each:
+[docs/tests.md](tests.md).
+
 ## Reports and pages
 
 ```bash

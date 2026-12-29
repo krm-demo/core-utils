@@ -25,6 +25,12 @@ import java.util.Map;
  * {@code <style>}, no {@code style="…"} and no script, so it keeps its look behind the Content-Security-Policy of
  * Jenkins ({@code style-src 'self'}). Without the file the page is still readable. One look, light, whatever the
  * system's dark setting.
+ * <p>
+ * Demo tests ({@link TestRun#DEMO_TAG}) stand out: a mark with an icon and the word "demo", a colored bar, the first
+ * picture of a closed one in its line, a line with their number under the totals and a button that shows only them.
+ * A demo test that published nothing says so; in a report with demo tests, a test without the tag that published files
+ * gets a paperclip with their number. The demo pages that tests name ({@link TestRun#DEMO_PAGE}) are listed at the top and linked from the tests,
+ * when {@link Options#demoBase()} says where they are. A report without the tag looks as it did before.
  */
 public final class TestReportPage {
 
@@ -34,14 +40,53 @@ public final class TestReportPage {
     /** the largest text attachment shown inline; a larger one is linked */
     static final long INLINE_TEXT_LIMIT = 256 * 1024;
 
+    /**
+     * How the page is written.
+     *
+     * @param expand   open every class and every test with files (a demo report), not only the failed ones
+     * @param demoBase where the demo pages are, seen from the report: an {@code http(s)} or a relative address that the
+     *                 relative addresses of {@link TestRun#DEMO_PAGE} are resolved against; empty: they stay text
+     * @param runPages by the names of runs: a run with a page of its own, listed with its numbers (and counted in the
+     *                 totals) and linked to that page (an {@code http(s)} or a relative address) instead of shown here
+     */
+    public record Options(boolean expand, String demoBase, Map<String, String> runPages) {
+
+        /** checks the addresses */
+        public Options {
+            demoBase = demoBase == null ? "" : demoBase.strip();
+            if (!demoBase.isEmpty() && !linkable(demoBase)) {
+                throw new IllegalArgumentException("the demo base is not an http(s) or a relative address: " + demoBase);
+            }
+            runPages = Map.copyOf(runPages == null ? Map.of() : runPages);
+            for (Map.Entry<String, String> page : runPages.entrySet()) {
+                if (!linkable(page.getValue())) {
+                    throw new IllegalArgumentException("the page of the run " + page.getKey()
+                        + " is not an http(s) or a relative address: " + page.getValue());
+                }
+            }
+        }
+
+        /**
+         * @param expand see {@link #expand()}
+         * @return no demo base, no runs with pages of their own
+         */
+        public static Options of(boolean expand) {
+            return new Options(expand, "", Map.of());
+        }
+    }
+
     private final StringBuilder sb = new StringBuilder();
     private final java.util.Set<String> ids = new java.util.HashSet<>();
     private final Path outDir;
     private final boolean expand;
+    private final Options options;
+    /** the report has demo tests: only then a test without the tag that published files gets a paperclip */
+    private boolean demoReport;
 
-    private TestReportPage(Path outDir, boolean expand) {
+    private TestReportPage(Path outDir, Options options) {
         this.outDir = outDir.toAbsolutePath();
-        this.expand = expand;
+        this.expand = options.expand();
+        this.options = options;
     }
 
     /**
@@ -52,7 +97,18 @@ public final class TestReportPage {
      * @return the page
      */
     public static String html(String title, List<TestRun> runs, Path outDir, boolean expand) {
-        return new TestReportPage(outDir, expand).page(title, runs);
+        return html(title, runs, outDir, Options.of(expand));
+    }
+
+    /**
+     * @param title   the title of the page
+     * @param runs    the runs of JUnit, like {@code test} and {@code integrationTest}
+     * @param outDir  where the page goes: links to attached files are relative to it
+     * @param options how the page is written
+     * @return the page
+     */
+    public static String html(String title, List<TestRun> runs, Path outDir, Options options) {
+        return new TestReportPage(outDir, options).page(title, runs);
     }
 
     /** @return the stylesheet that the page links, {@value #CSS_FILE} */
@@ -67,10 +123,20 @@ public final class TestReportPage {
      * @param expand see {@link #html(String, List, Path, boolean)}
      */
     public static void write(String title, List<TestRun> runs, Path file, boolean expand) {
+        write(title, runs, file, Options.of(expand));
+    }
+
+    /**
+     * @param title   the title of the page
+     * @param runs    the runs of JUnit
+     * @param file    the page to write, and {@value #CSS_FILE} next to it; its directory is created
+     * @param options how the page is written
+     */
+    public static void write(String title, List<TestRun> runs, Path file, Options options) {
         Path dir = file.toAbsolutePath().getParent();
         try {
             Files.createDirectories(dir);
-            Files.writeString(file, html(title, runs, dir, expand), StandardCharsets.UTF_8);
+            Files.writeString(file, html(title, runs, dir, options), StandardCharsets.UTF_8);
             Files.writeString(dir.resolve(CSS_FILE), CSS, StandardCharsets.UTF_8);
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not write " + file, ioEx);
@@ -80,28 +146,57 @@ public final class TestReportPage {
     private String page(String title, List<TestRun> runs) {
         Counts all = runs.stream().map(TestRun::counts).reduce(Counts.ZERO, Counts::plus);
         Duration time = runs.stream().map(TestRun::duration).reduce(Duration.ZERO, Duration::plus);
+        long demo = runs.stream().mapToLong(TestRun::demoTests).sum();
+        Map<String, Item> pages = new java.util.LinkedHashMap<>();
+        runs.forEach(run -> run.demoPages().forEach(p -> pages.putIfAbsent(p.getKey(), p.getValue())));
+        demoReport = demo > 0;
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
             .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-all\" checked>")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-failed\">")
-            .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-skipped\">\n")
+            .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-skipped\">")
+            .append(demo > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">" : "").append('\n')
             .append("<main class=\"cu-report\">\n<h1>").append(esc(title)).append("</h1>\n");
         sb.append("<p class=\"cu-total ").append(all.failed() > 0 ? "bad" : "ok").append("\">")
             .append(all.failed() > 0 ? "✘ " : "✔ ").append(tests(all.total())).append(": ")
             .append(all.passed()).append(" passed, ").append(all.failed()).append(" failed, ")
             .append(all.skipped()).append(" skipped, in ").append(duration(time)).append("</p>\n");
         bar(all);
+        if (demo > 0 || !pages.isEmpty()) {
+            sb.append("<p class=\"cu-kinds\">").append(plural(demo, "demo test", "demo tests")).append(" · ")
+                .append(all.total() - demo).append(" regular · ").append(plural(pages.size(), "demo page", "demo pages"))
+                .append("</p>\n");
+        }
+        if (!pages.isEmpty()) {
+            sb.append("<ul class=\"cu-pages\">\n");
+            for (Map.Entry<String, Item> page : pages.entrySet()) {
+                String href = demoHref(page.getKey());
+                Item test = page.getValue();
+                sb.append("<li>").append(href == null ? "<code>" + esc(page.getKey()) + "</code>"
+                        : "<a href=\"" + esc(href) + "\">" + esc(page.getKey()) + "</a>")
+                    .append(" <span class=\"cu-meta\">").append(esc(String.join(" › ", java.util.stream.Stream.of(
+                        simpleName(test.className()), test.test() ? test.name() : "").filter(t -> !t.isEmpty()).toList())))
+                    .append("</span></li>\n");
+            }
+            sb.append("</ul>\n");
+        }
         sb.append("<nav class=\"cu-show\"><label for=\"cu-show-all\">all ").append(all.total()).append("</label>")
             .append("<label for=\"cu-show-failed\">failed ").append(all.failed()).append("</label>")
-            .append("<label for=\"cu-show-skipped\">skipped ").append(all.skipped()).append("</label></nav>\n");
+            .append("<label for=\"cu-show-skipped\">skipped ").append(all.skipped()).append("</label>");
+        if (demo > 0) {
+            sb.append("<label for=\"cu-show-demo\">demo ").append(demo).append("</label>");
+        }
+        sb.append("</nav>\n");
         if (runs.size() > 1) {
             sb.append("<table class=\"cu-runs\"><thead><tr><th>run</th><th>tests</th><th>passed</th><th>failed</th>")
                 .append("<th>skipped</th><th>time</th></tr></thead><tbody>\n");
             for (TestRun run : runs) {
                 Counts c = run.counts();
-                sb.append("<tr><td><a href=\"#").append(esc(anchor(run.name()))).append("\">").append(esc(run.name()))
-                    .append("</a></td><td>").append(c.total()).append("</td><td>").append(c.passed())
+                String own = options.runPages().get(run.name());
+                sb.append("<tr><td><a href=\"").append(own == null ? "#" + esc(anchor(run.name())) : esc(own)).append("\">")
+                    .append(esc(run.name())).append("</a>").append(own == null ? "" : " <span class=\"cu-meta\">its own page</span>")
+                    .append("</td><td>").append(c.total()).append("</td><td>").append(c.passed())
                     .append("</td><td").append(c.failed() > 0 ? " class=\"bad\"" : "").append(">").append(c.failed())
                     .append("</td><td>").append(c.skipped()).append("</td><td>").append(duration(run.duration()))
                     .append("</td></tr>\n");
@@ -112,6 +207,12 @@ public final class TestReportPage {
             Counts c = run.counts();
             sb.append("<section id=\"").append(esc(anchor(run.name()))).append("\">\n<h2>").append(esc(run.name()))
                 .append(" <small>").append(summary(c)).append(", ").append(duration(run.duration())).append("</small></h2>\n");
+            String own = options.runPages().get(run.name());
+            if (own != null) {
+                sb.append("<p class=\"cu-own\">The tests of this run have <a href=\"").append(esc(own))
+                    .append("\">a page of their own</a>.</p>\n</section>\n");
+                continue;
+            }
             for (Item engine : run.roots()) {
                 if (run.roots().size() > 1) {
                     sb.append("<h3>").append(esc(engine.name())).append("</h3>\n");
@@ -120,7 +221,7 @@ public final class TestReportPage {
                     sb.append("<pre class=\"cu-trace\">").append(esc(engine.reason())).append("</pre>\n");
                 }
                 for (Item child : engine.children()) {
-                    item(run, child, 0, List.of());
+                    item(run, child, 0, List.of(), engine.demoTagged());
                 }
                 if (engine.children().isEmpty()) {
                     sb.append("<p class=\"cu-none\">no tests</p>\n");
@@ -179,21 +280,24 @@ public final class TestReportPage {
         sb.append("</svg>");
     }
 
-    private void item(TestRun run, Item item, int depth, List<String> parentTags) {
+    private void item(TestRun run, Item item, int depth, List<String> parentTags, boolean inheritedDemo) {
         Counts c = item.counts();
+        boolean demo = inheritedDemo || item.demoTagged();
+        long demoTests = item.demoTests(inheritedDemo);
         String classes = (item.test() ? "cu-t " : "cu-c ") + state(item.test() || skipped(item) ? item.status() : null, item)
-            + (c.skipped() > 0 || skipped(item) ? " has-skip" : "");
+            + (c.skipped() > 0 || skipped(item) ? " has-skip" : "")
+            + (item.test() ? demo ? " demo" : "" : demoTests > 0 ? " has-demo" : "");
         boolean folds = !item.test() || !item.attachments().isEmpty() || !item.entries().isEmpty() || !item.reason().isEmpty();
         if (!folds) {
             sb.append("<div class=\"").append(classes).append("\">");
-            head(item, c, parentTags);
+            head(run, item, c, parentTags, demo, demoTests, false);
             sb.append("</div>\n");
             return;
         }
         boolean open = item.bad() || expand || (item.test() && !item.reason().isEmpty()
             && item.status() != Status.SKIPPED && item.status() != Status.ABORTED);
         sb.append("<details class=\"").append(classes).append("\"").append(open ? " open" : "").append("><summary>");
-        head(item, c, parentTags);
+        head(run, item, c, parentTags, demo, demoTests, !open);
         sb.append("</summary>\n<div class=\"cu-body\"");
         if (!item.test() && item.methodName().isEmpty() && !item.className().isEmpty() && ids.add(item.className())) {
             // the links of {@cu.tested}: a link to something inside a closed <details> opens it
@@ -205,8 +309,13 @@ public final class TestReportPage {
                 .append(esc(item.reason())).append("</pre>\n");
         }
         for (Map.Entry<String, String> e : item.entries().entrySet()) {
-            sb.append("<div class=\"cu-entry\"><b>").append(esc(e.getKey())).append("</b> <pre>")
-                .append(esc(e.getValue())).append("</pre></div>\n");
+            String page = e.getKey().equals(TestRun.DEMO_PAGE) ? demoHref(e.getValue().strip()) : null;
+            sb.append("<div class=\"cu-entry\"><b>").append(esc(e.getKey())).append("</b> ");
+            if (page != null) {
+                sb.append("<a href=\"").append(esc(page)).append("\">").append(esc(e.getValue().strip())).append("</a></div>\n");
+            } else {
+                sb.append("<pre>").append(esc(e.getValue())).append("</pre></div>\n");
+            }
         }
         if (!item.attachments().isEmpty()) {
             sb.append("<div class=\"cu-files\">\n");
@@ -216,19 +325,40 @@ public final class TestReportPage {
             sb.append("</div>\n");
         }
         for (Item child : item.children()) {
-            item(run, child, depth + 1, item.tags());
+            item(run, child, depth + 1, item.tags(), demo);
         }
         sb.append("</div></details>\n");
     }
 
-    private void head(Item item, Counts c, List<String> parentTags) {
+    private void head(TestRun run, Item item, Counts c, List<String> parentTags, boolean demo, long demoTests, boolean closed) {
         Status shown = item.test() ? item.status() : item.bad() ? Status.FAILED
             : skipped(item) || c.total() > 0 && c.passed() == 0 ? Status.SKIPPED : Status.SUCCESSFUL;
         sb.append("<span class=\"cu-st\">").append(icon(shown)).append("</span> <span class=\"cu-name\"")
             .append(item.className().isEmpty() || !item.methodName().isEmpty() ? "" : " title=\"" + esc(item.className()) + "\"")
             .append(">").append(esc(item.name())).append("</span>");
-        for (String tag : item.tags().stream().filter(t -> !parentTags.contains(t)).toList()) {
+        for (String tag : item.tags().stream().filter(t -> !parentTags.contains(t) && !t.equals(TestRun.DEMO_TAG)).toList()) {
             sb.append(" <span class=\"cu-tag\">").append(esc(tag)).append("</span>");
+        }
+        if (item.test() && demo) {
+            sb.append(" <span class=\"cu-demo\">").append(DEMO_ICON).append(" demo</span>");
+            if (!item.published() && !skipped(item)) {
+                sb.append(" <span class=\"cu-warn\">published nothing</span>");
+            }
+        } else if (item.test() && demoReport && !item.attachments().isEmpty()) {
+            int n = item.attachments().size();
+            sb.append(" <span class=\"cu-clip\" title=\"").append(plural(n, "file", "files"))
+                .append(" published, without the tag demo\">").append(CLIP_ICON).append(' ').append(n).append("</span>");
+        } else if (!item.test() && demoTests > 0) {
+            sb.append(" <span class=\"cu-demo\">").append(DEMO_ICON).append(' ').append(demoTests).append(" demo</span>");
+        }
+        String page = item.entries().getOrDefault(TestRun.DEMO_PAGE, "").strip();
+        String pageHref = page.isEmpty() ? null : demoHref(page);
+        if (pageHref != null) {
+            sb.append(" <a class=\"cu-page\" href=\"").append(esc(pageHref)).append("\">demo page</a>");
+        }
+        if (item.test() && demo && closed) {
+            item.firstImage().ifPresent(a -> sb.append(" <img class=\"cu-thumb\" src=\"")
+                .append(href(run.dir().resolve(a.path()))).append("\" alt=\"\" height=\"28\" loading=\"lazy\">"));
         }
         sb.append(" <span class=\"cu-meta\">");
         if (!item.test()) {
@@ -252,6 +382,58 @@ public final class TestReportPage {
             sb.append("<p class=\"cu-link\"><a href=\"").append(href).append("\">").append(esc(caption))
                 .append("</a> <span class=\"cu-meta\">").append(esc(a.mediaType())).append("</span></p>\n");
         }
+    }
+
+    /** the mark of a demo test: a picture in a frame (no style attribute: the color is the text's) */
+    static final String DEMO_ICON = "<svg class=\"cu-icon\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<rect x=\"1.5\" y=\"2.5\" width=\"13\" height=\"11\" rx=\"1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/>"
+        + "<path d=\"M3.5 12 7 7.5l2.5 3 1.5-1.5 2 3z\" fill=\"currentColor\"/><circle cx=\"11\" cy=\"6\" r=\"1.4\" fill=\"currentColor\"/></svg>";
+
+    /** a paperclip: files published by a test without the tag demo */
+    static final String CLIP_ICON = "<svg class=\"cu-icon\" width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" aria-hidden=\"true\">"
+        + "<path d=\"M10.5 4.5v6a2.5 2.5 0 0 1-5 0v-7a1.5 1.5 0 0 1 3 0v6.5a.5.5 0 0 1-1 0V5\" fill=\"none\""
+        + " stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>";
+
+    /**
+     * @param href an address
+     * @return it is an {@code http(s)} address, or a relative one (no scheme, no {@code //} host, no backslash, no
+     *         spaces); anything else ({@code javascript:}, {@code file:}, {@code data:}) is never linked
+     */
+    static boolean linkable(String href) {
+        if (href.isEmpty() || href.chars().anyMatch(ch -> ch <= ' ' || ch == '\\' || ch == '"' || ch == '<' || ch == '>')) {
+            return false;
+        }
+        if (href.matches("(?i)https?://[^/?#]+.*")) {
+            return true;
+        }
+        return !href.startsWith("//") && !href.matches("[A-Za-z][A-Za-z0-9+.-]*:.*");
+    }
+
+    /**
+     * @param page the value of {@link TestRun#DEMO_PAGE}
+     * @return its address seen from the report: an {@code http(s)} address as it is, a relative one under
+     *         {@link Options#demoBase()}; {@code null} when it stays text (no demo base, or not a linkable address)
+     */
+    String demoHref(String page) {
+        if (!linkable(page)) {
+            return null;
+        }
+        if (page.matches("(?i)https?://.*")) {
+            return page;
+        }
+        String base = options.demoBase();
+        if (base.isEmpty()) {
+            return null;
+        }
+        return base.endsWith("/") || page.startsWith("#") ? base + page : base + "/" + page;
+    }
+
+    private static String plural(long n, String one, String many) {
+        return n + " " + (n == 1 ? one : many);
+    }
+
+    private static String simpleName(String className) {
+        return className.substring(className.lastIndexOf('.') + 1);
     }
 
     /** {@code 2-picture--parabola.svg} becomes {@code picture: parabola.svg}; {@code .txt} after a name with a type goes */
@@ -369,7 +551,7 @@ public final class TestReportPage {
         /* the test report of cu-reports (org.krmdemo.badges.report.TestReportPage): one look, light */
         :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
-          --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; }
+          --ok: #1a7f37; --bad: #cf222e; --skip: #8c959f; --bad-bg: #ffebe9; --link: #0969da; --demo: #8250df; }
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
@@ -385,11 +567,17 @@ public final class TestReportPage {
         .cu-show label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
           border-radius: 14px; cursor: pointer; user-select: none; }
         #cu-show-all:checked ~ main label[for="cu-show-all"], #cu-show-failed:checked ~ main label[for="cu-show-failed"],
-        #cu-show-skipped:checked ~ main label[for="cu-show-skipped"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+        #cu-show-skipped:checked ~ main label[for="cu-show-skipped"],
+        #cu-show-demo:checked ~ main label[for="cu-show-demo"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
         #cu-show-all:focus-visible ~ main label[for="cu-show-all"], #cu-show-failed:focus-visible ~ main label[for="cu-show-failed"],
-        #cu-show-skipped:focus-visible ~ main label[for="cu-show-skipped"] { outline: 2px solid var(--link); }
+        #cu-show-skipped:focus-visible ~ main label[for="cu-show-skipped"],
+        #cu-show-demo:focus-visible ~ main label[for="cu-show-demo"] { outline: 2px solid var(--link); }
         #cu-show-failed:checked ~ main .cu-t:not(.bad), #cu-show-failed:checked ~ main .cu-c:not(.bad),
-        #cu-show-skipped:checked ~ main .cu-t:not(.skip), #cu-show-skipped:checked ~ main .cu-c:not(.has-skip) { display: none; }
+        #cu-show-skipped:checked ~ main .cu-t:not(.skip), #cu-show-skipped:checked ~ main .cu-c:not(.has-skip),
+        #cu-show-demo:checked ~ main .cu-t:not(.demo), #cu-show-demo:checked ~ main .cu-c:not(.has-demo) { display: none; }
+        .cu-kinds { margin: 0 0 8px; color: var(--mute); }
+        .cu-pages { margin: 4px 0 12px; padding-left: 1.2em; }
+        .cu-own { color: var(--mute); }
         .cu-runs { border-collapse: collapse; margin: 14px 0; }
         .cu-runs th, .cu-runs td { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: right; }
         .cu-runs th:first-child, .cu-runs td:first-child { text-align: left; }
@@ -400,6 +588,15 @@ public final class TestReportPage {
         .cu-t { padding: 2px 0; }
         .cu-st { display: inline-block; width: 1.1em; text-align: center; font-weight: bold; }
         .cu-tag { font-size: .75em; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; color: var(--mute); }
+        .cu-t.demo { border-left: 3px solid var(--demo); padding-left: 6px; }
+        .cu-demo { font-size: .75em; padding: 0 6px; border: 1px solid var(--demo); border-radius: 8px; color: var(--demo); white-space: nowrap; }
+        .cu-warn { font-size: .75em; padding: 0 6px; border: 1px dashed var(--bad); border-radius: 8px; color: var(--bad); }
+        .cu-clip { font-size: .8em; color: var(--mute); white-space: nowrap; }
+        .cu-icon { vertical-align: -1px; }
+        .cu-page { font-size: .85em; }
+        .cu-thumb { height: 28px; width: auto; max-width: 120px; vertical-align: middle; border: 1px solid var(--line);
+          border-radius: 3px; background: var(--bg); }
+        details[open] > summary .cu-thumb { display: none; }
         pre { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow: auto;
           font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 4px 0 8px; max-height: 32em; }
         pre.cu-trace.bad { background: var(--bad-bg); }

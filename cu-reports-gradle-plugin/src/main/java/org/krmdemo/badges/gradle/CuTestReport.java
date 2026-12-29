@@ -39,6 +39,20 @@ public abstract class CuTestReport extends DefaultTask {
     @Input
     public abstract Property<Boolean> getExpand();
 
+    /**
+     * @return where the demo pages are, seen from the report: an {@code http(s)} or a relative address; the entry
+     *         {@code demo page} that a test publishes becomes a link under it. Empty (the default): it stays text
+     */
+    @Input
+    public abstract Property<String> getDemoBase();
+
+    /**
+     * @return by the names of runs: a run with a page of its own (an {@code http(s)} or a relative address), listed
+     *         with its numbers and counted in the totals, but its tests not shown here
+     */
+    @Input
+    public abstract MapProperty<String, String> getRunPages();
+
     /** @return the runs by name, in the order they were put: a file or a directory of JUnit XML */
     @Internal
     public abstract MapProperty<String, File> getRuns();
@@ -74,7 +88,8 @@ public abstract class CuTestReport extends DefaultTask {
             }
         }
         Path out = getOutputFile().get().getAsFile().toPath();
-        TestReportPage.write(getTitle().get(), runs, out, getExpand().get());
+        TestReportPage.write(getTitle().get(), runs, out,
+            new TestReportPage.Options(getExpand().get(), getDemoBase().get(), getRunPages().get()));
         getLogger().lifecycle("The test report: {}", out.toUri());
     }
 }
