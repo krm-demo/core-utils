@@ -38,8 +38,11 @@ import static org.krmdemo.badges.report.TestReportPage.esc;
  *     {@code #f-path/Name.java-L5}), its lines colored as covered, partly covered and not covered, the branches of
  *     a line written at its end, each missed block linked to the next one, and a strip that shows where they are;
  *     before the first click the totals and the ten files with the most missed lines;</li>
- *     <li>the whole width of the window, with the side margins of the krm-demo.org header; from 900 pixels the two
- *     side by side, each scrolling on its own: the tree as wide as its widest package or file (estimated from the
+ *     <li>a package name links to its row in the tree, which is marked, and shows the package's numbers and own
+ *     files on the right;</li>
+ *     <li>the whole width of the window, with the side margins of the krm-demo.org header; from 900 pixels the page
+ *     is one window high and never scrolls (a link never moves the header), the two panes side by side, each
+ *     scrolling on its own, and in an open source only the code scrolls, below its title: the tree as wide as its widest package or file (estimated from the
  *     letters, at most half the window, a longer name cut with "…" and whole on hover, the border dragged with
  *     {@code resize}), the source the rest; below, the tree fills the width and an open source covers the screen
  *     ("← tree", or Back, returns);</li>
@@ -100,7 +103,12 @@ public final class CoverageReportPage {
             .append("/* the tree as wide as its widest row: the indentation and the name of the longest one */\n")
             .append(".cu-tree { --cu-names: calc(").append(widest.widestDepth).append(" * (.95em + 1px) + ")
             .append(String.format(java.util.Locale.ROOT, "%.1f", widest.widestName)).append("em); }\n")
-            .append("/* the row of the open file */\n");
+            .append("/* the files of the package in the address, on the right */\n");
+        for (Pkg pkg : report.packages()) {
+            css.append("main:has([id=").append(cssString("p-" + pkg.name())).append("]:target) [id=")
+                .append(cssString("v-" + pkg.name())).append("] { display: block; }\n");
+        }
+        css.append("/* the row of the open file */\n");
         for (Pkg pkg : report.packages()) {
             for (SourceFile file : pkg.files()) {
                 String f = cssString("f-" + file.path());
@@ -173,6 +181,9 @@ public final class CoverageReportPage {
         depth--;
         sb.append("</div></details>\n</nav>\n<div class=\"cu-panel\">\n");
         start(report);
+        for (Pkg pkg : report.packages()) {
+            pkgView(pkg);
+        }
         for (Pkg pkg : report.packages()) {
             for (SourceFile file : pkg.files()) {
                 source(pkg, file);
@@ -437,6 +448,31 @@ public final class CoverageReportPage {
             .append("</section>\n");
     }
 
+    /** a package of the address (its row in the tree is marked): its numbers and its own files, on the right */
+    private void pkgView(Pkg pkg) {
+        sb.append("<section class=\"cu-pkgv\" id=\"").append(esc("v-" + pkg.name())).append("\">\n<h2>package <b>")
+            .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("</b></h2>\n<p class=\"cu-hint\">");
+        String sep = "";
+        for (Counter counter : List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE)) {
+            Optional<Count> count = pkg.counters().count(counter).filter(c -> c.total() > 0);
+            if (count.isPresent()) {
+                sb.append(sep).append(label(counter).toLowerCase(Locale.ROOT)).append(' ').append(pct1(count.get())).append(" %");
+                sep = " · ";
+            }
+        }
+        sb.append(sep).append(pkg.files().size()).append(pkg.files().size() == 1 ? " file" : " files").append("</p>\n")
+            .append("<div class=\"cu-pkgv-files\">\n<div class=\"cu-row cu-th\"><span class=\"cu-name\">file</span>")
+            .append("<span class=\"cu-c cu-ins\">instructions</span><span class=\"cu-c cu-br\">branches</span>")
+            .append("<span class=\"cu-c cu-ln\">missed lines</span><span class=\"cu-c cu-mt\">missed methods</span></div>\n");
+        for (SourceFile file : pkg.files().stream().sorted(Comparator.comparing(SourceFile::name)).toList()) {
+            sb.append("<div class=\"cu-row\">");
+            name("#f-" + file.path(), ICON_FILE, file.name(), file.path());
+            cells(file.counters());
+            sb.append("</div>\n");
+        }
+        sb.append("</div>\n</section>\n");
+    }
+
     private void source(Pkg pkg, SourceFile file) {
         String id = "f-" + file.path();
         sb.append("<section class=\"cu-src\" id=\"").append(esc(id)).append("\">\n<header class=\"cu-src-head\">")
@@ -698,7 +734,7 @@ public final class CoverageReportPage {
         /* the tree */
         .cu-split { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
         .cu-tree { min-width: 0; font-size: .92em; padding-bottom: 12px; }
-        .cu-row { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em 4.4em 4.6em;
+        .cu-row { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em 6em 7.2em;
           align-items: center; column-gap: 6px; min-height: var(--row); padding-right: 6px; border-radius: 4px; }
         .cu-row::before { content: ""; color: var(--mute); font-size: .8em; text-align: center; }
         summary.cu-row { cursor: pointer; list-style: none; }
@@ -707,10 +743,12 @@ public final class CoverageReportPage {
         details[open] > summary.cu-row::before { content: "▾"; }
         .cu-row:hover { background: var(--hover); }
         summary.cu-row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+        /* the headings in a smaller font, their columns in the font of the rows (em), so both line up */
         .cu-th { position: sticky; top: 0; z-index: 2; background: var(--bg); color: var(--mute); font-weight: 600;
-          font-size: .85em; line-height: 1.2; border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 4px; }
+          line-height: 1.2; border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 4px; }
         .cu-th:hover { background: var(--bg); }
-        .cu-th .cu-c { white-space: normal; overflow-wrap: normal; }
+        .cu-th > * { font-size: .85em; }
+        .cu-th .cu-c { white-space: nowrap; overflow-wrap: normal; }
         .cu-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
         .cu-label-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
         span.cu-name { color: var(--fg); }
@@ -732,8 +770,9 @@ public final class CoverageReportPage {
         .r-low { background: #e05d44; } .r-unknown { background: #9f9f9f; }
         .cu-zero, .cu-none { color: var(--mute); }
         .cu-kids { margin-left: .5em; padding-left: .45em; border-left: 1px solid var(--line); }
-        .cu-anchor { display: none; }
-        .cu-node:target > summary { box-shadow: inset 0 0 0 2px var(--link); }
+        /* a package merged into a row: its address scrolls to the row and marks it */
+        .cu-anchor { position: absolute; width: 0; height: 0; overflow: hidden; scroll-margin-top: 3em; }
+        .cu-node:target > summary, .cu-dir:has(> summary > .cu-anchor:target) > summary { box-shadow: inset 0 0 0 2px var(--link); }
         .cu-node, .cu-src > header, pre.cu-code > span { scroll-margin-top: 3em; }
         @supports selector(::details-content) {
           .cu-opts .cu-opt-all { display: inline-block; }
@@ -747,7 +786,11 @@ public final class CoverageReportPage {
         .cu-ring-box { display: flex; align-items: center; gap: 14px; }
         .cu-ring { flex: none; }
         .cu-worst { padding-left: 1.6em; margin: 0; } .cu-worst li { margin: 2px 0; }
-        .cu-src { display: none; }
+        .cu-src, .cu-pkgv { display: none; }
+        .cu-pkgv { padding: 10px 4px 16px; }
+        .cu-pkgv h2 { margin: .2em 0 .3em; font-weight: 400; }
+        .cu-pkgv-files { font-size: .92em; max-width: 60em; margin-top: 10px; }
+        main:has(.cu-tree .cu-dir:not(.cu-root):target, .cu-tree .cu-anchor:target) .cu-start { display: none; }
         .cu-src:target, .cu-src:has(:target), #cu-every-source:checked ~ main .cu-src { display: block; }
         .cu-panel:has(.cu-src:target, .cu-src :target) > .cu-start { display: none; }
         .cu-src-head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 4px 6px;
@@ -772,17 +815,33 @@ public final class CoverageReportPage {
         pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
         .cu-next { margin-left: 1.5em; font-size: .9em; user-select: none; }
 
-        /* from 900 pixels: side by side, each as high as the window, the border can be dragged (resize: CSS only).
+        /* from 900 pixels: the page is one window high and never scrolls, so a link never moves the header; below
+           the header the two panes side by side, each scrolling on its own, the border dragged (resize: CSS only).
            The tree is as wide as its widest row (--cu-names, set per report, plus the numbers), at most half the
            window; a longer name is cut with "…" and shown whole on hover. The source gets the rest. */
         @media (min-width: 900px) {
-          .cu-split { grid-template-columns: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
-          .cu-tree { --cu-numbers: calc(21.8em + 30px); box-sizing: border-box;
+          body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+          .krm-head, .cu-head { flex: none; }
+          .cu-report { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; }
+          .cu-split { flex: 1 1 0; min-height: 18rem; grid-template-columns: auto minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr); }
+          .cu-tree { --cu-numbers: calc(26em + 30px); box-sizing: border-box;
             width: min(calc(var(--cu-names, 16em) + 1.1em + 19px + var(--cu-numbers) + 6px + 4px + 16px), 50vw);
             min-width: 300px; max-width: 80vw; overflow: auto; resize: horizontal;
             border-right: 1px solid var(--line); padding-right: 4px; }
-          .cu-panel { overflow: auto; padding-left: 14px; }
+          .cu-panel { overflow: auto; padding-left: 14px; container-type: size; }
           .cu-back { display: none; }
+          /* one source: its title stays where it is and only the code scrolls, so a line of the address is never
+             under the title */
+          #cu-every-source:not(:checked) ~ main .cu-src:is(:target, :has(:target)) {
+            display: flex; flex-direction: column; height: 100%; }
+          #cu-every-source:not(:checked) ~ main .cu-src-head { position: static; flex: none; max-height: 40%; overflow: auto; }
+          #cu-every-source:not(:checked) ~ main .cu-code-box { flex: 1 1 0; min-height: 0;
+            grid-template-rows: minmax(0, 1fr); margin-bottom: 0; }
+          #cu-every-source:not(:checked) ~ main .cu-strip { position: static; height: 100%; }
+          /* every source: one under the other, the title of each above its code */
+          #cu-every-source:checked ~ main pre.cu-code > span { scroll-margin-top: 10em; }
+          #cu-every-source:checked ~ main .cu-strip { top: 6.5em; height: calc(100cqh - 7.5em); }
         }
         /* a narrow desktop: the tree is narrow too, so its rows keep the bar and the percents only */
         @media (min-width: 900px) and (max-width: 1279.98px) {
