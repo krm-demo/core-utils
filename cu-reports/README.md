@@ -14,16 +14,19 @@ would be in the way. `io.github.krm-demo:cu-reports`, until 21.57 called `core-u
   traces, buttons for all, failed and skipped tests. Demo tests (`@Tag("demo")`) stand out and are counted, and the demo
   pages that tests name are linked: [the three kinds of tests](../docs/tests.md). Whatever the tags, a test that
   published pictures and a test that names a demo page get marks of their own, with a button each; the layout is
-  checked in headless Chrome at the same five widths as the coverage report (`TestReportPageLayoutTest`).
+  checked in headless Chrome at the same six widths as the coverage report (`TestReportPageLayoutTest`).
 - **Coverage**: `CoverageReport` reads the XML report of JaCoCo down to its lines, with the counters of every class;
   `CoverageReportPage` writes a tree that opens and closes on the left (folders tinted, files and classes white,
   methods lighter, each row with
   a bar and the percent of instructions and branches, missed lines and missed methods) and the source of the file in the
   address on the right (`#f-org/sample/Calc.java`, a line `#f-org/sample/Calc.java-L5`): its lines colored, the missed
   branches at their end, each missed block linked to the next, a strip that shows where they are. Before the first
-  click, the totals and the ten files with the most missed lines. From 900 pixels the two panels are side by side, below
-  an open source covers the screen. A percent is rounded down, so 99.96 % never reads as 100. Its layout is checked in
-  headless Chrome at 360, 412, 900, 1280 and 1920 pixels (`CoverageReportPageTest`).
+  click, the totals and the ten files with the most missed lines. The page takes the whole width of the window. From
+  900 pixels the two panels are side by side: the tree as wide as its widest package or file (at most half the window;
+  a longer name is cut with "…" and whole on hover, the border can be dragged), the source gets the rest; below, an
+  open source covers the screen. A percent is rounded down, so 99.96 % never reads as 100. Its layout is checked in
+  headless Chrome at 360, 412, 900, 1280, 1920 and 2560 pixels (`CoverageReportPageTest`), and so is the line-up of
+  the krm-demo.org header with the report.
 
 A page links its stylesheet, a file next to it (`cu-tests.css`, `cu-coverage.css`): no `<style>`, no `style="…"`, no
 script, so it keeps its look behind the Content-Security-Policy of Jenkins. Publish the whole folder, not only
