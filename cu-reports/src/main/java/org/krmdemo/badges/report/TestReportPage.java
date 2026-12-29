@@ -558,7 +558,7 @@ public final class TestReportPage {
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
-        .cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; }
+        .cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; overflow-wrap: anywhere; }
         h1 { font-size: 1.6em; margin: .4em 0 .2em; } h2 { font-size: 1.25em; margin: 1.4em 0 .5em; }
         h2 small, .cu-meta { color: var(--mute); font-weight: normal; font-size: .85em; }
         a { color: var(--link); }
@@ -581,9 +581,10 @@ public final class TestReportPage {
         .cu-kinds { margin: 0 0 8px; color: var(--mute); }
         .cu-pages { margin: 4px 0 12px; padding-left: 1.2em; }
         .cu-own { color: var(--mute); }
-        .cu-runs { border-collapse: collapse; margin: 14px 0; }
+        .cu-runs { border-collapse: collapse; margin: 14px 0; display: block; max-width: 100%; overflow-x: auto; }
         .cu-runs th, .cu-runs td { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: right; }
-        .cu-runs th:first-child, .cu-runs td:first-child { text-align: left; }
+        .cu-runs th, .cu-runs td { overflow-wrap: normal; white-space: nowrap; }
+        .cu-runs th:first-child, .cu-runs td:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; min-width: 9em; }
         details { margin: 0; } summary { cursor: pointer; padding: 3px 0; }
         .cu-c { border-top: 1px solid var(--line); }
         .cu-c > summary .cu-name { font-weight: 600; }
@@ -604,11 +605,17 @@ public final class TestReportPage {
           font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 4px 0 8px; max-height: 32em; }
         pre.cu-trace.bad { background: var(--bad-bg); }
         .cu-files { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 6px 0; }
+        .cu-files > * { min-width: 0; max-width: 100%; }
         .cu-files > details.cu-text { flex: 1 1 100%; }
         figure { margin: 0; max-width: 100%; } figure img { max-width: 100%; height: auto; display: block; }
         figcaption, .cu-text > summary { font-size: .8em; color: var(--mute); }
         .cu-link { margin: 0; }
         .cu-none { color: var(--mute); }
+        /* a phone: less indentation, so that six levels of nesting still leave room for the names */
+        @media (max-width: 600px) {
+          .cu-report { padding: 12px 10px 32px; } h1 { font-size: 1.3em; }
+          .cu-body { padding-left: 12px; } .cu-t.demo { padding-left: 4px; }
+        }
         footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
         """;
 }

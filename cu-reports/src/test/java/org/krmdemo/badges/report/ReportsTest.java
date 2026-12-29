@@ -437,6 +437,24 @@ class ReportsTest {
             .hasMessage("--demo-base needs a value");
     }
 
+    /**
+     * Long names and wide content stay inside a phone (checked at 320 pixels in Chrome, with the longest names of the
+     * tests of core-utils and a stress report): words break anywhere, the table of runs and every file scroll inside
+     * the page, a picture is never wider than its column, and a phone gets less indentation for deep nesting.
+     */
+    @Test
+    void testReportPage_longNamesAndWideContentStayInsideAPhone() {
+        assertThat(TestReportPage.css())
+            .contains(".cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; overflow-wrap: anywhere; }")
+            .contains(".cu-runs { border-collapse: collapse; margin: 14px 0; display: block; max-width: 100%; overflow-x: auto; }")
+            .contains(".cu-runs th, .cu-runs td { overflow-wrap: normal; white-space: nowrap; }")
+            .contains(".cu-files > * { min-width: 0; max-width: 100%; }")
+            .contains("figure img { max-width: 100%; height: auto; display: block; }")
+            .contains("pre { background: var(--box);").contains("overflow: auto;")
+            .contains("@media (max-width: 600px)").contains(".cu-body { padding-left: 12px; }")
+            .contains(".cu-thumb { height: 28px; width: auto; max-width: 120px;");
+    }
+
     @Test
     void linkableAddresses() {
         assertThat(List.of("gallery/index.html", "../../", "#five-steps", "/x/index.html", "https://example.org/a", "HTTP://h"))
