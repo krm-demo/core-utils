@@ -150,13 +150,16 @@ public final class TestReportPage {
         Map<String, Item> pages = new java.util.LinkedHashMap<>();
         runs.forEach(run -> run.demoPages().forEach(p -> pages.putIfAbsent(p.getKey(), p.getValue())));
         demoReport = demo > 0;
+        // the button shows the demo tests of this page: those of a run with a page of its own are only counted
+        long shownDemo = runs.stream().filter(run -> !options.runPages().containsKey(run.name()))
+            .mapToLong(TestRun::demoTests).sum();
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
             .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-all\" checked>")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-failed\">")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-skipped\">")
-            .append(demo > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">" : "").append('\n')
+            .append(shownDemo > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">" : "").append('\n')
             .append("<main class=\"cu-report\">\n<h1>").append(esc(title)).append("</h1>\n");
         sb.append("<p class=\"cu-total ").append(all.failed() > 0 ? "bad" : "ok").append("\">")
             .append(all.failed() > 0 ? "✘ " : "✔ ").append(tests(all.total())).append(": ")
@@ -184,8 +187,8 @@ public final class TestReportPage {
         sb.append("<nav class=\"cu-show\"><label for=\"cu-show-all\">all ").append(all.total()).append("</label>")
             .append("<label for=\"cu-show-failed\">failed ").append(all.failed()).append("</label>")
             .append("<label for=\"cu-show-skipped\">skipped ").append(all.skipped()).append("</label>");
-        if (demo > 0) {
-            sb.append("<label for=\"cu-show-demo\">demo ").append(demo).append("</label>");
+        if (shownDemo > 0) {
+            sb.append("<label for=\"cu-show-demo\">demo ").append(shownDemo).append("</label>");
         }
         sb.append("</nav>\n");
         if (runs.size() > 1) {

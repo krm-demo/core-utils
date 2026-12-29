@@ -424,7 +424,9 @@ class ReportsTest {
             .contains("<tr><td><a href=\"../demo/index.html\">demoTest</a> <span class=\"cu-meta\">its own page</span></td><td>7</td>")
             .contains("<p class=\"cu-own\">The tests of this run have <a href=\"../demo/index.html\">a page of their own</a>.</p>")
             // its tests are on that page, not here (its demo pages are still listed at the top)
-            .doesNotContain("<span class=\"cu-name\">parabola()</span>").doesNotContain("id=\"c-org.sample.DrawTest\"");
+            .doesNotContain("<span class=\"cu-name\">parabola()</span>").doesNotContain("id=\"c-org.sample.DrawTest\"")
+            // no button for demo tests that are not on this page
+            .doesNotContain("cu-show-demo");
         assertThatThrownBy(() -> Reports.main("tests", out.toString(), "t", "--run-page", "demoTest=javascript:x"))
             .hasMessageContaining("not an http(s) or a relative address");
         assertThatThrownBy(() -> Reports.main("tests", out.toString(), "t", "--demo-base", "file:///etc/"))
