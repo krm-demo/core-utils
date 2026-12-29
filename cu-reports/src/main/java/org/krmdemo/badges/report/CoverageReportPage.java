@@ -33,7 +33,10 @@ import static org.krmdemo.badges.report.TestReportPage.esc;
  *     one row, like {@code org.krmdemo.core}), files, classes (when a file has several) and methods, each row with
  *     a bar and the percent of instructions, the percent of branches, missed lines and missed methods;</li>
  *     <li>a package row is tinted with a bold name, a file or class row stays white, a method row is lighter; each
- *     kind has its own icon too, so the color is never the only sign;</li>
+ *     kind has its own icon too, so the color is never the only sign; the numbers follow: bold with a thick bar for a
+ *     package, plain for a file, smaller and lighter, set in from the edge, for a class or a method;</li>
+ *     <li>the right pane (a package, a file) has its own compact header: a tinted bar with the kind, the name (cut
+ *     with "…", whole on hover) and one line of numbers;</li>
  *     <li>on the right the source of the file in the address ({@code #f-path/Name.java}, a line
  *     {@code #f-path/Name.java-L5}), its lines colored as covered, partly covered and not covered, the branches of
  *     a line written at its end, each missed block linked to the next one, and a strip that shows where they are;
@@ -465,27 +468,17 @@ public final class CoverageReportPage {
         // the direct sub-packages: no other package below this one lies between
         List<Pkg> subs = pkg.name().isEmpty() ? List.of() : below.stream()
             .filter(p -> below.stream().noneMatch(q -> p.name().startsWith(q.name() + "/"))).toList();
-        sb.append("<section class=\"cu-pkgv\" id=\"").append(esc("v-" + pkg.name())).append("\">\n<h2>package <b>")
+        sb.append("<section class=\"cu-pkgv\" id=\"").append(esc("v-" + pkg.name())).append("\">\n")
+            .append("<header class=\"cu-pane-head\"><div class=\"cu-pane-title\" title=\"")
+            .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("\"><span class=\"cu-kind\">package</span> <b>")
             .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("</b> <span class=\"cu-hint\">")
             .append(pkg.files().size()).append(pkg.files().size() == 1 ? " file" : " files");
         if (!subs.isEmpty()) {
             sb.append(", ").append(subs.size()).append(subs.size() == 1 ? " sub-package" : " sub-packages");
         }
-        sb.append("</span></h2>\n<div class=\"cu-totals\">\n");
-        for (Counter counter : TOTALS) {
-            Optional<Count> count = pkg.counters().count(counter).filter(c -> c.total() > 0);
-            sb.append("<div class=\"cu-total\"><div class=\"cu-label\">").append(label(counter)).append("</div>");
-            if (count.isPresent()) {
-                Count c = count.get();
-                sb.append("<div class=\"cu-pct\">").append(pct1(c)).append(" %</div>");
-                bar(c, "100%");
-                sb.append("<div class=\"cu-of\">").append(c.covered()).append(" of ").append(c.total()).append("</div>");
-            } else {
-                sb.append("<div class=\"cu-pct\">–</div>");
-            }
-            sb.append("</div>\n");
-        }
-        sb.append("</div>\n");
+        sb.append("</span></div>\n");
+        minis(pkg.counters());
+        sb.append("</header>\n");
         if (subs.isEmpty() && pkg.files().isEmpty()) {
             sb.append("<p class=\"cu-hint\">No files of its own.</p>\n</section>\n");
             return;
@@ -523,22 +516,34 @@ public final class CoverageReportPage {
             .append("everything below it. The most missed lines come first.</p>\n</section>\n");
     }
 
+    /** the numbers of the right pane in one compact line: a label, the percent, a short bar, covered of all */
+    private void minis(Coverage counters) {
+        sb.append("<div class=\"cu-minis\">");
+        for (Counter counter : List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE, Counter.METHOD)) {
+            Optional<Count> count = counters.count(counter).filter(c -> c.total() > 0);
+            sb.append("<span class=\"cu-mini\"><span class=\"cu-mini-l\">").append(label(counter).toLowerCase(Locale.ROOT))
+                .append("</span> ");
+            if (count.isPresent()) {
+                Count c = count.get();
+                sb.append("<b>").append(pct1(c)).append(" %</b>");
+                bar(c, "40");
+                sb.append("<span class=\"cu-mini-of\">").append(c.covered()).append(" of ").append(c.total()).append("</span>");
+            } else {
+                sb.append("<b>–</b>");
+            }
+            sb.append("</span>");
+        }
+        sb.append("</div>\n");
+    }
+
     private void source(Pkg pkg, SourceFile file) {
         String id = "f-" + file.path();
-        sb.append("<section class=\"cu-src\" id=\"").append(esc(id)).append("\">\n<header class=\"cu-src-head\">")
-            .append("<a class=\"cu-back\" href=\"#").append(esc("t-" + file.path())).append("\">← tree</a> ")
-            .append("<span class=\"cu-path\"><a href=\"#").append(esc("p-" + pkg.name())).append("\">")
+        sb.append("<section class=\"cu-src\" id=\"").append(esc(id)).append("\">\n<header class=\"cu-src-head cu-pane-head\">")
+            .append("<div class=\"cu-pane-title\" title=\"").append(esc(file.path())).append("\"><a class=\"cu-back\" href=\"#").append(esc("t-" + file.path())).append("\">← tree</a> ")
+            .append("<span class=\"cu-kind\">file</span> <span class=\"cu-path\"><a href=\"#").append(esc("p-" + pkg.name())).append("\">")
             .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("</a> / <b>")
-            .append(esc(file.name())).append("</b></span> <small>");
-        String sep = "";
-        for (Counter counter : List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE)) {
-            Optional<Count> count = file.counters().count(counter).filter(c -> c.total() > 0);
-            if (count.isPresent()) {
-                sb.append(sep).append(label(counter).toLowerCase(Locale.ROOT)).append(' ').append(pct0(count.get())).append(" %");
-                sep = " · ";
-            }
-        }
-        sb.append("</small>\n");
+            .append(esc(file.name())).append("</b></span></div>\n");
+        minis(file.counters());
         List<Method> missed = file.methods().stream()
             .filter(m -> missed(m.counters(), Counter.INSTRUCTION) > 0 || missed(m.counters(), Counter.BRANCH) > 0)
             .toList();
@@ -820,6 +825,18 @@ public final class CoverageReportPage {
         .r-good { background: #4c1; } .r-acceptable { background: #a3c51c; } .r-medium { background: #dfb317; }
         .r-low { background: #e05d44; } .r-unknown { background: #9f9f9f; }
         .cu-zero, .cu-none { color: var(--mute); }
+        /* the numbers show what is part of what: the module's and a package's bold on a tinted row, a file's
+           plain, a class's and a method's smaller, lighter, with thinner bars and set in from the right edge */
+        .cu-root > summary .cu-n { font-weight: 700; }
+        .cu-dir > summary .cu-n, .cu-pkgv-sub .cu-n { font-weight: 600; }
+        .cu-root > summary .cu-pc, .cu-dir > summary .cu-pc, .cu-pkgv-sub .cu-pc { font-weight: 700; }
+        .cu-dir > summary .cu-bar, .cu-pkgv-sub .cu-bar { height: 9px; }
+        .cu-file > summary .cu-n:not(.cu-pc) { font-weight: 400; }
+        .cu-file > summary .cu-bar { height: 7px; }
+        .cu-cls > summary .cu-c, .cu-m .cu-c { font-size: .86em; padding-right: .6em; }
+        .cu-cls > summary .cu-n:not(.cu-missed):not(.cu-pc), .cu-m .cu-n:not(.cu-missed):not(.cu-pc) { color: var(--mute); }
+        .cu-cls > summary .cu-pc, .cu-m .cu-pc { font-weight: 500; }
+        .cu-cls > summary .cu-bar, .cu-m .cu-bar { height: 4px; }
         .cu-kids { margin-left: .5em; padding-left: .45em; border-left: 1px solid var(--line); }
         /* a package merged into a row: its address scrolls to the row and marks it */
         .cu-anchor { position: absolute; width: 0; height: 0; overflow: hidden; scroll-margin-top: 3em; }
@@ -839,7 +856,6 @@ public final class CoverageReportPage {
         .cu-worst { padding-left: 1.6em; margin: 0; } .cu-worst li { margin: 2px 0; }
         .cu-src, .cu-pkgv { display: none; }
         .cu-pkgv { padding: 10px 4px 16px; }
-        .cu-pkgv h2 { margin: .2em 0 .3em; font-weight: 400; }
         .cu-pkgv-files { font-size: .92em; max-width: 60em; margin-top: 14px; }
         .cu-pkgv-sub { background: var(--pkg); margin-bottom: 1px; }
         .cu-pkgv-sub .cu-label-t, .cu-dir > summary a.cu-name .cu-label-t { font-weight: 600; }
@@ -851,7 +867,17 @@ public final class CoverageReportPage {
         .cu-panel:has(.cu-src:target, .cu-src :target) > .cu-start { display: none; }
         .cu-src-head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 4px 6px;
           border-bottom: 1px solid var(--line); }
-        .cu-src-head small { color: var(--mute); }
+        /* the header of the right pane (a package, a file): one compact tinted bar, not the boxes of the page */
+        .cu-pane-head { background: var(--box); border: 1px solid var(--line); border-left: 4px solid var(--link);
+          border-radius: 6px; padding: 6px 10px; font-size: .92em; }
+        .cu-pane-title { line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cu-kind { display: inline-block; font-size: .72em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+          color: var(--mute); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px;
+          vertical-align: 1px; margin-right: 2px; }
+        .cu-minis { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 3px; }
+        .cu-mini { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .cu-mini-l, .cu-mini-of { color: var(--mute); font-size: .88em; }
+        .cu-mini .cu-bar { height: 6px; }
         .cu-back { margin-right: 6px; white-space: nowrap; }
         .cu-methods { font-size: .88em; margin: 4px 0 0; }
         .cu-code-box { display: grid; grid-template-columns: minmax(0, 1fr) 10px; gap: 4px; margin: 6px 0 12px; }
@@ -904,6 +930,7 @@ public final class CoverageReportPage {
           .cu-row { grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em; }
           .cu-tree { --cu-numbers: calc(12.8em + 18px); }
           .cu-ln, .cu-mt { display: none; }
+          .cu-mini-of { display: none; }
         }
         /* a phone: the tree fills the width with name, bar and percent; an open source covers the screen */
         @media (max-width: 899.98px) {

@@ -120,4 +120,59 @@ class SvgTextTest {
         assertThat(count(defs.split("cu-mono-10-28ff")[1].split("/>")[0], "Z")).isEqualTo(8);
         assertThat(count(defs.split("cu-mono-10-2847")[1].split("/>")[0], "Z")).isEqualTo(4);   // dots 1, 2, 3 and 7: the left column
     }
+
+    @Test
+    void cellWidth_theEdgesOfEveryWideBlock() {
+        // the first and the last character of each wide block take two cells, the neighbours outside one
+        int[][] wide = {
+            {0x1100, 0x115F}, {0x2E80, 0x303E}, {0x3041, 0x33FF}, {0x3400, 0x4DBF}, {0x4E00, 0x9FFF},
+            {0xA000, 0xA4CF}, {0xAC00, 0xD7A3}, {0xF900, 0xFAFF}, {0xFE30, 0xFE4F}, {0xFF00, 0xFF60},
+            {0xFFE0, 0xFFE6}, {0x1F300, 0x1F64F}, {0x1F680, 0x1F6FF}, {0x1F900, 0x1F9FF}, {0x1FA70, 0x1FAFF},
+            {0x20000, 0x3FFFD}};
+        for (int[] block : wide) {
+            assertThat(SvgText.cellWidth(block[0])).as("U+%X", block[0]).isEqualTo(2);
+            assertThat(SvgText.cellWidth(block[1])).as("U+%X", block[1]).isEqualTo(2);
+        }
+        int[] narrow = {
+            0x10FF,     // Georgian, before Hangul Jamo
+            0x1160,     // a Hangul vowel (Jungseong): joins the syllable, one cell
+            0x2E7F, 0x303F, 0xA4D0, 0xD7A4, 0xFE50, 0xFF61, 0xFFE7,
+            0x1F2FF, 0x1F650, 0x1F700, 0x1F8FF, 0x1FA6F, 0x1FB00, 0x3FFFE};
+        for (int cp : narrow) {
+            assertThat(SvgText.cellWidth(cp)).as("U+%X", cp).isEqualTo(1);
+        }
+        // nothing for the marks and the invisible characters
+        assertThat(SvgText.cellWidth(0x20DD)).isZero();       // a combining enclosing circle
+        assertThat(SvgText.cellWidth(0x200D)).isZero();       // zero width joiner
+        assertThat(SvgText.cellWidth(0x00AD)).isZero();       // soft hyphen
+        // words of a terminal: Korean (two cells a syllable), e with a combining accent (one)
+        assertThat(SvgText.cellWidth("한국어")).isEqualTo(6);
+        assertThat(SvgText.cellWidth("e\u0301")).isEqualTo(1);
+    }
+
+    @Test
+    void monoGlyphs_marksTakeNoCell() {
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(10);
+        double w = SvgText.MONO_ADVANCE * 10;
+        // é as e and a combining accent, then x: x is in the second cell, a zero-width space draws nothing
+        String text = glyphs.text("e\u0301\u200Bx", 0, 0, null);
+        assertThat(text).contains("<use href=\"#cu-mono-10-78\" x=\"" + LaTeXLayout.n(w) + "\"")
+            .doesNotContain("cu-mono-10-200b");
+        // nothing without a glyph and without a cell is drawn: no empty box of no width
+        assertThat(glyphs.defs()).doesNotContain("d=\"" + MonoCells.missing(0, 10) + "\"").doesNotContain("cu-mono-10-200b");
+        // a glyph used again is taken from the cache: the defs keep one path per character
+        glyphs.text("xxe", 0, 12, "");
+        assertThat(count(glyphs.defs(), "id=\"cu-mono-10-78\"")).isEqualTo(1);
+        assertThat(count(glyphs.defs(), "id=\"cu-mono-10-65\"")).isEqualTo(1);
+    }
+
+    @Test
+    void monoGlyphs_onlyBlanksAndMarksGiveNoDefs() {
+        SvgText.MonoGlyphs glyphs = new SvgText.MonoGlyphs(10);
+        assertThat(glyphs.text("\u200B\u200D", 0, 0, "class=\"k\"")).isEmpty();
+        assertThat(glyphs.defs()).isEmpty();
+        // the size goes into the ids, so two sizes in one page never clash
+        assertThat(new SvgText.MonoGlyphs(10.25).text("a", 0, 0, "  ")).isEqualTo(
+            "<g><use href=\"#cu-mono-10_25-61\" x=\"0\" y=\"0\"/></g>");
+    }
 }

@@ -26,7 +26,9 @@ would be in the way. `io.github.krm-demo:cu-reports`, until 21.57 called `core-u
   a longer name is cut with "…" and whole on hover, the border can be dragged), the source gets the rest; there the
   page is one window high and never scrolls, so no link moves the header: only the panes scroll, and in an open source
   only its code, below its title. A package (its name in the tree or above a source) shows its numbers, sub-packages
-  and files on the right and marks its row.
+  and files on the right and marks its row. The right pane has its own compact header (a tinted bar with the kind, the
+  name and one line of numbers), unlike the five boxes of the page; in the tree the numbers show what is part of what:
+  a package's bold with a thick bar, a file's plain, a class's and a method's smaller and lighter, set in from the edge.
   Below 900 pixels an open source covers the screen. A percent is rounded down, so 99.96 % never reads as 100. Its
   layout is checked in headless Chrome at 360, 412, 900, 1280, 1920 and 2560 pixels (`CoverageReportPageTest`), with
   the line-up of the krm-demo.org header with the report and, at 1920 and 2560, clicks on a file of the ten, a missed
