@@ -28,6 +28,7 @@ jgit = "7.8.1.202611041320-r"
 lombok = "1.18.48"
 json-path = "3.0.0"
 reactor = "3.9.0"
+mcp-sdk = "2.2.1"   # the official MCP Java SDK: only the test of th-tool mcp, as its client
 junit = "6.1.3"
 assertj = "3.27.7"
 mockito = "5.25.0"
@@ -110,6 +111,8 @@ junit-platform-reporting = { module = "org.junit.platform:junit-platform-reporti
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 # StepVerifier and virtual time for the tests of CuMono and CuFlux
 reactor-test = { module = "io.projectreactor:reactor-test", version.ref = "reactor" }
+mcp-core = { module = "io.modelcontextprotocol.sdk:mcp-core", version.ref = "mcp-sdk" }
+mcp-jackson2 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson2", version.ref = "mcp-sdk" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 

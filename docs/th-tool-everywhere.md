@@ -2680,7 +2680,22 @@ process.stdout.write(runSync(["replay", "demo.cast", "--speed", "2"]).stdout);
 
 </details>
 
-### 40. A word in big letters of a FIGlet font (on a terminal in colors with --gradient)
+### 40. One call of the MCP server by hand, the way a chat app calls it: a JSON-RPC message per line
+
+```console
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"compare_data","arguments":{"before":"a: 1","after":"a: 2"}}}' | th-tool mcp
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"0 added, 0 removed, 1 changed:\n~ $.a: 1 -> 2"}],"isError":false}}
+```
+
+<details><summary>JBang</summary>
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"compare_data","arguments":{"before":"a: 1","after":"a: 2"}}}' | jbang th-tool@krm-demo/core-utils mcp
+```
+
+</details>
+
+### 41. A word in big letters of a FIGlet font (on a terminal in colors with --gradient)
 
 ```console
 $ th-tool banner --font small th-tool
@@ -2707,19 +2722,19 @@ A GitHub workflow:
       banner --font small th-tool
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example40`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example41`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example40") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example41") {
     args("banner", "--font", "small", "th-tool")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example40`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example41`:
 
 ```xml
 <execution>
-  <id>example40</id>
+  <id>example41</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2748,7 +2763,7 @@ process.stdout.write(runSync(["banner", "--font", "small", "th-tool"]).stdout);
 
 </details>
 
-### 41. A ready style (classic, wordmark, neon, compact): a wordmark as a picture
+### 42. A ready style (classic, wordmark, neon, compact): a wordmark as a picture
 
 ```console
 $ th-tool banner --style wordmark --theme dark --output core-utils.svg core-utils
@@ -2772,19 +2787,19 @@ A GitHub workflow:
       banner --style wordmark --theme dark --output core-utils.svg core-utils
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example41`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example42`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example41") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example42") {
     args("banner", "--style", "wordmark", "--theme", "dark", "--output", "core-utils.svg", "core-utils")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example41`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example42`:
 
 ```xml
 <execution>
-  <id>example41</id>
+  <id>example42</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2817,7 +2832,7 @@ runSync(["banner", "--style", "wordmark", "--theme", "dark", "--output", "core-u
 
 </details>
 
-### 42. The same big letters in a template or an expression
+### 43. The same big letters in a template or an expression
 
 ```console
 $ th-tool eval 'cu.banner("ok", "small")'
@@ -2844,19 +2859,19 @@ A GitHub workflow:
       eval 'cu.banner("ok", "small")'
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example42`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example43`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example42") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example43") {
     args("eval", "cu.banner(\"ok\", \"small\")")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example42`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example43`:
 
 ```xml
 <execution>
-  <id>example42</id>
+  <id>example43</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2883,7 +2898,7 @@ process.stdout.write(runSync(["eval", 'cu.banner("ok", "small")']).stdout);
 
 </details>
 
-### 43. A built-in page: this JVM and its host
+### 44. A built-in page: this JVM and its host
 
 ```console
 $ th-tool example runtime-info --output runtime-info.html
@@ -2907,19 +2922,19 @@ A GitHub workflow:
       example runtime-info --output runtime-info.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example43`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example44`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example43") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example44") {
     args("example", "runtime-info", "--output", "runtime-info.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example43`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example44`:
 
 ```xml
 <execution>
-  <id>example43</id>
+  <id>example44</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -2948,7 +2963,7 @@ runSync(["example", "runtime-info", "--output", "runtime-info.html"]);  // write
 
 </details>
 
-### 44. Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes
+### 45. Any SVG files, directories or http(s) URLs in one page: resizable boxes, the rules that match, panes
 
 ```console
 $ echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><circle cx="10" cy="10" r="8"/></svg>' > dot.svg && th-tool example svg-viewport dot.svg --output dot.html
@@ -2978,19 +2993,19 @@ A GitHub workflow:
       example svg-viewport dot.svg --output dot.html
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example44`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example45`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example44") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example45") {
     args("example", "svg-viewport", "dot.svg", "--output", "dot.html")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example44`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example45`:
 
 ```xml
 <execution>
-  <id>example44</id>
+  <id>example45</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>
@@ -3020,7 +3035,7 @@ runSync(["example", "svg-viewport", "dot.svg", "--output", "dot.html"]);  // wri
 
 </details>
 
-### 45. The version of th-tool and of Java
+### 46. The version of th-tool and of Java
 
 ```console
 $ th-tool --version
@@ -3046,19 +3061,19 @@ A GitHub workflow:
       --version
 ```
 
-Gradle (`build.gradle.kts`), then `./gradlew -q example45`:
+Gradle (`build.gradle.kts`), then `./gradlew -q example46`:
 
 ```kotlin
-tasks.register<org.krmdemo.thtool.gradle.ThTool>("example45") {
+tasks.register<org.krmdemo.thtool.gradle.ThTool>("example46") {
     args("--version")
 }
 ```
 
-Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example45`:
+Maven (an execution of the plugin in `pom.xml`), then `mvn -q th-tool:run@example46`:
 
 ```xml
 <execution>
-  <id>example45</id>
+  <id>example46</id>
   <goals><goal>run</goal></goals>
   <configuration>
     <args>

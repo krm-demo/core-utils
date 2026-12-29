@@ -263,6 +263,51 @@ Every picture is in the page as it is, so the page is **one self-contained file*
 (`file://`), with no server. "open it alone" shows a picture by itself in a new tab, where its `@media` rules see the
 window. An inline copy drops the `<script>` elements of a picture; the `<img>` shows the file exactly as it is.
 
+## MCP: for desktop chat apps
+
+`th-tool mcp` is a small local [MCP](https://modelcontextprotocol.io) server over the standard input and output. A chat
+app that cannot run commands starts it and gets three tools that take data only: `draw_formula` (LaTeX to a picture),
+`draw_plot` (the JSON of `cu.plotOf` to a picture) and `compare_data` (what changed between two JSON or YAML texts).
+There is no `eval` and no template: a chat cannot run code on the machine through it. Pictures go back as PNG; with
+`--output-dir DIR` the SVG is saved there too and the answer names the file.
+
+| Where | Does `th-tool mcp` work there? |
+|---|---|
+| Claude desktop app, on macOS and Windows | yes |
+| ChatGPT desktop app, Codex | yes |
+| agents that run commands, like Claude Code | yes, but [the skill](../skills/th-tool/SKILL.md) costs fewer tokens |
+| Claude on the web or a phone, ChatGPT on the web | no: they need a server on the internet |
+
+A desktop app may not see the `PATH` of your shell, so give the full path of th-tool: `which th-tool` on macOS and
+Linux (like `/opt/homebrew/bin/th-tool`), `where th-tool` on Windows.
+
+**Claude desktop app**: Settings, Developer, Edit Config opens `claude_desktop_config.json`
+(`~/Library/Application Support/Claude/` on macOS, `%APPDATA%\Claude\` on Windows). Add the server and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "th-tool": {
+      "command": "/opt/homebrew/bin/th-tool",
+      "args": ["mcp", "--output-dir", "/Users/me/Pictures/th-tool"]
+    }
+  }
+}
+```
+
+**Codex** (`~/.codex/config.toml`); the ChatGPT desktop app takes the same command and arguments where it offers
+local MCP servers:
+
+```toml
+[mcp_servers.th-tool]
+command = "/opt/homebrew/bin/th-tool"
+args = ["mcp"]
+```
+
+Without an installed th-tool, JBang works too: `"command": "jbang"` (its full path) and
+`"args": ["th-tool@krm-demo/core-utils", "mcp"]`; it starts slower. The log goes to the log file of th-tool, never to
+the standard output, which carries only MCP messages.
+
 ## Examples
 
 Each example works as written in bash and zsh, in an empty directory: the test `ThToolExamplesIT` runs every one of
@@ -591,6 +636,13 @@ one
 two
 ```
 
+One call of the MCP server by hand, the way a chat app calls it: a JSON-RPC message per line:
+
+```console
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"compare_data","arguments":{"before":"a: 1","after":"a: 2"}}}' | th-tool mcp
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"0 added, 0 removed, 1 changed:\n~ $.a: 1 -> 2"}],"isError":false}}
+```
+
 A word in big letters of a FIGlet font (on a terminal in colors with --gradient):
 
 ```console
@@ -671,6 +723,7 @@ Commands:
   replay           Play a recording back in the terminal, with its timing
   banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
+  mcp              A small MCP server for desktop chat apps: draw formulas and plots, compare data
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -717,7 +770,8 @@ Examples:
   $ th-tool --var-file person=person.json eval person.name
 
   More: th-tool --help-ex (help with 19 examples), th-tool eval --help-ex (25), process (3),
-        process-dir (1), diff (2), ansi (5), record (3), replay (1), banner (3), example (2)
+        process-dir (1), diff (2), ansi (5), record (3), replay (1), banner (3), example (2),
+        mcp (1)
 
 Exit codes:
   0   success
@@ -1386,6 +1440,62 @@ More: th-tool example --help-ex (help with 2 examples and their output)
 
 </details>
 
+<details><summary><code>th-tool mcp --help</code></summary>
+
+```text
+$ th-tool mcp --help
+A small MCP server for desktop chat apps: draw formulas and plots, compare data
+
+Usage: th-tool mcp [OPTIONS]
+
+Runs a local MCP server (Model Context Protocol) over the standard input and output, for chat
+apps that start one, like the Claude and ChatGPT desktop apps. Its three tools take data only:
+draw_formula (LaTeX to a picture), draw_plot (the JSON of cu.plotOf to a picture) and
+compare_data (what changed between two JSON or YAML texts). No expressions and no templates:
+a chat cannot run code through it. Pictures go back as PNG; with --output-dir the SVG is
+saved too. Nothing but MCP messages goes to the standard output; the log goes to its file.
+It ends when the input ends. The settings for the desktop apps: th-tool/README.md, MCP.
+
+Options:
+  -o, --output-dir=DIR       save the SVG of every picture in this directory too (it is created);
+                             the answer names the file
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Exit codes:
+  0   the input ended
+  1   an error while reading the input
+  2   a wrong command line
+
+More: th-tool mcp --help-ex (help with 1 example and their output)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
 <details><summary><code>th-tool --help-ex</code></summary>
 
 ```text
@@ -1408,6 +1518,7 @@ Commands:
   replay           Play a recording back in the terminal, with its timing
   banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
+  mcp              A small MCP server for desktop chat apps: draw formulas and plots, compare data
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -1550,7 +1661,7 @@ Examples:
   wrote runtime-info.html
 
 More in the help of each command: th-tool eval --help-ex (25), process (3), process-dir (1),
-  diff (2), ansi (5), record (3), replay (1), banner (3), example (2)
+  diff (2), ansi (5), record (3), replay (1), banner (3), example (2), mcp (1)
 
 Exit codes:
   0   success
