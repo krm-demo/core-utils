@@ -323,6 +323,13 @@ one
 two
 ```
 
+One call of the MCP server by hand, the way a chat app calls it: a JSON-RPC message per line:
+
+```console
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"compare_data","arguments":{"before":"a: 1","after":"a: 2"}}}' | th-tool mcp
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"0 added, 0 removed, 1 changed:\n~ $.a: 1 -> 2"}],"isError":false}}
+```
+
 A word in big letters of a FIGlet font (on a terminal in colors with --gradient):
 
 ```console

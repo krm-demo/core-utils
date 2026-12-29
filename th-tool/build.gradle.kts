@@ -47,6 +47,9 @@ dependencies {
     annotationProcessor(libs.picocli.codegen)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
+    // the official MCP client, only to test the server of `th-tool mcp` (ThToolMcpTest); never in the tool itself
+    testImplementation(libs.mcp.core)
+    testImplementation(libs.mcp.jackson2)
 }
 
 // the option of picocli's annotation processor, which runs only on the main sources (not on the tests)

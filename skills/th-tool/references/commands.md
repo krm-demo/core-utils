@@ -29,6 +29,7 @@ Commands:
   replay           Play a recording back in the terminal, with its timing
   banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
+  mcp              A small MCP server for desktop chat apps: draw formulas and plots, compare data
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -75,7 +76,8 @@ Examples:
   $ th-tool --var-file person=person.json eval person.name
 
   More: th-tool --help-ex (help with 19 examples), th-tool eval --help-ex (25), process (3),
-        process-dir (1), diff (2), ansi (5), record (3), replay (1), banner (3), example (2)
+        process-dir (1), diff (2), ansi (5), record (3), replay (1), banner (3), example (2),
+        mcp (1)
 
 Exit codes:
   0   success
@@ -744,6 +746,62 @@ More: th-tool example --help-ex (help with 2 examples and their output)
 
 </details>
 
+<details><summary><code>th-tool mcp --help</code></summary>
+
+```text
+$ th-tool mcp --help
+A small MCP server for desktop chat apps: draw formulas and plots, compare data
+
+Usage: th-tool mcp [OPTIONS]
+
+Runs a local MCP server (Model Context Protocol) over the standard input and output, for chat
+apps that start one, like the Claude and ChatGPT desktop apps. Its three tools take data only:
+draw_formula (LaTeX to a picture), draw_plot (the JSON of cu.plotOf to a picture) and
+compare_data (what changed between two JSON or YAML texts). No expressions and no templates:
+a chat cannot run code through it. Pictures go back as PNG; with --output-dir the SVG is
+saved too. Nothing but MCP messages goes to the standard output; the log goes to its file.
+It ends when the input ends. The settings for the desktop apps: th-tool/README.md, MCP.
+
+Options:
+  -o, --output-dir=DIR       save the SVG of every picture in this directory too (it is created);
+                             the answer names the file
+  -h, --help                 Show this help message and exit.
+
+Options of th-tool (before or after the command):
+      --var-file=NAME=FILE   a variable from a JSON, YAML or XML file (an object or an array) or a .
+                               properties file:
+                             person=data/person.json, conf=app.yaml, pom=pom.xml,
+                             conf=app.properties; data=- reads the standard input (XML when it
+                             starts with <, else YAML or JSON); can be repeated
+      --var-res=NAME=RES     a variable from a resource on the class path, like
+                             build=META-INF/build.properties (can be repeated)
+      --vars-dir=DIR         a directory of variables: var-person.json (or .yaml, .yml, .xml) is the
+                             variable person, var-conf.properties is conf (default: site/th-vars,
+                             read only when it exists)
+      --cu=[NAME=]CLASS      a class whose public static methods join cu: com.acme.TextUtils
+                             gives cu.slug(...) and cu.TextUtils.slug(...), text=com.acme.TextUtils
+                             gives only cu.text.slug(...) (classes with @CU need no option)
+      --color=WHEN           colors: auto (on a terminal, unless NO_COLOR is set),
+                             always or never
+      --png-background=BG    what a .png or .ico output is drawn on: white (default) or
+                             transparent (an icon: the edges of the shapes become alpha)
+      --help-ex, --help-examples
+                             the help with its examples and their whole output: th-tool --help-ex,
+                             th-tool eval --help-ex
+      --debug                errors with the chain of causes and the stack trace
+                             (the same: TH_TOOL_DEBUG=1)
+
+Exit codes:
+  0   the input ended
+  1   an error while reading the input
+  2   a wrong command line
+
+More: th-tool mcp --help-ex (help with 1 example and their output)
+      https://github.com/krm-demo/core-utils/tree/main/th-tool
+```
+
+</details>
+
 <details><summary><code>th-tool --help-ex</code></summary>
 
 ```text
@@ -766,6 +824,7 @@ Commands:
   replay           Play a recording back in the terminal, with its timing
   banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
+  mcp              A small MCP server for desktop chat apps: draw formulas and plots, compare data
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -908,7 +967,7 @@ Examples:
   wrote runtime-info.html
 
 More in the help of each command: th-tool eval --help-ex (25), process (3), process-dir (1),
-  diff (2), ansi (5), record (3), replay (1), banner (3), example (2)
+  diff (2), ansi (5), record (3), replay (1), banner (3), example (2), mcp (1)
 
 Exit codes:
   0   success
