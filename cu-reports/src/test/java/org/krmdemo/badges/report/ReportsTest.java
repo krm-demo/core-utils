@@ -186,7 +186,7 @@ class ReportsTest {
         assertThat(Files.readString(coverage, StandardCharsets.UTF_8))
             .contains("<title>9 of 13 covered</title><rect class=\"c\" x=\"0\" width=\"9\"");
         assertThat(TestReportPage.css()).isEqualTo(Files.readString(tests.resolveSibling(TestReportPage.CSS_FILE)));
-        assertThat(CoverageReportPage.css()).isEqualTo(Files.readString(coverage.resolveSibling(CoverageReportPage.CSS_FILE)));
+        assertThat(Files.readString(coverage.resolveSibling(CoverageReportPage.CSS_FILE))).startsWith(CoverageReportPage.css());
     }
 
     @Test
@@ -197,46 +197,6 @@ class ReportsTest {
         assertThat(TestReportPage.duration(Duration.ofMillis(12))).isEqualTo("12 ms");
         assertThat(TestReportPage.duration(Duration.ofMillis(1250))).isEqualTo("1.3 s");
         assertThat(TestReportPage.duration(Duration.ofSeconds(125))).isEqualTo("2 min 5 s");
-    }
-
-    @Test
-    void coverageReport_readsPackagesFilesMethodsAndLines() throws IOException {
-        Path xml = Files.writeString(dir.resolve("jacoco.xml"), JACOCO_XML);
-        CoverageReport report = CoverageReport.read(xml);
-        assertThat(report.name()).isEqualTo("calc");
-        assertThat(report.counters().count(Counter.BRANCH).orElseThrow().percent()).isEqualTo(75.0);
-        CoverageReport.SourceFile calc = report.packages().getFirst().files().getFirst();
-        assertThat(calc.path()).isEqualTo("org/sample/Calc.java");
-        assertThat(calc.methods()).extracting(CoverageReport.Method::name).containsExactly("<init>", "div", "lambda$div$0");
-        assertThat(calc.lines().get(3).state()).isEqualTo("fc");
-        assertThat(calc.lines().get(5).state()).isEqualTo("pc");
-        assertThat(calc.lines().get(5).branches()).isEqualTo("1 of 2 branches missed");
-        assertThat(calc.lines().get(6).state()).isEqualTo("nc");
-        assertThat(calc.lines().get(7).branches()).isEqualTo("all 2 branches covered");
-    }
-
-    @Test
-    void coverageReportPage_everySourceInOnePage() throws IOException {
-        Path xml = Files.writeString(dir.resolve("jacoco.xml"), JACOCO_XML);
-        Path src = Files.createDirectories(dir.resolve("src/org/sample"));
-        Files.writeString(src.resolve("Calc.java"), CALC_JAVA);
-        Path out = dir.resolve("cov/index.html");
-        Reports.main("coverage", out.toString(), "calc coverage", xml.toString(), dir.resolve("src").toString());
-        String html = Files.readString(out, StandardCharsets.UTF_8);
-        assertThat(html).startsWith("<!DOCTYPE html>").doesNotContain("<script")
-            .contains("<div class=\"cu-pct\">75.0 %</div>")
-            .contains("<a href=\"#p-org/sample\">org.sample</a>")
-            .contains("<tr class=\"cu-complete\"><td><a href=\"#f-org/sample/Gone.java\">Gone.java</a>")
-            .contains("<section class=\"cu-src\" id=\"f-org/sample/Calc.java\">")
-            // what misses something, linked to its line; the constructor covered completely is not there
-            .contains("Missing something: <a href=\"#f-org/sample/Calc.java-L5\">div</a>, "
-                + "<a href=\"#f-org/sample/Calc.java-L9\">a lambda in div</a>")
-            .contains("<span class=\"pc\" id=\"f-org/sample/Calc.java-L5\" data-br=\"1 of 2 branches missed\""
-                + " title=\"1 of 2 branches missed\">    int div(int a, int b) {</span>")
-            .contains("<span class=\"nc\" id=\"f-org/sample/Calc.java-L6\">        if (b == 0) {</span>")
-            .contains("<span class=\"fc\" id=\"f-org/sample/Calc.java-L7\" data-br=\"\" title=\"all 2 branches covered\">")
-            .contains("throw new ArithmeticException(&quot;a &lt; b &amp; more&quot;);")
-            .contains("The source of this file was not found.");
     }
 
     /** what Maven Surefire writes, one file per class: the system properties, a failure, an error, a skip, output */

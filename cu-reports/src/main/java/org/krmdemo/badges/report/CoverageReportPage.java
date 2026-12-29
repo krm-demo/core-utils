@@ -3,6 +3,8 @@ package org.krmdemo.badges.report;
 import org.krmdemo.badges.Coverage;
 import org.krmdemo.badges.Coverage.Count;
 import org.krmdemo.badges.Coverage.Counter;
+import org.krmdemo.badges.Coverage.Range;
+import org.krmdemo.badges.report.CoverageReport.Cls;
 import org.krmdemo.badges.report.CoverageReport.Line;
 import org.krmdemo.badges.report.CoverageReport.Method;
 import org.krmdemo.badges.report.CoverageReport.Pkg;
@@ -13,32 +15,49 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 import static org.krmdemo.badges.report.TestReportPage.esc;
 
 /**
  * The coverage of a module as one HTML page, without JavaScript, from a JaCoCo XML report and the sources:
  * <ul>
- *     <li>the totals (instructions, branches, lines, methods, classes), the packages and their files, with bars;</li>
- *     <li>every source file in the page: a link to it ({@code #f-path/Name.java}) shows it, its lines colored as
- *     covered, partly covered and not covered, the branches of a line written at its end
- *     ({@code ◆ 1 of 4 branches missed}), and its methods that miss something linked to their lines;</li>
- *     <li>"every source": all files open at once, for the search of the browser; "only what is missed": the
- *     tables without the files and packages that are covered completely.</li>
+ *     <li>on the left a tree that opens and closes: the module, its folders (a chain of folders without files in
+ *     one row, like {@code org.krmdemo.core}), files, classes (when a file has several) and methods, each row with
+ *     a bar and the percent of instructions, the percent of branches, missed lines and missed methods;</li>
+ *     <li>on the right the source of the file in the address ({@code #f-path/Name.java}, a line
+ *     {@code #f-path/Name.java-L5}), its lines colored as covered, partly covered and not covered, the branches of
+ *     a line written at its end, each missed block linked to the next one, and a strip that shows where they are;
+ *     before the first click the totals and the ten files with the most missed lines;</li>
+ *     <li>from 900 pixels the two side by side, each scrolling on its own; below, the tree fills the width and an
+ *     open source covers the screen ("← tree", or Back, returns);</li>
+ *     <li>"only what is missed" hides the complete rows, "every source" shows all files at once (for the search of
+ *     the browser), "all folders" opens every folder (only in browsers with {@code ::details-content}).</li>
  * </ul>
- * The styles are a file next to the page, {@value #CSS_FILE}, which {@link #write} writes too: no {@code <style>},
- * no {@code style="…"}, no script (the Content-Security-Policy of Jenkins). One look, light.
+ * The styles are a file next to the page, {@value #CSS_FILE}, which {@link #write} writes too, with one rule per
+ * file that marks the row of the open file: no {@code <style>}, no {@code style="…"}, no script (the
+ * Content-Security-Policy of Jenkins). One look, light.
  */
 public final class CoverageReportPage {
 
     /** the stylesheet of the page, next to it */
     public static final String CSS_FILE = "cu-coverage.css";
 
-    private static final List<Counter> COLUMNS = List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE,
+    private static final List<Counter> TOTALS = List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE,
         Counter.METHOD, Counter.CLASS);
+
+    private static final String ICON_MODULE = "<path d=\"M8 1l6 3v8l-6 3-6-3V4z\"/>";
+    private static final String ICON_DIR = "<path d=\"M1 3h5l2 2h7v8H1z\"/>";
+    private static final String ICON_FILE = "<path d=\"M3 1h7l3 3v11H3z\"/>";
+    private static final String ICON_CLASS = "<circle cx=\"8\" cy=\"8\" r=\"5.5\"/>";
+    private static final String ICON_METHOD = "<rect x=\"4.5\" y=\"4.5\" width=\"7\" height=\"7\" rx=\"1.5\"/>";
 
     private final StringBuilder sb = new StringBuilder();
     private final List<Path> sourceDirs;
@@ -58,9 +77,27 @@ public final class CoverageReportPage {
         return new CoverageReportPage(sourceDirs).page(title, report);
     }
 
-    /** @return the stylesheet that the page links, {@value #CSS_FILE} */
+    /** @return the stylesheet without the rules of the files of a report */
     public static String css() {
         return CSS;
+    }
+
+    /**
+     * @param report the report
+     * @return the stylesheet that the page of this report links, {@value #CSS_FILE}: {@link #css()} and one rule
+     *     per file that marks its row in the tree while its source is open (CSS cannot compare a link with the
+     *     address)
+     */
+    public static String css(CoverageReport report) {
+        StringBuilder css = new StringBuilder(CSS).append("/* the row of the open file */\n");
+        for (Pkg pkg : report.packages()) {
+            for (SourceFile file : pkg.files()) {
+                String f = cssString("f-" + file.path());
+                css.append("main:has([id=").append(f).append("]:target, [id=").append(f).append("] :target) [id=")
+                    .append(cssString("t-" + file.path())).append("] > summary { background: var(--sel); }\n");
+            }
+        }
+        return css.toString();
     }
 
     /**
@@ -73,25 +110,30 @@ public final class CoverageReportPage {
         try {
             Path dir = Files.createDirectories(file.toAbsolutePath().getParent());
             Files.writeString(file, html(title, report, sourceDirs), StandardCharsets.UTF_8);
-            Files.writeString(dir.resolve(CSS_FILE), CSS, StandardCharsets.UTF_8);
+            Files.writeString(dir.resolve(CSS_FILE), css(report), StandardCharsets.UTF_8);
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not write " + file, ioEx);
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ the page
+
     private String page(String title, CoverageReport report) {
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-            .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
-            .append("<input type=\"checkbox\" id=\"cu-every-source\"><input type=\"checkbox\" id=\"cu-only-missed\">\n")
-            .append("<main class=\"cu-report\">\n<h1>").append(esc(title)).append("</h1>\n<div class=\"cu-totals\">\n");
-        for (Counter counter : COLUMNS) {
-            Optional<Count> count = report.counters().count(counter);
+            .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE)
+            .append("\">\n</head>\n<body>\n")
+            .append("<input type=\"checkbox\" id=\"cu-every-source\"><input type=\"checkbox\" id=\"cu-only-missed\">")
+            .append("<input type=\"checkbox\" id=\"cu-all-open\">\n")
+            .append("<main class=\"cu-report\">\n<header class=\"cu-head\">\n<h1>").append(esc(title)).append("</h1>\n")
+            .append("<div class=\"cu-totals\">\n");
+        for (Counter counter : TOTALS) {
+            Optional<Count> count = report.counters().count(counter).filter(c -> c.total() > 0);
             sb.append("<div class=\"cu-total\"><div class=\"cu-label\">").append(label(counter)).append("</div>");
-            if (count.isPresent() && count.get().total() > 0) {
+            if (count.isPresent()) {
                 Count c = count.get();
-                sb.append("<div class=\"cu-pct\">").append(String.format(Locale.ROOT, "%.1f", c.percent())).append(" %</div>");
-                bar(c);
+                sb.append("<div class=\"cu-pct\">").append(pct1(c)).append(" %</div>");
+                bar(c, "100%");
                 sb.append("<div class=\"cu-of\">").append(c.covered()).append(" of ").append(c.total()).append("</div>");
             } else {
                 sb.append("<div class=\"cu-pct\">–</div>");
@@ -100,111 +142,299 @@ public final class CoverageReportPage {
         }
         sb.append("</div>\n<nav class=\"cu-opts\"><label for=\"cu-only-missed\">only what is missed</label>")
             .append("<label for=\"cu-every-source\">every source</label>")
+            .append("<label for=\"cu-all-open\" class=\"cu-opt-all\">all folders</label>")
             .append("<span class=\"cu-key\"><span class=\"fc\">covered</span> <span class=\"pc\">partly</span> ")
-            .append("<span class=\"nc\">not covered</span></span></nav>\n");
+            .append("<span class=\"nc\">not covered</span></span></nav>\n</header>\n");
 
-        sb.append("<h2>Packages</h2>\n");
-        tableHead("package");
-        for (Pkg pkg : report.packages()) {
-            row("#p-" + pkg.name(), pkg.dotted(), pkg.counters());
+        sb.append("<div class=\"cu-split\">\n<nav class=\"cu-tree\" aria-label=\"folders and files\">\n")
+            .append("<div class=\"cu-row cu-th\"><span class=\"cu-name\">name</span>")
+            .append("<span class=\"cu-c cu-ins\">instructions</span><span class=\"cu-c cu-br\">branches</span>")
+            .append("<span class=\"cu-c cu-ln\">missed lines</span><span class=\"cu-c cu-mt\">missed methods</span></div>\n");
+        Folder root = Folder.of(report);
+        sb.append("<details class=\"cu-node cu-dir cu-root\" id=\"cu-all\" open><summary class=\"cu-row\">");
+        name(null, ICON_MODULE, report.name().isEmpty() ? title : report.name(), "every file of the report");
+        cells(report.counters());
+        sb.append("</summary>\n<div class=\"cu-kids\">\n");
+        for (Folder kid : root.kids.values()) {
+            folder(kid.collapsed());
         }
-        sb.append("</tbody></table>\n");
-
-        for (Pkg pkg : report.packages()) {
-            sb.append("<section class=\"cu-pkg\" id=\"p-").append(esc(pkg.name())).append("\"><h2>")
-                .append(esc(pkg.dotted())).append("</h2>\n");
-            tableHead("file");
-            for (SourceFile file : pkg.files()) {
-                row("#f-" + file.path(), file.name(), file.counters());
-            }
-            sb.append("</tbody></table>\n</section>\n");
-        }
-
-        sb.append("<h2>Sources</h2>\n<p class=\"cu-hint\">A file opens by its link above; "
-            + "\"every source\" opens them all.</p>\n");
+        sb.append("</div></details>\n</nav>\n<div class=\"cu-panel\">\n");
+        start(report);
         for (Pkg pkg : report.packages()) {
             for (SourceFile file : pkg.files()) {
                 source(pkg, file);
             }
         }
-        sb.append("</main>\n</body>\n</html>\n");
+        sb.append("</div>\n</div>\n</main>\n</body>\n</html>\n");
         return sb.toString();
     }
 
-    private void tableHead(String first) {
-        sb.append("<table class=\"cu-table\"><thead><tr><th>").append(first).append("</th>");
-        for (Counter counter : COLUMNS) {
-            sb.append("<th>").append(label(counter)).append("</th>");
-        }
-        sb.append("</tr></thead><tbody>\n");
-    }
+    // ------------------------------------------------------------------------------------------------ the tree
 
-    private void row(String href, String name, Coverage counters) {
-        boolean complete = COLUMNS.stream().allMatch(c -> counters.count(c).map(n -> n.missed() == 0).orElse(true));
-        sb.append("<tr").append(complete ? " class=\"cu-complete\"" : "").append("><td><a href=\"").append(esc(href))
-            .append("\">").append(esc(name)).append("</a></td>");
-        for (Counter counter : COLUMNS) {
-            Optional<Count> count = counters.count(counter);
-            sb.append("<td>");
-            if (count.isPresent() && count.get().total() > 0) {
-                Count c = count.get();
-                if (counter == Counter.INSTRUCTION || counter == Counter.BRANCH) {
-                    bar(c);
-                    sb.append("<span class=\"cu-num\">").append(Math.round(Math.floor(c.percent()))).append(" %</span>");
+    /** a folder of the tree: the packages below it are summed up, its files are those of its own package */
+    private static final class Folder {
+        final String path;
+        final String label;
+        final Map<String, Folder> kids = new TreeMap<>();
+        final List<String> pkgs = new ArrayList<>();
+        final List<SourceFile> files = new ArrayList<>();
+        final Map<Counter, long[]> sums = new EnumMap<>(Counter.class);
+
+        Folder(String path, String label) {
+            this.path = path;
+            this.label = label;
+        }
+
+        static Folder of(CoverageReport report) {
+            Folder root = new Folder("", "");
+            for (Pkg pkg : report.packages()) {
+                Folder at = root;
+                if (pkg.name().isEmpty()) {
+                    at = root.kids.computeIfAbsent("", k -> new Folder("", "(the default package)"));
                 } else {
-                    sb.append("<span class=\"cu-num").append(c.missed() > 0 ? " cu-missed" : "").append("\">")
-                        .append(c.missed() > 0 ? c.missed() + " of " + c.total() + " missed" : "all " + c.total())
-                        .append("</span>");
+                    for (String part : pkg.name().split("/")) {
+                        String path = at.path.isEmpty() ? part : at.path + "/" + part;
+                        at = at.kids.computeIfAbsent(part, k -> new Folder(path, part));
+                    }
                 }
-            } else {
-                sb.append("<span class=\"cu-num\">–</span>");
+                at.pkgs.add(pkg.name());
+                at.files.addAll(pkg.files());
             }
-            sb.append("</td>");
+            for (Pkg pkg : report.packages()) {
+                // every folder on the way down counts the package: sub-packages included
+                Folder at = root;
+                List<Folder> way = new ArrayList<>();
+                if (pkg.name().isEmpty()) {
+                    way.add(root.kids.get(""));
+                } else {
+                    for (String part : pkg.name().split("/")) {
+                        at = at.kids.get(part);
+                        way.add(at);
+                    }
+                }
+                for (Folder f : way) {
+                    pkg.counters().counters().forEach((counter, count) -> {
+                        long[] sum = f.sums.computeIfAbsent(counter, k -> new long[2]);
+                        sum[0] += count.missed();
+                        sum[1] += count.covered();
+                    });
+                }
+            }
+            return root;
         }
-        sb.append("</tr>\n");
+
+        Coverage counters() {
+            Map<Counter, Count> map = new EnumMap<>(Counter.class);
+            sums.forEach((counter, sum) -> map.put(counter, new Count(sum[0], sum[1])));
+            return new Coverage(map);
+        }
+
+        /** @return this folder, or the one row of a chain of folders that have no files and one child each */
+        Folder collapsed() {
+            Folder at = this;
+            String label = this.label;
+            List<String> pkgs = new ArrayList<>(this.pkgs);
+            while (at.files.isEmpty() && at.pkgs.isEmpty() && at.kids.size() == 1) {
+                at = at.kids.values().iterator().next();
+                label += "." + at.label;
+                pkgs.addAll(at.pkgs);
+            }
+            if (at == this) {
+                return this;
+            }
+            Folder row = new Folder(at.path, label);
+            row.kids.putAll(at.kids);
+            row.pkgs.addAll(pkgs);
+            row.files.addAll(at.files);
+            row.sums.putAll(at.sums);
+            return row;
+        }
     }
 
-    private void bar(Count c) {
-        TestReportPage.svgBar(sb, c.covered() + " of " + c.total() + " covered", "110",
+    private void folder(Folder folder) {
+        Coverage counters = folder.counters();
+        sb.append("<details class=\"cu-node cu-dir").append(complete(counters) ? " cu-complete" : "")
+            .append("\" id=\"").append(esc("p-" + folder.path)).append("\"><summary class=\"cu-row\">");
+        name(null, ICON_DIR, folder.label, folder.label);
+        for (String pkg : folder.pkgs) {
+            if (!pkg.equals(folder.path)) {
+                // a package merged into this row keeps its address
+                sb.append("<span class=\"cu-anchor\" id=\"").append(esc("p-" + pkg)).append("\"></span>");
+            }
+        }
+        cells(counters);
+        sb.append("</summary>\n<div class=\"cu-kids\">\n");
+        for (Folder kid : folder.kids.values()) {
+            folder(kid.collapsed());
+        }
+        for (SourceFile file : folder.files) {
+            file(file);
+        }
+        sb.append("</div></details>\n");
+    }
+
+    private void file(SourceFile file) {
+        sb.append("<details class=\"cu-node cu-file").append(complete(file.counters()) ? " cu-complete" : "")
+            .append("\" id=\"").append(esc("t-" + file.path())).append("\"><summary class=\"cu-row\">");
+        name("#f-" + file.path(), ICON_FILE, file.name(), file.path());
+        cells(file.counters());
+        sb.append("</summary>\n<div class=\"cu-kids\">\n");
+        if (file.classes().size() > 1) {
+            for (Cls cls : file.classes()) {
+                sb.append("<details class=\"cu-node cu-cls").append(complete(cls.counters()) ? " cu-complete" : "")
+                    .append("\"><summary class=\"cu-row\">");
+                name(null, ICON_CLASS, cls.simpleName(), cls.name().replace('/', '.').replace('$', '.'));
+                cells(cls.counters());
+                sb.append("</summary>\n<div class=\"cu-kids\">\n");
+                for (Method m : cls.methods()) {
+                    method(file, m);
+                }
+                sb.append("</div></details>\n");
+            }
+        } else {
+            for (Method m : file.methods()) {
+                method(file, m);
+            }
+        }
+        sb.append("</div></details>\n");
+    }
+
+    private void method(SourceFile file, Method m) {
+        boolean complete = missed(m.counters(), Counter.INSTRUCTION) == 0 && missed(m.counters(), Counter.BRANCH) == 0;
+        sb.append("<div class=\"cu-row cu-m").append(complete ? " cu-complete" : "").append("\">");
+        String cls = m.className().substring(m.className().lastIndexOf('/') + 1).replace('$', '.');
+        String shown = methodName(m);
+        String full = cls + " · " + shown + (m.line() > 0 ? " · line " + m.line() : "");
+        name("#f-" + file.path() + (m.line() > 0 ? "-L" + m.line() : ""), ICON_METHOD, shown, full);
+        cells(m.counters());
+        sb.append("</div>\n");
+    }
+
+    /** a name that may be cut with "…", whole in its title */
+    private void name(String href, String icon, String name, String title) {
+        sb.append(href == null ? "<span" : "<a href=\"" + esc(href) + "\"").append(" class=\"cu-name\" title=\"")
+            .append(esc(title)).append("\"><svg class=\"cu-i\" viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"")
+            .append(" aria-hidden=\"true\">").append(icon).append("</svg><span class=\"cu-label-t\">").append(esc(name))
+            .append("</span>").append(href == null ? "</span>" : "</a>");
+    }
+
+    /** the numbers of a row: they are never cut */
+    private void cells(Coverage counters) {
+        Optional<Count> ins = counters.count(Counter.INSTRUCTION).filter(c -> c.total() > 0);
+        sb.append("<span class=\"cu-c cu-ins\">");
+        if (ins.isPresent()) {
+            bar(ins.get(), "44");
+            pct(ins.get());
+        } else {
+            sb.append("<span class=\"cu-n\">–</span>");
+        }
+        sb.append("</span><span class=\"cu-c cu-br\">");
+        Optional<Count> br = counters.count(Counter.BRANCH).filter(c -> c.total() > 0);
+        if (br.isPresent()) {
+            pct(br.get());
+        } else {
+            sb.append("<span class=\"cu-n cu-none\" title=\"no branches\">–</span>");
+        }
+        sb.append("</span>");
+        for (Counter counter : List.of(Counter.LINE, Counter.METHOD)) {
+            Optional<Count> c = counters.count(counter).filter(n -> n.total() > 0);
+            sb.append("<span class=\"cu-c ").append(counter == Counter.LINE ? "cu-ln" : "cu-mt").append("\">");
+            if (c.isPresent()) {
+                long missed = c.get().missed();
+                sb.append("<span class=\"cu-n").append(missed > 0 ? " cu-missed" : " cu-zero").append("\" title=\"")
+                    .append(missed).append(" of ").append(c.get().total()).append(' ')
+                    .append(label(counter).toLowerCase(Locale.ROOT)).append(" missed\">").append(missed).append("</span>");
+            } else {
+                sb.append("<span class=\"cu-n cu-none\">–</span>");
+            }
+            sb.append("</span>");
+        }
+    }
+
+    private void pct(Count c) {
+        sb.append("<span class=\"cu-n cu-pc ").append(rangeClass(c)).append("\" title=\"").append(c.covered())
+            .append(" of ").append(c.total()).append(" covered\">").append(pct0(c)).append(" %</span>");
+    }
+
+    private void bar(Count c, String width) {
+        TestReportPage.svgBar(sb, c.covered() + " of " + c.total() + " covered", width,
             new long[] {c.covered(), c.missed()}, new String[] {"c", "m"}, new String[] {"#2da44e", "#cf222e"});
+    }
+
+    // ------------------------------------------------------------------------------------------------ the panel
+
+    private void start(CoverageReport report) {
+        sb.append("<section class=\"cu-start\">\n<div class=\"cu-ring-box\">");
+        Optional<Count> ins = report.counters().count(Counter.INSTRUCTION).filter(c -> c.total() > 0);
+        if (ins.isPresent()) {
+            long tenths = tenths(ins.get());
+            sb.append("<svg class=\"cu-ring\" viewBox=\"0 0 36 36\" width=\"84\" height=\"84\" role=\"img\" aria-label=\"")
+                .append(pct1(ins.get())).append(" % of the instructions covered\">")
+                .append("<circle cx=\"18\" cy=\"18\" r=\"15.9155\" fill=\"none\" stroke=\"#ffd8d3\" stroke-width=\"3.6\"/>")
+                .append("<circle cx=\"18\" cy=\"18\" r=\"15.9155\" fill=\"none\" stroke=\"#").append(Range.of(tenths / 10.0).color())
+                .append("\" stroke-width=\"3.6\" stroke-dasharray=\"").append(tenths / 10).append('.').append(tenths % 10)
+                .append(" 100\" transform=\"rotate(-90 18 18)\"/>")
+                .append("<text x=\"18\" y=\"20.5\" text-anchor=\"middle\" font-size=\"7.5\" font-weight=\"600\" fill=\"#1f2328\">")
+                .append(pct0(ins.get())).append(" %</text></svg>");
+        }
+        sb.append("<p>").append(report.packages().stream().mapToInt(p -> p.files().size()).sum()).append(" files in ")
+            .append(report.packages().size()).append(report.packages().size() == 1 ? " package" : " packages")
+            .append(ins.map(c -> ", " + pct1(c) + " % of the instructions covered").orElse("")).append(".</p></div>\n");
+        List<SourceFile> worst = report.packages().stream().flatMap(p -> p.files().stream())
+            .filter(f -> missed(f.counters(), Counter.LINE) > 0)
+            .sorted(Comparator.comparingLong((SourceFile f) -> missed(f.counters(), Counter.LINE)).reversed()
+                .thenComparing(SourceFile::path))
+            .limit(10).toList();
+        if (worst.isEmpty()) {
+            sb.append("<p class=\"cu-hint\">No file misses a line.</p>\n");
+        } else {
+            sb.append("<h2>The ").append(worst.size() == 1 ? "file" : worst.size() + " files")
+                .append(" with the most missed lines</h2>\n<ol class=\"cu-worst\">\n");
+            for (SourceFile f : worst) {
+                sb.append("<li><a href=\"#f-").append(esc(f.path())).append("\" title=\"").append(esc(f.path()))
+                    .append("\">").append(esc(f.name())).append("</a> <span class=\"cu-hint\">")
+                    .append(esc(f.pkg().replace('/', '.'))).append("</span> <span class=\"cu-missed\">")
+                    .append(missed(f.counters(), Counter.LINE)).append(" missed</span></li>\n");
+            }
+            sb.append("</ol>\n");
+        }
+        sb.append("<p class=\"cu-hint\">A file opens by its name in the tree; the rest of its row opens its methods.</p>\n")
+            .append("</section>\n");
     }
 
     private void source(Pkg pkg, SourceFile file) {
         String id = "f-" + file.path();
-        sb.append("<section class=\"cu-src\" id=\"").append(esc(id)).append("\">\n<h3><a href=\"#p-")
-            .append(esc(pkg.name())).append("\">").append(esc(pkg.dotted())).append("</a> / ").append(esc(file.name()))
-            .append(" <small>");
+        sb.append("<section class=\"cu-src\" id=\"").append(esc(id)).append("\">\n<header class=\"cu-src-head\">")
+            .append("<a class=\"cu-back\" href=\"#").append(esc("t-" + file.path())).append("\">← tree</a> ")
+            .append("<span class=\"cu-path\"><a href=\"#").append(esc("p-" + pkg.name())).append("\">")
+            .append(esc(pkg.name().isEmpty() ? "(the default package)" : pkg.dotted())).append("</a> / <b>")
+            .append(esc(file.name())).append("</b></span> <small>");
         String sep = "";
         for (Counter counter : List.of(Counter.INSTRUCTION, Counter.BRANCH, Counter.LINE)) {
-            Optional<Count> count = file.counters().count(counter);
-            if (count.isPresent() && count.get().total() > 0) {
-                sb.append(sep).append(label(counter).toLowerCase(Locale.ROOT)).append(' ')
-                    .append(Math.round(Math.floor(count.get().percent()))).append(" %");
+            Optional<Count> count = file.counters().count(counter).filter(c -> c.total() > 0);
+            if (count.isPresent()) {
+                sb.append(sep).append(label(counter).toLowerCase(Locale.ROOT)).append(' ').append(pct0(count.get())).append(" %");
                 sep = " · ";
             }
         }
-        sb.append("</small></h3>\n<div class=\"cu-code-box\">\n");
+        sb.append("</small>\n");
         List<Method> missed = file.methods().stream()
-            .filter(m -> m.counters().count(Counter.INSTRUCTION).map(c -> c.missed() > 0).orElse(false)
-                || m.counters().count(Counter.BRANCH).map(c -> c.missed() > 0).orElse(false))
+            .filter(m -> missed(m.counters(), Counter.INSTRUCTION) > 0 || missed(m.counters(), Counter.BRANCH) > 0)
             .toList();
         if (!missed.isEmpty()) {
             sb.append("<p class=\"cu-methods\">Missing something: ");
             String comma = "";
             for (Method m : missed) {
-                String cls = m.className().substring(m.className().lastIndexOf('/') + 1);
-                String name = m.name().equals("<init>") ? cls.substring(cls.lastIndexOf('$') + 1)
-                    : m.name().equals("<clinit>") ? "static {}"
-                    : m.name().startsWith("lambda$") ? "a lambda in " + m.name().split("\\$")[1] : m.name();
                 sb.append(comma).append("<a href=\"#").append(esc(id)).append("-L").append(m.line()).append("\">")
-                    .append(esc(name)).append("</a>");
+                    .append(esc(shortName(m))).append("</a>");
                 comma = ", ";
             }
             sb.append("</p>\n");
         }
+        sb.append("</header>\n");
         Optional<Path> found = sourceDirs.stream().map(dir -> dir.resolve(file.path())).filter(Files::isRegularFile).findFirst();
         if (found.isEmpty()) {
-            sb.append("<p class=\"cu-hint\">The source of this file was not found.</p>\n</div></section>\n");
+            sb.append("<p class=\"cu-hint\">The source of this file was not found.</p>\n</section>\n");
             return;
         }
         List<String> lines;
@@ -213,23 +443,172 @@ public final class CoverageReportPage {
         } catch (IOException ioEx) {
             throw new UncheckedIOException("could not read " + found.get(), ioEx);
         }
-        sb.append("<pre class=\"cu-code\">");
+        // the missed blocks: lines that miss something, not broken by lines without code
+        List<int[]> blocks = new ArrayList<>();
+        int[] open = null;
+        for (Map.Entry<Integer, Line> e : file.lines().entrySet()) {
+            if (e.getKey() > lines.size()) {
+                break;
+            }
+            if (e.getValue().state().equals("fc")) {
+                open = null;
+            } else if (open == null) {
+                open = new int[] {e.getKey(), e.getKey()};
+                blocks.add(open);
+            } else {
+                open[1] = e.getKey();
+            }
+        }
+        Map<Integer, Integer> next = new TreeMap<>();
+        for (int i = 0; i + 1 < blocks.size(); i++) {
+            next.put(blocks.get(i)[0], blocks.get(i + 1)[0]);
+        }
+        sb.append("<div class=\"cu-code-box\">\n<pre class=\"cu-code\">");
         for (int nr = 1; nr <= lines.size(); nr++) {
             Line line = file.lines().get(nr);
             String code = esc(lines.get(nr - 1).replace("\t", "    "));
             if (line == null) {
                 sb.append("<span>").append(code).append("</span>");
+                continue;
+            }
+            sb.append("<span class=\"").append(line.state()).append("\" id=\"").append(esc(id)).append("-L").append(nr).append('"');
+            if (!line.branches().isEmpty()) {
+                // a line with branches: what is missed written at its end, a quiet mark when nothing is
+                sb.append(" data-br=\"").append(line.mb() > 0 ? line.branches() : "").append('"')
+                    .append(" title=\"").append(line.branches()).append('"');
+            }
+            sb.append(">").append(code);
+            Integer to = next.get(nr);
+            if (to != null) {
+                sb.append("<a class=\"cu-next\" href=\"#").append(esc(id)).append("-L").append(to)
+                    .append("\" title=\"the next missed block, line ").append(to).append("\">↓ ").append(to).append("</a>");
+            }
+            sb.append("</span>");
+        }
+        sb.append("</pre>\n");
+        if (!blocks.isEmpty()) {
+            int n = Math.max(lines.size(), 1);
+            double min = n / 120.0;
+            sb.append("<svg class=\"cu-strip\" viewBox=\"0 0 1 ").append(n).append("\" preserveAspectRatio=\"none\"")
+                .append(" role=\"img\" aria-label=\"where the missed blocks are\">");
+            for (int[] b : blocks) {
+                double h = Math.max(b[1] - b[0] + 1, min);
+                sb.append("<a href=\"#").append(esc(id)).append("-L").append(b[0]).append("\"><title>lines ").append(b[0])
+                    .append(b[1] > b[0] ? "–" + b[1] : "").append("</title><rect x=\"0\" y=\"").append(b[0] - 1)
+                    .append("\" width=\"1\" height=\"").append(String.format(Locale.ROOT, "%.2f", h))
+                    .append("\" fill=\"#cf222e\"/></a>");
+            }
+            sb.append("</svg>\n");
+        }
+        sb.append("</div>\n</section>\n");
+    }
+
+    // ------------------------------------------------------------------------------------------------ helpers
+
+    /**
+     * @param m a method
+     * @return its name for a row: {@code div(int, int)}, the constructor by the name of its class, {@code static {}},
+     *     {@code a lambda in div}; the parameters are those of the descriptor, without generic types
+     */
+    static String methodName(Method m) {
+        String name = shortName(m);
+        if (m.name().startsWith("lambda$") || m.name().equals("<clinit>")) {
+            return name;
+        }
+        return name + "(" + String.join(", ", params(m.desc())) + ")";
+    }
+
+    private static String shortName(Method m) {
+        String cls = m.className().substring(m.className().lastIndexOf('/') + 1);
+        return m.name().equals("<init>") ? cls.substring(cls.lastIndexOf('$') + 1)
+            : m.name().equals("<clinit>") ? "static {}"
+            : m.name().startsWith("lambda$") && m.name().split("\\$").length > 1 ? "a lambda in " + m.name().split("\\$")[1]
+            : m.name();
+    }
+
+    /**
+     * @param desc like {@code (ILjava/lang/String;[J)V}
+     * @return like {@code int, String, long[]}
+     */
+    static List<String> params(String desc) {
+        List<String> list = new ArrayList<>();
+        int i = desc.indexOf('(') + 1;
+        int end = desc.indexOf(')');
+        if (i <= 0 || end < i) {
+            return list;
+        }
+        while (i < end) {
+            int dims = 0;
+            while (desc.charAt(i) == '[') {
+                dims++;
+                i++;
+            }
+            String type;
+            char c = desc.charAt(i);
+            if (c == 'L') {
+                int semi = desc.indexOf(';', i);
+                String full = desc.substring(i + 1, semi);
+                type = full.substring(full.lastIndexOf('/') + 1).replace('$', '.');
+                i = semi + 1;
             } else {
-                sb.append("<span class=\"").append(line.state()).append("\" id=\"").append(esc(id)).append("-L").append(nr).append('"');
-                if (!line.branches().isEmpty()) {
-                    // a line with branches: what is missed written at its end, a quiet mark when nothing is
-                    sb.append(" data-br=\"").append(line.mb() > 0 ? line.branches() : "").append('"')
-                        .append(" title=\"").append(line.branches()).append('"');
-                }
-                sb.append(">").append(code).append("</span>");
+                type = switch (c) {
+                    case 'B' -> "byte";
+                    case 'C' -> "char";
+                    case 'D' -> "double";
+                    case 'F' -> "float";
+                    case 'I' -> "int";
+                    case 'J' -> "long";
+                    case 'S' -> "short";
+                    case 'Z' -> "boolean";
+                    default -> String.valueOf(c);
+                };
+                i++;
+            }
+            list.add(type + "[]".repeat(dims));
+        }
+        return list;
+    }
+
+    /** @return the percent in tenths, rounded down: 99.96 % is 999, never 1000 while something is missed */
+    static long tenths(Count c) {
+        return c.total() == 0 ? 0 : c.covered() * 1000 / c.total();
+    }
+
+    /** @return like {@code 99.9}, rounded down */
+    static String pct1(Count c) {
+        long t = tenths(c);
+        return t / 10 + "." + t % 10;
+    }
+
+    /** @return like {@code 99}, rounded down */
+    static String pct0(Count c) {
+        return String.valueOf(c.total() == 0 ? 0 : c.covered() * 100 / c.total());
+    }
+
+    private static String rangeClass(Count c) {
+        return "r-" + Range.of(tenths(c) / 10.0).name().toLowerCase(Locale.ROOT);
+    }
+
+    private static long missed(Coverage counters, Counter counter) {
+        return counters.count(counter).map(Count::missed).orElse(0L);
+    }
+
+    private static boolean complete(Coverage counters) {
+        return TOTALS.stream().allMatch(c -> missed(counters, c) == 0);
+    }
+
+    private static String cssString(String s) {
+        StringBuilder out = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            if (c == '"' || c == '\\') {
+                out.append('\\').append(c);
+            } else if (c < 0x20 || c == 0x7f) {
+                out.append('\\').append(Integer.toHexString(c)).append(' ');
+            } else {
+                out.append(c);
             }
         }
-        sb.append("</pre>\n</div></section>\n");
+        return out.append('"').toString();
     }
 
     private static String label(Counter counter) {
@@ -247,51 +626,131 @@ public final class CoverageReportPage {
         /* the coverage report of cu-reports (org.krmdemo.badges.report.CoverageReportPage): one look, light */
         :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa; --link: #0969da;
-          --cov: #2da44e; --miss: #cf222e; --fc: #dafbe1; --pc: #fff1c2; --nc: #ffd8d3; --brk: #9a6700; }
+          --cov: #2da44e; --miss: #cf222e; --fc: #eefbf1; --pc: #fff7dd; --nc: #ffeceb; --brk: #9a6700;
+          --hover: #f3f6f9; --sel: #ddf4ff; --row: 1.9em; }
         body { margin: 0; background: var(--bg); color: var(--fg);
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
-        .cu-report { max-width: 1200px; margin: 0 auto; padding: 16px 20px 40px; }
-        h1 { font-size: 1.6em; margin: .4em 0 .4em; } h2 { font-size: 1.2em; margin: 1.6em 0 .4em; }
-        h3 { font-size: 1.05em; margin: 0 0 .4em; } h3 small { color: var(--mute); font-weight: normal; }
+        .cu-report { max-width: 1800px; margin: 0 auto; padding: 12px 20px 20px; overflow-wrap: anywhere; }
+        h1 { font-size: 1.5em; margin: .2em 0 .4em; } h2 { font-size: 1.05em; margin: 1.2em 0 .4em; }
         a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
-        .cu-totals { display: flex; flex-wrap: wrap; gap: 12px; }
-        .cu-total { flex: 1 1 150px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+        .cu-totals { display: flex; flex-wrap: wrap; gap: 10px; }
+        .cu-total { flex: 1 1 130px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-width: 0; }
         .cu-label, .cu-of, .cu-hint { color: var(--mute); font-size: .85em; }
-        .cu-pct { font-size: 1.5em; font-weight: 600; }
+        .cu-pct { font-size: 1.4em; font-weight: 600; }
         .cu-total .cu-bar { display: block; width: 100%; margin: 4px 0; }
-        .cu-bar { display: inline-block; width: 110px; height: 8px; border-radius: 4px; overflow: hidden;
-          background: var(--cov); vertical-align: middle; }
-        .cu-opts { margin: 14px 0 4px; }
-        .cu-opts label { display: inline-block; padding: 3px 12px; margin-right: 6px; border: 1px solid var(--line);
+        .cu-bar { display: inline-block; height: 8px; border-radius: 4px; overflow: hidden; background: var(--cov);
+          vertical-align: middle; flex: none; }
+        .cu-opts { margin: 12px 0 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .cu-opts label { display: inline-block; padding: 2px 12px; border: 1px solid var(--line);
           border-radius: 14px; cursor: pointer; user-select: none; }
-        #cu-every-source:checked ~ main label[for="cu-every-source"],
-        #cu-only-missed:checked ~ main label[for="cu-only-missed"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-        #cu-every-source:focus-visible ~ main label[for="cu-every-source"],
-        #cu-only-missed:focus-visible ~ main label[for="cu-only-missed"] { outline: 2px solid var(--link); }
-        #cu-only-missed:checked ~ main tr.cu-complete { display: none; }
+        .cu-opts .cu-opt-all { display: none; }
+        #cu-every-source:checked ~ main label[for="cu-every-source"], #cu-only-missed:checked ~ main label[for="cu-only-missed"],
+        #cu-all-open:checked ~ main label[for="cu-all-open"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+        #cu-every-source:focus-visible ~ main label[for="cu-every-source"], #cu-only-missed:focus-visible ~ main label[for="cu-only-missed"],
+        #cu-all-open:focus-visible ~ main label[for="cu-all-open"] { outline: 2px solid var(--link); }
+        #cu-only-missed:checked ~ main .cu-complete { display: none; }
         .cu-key span { padding: 1px 6px; border-radius: 3px; font-size: .85em; }
-        .cu-key { margin-left: 10px; }
-        .fc { background: var(--fc); } .pc { background: var(--pc); } .nc { background: var(--nc); }
-        .cu-table { border-collapse: collapse; width: 100%; font-size: .92em; }
-        .cu-table th, .cu-table td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-        .cu-table th:first-child, .cu-table td:first-child { text-align: left; white-space: normal; }
-        .cu-table th { color: var(--mute); font-weight: 600; }
-        .cu-num { display: inline-block; min-width: 3.2em; } .cu-bar + .cu-num { margin-left: 6px; }
+        .cu-key { margin-left: 6px; }
+        .cu-key .fc { background: #dafbe1; } .cu-key .pc { background: #fff1c2; } .cu-key .nc { background: #ffd8d3; }
         .cu-missed { color: var(--miss); }
-        .cu-src { border-top: 1px solid var(--line); padding: 8px 0; }
-        .cu-code-box { display: none; }
-        .cu-src:target .cu-code-box, .cu-src:has(:target) .cu-code-box,
-        #cu-every-source:checked ~ main .cu-code-box { display: block; }
-        .cu-src:target, .cu-src:has(:target) { scroll-margin-top: 8px; }
-        .cu-methods { font-size: .9em; margin: 4px 0; }
-        pre.cu-code { counter-reset: ln; background: var(--box); border: 1px solid var(--line); border-radius: 6px;
-          padding: 6px 0; overflow: auto; margin: 4px 0; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-        pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; }
-        pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: 1em;
-          text-align: right; color: var(--mute); user-select: none; }
+
+        /* the tree */
+        .cu-split { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+        .cu-tree { min-width: 0; font-size: .92em; padding-bottom: 12px; }
+        .cu-row { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em 4.4em 4.6em;
+          align-items: center; column-gap: 6px; min-height: var(--row); padding-right: 6px; border-radius: 4px; }
+        .cu-row::before { content: ""; color: var(--mute); font-size: .8em; text-align: center; }
+        summary.cu-row { cursor: pointer; list-style: none; }
+        summary.cu-row::-webkit-details-marker { display: none; }
+        summary.cu-row::before { content: "▸"; }
+        details[open] > summary.cu-row::before { content: "▾"; }
+        .cu-row:hover { background: var(--hover); }
+        summary.cu-row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+        .cu-th { position: sticky; top: 0; z-index: 2; background: var(--bg); color: var(--mute); font-weight: 600;
+          font-size: .85em; line-height: 1.2; border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 4px; }
+        .cu-th:hover { background: var(--bg); }
+        .cu-th .cu-c { white-space: normal; overflow-wrap: normal; }
+        .cu-name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
+        .cu-label-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        span.cu-name { color: var(--fg); }
+        .cu-i { flex: none; fill: #8c959f; }
+        .cu-root > summary .cu-i { fill: #8250df; } .cu-dir > summary .cu-i { fill: #54aeff; }
+        .cu-file > summary .cu-i { fill: #8c959f; } .cu-cls > summary .cu-i { fill: #bf8700; } .cu-m .cu-i { fill: #a475f9; }
+        .cu-root > summary { font-weight: 600; }
+        .cu-c { display: flex; justify-content: flex-end; align-items: center; gap: 5px; white-space: nowrap;
+          min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+        .cu-n { white-space: nowrap; flex: none; }
+        .cu-pc { display: inline-block; min-width: 3.1em; padding: 0 4px; border-radius: 3px; font-weight: 600; text-align: right; }
+        .r-good { background: #4c1; } .r-acceptable { background: #a3c51c; } .r-medium { background: #dfb317; }
+        .r-low { background: #e05d44; } .r-unknown { background: #9f9f9f; }
+        .cu-zero, .cu-none { color: var(--mute); }
+        .cu-kids { margin-left: .5em; padding-left: .45em; border-left: 1px solid var(--line); }
+        .cu-anchor { display: none; }
+        .cu-node:target > summary { box-shadow: inset 0 0 0 2px var(--link); }
+        .cu-node, .cu-src > header, pre.cu-code > span { scroll-margin-top: 3em; }
+        @supports selector(::details-content) {
+          .cu-opts .cu-opt-all { display: inline-block; }
+          #cu-all-open:checked ~ main details.cu-dir::details-content { content-visibility: visible; display: block; }
+          #cu-all-open:checked ~ main details.cu-dir > summary.cu-row::before { content: "▾"; }
+        }
+
+        /* the panel */
+        .cu-panel { min-width: 0; }
+        .cu-start { padding: 10px 4px 16px; }
+        .cu-ring-box { display: flex; align-items: center; gap: 14px; }
+        .cu-ring { flex: none; }
+        .cu-worst { padding-left: 1.6em; margin: 0; } .cu-worst li { margin: 2px 0; }
+        .cu-src { display: none; }
+        .cu-src:target, .cu-src:has(:target), #cu-every-source:checked ~ main .cu-src { display: block; }
+        .cu-panel:has(.cu-src:target, .cu-src :target) > .cu-start { display: none; }
+        .cu-src-head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 4px 6px;
+          border-bottom: 1px solid var(--line); }
+        .cu-src-head small { color: var(--mute); }
+        .cu-back { margin-right: 6px; white-space: nowrap; }
+        .cu-methods { font-size: .88em; margin: 4px 0 0; }
+        .cu-code-box { display: grid; grid-template-columns: minmax(0, 1fr) 10px; gap: 4px; margin: 6px 0 12px; }
+        .cu-strip { position: sticky; top: 7em; width: 10px; height: calc(100vh - 9em); max-height: 100%;
+          background: var(--box); border: 1px solid var(--line); border-radius: 3px; box-sizing: border-box; }
+        pre.cu-code { counter-reset: ln; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+          padding: 6px 0; overflow: auto; margin: 0; overflow-wrap: normal;
+          font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        pre.cu-code > span { display: block; min-height: 1.45em; padding-right: 12px; counter-increment: ln; width: max-content; min-width: 100%; box-sizing: border-box; }
+        pre.cu-code > span::before { content: counter(ln); display: inline-block; width: 4em; padding-right: .8em; margin-right: .6em;
+          text-align: right; color: var(--mute); user-select: none; border-right: 3px solid transparent; }
+        pre.cu-code > span.fc { background: var(--fc); } pre.cu-code > span.fc::before { border-right-color: var(--cov); }
+        pre.cu-code > span.pc { background: var(--pc); } pre.cu-code > span.pc::before { border-right-color: #d4a72c; }
+        pre.cu-code > span.nc { background: var(--nc); } pre.cu-code > span.nc::before { border-right-color: var(--miss); }
         pre.cu-code > span[data-br]::after { content: "  ◆ " attr(data-br); color: var(--brk); font-style: italic; }
         pre.cu-code > span[data-br=""]::after { content: "  ◆"; color: var(--mute); font-style: normal; }
         pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px; }
+        .cu-next { margin-left: 1.5em; font-size: .9em; user-select: none; }
+
+        /* from 900 pixels: side by side, each as high as the window, the border can be dragged */
+        @media (min-width: 900px) {
+          .cu-split { grid-template-columns: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
+          .cu-tree { width: 46vw; min-width: 340px; max-width: 75vw; overflow: auto; resize: horizontal;
+            border-right: 1px solid var(--line); padding-right: 4px; }
+          .cu-panel { overflow: auto; padding-left: 14px; }
+          .cu-back { display: none; }
+        }
+        /* a narrow desktop: the tree is narrow too, so its rows keep the bar and the percents only */
+        @media (min-width: 900px) and (max-width: 1279.98px) {
+          .cu-row { grid-template-columns: 1.1em minmax(0, 1fr) 8.2em 4.6em; }
+          .cu-ln, .cu-mt { display: none; }
+        }
+        /* a phone: the tree fills the width with name, bar and percent; an open source covers the screen */
+        @media (max-width: 899.98px) {
+          .cu-report { padding: 10px 10px 16px; }
+          h1 { font-size: 1.25em; }
+          .cu-row { grid-template-columns: 1em minmax(0, 1fr) 7.6em; }
+          .cu-br, .cu-ln, .cu-mt { display: none; }
+          .cu-kids { margin-left: .35em; padding-left: .3em; }
+          .cu-panel:has(.cu-src:target, .cu-src :target) { position: fixed; inset: 0; z-index: 10; overflow: auto;
+            background: var(--bg); padding: 0 8px; }
+          .cu-strip { display: none; } .cu-code-box { grid-template-columns: minmax(0, 1fr); }
+          .cu-src-head { position: static; }
+          pre.cu-code > span::before { width: 3em; }
+        }
         """;
 }

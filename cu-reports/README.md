@@ -13,8 +13,14 @@ would be in the way. `io.github.krm-demo:cu-reports`, until 21.57 called `core-u
   (`TEST-*.xml`). `TestReportPage` writes the page: each class a section that opens, failures open with their stack
   traces, buttons for all, failed and skipped tests. Demo tests (`@Tag("demo")`) stand out and are counted, and the demo
   pages that tests name are linked: [the three kinds of tests](../docs/tests.md).
-- **Coverage**: `CoverageReport` reads the XML report of JaCoCo down to its lines; `CoverageReportPage` writes the
-  totals, the packages and files with bars, and every source line by line, colored, with the missed branches.
+- **Coverage**: `CoverageReport` reads the XML report of JaCoCo down to its lines, with the counters of every class;
+  `CoverageReportPage` writes a tree that opens and closes on the left (folders, files, classes, methods, each row with
+  a bar and the percent of instructions and branches, missed lines and missed methods) and the source of the file in the
+  address on the right (`#f-org/sample/Calc.java`, a line `#f-org/sample/Calc.java-L5`): its lines colored, the missed
+  branches at their end, each missed block linked to the next, a strip that shows where they are. Before the first
+  click, the totals and the ten files with the most missed lines. From 900 pixels the two panels are side by side, below
+  an open source covers the screen. A percent is rounded down, so 99.96 % never reads as 100. Its layout is checked in
+  headless Chrome at 360, 412, 900, 1280 and 1920 pixels (`CoverageReportPageTest`).
 
 A page links its stylesheet, a file next to it (`cu-tests.css`, `cu-coverage.css`): no `<style>`, no `style="…"`, no
 script, so it keeps its look behind the Content-Security-Policy of Jenkins. Publish the whole folder, not only

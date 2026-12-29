@@ -6,7 +6,7 @@
 The test and coverage reports of any Maven project as **HTML pages without JavaScript**: the same pages as
 [the reports of core-utils itself](https://krm-demo.github.io/core-utils/main/). A page opens from the disk, from a
 CI artifact (Jenkins too) or from GitHub Pages, one look, light; failures are open with their stack traces, the
-coverage shows every source line by line.
+coverage is a tree of folders, files, classes and methods beside the source, line by line.
 
 ```xml
 <plugin>
