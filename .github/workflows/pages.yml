@@ -140,4 +140,6 @@ jobs:
       - name: Check the links of the release, the catalog, the map and the stable addresses
         run: |
           set -euo pipefail
-          python3 -I src/.github/check-site-links.py gh-pages releases index.html 404.html latest latest-internal ${VERSION:+"$VERSION"}
+          # only the links into what this workflow writes: main/ is main-pages.yml's, which runs at the same time
+          # and checks it (a link into main/ may be ahead of it for a minute, like the JavaDoc's move in #270)
+          python3 -I src/.github/check-site-links.py --inside gh-pages releases index.html 404.html latest latest-internal ${VERSION:+"$VERSION"}
