@@ -111,7 +111,8 @@ class LaTeXRadicalsTest {
         assertThat(screen.lines().getFirst().getLast().style().overline()).isTrue();
         assertThat(screen.html()).contains("<span style=\"text-decoration:overline\">2gh</span>");
         String svg = screen.fontSize(10).svg();
-        assertThat(svg).containsPattern("<rect x=\"[0-9.]+\" y=\"[0-9.]+\" width=\"[0-9.]+\" height=\"0\\.70\"/>");
+        // the bar joins the √ before it: one path from the tip of the sign over the radicand (#280)
+        assertThat(svg).containsPattern("<path d=\"M[0-9.]+ [0-9.]+( L[0-9.]+ [0-9.]+){5} Z\"/>");
     }
 
     @Test

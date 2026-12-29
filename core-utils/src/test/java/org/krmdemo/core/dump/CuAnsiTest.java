@@ -92,6 +92,28 @@ class CuAnsiTest {
         assertThat(CuAnsi.sgr(Style.PLAIN, "5;8;10")).isEqualTo(Style.PLAIN);
     }
 
+    /** the bar of a root right after its √ is one sign with it (a path from the tip of the √); other overlines are rects */
+    @Test
+    void overline_afterARootJoinsIt() {
+        String root = CuAnsi.of("x = √\u001B[53m2gh\u001B[55m").svg();
+        assertThat(root).containsPattern("<path d=\"M[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ "
+            + "L[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ Z\"");
+        String plain = CuAnsi.of("x = \u001B[53m2gh\u001B[55m").svg();
+        assertThat(plain).doesNotContainPattern("<path d=\"M[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ "
+            + "L[0-9.]+ [0-9.]+ L[0-9.]+ [0-9.]+ Z\"");
+        // the bar of the root lies higher than the tip of the √ and lower than an overline at the top of the cell
+        java.util.regex.Matcher bar = java.util.regex.Pattern.compile(
+            "<path d=\"M([0-9.]+) ([0-9.]+) L([0-9.]+) ([0-9.]+) L([0-9.]+) ([0-9.]+)").matcher(root);
+        assertThat(bar.find()).isTrue();
+        double tip = Double.parseDouble(bar.group(2));
+        double top = Double.parseDouble(bar.group(4));
+        assertThat(top).isLessThan(tip);
+        java.util.regex.Matcher rect = java.util.regex.Pattern.compile("<rect x=\"[0-9.]+\" y=\"([0-9.]+)\" width=\"[0-9.]+\" "
+            + "height=\"[0-9.]+\"/>").matcher(plain);
+        assertThat(rect.find()).as("the overline of plain text").isTrue();
+        assertThat(top).isGreaterThan(Double.parseDouble(rect.group(1)));
+    }
+
     @Test
     void overline_onAndOff() {
         Style over = CuAnsi.sgr(Style.PLAIN, "53");
@@ -277,9 +299,10 @@ class CuAnsiTest {
 
     @Test
     void svg_overlineAtTheTopOfTheCell() {
-        // the bar of LaTeX.ansi(): a rect over the radicand, like the underline under the text
-        String over = CuAnsi.of("√\u001B[53m2gh\u001B[55m").fontSize(10).svg();
-        String under = CuAnsi.of("√\u001B[4m2gh\u001B[24m").fontSize(10).svg();
+        // SGR 53 without a √ before it: a rect over the text, like the underline under it (after a √, see
+        // overline_afterARootJoinsIt)
+        String over = CuAnsi.of("x\u001B[53m2gh\u001B[55m").fontSize(10).svg();
+        String under = CuAnsi.of("x\u001B[4m2gh\u001B[24m").fontSize(10).svg();
         String plain = CuAnsi.of("√2gh").fontSize(10).svg();
         java.util.regex.Pattern bar = java.util.regex.Pattern.compile(
             "<rect x=\"([0-9.]+)\" y=\"([0-9.]+)\" width=\"([0-9.]+)\" height=\"0\\.70\"/>");
