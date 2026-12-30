@@ -53,7 +53,7 @@ class RecordExampleTest {
     static final String LOOPED = "git-log";
 
     @ParameterizedTest
-    @ValueSource(strings = {"git-log", "gradle-build", "ls-color"})
+    @ValueSource(strings = {"git-log", "gradle-build", "ls-color", "summary-gradle", "summary-maven", "summary-failed"})
     void recordingRendersAndStaysInSync(String name, TestReporter reporter) throws Exception {
         reporter.publishEntry("demo page", "gallery/index.html#recordings");
         CuAnsi ansi = CuAnsi.cast(Files.readString(RECORD.resolve(name + ".cast"), StandardCharsets.UTF_8));

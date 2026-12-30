@@ -8,6 +8,12 @@ The test and coverage reports of any Gradle project as **HTML pages without Java
 CI artifact (Jenkins too) or from GitHub Pages, one look, light; failures are open with their stack traces, the
 coverage is a tree of folders, files, classes and methods beside the source, line by line.
 
+![a real Gradle build of a small project with the plugin: the tests, the coverage and their summary at the end](../examples/th-tool/record/summary-gradle-play.svg)
+
+A real build of [a small project](../examples/cu-reports/sample), recorded by `th-tool record`; it stops on its last
+screen ([the last screen alone](../examples/th-tool/record/summary-gradle.svg), [the same with a failed
+test](../examples/th-tool/record/summary-failed.svg)).
+
 ```kotlin
 plugins {
     java
@@ -54,6 +60,14 @@ No line is longer than 100 characters. Switched off, or with another number of f
 ```kotlin
 tasks.cuTestReport { summary = false }
 tasks.cuCoverageReport { summaryFiles = 10 }      // 5 by default, 0: only the totals
+```
+
+To record your own build as above, ask Gradle for colors in the pipe (`--console=colored`: colors without the progress
+area) and let [`th-tool record`](../docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay) draw it;
+[scripts/record-summary.sh](../scripts/record-summary.sh) made the recording above:
+
+```bash
+./gradlew --console=colored test jacocoTestReport 2>&1 | th-tool record --skin macos --theme light -o build.svg --play
 ```
 
 Neither task runs the tests: they show what the last run left. Both work with the configuration cache and are

@@ -468,7 +468,10 @@ class ThToolDemoTest {
         @CsvSource({
             "git-log,      'git -c color.ui=always log --oneline --graph -14 | th-tool record --skin macos -o git-log.html'",
             "gradle-build, './gradlew --console=rich compileJava compileTestJava 2>&1 | th-tool record --skin macos --theme dark'",
-            "ls-color,     'ls --color=always -C | th-tool record --skin macos -o ls-color.png'"
+            "ls-color,     'ls --color=always -C | th-tool record --skin macos -o ls-color.png'",
+            "summary-gradle, './gradlew --console=colored test jacocoTestReport 2>&1 | th-tool record --skin macos --theme light'",
+            "summary-maven,  'mvn -Dstyle.color=always verify | th-tool record --skin macos --theme light'",
+            "summary-failed, 'SAMPLE_FAIL=true ./gradlew --console=colored test jacocoTestReport --continue 2>&1 | th-tool record --skin macos --theme light'"
         })
         void recording(String name, String commandLine, TestReporter reporter) throws Exception {
             List<Path> files = RecordExampleTest.render(name);

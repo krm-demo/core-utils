@@ -61,6 +61,10 @@ tasks.test {
     // site/th-test-site reads the JaCoCo report of core-utils (a badge): when both run, it must be written first, or
     // the demo is rendered from a half-written report (ProcessDirGoldenTest saw that on macOS)
     mustRunAfter(":core-utils:jacocoTestReport")
+    // the examples that the tests render and compare (the recordings, the gallery ...): a changed file there runs them
+    // again instead of an up-to-date or cached result
+    inputs.dir(rootProject.layout.projectDirectory.dir("examples/th-tool"))
+        .withPropertyName("examples").withPathSensitivity(PathSensitivity.RELATIVE)
     // -Pth-tool.skipTags=race leaves out more tags, like the slow race test of ProcessDirGoldenTest
     val skipTags = providers.gradleProperty("th-tool.skipTags").orNull?.split(",")?.map { it.trim() } ?: emptyList()
     useJUnitPlatform { excludeTags("integration-test", "demo", "cli-examples", *skipTags.toTypedArray()) }

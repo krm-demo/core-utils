@@ -8,6 +8,11 @@ The test and coverage reports of any Maven project as **HTML pages without JavaS
 CI artifact (Jenkins too) or from GitHub Pages, one look, light; failures are open with their stack traces, the
 coverage is a tree of folders, files, classes and methods beside the source, line by line.
 
+![a real Maven build of a small project with the plugin: the tests, the coverage and their summary at the end](../examples/th-tool/record/summary-maven-play.svg)
+
+A real build of [a small project](../examples/cu-reports/sample), recorded by `th-tool record`; it stops on its last
+screen ([the last screen alone](../examples/th-tool/record/summary-maven.svg)).
+
 ```xml
 <plugin>
   <groupId>io.github.krm-demo</groupId>
@@ -77,6 +82,14 @@ Coverage: 88.8 % of lines [#################---] medium, 3016 of 3395
 The numbers are those of the pages, rounded down the same way (99.96 % reads 99.9). With `--batch-mode` (`-B`), with
 `NO_COLOR` or `CI` set, or without a terminal it is plain ASCII text, which says the same as the colors;
 `-Dstyle.color=always` or `never` decides it as for the rest of Maven. No line is longer than 100 characters.
+
+To record your own build as above, ask Maven for colors in the pipe and let
+[`th-tool record`](../docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay) draw it;
+[scripts/record-summary.sh](../scripts/record-summary.sh) made the recording above:
+
+```bash
+mvn -Dstyle.color=always verify | th-tool record --skin macos --theme light -o build.svg --play
+```
 
 **The pictures and files that the tests published** (`TestReporter.publishFile`) are not in the JUnit XML of
 Surefire. JUnit writes them into its Open Test Reporting XML; let Surefire (and Failsafe, with another folder) write it
