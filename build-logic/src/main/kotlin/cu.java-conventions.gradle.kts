@@ -157,7 +157,8 @@ val testReport = tasks.register<JavaExec>("testReport") {
     mainClass = "org.krmdemo.badges.report.Reports"
     // the demo pages that tests name ("demo page": gallery/index.html ...) are under main/, two levels above
     // main/<module>/tests/ (docs/tests.md)
-    args("tests", html.get().asFile.path, title, "--demo-base", "../../")
+    // --summary: the numbers on the console too (plain text here: JavaExec has no terminal)
+    args("tests", html.get().asFile.path, title, "--summary", "--demo-base", "../../")
     // the runs in the order of the build: test first, then the others by name; th-tool's demo tests have a page of
     // their own next to their pictures (main/th-tool/demo/, build/reports/demo/): listed and counted here, linked there
     argumentProviders.add(CommandLineArgumentProvider {
@@ -181,7 +182,7 @@ val coverageReport = tasks.register<JavaExec>("coverageReport") {
     outputs.file(layout.buildDirectory.file("reports/cu-coverage/cu-coverage.css"))   // the stylesheet next to the page
     classpath = badgesTool
     mainClass = "org.krmdemo.badges.report.Reports"
-    args("coverage", html.get().asFile.path, title, jacocoXml.get().asFile.path)
+    args("coverage", html.get().asFile.path, title, "--summary", jacocoXml.get().asFile.path)
     argumentProviders.add(CommandLineArgumentProvider { sources.map { it.path } })
     onlyIf("there is a JaCoCo report") { jacocoXml.get().asFile.isFile }
 }

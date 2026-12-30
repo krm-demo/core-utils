@@ -106,7 +106,10 @@ class CuReportsMavenPluginTest {
         assertThat(process.waitFor(5, TimeUnit.MINUTES)).as("mvn finishes").isTrue();
         String output = Files.readString(log, StandardCharsets.UTF_8);
         assertThat(process.exitValue()).as(output).isZero();
-        assertThat(output).contains("The test report: file:", "The coverage report: file:");
+        assertThat(output).contains("The test report: file:", "The coverage report: file:")
+            .contains("[INFO] Tests: 1 passed, 2 failed, 1 skipped (4 in 1 run)\n[INFO]   failed: test  CalcTest > ")
+            .containsPattern("\\[INFO] Coverage: \\d+\\.\\d % of lines \\[#*-*] \\w+, \\d+ of \\d+\n")
+            .doesNotContain("\u001b[");              // --batch-mode: plain text
         assertThat(Files.readString(projectDir.resolve("target/reports/cu-tests/index.html")))
             .contains("<title>calc tests</title>", "4 tests: 1 passed, 2 failed, 1 skipped");
         assertThat(Files.readString(projectDir.resolve("target/reports/cu-coverage/index.html")))
