@@ -1,6 +1,6 @@
 package org.krmdemo.core.dump;
 
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.databind.node.MissingNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.krmdemo.core.lang.ObjectProps;

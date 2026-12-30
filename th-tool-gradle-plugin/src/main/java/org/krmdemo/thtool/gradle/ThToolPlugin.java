@@ -55,7 +55,7 @@ public abstract class ThToolPlugin implements Plugin<Project> {
     @Override
     public void apply(Project project) {
         // the rules of the JVM ecosystem: without them a project with no "java" plugin loses the versions that
-        // th-tool takes from a BOM published as a POM only (jackson-bom), and cannot resolve th-tool
+        // th-tool takes from a BOM published as a POM only (tools.jackson:jackson-bom), and cannot resolve th-tool
         project.getPluginManager().apply(JavaBasePlugin.class);
         ThToolExtension extension = project.getExtensions().create(CONFIGURATION, ThToolExtension.class);
         extension.getVersion().convention(project.provider(ThToolPlugin::pluginVersion));

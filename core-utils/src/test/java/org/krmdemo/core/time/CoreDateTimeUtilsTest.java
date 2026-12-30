@@ -1,6 +1,7 @@
 package org.krmdemo.core.time;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.krmdemo.core.lang.ObjectProps;
 import org.krmdemo.core.time.LinkedDateTimePartsMap.LinkedParts;
@@ -37,7 +38,9 @@ public class CoreDateTimeUtilsTest {
 
     @Test
     void testJacksonModule() throws Exception {
-        ObjectMapper mapper = new ObjectMapper().registerModule(CoreDateTimeUtils.jacksonModuleDateTimeParts());
+        ObjectMapper mapper = JsonMapper.builder()
+            .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())
+            .build();
         DateTimeParts parts = new DateTimeParts(Instant.parse("2026-12-03T10:15:30Z"));
         String json = mapper.writeValueAsString(new Release("1.0", parts));
         assertThat(json).isEqualTo("{\"version\":\"1.0\",\"published\":\"" + parts.dump() + "\"}");

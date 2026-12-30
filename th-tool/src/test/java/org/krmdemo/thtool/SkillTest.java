@@ -1,7 +1,8 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -69,7 +70,7 @@ class SkillTest {
         String md = Files.readString(SKILL_MD);
         Matcher json = Pattern.compile("## Plots\\n.*?```json\\n(.*?)```", Pattern.DOTALL).matcher(md);
         assertThat(json.find()).isTrue();
-        JsonNode spec = new ObjectMapper().readTree(json.group(1));
+        JsonNode spec = new JsonMapper().readTree(json.group(1));
         assertThat(spec.get("functions")).hasSize(2);
         Files.writeString(dir.resolve("plot.json"), json.group(1));
 
@@ -107,20 +108,20 @@ class SkillTest {
             assertThat(skill.resolve(path)).as(path).isRegularFile();
         }
         // both skills are in the marketplace of Claude Code
-        JsonNode plugins = new ObjectMapper().readTree(Path.of(".claude-plugin/marketplace.json").toFile()).get("plugins");
-        assertThat(plugins.findValuesAsText("name")).contains("th-tool", "core-utils");
+        JsonNode plugins = new JsonMapper().readTree(Path.of(".claude-plugin/marketplace.json").toFile()).get("plugins");
+        assertThat(plugins.findValuesAsString("name")).contains("th-tool", "core-utils");
     }
 
     @Test
     void evals() throws IOException {
-        JsonNode evals = new ObjectMapper().readTree(SkillDocs.SKILL.resolve("evals/evals.json").toFile());
-        assertThat(evals.get("skill_name").asText()).isEqualTo("th-tool");
+        JsonNode evals = new JsonMapper().readTree(SkillDocs.SKILL.resolve("evals/evals.json").toFile());
+        assertThat(evals.get("skill_name").asString()).isEqualTo("th-tool");
         assertThat(evals.get("evals").size()).isBetween(5, 10);
         for (JsonNode eval : evals.get("evals")) {
-            assertThat(eval.get("prompt").asText()).isNotBlank();
-            assertThat(eval.get("expected_output").asText()).isNotBlank();
+            assertThat(eval.get("prompt").asString()).isNotBlank();
+            assertThat(eval.get("expected_output").asString()).isNotBlank();
             for (JsonNode file : eval.path("files")) {
-                assertThat(Path.of(file.asText())).as("a file of eval %s", eval.get("id")).isRegularFile();
+                assertThat(Path.of(file.asString())).as("a file of eval %s", eval.get("id")).isRegularFile();
             }
         }
     }

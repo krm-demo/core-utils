@@ -1,11 +1,11 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.xml.XmlMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.krmdemo.core.json.CuJson;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -132,11 +132,11 @@ public final class ThToolData {
         JsonNode tree;
         try {
             tree = mapper.readTree(content);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new ThToolException(source + ": not " + format.title + ": " + problem(ex),
                 "check the file with " + (format == Format.XML ? "an " : "a ") + format.title + " validator");
         }
-        if (tree == null || !tree.isContainerNode()) {
+        if (tree == null || !tree.isContainer()) {
             if (scalarIsNull) {
                 return null;
             }
@@ -163,10 +163,10 @@ public final class ThToolData {
 
     /**
      * @param ex an error of a parser
-     * @return what is wrong and where, on one line: the messages of SnakeYAML (YAML) span lines with the text and
-     *         a caret, which the message of th-tool shows in another way
+     * @return what is wrong and where, on one line: the messages of snakeyaml-engine (YAML) span lines with the text,
+     *         a caret and "in reader, line 2, column 1:", which the message of th-tool shows in another way
      */
-    static String problem(JsonProcessingException ex) {
+    static String problem(JacksonException ex) {
         String message = String.valueOf(ex.getOriginalMessage());
         java.util.regex.Matcher at = java.util.regex.Pattern.compile("line (\\d+), column (\\d+)").matcher(message);
         String where = null;
@@ -177,7 +177,7 @@ public final class ThToolData {
             where = "line " + ex.getLocation().getLineNr() + ", column " + ex.getLocation().getColumnNr();
         }
         String what = message.lines().map(String::strip)
-            .filter(line -> !line.isEmpty() && !line.startsWith("in '") && !line.startsWith("^")
+            .filter(line -> !line.isEmpty() && !line.startsWith("in '") && !line.startsWith("in reader") && !line.startsWith("^")
                 && !line.matches("[\\s^]*"))
             .map(line -> line.replaceAll(";?\\s*at \\[(Source|row,col).*$", ""))
             .filter(line -> !line.isEmpty())

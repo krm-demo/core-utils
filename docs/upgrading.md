@@ -112,6 +112,57 @@ The package for your system (`@krm-demo/th-tool-<target>`) comes with it, always
 - **Saved pictures** in a notebook come from the version that last ran it. Run the notebook again to see what the new
   version draws.
 
+## Versions that break the API
+
+Our versions are `<minimal JDK>.<line>.<build>`, like 21.64.1. The first number is the oldest Java that runs the
+version, so it cannot say that the API broke. The line says it instead: **a line that is a multiple of 100 breaks
+the API**, like a new major version. Between two such lines a new version is a drop-in replacement. Maven and Gradle
+compare every part as a number, so 21.100 comes after 21.65. Dependabot and Renovate show 21.100 as a minor update,
+so read this section before you merge it.
+
+### 21.100: Jackson 3
+
+core-utils moved from Jackson 2 (`com.fasterxml.jackson`) to Jackson 3 (`tools.jackson`) ([#278](https://github.com/krm-demo/core-utils/issues/278)).
+Jackson types are part of the core-utils API, so code that touches them has to move too:
+
+| In core-utils | Before 21.100 | Since 21.100 |
+|---|---|---|
+| `CuJson.MAPPER`, `CuDump.MAPPER`, `new JsonReadOnly(mapper)` | `com.fasterxml.jackson.databind.ObjectMapper` | `tools.jackson.databind.ObjectMapper` |
+| `CuJson.jsonTreeFrom*`, `CuDump.toTree`, `CuReconcile.Change`, `CuJson.jsonValueFrom*(…, JavaType)` | `com.fasterxml.jackson.databind.JsonNode`, `JavaType` | `tools.jackson.databind.JsonNode`, `JavaType` |
+| `CuJson.jsonValueFrom*(…, TypeReference)` | `com.fasterxml.jackson.core.type.TypeReference` | `tools.jackson.core.type.TypeReference` |
+| `CoreDateTimeUtils.DATE_TIME_PARTS_SERIALIZER` / `_DESERIALIZER`, `jacksonModuleDateTimeParts()` | `JsonSerializer`, `JsonDeserializer`, `SimpleModule` of Jackson 2 | `ValueSerializer`, `ValueDeserializer`, `SimpleModule` of Jackson 3 |
+| the dependency it brings | `com.fasterxml.jackson.core:jackson-databind`, `jackson-datatype-jsr310` | `tools.jackson.core:jackson-databind` (`java.time` is built in) |
+
+What stays the same:
+
+- **The annotations.** `@JsonProperty`, `@JsonIgnore`, `@JsonInclude` and the rest stay in
+  `com.fasterxml.jackson.annotation`. Jackson 3 uses them as they are, so annotated classes need no change.
+- **What core-utils writes.** Dumps, JSON and YAML come out as before. Jackson 3 sorts bean properties by name by
+  default, but `CuJson.MAPPER` keeps the order of the class. Dates stay ISO strings, unknown properties are still
+  ignored, and empty beans are still allowed.
+- **th-tool on the command line.** Templates, `--var-file` (JSON, YAML, XML), `th-tool mcp` and the error messages
+  work as before.
+
+How to move:
+
+1. Raise core-utils to 21.100 or newer. If your build also declares Jackson 2 itself, both can live side by side,
+   because the packages differ. Only the objects you pass to core-utils have to be Jackson 3 ones.
+2. Change the imports from `com.fasterxml.jackson.core` and `com.fasterxml.jackson.databind` to `tools.jackson.core` and
+   `tools.jackson.databind`. OpenRewrite does most of it: the recipe `org.openrewrite.java.jackson.UpgradeJackson_2_3`
+   of `org.openrewrite.recipe:rewrite-jackson`. Read its result: it can call `registerModule` on an `ObjectMapper` (Jackson 3
+   mappers are immutable; use `mapper.rebuild().addModule(m).build()`), and its catches of `JacksonException` around a
+   stream that is closed still need `IOException`.
+3. The renames you will meet most: `asText()` → `asString()`, `isTextual()` → `isString()`, `isContainerNode()` →
+   `isContainer()`, `JsonProcessingException` → `JacksonException` (now unchecked), `new ObjectMapper()` →
+   `new JsonMapper()` or `JsonMapper.builder()…build()`. The full list is in the
+   [Jackson 3 migration guide](https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md).
+4. Lombok `@Jacksonized` writes Jackson 2 annotations unless `lombok.config` says
+   `lombok.jacksonized.jacksonVersion += 3`.
+
+The JBang examples (`examples/jbang/`) and the skill `skills/core-utils` follow the newest version. To build on a
+mirror that serves an older Jackson 3, see [corporate-laptop.md](corporate-laptop.md) (`cu.version.jackson`, any 3.x
+from 3.0.0).
+
 ## For the maintainers: after each release
 
 - The chain runs by itself (release bot): do not start the workflows of th-tool-native or of the channels by hand.

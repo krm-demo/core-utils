@@ -40,7 +40,8 @@ dependencies {
 </dependency>
 ```
 
-Jackson (`jackson-databind`) and Reactor (`reactor-core`) come with it: their types are in its API. Nothing else is
+Jackson 3 (`tools.jackson.core:jackson-databind`, packages `tools.jackson.*`) and Reactor (`reactor-core`) come with
+it: their types are in its API (since 21.100; older versions used Jackson 2, `com.fasterxml.jackson.*`). Nothing else is
 needed, no AWT and no fonts (PNG pictures are drawn without them).
 
 ## Which class
@@ -150,7 +151,7 @@ Two JSON files whose lists are matched by `id`:
 
 <!-- generated:example:reconcile -->
 ```java
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.krmdemo.core.dump.CuReconcile;
 import org.krmdemo.core.json.CuJson;
 import java.nio.file.Files;

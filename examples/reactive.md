@@ -59,16 +59,16 @@ The same script twice, with the same output:
 
 | | [`TimedReplay.java`](jbang/TimedReplay.java), with core-utils | [`TimedReplayPlain.java`](jbang/TimedReplayPlain.java), without |
 |---|---|---|
-| lines | 44 | 124 |
-| `//DEPS` | one: `core-utils` | three: `reactor-core`, `jackson-databind`, `jackson-datatype-jsr310`, versions to keep in step |
-| JSON reading | `CuFlux.fluxOf(file, Event.class)` | an `ObjectMapper` set up for `java.time` and unknown fields, a `MappingIterator`, closing the file on cancel |
+| lines | 44 | 112 |
+| `//DEPS` | one: `core-utils` | two: `reactor-core`, `jackson-databind`, versions to keep in step |
+| JSON reading | `CuFlux.fluxOf(file, Event.class)` | an `ObjectMapper` set up for unknown fields, a `MappingIterator`, closing the file on cancel |
 | replay | `CuFlux.replayByTimeUnsorted(events, Event::ts, speed)` | 50 lines of `concatMap`, `delayElement` and a clock |
 | tested | by the build of core-utils, with virtual time, on every push | by you |
 
 The heart of the script with core-utils:
 
 ```java
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.krmdemo.core.reactive.CuFlux;
 import reactor.core.publisher.Flux;
 import java.time.Instant;

@@ -1,8 +1,10 @@
 package org.krmdemo.core.dump;
 
 import org.krmdemo.core.plot.SvgScope;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
 import org.krmdemo.core.plot.SvgText;
 
 import java.io.IOException;
@@ -1322,7 +1324,7 @@ public final class CuAnsi {
         if (!(idleLimit >= 0)) {
             throw new IllegalArgumentException("the idle limit must be 0 (that of the recording) or more, not " + idleLimit);
         }
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         List<String> rows = asciicast.lines().filter(line -> !line.isBlank()).toList();
         if (rows.isEmpty() || !isCast(asciicast)) {
             throw new IllegalArgumentException("not an asciicast: the first line must be a JSON object with "
@@ -1332,9 +1334,9 @@ public final class CuAnsi {
         int version = header.path("version").asInt();
         double idle = idleLimit > 0 ? idleLimit
             : header.path("idle_time_limit").isNumber() ? header.path("idle_time_limit").asDouble() : 2;
-        TerminalSkin skin = TerminalSkin.byId(header.path("env").path("TH_TOOL_SKIN").asText("")).orElse(null);
-        String title = header.path("title").isTextual() ? header.path("title").asText() : null;
-        boolean dark = "dark".equals(header.path("env").path("TH_TOOL_THEME").asText(""));
+        TerminalSkin skin = TerminalSkin.byId(header.path("env").path("TH_TOOL_SKIN").asString("")).orElse(null);
+        String title = header.path("title").isString() ? header.path("title").asString() : null;
+        boolean dark = "dark".equals(header.path("env").path("TH_TOOL_THEME").asString(""));
         List<Double> at = new ArrayList<>();
         List<String> chunks = new ArrayList<>();
         List<Mark> marks = new ArrayList<>();
@@ -1351,14 +1353,14 @@ public final class CuAnsi {
             double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - last;
             last = event.get(0).asDouble();
             time += Math.max(0, Math.min(gap, idle));
-            if ("o".equals(event.get(1).asText())) {
+            if ("o".equals(event.get(1).asString())) {
                 if (start < 0) {
                     start = time;
                 }
                 at.add(time - start);
-                chunks.add(event.get(2).asText());
-            } else if ("m".equals(event.get(1).asText())) {
-                marks.add(new Mark(Math.round(Math.max(0, time - Math.max(start, 0)) / STEP) * STEP, event.get(2).asText()));
+                chunks.add(event.get(2).asString());
+            } else if ("m".equals(event.get(1).asString())) {
+                marks.add(new Mark(Math.round(Math.max(0, time - Math.max(start, 0)) / STEP) * STEP, event.get(2).asString()));
             }
         }
         // asciinema knew the terminal: its lines wrap at the width, positions count in the window of the height; a
@@ -1391,7 +1393,7 @@ public final class CuAnsi {
     private static JsonNode read(ObjectMapper mapper, String row, int lineNo) {
         try {
             return mapper.readTree(row);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalArgumentException("asciicast, line " + lineNo + ": not JSON: " + row, ex);
         }
     }

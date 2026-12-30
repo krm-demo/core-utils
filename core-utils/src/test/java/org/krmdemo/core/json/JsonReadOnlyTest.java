@@ -3,19 +3,18 @@ package org.krmdemo.core.json;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ValueDeserializer;
 import org.krmdemo.core.dump.DumpUtils;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 import org.krmdemo.core.time.DateTimeParts;
 
-import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -104,9 +103,9 @@ class JsonReadOnlyTest {
             return Math.hypot(x, y);
         }
 
-        static class Reader extends JsonDeserializer<Point> {
+        static class Reader extends ValueDeserializer<Point> {
             @Override
-            public Point deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+            public Point deserialize(JsonParser parser, DeserializationContext context) {
                 Map<?, ?> map = parser.readValueAs(Map.class);
                 return new Point((Integer) map.get("x"), (Integer) map.get("y"));
             }

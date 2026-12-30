@@ -14,7 +14,9 @@
 #   tests of all        junit, assertj, mockito
 
 [versions]
-jackson = "2.23.1"
+# Jackson 3 (tools.jackson), since 21.100 (#278); a mirror with an older 3.x: -Pcu.version.jackson=3.0.0 (the oldest that
+# builds and passes the tests of core-utils and th-tool)
+jackson = "3.3.1"
 commons-lang3 = "3.22.0"
 commons-text = "1.15.0"
 commons-io = "2.22.0"
@@ -59,13 +61,13 @@ cyclonedx = "3.6.1"
 # --- core ---------------------------------------------------------------------------------------------------
 # JSON: core-utils turns any object into a tree to dump it as JSON/YAML (CuDump), reads JSON (CuJson), and
 # th-tool loads template variables from JSON files. The BOM keeps all Jackson modules on one version.
-jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
-jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
-# java.time values (Instant, LocalDate, ...) in dumps and JSON
-jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
+# java.time values (Instant, LocalDate, ...) are part of databind in Jackson 3. Its annotations stay in
+# com.fasterxml.jackson.annotation (jackson-annotations 2.x, which databind brings): the only Jackson 2 coordinates left.
+jackson-bom = { module = "tools.jackson:jackson-bom", version.ref = "jackson" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 # th-tool: reading the XML report of JaCoCo for coverage badges
-jackson-xml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-xml" }
-jackson-yaml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml" }
+jackson-xml = { module = "tools.jackson.dataformat:jackson-dataformat-xml" }
+jackson-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml" }
 # Apache Commons: core helpers (strings, system properties, exceptions; text escaping; IO streams and files)
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
 commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
@@ -112,7 +114,7 @@ assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 # StepVerifier and virtual time for the tests of CuMono and CuFlux
 reactor-test = { module = "io.projectreactor:reactor-test", version.ref = "reactor" }
 mcp-core = { module = "io.modelcontextprotocol.sdk:mcp-core", version.ref = "mcp-sdk" }
-mcp-jackson2 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson2", version.ref = "mcp-sdk" }
+mcp-jackson3 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson3", version.ref = "mcp-sdk" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 

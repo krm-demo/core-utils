@@ -1,16 +1,15 @@
 package org.krmdemo.core.json;
 
-import com.fasterxml.jackson.databind.BeanDescription;
-import com.fasterxml.jackson.databind.DeserializationConfig;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationConfig;
-import com.fasterxml.jackson.databind.deser.DefaultDeserializationContext;
-import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
+import tools.jackson.databind.BeanDescription;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationConfig;
+import tools.jackson.databind.introspect.BeanPropertyDefinition;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ser.BeanPropertyWriter;
+import tools.jackson.databind.ser.ValueSerializerModifier;
+import tools.jackson.databind.ValueDeserializer;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -27,7 +26,7 @@ import java.util.stream.Collectors;
  * {@code getDurationText()} ({@code "1 min 23 sec"}) or {@code isEmpty()}, getters without a field, a setter or a
  * creator parameter behind them, {@code @JsonProperty(access = READ_ONLY)}.
  * <p>The answer is Jackson's own: the names that the deserializer of the type accepts
- * ({@link JsonDeserializer#getKnownPropertyNames()}), so record components, setters, {@code @JsonCreator}
+ * ({@link ValueDeserializer#getKnownPropertyNames()}), so record components, setters, {@code @JsonCreator}
  * parameters, fields (also behind a getter), builders ({@code @JsonDeserialize(builder = ...)}, Lombok's
  * {@code @Jacksonized}) and {@code @JsonIgnore} count as Jackson counts them. Nothing is read-only in a type with its
  * own deserializer (Jackson cannot know what it reads) or a {@code @JsonAnySetter} (it reads any name).</p>
@@ -77,9 +76,9 @@ public final class JsonReadOnly {
      */
     public SimpleModule withoutReadOnly() {
         SimpleModule module = new SimpleModule("JsonReadOnly.withoutReadOnly");
-        module.setSerializerModifier(new BeanSerializerModifier() {
+        module.setSerializerModifier(new ValueSerializerModifier() {
             @Override
-            public List<BeanPropertyWriter> changeProperties(SerializationConfig config, BeanDescription beanDesc,
+            public List<BeanPropertyWriter> changeProperties(SerializationConfig config, BeanDescription.Supplier beanDesc,
                                                              List<BeanPropertyWriter> beanProperties) {
                 Set<String> readOnly = propertiesOf(beanDesc.getType());
                 return readOnly.isEmpty() ? beanProperties : beanProperties.stream()
@@ -96,19 +95,16 @@ public final class JsonReadOnly {
             return Set.of();
         }
         try {
-            DeserializationConfig config = mapper.getDeserializationConfig();
-            BeanDescription description = config.introspect(type);
-            if (description.findAnySetterAccessor() != null) {
+            DeserializationContext context = mapper._deserializationContext();
+            if (context.introspectBeanDescription(type).findAnySetterAccessor() != null) {
                 return Set.of();
             }
-            DefaultDeserializationContext context =
-                ((DefaultDeserializationContext) mapper.getDeserializationContext()).createDummyInstance(config);
             Collection<Object> known = context.findRootValueDeserializer(type).getKnownPropertyNames();
             if (known == null) {
                 return Set.of();        // its own deserializer: what it reads is unknown
             }
             Set<String> readable = known.stream().map(String::valueOf).collect(Collectors.toSet());
-            Set<String> readOnly = mapper.getSerializationConfig().introspect(type).findProperties().stream()
+            Set<String> readOnly = mapper._serializationContext().introspectBeanDescription(type).findProperties().stream()
                 .filter(BeanPropertyDefinition::couldSerialize)
                 .map(BeanPropertyDefinition::getName)
                 .filter(name -> !readable.contains(name))

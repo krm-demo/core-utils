@@ -22,7 +22,7 @@
 //   cu.sbom=true|false       the CycloneDX SBOM of every library (<artifact>-<version>-cyclonedx.json/.xml): its plugin
 //                            org.cyclonedx.bom is on the Gradle Plugin Portal only, which a mirror may lack (build-logic)
 //   cu.version.<name>=<v>    another version of a library or plugin of gradle/libs.versions.toml, like
-//                            cu.version.jackson=2.21.0, when the mirror has not got the newest one yet
+//                            cu.version.jackson=3.0.0, when the mirror has not got the newest one yet
 //   cu.javadoc.jdkLink=<url> the JDK API that JavaDoc links to and fetches (CI: docs.oracle.com); empty: no links
 
 pluginManagement {

@@ -7,7 +7,7 @@ unknown fields are ignored) and `CuFiles` in `org.krmdemo.core.io`.
 
 <!-- generated:example:json-values -->
 ```java
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.krmdemo.core.json.CuJson;
 import java.time.Instant;
 import java.util.Map;

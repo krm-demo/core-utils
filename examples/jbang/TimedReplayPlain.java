@@ -1,21 +1,17 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 21+
 //DEPS io.projectreactor:reactor-core:3.8.8
-//DEPS com.fasterxml.jackson.core:jackson-databind:2.23.0
-//DEPS com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.0
+//DEPS tools.jackson.core:jackson-databind:3.3.1
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.MappingIterator;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -38,9 +34,9 @@ public class TimedReplayPlain {
     /** One recorded event; unknown JSON fields are ignored. */
     public record Event(Instant ts, Long delayMs, String type, JsonNode payload) {}
 
-    static final ObjectMapper MAPPER = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+    static final ObjectMapper MAPPER = JsonMapper.builder()     // Jackson 3 reads java.time values by itself
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
     // ------------------------------------------------------------------ reusable part
 
@@ -49,7 +45,7 @@ public class TimedReplayPlain {
         return Flux.using(
                         () -> MAPPER.readerFor(type).<T>readValues(file.toFile()),
                         it -> Flux.fromIterable(() -> it),
-                        TimedReplayPlain::closeQuietly)
+                        it -> it.close())
                 .subscribeOn(Schedulers.boundedElastic()); // file IO is blocking
     }
 
@@ -89,14 +85,6 @@ public class TimedReplayPlain {
         return waitMs <= 0
                 ? Mono.just(item)
                 : Mono.just(item).delayElement(Duration.ofMillis(waitMs), timer);
-    }
-
-    private static void closeQuietly(MappingIterator<?> it) {
-        try {
-            it.close();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 
     // ------------------------------------------------------------------ the script

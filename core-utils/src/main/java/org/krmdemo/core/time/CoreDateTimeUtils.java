@@ -1,18 +1,17 @@
 package org.krmdemo.core.time;
 
 import org.krmdemo.cu.CU;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ser.std.StdSerializer;
 import org.apache.commons.lang3.StringUtils;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -130,26 +129,26 @@ public class CoreDateTimeUtils {
     /**
      * Jackson-Deserializer for {@link DateTimeParts}: any string that {@link #parseAny(String)} accepts
      */
-    public static final JsonDeserializer<DateTimeParts> DATE_TIME_PARTS_DESERIALIZER = new StdDeserializer<>(DateTimeParts.class) {
+    public static final ValueDeserializer<DateTimeParts> DATE_TIME_PARTS_DESERIALIZER = new StdDeserializer<>(DateTimeParts.class) {
         @Override
-        public DateTimeParts deserialize(JsonParser parser, DeserializationContext ctxt) throws IOException {
-            return parseAny(parser.getText());
+        public DateTimeParts deserialize(JsonParser parser, DeserializationContext ctxt) {
+            return parseAny(parser.getString());
         }
     };
 
     /**
      * Jackson-Serializer for {@link DateTimeParts}: the string of {@link DateTimeParts#dump()}
      */
-    public static final JsonSerializer<DateTimeParts> DATE_TIME_PARTS_SERIALIZER = new StdSerializer<>(DateTimeParts.class) {
+    public static final ValueSerializer<DateTimeParts> DATE_TIME_PARTS_SERIALIZER = new StdSerializer<>(DateTimeParts.class) {
         @Override
-        public void serialize(DateTimeParts parts, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        public void serialize(DateTimeParts parts, JsonGenerator gen, SerializationContext serializers) {
             gen.writeString(parts.dump());
         }
     };
 
     /**
      * Custom Jackson-Module that provides serialization and deserialization for {@link DateTimeParts},
-     * which is useful to register in {@link com.fasterxml.jackson.databind.ObjectMapper ObjectMapper}
+     * which is useful to register in {@link tools.jackson.databind.ObjectMapper ObjectMapper}
      *
      * @return an instance of {@link SimpleModule} that provides serialization and deserialization for {@link DateTimeParts}
      */

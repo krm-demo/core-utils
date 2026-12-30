@@ -1,7 +1,9 @@
 package org.krmdemo.thtool;
 
+import tools.jackson.databind.json.JsonMapper;
 import org.krmdemo.core.dump.CuAnsi;
 import org.krmdemo.core.dump.DumpTheme;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -256,9 +258,9 @@ public final class ThToolDocs {
             all.add(item);
         }
         try {
-            return new com.fasterxml.jackson.databind.ObjectMapper().writerWithDefaultPrettyPrinter()
+            return new JsonMapper().writerWithDefaultPrettyPrinter()
                 .writeValueAsString(all).replace("\r\n", "\n") + "\n";
-        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException(ex);
         }
     }

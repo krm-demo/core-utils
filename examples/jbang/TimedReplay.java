@@ -2,7 +2,7 @@
 //JAVA 21+
 //DEPS io.github.krm-demo:core-utils:${cu.version:RELEASE}
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.krmdemo.core.reactive.CuFlux;
 import reactor.core.publisher.Flux;
 
