@@ -208,4 +208,5 @@ pre.cu-code > span:target { outline: 2px solid var(--link); outline-offset: -2px
 main:has([id="p-org/krmdemo/badges/maven"]:target) [id="v-org/krmdemo/badges/maven"] { display: block; }
 /* the row of the open file */
 main:has([id="f-org/krmdemo/badges/maven/CoverageMojo.java"]:target, [id="f-org/krmdemo/badges/maven/CoverageMojo.java"] :target) [id="t-org/krmdemo/badges/maven/CoverageMojo.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/badges/maven/SummaryStyle.java"]:target, [id="f-org/krmdemo/badges/maven/SummaryStyle.java"] :target) [id="t-org/krmdemo/badges/maven/SummaryStyle.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/badges/maven/TestsMojo.java"]:target, [id="f-org/krmdemo/badges/maven/TestsMojo.java"] :target) [id="t-org/krmdemo/badges/maven/TestsMojo.java"] > summary { background: var(--sel); }

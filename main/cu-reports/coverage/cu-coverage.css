@@ -213,6 +213,7 @@ main:has([id="f-org/krmdemo/badges/BadgeEndpoints.java"]:target, [id="f-org/krmd
 main:has([id="f-org/krmdemo/badges/Badges.java"]:target, [id="f-org/krmdemo/badges/Badges.java"] :target) [id="t-org/krmdemo/badges/Badges.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/badges/Coverage.java"]:target, [id="f-org/krmdemo/badges/Coverage.java"] :target) [id="t-org/krmdemo/badges/Coverage.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/badges/TestSummary.java"]:target, [id="f-org/krmdemo/badges/TestSummary.java"] :target) [id="t-org/krmdemo/badges/TestSummary.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/badges/report/ConsoleSummary.java"]:target, [id="f-org/krmdemo/badges/report/ConsoleSummary.java"] :target) [id="t-org/krmdemo/badges/report/ConsoleSummary.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/badges/report/CoverageReport.java"]:target, [id="f-org/krmdemo/badges/report/CoverageReport.java"] :target) [id="t-org/krmdemo/badges/report/CoverageReport.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/badges/report/CoverageReportPage.java"]:target, [id="f-org/krmdemo/badges/report/CoverageReportPage.java"] :target) [id="t-org/krmdemo/badges/report/CoverageReportPage.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/badges/report/Reports.java"]:target, [id="f-org/krmdemo/badges/report/Reports.java"] :target) [id="t-org/krmdemo/badges/report/Reports.java"] > summary { background: var(--sel); }
