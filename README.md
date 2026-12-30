@@ -63,7 +63,7 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
   in HTML, or as an SVG picture for a README.
 - [**A command recorded, as the terminal showed it**](docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay):
   `cmd | th-tool record`, then an SVG, a PNG, a GIF for a mail, a page with a player, or `th-tool replay` in the
-  terminal; in the window of macOS, Windows or a Linux web console ([three real recordings](examples/th-tool/record)).
+  terminal; in the window of macOS, Windows or a Linux web console ([real recordings](examples/th-tool/record)).
 
   ![a Gradle build recorded by th-tool record, played back](examples/th-tool/record/gradle-build-play.svg)
 - [**Big letters for a wordmark**](docs/th-tool.md#big-letters-th-tool-banner): `th-tool banner --style wordmark '[( th-tool )]'`
@@ -81,7 +81,9 @@ Each item links to its example in **[examples/README.md](examples/README.md)**, 
 - [**Test and coverage reports for your project**](cu-reports-gradle-plugin/README.md): one HTML page each, no
   JavaScript, like [ours](https://krm-demo.github.io/core-utils/main/), from the XML your build already writes: the
   Gradle plugin `io.github.krm-demo.cu-reports` or the [Maven plugin](cu-reports-maven-plugin/README.md)
-  `cu-reports-maven-plugin` (from 21.49).
+  `cu-reports-maven-plugin` (from 21.49); the numbers on the console too, at the end of the build.
+
+  ![a real Gradle build with the plugin: the tests, the coverage and their summary at the end](examples/th-tool/record/summary-gradle-play.svg)
 - [**Tested on Ubuntu, Red Hat, macOS and Windows**](examples/README.md#tested-on-ubuntu-red-hat-macos-and-windows):
   [what th-tool sees on each system](https://krm-demo.github.io/core-utils/os-matrix/), renewed after every push.
 

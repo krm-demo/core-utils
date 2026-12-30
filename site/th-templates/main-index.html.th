@@ -194,7 +194,7 @@
       <div class="card demo" th:if="${files.exists(page.site + '/record/git-log.html')}">
         <h3><a href="record/gradle-build.html">th-tool record</a></h3>
         <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
-        <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/gradle-build.gif">a GIF</a></div>
+        <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/summary-gradle.html">the summary of cu-reports</a><a href="record/gradle-build.gif">a GIF</a></div>
       </div>
     </div>
   </section>

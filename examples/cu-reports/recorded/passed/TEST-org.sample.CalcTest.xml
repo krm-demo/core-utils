@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.sample.CalcTest" tests="5" skipped="2" failures="0" errors="0" timestamp="2026-12-30T04:41:17.988Z" hostname="localhost" time="0.035">
+  <properties/>
+  <testcase name="factorial()" classname="org.sample.CalcTest" time="0.021"/>
+  <testcase name="gcd()" classname="org.sample.CalcTest" time="0.001">
+    <skipped/>
+  </testcase>
+  <testcase name="adds()" classname="org.sample.CalcTest" time="0.002"/>
+  <testcase name="dividesAndRefusesZero()" classname="org.sample.CalcTest" time="0.001"/>
+  <testcase name="factorialOfTwenty()" classname="org.sample.CalcTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
