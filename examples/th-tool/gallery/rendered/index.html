@@ -108,7 +108,7 @@
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#chains">Chains</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -577,6 +577,47 @@ t = √2h/g</pre>
         pick(box.querySelector("button"));
       })();
     </script>
+  </details>
+
+  <!-- ============================================================ chains -->
+  <details class="sec" id="chains">
+    <summary><span><b>A hanging chain and bridges</b><span class="about">A rope, a chain, a
+      footbridge and a cable car, a suspension and a cable-stayed bridge, drawn from the span, the levels and the length</span></span>
+      <span class="thumbs"><img src="chain/rope.svg" alt=""><img src="chain/suspension.svg" alt=""></span></summary>
+    <div class="body">
+      <p>A chain hangs as the catenary <code>y = a·cosh(x/a)</code>: its weight is along its length. The cable of a
+         suspension bridge carries the deck, whose weight is along the span, and hangs as a parabola. A cable-stayed bridge
+         has no hanging cable at all: straight stays from the towers to the deck. Give the span, how much higher the right
+         end is (<code>rise</code>) and one of the length, the sag or <code>a</code>; every picture is one entry of
+         <code>pictures</code> in <code>vars/var-chain.json</code>:</p>
+      <pre><code>th-tool eval --output chain.svg &quot;cu.chain().span(100).length(130).svg()&quot;</code></pre>
+      <div class="cards">
+        <figure><img src="chain/rope.svg" alt="a rope over a gorge: {&quot;length&quot;: 130}, a catenary" loading="lazy">
+          <figcaption>a rope over a gorge: {&quot;length&quot;: 130}, a catenary</figcaption></figure>
+        <figure><img src="chain/chain.svg" alt="a chain, the right end 30 higher: {&quot;rise&quot;: 30, &quot;length&quot;: 140, &quot;look&quot;: &quot;chain&quot;}" loading="lazy">
+          <figcaption>a chain, the right end 30 higher: {&quot;rise&quot;: 30, &quot;length&quot;: 140, &quot;look&quot;: &quot;chain&quot;}</figcaption></figure>
+        <figure><img src="chain/links.svg" alt="eight straight links: {&quot;links&quot;: 8}; the slopes grow by w·l/H" loading="lazy">
+          <figcaption>eight straight links: {&quot;links&quot;: 8}; the slopes grow by w·l/H</figcaption></figure>
+        <figure><img src="chain/footbridge.svg" alt="a footbridge over a river, swaying: {&quot;look&quot;: &quot;footbridge&quot;, &quot;sway&quot;: true}" loading="lazy">
+          <figcaption>a footbridge over a river, swaying: {&quot;look&quot;: &quot;footbridge&quot;, &quot;sway&quot;: true}</figcaption></figure>
+        <figure><img src="chain/cable-car.svg" alt="a cable car over a valley; the cabins weigh nothing" loading="lazy">
+          <figcaption>a cable car over a valley; the cabins weigh nothing</figcaption></figure>
+        <figure><img src="chain/figure.svg" alt="the figure: the marks a, s, h, 45° and the parabola of the same sag, dashed" loading="lazy">
+          <figcaption>the figure: the marks a, s, h, 45° and the parabola of the same sag, dashed</figcaption></figure>
+        <figure><img src="chain/suspension.svg" alt="a suspension bridge: the weight is along the deck, so a parabola" loading="lazy">
+          <figcaption>a suspension bridge: the weight is along the deck, so a parabola</figcaption></figure>
+        <figure><img src="chain/fan.svg" alt="a cable-stayed bridge, the stays as a fan" loading="lazy">
+          <figcaption>a cable-stayed bridge, the stays as a fan</figcaption></figure>
+        <figure><img src="chain/harp.svg" alt="a cable-stayed bridge over a valley, the stays as a harp" loading="lazy">
+          <figcaption>a cable-stayed bridge over a valley, the stays as a harp</figcaption></figure>
+      </div>
+      <p>In Java, and in a template from the JSON:</p>
+      <pre><code>CuChain.chain().span(100).rise(30).length(140).look(&quot;chain&quot;).svg()</code></pre>
+      <pre><code>[(${cu.chainOf(chain.pictures.figure).svg()})]     {&quot;scene&quot;: &quot;none&quot;, &quot;length&quot;: 140, &quot;marks&quot;: true, &quot;parabola&quot;: true}</code></pre>
+      <p class="note">The readings: <code>a()</code>, <code>length()</code>, <code>sag()</code>, <code>lowest()</code> (it may
+         lie outside the span), <code>angles()</code> at the ends and <code>tension(x)</code>. The cabins and the planks are
+         drawn but weigh nothing. Light and dark, no JavaScript; the footbridge stands still with reduced motion.</p>
+    </div>
   </details>
 
   <!-- ============================================================ five steps -->

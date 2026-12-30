@@ -52,6 +52,7 @@ needed, no AWT and no fonts (PNG pictures are drawn without them).
 | a LaTeX formula as SVG, PNG, HTML, Markdown or plain text | `LaTeX` | `org.krmdemo.core.plot` |
 | a function written as text, like `x^2 - 2x - 3`, evaluated | `MathExpr` | `org.krmdemo.core.plot` |
 | a 3D surface z = f(x, y), a globe, convex bodies | `CuSurface`, `CuGlobe`, `CuSpace` | `org.krmdemo.core.plot` |
+| a hanging chain, a suspension or a cable-stayed bridge, with the readings of the catenary | `CuChain` | `org.krmdemo.core.plot` |
 | any object as JSON or YAML: text, colored terminal, HTML, SVG | `CuDump`, `DumpTheme` | `org.krmdemo.core.dump` |
 | what changed between two objects or JSON/YAML files | `CuReconcile` | `org.krmdemo.core.dump` |
 | colored terminal output (ANSI) as text, HTML or SVG | `CuAnsi` | `org.krmdemo.core.dump` |

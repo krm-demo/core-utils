@@ -40,6 +40,8 @@ class GalleryExampleTest {
             "globe/responsive.svg", "globe/atlas.svg", "globe/paper.svg", "globe/ink.svg",
             "tunnels/april.svg", "tunnels/march.svg", "tunnels/june.svg", "tunnels/september.svg", "tunnels/december.svg",
             "tunnels/cube.svg", "tunnels/tetrahedron.svg", "tunnels/octahedron.svg",
+            "chain/rope.svg", "chain/chain.svg", "chain/links.svg", "chain/footbridge.svg", "chain/cable-car.svg",
+            "chain/figure.svg", "chain/suspension.svg", "chain/fan.svg", "chain/harp.svg",
             "steps/parabola.svg", "steps/parabola-responsive.svg", "steps/parabola-crosshair.svg", "steps/parabola.json");
         for (String name : names) {
             assertThat(RENDERED.resolve(name)).exists();

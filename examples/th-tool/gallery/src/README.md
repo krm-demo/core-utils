@@ -213,6 +213,23 @@ corners of a cube, a tetrahedron and an octahedron:
 
 <img src="tunnels/cube.svg" width="32%" alt="A cube"> <img src="tunnels/tetrahedron.svg" width="32%" alt="A tetrahedron"> <img src="tunnels/octahedron.svg" width="32%" alt="An octahedron">
 
+## [(${chain.title})]
+
+A rope over a gorge hangs as the catenary `y = a·cosh(x/a)`; the cable of a suspension bridge, which carries the deck, as a
+parabola; a cable-stayed bridge has straight stays. `cu.chain()`, `cu.suspension()`, `cu.cableStayed()`, or `cu.chainOf(...)`
+with the entries of `pictures` in [`vars/var-chain.json`](../vars/var-chain.json):
+
+<img src="chain/rope.svg" width="49%" alt="A rope over a gorge"> <img src="chain/chain.svg" width="49%" alt="A chain, the right end higher">
+<img src="chain/links.svg" width="49%" alt="Eight straight links"> <img src="chain/footbridge.svg" width="49%" alt="A footbridge over a river">
+<img src="chain/cable-car.svg" width="49%" alt="A cable car over a valley"> <img src="chain/figure.svg" width="49%" alt="The marks a, s, h and 45 degrees, and the parabola">
+<img src="chain/suspension.svg" width="32%" alt="A suspension bridge"> <img src="chain/fan.svg" width="32%" alt="A cable-stayed bridge, a fan"> <img src="chain/harp.svg" width="32%" alt="A cable-stayed bridge, a harp">
+
+```shell
+[(${chain.code.cli})]
+```
+
+The cabins and the planks weigh nothing: the curve is that of the rope alone.
+
 ## [(${steps.title})]
 
 One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,

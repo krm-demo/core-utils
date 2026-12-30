@@ -11,6 +11,8 @@
  *       removed;</li>
  *   <li>{@link org.krmdemo.core.plot.CuGlobe} - the Earth as a globe: land, ocean and grid, solid or transparent, from
  *       a detailed picture to an icon;</li>
+ *   <li>{@link org.krmdemo.core.plot.CuChain} - a hanging chain, a suspension or a cable-stayed bridge, drawn from
+ *       its parameters over a gorge, a river or a valley, with the readings of the catenary and the parabola;</li>
  *   <li>{@link org.krmdemo.core.plot.CuSpace} - a body of glass in space, such as a cube, with lines inside, still or
  *       turning;</li>
  *   <li>{@link org.krmdemo.core.plot.LaTeX} - one formula, written once, for SVG, HTML, GitHub Markdown and plain
