@@ -266,13 +266,20 @@ window. An inline copy drops the `<script>` elements of a picture; the `<img>` s
 ## MCP: for desktop chat apps
 
 `th-tool mcp` is a small local [MCP](https://modelcontextprotocol.io) server over the standard input and output. A chat
-app that cannot run commands starts it and gets four tools that take data only: `draw_formula` (LaTeX to a picture),
+app that cannot run commands starts it and gets five tools that take data only: `draw_formula` (LaTeX to a picture),
 `draw_plot` (the JSON of `cu.plotOf` to a picture), `draw_chain` (the JSON of `cu.chainOf`: a hanging chain, a suspension
-or a cable-stayed bridge, with its readings) and `compare_data` (what changed between two JSON or YAML texts).
+or a cable-stayed bridge, with its readings), `draw_globe` (the JSON of `cu.globeOf`: the Earth with named places) and
+`compare_data` (what changed between two JSON or YAML texts).
 There is no `eval` and no template: a chat cannot run code on the machine through it. Pictures go back as PNG; with
-`--output-dir DIR` the SVG is saved there too and the answer names the file. `draw_chain` also returns the SVG text
-when the call asks for it with `"svg": true`. "Draw a chain of length 130 hanging between two posts 100 apart" is enough
-for the chat to call it with `{"chain": {"span": 100, "length": 130}}`.
+`--output-dir DIR` the SVG is saved there too and the answer names the file. `draw_chain` and `draw_globe` also return
+the SVG text when the call asks for it with `"svg": true`. "Draw a chain of length 130 hanging between two posts 100
+apart" is enough for the chat to call it with `{"chain": {"span": 100, "length": 130}}`.
+
+"Show Paris, Tokyo and New York on a globe" is enough for `draw_globe`: the chat knows the coordinates and sends
+`{"globe": {"places": [{"name": "Paris", "at": [48.86, 2.35]}, ...]}}`. Without `"center"` the globe is turned to the
+places; `"fromSun": "2026-12-30T18:00"` shows the day side at that time (UTC) instead, and the answer names the places on
+the far side. A turning globe is too big for a chat, so the answer gives the command that saves it:
+`th-tool eval --output globe.svg "cu.globe().center(81.3, -35.5).place('Paris', 48.86, 2.35)...spin()"`.
 
 | Where | Does `th-tool mcp` work there? |
 |---|---|
@@ -1453,12 +1460,13 @@ A small MCP server for desktop chat apps: draw formulas, plots and chains, compa
 Usage: th-tool mcp [OPTIONS]
 
 Runs a local MCP server (Model Context Protocol) over the standard input and output, for chat
-apps that start one, like the Claude and ChatGPT desktop apps. Its four tools take data only:
+apps that start one, like the Claude and ChatGPT desktop apps. Its five tools take data only:
 draw_formula (LaTeX to a picture), draw_plot (the JSON of cu.plotOf to a picture),
-draw_chain (the JSON of cu.chainOf: a hanging chain or a bridge) and compare_data
-(what changed between two JSON or YAML texts). No expressions and no templates: a chat cannot run
-code through it. Pictures go back as PNG; with --output-dir the SVG is saved too, and
-draw_chain returns the SVG text when asked ("svg": true). Nothing but MCP messages
+draw_chain (the JSON of cu.chainOf: a hanging chain or a bridge), draw_globe (the
+JSON of cu.globeOf: the Earth with places) and compare_data (what changed between two
+JSON or YAML texts). No expressions and no templates: a chat cannot run code through it. Pictures
+go back as PNG; with --output-dir the SVG is saved too, and draw_chain and draw_globe
+return the SVG text when asked ("svg": true). Nothing but MCP messages
 goes to the standard output; the log goes to its file.
 It ends when the input ends. The settings for the desktop apps: th-tool/README.md, MCP.
 
