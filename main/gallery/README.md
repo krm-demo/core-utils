@@ -256,7 +256,7 @@ th-tool eval --output build/saddle.png "cu.surface('(x^2 - y^2)/9').view(30, 35)
 A root in a terminal, with a real bar over everything under it, not only `√(...)`. The same LaTeX as the cards above,
 three more text forms next to the plain text (`cu.latex(f)` gives `t = √2h/g`):
 `.ansi()` lets the terminal draw the bar (SGR 53, even and solid), `.overline()` puts U+0305 COMBINING OVERLINE after
-every character under the root (one line to copy; the font draws the bar), `.twoLine()` draws it as a line of `‾`
+every character under the root (one line to copy; the font draws the bar), `.twoLine()` draws it as a line of `_`
 above (even in any font, in a chat too). The formulas of `radicals` in [`vars/var-gallery.json`](../vars/var-gallery.json),
 through [`src/radicals.svg`](../src/radicals.svg) (`cu.ansi(...)` draws the terminal):
 
@@ -266,11 +266,13 @@ The time of a fall from the height $h$ and the speed at its end, for the same $h
 from [`src/radicals.txt`](../src/radicals.txt)):
 
 ```text
-          ‾
+          _
 φ = (1 + √5)/2
-     ‾‾‾‾
+
+     ____
 t = √2h/g
-     ‾‾‾
+
+     ___
 v = √2gh
 
 h = 20 m, g = 9.81 m/s²: t = 2.02 s, v = 19.81 m/s
