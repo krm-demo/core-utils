@@ -294,6 +294,16 @@ class CuChainTest {
         assertThat(CuChain.chain().svg()).doesNotContain("@keyframes");
     }
 
+    /** every picture also as a PNG: SvgRaster draws lines and curves, no arcs (A); a mark drawn with one failed */
+    @Test
+    void everyPictureAsAPng() throws Exception {
+        for (CuChain c : everything()) {
+            byte[] png = c.png();
+            assertThat(javax.imageio.ImageIO.read(new ByteArrayInputStream(png))).as("%s", c).isNotNull();
+        }
+        assertThat(CuChain.chain().scene("none").length(140).marks().svg()).doesNotContainPattern("[0-9] A[0-9]");
+    }
+
     @Test
     void aPng() throws Exception {
         byte[] png = CuChain.chain().look("footbridge").scene("river").png();

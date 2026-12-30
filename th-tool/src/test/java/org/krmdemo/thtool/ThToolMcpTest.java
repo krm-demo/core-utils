@@ -153,7 +153,7 @@ class ThToolMcpTest {
     @Test
     void drawChain() throws Exception {
         McpServer server = new McpServer(dir.resolve("chains"), "1.0");
-        JsonNode result = server.call("draw_chain", json("{\"chain\": {\"span\": 100, \"length\": 130, \"look\": \"chain\"}}"));
+        JsonNode result = server.call("draw_chain", json("{\"chain\": {\"span\": 100, \"length\": 130, \"look\": \"chain\", \"marks\": true}}"));
         assertThat(result.get("isError").asBoolean()).as(text(result)).isFalse();
         assertThat(result.at("/content/0/mimeType").asString()).isEqualTo("image/png");
         assertThat(result.get("content").size()).as("no SVG text unless asked").isEqualTo(2);

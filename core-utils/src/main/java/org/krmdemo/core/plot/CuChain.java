@@ -1515,8 +1515,10 @@ public final class CuChain {
                 obstacle(px - t * 0.7071, py - t * 0.7071, px + t * 0.7071, py + t * 0.7071);
                 obstacle(px, py, px - t, py);
                 double r = 20;
-                lines.append(" M").append(n1(px - r)).append(' ').append(n1(py)).append(" A").append(n1(r)).append(' ')
-                    .append(n1(r)).append(" 0 0 1 ").append(n1(px - r * 0.7071)).append(' ').append(n1(py - r * 0.7071));
+                for (int i = 0; i <= 9; i++) {      // the arc of the angle as short lines: SvgRaster draws no arcs (A)
+                    double phi = Math.PI * (1 + 0.25 * i / 9);
+                    lines.append(i == 0 ? " M" : " L").append(n1(px + r * Math.cos(phi))).append(' ').append(n1(py + r * Math.sin(phi)));
+                }
                 obstacle(px - r, py, px - r * 0.7071, py - r * 0.7071);
                 sb.append("<circle class=\"dot\" cx=\"").append(n1(px)).append("\" cy=\"").append(n1(py)).append("\" r=\"3\"/>\n");
                 later.add(() -> label("45^\\circ", px - r - 4, py - 8, false));
