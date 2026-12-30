@@ -1,0 +1,2 @@
+<p>the first line is fine: [(${cu.splitWordsList('ab cd')})]</p>
+<b>[(${@java.util.Arrays@asList('ab')})]</b>

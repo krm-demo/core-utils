@@ -1,0 +1,2 @@
+CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).tropics()
+    .rollingTube().zeroMeridian("half", "solid", 0.0).spin(72, 12);     // a line and the cables, nothing painted

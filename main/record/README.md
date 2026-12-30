@@ -2,7 +2,7 @@
 
 Each `.cast` was recorded by `th-tool record` at the end of a real pipe on macOS (2026-12-08); the pictures and pages
 next to it are rendered from the `.cast` alone, and `RecordExampleTest` checks that they are exactly what th-tool
-renders today. The demo tests show them too (group 7 of the [demo report](https://krm-demo.github.io/core-utils/main/th-tool/demo/)).
+renders today. The demo tests show them too (group 7 of the [demo report](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo)).
 
 | Recording | Last screen | Played back (animated SVG) | GIF (for a mail or a chat) | Player page |
 |---|---|---|---|---|

@@ -1,0 +1,21 @@
+<svg id="cu-2878f98e" xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 480 480" role="img">
+<style>#cu-2878f98e{fill:#000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-opacity:1;stroke-dasharray:none;stroke-linecap:butt;stroke-linejoin:miter;color:#000;opacity:1}#cu-2878f98e *{fill:inherit;fill-opacity:inherit;fill-rule:inherit;stroke:inherit;stroke-width:inherit;stroke-opacity:inherit;stroke-dasharray:inherit;stroke-linecap:inherit;stroke-linejoin:inherit;color:inherit;}#cu-2878f98e .glass{stroke:none}#cu-2878f98e .g0{fill:#cbe3f6;fill-opacity:.22}#cu-2878f98e .g1{fill:#8fbfe6;fill-opacity:.26}#cu-2878f98e .g2{fill:#5b93c4;fill-opacity:.3}#cu-2878f98e .rib{fill:none;stroke:#3f739f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cu-2878f98e .hid{stroke-width:1.4;stroke-opacity:.6;stroke-dasharray:5 5}#cu-2878f98e .hatch{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-opacity:.95}#cu-2878f98e .deep{stroke-width:1;stroke-opacity:.5}#cu-2878f98e .tube{fill:none;stroke:#d1490b;stroke-linecap:round;stroke-linejoin:round}#cu-2878f98e .case{stroke:#fff}#cu-2878f98e .t0{stroke-width:2.8}#cu-2878f98e .t1{stroke-width:3.8}#cu-2878f98e .t2{stroke-width:4.8}#cu-2878f98e .c0{stroke-width:5}#cu-2878f98e .c1{stroke-width:6.2}#cu-2878f98e .c2{stroke-width:7.4}#cu-2878f98e .knot{fill:#fff;stroke:#d1490b;stroke-width:2.2}#cu-2878f98e .dot{fill:#12304a;stroke:#fff;stroke-width:1.5}#cu-2878f98e .pale{fill-opacity:.5}</style>
+<path class="glass g0" d="M413.4 384.6L303.1 296L303.1 54.1L413.4 142.7Z"/>
+<path class="glass g0" d="M66.6 337.3L66.6 95.4L303.1 54.1L303.1 296Z"/>
+<path class="glass g0" d="M176.9 425.9L413.4 384.6L303.1 296L66.6 337.3Z"/>
+<path class="rib hid" d="M413.4 384.6L303.1 296M303.1 296L303.1 54.1M303.1 296L66.6 337.3"/>
+<circle class="dot pale" cx="303.1" cy="296" r="5"/>
+<path class="tube case c1" d="M176.9 425.9L303.1 54.1"/>
+<path class="tube t1" d="M176.9 425.9L303.1 54.1"/>
+<path class="glass g1" d="M176.9 425.9L66.6 337.3L66.6 95.4L176.9 184Z"/>
+<path class="glass g2" d="M176.9 425.9L176.9 184L413.4 142.7L413.4 384.6Z"/>
+<path class="glass g0" d="M176.9 184L413.4 142.7L303.1 54.1L66.6 95.4Z"/>
+<path class="rib" d="M176.9 425.9L66.6 337.3M66.6 337.3L66.6 95.4M66.6 95.4L176.9 184M176.9 184L176.9 425.9M176.9 184L413.4 142.7M413.4 142.7L413.4 384.6M413.4 384.6L176.9 425.9M413.4 142.7L303.1 54.1M303.1 54.1L66.6 95.4"/>
+<circle class="dot" cx="176.9" cy="425.9" r="5"/>
+<circle class="dot" cx="66.6" cy="337.3" r="5"/>
+<circle class="dot" cx="66.6" cy="95.4" r="5"/>
+<circle class="dot" cx="176.9" cy="184" r="5"/>
+<circle class="dot" cx="413.4" cy="142.7" r="5"/>
+<circle class="dot" cx="413.4" cy="384.6" r="5"/>
+<circle class="dot" cx="303.1" cy="54.1" r="5"/>
+</svg>

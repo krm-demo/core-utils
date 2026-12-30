@@ -1,0 +1,1 @@
+CuSurface.surface("e^(-(x^2 + y^2)/2)").size(240, 180).svg();

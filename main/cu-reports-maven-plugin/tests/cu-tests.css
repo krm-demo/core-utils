@@ -77,3 +77,46 @@ figcaption, .cu-text > summary { font-size: .8em; color: var(--mute); }
   .cu-body { padding-left: 12px; } .cu-t.demo, .cu-t.pic, .cu-t.page { padding-left: 4px; }
 }
 footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
+/* regular (not demo) and the buttons of tags: slots t1 ... t8 */
+#cu-show-regular:checked ~ main label[for="cu-show-regular"],
+#cu-show-t1:checked ~ main label[for="cu-show-t1"],
+#cu-show-t2:checked ~ main label[for="cu-show-t2"],
+#cu-show-t3:checked ~ main label[for="cu-show-t3"],
+#cu-show-t4:checked ~ main label[for="cu-show-t4"],
+#cu-show-t5:checked ~ main label[for="cu-show-t5"],
+#cu-show-t6:checked ~ main label[for="cu-show-t6"],
+#cu-show-t7:checked ~ main label[for="cu-show-t7"],
+#cu-show-t8:checked ~ main label[for="cu-show-t8"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#cu-show-regular:focus-visible ~ main label[for="cu-show-regular"],
+#cu-show-t1:focus-visible ~ main label[for="cu-show-t1"],
+#cu-show-t2:focus-visible ~ main label[for="cu-show-t2"],
+#cu-show-t3:focus-visible ~ main label[for="cu-show-t3"],
+#cu-show-t4:focus-visible ~ main label[for="cu-show-t4"],
+#cu-show-t5:focus-visible ~ main label[for="cu-show-t5"],
+#cu-show-t6:focus-visible ~ main label[for="cu-show-t6"],
+#cu-show-t7:focus-visible ~ main label[for="cu-show-t7"],
+#cu-show-t8:focus-visible ~ main label[for="cu-show-t8"] { outline: 2px solid var(--link); }
+#cu-show-regular:checked ~ main .cu-t:not(.regular), #cu-show-regular:checked ~ main .cu-c:not(.has-regular),
+#cu-show-t1:checked ~ main .cu-t:not(.t1), #cu-show-t1:checked ~ main .cu-c:not(.has-t1),
+#cu-show-t2:checked ~ main .cu-t:not(.t2), #cu-show-t2:checked ~ main .cu-c:not(.has-t2),
+#cu-show-t3:checked ~ main .cu-t:not(.t3), #cu-show-t3:checked ~ main .cu-c:not(.has-t3),
+#cu-show-t4:checked ~ main .cu-t:not(.t4), #cu-show-t4:checked ~ main .cu-c:not(.has-t4),
+#cu-show-t5:checked ~ main .cu-t:not(.t5), #cu-show-t5:checked ~ main .cu-c:not(.has-t5),
+#cu-show-t6:checked ~ main .cu-t:not(.t6), #cu-show-t6:checked ~ main .cu-c:not(.has-t6),
+#cu-show-t7:checked ~ main .cu-t:not(.t7), #cu-show-t7:checked ~ main .cu-c:not(.has-t7),
+#cu-show-t8:checked ~ main .cu-t:not(.t8), #cu-show-t8:checked ~ main .cu-c:not(.has-t8) { display: none; }
+/* index.html#demo: the demo tests, while the button all is chosen (any other button wins) */
+.cu-target { position: absolute; top: 0; }
+#demo:target ~ #cu-show-all:checked ~ main .cu-t:not(.demo),
+#demo:target ~ #cu-show-all:checked ~ main .cu-c:not(.has-demo) { display: none; }
+#demo:target ~ #cu-show-all:checked ~ main label[for="cu-show-demo"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#demo:target ~ #cu-show-all:checked ~ main label[for="cu-show-all"] { background: none; color: inherit; border-color: var(--line); }
+/* the demo tests shown: their pictures too, without a click on each (the small first picture goes) */
+#cu-show-demo:checked ~ main details.cu-t.demo::details-content,
+#cu-show-demo:checked ~ main details.cu-c.has-demo::details-content,
+#demo:target ~ #cu-show-all:checked ~ main details.cu-t.demo::details-content,
+#demo:target ~ #cu-show-all:checked ~ main details.cu-c.has-demo::details-content { content-visibility: visible; display: block; }
+@supports selector(::details-content) {
+  #cu-show-demo:checked ~ main .cu-thumb, #demo:target ~ #cu-show-all:checked ~ main .cu-thumb { display: none; }
+}
+.cu-b-tag { font-style: italic; }

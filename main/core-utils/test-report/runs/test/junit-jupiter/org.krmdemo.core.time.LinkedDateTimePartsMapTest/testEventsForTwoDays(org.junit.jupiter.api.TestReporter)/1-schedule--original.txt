@@ -1,0 +1,7 @@
+|  1) 2025-10-15 (Wed) 07:40 | alarm-clock is ringing
+|  2) 2025-10-15 (Wed) 07:40 | wake up today!
+|  3) 2025-10-15 (Wed) 08:00 | breakfast
+|  4) 2025-10-15 (Wed) 12:25 | lunch
+|  5) 2025-10-15 (Wed) 18:45 | happy hours
+|  6) 2025-10-16 (Thu) 00:00 | midnight
+|  7) 2025-10-16 (Thu) 08:53 | wake up tomorrow !!!
