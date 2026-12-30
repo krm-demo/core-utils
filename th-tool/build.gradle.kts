@@ -234,7 +234,7 @@ tasks.named<Sync>("pages") {
 // /<version>/record/, /<version>/viewport/, /<version>/th-tool/demo/ (a redirect to its test report since #288;
 // release-internal.yml uploads it, pages.yml puts it there)
 tasks.register<Sync>("releasePages") {
-    description = "The gallery, the recordings, the viewport demo and the demo tests of a release, in build/release-pages"
+    description = "The gallery, the recordings, the viewport demo and the old address of the demo tests (a redirect) of a release, in build/release-pages"
     group = "documentation"
     from(headGallery) { into("gallery") }
     from(headRecord) { into("record") }

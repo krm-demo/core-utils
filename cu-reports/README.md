@@ -63,7 +63,11 @@ Options of `tests`:
 - `--demo-base HREF`: where the demo pages are, seen from the report (`http(s)` or relative): the entry `demo page` of a
   test becomes a link under it; without it a relative page stays text;
 - `--run-page NAME=HREF`: the run NAME has a page of its own; it is listed with its numbers, counted in the totals and
-  linked, and its tests are not repeated (may be given more than once).
+  linked, and its tests are not repeated (may be given more than once); for a run so big that it would bury the others;
+- `--tag-buttons TAG[=WORDS],...`: which JUnit tags get a button, in this order, with these words (`db=Database,slow`);
+  without it, a button for each tag the tests have, the most used first, at most 8; `demo=...` and `regular=...` change
+  the words of those buttons. The tags are only in the Open Test Reporting XML
+  ([any tag is a button](../docs/tests.md#any-tag-is-a-button)).
 
 `--summary`, for `tests` and `coverage`: the numbers of the page on the console as well (`ConsoleSummary`, which the
 Gradle and Maven plugins print too), in colors on a terminal, as plain text otherwise or with `NO_COLOR` or `CI` set.

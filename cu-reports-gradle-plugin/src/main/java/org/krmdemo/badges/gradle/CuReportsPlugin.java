@@ -68,6 +68,12 @@ public class CuReportsPlugin implements Plugin<Project> {
             if (openXml && !test.getSystemProperties().containsKey(OPEN_XML_ENABLED)) {
                 // JUnit's Open Test Reporting XML: the tags (buttons) and the published files (pictures) are only there
                 test.systemProperty(OPEN_XML_ENABLED, "true");
+                // what the tests print: in the JUnit XML anyway, in the Open Test Reporting XML only when JUnit captures it
+                for (String capture : java.util.List.of("junit.platform.output.capture.stdout", "junit.platform.output.capture.stderr")) {
+                    if (!test.getSystemProperties().containsKey(capture)) {
+                        test.systemProperty(capture, "true");
+                    }
+                }
                 if (!test.getSystemProperties().containsKey(OPEN_XML_DIR)) {
                     test.systemProperty(OPEN_XML_DIR, project.getLayout().getBuildDirectory()
                         .dir("test-results/open-xml/" + test.getName()).get().getAsFile().getPath());

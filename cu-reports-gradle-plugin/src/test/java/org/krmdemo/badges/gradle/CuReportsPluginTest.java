@@ -199,7 +199,6 @@ class CuReportsPluginTest {
         import org.junit.jupiter.api.Tag;
         import org.junit.jupiter.api.Test;
 
-        /** a test that needs the database: @DbTest instead of @Test, the tag cannot be mistyped */
         @Target(ElementType.METHOD)
         @Retention(RetentionPolicy.RUNTIME)
         @Tag("db")
@@ -241,6 +240,12 @@ class CuReportsPluginTest {
             .contains("<label for=\"cu-show-demo\">demo 1</label><label for=\"cu-show-regular\">regular 5</label>")
             .contains("title=\"the tests tagged db\">Database 2</label>").contains("title=\"the tests tagged slow\">slow 1</label>")
             .contains("<img src=\"../../test-results/open-xml/test/").contains("schema.svg");
+
+        // the README shows these snippets as they are tested here
+        String readme = Files.readString(Path.of("README.md")).replaceAll("(?m)^ +", "");
+        assertThat(readme).contains(TAG_BUTTONS.replaceAll("(?m)^ +", ""))
+            .contains(DB_TEST.substring(DB_TEST.indexOf("@Target")).replaceAll("(?m)^ +", ""))
+            .contains("@DbTest @Tag(\"slow\") void migratesAll() { }");
 
         // -Pcu-reports.openTestReporting=false: as before, the JUnit XML only (no tags, no pictures)
         BuildResult off = gradle("test", "--rerun-tasks", "-Pcu-reports.openTestReporting=false").build();
