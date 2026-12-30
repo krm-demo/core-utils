@@ -1185,6 +1185,7 @@ public final class CuAnsi {
         int fontSize = options.fontSize();
         boolean classes = theme.mode() == DumpTheme.Mode.CSS_CLASSES;
         int column = 0;
+        boolean afterRoot = false;                           // the span before ends with a √ that this one follows
         for (Span span : line) {
             Style style = span.style();
             Look look = look(style);
@@ -1231,11 +1232,40 @@ public final class CuAnsi {
             if (style.strike()) {
                 sb.append(line(x, y - fontSize * 0.3, w, fontSize, look, textClasses, classes));
             }
-            if (style.overline()) {                          // at the top of the cell, like the underline at its bottom
+            if (style.overline() && afterRoot) {             // the bar of a root: one sign with the √ before it
+                sb.append(rootBar(frame.x(column - 1), x + w, y, fontSize, look, textClasses, classes));
+            } else if (style.overline()) {                   // at the top of the cell, like the underline at its bottom
                 sb.append(line(x, y - fontSize * 0.9, w, fontSize, look, textClasses, classes));
             }
             column += span.length();
+            afterRoot = span.text().endsWith("\u221A");
         }
+    }
+
+    /**
+     * The bar of a root right after its √ (LaTeX.ansi(): {@code √ESC[53m…ESC[55m}), drawn as one sign with it: the
+     * rising stroke of the √ (DejaVu Sans Mono: its top edge from 0.441 to 0.504 em at 0.722 em over the baseline)
+     * goes on up to the bar, and the bar lies over the cells of the radicand at 0.784 to 0.840 em, clear of digits
+     * (0.729 em) and of tall letters (0.760 em). A terminal draws SGR 53 at the top of each cell, apart from the √;
+     * this picture is our own drawing (#280).
+     *
+     * @param rootX the left edge of the cell of the √
+     * @param end   the right edge of the radicand
+     */
+    private static String rootBar(double rootX, double end, double y, int fontSize, Look look, List<String> textClasses,
+                                  boolean classes) {
+        String paint = look.fg() != null ? " style=\"fill:" + look.fg() + "\""
+            : classes && !textClasses.isEmpty() ? " class=\"" + String.join(" ", textClasses) + "\"" : "";
+        double em = fontSize / 1000.0;
+        double tip = y - 722 * em;                          // the top of the √
+        double top = y - 840 * em;                          // the top of the bar
+        double bottom = y - 784 * em;
+        double slope = (441 - 242) / (722.0 - 96);         // dx per dy of the rising stroke of the √
+        double x0 = rootX + 441 * em;                       // the top edge of the √: from x0 to x1
+        double x1 = rootX + 504 * em;
+        double rise = 118 * em;                             // from the tip of the √ to the top of the bar
+        return String.format(Locale.ROOT, "<path d=\"M%.2f %.2f L%.2f %.2f L%.2f %.2f L%.2f %.2f L%.2f %.2f L%.2f %.2f Z\"%s/>",
+            x0, tip, x0 + rise * slope, top, end, top, end, bottom, x1 + (rise - 56 * em) * slope, bottom, x1, tip, paint);
     }
 
     private static String line(double x, double y, double w, int fontSize, Look look, List<String> textClasses,

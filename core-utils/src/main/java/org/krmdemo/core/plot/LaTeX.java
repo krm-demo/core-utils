@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  *   [(${ cu.latex(f.latex) })]                       plain Unicode text (x², α₁): alt texts, the terminal, th-tool eval
  *   [(${ cu.latex(f.latex).ansi() })]                for a terminal: the bar of a root drawn by the terminal (SGR 53)
  *   [(${ cu.latex(f.latex).overline() })]            one line to copy: the bar of a root as U+0305 (drawn by the font)
- *   [(${ cu.latex(f.latex).twoLine() })]             two lines: the bar of a root as a line of ‾ above, in any font
+ *   [(${ cu.latex(f.latex).twoLine() })]             two lines: the bar of a root as a line of _ above, in any font
  * </pre>
  * SVG and HTML come from one layout ({@link LaTeXLayout}: LaTeX's rules, Latin Modern glyphs as paths) and are identical
  * in every browser and viewer. Markdown on GitHub is drawn by GitHub's MathJax from the same LaTeX, in the same
@@ -157,10 +157,11 @@ public final class LaTeX {
     }
 
     /**
-     * The formula in two lines of text: a line of {@code ‾} (U+203E) over the radicand of every root, the formula
-     * below it, so the bar is even in any font, in a chat too:
+     * The formula in two lines of text: a line of {@code _} over the radicand of every root, the formula below it, so
+     * the bar is even in any font, in a chat too. The low line sits at the bottom of its line, right on top of the
+     * radicand, whatever the line height (an overline, U+203E, floated up to the line before on GitHub; #280):
      * <pre>
-     *          ‾‾‾‾‾‾‾‾
+     *          ________
      * x = (−b ± √b² − 4ac)/2a
      * </pre>
      * One bar line: an inner root is under the bar of the outer one, as in {@link #overline()}. The columns are

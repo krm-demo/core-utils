@@ -413,18 +413,18 @@ class ThToolDemoTest {
                 org.krmdemo.core.dump.CuAnsi.of(latex.ansi()).terminal("cu.latex(f).ansi()").svg());
             publishText(reporter, "5c-two-line--cu.latex(f).twoLine().txt", latex.twoLine() + "\n");
 
-            // the text forms show the same symbols as plain(), once the bars are taken away (U+0305, SGR, the ‾ line)
+            // the text forms show the same symbols as plain(), once the bars are taken away (U+0305, SGR, the _ line)
             // and the parentheses that plain() puts around a radicand
             for (String form : List.of(latex.overline(), latex.ansi(), latex.twoLine())) {
                 String symbols = form.replace("\u0305", "").replaceAll("\u001B\\[[0-9;]*m", "")
-                    .replaceAll("(?m)^[‾ ]*\n", "");
+                    .replaceAll("(?m)^[_ ]*\n", "");
                 assertThat(symbols.replaceAll("[()]", "")).isEqualTo(latex.plain().replaceAll("[()]", ""));
             }
             // a root has its bar in every new form, and the terminal picture of ansi() draws it
             if (latex.source().contains("\\sqrt")) {
                 assertThat(latex.overline()).contains("\u0305");
                 assertThat(latex.ansi()).contains("\u001B[53m", "\u001B[55m");
-                assertThat(latex.twoLine()).contains("‾\n");
+                assertThat(latex.twoLine()).contains("_\n");
                 assertThat(org.krmdemo.core.dump.CuAnsi.of(latex.ansi()).html()).contains("text-decoration:overline");
             }
 

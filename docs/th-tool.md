@@ -143,7 +143,7 @@ Write a formula once in LaTeX, and ask each output for its form, with the same c
 | `cu.text(s).bold().size(14).fit(140).paths(...)` | plain text in any language (no LaTeX in it), the same letters | core-utils |
 | `cu.latex(f).md()`, `.mdBlock()` | `$…$` and `$$…$$` for GitHub Markdown, colors `C0`…`C9` as `#hex` | GitHub's MathJax: the same symbols, colors and Computer Modern letters |
 | `cu.latex(f)` | plain Unicode text: `e^(iπ) + 1 = 0`, `x²`, `α₁` | alt texts, the terminal, `th-tool eval "cu.latex('x^2')"` |
-| `cu.latex(f).ansi()`, `.overline()`, `.twoLine()` | text with a real bar over a root: [below](#a-real-radical-in-the-terminal) | the terminal, the font, or a line of `‾` |
+| `cu.latex(f).ansi()`, `.overline()`, `.twoLine()` | text with a real bar over a root: [below](#a-real-radical-in-the-terminal) | the terminal, the font, or a line of `_` |
 
 For a formula that must look exactly the same in Markdown too, put the SVG in: `![formula](formula.svg)`.
 
@@ -157,13 +157,13 @@ of the same formula draw the bar over everything under the root:
 | `cu.latex(f)` (`plain()`) | `√(1 + x²)` | none | files, pipes, `<title>`, any font |
 | `.ansi()` | `√` `ESC[53m` `1 + x²` `ESC[55m` | drawn by the terminal at the top of the cells: even, solid | a terminal |
 | `.overline()` | `√1̅ ̅+̅ ̅x̅²̅`: U+0305 after every character under the root | drawn by the font: its height and gaps vary | one line of text to copy |
-| `.twoLine()` | a line of `‾` over the radicand, the formula below | a line of its own: even in any font | chats, files, any font |
+| `.twoLine()` | a line of `_` over the radicand, the formula below | a line of its own: even in any font | chats, files, any font |
 
 ```console
 $ th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").overline()'
 t = √2̅h̅/̅g̅
 $ th-tool eval 'cu.latex("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}").twoLine()'
-           ‾‾‾‾‾‾‾‾
+           ________
 x = (−b ± √b² − 4ac)/2a
 $ th-tool eval 'cu.latex("t = \\sqrt{\\frac{2h}{g}}").ansi()'
 ```
@@ -181,7 +181,7 @@ The [`ANSI page`](ansi-escape-sequences.md#lines-over-under-and-through-text) pu
 strike-through.
 
 - **Nested roots** are under one bar: the bar of `\sqrt{1 + \sqrt{x}}` covers the inner root (`√1̅ ̅+̅ ̅√̅x̅`, one
-  `53m … 55m`, one line of `‾`).
+  `53m … 55m`, one line of `_`).
 - **An index**: `\sqrt[3]{x}` is `∛x`, `\sqrt[4]{x}` is `∜x`, any other index a superscript before the sign (`⁵√x`),
   in every text form; the SVG puts the index in the crook of the sign, as LaTeX does.
 - **A fraction under a root** stays on one line: `\sqrt{\frac{2h}{g}}` is `√2̅h̅/̅g̅`.
@@ -193,7 +193,7 @@ superscripts, operators and spaces, Cyrillic) and `cat radicals-test-card.ansi.t
 ```text
 the mix
   √b̅²̅ ̅−̅ ̅4̅a̅c̅
-   ‾‾‾‾‾‾‾‾
+   ________
   √b² − 4ac
 ```
 

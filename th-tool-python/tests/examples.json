@@ -115,7 +115,7 @@
   "setup" : "",
   "args" : [ "eval", "cu.latex(\"x = \\\\frac{-b \\\\pm \\\\sqrt{b^2 - 4ac}}{2a}\").twoLine()" ],
   "python" : "import th_tool as th\nprint(th.run(\"eval\", 'cu.latex(\"x = \\\\\\\\frac{-b \\\\\\\\pm \\\\\\\\sqrt{b^2 - 4ac}}{2a}\").twoLine()').stdout, end=\"\")\n",
-  "output" : "           ‾‾‾‾‾‾‾‾\nx = (−b ± √b² − 4ac)/2a",
+  "output" : "           ________\nx = (−b ± √b² − 4ac)/2a",
   "check" : null,
   "file" : null
 }, {

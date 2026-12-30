@@ -876,11 +876,11 @@ process.stdout.write(runSync(["eval", 'cu.latex("e^{i\\\\pi} + 1 = 0")']).stdout
 
 </details>
 
-### 12. A root with a real bar: a line of ‾ above (.ansi() lets the terminal draw it, .overline() the font)
+### 12. A root with a real bar: a line of _ above (.ansi() lets the terminal draw it, .overline() the font)
 
 ```console
 $ th-tool eval 'cu.latex("x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}").twoLine()'
-           ‾‾‾‾‾‾‾‾
+           ________
 x = (−b ± √b² − 4ac)/2a
 ```
 

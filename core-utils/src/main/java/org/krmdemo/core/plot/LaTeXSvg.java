@@ -109,7 +109,7 @@ public final class LaTeXSvg {
         OVERLINE,
         /** {@code √ESC[53m1 + x²ESC[55m}: the terminal draws the bar (SGR 53); colors as 24-bit SGR */
         ANSI,
-        /** a line of {@code ‾} over the radicand, the formula below */
+        /** a line of {@code _} over the radicand, the formula below */
         TWO_LINE
     }
 
@@ -148,7 +148,7 @@ public final class LaTeXSvg {
                 continue;
             }
             formula.appendCodePoint(cp);
-            bar.append((under ? "\u203E" : " ").repeat(SvgText.cellWidth(cp)));
+            bar.append((under ? "_" : " ").repeat(SvgText.cellWidth(cp)));
         }
         return any ? bar.toString().stripTrailing() + "\n" + formula : formula.toString();
     }
