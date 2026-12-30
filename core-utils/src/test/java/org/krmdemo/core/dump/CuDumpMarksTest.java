@@ -137,5 +137,8 @@ class CuDumpMarksTest {
     void badJsonPathFailsAtOnce() {
         assertThatThrownBy(() -> CuDump.json(Map.of()).highlight("$.[unclosed"))
             .isInstanceOf(IllegalArgumentException.class).hasMessageStartingWith("not a JsonPath: $.[unclosed");
+        // the parser of JsonPath fails inside on "$[": its exception is not a message for people
+        assertThatThrownBy(() -> CuDump.json(Map.of("a", 1)).highlight("$["))
+            .isInstanceOf(IllegalArgumentException.class).hasMessage("not a JsonPath: $[");
     }
 }

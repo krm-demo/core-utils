@@ -82,8 +82,11 @@ final class DumpTree {
         Object paths;
         try {
             paths = JsonPath.using(JSON_PATH).parse(root).read(JsonPath.compile(jsonPath));
-        } catch (InvalidPathException ex) {
-            throw new IllegalArgumentException("not a JsonPath: " + jsonPath + " (" + ex.getMessage() + ")", ex);
+        } catch (InvalidPathException | IndexOutOfBoundsException ex) {
+            // the explanation of Jayway, but not an exception of its parser passed on as text (a path like "$[")
+            String why = ex instanceof InvalidPathException ? ex.getMessage() : null;
+            boolean internal = why == null || why.isBlank() || why.matches("(?s)[\\w.$]+(Exception|Error)\\b.*");
+            throw new IllegalArgumentException("not a JsonPath: " + jsonPath + (internal ? "" : " (" + why + ")"), ex);
         }
         Set<String> pointers = new LinkedHashSet<>();
         if (paths instanceof JsonNode array) {          // the JsonNode provider gives the list as a JSON array

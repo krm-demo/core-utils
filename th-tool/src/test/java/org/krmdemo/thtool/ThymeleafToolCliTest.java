@@ -892,6 +892,100 @@ class ThymeleafToolCliTest {
         return all;
     }
 
+    @Test
+    void moreRecordOptionsAndErrors() throws IOException {
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--font-size", "0")).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --font-size 0");
+        assertThat(runWithInput("x", "record", "--dir", tmp.toString(), "--cols", "5")).isEqualTo(2);
+        assertThat(err()).startsWith("error: record --cols 5: the width must be from 10 to 1000 columns\n");
+        // the recording cannot be written: its folder is a file
+        Path file = write(tmp.resolve("a-file"), "x");
+        assertThat(runWithInput("x\n", "record", "--dir", file.toString(), "--name", "r")).isEqualTo(1);
+        assertThat(err()).startsWith("error: record: ");
+        // --typed: lines appear one by one; the text output shows the lines as they are
+        Path txt = tmp.resolve("typed/t.txt");
+        assertThat(runWithInput(PASS_FAIL, "record", "--dir", tmp.resolve("typed").toString(), "--name", "t",
+            "--typed", "0.5", "--no-tee", "-o", txt.toString())).as(err()).isZero();
+        assertThat(Files.readString(txt)).isEqualTo("PASS 12\nFAIL 1\n");
+    }
+
+    @Test
+    void recordToTheClipboard() {
+        List<String> copied = new java.util.ArrayList<>();
+        ThToolClipboard.Runner realRunner = ThToolClipboard.runner;
+        java.util.function.Supplier<ThToolClipboard.Backend> realBackend = ThToolClipboard.backendOfThisSystem;
+        ThToolClipboard.backendOfThisSystem = () -> new ThToolClipboard.Linux("xclip");
+        ThToolClipboard.runner = (command, env, input, dir) -> copied.add(String.join(" ", command)
+            + " <- " + (input == null ? "" : new String(Files.readAllBytes(input), java.nio.charset.StandardCharsets.UTF_8)
+                .lines().findFirst().orElse("")));
+        try {
+            assertThat(runWithInput(PASS_FAIL, "record", "--dir", tmp.toString(), "--name", "c", "--no-tee",
+                "--clip", "--clip-as", "text")).as(err()).isZero();
+            assertThat(err()).contains("copied to the clipboard as text");
+            assertThat(runWithInput(PASS_FAIL, "record", "--dir", tmp.toString(), "--name", "p", "--no-tee", "--clip"))
+                .as(err()).isZero();
+            assertThat(err()).contains("copied to the clipboard as a PNG image");
+            assertThat(runWithInput(PASS_FAIL, "record", "--dir", tmp.toString(), "--name", "h", "--no-tee",
+                "--clip", "--clip-as", "html")).as(err()).isZero();
+            assertThat(copied).hasSize(3);
+            assertThat(copied.get(0)).isEqualTo("xclip -selection clipboard -t UTF8_STRING <- PASS 12");
+            assertThat(copied.get(1)).startsWith("xclip -selection clipboard -t image/png <- ");
+            assertThat(copied.get(2)).startsWith("xclip -selection clipboard -t text/html <- ");
+        } finally {
+            ThToolClipboard.runner = realRunner;
+            ThToolClipboard.backendOfThisSystem = realBackend;
+        }
+    }
+
+    @Test
+    void moreAnsiOptionsAndErrors() throws IOException {
+        assertThat(runWithInput(RED_FRAGMENT, "ansi", "--typed", "0")).isEqualTo(2);
+        assertThat(err()).startsWith("error: ansi --typed 0");
+        Path gif = tmp.resolve("red.gif");
+        assertThat(runWithInput(RED_FRAGMENT, "ansi", "--typed", "0.2", "-o", gif.toString())).as(err()).isZero();
+        assertThat(Files.readAllBytes(gif)).startsWith('G', 'I', 'F');
+        assertThat(err()).contains("wrote " + gif);
+        Path broken = write(tmp.resolve("broken.cast"), "{\"version\": 2, \"width\": 80, \"height\": 24}\n[1.0, \"o\"\n");
+        assertThat(run("ansi", broken.toString())).isEqualTo(1);
+        assertThat(err()).startsWith("error: ansi: " + broken + ": ").contains("asciicast");
+    }
+
+    @Test
+    void moreEvalOptionsAndErrors() {
+        assertThat(run("eval", "--clip", "-o", tmp.resolve("x.txt").toString(), "1")).isEqualTo(2);
+        assertThat(err()).startsWith("error: --clip and --output cannot be used together");
+        assertThat(run("eval", "-f", "text", "--only", "$.a", "#{'a': 1}")).isEqualTo(2);
+        assertThat(err()).startsWith("error: --only, --except and --highlight need --format json or yaml");
+        assertThat(run("eval", "-f", "json", "--only", "$[", "#{'a': 1}")).isEqualTo(2);
+        assertThat(err()).startsWith("error: not a JsonPath: $[\n").doesNotContain("Exception");
+        assertThat(run("eval", "-f", "json", "--highlight", "$.a", "#{'a': 1, 'b': 2}")).as(err()).isZero();
+        assertThat(out()).contains("\"a\": 1").contains("\"b\": 2");
+        assertThat(run("eval", "-f", "yaml-html", "#{'a': 1}")).as(err()).isZero();
+        assertThat(out()).startsWith("<!DOCTYPE html>").contains("<title>th-tool eval #{&#39;a&#39;: 1}</title>");
+        assertThat(run("eval", "-f", "json-svg", "#{'a': 1}")).as(err()).isZero();
+        assertThat(out()).startsWith("<svg").contains("$ th-tool eval #{&#39;a&#39;: 1}");
+        assertThat(run("eval", "--read-only", "kee", "1")).isEqualTo(2);
+        assertThat(err()).contains("'kee' is not a way to show read-only properties (did you mean 'key'?)");
+    }
+
+    @Test
+    void propertiesThatCannotBeRead() {
+        assertThat(ThToolData.read(ThToolData.Format.PROPERTIES, "b=2\na=1\n", "x"))
+            .isEqualTo(java.util.Map.of("a", "1", "b", "2"));
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> ThToolData.read(ThToolData.Format.PROPERTIES, "a=\\u00zz", "--var-file p=p.properties"))
+            .isInstanceOf(ThToolException.class)
+            .hasMessageStartingWith("--var-file p=p.properties: not a .properties file: ");
+        java.io.InputStream failing = new java.io.InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("disk on fire");
+            }
+        };
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ThToolData.read(ThToolData.Format.JSON, failing, "f.json"))
+            .isInstanceOf(ThToolException.class).hasMessage("f.json: cannot read: disk on fire");
+    }
+
     private int runWithInput(String input, String... args) {
         java.io.InputStream stdin = System.in;
         System.setIn(new java.io.ByteArrayInputStream(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
