@@ -8,13 +8,13 @@ import java.util.Map;
 
 /**
  * {@code db-tool}, a sibling of {@code th-tool}: runs SQL on any JDBC database and shows the result in the console,
- * as HTML and as SVG. This is its first step (#303): it builds, answers {@code --help} and {@code --version},
- * and has no commands yet. The plan is in #301.
+ * as HTML and as SVG. The plan and its steps are in #301; today it has the command {@code query} (#304).
  */
 @Command(name = "db-tool", mixinStandardHelpOptions = true, versionProvider = DbTool.Version.class,
+    subcommands = QueryCommand.class,
     description = {
         "Runs SQL on any JDBC database and shows the result in the console, as HTML and as SVG.",
-        "Not ready yet: the commands come with the next steps of https://github.com/krm-demo/core-utils/issues/301"
+        "Being built: the plan and its steps are in https://github.com/krm-demo/core-utils/issues/301"
     })
 public class DbTool implements Runnable {
 
@@ -34,7 +34,25 @@ public class DbTool implements Runnable {
      * @return the exit code: 0 when all went well, 2 for wrong options
      */
     static int execute(String... args) {
-        return new CommandLine(new DbTool()).execute(args);
+        return commandLine().execute(args);
+    }
+
+    /**
+     * @return the command line of db-tool, with the error handler that prints what went wrong and a hint,
+     *         never a stack trace
+     */
+    static CommandLine commandLine() {
+        CommandLine cmd = new CommandLine(new DbTool());
+        cmd.setExecutionExceptionHandler((ex, sub, parseResult) -> {
+            sub.getErr().println("db-tool: " + Errors.message(ex));
+            String hint = Errors.hint(ex);
+            if (hint != null) {
+                sub.getErr().println("hint: " + hint);
+            }
+            sub.getErr().flush();
+            return 1;
+        });
+        return cmd;
     }
 
     /**
