@@ -59,13 +59,14 @@
     text-align: left;
 }
 .krm-head *, .krm-head *::before, .krm-head *::after { box-sizing: border-box; }
-/* One row: the wordmark, then whatever the page puts after it (krm-demo.org puts its switchers there). A page lines
-   the header up with its own text by two variables: --krm-head-width (the width of its column, 72rem; none: the
-   whole window) and --krm-head-pad (the room on both sides, 1.25rem). */
+/* One row: the wordmark, then whatever the page puts after it (krm-demo.org puts its switchers there). The rows take
+   the whole window, with the same room on both sides on every page (#287): the wordmark and the row of pages start
+   at the same place everywhere, whatever the width of the page's own text, which stays centred under it. */
 .krm-head-row {
     display: flex; align-items: center; gap: 1.25rem;
-    max-width: var(--krm-head-width, 72rem); margin: 0 auto; padding: 0.7rem var(--krm-head-pad, 1.25rem);
+    max-width: none; margin: 0; padding: 0.7rem 1.25rem;
 }
+.krm-head-row:not(.krm-pages) { min-height: 3.5rem; }   /* the same height on every page, whatever follows the wordmark */
 /* :link too: a host page's "a:link, a:visited" (JavaDoc's) would otherwise win over a plain ".krm-head a" (#270) */
 .krm-head a, .krm-head a:link, .krm-head a:visited, .krm-head a:hover, .krm-head a:focus {
     color: inherit; background: none; border: 0; text-decoration: none; box-shadow: none;
@@ -120,7 +121,7 @@
      <nav class="krm-versions"><a href="...">public</a><a href="..." aria-current="page">main</a> ...</nav>        */
 .krm-versions {
     margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.15rem 0.85rem; min-width: 0;
-    font-size: 0.8rem; font-weight: 400; font-style: normal; line-height: 1.3;
+    font-size: 0.8rem; font-weight: 400; font-style: normal; line-height: 1.1;   /* two lines no higher than the wordmark (#287) */
 }
 .krm-versions + .krm-aside { margin-left: 0; }
 .krm-head .krm-versions a, .krm-head .krm-versions a:link, .krm-head .krm-versions a:visited { color: var(--krm-head-ink); opacity: 0.8; white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 0.2em; }
@@ -139,9 +140,10 @@
     color: var(--krm-head-ink); opacity: 0.85; white-space: nowrap;
 }
 .krm-head .krm-pages a:hover, .krm-head .krm-pages a:focus { opacity: 1; text-decoration: underline; text-underline-offset: 0.2em; }
+/* underlined, not a border: a row with a current page is as high as one without (#287) */
 .krm-pages [aria-current] {
     color: var(--krm-head-ink); font-weight: 700; white-space: nowrap;
-    border-bottom: 2px solid currentColor; padding-bottom: 1px;
+    text-decoration: underline 2px; text-underline-offset: 0.3em;
 }
 
 /* The stamp: when the page was made and what made it, small, in two lines at the right end of the row. The first line
@@ -168,6 +170,7 @@
 }
 @media (max-width: 40rem) {
     .krm-head-row { gap: 0.6rem; padding: 0.5rem 1rem; }
+    .krm-head-row:not(.krm-pages) { min-height: 2.75rem; }   /* as high with the two-line stamp as without (#287) */
     .krm-head-row.krm-pages { gap: 0.15rem 0.9rem; padding-top: 0; font-size: 0.82rem; }
     .krm-brand { font-size: min(1.45rem, 5.6vw); }
     .krm-section { display: none; }
