@@ -1,6 +1,7 @@
 package org.krmdemo.examples;
 
 import org.junit.jupiter.api.Test;
+import org.krmdemo.core.plot.CuChain;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.LaTeX;
 
@@ -68,5 +69,34 @@ class PicturesExamples extends SkillExample {
         assertThat(png).isNotEmpty();
         assertThat(md).startsWith("$");
         assertThat(out()).isEqualTo("e^(iπ) + 1 = 0\n");
+    }
+
+    @Test
+    void chain() throws Exception {
+        // region chain
+        // a chain over a gorge: the ends 100 apart, the right one 20 higher, 135 long
+        CuChain chain = CuChain.chain().span(100).rise(20).length(135)
+            .look("chain")          // rope (the default), chain, footbridge, bridge
+            .scene("gorge")         // gorge (the default), river, valley (a cable car), none
+            .marks()                // h (the sag), a, s and the point where the tangent is at 45°
+            .parabola();            // the parabola of the same sag, dashed
+        Path file = Files.createTempDirectory("chain").resolve("chain.svg");
+        Files.writeString(file, chain.svg());                      // light and dark, no JavaScript
+        System.out.printf(java.util.Locale.ROOT, "a = %.2f, sag = %.2f, lowest x = %.2f, tension at the left end = %.2f%n",
+            chain.a(), chain.sag(), chain.lowest()[0], chain.tension(0));
+        // endregion
+        assertThat(out()).isEqualTo("a = 36.91, sag = 39.85, lowest x = 44.49, tension at the left end = 67.13\n");
+        assertThat(Files.readString(file)).startsWith("<svg").contains("aria-label=\"45°\"");
+    }
+
+    @Test
+    void bridges() {
+        // region bridges
+        String suspension = CuChain.suspension().span(100).sag(11).svg();        // a parabola: H = w·d²/(8·sag)
+        String stayed = CuChain.cableStayed().stays("harp", 7).svg();           // straight stays: "fan" or "harp"
+        String fromMap = CuChain.chainOf(Map.of(                                 // the same keys as in JSON for th-tool
+            "kind", "chain", "span", 100, "length", 130, "scene", "valley", "cabins", 2)).svg();   // a cable car
+        // endregion
+        assertThat(List.of(suspension, stayed, fromMap)).allMatch(svg -> svg.startsWith("<svg"));
     }
 }

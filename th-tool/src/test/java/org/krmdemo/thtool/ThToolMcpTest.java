@@ -65,7 +65,7 @@ class ThToolMcpTest {
     @Test
     void smallOnPurpose() throws Exception {
         String tools = MAPPER.writeValueAsString(McpServer.tools());
-        assertThat(tools.length()).as("the three tools as JSON, about 4 characters a token: under 1,000 tokens")
+        assertThat(tools.length()).as("the four tools as JSON, about 4 characters a token: under 1,000 tokens")
             .isLessThan(4000);
         assertThat(McpServer.cut("x".repeat(10_000))).hasSizeLessThanOrEqualTo(McpServer.MAX_TEXT);
         assertThat(tools).doesNotContain("eval", "template");
@@ -73,7 +73,7 @@ class ThToolMcpTest {
 
     @Test
     void theHelpSaysWhatItDoes() {
-        assertThat(ThToolHelp.plainHelp("mcp")).contains("draw_formula", "draw_plot", "compare_data", "--output-dir");
+        assertThat(ThToolHelp.plainHelp("mcp")).contains("draw_formula", "draw_plot", "draw_chain", "compare_data", "--output-dir");
         assertThat(Files.exists(dir)).isTrue();
     }
 
@@ -91,7 +91,7 @@ class ThToolMcpTest {
         McpServer server = new McpServer(null, "1.2.3");
         JsonNode list = server.answer("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}");
         assertThat(list.at("/result/tools").findValuesAsString("name"))
-            .containsExactly("draw_formula", "draw_plot", "compare_data");
+            .containsExactly("draw_formula", "draw_plot", "draw_chain", "compare_data");
         JsonNode discover = server.answer("{\"jsonrpc\":\"2.0\",\"id\":\"d\",\"method\":\"server/discover\"}");
         assertThat(discover.get("id").asString()).isEqualTo("d");
         assertThat(discover.at("/result/supportedVersions").size()).isGreaterThan(1);
@@ -147,6 +147,33 @@ class ThToolMcpTest {
         JsonNode broken = server.call("draw_plot", json("{\"plot\": {\"functions\": [{\"f\": \"sin(\"}]}}"));
         assertThat(broken.get("isError").asBoolean()).as(text(broken)).isTrue();
         assertThat(text(broken)).isNotBlank();
+    }
+
+    /** a chain or a bridge from the JSON of cu.chainOf: a PNG, the readings, and the SVG when asked */
+    @Test
+    void drawChain() throws Exception {
+        McpServer server = new McpServer(dir.resolve("chains"), "1.0");
+        JsonNode result = server.call("draw_chain", json("{\"chain\": {\"span\": 100, \"length\": 130, \"look\": \"chain\"}}"));
+        assertThat(result.get("isError").asBoolean()).as(text(result)).isFalse();
+        assertThat(result.at("/content/0/mimeType").asString()).isEqualTo("image/png");
+        assertThat(result.get("content").size()).as("no SVG text unless asked").isEqualTo(2);
+        assertThat(text(result)).startsWith("Drew a hanging chain: ends 100 apart, level, length 130, sag 36.9, a = 38.8. "
+                + "The lowest point (50.00, -36.88), the angles at the ends 59.1° and 59.1°, the horizontal tension 38.84, at the ends 75.72 and 75.72")
+            .contains("The SVG is saved as ").contains("chain-");
+        JsonNode withSvg = new McpServer(null, "1.0").call("draw_chain",
+            json("{\"chain\": {\"kind\": \"suspension\", \"sag\": 11}, \"svg\": true}"));
+        assertThat(withSvg.get("content").size()).isEqualTo(3);
+        assertThat(withSvg.at("/content/1/text").asString()).startsWith("Drew a suspension bridge: ");
+        assertThat(withSvg.at("/content/2/resource/mimeType").asString()).isEqualTo("image/svg+xml");
+        assertThat(withSvg.at("/content/2/resource/uri").asString()).matches("th-tool://chain-[0-9a-f]{10}\\.svg");
+        assertThat(withSvg.at("/content/2/resource/text").asString()).startsWith("<svg").contains("class=\"tower\"");
+        JsonNode stayed = new McpServer(null, "1.0").call("draw_chain", json("{\"chain\": {\"kind\": \"stayed\", \"stays\": \"harp\"}}"));
+        assertThat(text(stayed)).isEqualTo("Drew a cable-stayed bridge: towers 100 apart, a harp of 6 stays.");
+        JsonNode tooShort = server.call("draw_chain", json("{\"chain\": {\"span\": 100, \"length\": 90}}"));
+        assertThat(tooShort.get("isError").asBoolean()).isTrue();
+        assertThat(text(tooShort)).isEqualTo("length(90): the ends are 100 apart, so the chain must be longer than that");
+        JsonNode notAnObject = server.call("draw_chain", json("{\"chain\": \"rope\"}"));
+        assertThat(text(notAnObject)).startsWith("chain is a JSON object");
     }
 
     /** two documents compared: lists matched by a key, fields ignored, lists in any order */

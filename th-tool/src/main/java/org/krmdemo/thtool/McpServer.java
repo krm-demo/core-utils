@@ -8,6 +8,7 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.krmdemo.core.dump.CuReconcile;
+import org.krmdemo.core.plot.CuChain;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.LaTeX;
 import tools.jackson.core.JacksonException;
@@ -144,16 +145,16 @@ final class McpServer {
     }
 
     private ObjectNode serverInfo() {
-        return JSON.objectNode().put("name", "th-tool").put("title", "th-tool: formulas, plots, data diffs")
+        return JSON.objectNode().put("name", "th-tool").put("title", "th-tool: formulas, plots, chains, data diffs")
             .put("version", version);
     }
 
-    static final String INSTRUCTIONS = "Draws LaTeX formulas and function plots as pictures, and compares two JSON or "
-        + "YAML texts. Data only: it runs no code.";
+    static final String INSTRUCTIONS = "Draws LaTeX formulas, function plots, hanging chains and bridges as pictures, "
+        + "and compares two JSON or YAML texts. Data only: it runs no code.";
 
     // ------------------------------------------------------------------------------------------------ the tools
 
-    /** @return the three tools with their descriptions and input schemas (kept short: they cost tokens in every chat) */
+    /** @return the four tools with their descriptions and input schemas (kept short: they cost tokens in every chat) */
     static ArrayNode tools() {
         ArrayNode tools = JSON.arrayNode();
         tools.add(tool("draw_formula", "Draw a formula",
@@ -176,6 +177,16 @@ final class McpServer {
         cmpProps.set("match_by", list("match list items by a key, not by position: \"$.users=id\""));
         cmpProps.set("ignore", list("JsonPaths not to compare, like \"$..updatedAt\""));
         cmpProps.set("unordered", list("JsonPaths of lists whose order does not matter, like \"$.tags\""));
+        ObjectNode chainProps = JSON.objectNode();
+        chainProps.set("chain", JSON.objectNode().put("type", "object").put("description",
+            "{\"span\": 100, \"rise\": 20, \"length\": 135}: the right end 20 higher; or \"sag\" or \"a\" instead of "
+                + "\"length\". \"kind\": chain (a catenary), suspension (a parabola) or stayed; \"look\": rope, chain, "
+                + "footbridge, bridge; \"scene\": gorge, river, valley, none; \"links\": 8, \"cabins\": 2, \"marks\": true "
+                + "(a, s, h, 45°), \"parabola\": true, \"stays\": \"harp\", \"size\": [640, 360]."));
+        chainProps.set("svg", JSON.objectNode().put("type", "boolean").put("description", "also return the SVG text"));
+        tools.add(tool("draw_chain", "Draw a chain or a bridge",
+            "Draw a hanging chain, a suspension or a cable-stayed bridge as a picture (PNG), with a, the length, the sag "
+                + "and the tension.", props(chainProps), "chain"));
         tools.add(tool("compare_data", "Compare data",
             "Say what was added, removed and changed between two JSON or YAML documents, compared as data: "
                 + "one change per line with its JsonPath.", props(cmpProps), "before", "after"));
@@ -219,6 +230,7 @@ final class McpServer {
             return switch (name) {
                 case "draw_formula" -> formula(required(arguments, "latex").asString());
                 case "draw_plot" -> plot(required(arguments, "plot"));
+                case "draw_chain" -> chain(required(arguments, "chain"), arguments.path("svg").asBoolean(false));
                 case "compare_data" -> compare(arguments);
                 default -> throw new IllegalArgumentException("no such tool: " + name);
             };
@@ -247,6 +259,35 @@ final class McpServer {
         CuPlot plot = CuPlot.plotOf(map).theme("light");
         String svg = plot.svg();
         return picture(plot.png(), svg, "plot", "the plot" + (spec.has("title") ? " " + spec.get("title").asString() : ""));
+    }
+
+    private ObjectNode chain(JsonNode spec, boolean withSvg) throws IOException {
+        if (!spec.isObject()) {
+            throw new IllegalArgumentException("chain is a JSON object, like {\"span\": 100, \"length\": 130}");
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> map = MAPPER.convertValue(spec, Map.class);
+        CuChain chain = CuChain.chainOf(map);
+        String svg = chain.svg();
+        String what = chain.toString();
+        if (!"stayed".equals(map.get("kind"))) {
+            double[] low = chain.lowest();
+            double[] angles = chain.angles();
+            what += String.format(java.util.Locale.ROOT, ". The lowest point (%.2f, %.2f), the angles at the ends %.1f° and %.1f°, "
+                + "the horizontal tension %.2f, at the ends %.2f and %.2f", low[0], low[1], angles[0], angles[1],
+                chain.horizontalTension(), chain.tension(0), chain.tension(span(map)));
+        }
+        ObjectNode result = picture(chain.png(), svg, "chain", what.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + what.substring(1));
+        if (withSvg) {
+            String hash = HexFormat.of().formatHex(sha256(svg)).substring(0, 10);
+            ((ArrayNode) result.get("content")).addObject().put("type", "resource").putObject("resource")
+                .put("uri", "th-tool://chain-" + hash + ".svg").put("mimeType", "image/svg+xml").put("text", svg);
+        }
+        return result;
+    }
+
+    private static double span(Map<String, Object> map) {
+        return map.get("span") instanceof Number n ? n.doubleValue() : 100;
     }
 
     private ObjectNode picture(byte[] png, String svg, String kind, String what) throws IOException {

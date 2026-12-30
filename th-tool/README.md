@@ -266,10 +266,13 @@ window. An inline copy drops the `<script>` elements of a picture; the `<img>` s
 ## MCP: for desktop chat apps
 
 `th-tool mcp` is a small local [MCP](https://modelcontextprotocol.io) server over the standard input and output. A chat
-app that cannot run commands starts it and gets three tools that take data only: `draw_formula` (LaTeX to a picture),
-`draw_plot` (the JSON of `cu.plotOf` to a picture) and `compare_data` (what changed between two JSON or YAML texts).
+app that cannot run commands starts it and gets four tools that take data only: `draw_formula` (LaTeX to a picture),
+`draw_plot` (the JSON of `cu.plotOf` to a picture), `draw_chain` (the JSON of `cu.chainOf`: a hanging chain, a suspension
+or a cable-stayed bridge, with its readings) and `compare_data` (what changed between two JSON or YAML texts).
 There is no `eval` and no template: a chat cannot run code on the machine through it. Pictures go back as PNG; with
-`--output-dir DIR` the SVG is saved there too and the answer names the file.
+`--output-dir DIR` the SVG is saved there too and the answer names the file. `draw_chain` also returns the SVG text
+when the call asks for it with `"svg": true`. "Draw a chain of length 130 hanging between two posts 100 apart" is enough
+for the chat to call it with `{"chain": {"span": 100, "length": 130}}`.
 
 | Where | Does `th-tool mcp` work there? |
 |---|---|
@@ -723,7 +726,8 @@ Commands:
   replay           Play a recording back in the terminal, with its timing
   banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
-  mcp              A small MCP server for desktop chat apps: draw formulas and plots, compare data
+  mcp              A small MCP server for desktop chat apps: draw formulas, plots and chains,
+                     compare data
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):
@@ -1444,16 +1448,18 @@ More: th-tool example --help-ex (help with 2 examples and their output)
 
 ```text
 $ th-tool mcp --help
-A small MCP server for desktop chat apps: draw formulas and plots, compare data
+A small MCP server for desktop chat apps: draw formulas, plots and chains, compare data
 
 Usage: th-tool mcp [OPTIONS]
 
 Runs a local MCP server (Model Context Protocol) over the standard input and output, for chat
-apps that start one, like the Claude and ChatGPT desktop apps. Its three tools take data only:
-draw_formula (LaTeX to a picture), draw_plot (the JSON of cu.plotOf to a picture) and
-compare_data (what changed between two JSON or YAML texts). No expressions and no templates:
-a chat cannot run code through it. Pictures go back as PNG; with --output-dir the SVG is
-saved too. Nothing but MCP messages goes to the standard output; the log goes to its file.
+apps that start one, like the Claude and ChatGPT desktop apps. Its four tools take data only:
+draw_formula (LaTeX to a picture), draw_plot (the JSON of cu.plotOf to a picture),
+draw_chain (the JSON of cu.chainOf: a hanging chain or a bridge) and compare_data
+(what changed between two JSON or YAML texts). No expressions and no templates: a chat cannot run
+code through it. Pictures go back as PNG; with --output-dir the SVG is saved too, and
+draw_chain returns the SVG text when asked ("svg": true). Nothing but MCP messages
+goes to the standard output; the log goes to its file.
 It ends when the input ends. The settings for the desktop apps: th-tool/README.md, MCP.
 
 Options:
@@ -1518,7 +1524,8 @@ Commands:
   replay           Play a recording back in the terminal, with its timing
   banner           Write a word in big letters (FIGlet fonts), in one color or a gradient
   example          Render a built-in example page: runtime-info, build-info, svg-viewport
-  mcp              A small MCP server for desktop chat apps: draw formulas and plots, compare data
+  mcp              A small MCP server for desktop chat apps: draw formulas, plots and chains,
+                     compare data
   help             Show the help of th-tool or of a command, like: th-tool help eval
 
 Options (before or after the command):

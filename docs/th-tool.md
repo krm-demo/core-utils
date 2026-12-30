@@ -269,7 +269,7 @@ bridge as a parabola (`H = w·d²/(8·sag)`), a cable-stayed bridge has straight
 `'footbridge'` or `'bridge'`, `.scene('gorge')`, `'river'`, `'valley'` (a cable car, `.cabins(2)`) or `'none'`; `.links(8)`
 draws straight links, `.marks()` the marks `a`, `s`, `h` and 45°, `.parabola()` the other curve of the same sag, `.sway()` a
 gentle sway. The readings: `.a()`, `.length()`, `.sag()`, `.lowest()`, `.angles()`, `.tension(x)`. The cabins and the planks
-weigh nothing. See [`HangingChain.java`](../examples/jbang/HangingChain.java):
+weigh nothing. Every method with an example: [chain.md](chain.md); see also [`HangingChain.java`](../examples/jbang/HangingChain.java):
 
 ![A chain over a gorge with the marks a, s, h and 45 degrees](../examples/jbang/hanging-chain.svg)
 

@@ -19,7 +19,8 @@ under `org.krmdemo.core`; write the import of each one. The variable `cu` exists
 expressions, not in Java code.
 
 - [Agent Skill for the Java library](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/SKILL.md): which class and which import for each task, examples that compile, pitfalls
-- [Pictures and formulas](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/pictures.md): `CuPlot`, `LaTeX` (`org.krmdemo.core.plot`)
+- [Pictures and formulas](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/pictures.md): `CuPlot`, `LaTeX`, `CuChain` (`org.krmdemo.core.plot`)
+- [A hanging chain and bridges](https://github.com/krm-demo/core-utils/blob/main/docs/chain.md): `CuChain`, `cu.chain()`, `cu.suspension()`, `cu.cableStayed()`, `cu.chainOf(...)`: the catenary, a suspension and a cable-stayed bridge as SVG, with the readings; the MCP tool `draw_chain`
 - [Dumps and diffs](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/dumps.md): `CuDump`, `CuReconcile`, `CuAnsi` (`org.krmdemo.core.dump`)
 - [JSON and files](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/json-files.md): `CuJson` (`org.krmdemo.core.json`), `CuFiles` (`org.krmdemo.core.io`)
 - [Collections and text](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/collections-text.md): `CuCollectors`, `CuStreams`, `CuStrings`, `CuBanner`
@@ -45,6 +46,7 @@ expressions, not in Java code.
 - [Gallery](https://krm-demo.github.io/core-utils/main/gallery/): plots and formulas from one JSON file, with their templates
 - [Gallery notebook](https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb): the gallery made from Python data with `import th_tool as th`, outputs saved, runnable in Colab
 - [SVG and the viewport](https://krm-demo.github.io/core-utils/main/viewport/): SVGs in resizable boxes, the live size and the breakpoints that match, and why
+- [Chains](https://krm-demo.github.io/core-utils/main/gallery/index.html#chains): a rope, a chain, a footbridge, a cable car, a suspension and a cable-stayed bridge, each from one JSON entry
 - [A plot in five steps](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps): one command line, a template, a responsive SVG (`responsive()`: five levels of detail, from a finer grid when big down to an icon), a coordinate cross (`crosshair()`), and both at once in a resizable frame
 - [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo): every picture next to the source that made it
 

@@ -48,7 +48,7 @@ class ThToolMcpClientTest {
             assertThat(init.capabilities().tools()).isNotNull();
 
             List<McpSchema.Tool> tools = client.listTools().tools();
-            assertThat(tools).extracting(McpSchema.Tool::name).containsExactly("draw_formula", "draw_plot", "compare_data");
+            assertThat(tools).extracting(McpSchema.Tool::name).containsExactly("draw_formula", "draw_plot", "draw_chain", "compare_data");
 
             McpSchema.CallToolResult formula = call(client, "draw_formula",
                 Map.of("latex", "\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}"));
@@ -64,6 +64,14 @@ class ThToolMcpClientTest {
                     "markIntercepts", true, "markExtrema", true)));
             assertThat(plot.isError()).isFalse();
             assertPng(plot.content().get(0));
+
+            McpSchema.CallToolResult chain = call(client, "draw_chain",
+                Map.of("chain", Map.of("span", 100, "length", 130), "svg", true));
+            assertThat(chain.isError()).isFalse();
+            assertPng(chain.content().get(0));
+            assertThat(((McpSchema.TextContent) chain.content().get(1)).text()).startsWith("Drew a hanging rope: ");
+            McpSchema.ResourceContents svgText = ((McpSchema.EmbeddedResource) chain.content().get(2)).resource();
+            assertThat(((McpSchema.TextResourceContents) svgText).text()).startsWith("<svg");
 
             McpSchema.CallToolResult diff = call(client, "compare_data", Map.of(
                 "before", "{\"users\": [{\"id\": 7, \"name\": \"Ann\"}, {\"id\": 8, \"name\": \"Bob\"}]}",
