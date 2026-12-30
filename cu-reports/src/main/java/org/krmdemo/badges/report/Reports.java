@@ -12,6 +12,8 @@ import java.util.List;
  * java org.krmdemo.badges.report.Reports tests OUT.html TITLE NAME=target/surefire-reports ...   (JUnit XML)
  * java org.krmdemo.badges.report.Reports coverage OUT.html TITLE jacoco.xml SOURCE_DIR ...
  * </pre>
+ * With {@code --summary} anywhere after TITLE, the numbers of the page are printed too ({@link ConsoleSummary}), in
+ * colors on a terminal, as plain text otherwise (and with {@code NO_COLOR} or in CI).
  * A run is an Open Test Reporting XML file, or JUnit XML: a {@code TEST-*.xml} file or a directory of them. A missing
  * file or directory of a run is left out (the task did not run).
  * <ul>
@@ -31,10 +33,14 @@ public final class Reports {
         if (args.length < 3) {
             throw new IllegalArgumentException(
                 "usage: Reports tests OUT.html TITLE [--expand] [--demo-base HREF] [--run-page NAME=HREF] NAME=XML ..."
-                    + " | coverage OUT.html TITLE JACOCO_XML SOURCE_DIR ...");
+                    + " | coverage OUT.html TITLE JACOCO_XML SOURCE_DIR ... (either with --summary: print the numbers)");
         }
         Path out = Path.of(args[1]);
         String title = args[2];
+        List<String> rest = new ArrayList<>(List.of(args).subList(3, args.length));
+        boolean summary = rest.remove("--summary");
+        args = java.util.stream.Stream.concat(List.of(args).subList(0, 3).stream(), rest.stream()).toArray(String[]::new);
+        ConsoleSummary.Style style = ConsoleSummary.Style.detect(System.getenv(), ConsoleSummary.terminal());
         switch (args[0]) {
             case "tests" -> {
                 boolean expand = false;
@@ -69,13 +75,20 @@ public final class Reports {
                     }
                 }
                 TestReportPage.write(title, runs, out, new TestReportPage.Options(expand, demoBase, runPages));
+                if (summary) {
+                    ConsoleSummary.tests(runs, style).forEach(System.out::println);
+                }
             }
             case "coverage" -> {
                 List<Path> sources = new ArrayList<>();
                 for (int i = 4; i < args.length; i++) {
                     sources.add(Path.of(args[i]));
                 }
-                CoverageReportPage.write(title, CoverageReport.read(Path.of(args[3])), sources, out);
+                CoverageReport report = CoverageReport.read(Path.of(args[3]));
+                CoverageReportPage.write(title, report, sources, out);
+                if (summary) {
+                    ConsoleSummary.coverage(report, ConsoleSummary.DEFAULT_FILES, style).forEach(System.out::println);
+                }
             }
             default -> throw new IllegalArgumentException("unknown report: " + args[0] + " (tests or coverage)");
         }

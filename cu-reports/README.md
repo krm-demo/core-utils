@@ -65,6 +65,9 @@ Options of `tests`:
 - `--run-page NAME=HREF`: the run NAME has a page of its own; it is listed with its numbers, counted in the totals and
   linked, and its tests are not repeated (may be given more than once).
 
+`--summary`, for `tests` and `coverage`: the numbers of the page on the console as well (`ConsoleSummary`, which the
+Gradle and Maven plugins print too), in colors on a terminal, as plain text otherwise or with `NO_COLOR` or `CI` set.
+
 `BadgeEndpoints` writes `demo.json` only when it gets Open Test Reporting XML files or directories (searched for
 `open-test-report*.xml`): the JUnit XML has no tags.
 

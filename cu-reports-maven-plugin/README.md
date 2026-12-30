@@ -54,7 +54,29 @@ or let the build go on with `mvn verify -Dmaven.test.failure.ignore=true`.
 | `cu-reports.surefireReports`, `cu-reports.failsafeReports`, `cu-reports.jacocoXml` | the directories and file above |
 | `cu-reports.openTestReports` | `target/open-test-report`: JUnit's Open Test Reporting XML, below |
 | `cu-reports.testsOutput`, `cu-reports.coverageOutput` | the pages above |
+| `cu-reports.summary` | `true`: the numbers on the console, below |
+| `cu-reports.summaryFiles` | `5`: the files with the most missed lines under the coverage; `0`: only the totals |
 | `cu-reports.skip` | `false` |
+
+**On the console**, above the link to each page, the numbers of the page: the tests, with every failed one named,
+and the coverage of lines with a bar and the files that miss the most lines (th-tool itself; Maven puts `[INFO]` in
+front of each line):
+
+```text
+Tests: 231 passed, 0 failed, 3 skipped (234 in 2 runs)
+Coverage: 88.8 % of lines [#################---] medium, 3016 of 3395
+  instructions 87.9 %, branches 79.9 %
+  the most missed lines:
+    67 missed   60.1 %  org/krmdemo/thtool/McpServer.java
+    44 missed   81.5 %  org/krmdemo/thtool/ThToolClipboard.java
+    34 missed   86.9 %  org/krmdemo/thtool/ThToolErrors.java
+    32 missed   78.0 %  org/krmdemo/thtool/ThymeleafToolRecord.java
+    17 missed   88.6 %  org/krmdemo/thtool/ThymeleafToolEval.java
+```
+
+The numbers are those of the pages, rounded down the same way (99.96 % reads 99.9). With `--batch-mode` (`-B`), with
+`NO_COLOR` or `CI` set, or without a terminal it is plain ASCII text, which says the same as the colors;
+`-Dstyle.color=always` or `never` decides it as for the rest of Maven. No line is longer than 100 characters.
 
 **The pictures and files that the tests published** (`TestReporter.publishFile`) are not in the JUnit XML of
 Surefire. JUnit writes them into its Open Test Reporting XML; let Surefire (and Failsafe, with another folder) write it

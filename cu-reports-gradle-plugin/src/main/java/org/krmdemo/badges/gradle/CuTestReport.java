@@ -13,6 +13,7 @@ import org.gradle.api.tasks.PathSensitive;
 import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 import org.gradle.work.DisableCachingByDefault;
+import org.krmdemo.badges.report.ConsoleSummary;
 import org.krmdemo.badges.report.TestReportPage;
 import org.krmdemo.badges.report.TestRun;
 
@@ -69,6 +70,17 @@ public abstract class CuTestReport extends DefaultTask {
     @PathSensitive(PathSensitivity.RELATIVE)
     public abstract ConfigurableFileCollection getRunFiles();
 
+    /** @return whether the totals are printed on the console above the link to the page (default: yes) */
+    @Input
+    public abstract Property<Boolean> getSummary();
+
+    /**
+     * @return whether the summary has colors: the plugin sets it from {@code --console} ({@code plain}: none) and the
+     *         environment ({@code NO_COLOR}, {@code CI}, {@code TERM=dumb}: none)
+     */
+    @Internal
+    public abstract Property<Boolean> getSummaryColors();
+
     /** @return the page */
     @OutputFile
     public abstract RegularFileProperty getOutputFile();
@@ -90,6 +102,13 @@ public abstract class CuTestReport extends DefaultTask {
         Path out = getOutputFile().get().getAsFile().toPath();
         TestReportPage.write(getTitle().get(), runs, out,
             new TestReportPage.Options(getExpand().get(), getDemoBase().get(), getRunPages().get()));
+        if (getSummary().get()) {
+            ConsoleSummary.tests(runs, style(getSummaryColors().get())).forEach(getLogger()::lifecycle);
+        }
         getLogger().lifecycle("The test report: {}", out.toUri());
+    }
+
+    static ConsoleSummary.Style style(boolean colors) {
+        return colors ? ConsoleSummary.Style.COLOR : ConsoleSummary.Style.PLAIN;
     }
 }

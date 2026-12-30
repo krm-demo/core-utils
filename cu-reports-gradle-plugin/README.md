@@ -31,6 +31,31 @@ Nothing else to configure. The plugin reads the XML that the build writes anyway
 ./gradlew test jacocoTestReport     # ... and The coverage report: file:///.../build/reports/cu-coverage/index.html
 ```
 
+**On the console**, above the link to each page, the numbers of the page: the tests, with every failed one named,
+and the coverage of lines with a bar and the files that miss the most lines (th-tool itself, as plain text):
+
+```text
+Tests: 231 passed, 0 failed, 3 skipped (234 in 2 runs)
+Coverage: 88.8 % of lines [#################---] medium, 3016 of 3395
+  instructions 87.9 %, branches 79.9 %
+  the most missed lines:
+    67 missed   60.1 %  org/krmdemo/thtool/McpServer.java
+    44 missed   81.5 %  org/krmdemo/thtool/ThToolClipboard.java
+    34 missed   86.9 %  org/krmdemo/thtool/ThToolErrors.java
+    32 missed   78.0 %  org/krmdemo/thtool/ThymeleafToolRecord.java
+    17 missed   88.6 %  org/krmdemo/thtool/ThymeleafToolEval.java
+```
+
+The numbers are those of the pages, rounded down the same way (99.96 % reads 99.9). Colors (the counts, the percent
+and the bar in the colors of the coverage badges) come with `--console=rich` or `verbose`, and with the default `auto`
+unless `NO_COLOR` or `CI` is set or `TERM` is `dumb`; `--console=plain` gives plain ASCII text, which says the same.
+No line is longer than 100 characters. Switched off, or with another number of files:
+
+```kotlin
+tasks.cuTestReport { summary = false }
+tasks.cuCoverageReport { summaryFiles = 10 }      // 5 by default, 0: only the totals
+```
+
 Neither task runs the tests: they show what the last run left. Both work with the configuration cache and are
 up to date when nothing changed.
 

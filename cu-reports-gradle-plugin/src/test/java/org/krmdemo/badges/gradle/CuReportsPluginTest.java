@@ -122,6 +122,27 @@ class CuReportsPluginTest {
     }
 
     @Test
+    void theSummaryOnTheConsole() throws IOException {
+        project(true, true);
+        String plain = gradle("test", "jacocoTestReport", "--continue", "--console=plain").buildAndFail().getOutput();
+        assertThat(plain).contains("""
+            Tests: 1 passed, 1 failed, 1 skipped (3 in 1 run)
+              failed: test  CalcTest > divides()
+            The test report: file:""").doesNotContain("\u001b[");
+        assertThat(plain).containsPattern("Coverage: \\d+\\.\\d % of lines \\[#*-*\\] \\w+, \\d+ of \\d+\n");
+
+        String rich = gradle("cuTestReport", "--rerun", "--console=rich").build().getOutput();
+        assertThat(rich).contains("\u001b[1;31m1 failed\u001b[0m");
+
+        write("build.gradle.kts", Files.readString(projectDir.resolve("build.gradle.kts")) + """
+            tasks.cuTestReport { summary = false }
+            tasks.cuCoverageReport { summaryFiles = 0 }
+            """);
+        String off = gradle("cuTestReport", "cuCoverageReport", "--rerun-tasks", "--console=plain").build().getOutput();
+        assertThat(off).doesNotContain("Tests: ").contains("Coverage: ").doesNotContain("the most missed lines");
+    }
+
+    @Test
     void theTitleCanBeChangedAndNoTestsGiveAnEmptyPage() throws IOException {
         project(true, false);
         write("build.gradle.kts", Files.readString(projectDir.resolve("build.gradle.kts")) + """

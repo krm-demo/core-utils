@@ -179,6 +179,61 @@ class ReportsMojoTest {
             .contains("<title>calc coverage</title>", "Calc.java");
     }
 
+    /** the lines that a goal logs at the level info */
+    static final class Captured extends org.apache.maven.plugin.logging.SystemStreamLog {
+        final List<String> lines = new java.util.ArrayList<>();
+
+        @Override
+        public void info(CharSequence content) {
+            lines.add(content.toString());
+        }
+    }
+
+    @Test
+    void theSummaryAboveTheLink() throws IOException {
+        write("target/surefire-reports/TEST-org.sample.CalcTest.xml", SUREFIRE_XML);
+        write("target/site/jacoco/jacoco.xml", JACOCO_XML);
+        write("src/main/java/org/sample/Calc.java", CALC_JAVA);
+        TestsMojo tests = tests();
+        tests.interactive = false;                      // -B: plain text
+        Captured log = new Captured();
+        tests.setLog(log);
+        tests.execute();
+        assertThat(log.lines).hasSize(4);
+        assertThat(log.lines.getFirst()).isEqualTo("Tests: 1 passed, 2 failed, 1 skipped (4 in 1 run)");
+        assertThat(log.lines.get(1)).startsWith("  failed: test  CalcTest > ");
+        assertThat(log.lines.getLast()).startsWith("The test report: file:");
+
+        CoverageMojo coverage = coverage();
+        coverage.styleColor = "always";                 // Maven's -Dstyle.color=always wins over -B
+        coverage.interactive = false;
+        log = new Captured();
+        coverage.setLog(log);
+        coverage.execute();
+        assertThat(log.lines.getFirst()).startsWith("Coverage: \u001b[").contains(" of lines ");
+        assertThat(log.lines.getLast()).startsWith("The coverage report: file:");
+
+        tests.summary = false;
+        coverage.summary = false;
+        Captured quiet = new Captured();
+        tests.setLog(quiet);
+        coverage.setLog(quiet);
+        tests.execute();
+        coverage.execute();
+        assertThat(quiet.lines).hasSize(2).allSatisfy(l -> assertThat(l).startsWith("The "));
+    }
+
+    @Test
+    void theStyleInMaven() {
+        java.util.Map<String, String> env = java.util.Map.of();
+        assertThat(SummaryStyle.of("always", false, env, false)).isEqualTo(org.krmdemo.badges.report.ConsoleSummary.Style.COLOR);
+        assertThat(SummaryStyle.of("never", true, env, true)).isEqualTo(org.krmdemo.badges.report.ConsoleSummary.Style.PLAIN);
+        assertThat(SummaryStyle.of("auto", false, env, true)).as("-B").isEqualTo(org.krmdemo.badges.report.ConsoleSummary.Style.PLAIN);
+        assertThat(SummaryStyle.of("auto", true, env, true)).isEqualTo(org.krmdemo.badges.report.ConsoleSummary.Style.COLOR);
+        assertThat(SummaryStyle.of(null, true, java.util.Map.of("NO_COLOR", "1"), true))
+            .isEqualTo(org.krmdemo.badges.report.ConsoleSummary.Style.PLAIN);
+    }
+
     @Test
     void skip() throws IOException {
         write("target/surefire-reports/TEST-org.sample.CalcTest.xml", SUREFIRE_XML);

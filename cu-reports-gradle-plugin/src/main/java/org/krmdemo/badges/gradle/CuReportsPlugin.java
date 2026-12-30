@@ -6,6 +6,7 @@ import org.gradle.api.plugins.JavaPluginExtension;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.testing.jacoco.tasks.JacocoReport;
+import org.krmdemo.badges.report.ConsoleSummary;
 
 /**
  * The plugin {@code io.github.krm-demo.cu-reports}: the test and coverage reports of a project as single HTML pages
@@ -33,6 +34,7 @@ public class CuReportsPlugin implements Plugin<Project> {
 
     @Override
     public void apply(Project project) {
+        org.gradle.api.provider.Provider<Boolean> colors = summaryColors(project);
         TaskProvider<CuTestReport> tests = project.getTasks().register(TEST_REPORT, CuTestReport.class, task -> {
             task.setGroup("verification");
             task.setDescription("The tests of all Test tasks as one HTML page without JavaScript: build/reports/cu-tests/index.html");
@@ -40,6 +42,8 @@ public class CuReportsPlugin implements Plugin<Project> {
             task.getExpand().convention(false);
             task.getDemoBase().convention("");
             task.getRunPages().convention(java.util.Map.of());
+            task.getSummary().convention(true);
+            task.getSummaryColors().convention(colors);
             task.getOutputFile().convention(project.getLayout().getBuildDirectory().file("reports/cu-tests/index.html"));
             // the runs: every test task of the project, "test" first, then the others by name
             project.getTasks().withType(Test.class).stream()
@@ -65,6 +69,9 @@ public class CuReportsPlugin implements Plugin<Project> {
                 task.setGroup("verification");
                 task.setDescription("The JaCoCo coverage with every source as one HTML page without JavaScript: build/reports/cu-coverage/index.html");
                 task.getTitle().convention(project.getName() + " coverage");
+                task.getSummary().convention(true);
+                task.getSummaryColors().convention(colors);
+                task.getSummaryFiles().convention(org.krmdemo.badges.report.ConsoleSummary.DEFAULT_FILES);
                 task.getOutputFile().convention(project.getLayout().getBuildDirectory().file("reports/cu-coverage/index.html"));
                 JacocoReport report = project.getTasks().withType(JacocoReport.class).findByName(JACOCO_REPORT);
                 if (report != null) {
@@ -93,6 +100,25 @@ public class CuReportsPlugin implements Plugin<Project> {
     static java.io.File openXmlDir(Test test, java.io.File fallback) {
         Object dir = test.getSystemProperties().get("junit.platform.reporting.output.dir");
         return dir == null || dir.toString().isBlank() ? fallback : test.getProject().file(dir.toString());
+    }
+
+    /**
+     * @param project the project
+     * @return whether the console summaries have colors: never with {@code --console=plain}, always with
+     *         {@code rich} or {@code verbose} unless {@code NO_COLOR} is set, and with {@code auto} (the default) unless
+     *         {@code NO_COLOR}, {@code CI} or {@code TERM=dumb} says otherwise ({@link ConsoleSummary.Style#detect})
+     */
+    static org.gradle.api.provider.Provider<Boolean> summaryColors(Project project) {
+        // by name: Colored is newer than the oldest Gradle the plugin supports
+        String console = project.getGradle().getStartParameter().getConsoleOutput().name();
+        org.gradle.api.provider.ProviderFactory providers = project.getProviders();
+        java.util.function.Function<String, String> env = name -> providers.environmentVariable(name).getOrElse("");
+        return providers.provider(() -> switch (console) {
+            case "Plain" -> false;
+            case "Rich", "Verbose", "Colored" -> env.apply("NO_COLOR").isEmpty();
+            default -> ConsoleSummary.Style.detect(java.util.Map.of("NO_COLOR", env.apply("NO_COLOR"),
+                "CI", env.apply("CI"), "TERM", env.apply("TERM")), true) == ConsoleSummary.Style.COLOR;
+        });
     }
 
     /** the report task of the plugin {@code jacoco} for the task {@code test} */

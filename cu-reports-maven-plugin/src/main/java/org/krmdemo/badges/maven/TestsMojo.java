@@ -4,6 +4,7 @@ import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
+import org.krmdemo.badges.report.ConsoleSummary;
 import org.krmdemo.badges.report.TestReportPage;
 import org.krmdemo.badges.report.TestRun;
 
@@ -73,6 +74,18 @@ public class TestsMojo extends AbstractMojo {
     @Parameter(property = "cu-reports.testsOutput", defaultValue = "${project.build.directory}/reports/cu-tests/index.html")
     File output;
 
+    /** print the totals on the console, above the link to the page */
+    @Parameter(property = "cu-reports.summary", defaultValue = "true")
+    boolean summary = true;
+
+    /** Maven's own switch of colors: {@code always}, {@code never} or {@code auto} */
+    @Parameter(property = "style.color", defaultValue = "auto")
+    String styleColor = "auto";
+
+    /** false with {@code -B} (batch mode): then the summary is plain text */
+    @Parameter(defaultValue = "${settings.interactiveMode}", readonly = true)
+    boolean interactive = true;
+
     /** skip this goal */
     @Parameter(property = "cu-reports.skip", defaultValue = "false")
     boolean skip;
@@ -99,6 +112,9 @@ public class TestsMojo extends AbstractMojo {
             return;
         }
         TestReportPage.write(title, runs, output.toPath(), new TestReportPage.Options(expand, demoBase, runPages));
+        if (summary) {
+            ConsoleSummary.tests(runs, SummaryStyle.of(styleColor, interactive)).forEach(getLog()::info);
+        }
         getLog().info("The test report: " + output.toPath().toUri());
     }
 

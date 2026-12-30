@@ -117,6 +117,26 @@ class ReportsTest {
     }
 
     @Test
+    void theSummaryOnTheConsole() throws IOException {
+        Path xml = Files.writeString(dir.resolve("jacoco.xml"), JACOCO_XML);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        java.io.PrintStream old = System.out;
+        System.setOut(new java.io.PrintStream(out, true, StandardCharsets.UTF_8));
+        try {
+            Reports.main("tests", dir.resolve("t/index.html").toString(), "calc tests", "--summary", "test=" + openXml());
+            Reports.main("coverage", dir.resolve("c/index.html").toString(), "calc coverage", xml.toString(), "--summary");
+            Reports.main("coverage", dir.resolve("c/index.html").toString(), "calc coverage", xml.toString());
+        } finally {
+            System.setOut(old);
+        }
+        String text = out.toString(StandardCharsets.UTF_8);
+        // no terminal in a test: plain text, once for each --summary, and nothing without it
+        assertThat(text).startsWith("Tests: 1 passed, 1 failed, 1 skipped (3 in 1 run)\n  failed: test  ")
+            .containsOnlyOnce("Coverage: ").doesNotContain("\u001b[");
+        assertThat(dir.resolve("t/index.html")).exists();
+    }
+
+    @Test
     void testReportPage_noScriptFailuresOpen() throws IOException {
         Path xml = openXml();
         Path out = dir.resolve("report/index.html");
