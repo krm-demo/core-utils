@@ -8,8 +8,6 @@ description = "Java utilities: collectors and streams, files and resources, JSON
 dependencies {
     api(platform(libs.jackson.bom))
     api(libs.jackson.databind)
-    // java.time support registered inside CuJson; none of its types are in our API
-    implementation(libs.jackson.jsr310)
     // Mono and Flux of CuMono and CuFlux are in the public API, so reactor-core stays api (POM scope "compile")
     api(libs.reactor.core)
     // Apache Commons: used inside, never in a public or protected signature, so implementation (POM scope "runtime"):

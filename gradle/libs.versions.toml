@@ -14,7 +14,8 @@
 #   tests of all        junit, assertj, mockito
 
 [versions]
-jackson = "2.23.1"
+# Jackson 3 (tools.jackson); a mirror with an older 3.x: -Pcu.version.jackson=3.0.4 (3.0.0 is the oldest that builds)
+jackson = "3.3.1"
 commons-lang3 = "3.22.0"
 commons-text = "1.15.0"
 commons-io = "2.22.0"
@@ -59,13 +60,13 @@ cyclonedx = "3.6.1"
 # --- core ---------------------------------------------------------------------------------------------------
 # JSON: core-utils turns any object into a tree to dump it as JSON/YAML (CuDump), reads JSON (CuJson), and
 # th-tool loads template variables from JSON files. The BOM keeps all Jackson modules on one version.
-jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
-jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
-# java.time values (Instant, LocalDate, ...) in dumps and JSON
-jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
+# java.time values (Instant, LocalDate, ...) are part of databind in Jackson 3. Its annotations stay in
+# com.fasterxml.jackson.annotation (jackson-annotations 2.x, which databind brings): the only Jackson 2 coordinates left.
+jackson-bom = { module = "tools.jackson:jackson-bom", version.ref = "jackson" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 # th-tool: reading the XML report of JaCoCo for coverage badges
-jackson-xml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-xml" }
-jackson-yaml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml" }
+jackson-xml = { module = "tools.jackson.dataformat:jackson-dataformat-xml" }
+jackson-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml" }
 # Apache Commons: core helpers (strings, system properties, exceptions; text escaping; IO streams and files)
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
 commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }

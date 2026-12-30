@@ -1,9 +1,9 @@
 package org.krmdemo.core.dump;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.PrintStream;
 import java.math.BigDecimal;
@@ -391,7 +391,7 @@ public final class CuReconcile {
         StringBuilder sb = new StringBuilder();
         for (String key : keys) {
             JsonNode value = item.get(key);
-            if (value == null || value.isContainerNode()) {
+            if (value == null || value.isContainer()) {
                 return null;
             }
             sb.append(value.isNumber() ? value.decimalValue().stripTrailingZeros().toPlainString() : value.toString())
@@ -408,8 +408,8 @@ public final class CuReconcile {
     }
 
     private static String literal(JsonNode value) {
-        if (value.isTextual()) {
-            return "'" + value.asText().replace("\\", "\\\\").replace("'", "\\'") + "'";
+        if (value.isString()) {
+            return "'" + value.asString().replace("\\", "\\\\").replace("'", "\\'") + "'";
         }
         return value.toString();
     }
@@ -429,7 +429,7 @@ public final class CuReconcile {
             BigDecimal y = b.decimalValue();
             return x.compareTo(y) == 0;
         }
-        if (a.isContainerNode() && b.isContainerNode() && a.getNodeType() == b.getNodeType() && a.size() == b.size()) {
+        if (a.isContainer() && b.isContainer() && a.getNodeType() == b.getNodeType() && a.size() == b.size()) {
             if (a.isArray()) {
                 for (int i = 0; i < a.size(); i++) {
                     if (!same(a.get(i), b.get(i))) {

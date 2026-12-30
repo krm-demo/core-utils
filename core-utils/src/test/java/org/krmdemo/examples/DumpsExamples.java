@@ -1,6 +1,6 @@
 package org.krmdemo.examples;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.krmdemo.core.dump.CuAnsi;
 import org.krmdemo.core.dump.CuDump;

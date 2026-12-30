@@ -1,22 +1,22 @@
 package org.krmdemo.core.dump;
 
-import com.fasterxml.jackson.databind.BeanDescription;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationConfig;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
-import com.fasterxml.jackson.databind.util.NameTransformer;
+import tools.jackson.databind.BeanDescription;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationConfig;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ser.BeanPropertyWriter;
+import tools.jackson.databind.ser.ValueSerializerModifier;
+import tools.jackson.databind.util.NameTransformer;
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.InvalidPathException;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.Option;
-import com.jayway.jsonpath.spi.json.JacksonJsonNodeJsonProvider;
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider;
+import com.jayway.jsonpath.spi.json.Jackson3JsonNodeJsonProvider;
+import com.jayway.jsonpath.spi.mapper.Jackson3MappingProvider;
 import org.krmdemo.core.json.CuJson;
 
 import java.util.Collection;
@@ -39,11 +39,11 @@ final class DumpTree {
     /** a prefix that the marking mapper gives to the names of read-only properties; never seen outside */
     private static final String READ_ONLY_PREFIX = "\u0000read-only\u0000";
 
-    private static final ObjectMapper MARKING = CuJson.MAPPER.copy().registerModule(markingModule());
+    private static final ObjectMapper MARKING = CuJson.MAPPER.rebuild().addModule(markingModule()).build();
 
     private static final Configuration JSON_PATH = Configuration.builder()
-        .jsonProvider(new JacksonJsonNodeJsonProvider(CuJson.MAPPER))
-        .mappingProvider(new JacksonMappingProvider(CuJson.MAPPER))
+        .jsonProvider(new Jackson3JsonNodeJsonProvider(CuJson.MAPPER))
+        .mappingProvider(new Jackson3MappingProvider(CuJson.MAPPER))
         .options(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS)
         .build();
 
@@ -87,7 +87,7 @@ final class DumpTree {
         }
         Set<String> pointers = new LinkedHashSet<>();
         if (paths instanceof JsonNode array) {          // the JsonNode provider gives the list as a JSON array
-            array.forEach(path -> pointers.add(pointerOf(path.asText())));
+            array.forEach(path -> pointers.add(pointerOf(path.asString())));
         } else if (paths instanceof Collection<?> list) {
             list.forEach(path -> pointers.add(pointerOf(String.valueOf(path))));
         }
@@ -212,9 +212,9 @@ final class DumpTree {
     private static SimpleModule markingModule() {
         NameTransformer prefixed = NameTransformer.simpleTransformer(READ_ONLY_PREFIX, "");
         SimpleModule module = new SimpleModule("DumpTree.marking");
-        module.setSerializerModifier(new BeanSerializerModifier() {
+        module.setSerializerModifier(new ValueSerializerModifier() {
             @Override
-            public List<BeanPropertyWriter> changeProperties(SerializationConfig config, BeanDescription beanDesc,
+            public List<BeanPropertyWriter> changeProperties(SerializationConfig config, BeanDescription.Supplier beanDesc,
                                                              List<BeanPropertyWriter> beanProperties) {
                 Set<String> readOnly = CuJson.READ_ONLY.propertiesOf(beanDesc.getType());
                 return readOnly.isEmpty() ? beanProperties : beanProperties.stream()

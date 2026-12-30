@@ -6,20 +6,18 @@ import org.krmdemo.core.lang.ObjectProps;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeType;
-import com.fasterxml.jackson.databind.type.TypeFactory;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeType;
+import tools.jackson.databind.type.TypeFactory;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.FieldSource;
+import tools.jackson.core.JacksonException;
 import org.krmdemo.core.dump.DumpUtils;
 import org.krmdemo.core.model.Angle;
 
@@ -138,7 +136,7 @@ public class CuJsonTest {
 
     @Test
     void testArrayResource_JsonArr_JavaType() {
-        JavaType listType = TypeFactory.defaultInstance().constructType(Angle.class);
+        JavaType listType = TypeFactory.createDefaultInstance().constructType(Angle.class);
         List<Angle> anglesList = CuJson.jsonArrFromResource(RESOURCE_PATH__ARRAY_OF_RECORDS, listType);
         assertThat(anglesList).hasSize(8);
         List<Integer> degrees = anglesList.stream().map(Angle::degrees).toList();
@@ -180,7 +178,7 @@ public class CuJsonTest {
     @FieldSource("ITEM_CLASSES")
     void testDynamicLoad_List_byClass(Class<?> itemClass) {
         System.out.println("itemClass --> " + itemClass);
-        JavaType listType = TypeFactory.defaultInstance().constructCollectionType(List.class, itemClass);
+        JavaType listType = TypeFactory.createDefaultInstance().constructCollectionType(List.class, itemClass);
         List<?> listItems = CuJson.jsonValueFromString(JSON_INPUT_01, listType);
         assertThat(DumpUtils.dumpAsJsonTxt(listItems)).isEqualTo(JSON_OUTPUT_01);
         listItems.forEach(item -> assertThat(item).isInstanceOf(itemClass));
@@ -189,7 +187,7 @@ public class CuJsonTest {
     @ParameterizedTest
     @FieldSource("ITEM_CLASSES")
     void testDynamicLoad_LinkedSet_byClass(Class<?> itemClass) {
-        JavaType linkedSetType = TypeFactory.defaultInstance().constructCollectionType(SequencedSet.class, itemClass);
+        JavaType linkedSetType = TypeFactory.createDefaultInstance().constructCollectionType(SequencedSet.class, itemClass);
         SequencedSet<?> listItems = CuJson.jsonValueFromString(JSON_INPUT_01, linkedSetType);
         assertThat(DumpUtils.dumpAsJsonTxt(listItems)).isEqualTo(JSON_OUTPUT_01);
         listItems.forEach(item -> assertThat(item).isInstanceOf(itemClass));
@@ -203,26 +201,26 @@ public class CuJsonTest {
     void testMalformedStrings() {
         String malformed = "{ \"unterminated\": [1, 2";
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonTreeFromString(malformed))
-            .withMessageStartingWith("could not read the JSON-Tree:").withCauseInstanceOf(JsonProcessingException.class);
+            .withMessageStartingWith("could not read the JSON-Tree:").withCauseInstanceOf(JacksonException.class);
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromString(malformed, new TypeReference<Map<String, Object>>(){}))
-            .withMessageStartingWith("could not read by type-ref").withCauseInstanceOf(JsonProcessingException.class);
-        JavaType mapType = TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class);
+            .withMessageStartingWith("could not read by type-ref").withCauseInstanceOf(JacksonException.class);
+        JavaType mapType = TypeFactory.createDefaultInstance().constructMapType(Map.class, String.class, Object.class);
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromString(malformed, mapType))
-            .withMessageStartingWith("could not read by java-type").withCauseInstanceOf(JsonProcessingException.class);
+            .withMessageStartingWith("could not read by java-type").withCauseInstanceOf(JacksonException.class);
     }
 
     @Test
     void testMalformedAndMissingResources() {
         String malformed = "json/malformed.json";
-        JavaType mapType = TypeFactory.defaultInstance().constructMapType(Map.class, String.class, Object.class);
+        JavaType mapType = TypeFactory.createDefaultInstance().constructMapType(Map.class, String.class, Object.class);
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonTreeFromResource(malformed))
             .withMessage("could not load the JSON-Tree from JSON-resource by path 'json/malformed.json'");
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromResource(malformed, Angle.class))
-            .withMessageStartingWith("could not load the value of class").withCauseInstanceOf(JsonProcessingException.class);
+            .withMessageStartingWith("could not load the value of class").withCauseInstanceOf(JacksonException.class);
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromResource(malformed, new TypeReference<Angle>(){}))
-            .withMessageStartingWith("could not load the value of type").withCauseInstanceOf(JsonProcessingException.class);
+            .withMessageStartingWith("could not load the value of type").withCauseInstanceOf(JacksonException.class);
         assertThatIllegalArgumentException().isThrownBy(() -> CuJson.jsonValueFromResource(malformed, mapType))
-            .withMessageStartingWith("could not load the value of java-type").withCauseInstanceOf(JsonProcessingException.class);
+            .withMessageStartingWith("could not load the value of java-type").withCauseInstanceOf(JacksonException.class);
         for (ThrowingCallable missing : List.<ThrowingCallable>of(
                 () -> CuJson.jsonTreeFromResource("json/missing.json"),
                 () -> CuJson.jsonValueFromResource("json/missing.json", Angle.class),
@@ -252,8 +250,8 @@ public class CuJsonTest {
     void testErrorsAsJson() {
         Exception cause = new IllegalStateException("the cause");
 
-        JsonProcessingException parseEx = catchThrowableOfType(JsonProcessingException.class,
-            () -> new ObjectMapper().readTree("{ oops }"));
+        JacksonException parseEx = catchThrowableOfType(JacksonException.class,
+            () -> new JsonMapper().readTree("{ oops }"));
     }
 
     @Test

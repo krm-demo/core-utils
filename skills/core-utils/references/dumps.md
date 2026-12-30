@@ -68,7 +68,7 @@ It prints:
 
 <!-- generated:example:reconcile -->
 ```java
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.krmdemo.core.dump.CuReconcile;
 import org.krmdemo.core.json.CuJson;
 import java.nio.file.Files;

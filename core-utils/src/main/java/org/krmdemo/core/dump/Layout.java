@@ -1,6 +1,6 @@
 package org.krmdemo.core.dump;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -31,7 +31,7 @@ enum Layout {
         @Override
         List<List<DumpToken>> lines(JsonNode root, Marks marks) {
             Lines out = new Lines(marks);
-            if (root.isContainerNode() && !root.isEmpty()) {
+            if (root.isContainer() && !root.isEmpty()) {
                 yamlBlock(root, out, 0, "");
             } else {
                 yamlScalar(root, out);
@@ -112,12 +112,12 @@ enum Layout {
         } else if (node.isNull() || node.isMissingNode()) {
             out.add(new DumpToken(DumpToken.Kind.NULL, "null"));
         } else if (node.isNumber()) {
-            out.add(new DumpToken(DumpToken.Kind.NUMBER, node.asText()));
+            out.add(new DumpToken(DumpToken.Kind.NUMBER, node.asString()));
         } else if (node.isBoolean()) {
-            out.add(new DumpToken(DumpToken.Kind.BOOLEAN, node.asText()));
+            out.add(new DumpToken(DumpToken.Kind.BOOLEAN, node.asString()));
         } else {
             out.add(DumpToken.punct("\""));
-            out.add(new DumpToken(DumpToken.Kind.STRING, jsonEscape(node.asText())));
+            out.add(new DumpToken(DumpToken.Kind.STRING, jsonEscape(node.asString())));
             out.add(DumpToken.punct("\""));
         }
         out.leave(outer);
@@ -183,7 +183,7 @@ enum Layout {
                 first = false;
                 boolean[] outer = out.enter(itemAt);
                 out.add(DumpToken.punct("-"));
-                if (item.isContainerNode() && !item.isEmpty()) {
+                if (item.isContainer() && !item.isEmpty()) {
                     out.add(DumpToken.space(" "));
                     yamlBlock(item, out, depth + 1, itemAt);
                 } else {
@@ -217,11 +217,11 @@ enum Layout {
         } else if (node.isNull() || node.isMissingNode()) {
             out.add(new DumpToken(DumpToken.Kind.NULL, "null"));
         } else if (node.isNumber()) {
-            out.add(new DumpToken(DumpToken.Kind.NUMBER, node.asText()));
+            out.add(new DumpToken(DumpToken.Kind.NUMBER, node.asString()));
         } else if (node.isBoolean()) {
-            out.add(new DumpToken(DumpToken.Kind.BOOLEAN, node.asText()));
+            out.add(new DumpToken(DumpToken.Kind.BOOLEAN, node.asString()));
         } else {
-            yamlString(node.asText(), DumpToken.Kind.STRING, out);
+            yamlString(node.asString(), DumpToken.Kind.STRING, out);
         }
     }
 

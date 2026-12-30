@@ -1,9 +1,9 @@
 package org.krmdemo.core.dump;
 
 import org.krmdemo.core.plot.SvgScope;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.MissingNode;
 import org.krmdemo.core.json.CuJson;
 import org.krmdemo.core.plot.SvgText;
 

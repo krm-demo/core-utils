@@ -1,24 +1,18 @@
 package org.krmdemo.core.json;
 
 import org.krmdemo.cu.CU;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.PrettyPrinter;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.core.util.DefaultIndenter;
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.MappingIterator;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.MappingIterator;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import tools.jackson.core.JacksonException;
 import org.krmdemo.core.time.CoreDateTimeUtils;
 
 import java.io.File;
@@ -52,21 +46,23 @@ public class CuJson {
 
     /**
      * The one mapper of core-utils, for writing and for reading: {@code java.time} values and
-     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed, unknown properties ignored.
+     * {@link org.krmdemo.core.time.DateTimeParts} as ISO strings, empty beans allowed, unknown properties ignored,
+     * the properties of a bean in the order of the class (Jackson 3 would sort them by name; records and creator
+     * parameters keep their order either way).
      * {@link org.krmdemo.core.dump.CuDump} turns objects into trees with it, so what is dumped reads back here.
      */
     public static final ObjectMapper MAPPER = JsonMapper.builder()
-        .addModule(new JavaTimeModule())
         .addModule(CoreDateTimeUtils.jacksonModuleDateTimeParts())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)     // the default of Jackson 3, kept explicit
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)  // the default of Jackson 3, kept explicit
         .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
         .build();
 
     /** the read-only properties of the types, as {@link #MAPPER} writes and reads them */
     public static final JsonReadOnly READ_ONLY = new JsonReadOnly(MAPPER);
 
-    private static final ObjectMapper MAPPER_TO_STORE = MAPPER.copy().registerModule(READ_ONLY.withoutReadOnly());
+    private static final ObjectMapper MAPPER_TO_STORE = MAPPER.rebuild().addModule(READ_ONLY.withoutReadOnly()).build();
 
     /**
      * JSON to store or to send: one line without spaces, and without the read-only properties (what Jackson writes
@@ -79,7 +75,7 @@ public class CuJson {
     public static String jsonString(Object value) {
         try {
             return MAPPER_TO_STORE.writeValueAsString(value);
-        } catch (JsonProcessingException jsonEx) {
+        } catch (JacksonException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not write a value of %s as JSON", value == null ? null : value.getClass()), jsonEx);
         }
@@ -98,7 +94,7 @@ public class CuJson {
     public static JsonNode jsonTreeFromString(String jsonContent) {
         try {
             return MAPPER.readTree(jsonContent);
-        } catch (JsonProcessingException jsonEx) {
+        } catch (JacksonException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not read the JSON-Tree:%n---%n'%s'%n---%n", jsonContent), jsonEx);
         }
@@ -107,7 +103,7 @@ public class CuJson {
     public static <T> T jsonValueFromString(String jsonContent, TypeReference<T> typeRef) {
         try {
             return MAPPER.readValue(jsonContent, typeRef);
-        } catch (JsonProcessingException jsonEx) {
+        } catch (JacksonException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not read by type-ref <%s>:%n---%n'%s'%n---%n", typeRef, jsonContent), jsonEx);
         }
@@ -116,7 +112,7 @@ public class CuJson {
     public static <T> T jsonValueFromString(String jsonContent, JavaType javaType) {
         try {
             return MAPPER.readValue(jsonContent, javaType);
-        } catch (JsonProcessingException jsonEx) {
+        } catch (JacksonException jsonEx) {
             throw new IllegalArgumentException(String.format(
                 "could not read by java-type <%s>:%n---%n'%s'%n---%n", javaType, jsonContent), jsonEx);
         }
@@ -125,7 +121,7 @@ public class CuJson {
     public static JsonNode jsonTreeFromResource(String resourcePath) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
             return MAPPER.readTree(resourceStream);
-        } catch (IOException ioEx) {
+        } catch (IOException | JacksonException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the JSON-Tree from JSON-resource by path '%s'", resourcePath), ioEx);
         }
@@ -143,7 +139,7 @@ public class CuJson {
     public static <T> T jsonValueFromResource(String resourcePath, Class<T> classValue) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
             return MAPPER.readValue(resourceStream, classValue);
-        } catch (IOException ioEx) {
+        } catch (IOException | JacksonException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the value of class <%s> from resource by path '%s'",
                 classValue, resourcePath), ioEx);
@@ -162,7 +158,7 @@ public class CuJson {
     public static <T> T jsonValueFromResource(String resourcePath, TypeReference<T> typeRef) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
             return MAPPER.readValue(resourceStream, typeRef);
-        } catch (IOException ioEx) {
+        } catch (IOException | JacksonException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the value of type <%s> from resource by path '%s'",
                 typeRef, resourcePath), ioEx);
@@ -185,7 +181,7 @@ public class CuJson {
     public static <T> T jsonValueFromResource(String resourcePath, JavaType javaType) {
         try (InputStream resourceStream = resourceStream(resourcePath)) {
             return MAPPER.readValue(resourceStream, javaType);
-        } catch (IOException ioEx) {
+        } catch (IOException | JacksonException ioEx) {
             throw new IllegalArgumentException(String.format(
                 "could not load the value of java-type <%s> from resource by path '%s'",
                 javaType, resourcePath), ioEx);
@@ -220,7 +216,7 @@ public class CuJson {
      * @param <T> type of elements in returning list
      */
     public static <T> List<T> jsonArrFromResource(String resourcePath, Class<T> itemClass) {
-        JavaType listType = TypeFactory.defaultInstance().constructCollectionType(List.class, itemClass);
+        JavaType listType = MAPPER.getTypeFactory().constructCollectionType(List.class, itemClass);
         return jsonValueFromResource(resourcePath, listType);
     }
 
@@ -237,7 +233,7 @@ public class CuJson {
      * @param <T> type of elements in returning list
      */
     public static <T> List<T> jsonArrFromResource(String resourcePath, JavaType itemType) {
-        JavaType listType = TypeFactory.defaultInstance().constructCollectionType(List.class, itemType);
+        JavaType listType = MAPPER.getTypeFactory().constructCollectionType(List.class, itemType);
         return jsonValueFromResource(resourcePath, listType);
     }
 
@@ -248,7 +244,7 @@ public class CuJson {
     public static JsonNode jsonTreeFromFile(File jsonFile) {
         try (FileInputStream resourceStream = new FileInputStream(jsonFile)) {
             return MAPPER.readTree(resourceStream);
-        } catch (IOException ioEx) {
+        } catch (IOException | JacksonException ioEx) {
             throw new IllegalArgumentException(
                 String.format("could not load the JSON-Tree from JSON-file '%s'", jsonFile), ioEx);
         }
@@ -263,7 +259,7 @@ public class CuJson {
     public static <T> T jsonValueFromFile(File jsonFile, TypeReference<T> typeRef) {
         try (FileInputStream resourceStream = new FileInputStream(jsonFile)) {
             return MAPPER.readValue(resourceStream, typeRef);
-        } catch (IOException ioEx) {
+        } catch (IOException | JacksonException ioEx) {
             throw new IllegalArgumentException(
                 String.format("could not load <%s> from JSON-file '%s'", typeRef, jsonFile), ioEx);
         }
@@ -308,14 +304,10 @@ public class CuJson {
             MappingIterator<T> it = MAPPER.readerFor(itemClass).readValues(jsonFile.toFile());
             return StreamSupport.stream(Spliterators.spliteratorUnknownSize(it, Spliterator.ORDERED), false)
                 .onClose(() -> {
-                    try {
-                        it.close();
-                    } catch (IOException ex) {
-                        throw new UncheckedIOException(ex);
-                    }
+                    it.close();
                 });
-        } catch (IOException ex) {
-            throw new UncheckedIOException("could not read JSON values from " + jsonFile, ex);
+        } catch (JacksonException ex) {
+            throw new UncheckedIOException("could not read JSON values from " + jsonFile, new IOException(ex));
         }
     }
 
