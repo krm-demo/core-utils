@@ -15,9 +15,9 @@
 <div class="source-container">
 <pre><span class="source-line-no">001</span><span id="line-1">package org.krmdemo.core.dump;</span>
 <span class="source-line-no">002</span><span id="line-2"></span>
-<span class="source-line-no">003</span><span id="line-3">import com.fasterxml.jackson.databind.ObjectMapper;</span>
-<span class="source-line-no">004</span><span id="line-4">import com.fasterxml.jackson.databind.node.ObjectNode;</span>
-<span class="source-line-no">005</span><span id="line-5"></span>
+<span class="source-line-no">003</span><span id="line-3">import tools.jackson.databind.ObjectMapper;</span>
+<span class="source-line-no">004</span><span id="line-4">import tools.jackson.databind.json.JsonMapper;</span>
+<span class="source-line-no">005</span><span id="line-5">import tools.jackson.databind.node.ObjectNode;</span>
 <span class="source-line-no">006</span><span id="line-6">import java.io.Closeable;</span>
 <span class="source-line-no">007</span><span id="line-7">import java.io.IOException;</span>
 <span class="source-line-no">008</span><span id="line-8">import java.io.InputStream;</span>
@@ -154,7 +154,7 @@
 <span class="source-line-no">139</span><span id="line-139">        }</span>
 <span class="source-line-no">140</span><span id="line-140">    }</span>
 <span class="source-line-no">141</span><span id="line-141"></span>
-<span class="source-line-no">142</span><span id="line-142">    private static final ObjectMapper MAPPER = new ObjectMapper();</span>
+<span class="source-line-no">142</span><span id="line-142">    private static final ObjectMapper MAPPER = new JsonMapper();</span>
 <span class="source-line-no">143</span><span id="line-143"></span>
 <span class="source-line-no">144</span><span id="line-144">    private final Path cast;</span>
 <span class="source-line-no">145</span><span id="line-145">    private final Writer out;</span>
