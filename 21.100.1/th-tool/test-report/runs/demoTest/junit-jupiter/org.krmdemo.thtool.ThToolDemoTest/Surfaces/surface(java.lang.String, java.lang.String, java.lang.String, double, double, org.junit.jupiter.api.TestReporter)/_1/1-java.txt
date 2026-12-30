@@ -1,0 +1,1 @@
+CuSurface.surface("e^(-(x^2 + y^2)/2)").svg();     // the bell over the square [-3, 3]², the defaults

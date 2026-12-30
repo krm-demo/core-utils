@@ -1,0 +1,1 @@
+CuSurface.surface("e^(-(x^2 + y^2)/2)").disc(3.39).svg();     // the same bell over a disc of the same area: rings and radii

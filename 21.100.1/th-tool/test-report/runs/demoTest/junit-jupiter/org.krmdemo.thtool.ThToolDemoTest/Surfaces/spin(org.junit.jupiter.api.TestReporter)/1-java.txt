@@ -1,0 +1,2 @@
+CuSurface.surface("sin(x)*cos(y)").grid(24, 4).size(320, 240).spin();
+CuSurface.surface("e^(-(x^2 + y^2)/2)").disc(3.39).size(320, 240).spin();

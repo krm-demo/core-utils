@@ -1,0 +1,14 @@
+<svg id="cu-783ecb01" xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 480 480" role="img">
+<style>#cu-783ecb01{fill:#000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-opacity:1;stroke-dasharray:none;stroke-linecap:butt;stroke-linejoin:miter;color:#000;opacity:1}#cu-783ecb01 *{fill:inherit;fill-opacity:inherit;fill-rule:inherit;stroke:inherit;stroke-width:inherit;stroke-opacity:inherit;stroke-dasharray:inherit;stroke-linecap:inherit;stroke-linejoin:inherit;color:inherit;}#cu-783ecb01 .glass{stroke:none}#cu-783ecb01 .g0{fill:#cbe3f6;fill-opacity:.22}#cu-783ecb01 .g1{fill:#8fbfe6;fill-opacity:.26}#cu-783ecb01 .g2{fill:#5b93c4;fill-opacity:.3}#cu-783ecb01 .rib{fill:none;stroke:#3f739f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cu-783ecb01 .hid{stroke-width:1.4;stroke-opacity:.6;stroke-dasharray:5 5}#cu-783ecb01 .hatch{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-opacity:.95}#cu-783ecb01 .deep{stroke-width:1;stroke-opacity:.5}#cu-783ecb01 .tube{fill:none;stroke:#d1490b;stroke-linecap:round;stroke-linejoin:round}#cu-783ecb01 .case{stroke:#fff}#cu-783ecb01 .t0{stroke-width:2.8}#cu-783ecb01 .t1{stroke-width:3.8}#cu-783ecb01 .t2{stroke-width:4.8}#cu-783ecb01 .c0{stroke-width:5}#cu-783ecb01 .c1{stroke-width:6.2}#cu-783ecb01 .c2{stroke-width:7.4}#cu-783ecb01 .knot{fill:#fff;stroke:#d1490b;stroke-width:2.2}#cu-783ecb01 .dot{fill:#12304a;stroke:#fff;stroke-width:1.5}#cu-783ecb01 .pale{fill-opacity:.5}</style>
+<path class="glass g0" d="M94.6 384.6L385.4 384.6L240 136.6Z"/>
+<path class="hatch deep" d="M110.8 370.8L369.2 370.8M126.9 357.1L353.1 357.1M143.1 343.3L336.9 343.3"/>
+<path class="hatch" d="M159.2 329.5L320.8 329.5M175.4 315.7L304.6 315.7M191.5 302L288.5 302M207.7 288.2L272.3 288.2M223.8 274.4L256.2 274.4"/>
+<path class="glass g2" d="M94.6 384.6L385.4 384.6L240 260.6Z"/>
+<path class="glass g2" d="M385.4 384.6L240 136.6L240 260.6Z"/>
+<path class="glass g0" d="M240 136.6L94.6 384.6L240 260.6Z"/>
+<path class="rib" d="M94.6 384.6L385.4 384.6M385.4 384.6L240 260.6M240 260.6L94.6 384.6M385.4 384.6L240 136.6M240 136.6L240 260.6M240 136.6L94.6 384.6"/>
+<circle class="dot" cx="94.6" cy="384.6" r="5"/>
+<circle class="dot" cx="385.4" cy="384.6" r="5"/>
+<circle class="dot" cx="240" cy="260.6" r="5"/>
+<circle class="dot" cx="240" cy="136.6" r="5"/>
+</svg>
