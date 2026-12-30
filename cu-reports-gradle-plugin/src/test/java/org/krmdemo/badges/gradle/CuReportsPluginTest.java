@@ -191,4 +191,61 @@ class CuReportsPluginTest {
             .contains("<a class=\"cu-page\" href=\"../../site/plots/index.html\">").contains(" demo page</a>");
         assertThat(projectDir.resolve("build/reports/cu-tests/cu-tests.css")).exists();
     }
+
+    /** the snippets of the README (Tags, step by step): an annotation, tests that use it, the buttons */
+    static final String DB_TEST = """
+        package org.sample;
+        import java.lang.annotation.*;
+        import org.junit.jupiter.api.Tag;
+        import org.junit.jupiter.api.Test;
+
+        /** a test that needs the database: @DbTest instead of @Test, the tag cannot be mistyped */
+        @Target(ElementType.METHOD)
+        @Retention(RetentionPolicy.RUNTIME)
+        @Tag("db")
+        @Test
+        public @interface DbTest {
+        }
+        """;
+    static final String STORE_TEST = """
+        package org.sample;
+        import org.junit.jupiter.api.*;
+        import java.nio.file.Files;
+        class StoreTest {
+            @DbTest void saves() { }
+            @DbTest @Tag("slow") void migratesAll() { }
+            @Test @Tag("demo") void drawsTheSchema(TestReporter reporter) {
+                reporter.publishFile("1-picture--schema.svg", MediaType.create("image", "svg+xml"),
+                    file -> Files.writeString(file, "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'/>"));
+            }
+        }
+        """;
+    static final String TAG_BUTTONS = """
+        tasks.cuTestReport {
+            tagButtons = listOf("db=Database", "slow")   // without it: a button for each tag the tests have
+        }
+        """;
+
+    @Test
+    void tagsAndPicturesWithoutAnySetup() throws IOException {
+        project(false, false);
+        write("src/test/java/org/sample/DbTest.java", DB_TEST);
+        write("src/test/java/org/sample/StoreTest.java", STORE_TEST);
+        write("build.gradle.kts", Files.readString(projectDir.resolve("build.gradle.kts")) + TAG_BUTTONS);
+        BuildResult result = gradle("test", "--configuration-cache").build();
+        assertThat(result.task(":cuTestReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        // the plugin switched on the Open Test Reporting XML (and junit-platform-reporting, aligned by the BOM)
+        assertThat(projectDir.resolve("build/test-results/open-xml/test")).isDirectory();
+        assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
+            .contains("6 tests: 5 passed, 0 failed, 1 skipped")
+            .contains("<label for=\"cu-show-demo\">demo 1</label><label for=\"cu-show-regular\">regular 5</label>")
+            .contains("title=\"the tests tagged db\">Database 2</label>").contains("title=\"the tests tagged slow\">slow 1</label>")
+            .contains("<img src=\"../../test-results/open-xml/test/").contains("schema.svg");
+
+        // -Pcu-reports.openTestReporting=false: as before, the JUnit XML only (no tags, no pictures)
+        BuildResult off = gradle("test", "--rerun-tasks", "-Pcu-reports.openTestReporting=false").build();
+        assertThat(off.task(":cuTestReport").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(Files.readString(projectDir.resolve("build/reports/cu-tests/index.html")))
+            .contains("6 tests: 5 passed, 0 failed, 1 skipped").doesNotContain("cu-show-t1").doesNotContain("cu-show-demo");
+    }
 }

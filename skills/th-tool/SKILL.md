@@ -169,4 +169,4 @@ Fix what the message says; `--debug` adds the stack trace.
 - Templates and `cu` in detail: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md
 - The same examples in JBang, a GitHub workflow, Gradle, Maven, Python and JavaScript: https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md
 - The gallery, rendered: https://krm-demo.github.io/core-utils/main/gallery/
-- Demo tests, every picture next to its source: https://krm-demo.github.io/core-utils/main/th-tool/demo/
+- Demo tests, every picture next to its source: https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo

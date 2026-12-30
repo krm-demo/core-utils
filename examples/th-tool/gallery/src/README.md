@@ -14,7 +14,7 @@ th-tool --vars-dir examples/th-tool/gallery/vars \
 
 Every picture below has its template and data under "How it is made". More cases, each picture next to the
 template, the JSON, the Java code or the LaTeX that made it, are in the
-[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/); and
+[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo); and
 [`examples/jbang/PlotSvg.java`](../../../jbang/PlotSvg.java) does the same from a script, with th-tool's Java API:
 `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.
 

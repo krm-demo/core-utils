@@ -48,8 +48,9 @@ import static org.krmdemo.core.json.CuJson.jsonObjFromFile;
 /**
  * The demo tests: what th-tool and core-utils draw, each picture next to the source that made it (a template, a
  * JSON description, a Java snippet, LaTeX), attached to the test report with {@link TestReporter#publishFile}.
- * The report is a page to scroll: GitHub Pages {@code /main/th-tool/demo/}. Change a color, a font or a label,
- * push, scroll: every case shows the change. Run them alone with {@code ./gradlew :th-tool:demoTest demoHtml}.
+ * The report is a page to scroll: the test page of th-tool with the button demo, GitHub Pages
+ * {@code /main/th-tool/tests/#demo}. Change a color, a font or a label, push, scroll: every case shows the change.
+ * Run them alone with {@code ./gradlew :th-tool:demoTest testReport} (build/reports/cu-tests/index.html#demo).
  */
 @Tag("demo")
 @DisplayName("th-tool and core-utils: what they draw, and from what")

@@ -70,6 +70,15 @@ public class TestsMojo extends AbstractMojo {
     @Parameter
     java.util.Map<String, String> runPages;
 
+    /**
+     * Which JUnit tags get a button, in this order: {@code tag} or {@code tag=words on the button}, like
+     * {@code <tagButtons><tagButton>db=Database</tagButton><tagButton>web</tagButton></tagButtons>} or
+     * {@code -Dcu-reports.tagButtons=db=Database,web}; empty: a button for each tag the tests have, the most used first
+     * (at most 8). The tags are in JUnit's Open Test Reporting XML only.
+     */
+    @Parameter(property = "cu-reports.tagButtons")
+    java.util.List<String> tagButtons;
+
     /** the page */
     @Parameter(property = "cu-reports.testsOutput", defaultValue = "${project.build.directory}/reports/cu-tests/index.html")
     File output;
@@ -111,7 +120,8 @@ public class TestsMojo extends AbstractMojo {
             getLog().info("cu-reports: no test results in " + surefireReports + " or " + failsafeReports);
             return;
         }
-        TestReportPage.write(title, runs, output.toPath(), new TestReportPage.Options(expand, demoBase, runPages));
+        TestReportPage.write(title, runs, output.toPath(), new TestReportPage.Options(expand, demoBase, runPages,
+            tagButtons == null ? java.util.List.of() : tagButtons));
         if (summary) {
             ConsoleSummary.tests(runs, SummaryStyle.of(styleColor, interactive)).forEach(getLog()::info);
         }

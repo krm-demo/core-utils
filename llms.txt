@@ -44,7 +44,7 @@ expressions, not in Java code.
 - [Gallery notebook](https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb): the gallery made from Python data with `import th_tool as th`, outputs saved, runnable in Colab
 - [SVG and the viewport](https://krm-demo.github.io/core-utils/main/viewport/): SVGs in resizable boxes, the live size and the breakpoints that match, and why
 - [A plot in five steps](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps): one command line, a template, a responsive SVG (`responsive()`: five levels of detail, from a finer grid when big down to an icon), a coordinate cross (`crosshair()`), and both at once in a resizable frame
-- [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): every picture next to the source that made it
+- [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo): every picture next to the source that made it
 
 ## Optional
 

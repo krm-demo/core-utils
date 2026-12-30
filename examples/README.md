@@ -66,7 +66,7 @@ String svg = CuPlot.plot()
 In a template the same is one line: `[(${cu.plot().function(f).markIntercepts().svg()})]`, or
 `[(${cu.plotOf(data.plot).svg()})]` from a JSON description. Several functions, data points, dashed lines,
 LaTeX labels, poles (`tan x`, `1/x`) without lines across them: see the
-[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/).
+[demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo).
 
 ## LaTeX written once, the same in every output
 

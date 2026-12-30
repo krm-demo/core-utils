@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -54,8 +55,20 @@ public final class TestReportPage {
      *                 relative addresses of {@link TestRun#DEMO_PAGE} are resolved against; empty: they stay text
      * @param runPages by the names of runs: a run with a page of its own, listed with its numbers (and counted in the
      *                 totals) and linked to that page (an {@code http(s)} or a relative address) instead of shown here
+     * @param tagButtons which JUnit tags get a button, in this order, each {@code tag} or {@code tag=words on the
+     *                 button}; empty: a button for each tag the tests have (the most used first, at most
+     *                 {@value #MAX_TAG_BUTTONS}). {@code demo} and {@code regular} only change the words of those buttons.
      */
-    public record Options(boolean expand, String demoBase, Map<String, String> runPages) {
+    public record Options(boolean expand, String demoBase, Map<String, String> runPages, List<String> tagButtons) {
+
+        /**
+         * @param expand   see {@link #expand()}
+         * @param demoBase see {@link #demoBase()}
+         * @param runPages see {@link #runPages()}
+         */
+        public Options(boolean expand, String demoBase, Map<String, String> runPages) {
+            this(expand, demoBase, runPages, List.of());
+        }
 
         /** checks the addresses */
         public Options {
@@ -64,6 +77,12 @@ public final class TestReportPage {
                 throw new IllegalArgumentException("the demo base is not an http(s) or a relative address: " + demoBase);
             }
             runPages = Map.copyOf(runPages == null ? Map.of() : runPages);
+            tagButtons = tagButtons == null ? List.of() : tagButtons.stream().map(String::strip).filter(t -> !t.isEmpty()).toList();
+            for (String button : tagButtons) {
+                if (button.startsWith("=") || button.endsWith("=")) {
+                    throw new IllegalArgumentException("a tag button is TAG or TAG=WORDS: " + button);
+                }
+            }
             for (Map.Entry<String, String> page : runPages.entrySet()) {
                 if (!linkable(page.getValue())) {
                     throw new IllegalArgumentException("the page of the run " + page.getKey()
@@ -81,7 +100,16 @@ public final class TestReportPage {
         }
     }
 
+    /** at most this many buttons for tags other than demo: the slots t1 ... t8 of the stylesheet */
+    public static final int MAX_TAG_BUTTONS = 8;
+
+    /** the button of a tag: the tag, the words on it, its number of tests on the page */
+    private record TagButton(String tag, String words, long tests) {
+    }
+
     private final StringBuilder sb = new StringBuilder();
+    /** the buttons of tags other than demo, in their order: the slot of a tag is its index + 1 */
+    private List<TagButton> tagButtons = List.of();
     private final java.util.Set<String> ids = new java.util.HashSet<>();
     private final Path outDir;
     private final boolean expand;
@@ -161,13 +189,28 @@ public final class TestReportPage {
         long shownDemo = shown.stream().mapToLong(TestRun::demoTests).sum();
         long shownPics = shown.stream().flatMap(run -> run.roots().stream()).mapToLong(Item::pictureTests).sum();
         long shownPages = shown.stream().mapToLong(run -> run.demoPages().size()).sum();
+        Map<String, Long> tagCounts = new java.util.HashMap<>();
+        shown.forEach(run -> run.roots().forEach(root -> countTags(root, List.of(), tagCounts)));
+        long shownTests = shown.stream().mapToLong(run -> run.counts().total()).sum();
+        long shownRegular = shownTests - shownDemo;
+        tagButtons = tagButtons(tagCounts);
+        String demoWords = words(TestRun.DEMO_TAG, "demo");
+        String regularWords = words("regular", "regular");
+        StringBuilder radios = new StringBuilder();
+        for (int k = 1; k <= tagButtons.size(); k++) {
+            radios.append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-t").append(k).append("\">");
+        }
         sb.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
             .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
             .append("<title>").append(esc(title)).append("</title>\n<link rel=\"stylesheet\" href=\"").append(CSS_FILE).append("\">\n</head>\n<body>\n")
+            // index.html#demo opens with the demo tests shown, until another button is chosen (no script: :target)
+            .append(shownDemo > 0 ? "<span id=\"demo\" class=\"cu-target\"></span>" : "")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-all\" checked>")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-failed\">")
             .append("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-skipped\">")
             .append(shownDemo > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">" : "")
+            .append(shownDemo > 0 && shownRegular > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-regular\">" : "")
+            .append(radios)
             .append(shownPics > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-pics\">" : "")
             .append(shownPages > 0 ? "<input type=\"radio\" name=\"cu-show\" id=\"cu-show-pages\">" : "").append('\n')
             .append("<main class=\"cu-report\">\n<h1>").append(esc(title)).append("</h1>\n");
@@ -198,7 +241,15 @@ public final class TestReportPage {
             .append("<label for=\"cu-show-failed\">failed ").append(all.failed()).append("</label>")
             .append("<label for=\"cu-show-skipped\">skipped ").append(all.skipped()).append("</label>");
         if (shownDemo > 0) {
-            sb.append("<label for=\"cu-show-demo\">demo ").append(shownDemo).append("</label>");
+            sb.append("<label for=\"cu-show-demo\">").append(esc(demoWords)).append(' ').append(shownDemo).append("</label>");
+        }
+        if (shownDemo > 0 && shownRegular > 0) {
+            sb.append("<label for=\"cu-show-regular\">").append(esc(regularWords)).append(' ').append(shownRegular).append("</label>");
+        }
+        for (int k = 1; k <= tagButtons.size(); k++) {
+            TagButton b = tagButtons.get(k - 1);
+            sb.append("<label for=\"cu-show-t").append(k).append("\" class=\"cu-b-tag\" title=\"the tests tagged ")
+                .append(esc(b.tag())).append("\">").append(esc(b.words())).append(' ').append(b.tests()).append("</label>");
         }
         if (shownPics > 0) {
             sb.append("<label for=\"cu-show-pics\">").append(PIC_ICON).append(" pictures ").append(shownPics).append("</label>");
@@ -207,9 +258,9 @@ public final class TestReportPage {
             sb.append("<label for=\"cu-show-pages\">").append(PAGE_ICON).append(" demo page ").append(shownPages).append("</label>");
         }
         sb.append("</nav>\n");
-        if (shownDemo > 0 || shownPics > 0 || shownPages > 0) {
+        if (shownDemo > 0 || shownPics > 0 || shownPages > 0 || !tagCounts.isEmpty()) {
             long clips = demoReport ? shown.stream().flatMap(run -> run.roots().stream()).mapToLong(r -> clipTests(r, false)).sum() : 0;
-            legend(shownDemo > 0, shownPics > 0, shownPages > 0, clips > 0);
+            legend(shownDemo > 0, shownPics > 0, shownPages > 0, clips > 0, !tagCounts.isEmpty());
         }
         if (runs.size() > 1) {
             sb.append("<table class=\"cu-runs\"><thead><tr><th>run</th><th>tests</th><th>passed</th><th>failed</th>")
@@ -244,7 +295,7 @@ public final class TestReportPage {
                     sb.append("<pre class=\"cu-trace\">").append(esc(engine.reason())).append("</pre>\n");
                 }
                 for (Item child : engine.children()) {
-                    item(run, child, 0, List.of(), engine.demoTagged());
+                    item(run, child, 0, engine.tags(), engine.demoTagged());
                 }
                 if (engine.children().isEmpty()) {
                     sb.append("<p class=\"cu-none\">no tests</p>\n");
@@ -311,7 +362,8 @@ public final class TestReportPage {
             + (c.skipped() > 0 || skipped(item) ? " has-skip" : "")
             + (item.test() ? demo ? " demo" : "" : demoTests > 0 ? " has-demo" : "")
             + (item.test() ? item.images() > 0 ? " pic" : "" : item.pictureTests() > 0 ? " has-pic" : "")
-            + (item.test() ? item.demoPage().isEmpty() ? "" : " page" : item.demoPages().isEmpty() ? "" : " has-page");
+            + (item.test() ? item.demoPage().isEmpty() ? "" : " page" : item.demoPages().isEmpty() ? "" : " has-page")
+            + tagClasses(item, parentTags, demo);
         boolean folds = !item.test() || !item.attachments().isEmpty() || !item.entries().isEmpty() || !item.reason().isEmpty();
         if (!folds) {
             sb.append("<div class=\"").append(classes).append("\">");
@@ -350,7 +402,7 @@ public final class TestReportPage {
             sb.append("</div>\n");
         }
         for (Item child : item.children()) {
-            item(run, child, depth + 1, item.tags(), demo);
+            item(run, child, depth + 1, union(parentTags, item.tags()), demo);
         }
         sb.append("</div></details>\n");
     }
@@ -424,7 +476,7 @@ public final class TestReportPage {
     }
 
     /** what the marks mean, one line under the buttons, each mark as it looks in the rows */
-    private void legend(boolean demo, boolean pics, boolean pages, boolean clips) {
+    private void legend(boolean demo, boolean pics, boolean pages, boolean clips, boolean tags) {
         sb.append("<p class=\"cu-legend\">");
         String sep = "";
         if (demo) {
@@ -443,8 +495,89 @@ public final class TestReportPage {
         if (clips) {
             sb.append(sep).append("<span><span class=\"cu-clip\">").append(CLIP_ICON)
                 .append(" n</span> n other files, not tagged demo</span>");
+            sep = " ";
+        }
+        if (tags) {
+            sb.append(sep).append("<span><span class=\"cu-tag\">tag</span> a JUnit tag</span>");
         }
         sb.append("</p>\n");
+    }
+
+    /**
+     * @param item      a test or a container
+     * @param inherited the tags of the containers above it
+     * @param counts    the number of tests by tag (other than demo), counted into
+     */
+    private static void countTags(Item item, List<String> inherited, Map<String, Long> counts) {
+        List<String> tags = union(inherited, item.tags());
+        if (item.test()) {
+            tags.stream().filter(t -> !t.equals(TestRun.DEMO_TAG)).forEach(t -> counts.merge(t, 1L, Long::sum));
+        }
+        for (Item child : item.children()) {
+            countTags(child, tags, counts);
+        }
+    }
+
+    /** @return the buttons of the tags: as {@link Options#tagButtons()} says, or the most used tags */
+    private List<TagButton> tagButtons(Map<String, Long> counts) {
+        List<TagButton> buttons = new ArrayList<>();
+        if (options.tagButtons().isEmpty()) {
+            counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .limit(MAX_TAG_BUTTONS)
+                .forEach(e -> buttons.add(new TagButton(e.getKey(), e.getKey(), e.getValue())));
+            return List.copyOf(buttons);
+        }
+        for (String spec : options.tagButtons()) {
+            int eq = spec.indexOf('=');
+            String tag = (eq < 0 ? spec : spec.substring(0, eq)).strip();
+            long n = counts.getOrDefault(tag, 0L);
+            boolean taken = buttons.stream().anyMatch(b -> b.tag().equals(tag));
+            if (n > 0 && !taken && buttons.size() < MAX_TAG_BUTTONS && !tag.equals(TestRun.DEMO_TAG) && !tag.equals("regular")) {
+                buttons.add(new TagButton(tag, (eq < 0 ? tag : spec.substring(eq + 1)).strip(), n));
+            }
+        }
+        return List.copyOf(buttons);
+    }
+
+    /** @return the words on the button of demo or regular: {@code demo=...} in {@link Options#tagButtons()}, else the default */
+    private String words(String tag, String fallback) {
+        return options.tagButtons().stream().filter(spec -> spec.startsWith(tag + "="))
+            .map(spec -> spec.substring(tag.length() + 1).strip()).findFirst().orElse(fallback);
+    }
+
+    /** @return the classes of the tag buttons: on a test those of its tags, on a container those of the tests in it */
+    private String tagClasses(Item item, List<String> parentTags, boolean demo) {
+        StringBuilder classes = new StringBuilder();
+        if (item.test()) {
+            classes.append(demo || !demoReport ? "" : " regular");
+            List<String> tags = union(parentTags, item.tags());
+            for (int k = 1; k <= tagButtons.size(); k++) {
+                if (tags.contains(tagButtons.get(k - 1).tag())) {
+                    classes.append(" t").append(k);
+                }
+            }
+            return classes.toString();
+        }
+        if (demoReport && item.counts().total() > item.demoTests(demo)) {
+            classes.append(" has-regular");
+        }
+        Map<String, Long> counts = new java.util.HashMap<>();
+        if (!tagButtons.isEmpty()) {
+            countTags(item, parentTags, counts);
+        }
+        for (int k = 1; k <= tagButtons.size(); k++) {
+            if (counts.containsKey(tagButtons.get(k - 1).tag())) {
+                classes.append(" has-t").append(k);
+            }
+        }
+        return classes.toString();
+    }
+
+    private static List<String> union(List<String> a, List<String> b) {
+        List<String> all = new ArrayList<>(a);
+        b.stream().filter(t -> !all.contains(t)).forEach(all::add);
+        return all;
     }
 
     /** @return the tests in it that get a paperclip: files other than pictures, without the tag demo */
@@ -630,7 +763,48 @@ public final class TestReportPage {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
-    static final String CSS = """
+    static final String CSS = baseCss() + filterCss();
+
+    /**
+     * @return the rules of the buttons that are not in {@link #baseCss()}: regular, the slots of the tags
+     *         ({@code t1} ... {@code t8}), {@code index.html#demo}, and the pictures of demo tests shown without a click
+     *         while the demo tests are shown (closed {@code <details>} show their content: {@code ::details-content},
+     *         Chrome 131, Safari 18.4, Firefox 143; older browsers show the small first picture and open on a click)
+     */
+    private static String filterCss() {
+        StringBuilder css = new StringBuilder("/* regular (not demo) and the buttons of tags: slots t1 ... t%d */\n".formatted(MAX_TAG_BUTTONS));
+        List<String> ids = new ArrayList<>(List.of("regular"));
+        for (int k = 1; k <= MAX_TAG_BUTTONS; k++) {
+            ids.add("t" + k);
+        }
+        css.append(String.join(",\n", ids.stream().map(id -> "#cu-show-" + id + ":checked ~ main label[for=\"cu-show-" + id + "\"]").toList()))
+            .append(" { background: var(--fg); color: var(--bg); border-color: var(--fg); }\n");
+        css.append(String.join(",\n", ids.stream().map(id -> "#cu-show-" + id + ":focus-visible ~ main label[for=\"cu-show-" + id + "\"]").toList()))
+            .append(" { outline: 2px solid var(--link); }\n");
+        css.append(String.join(",\n", ids.stream().map(id -> "#cu-show-" + id + ":checked ~ main .cu-t:not(." + id + "), #cu-show-"
+            + id + ":checked ~ main .cu-c:not(.has-" + id + ")").toList())).append(" { display: none; }\n");
+        css.append("""
+            /* index.html#demo: the demo tests, while the button all is chosen (any other button wins) */
+            .cu-target { position: absolute; top: 0; }
+            #demo:target ~ #cu-show-all:checked ~ main .cu-t:not(.demo),
+            #demo:target ~ #cu-show-all:checked ~ main .cu-c:not(.has-demo) { display: none; }
+            #demo:target ~ #cu-show-all:checked ~ main label[for="cu-show-demo"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+            #demo:target ~ #cu-show-all:checked ~ main label[for="cu-show-all"] { background: none; color: inherit; border-color: var(--line); }
+            /* the demo tests shown: their pictures too, without a click on each (the small first picture goes) */
+            #cu-show-demo:checked ~ main details.cu-t.demo::details-content,
+            #cu-show-demo:checked ~ main details.cu-c.has-demo::details-content,
+            #demo:target ~ #cu-show-all:checked ~ main details.cu-t.demo::details-content,
+            #demo:target ~ #cu-show-all:checked ~ main details.cu-c.has-demo::details-content { content-visibility: visible; display: block; }
+            @supports selector(::details-content) {
+              #cu-show-demo:checked ~ main .cu-thumb, #demo:target ~ #cu-show-all:checked ~ main .cu-thumb { display: none; }
+            }
+            .cu-b-tag { font-style: italic; }
+            """);
+        return css.toString();
+    }
+
+    private static String baseCss() {
+        return """
         /* the test report of cu-reports (org.krmdemo.badges.report.TestReportPage): one look, light */
         :root { color-scheme: only light;
           --bg: #ffffff; --fg: #1f2328; --mute: #656d76; --line: #d0d7de; --box: #f6f8fa;
@@ -711,4 +885,5 @@ public final class TestReportPage {
         }
         footer { margin-top: 2em; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: .85em; }
         """;
+    }
 }

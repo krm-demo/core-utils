@@ -11,7 +11,7 @@
  *   <li><a href="https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps">a plot in five steps</a>: one command line,
  *       a template, a responsive SVG, a coordinate cross;</li>
  *   <li>the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a> of plots, formulas and
- *       terminals, and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a>;</li>
+ *       terminals, and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo">demo tests</a>;</li>
  *   <li><a href="https://krm-demo.github.io/core-utils/main/viewport/">SVG and the viewport</a>, live;</li>
  *   <li>the <a href="https://github.com/krm-demo/core-utils/blob/main/th-tool/README.md">README</a> with every command
  *       and its help, and <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md">the guide</a>.</li>

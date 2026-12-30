@@ -38,7 +38,7 @@ import java.util.function.DoubleUnaryOperator;
  * </ul>
  * <p>See them drawn: <a href="https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps">a plot in five
  * steps</a> (from one command line to the cross), the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>
- * and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a> (each picture next to the
+ * and the <a href="https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo">demo tests</a> (each picture next to the
  * code that made it). The plot of the example above, with {@link #responsive()}:
  * {@cu.img examples/th-tool/gallery/rendered/steps/parabola-responsive.svg the parabola y = x^2 - 2x - 3, responsive}</p>
  * <p>Source: {@cu.src} &middot; tests: {@cu.tested}</p>
