@@ -18,5 +18,6 @@ in the comment above it in `head.css`. A plain `krm-aside` now gives way (an ell
 wordmark on narrow screens. A third one, `krm-versions`: the same page in the other versions of the project (the
 latest public and internal releases, main, all releases) between the wordmark and the aside, gone below 52rem (#270).
 A fourth, `krm-pages`: a second `krm-head-row` under the wordmark with the pages of the project, the current one marked
-and not a link. Two variables line the header up with the text of a page: `--krm-head-width` (72rem; `none` for the
-whole window) and `--krm-head-pad` (1.25rem). Old markup looks as before.
+and not a link. The rows take the whole window with the same side room (1.25rem) on every page, so the wordmark never moves
+from page to page (#287; the variables `--krm-head-width` and `--krm-head-pad` that lined it up with each page's text
+are gone). Old markup looks as before.

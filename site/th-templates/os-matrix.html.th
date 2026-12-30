@@ -27,7 +27,6 @@
     body { margin: 0; color: var(--fg); font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
     a { color: var(--link); }
     .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
-    .krm-head { --krm-head-width: 1060px; --krm-head-pad: 20px; }   /* the header lines up with the text */
     header.intro { border-bottom: 1px solid var(--line); padding: 20px 0 12px; }
     header.intro p { margin: 4px 0; color: var(--muted); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

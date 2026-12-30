@@ -162,7 +162,7 @@ class CoverageReportPageTest {
      * The layout of the hard cases: closed, every folder and file open, a source open, and "every source" with "all
      * folders", at 360, 412, 900, 1280, 1920 and 2560 pixels. The page is never wider than the window, no two cells
      * of a row overlap, only names are cut, never numbers; from 900 pixels the tree is no wider than its names need
-     * (at most half the window) and the source takes the rest; the header lines up with the report. Without Chrome
+     * (at most half the window) and the source takes the rest. Without Chrome
      * it is skipped and says so.
      */
     @Test
