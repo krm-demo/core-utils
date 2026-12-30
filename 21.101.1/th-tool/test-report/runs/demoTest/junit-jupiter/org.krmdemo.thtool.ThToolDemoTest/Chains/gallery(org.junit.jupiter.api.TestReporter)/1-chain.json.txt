@@ -1,0 +1,2 @@
+cu.chainOf(A hanging chain: ends 100 apart, the right one 30 higher, length 140, sag 42.7, a = 35.4)
+{rise=30, length=140, look=chain}

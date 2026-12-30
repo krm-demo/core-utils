@@ -1,0 +1,1 @@
+CuChain.chain().span(100).rise(20).length(135).look("chain").scene("gorge").svg();     // a chain of links

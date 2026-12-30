@@ -1,0 +1,1 @@
+CuChain.cableStayed().stays("harp", 8).scene("valley").svg();     // a harp over a valley

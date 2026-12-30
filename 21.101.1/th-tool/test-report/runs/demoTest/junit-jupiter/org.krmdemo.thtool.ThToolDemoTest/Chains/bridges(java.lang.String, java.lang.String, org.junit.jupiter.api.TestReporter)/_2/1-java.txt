@@ -1,0 +1,1 @@
+CuChain.suspension().rise(15).sag(14).scene("gorge").svg();     // towers on different levels, over a gorge

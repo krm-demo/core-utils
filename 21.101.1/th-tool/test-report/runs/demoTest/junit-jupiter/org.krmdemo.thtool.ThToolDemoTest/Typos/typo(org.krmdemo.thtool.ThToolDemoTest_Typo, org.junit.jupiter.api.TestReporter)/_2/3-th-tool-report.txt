@@ -1,0 +1,5 @@
+$ th-tool --var-file page=build/demo-typos/variable/page.json process build/demo-typos/variable/page.html
+error: build/demo-typos/variable/page.html:2:7: unknown variable 'pgae' - did you mean 'page'?
+   2 | <h1>[(${pgae.title})]</h1>
+     |         ^^^^
+  (--debug or TH_TOOL_DEBUG=1 for details)
