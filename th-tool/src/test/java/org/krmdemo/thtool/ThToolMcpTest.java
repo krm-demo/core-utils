@@ -76,4 +76,100 @@ class ThToolMcpTest {
         assertThat(ThToolHelp.plainHelp("mcp")).contains("draw_formula", "draw_plot", "compare_data", "--output-dir");
         assertThat(Files.exists(dir)).isTrue();
     }
+
+    private static JsonNode json(String text) {
+        return MAPPER.readTree(text);
+    }
+
+    private static String text(JsonNode result) {
+        return result.at("/content/" + (result.get("content").size() - 1) + "/text").asString();
+    }
+
+    /** what a client asks first: the tools, the versions; an answer sent to the server is not answered */
+    @Test
+    void listAndDiscover() {
+        McpServer server = new McpServer(null, "1.2.3");
+        JsonNode list = server.answer("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}");
+        assertThat(list.at("/result/tools").findValuesAsString("name"))
+            .containsExactly("draw_formula", "draw_plot", "compare_data");
+        JsonNode discover = server.answer("{\"jsonrpc\":\"2.0\",\"id\":\"d\",\"method\":\"server/discover\"}");
+        assertThat(discover.get("id").asString()).isEqualTo("d");
+        assertThat(discover.at("/result/supportedVersions").size()).isGreaterThan(1);
+        assertThat(discover.at("/result/serverInfo/version").asString()).isEqualTo("1.2.3");
+        assertThat(discover.at("/result/instructions").asString()).isNotBlank();
+        assertThat(server.answer("{\"jsonrpc\":\"2.0\",\"id\":9,\"result\":{}}")).as("an answer to us").isNull();
+    }
+
+    /** a formula: a PNG for the chat, and the SVG saved under --output-dir, named by its content */
+    @Test
+    void drawFormula() throws Exception {
+        McpServer server = new McpServer(dir.resolve("out"), "1.0");
+        JsonNode result = server.call("draw_formula", json("{\"latex\": \"x^2 + \\\\frac{1}{2}\"}"));
+        assertThat(result.get("isError").asBoolean()).isFalse();
+        assertThat(result.at("/content/0/mimeType").asString()).isEqualTo("image/png");
+        byte[] png = java.util.Base64.getDecoder().decode(result.at("/content/0/data").asString());
+        assertThat(png).startsWith(0x89, 'P', 'N', 'G');
+        assertThat(text(result)).startsWith("Drew x² + 1/2. The SVG is saved as ");
+        try (var files = Files.list(dir.resolve("out"))) {
+            Path svg = files.findFirst().orElseThrow();
+            assertThat(svg.getFileName().toString()).matches("formula-[0-9a-f]{10}\\.svg");
+            assertThat(Files.readString(svg)).startsWith("<svg").contains("</svg>");
+            assertThat(text(result)).contains(svg.toString());
+        }
+        // the same formula again: the same file, not a second one
+        server.call("draw_formula", json("{\"latex\": \"x^2 + \\\\frac{1}{2}\"}"));
+        try (var files = Files.list(dir.resolve("out"))) {
+            assertThat(files.count()).isEqualTo(1);
+        }
+        // without --output-dir: the picture only
+        JsonNode bare = new McpServer(null, "1.0").call("draw_formula", json("{\"latex\": \"a+b\"}"));
+        assertThat(text(bare)).isEqualTo("Drew a+b.");
+        // what is missing or wrong is said, as a result with isError: the model can correct it
+        JsonNode missing = server.call("draw_formula", json("{\"latex\": \" \"}"));
+        assertThat(missing.get("isError").asBoolean()).isTrue();
+        assertThat(text(missing)).isEqualTo("the argument \"latex\" is missing");
+    }
+
+    /** a plot from its JSON description, with its title in the line of text */
+    @Test
+    void drawPlot() {
+        McpServer server = new McpServer(null, "1.0");
+        JsonNode result = server.call("draw_plot",
+            json("{\"plot\": {\"title\": \"waves\", \"functions\": [{\"f\": \"sin(x)\"}]}}"));
+        assertThat(result.get("isError").asBoolean()).isFalse();
+        assertThat(result.at("/content/0/type").asString()).isEqualTo("image");
+        assertThat(text(result)).isEqualTo("Drew the plot waves.");
+        JsonNode untitled = server.call("draw_plot", json("{\"plot\": {\"functions\": [{\"f\": \"x\"}]}}"));
+        assertThat(text(untitled)).isEqualTo("Drew the plot.");
+        JsonNode notAnObject = server.call("draw_plot", json("{\"plot\": \"sin(x)\"}"));
+        assertThat(notAnObject.get("isError").asBoolean()).isTrue();
+        assertThat(text(notAnObject)).startsWith("plot is a JSON object, like ");
+        JsonNode broken = server.call("draw_plot", json("{\"plot\": {\"functions\": [{\"f\": \"sin(\"}]}}"));
+        assertThat(broken.get("isError").asBoolean()).as(text(broken)).isTrue();
+        assertThat(text(broken)).isNotBlank();
+    }
+
+    /** two documents compared: lists matched by a key, fields ignored, lists in any order */
+    @Test
+    void compareData() {
+        McpServer server = new McpServer(null, "1.0");
+        JsonNode same = server.call("compare_data", json("{\"before\": \"a: 1\", \"after\": \"{\\\"a\\\": 1}\"}"));
+        assertThat(text(same)).isEqualTo("No differences.");
+
+        String before = "users: [{id: 1, name: Ann, seen: monday}, {id: 2, name: Bob, seen: monday}]\ntags: [x, y]";
+        String after = "users: [{id: 2, name: Bob, seen: friday}, {id: 1, name: Anna, seen: friday}]\ntags: [y, x]";
+        tools.jackson.databind.node.ObjectNode args = MAPPER.createObjectNode().put("before", before).put("after", after);
+        args.putArray("match_by").add("$.users=id");
+        args.putArray("ignore").add("$.users[*].seen");
+        args.putArray("unordered").add("$.tags");
+        JsonNode changed = server.call("compare_data", args);
+        assertThat(changed.get("isError").asBoolean()).isFalse();
+        assertThat(text(changed)).contains("Ann").contains("Anna").doesNotContain("monday").doesNotContain("tags");
+        assertThat(text(changed).lines().count()).as(text(changed)).isEqualTo(2);
+
+        args.putArray("match_by").add("$.users");
+        JsonNode bad = server.call("compare_data", args);
+        assertThat(bad.get("isError").asBoolean()).isTrue();
+        assertThat(text(bad)).isEqualTo("match_by is JSONPATH=KEY, like $.users=id: $.users");
+    }
 }
