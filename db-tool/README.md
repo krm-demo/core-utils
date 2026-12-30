@@ -9,7 +9,7 @@ orderings in one picture).
 
 1. the module on `main` ([#303](https://github.com/krm-demo/core-utils/issues/303), done);
 2. connect, run one query, print a console table ([#304](https://github.com/krm-demo/core-utils/issues/304), done);
-3. HTML with sorting and toggle filters ([#305](https://github.com/krm-demo/core-utils/issues/305));
+3. HTML with sorting and toggle filters ([#305](https://github.com/krm-demo/core-utils/issues/305), done);
 4. SVG with paging or several orderings, and where it shows: mail clients and messengers ([#306](https://github.com/krm-demo/core-utils/issues/306));
 5. drivers and safety: read-only, a row limit, no password on the command line ([#307](https://github.com/krm-demo/core-utils/issues/307));
 6. a recorded demo with a remote PostgreSQL ([#308](https://github.com/krm-demo/core-utils/issues/308)).
@@ -38,6 +38,8 @@ $ db-tool query --url jdbc:h2:mem: "select x as n, x*x as square, dateadd(day, x
 ```
 
 - `--format json` or `--format yaml`: the rows as a list of objects, coloured like `th-tool` dumps.
+- `--format html`, or `-o result.html`: one page, described below. `-o` takes the format from the extension
+  (`.html`, `.json`, `.yaml`, anything else is the table) and writes no colours.
 - `--max-rows 1000` by default; the last line says when more rows were cut off.
 - **Only statements that read are run:** the first word has to be SELECT, WITH, VALUES, TABLE, SHOW, EXPLAIN or
   DESCRIBE, and the connection is read-only. Some drivers, H2 among them, ignore a read-only connection, so db-tool
@@ -46,6 +48,21 @@ $ db-tool query --url jdbc:h2:mem: "select x as n, x*x as square, dateadd(day, x
   `--password-env` names. The URL and the user can come from `$DB_TOOL_URL` and `$DB_TOOL_USER`.
 - `-` instead of the statement reads it from the standard input.
 - Errors are one line and a hint, never a stack trace. The exit code is 0, 1 for an error, and 2 for wrong options.
+
+## The HTML page
+
+```bash
+db-tool query --url jdbc:h2:mem: -o squares.html "select x as n, x*x as square, case when mod(x,2)=0 then 'even' end as kind from system_range(1, 7)"
+```
+
+One file, nothing to load, light and dark as the system is, and **no JavaScript**, like the reports of cu-reports.
+So it opens from the disk, in a mail attachment, or behind a strict Content-Security-Policy.
+
+- **Sorting:** the ▲ and ▼ in a header sort by that column. Numbers sort as numbers, dates as dates, and NULL comes
+  last. The page holds one copy of the rows for each order, and CSS shows the one whose radio button is checked. So
+  a big result (more than 200,000 cells in all the copies together) has no sorting, and the last line says so.
+- **Toggle filters:** a column with 2 to 8 different values (NULL counts as one) gets a button for each value.
+  A button turned off hides its rows in every order.
 
 **Drivers:** only H2 is included so far, so `jdbc:h2:mem:` works without a server. PostgreSQL and other drivers
 come with [#307](https://github.com/krm-demo/core-utils/issues/307).

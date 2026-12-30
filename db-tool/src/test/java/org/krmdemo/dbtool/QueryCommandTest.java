@@ -82,6 +82,18 @@ class QueryCommandTest {
     }
 
     @Test
+    void htmlFile(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws java.io.IOException {
+        java.nio.file.Path file = dir.resolve("orders.html");
+        DbToolTest.Run run = run("query", "--url", URL, "-o", file.toString(), "select id, customer from orders order by id");
+        assertThat(run.exitCode()).as(run.err()).isZero();
+        assertThat(run.out()).isEmpty();
+        assertThat(run.err()).isEqualTo("db-tool: wrote " + file + " (3 rows as html)\n");
+        assertThat(java.nio.file.Files.readString(file)).startsWith("<!DOCTYPE html>").contains("<td>Ann</td>");
+        assertThat(QueryCommand.formatOf(java.nio.file.Path.of("a.YML"))).isEqualTo(QueryCommand.Format.yaml);
+        assertThat(QueryCommand.formatOf(java.nio.file.Path.of("a.txt"))).isEqualTo(QueryCommand.Format.table);
+    }
+
+    @Test
     void maxRows() {
         DbToolTest.Run run = run("query", "--url", URL, "--max-rows", "2", "select id from orders order by id");
         assertThat(run.exitCode()).isZero();
