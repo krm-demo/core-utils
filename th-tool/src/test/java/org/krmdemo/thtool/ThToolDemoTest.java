@@ -21,6 +21,7 @@ import org.krmdemo.core.dump.CuReconcile;
 import org.krmdemo.core.dump.StringBuilderOut;
 import org.krmdemo.core.dump.DumpTheme;
 import org.krmdemo.core.math.CuSteiner;
+import org.krmdemo.core.plot.CuChain;
 import org.krmdemo.core.plot.CuGlobe;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.CuSpace;
@@ -930,6 +931,119 @@ class ThToolDemoTest {
             reporter.publishFile("2-page--diff-" + theme + ".html", MediaType.parse("text/html; charset=UTF-8"),
                 file -> Files.writeString(file, page, StandardCharsets.UTF_8));
             assertThat(page).startsWith("<!DOCTYPE html>").contains("cu-reconcile-added").doesNotContain("<script");
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------
+
+    @Nested
+    @Order(15)
+    @DisplayName("15 · A hanging chain and bridges (cu.chain, CuChain): every scenery, both bridges, several sizes (examples/th-tool/gallery, the section Chains)")
+    class Chains {
+
+        @ParameterizedTest(name = "{0}: {1}")
+        @CsvSource(delimiter = '|', textBlock = """
+            rope       | gorge  | a rope over a gorge, the default
+            chain      | gorge  | a chain of links
+            footbridge | river  | planks and a handrail over a river
+            rope       | valley | a cable car over a valley, two cabins that weigh nothing
+            chain      | none   | only the ends, for a figure
+            footbridge | valley | a footbridge over a valley
+            """)
+        void scenery(String look, String scene, String about, TestReporter reporter) throws Exception {
+            String java = "CuChain.chain().span(100).rise(20).length(135).look(\"" + look + "\").scene(\"" + scene + "\").svg();";
+            publishText(reporter, "1-java.txt", java + "     // " + about + "\n");
+            String svg = CuChain.chain().span(100).rise(20).length(135).look(look).scene(scene).svg();
+            publishSvg(reporter, "2-picture--chain-" + look + "-" + scene + ".svg", svg);
+            assertThat(svg).containsAnyOf("class=\"cable", "class=\"link").doesNotContain("<script");
+        }
+
+        @ParameterizedTest(name = "size({0}, {1})")
+        @CsvSource({"360, 200", "640, 360", "960, 400", "480, 480", "360, 640"})
+        void sizes(int width, int height, TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java.txt", "CuChain.chain().rise(-30).length(150).look(\"chain\").size(" + width + ", " + height
+                + ").svg();\nCuChain.suspension().sag(12).size(" + width + ", " + height + ").svg();\n");
+            publishSvg(reporter, "2-picture--chain-" + width + "x" + height + ".svg",
+                CuChain.chain().rise(-30).length(150).look("chain").size(width, height).svg());
+            String bridge = CuChain.suspension().sag(12).size(width, height).svg();
+            publishSvg(reporter, "3-picture--suspension-" + width + "x" + height + ".svg", bridge);
+            assertThat(bridge).contains("width=\"" + width + "\" height=\"" + height + "\"");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = '|', textBlock = """
+            suspension().sag(11)                                   | the weight along the deck: a parabola, H = w·d²/(8·sag)
+            suspension().rise(15).sag(14).scene("gorge")           | towers on different levels, over a gorge
+            cableStayed()                                          | a fan of 6 stays on every side of a tower
+            cableStayed().stays("harp", 8).scene("valley")         | a harp over a valley
+            cableStayed().rise(-12).stays("fan", 10).scene("gorge") | a sloping deck over a gorge
+            """)
+        void bridges(String call, String about, TestReporter reporter) throws Exception {
+            CuChain bridge = switch (call) {
+                case "suspension().sag(11)" -> CuChain.suspension().sag(11);
+                case "suspension().rise(15).sag(14).scene(\"gorge\")" -> CuChain.suspension().rise(15).sag(14).scene("gorge");
+                case "cableStayed()" -> CuChain.cableStayed();
+                case "cableStayed().stays(\"harp\", 8).scene(\"valley\")" -> CuChain.cableStayed().stays("harp", 8).scene("valley");
+                default -> CuChain.cableStayed().rise(-12).stays("fan", 10).scene("gorge");
+            };
+            publishText(reporter, "1-java.txt", "CuChain." + call + ".svg();     // " + about + "\n");
+            publishSvg(reporter, "2-picture--bridge.svg", bridge.svg());
+            assertThat(bridge.svg()).contains("class=\"tower\"");
+        }
+
+        @Test
+        @DisplayName("the figure: the marks a, s, h, 45°, the parabola beside the chain, the readings")
+        void figure(TestReporter reporter) throws Exception {
+            CuChain chain = CuChain.chain().span(100).length(140).scene("none").marks().parabola();
+            publishText(reporter, "1-java.txt", """
+                CuChain chain = CuChain.chain().span(100).length(140).scene("none").marks().parabola();
+                chain.svg();
+                chain.a(); chain.sag(); chain.lowest(); chain.angles(); chain.tension(0);
+                """);
+            publishSvg(reporter, "2-picture--chain-figure.svg", chain.svg());
+            publishText(reporter, "3-readings.txt", String.format(Locale.ROOT,
+                "a = %.3f, sag = %.3f, lowest = (%.3f, %.3f), angles = %.2f° and %.2f°, tension at the ends = %.3f, H = %.3f%n",
+                chain.a(), chain.sag(), chain.lowest()[0], chain.lowest()[1], chain.angles()[0], chain.angles()[1],
+                chain.tension(0), chain.horizontalTension()));
+            CuChain bridge = CuChain.suspension().scene("none").rise(20).marks().parabola();
+            publishText(reporter, "4-java.txt", "CuChain.suspension().scene(\"none\").rise(20).marks().parabola().svg();"
+                + "     // the catenary of the same sag beside the parabola\n");
+            publishSvg(reporter, "5-picture--suspension-figure.svg", bridge.svg());
+            assertThat(chain.svg()).contains("aria-label=\"a\"").contains("aria-label=\"45°\"");
+        }
+
+        @ParameterizedTest(name = "links({0}): the slopes grow by w·l/H, it tends to the catenary")
+        @CsvSource({"3", "6", "12", "40"})
+        void links(int n, TestReporter reporter) throws Exception {
+            CuChain chain = CuChain.chain().span(100).length(150).links(n).look(n <= 12 ? "chain" : "rope").scene("none").parabola();
+            publishText(reporter, "1-java.txt", "CuChain.chain().span(100).length(150).links(" + n + ")"
+                + (n <= 12 ? ".look(\"chain\")" : "") + ".scene(\"none\").parabola().svg();\n");
+            publishSvg(reporter, "2-picture--chain-links-" + n + ".svg", chain.svg());
+            assertThat(chain.joints()).hasSize(n + 1);
+        }
+
+        @Test
+        @DisplayName("sway(): a gentle sway by CSS alone; it stands still with prefers-reduced-motion")
+        void sway(TestReporter reporter) throws Exception {
+            publishText(reporter, "1-java.txt", "CuChain.chain().look(\"footbridge\").scene(\"river\").sag(12).sway().svg();\n");
+            String svg = CuChain.chain().look("footbridge").scene("river").sag(12).sway().svg();
+            publishSvg(reporter, "2-picture--footbridge-sway.svg", svg);
+            assertThat(svg).contains("prefers-reduced-motion");
+        }
+
+        @Test
+        @DisplayName("the gallery: one JSON entry per picture (vars/var-chain.json)")
+        @SuppressWarnings("unchecked")
+        void gallery(TestReporter reporter) throws Exception {
+            Map<String, Object> pictures = (Map<String, Object>) jsonObjFromFile(GALLERY.resolve("vars/var-chain.json").toFile())
+                .get("pictures");
+            for (Map.Entry<String, Object> e : pictures.entrySet()) {
+                Map<String, Object> spec = (Map<String, Object>) e.getValue();
+                publishText(reporter, "1-" + e.getKey() + ".json.txt", "cu.chainOf(" + CuChain.chainOf(spec) + ")\n" + spec + "\n");
+                String svg = CuChain.chainOf(spec).svg();
+                publishSvg(reporter, "2-picture--" + e.getKey() + ".svg", svg);
+                assertThat(svg).isEqualTo(Files.readString(GALLERY.resolve("rendered/chain/" + e.getKey() + ".svg")).strip() + "\n");
+            }
         }
     }
 }

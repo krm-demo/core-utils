@@ -262,6 +262,17 @@ not dashed, and paints more of the plane. In JSON: `"rollingTube": true`, `"zero
 `"zeroMeridian": {"shape": "circle", "line": "solid", "fill": 0.1}`. Inside the globe they are seen through a
 `.transparent(...)` one only.
 
+A hanging chain or a bridge (`cu.chain()`, `cu.suspension()`, `cu.cableStayed()`, `cu.chainOf(spec)`, the class
+`CuChain`), drawn from the span, how much higher the right end is and one of the length, the sag or `a`:
+`cu.chain().span(100).rise(20).length(135).svg()`. A chain hangs as the catenary `y = a·cosh(x/a)`, the cable of a suspension
+bridge as a parabola (`H = w·d²/(8·sag)`), a cable-stayed bridge has straight stays (`.stays('harp', 7)`). `.look('chain')`,
+`'footbridge'` or `'bridge'`, `.scene('gorge')`, `'river'`, `'valley'` (a cable car, `.cabins(2)`) or `'none'`; `.links(8)`
+draws straight links, `.marks()` the marks `a`, `s`, `h` and 45°, `.parabola()` the other curve of the same sag, `.sway()` a
+gentle sway. The readings: `.a()`, `.length()`, `.sag()`, `.lowest()`, `.angles()`, `.tension(x)`. The cabins and the planks
+weigh nothing. See [`HangingChain.java`](../examples/jbang/HangingChain.java):
+
+![A chain over a gorge with the marks a, s, h and 45 degrees](../examples/jbang/hanging-chain.svg)
+
 A body of glass with lines inside (`cu.space()`, `cu.spaceOf(spec)`, the class `CuSpace`): `cu.space().cube().spin()`, or any
 convex body by its faces: see [`CubeNetwork.java`](../examples/jbang/CubeNetwork.java).
 

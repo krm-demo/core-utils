@@ -11,8 +11,8 @@ th-tool --vars-dir vars process-dir --input-dir src --output-dir rendered --clea
 ```
 
 `vars/var-gallery.json` is the variable `gallery`, `vars/var-globe.json` is `globe`, `vars/var-tunnels.json` is `tunnels`,
-`vars/var-steps.json` is `steps` (the templates of the globes, the tunnels and the five steps are one line each, in
-`src/globe/`, `src/tunnels/` and `src/steps/`). The result:
+`vars/var-chain.json` is `chain`, `vars/var-steps.json` is `steps` (the templates of the globes, the tunnels, the chains
+and the five steps are one line each, in `src/globe/`, `src/tunnels/`, `src/chain/` and `src/steps/`). The result:
 https://krm-demo.github.io/core-utils/main/gallery/ (the sources:
 https://github.com/krm-demo/core-utils/tree/main/examples/th-tool/gallery).
 
@@ -234,6 +234,23 @@ corners of a cube, a tetrahedron and an octahedron:
 
 <img src="tunnels/cube.svg" width="32%" alt="A cube"> <img src="tunnels/tetrahedron.svg" width="32%" alt="A tetrahedron"> <img src="tunnels/octahedron.svg" width="32%" alt="An octahedron">
 
+## [(${chain.title})]
+
+A rope over a gorge hangs as the catenary `y = a·cosh(x/a)`; the cable of a suspension bridge, which carries the deck, as a
+parabola; a cable-stayed bridge has straight stays. `cu.chain()`, `cu.suspension()`, `cu.cableStayed()`, or `cu.chainOf(...)`
+with the entries of `pictures` in [`vars/var-chain.json`](../vars/var-chain.json):
+
+<img src="chain/rope.svg" width="49%" alt="A rope over a gorge"> <img src="chain/chain.svg" width="49%" alt="A chain, the right end higher">
+<img src="chain/links.svg" width="49%" alt="Eight straight links"> <img src="chain/footbridge.svg" width="49%" alt="A footbridge over a river">
+<img src="chain/cable-car.svg" width="49%" alt="A cable car over a valley"> <img src="chain/figure.svg" width="49%" alt="The marks a, s, h and 45 degrees, and the parabola">
+<img src="chain/suspension.svg" width="32%" alt="A suspension bridge"> <img src="chain/fan.svg" width="32%" alt="A cable-stayed bridge, a fan"> <img src="chain/harp.svg" width="32%" alt="A cable-stayed bridge, a harp">
+
+```shell
+[(${chain.code.cli})]
+```
+
+The cabins and the planks weigh nothing: the curve is that of the rope alone.
+
 ## [(${steps.title})]
 
 One line of code, one call more at each step: `svg()` writes a file, the same expression goes into a page,
@@ -354,12 +371,13 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
 <!DOCTYPE html>
 <!--/*
   The th-tool gallery: one page, a collapsible section per kind of picture. th-tool renders it with the variables of
-  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-tunnels.json is "tunnels", var-steps.json is "steps"):
+  vars/ (var-gallery.json is "gallery", var-globe.json is "globe", var-tunnels.json is "tunnels", var-chain.json is "chain",
+  var-steps.json is "steps"):
 
     th-tool --vars-dir examples/th-tool/gallery/vars \
             process-dir --input-dir examples/th-tool/gallery/src --output-dir examples/th-tool/gallery/rendered --clean-output
 
-  Deep links open their section: index.html#plots, #formulas, #globe, #tunnels, #five-steps (and each step: #command-line, #template,
+  Deep links open their section: index.html#plots, #formulas, #globe, #tunnels, #chains, #five-steps (and each step: #command-line, #template,
   #responsive, #crosshair, #both), #viewport, #recordings. The viewport demo and the recordings are folders of their
   own next to this one on GitHub Pages (../viewport/, ../record/).
 */-->
@@ -471,7 +489,7 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
   <div class="tools">
     <button type="button" id="open-all">Open all</button>
     <button type="button" id="close-all">Close all</button>
-    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#five-steps">A plot in five steps</a>
+    <a href="#plots">Plots</a><a href="#formulas">Formulas</a><a href="#globe">Globe</a><a href="#tunnels">Tunnels</a><a href="#chains">Chains</a><a href="#five-steps">A plot in five steps</a>
     <a href="#viewport">SVG and the viewport</a><a href="#recordings">Recordings</a>
   </div>
 
@@ -653,6 +671,31 @@ live, with a resizable frame: [the gallery on GitHub Pages](https://krm-demo.git
         pick(box.querySelector("button"));
       })();
     </script>
+  </details>
+
+  <!-- ============================================================ chains -->
+  <details class="sec" id="chains">
+    <summary><span><b th:text="${chain.title}">A hanging chain and bridges</b><span class="about">A rope, a chain, a
+      footbridge and a cable car, a suspension and a cable-stayed bridge, drawn from the span, the levels and the length</span></span>
+      <span class="thumbs"><img src="chain/rope.svg" alt=""><img src="chain/suspension.svg" alt=""></span></summary>
+    <div class="body">
+      <p>A chain hangs as the catenary <code>y = a·cosh(x/a)</code>: its weight is along its length. The cable of a
+         suspension bridge carries the deck, whose weight is along the span, and hangs as a parabola. A cable-stayed bridge
+         has no hanging cable at all: straight stays from the towers to the deck. Give the span, how much higher the right
+         end is (<code>rise</code>) and one of the length, the sag or <code>a</code>; every picture is one entry of
+         <code>pictures</code> in <code>vars/var-chain.json</code>:</p>
+      <pre><code th:text="${chain.code.cli}">th-tool eval ...</code></pre>
+      <div class="cards">
+        <figure th:each="k : ${chain.cards}"><img th:src="${'chain/' + k.name + '.svg'}" th:alt="${k.about}" src="chain/rope.svg" alt="a chain" loading="lazy">
+          <figcaption th:text="${k.about}">chain</figcaption></figure>
+      </div>
+      <p>In Java, and in a template from the JSON:</p>
+      <pre><code th:text="${chain.code.java}">CuChain.chain()</code></pre>
+      <pre><code th:text="${chain.code.json}">cu.chainOf</code></pre>
+      <p class="note">The readings: <code>a()</code>, <code>length()</code>, <code>sag()</code>, <code>lowest()</code> (it may
+         lie outside the span), <code>angles()</code> at the ends and <code>tension(x)</code>. The cabins and the planks are
+         drawn but weigh nothing. Light and dark, no JavaScript; the footbridge stands still with reduced motion.</p>
+    </div>
   </details>
 
   <!-- ============================================================ five steps -->
@@ -962,6 +1005,41 @@ A test card for the bar of a root: how your font draws U+0305 (cu.latex(f).overl
 
 ```xml
 [(${cu.plotOf(gallery.plots.sigmoids).svg()})]
+```
+
+## vars/var-chain.json
+
+```json
+{
+  "title": "A hanging chain and bridges",
+  "pictures": {
+    "rope": {"length": 130},
+    "chain": {"rise": 30, "length": 140, "look": "chain"},
+    "links": {"length": 150, "links": 8, "look": "chain"},
+    "footbridge": {"look": "footbridge", "scene": "river", "sag": 12, "sway": true},
+    "cable-car": {"scene": "valley", "rise": -25, "sag": 18},
+    "figure": {"scene": "none", "length": 140, "marks": true, "parabola": true},
+    "suspension": {"kind": "suspension", "sag": 11},
+    "fan": {"kind": "stayed"},
+    "harp": {"kind": "stayed", "stays": "harp", "stayCount": 7, "scene": "valley"}
+  },
+  "cards": [
+    {"name": "rope", "about": "a rope over a gorge: {\"length\": 130}, a catenary"},
+    {"name": "chain", "about": "a chain, the right end 30 higher: {\"rise\": 30, \"length\": 140, \"look\": \"chain\"}"},
+    {"name": "links", "about": "eight straight links: {\"links\": 8}; the slopes grow by w·l/H"},
+    {"name": "footbridge", "about": "a footbridge over a river, swaying: {\"look\": \"footbridge\", \"sway\": true}"},
+    {"name": "cable-car", "about": "a cable car over a valley; the cabins weigh nothing"},
+    {"name": "figure", "about": "the figure: the marks a, s, h, 45° and the parabola of the same sag, dashed"},
+    {"name": "suspension", "about": "a suspension bridge: the weight is along the deck, so a parabola"},
+    {"name": "fan", "about": "a cable-stayed bridge, the stays as a fan"},
+    {"name": "harp", "about": "a cable-stayed bridge over a valley, the stays as a harp"}
+  ],
+  "code": {
+    "cli": "th-tool eval --output chain.svg \"cu.chain().span(100).length(130).svg()\"",
+    "java": "CuChain.chain().span(100).rise(30).length(140).look(\"chain\").svg()",
+    "json": "[(${cu.chainOf(chain.pictures.figure).svg()})]     {\"scene\": \"none\", \"length\": 140, \"marks\": true, \"parabola\": true}"
+  }
+}
 ```
 
 ## vars/var-gallery.json

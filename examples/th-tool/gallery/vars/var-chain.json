@@ -1,0 +1,30 @@
+{
+  "title": "A hanging chain and bridges",
+  "pictures": {
+    "rope": {"length": 130},
+    "chain": {"rise": 30, "length": 140, "look": "chain"},
+    "links": {"length": 150, "links": 8, "look": "chain"},
+    "footbridge": {"look": "footbridge", "scene": "river", "sag": 12, "sway": true},
+    "cable-car": {"scene": "valley", "rise": -25, "sag": 18},
+    "figure": {"scene": "none", "length": 140, "marks": true, "parabola": true},
+    "suspension": {"kind": "suspension", "sag": 11},
+    "fan": {"kind": "stayed"},
+    "harp": {"kind": "stayed", "stays": "harp", "stayCount": 7, "scene": "valley"}
+  },
+  "cards": [
+    {"name": "rope", "about": "a rope over a gorge: {\"length\": 130}, a catenary"},
+    {"name": "chain", "about": "a chain, the right end 30 higher: {\"rise\": 30, \"length\": 140, \"look\": \"chain\"}"},
+    {"name": "links", "about": "eight straight links: {\"links\": 8}; the slopes grow by w·l/H"},
+    {"name": "footbridge", "about": "a footbridge over a river, swaying: {\"look\": \"footbridge\", \"sway\": true}"},
+    {"name": "cable-car", "about": "a cable car over a valley; the cabins weigh nothing"},
+    {"name": "figure", "about": "the figure: the marks a, s, h, 45° and the parabola of the same sag, dashed"},
+    {"name": "suspension", "about": "a suspension bridge: the weight is along the deck, so a parabola"},
+    {"name": "fan", "about": "a cable-stayed bridge, the stays as a fan"},
+    {"name": "harp", "about": "a cable-stayed bridge over a valley, the stays as a harp"}
+  ],
+  "code": {
+    "cli": "th-tool eval --output chain.svg \"cu.chain().span(100).length(130).svg()\"",
+    "java": "CuChain.chain().span(100).rise(30).length(140).look(\"chain\").svg()",
+    "json": "[(${cu.chainOf(chain.pictures.figure).svg()})]     {\"scene\": \"none\", \"length\": 140, \"marks\": true, \"parabola\": true}"
+  }
+}
