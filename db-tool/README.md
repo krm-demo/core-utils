@@ -10,7 +10,7 @@ orderings in one picture).
 1. the module on `main` ([#303](https://github.com/krm-demo/core-utils/issues/303), done);
 2. connect, run one query, print a console table ([#304](https://github.com/krm-demo/core-utils/issues/304), done);
 3. HTML with sorting and toggle filters ([#305](https://github.com/krm-demo/core-utils/issues/305), done);
-4. SVG with paging or several orderings, and where it shows: mail clients and messengers ([#306](https://github.com/krm-demo/core-utils/issues/306));
+4. SVG with paging or several orderings, and where it shows: mail clients and messengers ([#306](https://github.com/krm-demo/core-utils/issues/306), done; the check in mail and messengers is open);
 5. drivers and safety: read-only, a row limit, no password on the command line ([#307](https://github.com/krm-demo/core-utils/issues/307));
 6. a recorded demo with a remote PostgreSQL ([#308](https://github.com/krm-demo/core-utils/issues/308)).
 
@@ -63,6 +63,28 @@ So it opens from the disk, in a mail attachment, or behind a strict Content-Secu
   a big result (more than 200,000 cells in all the copies together) has no sorting, and the last line says so.
 - **Toggle filters:** a column with 2 to 8 different values (NULL counts as one) gets a button for each value.
   A button turned off hides its rows in every order.
+
+## Pictures: SVG, PNG, GIF
+
+```bash
+db-tool query --url jdbc:h2:mem: -o squares.svg --page-rows 5 --order-by SQUARE:desc --title "db-tool query" \
+    "select x as n, x*x as square, case when mod(x,2)=0 then 'even' end as kind from system_range(1, 12)"
+```
+
+The console table, drawn as a terminal by core-utils (`CuAnsi`), in the colours of the console.
+
+- **One page, one order:** a still SVG.
+- **More rows than `--page-rows` (20 by default), or `--order-by COLUMN[:desc]` (repeatable):** each page of each
+  order is a screen, and the SVG plays them one after another in a loop, `--seconds` (3) each. It moves with CSS
+  only, so it plays in an `<img>` and in a README on GitHub too. All the screens have the same column widths.
+- **Where the animation doesn't run,** the picture shows page 1 of the order of the query: it is the first screen
+  and the last one too.
+- `-o squares.png`: a PNG of the first screen. `-o squares.gif`: an animated GIF of the same screens, for the places
+  that show no SVG.
+
+Where these pictures show is not settled yet ([#306](https://github.com/krm-demo/core-utils/issues/306)):
+caniemail.com lists SVG images as supported in Apple Mail, Outlook and Yahoo, while Gmail turns them into PNG,
+and messengers mostly show an SVG as a file. Until a real test says more, send the GIF or the PNG there.
 
 **Drivers:** only H2 is included so far, so `jdbc:h2:mem:` works without a server. PostgreSQL and other drivers
 come with [#307](https://github.com/krm-demo/core-utils/issues/307).

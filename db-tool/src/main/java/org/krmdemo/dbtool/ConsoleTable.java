@@ -29,6 +29,44 @@ public final class ConsoleTable {
      * @return the table, every line ending with a line break
      */
     public static String render(QueryResult result, boolean ansi) {
+        int n = result.rows().size();
+        return render(result, ansi, "(" + n + (n == 1 ? " row" : " rows")
+            + (result.truncated() ? ", more were cut off by the limit" : "") + ", " + result.millis() + " ms)");
+    }
+
+    /**
+     * @param result the result
+     * @param ansi   {@code true} for ANSI styles, {@code false} for plain text
+     * @param footer the last line, under the table (dimmed)
+     * @return the table, every line ending with a line break
+     */
+    public static String render(QueryResult result, boolean ansi, String footer) {
+        return render(result, ansi, footer, widths(result));
+    }
+
+    /**
+     * @param result the result
+     * @return the width of each column: its longest value or its name, at most {@link #MAX_WIDTH}
+     */
+    public static int[] widths(QueryResult result) {
+        int[] widths = new int[result.columns().size()];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = cut(result.columns().get(i).name()).length();
+            for (List<Object> row : result.rows()) {
+                widths[i] = Math.max(widths[i], cut(text(row.get(i))).length());
+            }
+        }
+        return widths;
+    }
+
+    /**
+     * @param result the result (or a page of it)
+     * @param ansi   {@code true} for ANSI styles, {@code false} for plain text
+     * @param footer the last line, under the table (dimmed)
+     * @param widths the widths of the columns: of the whole result, so that all its pages look the same
+     * @return the table, every line ending with a line break
+     */
+    public static String render(QueryResult result, boolean ansi, String footer, int[] widths) {
         List<QueryResult.Column> columns = result.columns();
         List<List<String>> cells = new ArrayList<>();
         for (List<Object> row : result.rows()) {
@@ -37,13 +75,6 @@ public final class ConsoleTable {
                 line.add(cut(text(value)));
             }
             cells.add(line);
-        }
-        int[] widths = new int[columns.size()];
-        for (int i = 0; i < widths.length; i++) {
-            widths[i] = cut(columns.get(i).name()).length();
-            for (List<String> line : cells) {
-                widths[i] = Math.max(widths[i], line.get(i).length());
-            }
         }
         StringBuilder sb = new StringBuilder();
         rule(sb, widths, '┌', '┬', '┐', ansi);
@@ -67,9 +98,6 @@ public final class ConsoleTable {
             sb.append('\n');
         }
         rule(sb, widths, '└', '┴', '┘', ansi);
-        int n = result.rows().size();
-        String footer = "(" + n + (n == 1 ? " row" : " rows") + (result.truncated() ? ", more were cut off by the limit" : "")
-            + ", " + result.millis() + " ms)";
         sb.append(style(ansi, DIM, footer)).append('\n');
         return sb.toString();
     }
