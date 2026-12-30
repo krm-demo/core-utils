@@ -283,6 +283,28 @@ class GitHistoryTest {
         assertThat(minor.finalDateTimeStr()).isNotBlank();
     }
 
+    /** the line of a minor group in the release catalog: public or internal, with its working commits */
+    @Test
+    void theInfoOfAMinorGroup() {
+        CommitInfo d = byMessage.get("feature d");
+        CommitGroupMinor open = new CommitGroupMinor();
+        open.acceptCommit(d);
+        assertThat(open.getGroupInfo()).isEqualTo("<< unreleased >> 1 commits");
+        open.acceptCommit(byMessage.get("release 21.1"));
+        assertThat(open.getGroupInfo()).isEqualTo("<< PUBLIC 21.1 >> 1 working commits");
+        CommitGroupMinor onlyRelease = new CommitGroupMinor();
+        onlyRelease.acceptCommit(byMessage.get("release 21.1"));
+        assertThat(onlyRelease.getGroupInfo()).isEqualTo("<< PUBLIC 21.1 >> only one technical commit");
+        CommitGroupMinor internal = new CommitGroupMinor();
+        internal.acceptCommit(d);
+        internal.acceptCommit(byMessage.get("feature c"));
+        assertThat(internal.getGroupInfo()).isEqualTo("<< INTERNAL 21.2.1 >> 1 working commits");
+        CommitGroupMinor onlyInternal = new CommitGroupMinor();
+        onlyInternal.acceptCommit(byMessage.get("feature c"));
+        assertThat(onlyInternal.getGroupInfo()).isEqualTo("<< INTERNAL 21.2.1 >> only one technical commit");
+        assertThat(onlyInternal.toString()).startsWith("minor-group-info: << INTERNAL 21.2.1 >> only one technical commit");
+    }
+
     @Test
     void versionTags() {
         assertThat(VersionTag.parse("-1.2").isValid()).isFalse();

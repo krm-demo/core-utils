@@ -986,6 +986,39 @@ class ThymeleafToolCliTest {
             .isInstanceOf(ThToolException.class).hasMessage("f.json: cannot read: disk on fire");
     }
 
+    @Test
+    void replayErrors() throws IOException {
+        String header = "{\"version\": 2, \"width\": 40, \"height\": 5}";
+        Path good = write(tmp.resolve("g.cast"), header + "\n[0.1, \"o\", \"no new line\"]\n");
+        assertThat(run("replay", good.toString(), "--idle-limit", "0")).isEqualTo(2);
+        assertThat(err()).startsWith("error: replay --idle-limit 0.0: more than 0 and at most 3600 seconds\n");
+        assertThat(run("replay", good.toString(), "--typed", "61")).isEqualTo(2);
+        assertThat(err()).startsWith("error: replay --typed 61.0: more than 0 and at most 60 seconds\n");
+        ThymeleafToolReplay.Sleeper real = ThymeleafToolReplay.sleeper;
+        ThymeleafToolReplay.sleeper = seconds -> { };
+        try {
+            assertThat(run("replay", good.toString())).as(err()).isZero();
+            assertThat(out()).as("the last line ends").isEqualTo("no new line\n");
+            Path notAnEvent = write(tmp.resolve("e.cast"), header + "\n[0.1, \"o\", \"a\"]\n{\"o\": \"b\"}\n");
+            assertThat(run("replay", notAnEvent.toString())).isEqualTo(1);
+            assertThat(err()).startsWith("error: replay: " + notAnEvent + ", line 3: an event is [time, code, data], not {\"o\": \"b\"}\n");
+            Path notJson = write(tmp.resolve("j.cast"), header + "\n[0.1, \"o\", \"a\"\n");
+            assertThat(run("replay", notJson.toString())).isEqualTo(1);
+            assertThat(err()).startsWith("error: replay: " + notJson + ": not JSON: ");
+            assertThat(run("replay", notJson.toString(), "--last")).isEqualTo(1);
+            assertThat(err()).startsWith("error: replay: " + notJson + ": ");
+        } finally {
+            ThymeleafToolReplay.sleeper = real;
+        }
+    }
+
+    @Test
+    void theMcpServerAnswersUntilTheInputEnds() {
+        PrintStream before = System.out;
+        assertThat(runWithInput("", "mcp")).as(err()).isZero();
+        assertThat(System.out).as("the standard output is given back").isSameAs(before);
+    }
+
     private int runWithInput(String input, String... args) {
         java.io.InputStream stdin = System.in;
         System.setIn(new java.io.ByteArrayInputStream(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
