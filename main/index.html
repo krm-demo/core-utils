@@ -106,9 +106,9 @@
   <a href="https://krm-demo.github.io/core-utils/releases/index.html#latest-internal" title="the latest internal release">internal</a>
   <a href="index.html" aria-current="page" title="the build of the latest push to main">main</a>
   <a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav>
-<span class="krm-aside krm-stamp" title="generated 2026-12-30 (Wed) 04:58 UTC by GitHub Actions, run 52681904746">
-  <a href="https://github.com/krm-demo/core-utils/actions/runs/52681904746">2026-12-30 Wed</a>
-  <span>04:58 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/23bdc026782b660cd237ef09e4587d823917ada6">23bdc026</a></span></span></span>
+<span class="krm-aside krm-stamp" title="generated 2026-12-30 (Wed) 05:11 UTC by GitHub Actions, run 52683530831">
+  <a href="https://github.com/krm-demo/core-utils/actions/runs/52683530831">2026-12-30 Wed</a>
+  <span>05:11 UTC<span class="krm-opt"> · <a href="https://github.com/krm-demo/core-utils/commit/fd9278e76edbc0dae0ecfbcc70d505d870bb200e">fd9278e7</a></span></span></span>
 </div>
 <nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main">
   <a href="gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a>
@@ -132,7 +132,7 @@
     <div class="kicker">core-utils · th-tool · Java 21+</div>
     <h1>Java utilities that draw, dump and document</h1>
     <div class="version">main is <span>21.100-SNAPSHOT</span>: the reports below are of
-      <a href="https://github.com/krm-demo/core-utils/commit/23bdc026782b660cd237ef09e4587d823917ada6">commit 23bdc026</a></div>
+      <a href="https://github.com/krm-demo/core-utils/commit/fd9278e76edbc0dae0ecfbcc70d505d870bb200e">commit fd9278e7</a></div>
     <div class="cta">
       <a class="btn primary" href="#get-it">Get it</a>
       <a class="btn" href="#install-th-tool">Install th-tool</a>
@@ -184,7 +184,7 @@ language, from one template: the same card <a href="examples/th-tool/gallery/ren
       <div class="card demo">
         <h3><a href="record/gradle-build.html">th-tool record</a></h3>
         <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
-        <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/gradle-build.gif">a GIF</a></div>
+        <div class="links"><a href="record/git-log.html">git log</a><a href="record/gradle-build.html">a Gradle build</a><a href="record/ls-color.html">ls --color</a><a href="record/summary-gradle.html">the summary of cu-reports</a><a href="record/gradle-build.gif">a GIF</a></div>
       </div>
     </div>
   </section>
@@ -228,7 +228,7 @@ in HTML, or as an SVG picture for a README.</p>
 <li>
 <p><a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#recording-a-command-th-tool-record-and-th-tool-replay"><strong>A command recorded, as the terminal showed it</strong></a>:
 <code>cmd | th-tool record</code>, then an SVG, a PNG, a GIF for a mail, a page with a player, or <code>th-tool replay</code> in the
-terminal; in the window of macOS, Windows or a Linux web console (<a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/record">three real recordings</a>).</p>
+terminal; in the window of macOS, Windows or a Linux web console (<a href="https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/record">real recordings</a>).</p>
 <p><img src="examples/th-tool/record/gradle-build-play.svg" alt="a Gradle build recorded by th-tool record, played back" /></p>
 </li>
 <li>
@@ -259,7 +259,8 @@ and a value later; the same JBang script with core-utils and without it.</p>
 <p><a href="https://github.com/krm-demo/core-utils/blob/main/cu-reports-gradle-plugin/README.md"><strong>Test and coverage reports for your project</strong></a>: one HTML page each, no
 JavaScript, like <a href="./">ours</a>, from the XML your build already writes: the
 Gradle plugin <code>io.github.krm-demo.cu-reports</code> or the <a href="https://github.com/krm-demo/core-utils/blob/main/cu-reports-maven-plugin/README.md">Maven plugin</a>
-<code>cu-reports-maven-plugin</code> (from 21.49).</p>
+<code>cu-reports-maven-plugin</code> (from 21.49); the numbers on the console too, at the end of the build.</p>
+<p><img src="examples/th-tool/record/summary-gradle-play.svg" alt="a real Gradle build with the plugin: the tests, the coverage and their summary at the end" /></p>
 </li>
 <li>
 <p><a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#tested-on-ubuntu-red-hat-macos-and-windows"><strong>Tested on Ubuntu, Red Hat, macOS and Windows</strong></a>:
@@ -463,7 +464,7 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <h3><a href="https://github.com/krm-demo/core-utils/tree/main/cu-reports">cu-reports</a></h3>
         <p>Test and coverage reports from build results, as HTML pages without JavaScript (JUnit, Open Test Reporting, JaCoCo); badges of the version, Maven Central, the tests and the coverage as shields.io links, Markdown, HTML or locally drawn SVG. JDK only. Formerly core-utils-badges</p>
         <div class="stats">
-          <a class="pill" href="cu-reports/tests/" style="--c: #4c1"><b>tests</b><span>58 passed, 2 skipped</span></a>
+          <a class="pill" href="cu-reports/tests/" style="--c: #4c1"><b>tests</b><span>61 passed, 2 skipped</span></a>
           <a class="pill" href="cu-reports/coverage/" style="--c: #4c1"><b>coverage</b><span>96.5%</span></a>
           <a class="pill" href="cu-reports/tests/" style="--c: #8250df"><b>demo</b><span>4 tests</span></a>
         </div>
@@ -508,9 +509,9 @@ open build/site/index.html             # Linux: xdg-open, Windows: start
         <h3><a href="https://github.com/krm-demo/core-utils/tree/main/th-tool">th-tool</a></h3>
         <p>Command-line tool and Java API that renders Thymeleaf templates (Markdown, HTML, any text), single files or whole directories, with JSON and properties files as variables</p>
         <div class="stats">
-          <a class="pill" href="th-tool/tests/" style="--c: #4c1"><b>tests</b><span>392 passed, 5 skipped</span></a>
+          <a class="pill" href="th-tool/tests/" style="--c: #4c1"><b>tests</b><span>398 passed, 5 skipped</span></a>
           <a class="pill" href="th-tool/coverage/" style="--c: #dfb317"><b>coverage</b><span>88.9%</span></a>
-          <a class="pill" href="th-tool/demo/" style="--c: #8250df"><b>demo</b><span>108 tests</span></a>
+          <a class="pill" href="th-tool/demo/" style="--c: #8250df"><b>demo</b><span>111 tests</span></a>
         </div>
         <div class="links">
           <a href="th-tool/tests/">tests</a>

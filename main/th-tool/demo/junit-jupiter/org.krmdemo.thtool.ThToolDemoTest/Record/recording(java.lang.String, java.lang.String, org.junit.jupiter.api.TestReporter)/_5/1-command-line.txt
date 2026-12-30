@@ -1,0 +1,1 @@
+$ mvn -Dstyle.color=always verify | th-tool record --skin macos --theme light

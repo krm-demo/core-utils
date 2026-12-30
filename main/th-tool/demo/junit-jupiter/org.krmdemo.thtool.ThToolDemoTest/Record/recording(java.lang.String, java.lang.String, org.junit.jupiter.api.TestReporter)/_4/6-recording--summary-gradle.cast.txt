@@ -1,0 +1,8 @@
+{"version":2,"width":120,"height":40,"timestamp":1798605676,"title":"$ ~/sample: ./gradlew --console=colored test jacocoTestReport","env":{"SHELL":"/bin/zsh","TERM":"xterm-256color","TH_TOOL_SKIN":"macos","TH_TOOL_THEME":"light","TH_TOOL_OS":"Mac OS X"}}
+[0.005029, "o", "\u001B[1;32m$\u001B[0m \u001B[1m./gradlew --console=colored test jacocoTestReport\u001B[0m\n"]
+[0.215132, "o", "Calculating task graph as no cached configuration is available for tasks: test jacocoTestReport\n"]
+[0.413197, "o", "\u001B[1m> Task :processTestResources\u001B[m\u001B[33m NO-SOURCE\u001B[39m\n\u001B[1m> Task :processResources\u001B[m\u001B[33m NO-SOURCE\u001B[39m\n"]
+[0.505185, "o", "\u001B[1m> Task :compileJava\u001B[m\n\u001B[1m> Task :classes\u001B[m\n\u001B[1m> Task :compileTestJava\u001B[m\n\u001B[1m> Task :testClasses\u001B[m\n"]
+[1.313533, "o", "\u001B[1m> Task :test\u001B[m\n\n\u001B[1m> Task :cuTestReport\u001B[m\nTests: \u001B[32m6 passed\u001B[0m, 0 failed, \u001B[33m2 skipped\u001B[0m (8 in 1 run)\nThe test report: file:///private/tmp/cu-sample/build/reports/cu-tests/index.html\n"]
+[1.572181, "o", "\n\u001B[1m> Task :jacocoTestReport\u001B[m\n\n\u001B[1m> Task :cuCoverageReport\u001B[m\nCoverage: \u001B[31m62.5 %\u001B[0m of lines \u001B[31m████████████\u001B[0m\u001B[2m░░░░░░░░\u001B[0m low, 15 of 24\n  instructions 66.6 %, branches 71.4 %\n  the most missed lines:\n    7 missed  \u001B[31m 56.2 %\u001B[0m  org/sample/Calc.java\n    2 missed  \u001B[33m 75.0 %\u001B[0m  org/sample/Words.java\nThe coverage report: file:///private/tmp/cu-sample/build/reports/cu-coverage/index.html\n\n\u001B[32;1mBUILD SUCCESSFUL\u001B[0;39m in 1s\n6 actionable tasks: 6 "]
+[1.572475, "o", "executed\nConfiguration cache entry stored.\n"]
