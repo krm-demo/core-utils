@@ -65,7 +65,6 @@
 </div>
 <nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><!--/* the row of every page, as SiteLinks.row of build-logic writes it */-->
   <a href="../main/gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a>
-  <a href="../main/th-tool/demo/index.html" title="every picture of the tests next to its source, main">Demo tests</a>
   <a href="../main/core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a>
   <a href="../main/core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a>
   <a href="../main/core-utils/index.html" title="the JavaDoc of core-utils, main">JavaDoc</a>

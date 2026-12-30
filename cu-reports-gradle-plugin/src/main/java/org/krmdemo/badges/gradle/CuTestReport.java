@@ -54,6 +54,14 @@ public abstract class CuTestReport extends DefaultTask {
     @Input
     public abstract MapProperty<String, String> getRunPages();
 
+    /**
+     * @return which JUnit tags get a button, in this order: {@code tag} or {@code tag=words on the button}; empty (the
+     *         default): a button for each tag the tests have, the most used first (at most 8). {@code demo} and
+     *         {@code regular} change the words of those buttons. The tags are in JUnit's Open Test Reporting XML only
+     */
+    @Input
+    public abstract org.gradle.api.provider.ListProperty<String> getTagButtons();
+
     /** @return the runs by name, in the order they were put: a file or a directory of JUnit XML */
     @Internal
     public abstract MapProperty<String, File> getRuns();
@@ -101,7 +109,7 @@ public abstract class CuTestReport extends DefaultTask {
         }
         Path out = getOutputFile().get().getAsFile().toPath();
         TestReportPage.write(getTitle().get(), runs, out,
-            new TestReportPage.Options(getExpand().get(), getDemoBase().get(), getRunPages().get()));
+            new TestReportPage.Options(getExpand().get(), getDemoBase().get(), getRunPages().get(), getTagButtons().get()));
         if (getSummary().get()) {
             ConsoleSummary.tests(runs, style(getSummaryColors().get())).forEach(getLogger()::lifecycle);
         }

@@ -5,7 +5,7 @@ name: pages
 #   /releases/index.html     the release catalog, rendered by th-tool from site/th-templates/release-catalog.html.th
 #   /sitemap.xml, /google…html  Google Search Console: the sitemap and the verification file (site/search-console/)
 #   /<version>/core-utils/   JavaDoc with test-report/ and coverage/ of a release (and /<version>/th-tool/); since 21.64
-#                            also its gallery/, record/, viewport/ and th-tool/demo/ (#270)
+#                            also its gallery/, record/, viewport/ and th-tool/demo/ (#270; a redirect to its test report since #288)
 #   /latest/, /latest-internal/  stable addresses: small pages that redirect to the same page of the latest public and
 #                            the latest internal release (.github/site-releases.sh)
 # Only the folders of the 10 newest releases stay (and the latest public and internal ones), ~48 MB each: GitHub Pages

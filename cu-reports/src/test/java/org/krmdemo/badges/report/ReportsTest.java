@@ -146,8 +146,12 @@ class ReportsTest {
             .contains("<title>calc tests</title>")
             .contains("✘ 3 tests: 1 passed, 1 failed, 1 skipped, in 2.0 s")
             .contains("<label for=\"cu-show-failed\">failed 1</label>")
+            // the tag of the class is a button, with the number of its tests (inherited by the tests)
+            .contains("<label for=\"cu-show-t1\" class=\"cu-b-tag\" title=\"the tests tagged fast\">fast 3</label>")
+            .contains("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-t1\">")
+            .doesNotContain("cu-show-regular")
             // the class with a failure is open, and is the target of {@cu.tested}
-            .contains("<details class=\"cu-c bad has-skip has-pic\" open><summary>")
+            .contains("<details class=\"cu-c bad has-skip has-pic has-t1\" open><summary>")
             .contains("<div class=\"cu-body\" id=\"c-org.sample.CalcTest\">")
             .contains("<span class=\"cu-tag\">fast</span>")
             .contains("<pre class=\"cu-trace bad\">expected: &lt;2&gt; but was: &lt;3&gt;")
@@ -157,8 +161,9 @@ class ReportsTest {
             .contains("<img src=\"../results/test/files/2-picture--sum%20%26%20more.svg\" alt=\"picture: sum &amp; more.svg\"")
             .contains("<summary>java: Calc.java</summary><pre>int x = a &lt; b;</pre>")
             .contains("commit <code>0123456789ab</code>");
-        // the tag of the class is not repeated on its tests
-        assertThat(html.split("<span class=\"cu-tag\">", -1)).hasSize(2);
+        // the tag of the class is not repeated on its tests (the other one is in the legend)
+        assertThat(html.split("<span class=\"cu-tag\">", -1)).hasSize(3);
+        assertThat(html).contains("<span><span class=\"cu-tag\">tag</span> a JUnit tag</span>");
         // one run: no table of runs
         assertThat(html).doesNotContain("class=\"cu-runs\"");
     }
@@ -355,7 +360,7 @@ class ReportsTest {
             .contains("<p class=\"cu-kinds\">4 demo tests · 3 regular · 3 demo pages</p>")
             .contains("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-demo\">")
             .contains("<label for=\"cu-show-skipped\">skipped 1</label><label for=\"cu-show-demo\">demo 4</label>"
-                + "<label for=\"cu-show-pics\">" + TestReportPage.PIC_ICON + " pictures 1</label>"
+                + "<label for=\"cu-show-regular\">regular 3</label><label for=\"cu-show-pics\">" + TestReportPage.PIC_ICON + " pictures 1</label>"
                 + "<label for=\"cu-show-pages\">" + TestReportPage.PAGE_ICON + " demo page 3</label></nav>")
             // what the marks mean, under the buttons
             .contains("<p class=\"cu-legend\"><span><span class=\"cu-demo\">" + TestReportPage.DEMO_ICON + " demo</span> tagged demo")
@@ -465,7 +470,7 @@ class ReportsTest {
         String html = TestReportPage.html("calc", List.of(TestRun.read("test", openXml())), dir, false);
         assertThat(html).doesNotContain("cu-show-demo").doesNotContain("cu-kinds").doesNotContain("cu-pages")
             .doesNotContain("cu-demo").doesNotContain("cu-clip").doesNotContain("cu-warn").doesNotContain("cu-thumb")
-            .contains("<details class=\"cu-c bad has-skip has-pic\" open><summary>")
+            .contains("<details class=\"cu-c bad has-skip has-pic has-t1\" open><summary>")
             .contains("<input type=\"radio\" name=\"cu-show\" id=\"cu-show-pics\">").doesNotContain("cu-show-pages")
             .contains("<p class=\"cu-legend\"><span><span class=\"cu-pics\">");
     }

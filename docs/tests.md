@@ -43,8 +43,59 @@ number, so the color is never the only sign. The paperclip now counts only the f
 
 **Where the pages are** is something only the build knows. The test knows the page, so the report is given the base
 address: `--demo-base ../../` on the command line (`demoBase` in the Gradle and Maven plugins). It takes only
-`http(s)` and relative addresses. Without it, a relative page stays text. A run that has a page of its own, like the
-demo tests of th-tool, is listed with its numbers and a link (`--run-page demoTest=../demo/index.html`, `runPages`).
+`http(s)` and relative addresses. Without it, a relative page stays text.
+
+**One page for all tests** (#288): every run of a module is on its test page, the demo tests of th-tool too, with
+their pictures and sources inside. The page opens as a list; a picture loads only when its test is opened. The button
+`demo` (and the address `index.html#demo`) shows the demo tests with their pictures, without a click on each (in
+browsers that know `::details-content`: Chrome 131, Safari 18.4, Firefox 143; older ones show the small first picture
+and open a test on a click). The old address main/th-tool/demo/ leads there. A run can still have a page of its own,
+listed with its numbers and a link instead of its tests (`--run-page NAME=HREF`, `runPages`): for a run so big that
+it would bury the others.
+
+## Any tag is a button
+
+Besides `all`, `failed`, `skipped`, `demo` and `regular` (not demo, whatever other tags a test has), the page has a
+button for each JUnit tag that its tests have, with its number, the most used first: a project names its own layers,
+like `db`, `web` or `slow`. A test with several tags is under each of them; a tag is a small plain label in its line,
+`demo` keeps its own mark. One button at a time: radio buttons and CSS, no script, so `demo` and `db` together is not a
+choice (a tag expression in the build does that, below). The build can choose the buttons, their order and their words:
+`--tag-buttons db=Database,slow` on the command line, `tagButtons` in the Gradle and Maven plugins
+([Gradle](../cu-reports-gradle-plugin/README.md#tags-step-by-step), [Maven](../cu-reports-maven-plugin/README.md#tags-step-by-step));
+at most 8, a tag with no test gets no button.
+
+**One small annotation per kind**, so that nobody mistypes a tag: `@DbTest` instead of `@Test` and `@Tag("db")`.
+
+```java
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Tag("db")
+@Test
+public @interface DbTest {
+}
+```
+
+```java
+class StoreTest {
+    @DbTest void saves() { }
+    @DbTest @Tag("slow") void migratesAll() { }
+}
+```
+
+**A part of the tests**, with a JUnit tag expression:
+
+```kotlin
+// Gradle
+tasks.test { useJUnitPlatform { includeTags("db & !slow") } }
+```
+
+```xml
+<!-- Maven: Surefire -->
+<configuration><groups>db &amp; !slow</groups></configuration>
+```
+
+or from the command line: `mvn test -Dgroups='db & !slow'`. core-utils itself needs no tags for this: its tags (`demo`,
+`integration-test`, `cli-examples`, `race`) are already buttons on its pages.
 
 **The number for a landing page**: `BadgeEndpoints` writes `demo.json` next to `tests.json` when it is given the Open
 Test Reporting XML. Only that XML has the tags: a report read from the JUnit XML of Surefire or Gradle has no demo line.

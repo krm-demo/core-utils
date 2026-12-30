@@ -103,7 +103,6 @@
 </div>
 <nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><!--/* the row of every page, as SiteLinks.row of build-logic writes it */-->
   <a href="main/gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a>
-  <a href="main/th-tool/demo/index.html" title="every picture of the tests next to its source, main">Demo tests</a>
   <a href="main/core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a>
   <a href="main/core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a>
   <a href="main/core-utils/index.html" title="the JavaDoc of core-utils, main">JavaDoc</a>
@@ -132,13 +131,6 @@
     <a class="page hub" href="main/gallery/index.html">
       <span class="mini"><img src="main/gallery/steps/parabola-responsive.svg" alt="" loading="lazy"></span>
       <b>Gallery</b><span class="about">plots, formulas, a plot in five steps, adaptive SVG, recordings: one page of sections</span>
-    </a>
-    <a class="page hub" href="main/th-tool/demo/index.html">
-        <span class="mini"><svg class="sk" viewBox="0 0 160 100"><rect class="f" x="10" y="12" width="140" height="10" rx="3"/>
-          <rect class="f" x="10" y="30" width="62" height="58" rx="4"/><path d="M18 78 Q40 30 64 70" fill="none" stroke="var(--a1)" stroke-width="3"/>
-          <rect class="t" x="82" y="32" width="66" height="6" rx="2"/><rect class="t" x="82" y="44" width="54" height="6" rx="2"/>
-          <rect class="t" x="82" y="56" width="60" height="6" rx="2"/><rect class="t" x="82" y="68" width="40" height="6" rx="2"/></svg></span>
-        <b>Demo tests</b><span class="about">every picture of the tests next to the code that made it, with the tests and the coverage behind it</span>
     </a>
     </div>
     <span class="arrow" aria-hidden="true"><svg><use href="#to"/></svg></span>

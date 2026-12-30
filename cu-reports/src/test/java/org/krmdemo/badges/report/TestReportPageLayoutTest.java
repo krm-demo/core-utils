@@ -21,8 +21,9 @@ import static org.krmdemo.badges.report.CoverageReportPageTest.PNG;
 import static org.krmdemo.badges.report.CoverageReportPageTest.WIDTHS;
 
 /**
- * The layout of the test report in Chrome (#252): the marks of pictures, demo pages and demo tests, the buttons and
- * the legend, with long names and deep nesting, at the five widths of the coverage report. Without Chrome it is
+ * The layout of the test report in Chrome (#252): the marks of pictures, demo pages and demo tests, the buttons (of
+ * tags too, #288) and the legend, with long names and deep nesting, at the widths of the coverage report: closed, all
+ * open, the pictures, and index.html#demo (the demo tests with their pictures, one page with every run of th-tool). Without Chrome it is
  * skipped and says so.
  */
 class TestReportPageLayoutTest {
@@ -44,7 +45,8 @@ class TestReportPageLayoutTest {
         TestReportPage.write("hard cases of the test report", List.of(TestRun.read("test", xml)), page,
             new TestReportPage.Options(false, "../../", Map.of()));
         String html = Files.readString(page);
-        assertThat(html).contains("cu-show-pics").contains("cu-show-pages").contains("cu-show-demo").contains("cu-legend");
+        assertThat(html).contains("cu-show-pics").contains("cu-show-pages").contains("cu-show-demo").contains("cu-legend")
+            .contains("cu-show-regular").contains("a-long-tag-name-without-spaces 12</label>");
         assertThat(checkLayout(chrome, page, "tests-hard", reporter)).isEmpty();
     }
 
@@ -76,6 +78,13 @@ class TestReportPageLayoutTest {
             TestReportPage.write(name, List.of(run), page, new TestReportPage.Options(false, "../../", Map.of()));
             problems.addAll(checkLayout(chrome, page, name, reporter));
         });
+        // th-tool as on the site (#288): its tests and its demo tests on one page
+        List<TestRun> thTool = runs.entrySet().stream().filter(e -> e.getKey().startsWith("th-tool-")).map(Map.Entry::getValue).toList();
+        if (thTool.size() > 1) {
+            Path page = dir.resolve("th-tool/index.html");
+            TestReportPage.write("th-tool tests", thTool, page, new TestReportPage.Options(false, "../../", Map.of()));
+            problems.addAll(checkLayout(chrome, page, "th-tool-one-page", reporter));
+        }
         assertThat(problems).isEmpty();
     }
 
@@ -132,6 +141,12 @@ class TestReportPageLayoutTest {
                 states.put("pictures", () -> {
                     chrome.open(url);
                     chrome.eval("(document.getElementById('cu-show-pics') || {}).checked = true");
+                    chrome.settle();
+                });
+                // index.html#demo (#288): the demo tests, their pictures shown without a click
+                states.put("demo", () -> {
+                    chrome.open("about:blank");   // a fresh page: only the fragment changing would keep the chosen button
+                    chrome.open(url + "#demo");
                     chrome.settle();
                 });
                 states.forEach((state, show) -> {

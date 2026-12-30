@@ -121,11 +121,8 @@ val integrationTest = tasks.register<Test>("integrationTest") {
 tasks.check { dependsOn(integrationTest) }
 
 // The demo tests (@Tag("demo")): templates, data, Java snippets and LaTeX next to the pictures they make, attached to
-// the test report (TestReporter.publishFile). Their report is written next to its XML and the attached files, so the
-// whole directory is the page: build/test-results/open-xml/demoTest -> GitHub Pages /main/th-tool/demo/.
-/** the title of the page of the demo tests (and its first heading, which the copy with the header drops) */
-val DEMO_TITLE = "Demo tests: what th-tool and core-utils draw, each picture next to its source"
-val demoDir = layout.buildDirectory.dir("test-results/open-xml/demoTest")
+// the test report (TestReporter.publishFile). They are on the one test page of th-tool with every other run (#288):
+// main/th-tool/tests/index.html#demo shows them with their pictures (testReportRuns copies the files next to it).
 val demoTest = tasks.register<Test>("demoTest") {
     description = "Runs the demo tests (tagged 'demo'): what th-tool and core-utils draw, with the sources"
     group = "verification"
@@ -137,51 +134,37 @@ val demoTest = tasks.register<Test>("demoTest") {
 }
 tasks.check { dependsOn(demoTest) }
 
-// the report is a page next to its pictures: the results are copied out of test-results (which the badges read)
-val demoReportDir = layout.buildDirectory.dir("reports/demo")
-val demoReportFiles = tasks.register<Sync>("demoReportFiles") {
-    description = "Copies the results of the demo tests (XML and the attached pictures) into build/reports/demo"
-    group = "verification"
-    dependsOn(demoTest)
-    from(layout.buildDirectory.dir("test-results/open-xml/demoTest"))
-    into(layout.buildDirectory.dir("reports/demo"))
-}
-val demoHtml = tasks.register<JavaExec>("demoHtml") {
-    description = "Turns the report of the demo tests into build/reports/demo/index.html, next to its pictures"
-    group = "verification"
-    dependsOn(demoReportFiles)
-    val reportDir = layout.buildDirectory.dir("reports/demo")
-    outputs.file(reportDir.map { it.file("index.html") })
-    outputs.file(reportDir.map { it.file("cu-tests.css") })   // the stylesheet next to the page
-    classpath = configurations["badgesTool"]
-    mainClass = "org.krmdemo.badges.report.Reports"
-    // every group open, with its pictures and sources (org.krmdemo.badges.report.TestReportPage)
-    args("tests", reportDir.get().file("index.html").asFile.path, DEMO_TITLE, "--expand",
-        "demoTest=" + reportDir.get().file("open-test-report.xml").asFile.path)
-}
-val headDemo = tasks.register<AddKrmHead>("headDemo") {
-    description = "The report of the demo tests with the krm-demo.org header, in build/headed/demo"
+// The old address of the page of the demo tests (main/th-tool/demo/, /<version>/th-tool/demo/) leads to the test page
+// with the demo tests shown; a link to a single test (#c-<class>) arrives there too (a script keeps the fragment, the
+// refresh is the way without one).
+fun demoRedirect(name: String, tests: String) = tasks.register(name) {
+    description = "The old page of the demo tests: a redirect to $tests#demo, in build/$name"
     group = "documentation"
-    dependsOn(demoHtml)
-    from = demoReportDir
-    kit = rootProject.layout.projectDirectory.dir("site/kit/v1")
-    projectName = "core-utils"
-    projectHome = "https://krm-demo.github.io/core-utils/"
-    page = "demo tests"
-    parent = SiteLinks.parent(project.version.toString())   // main/th-tool/demo: the build of main is two levels up
-    parentHref = if (SiteLinks.isRelease(project.version.toString())) SiteLinks.parentHref(project.version.toString())
-        else "../../index.html"
-    versions = SiteLinks.nav(project.version.toString(), "th-tool/demo/index.html", "th-tool/demo/index.html")
-    row = SiteLinks.row(project.version.toString(), null, "demo", "{up}")
-    rowUp = "../../"
-    repeatedHeadings = setOf(DEMO_TITLE)
-    metaDescription = "The demo tests of th-tool and core-utils (Java): plots, LaTeX formulas, colored JSON and YAML, " +
-        "terminal recordings and responsive SVG with a coordinate cross, each picture next to the template or the code " +
-        "that made it."
-    aside = project.version.toString().let { v ->
-        providers.environmentVariable("GITHUB_SHA").map { "$v · ${it.take(8)}" }.orElse(v) }
-    into = layout.buildDirectory.dir("headed/demo")
+    val page = layout.buildDirectory.file("$name/index.html")
+    outputs.file(page)
+    doLast {
+        page.get().asFile.apply { parentFile.mkdirs() }.writeText("""
+            <!DOCTYPE html>
+            <!-- the demo tests are on the test page now (#288): this old address leads there, with the demo tests shown -->
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <title>Demo tests · th-tool</title>
+              <meta name="robots" content="noindex">
+              <meta http-equiv="refresh" content="0; url=$tests#demo">
+              <script>location.replace("$tests" + (location.hash || "#demo"));</script>
+            </head>
+            <body>
+            <p>The demo tests are on the test page now: <a href="$tests#demo">the demo tests of th-tool</a>.</p>
+            </body>
+            </html>
+            """.trimIndent() + "\n")
+    }
 }
+val demoRedirectMain = demoRedirect("demoRedirectMain", "../tests/index.html")
+val demoRedirectRelease = demoRedirect("demoRedirectRelease", "../test-report/index.html")
+
 // the gallery (examples/th-tool/gallery/rendered, checked by GalleryExampleTest) as GitHub Pages shows it: the example
 // itself stays without the header, a copy gets it (main-pages.yml puts build/headed/gallery on /main/gallery/)
 val headGallery = tasks.register<AddKrmHead>("headGallery") {
@@ -243,19 +226,20 @@ val headRecord = tasks.register<AddKrmHead>("headRecord") {
     into = layout.buildDirectory.dir("headed/record")
 }
 tasks.named<Sync>("pages") {
-    from(headDemo) { into("demo") }
+    from(demoRedirectMain) { into("demo") }
     dependsOn(headGallery, headRecord, headViewport)
 }
 // what a release publishes besides the docs of its modules (#270): its own gallery (with the recordings and the
-// viewport demo it links to) and its demo tests, laid out as on GitHub Pages: /<version>/gallery/, /<version>/record/,
-// /<version>/viewport/, /<version>/th-tool/demo/ (release-internal.yml uploads it, pages.yml puts it there)
+// viewport demo it links to) and the old address of its demo tests, laid out as on GitHub Pages: /<version>/gallery/,
+// /<version>/record/, /<version>/viewport/, /<version>/th-tool/demo/ (a redirect to its test report since #288;
+// release-internal.yml uploads it, pages.yml puts it there)
 tasks.register<Sync>("releasePages") {
-    description = "The gallery, the recordings, the viewport demo and the demo tests of a release, in build/release-pages"
+    description = "The gallery, the recordings, the viewport demo and the old address of the demo tests (a redirect) of a release, in build/release-pages"
     group = "documentation"
     from(headGallery) { into("gallery") }
     from(headRecord) { into("record") }
     from(headViewport) { into("viewport") }
-    from(headDemo) { into("th-tool/demo") }
+    from(demoRedirectRelease) { into("th-tool/demo") }
     into(layout.buildDirectory.dir("release-pages"))
 }
 

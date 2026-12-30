@@ -168,6 +168,23 @@ class ReportsMojoTest {
     }
 
     @Test
+    void theTagsAreButtons() throws IOException {
+        // the class PlotTest tagged db and slow: every tag a button, or those that the build names, in its words
+        write("target/open-test-report/test/open-test-report.xml", OPEN_XML.replace(
+            "<java:classSource className=\"org.sample.PlotTest\"/></sources>",
+            "<java:classSource className=\"org.sample.PlotTest\"/></sources><tags><tag>db</tag><tag>slow</tag></tags>"));
+        TestsMojo mojo = tests();
+        mojo.execute();
+        assertThat(Files.readString(mojo.output.toPath()))
+            .contains("title=\"the tests tagged db\">db 1</label>").contains("title=\"the tests tagged slow\">slow 1</label>");
+        mojo.tagButtons = List.of("slow=Slow ones");
+        mojo.execute();
+        assertThat(Files.readString(mojo.output.toPath()))
+            .contains("<label for=\"cu-show-t1\" class=\"cu-b-tag\" title=\"the tests tagged slow\">Slow ones 1</label>")
+            .doesNotContain("the tests tagged db");
+    }
+
+    @Test
     void coverageWithTheSources() throws IOException {
         CoverageMojo mojo = coverage();
         mojo.execute();

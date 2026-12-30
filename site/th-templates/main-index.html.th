@@ -144,7 +144,6 @@
 </div>
 <nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><!--/* the row of every page, as SiteLinks.row of build-logic writes it */-->
   <a href="gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a>
-  <a href="th-tool/demo/index.html" title="every picture of the tests next to its source, main">Demo tests</a>
   <a href="core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a>
   <a href="core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a>
   <a href="core-utils/index.html" title="the JavaDoc of core-utils, main">JavaDoc</a>
@@ -176,10 +175,10 @@
   <section id="demos">
     <h2>Demos <small>made by th-tool and core-utils of this commit</small></h2>
     <div class="grid">
-      <div class="card demo" th:if="${files.exists(page.site + '/th-tool/demo/index.html')}">
-        <h3><a href="th-tool/demo/">demo tests</a></h3>
-        <p>Every picture next to the template, JSON, Java or LaTeX that made it: plots, formulas, dumps and terminals.</p>
-        <div class="links"><a href="th-tool/demo/">open</a></div>
+      <div class="card demo" th:if="${files.exists(page.site + '/th-tool/tests/index.html')}">
+        <h3><a href="th-tool/tests/index.html#demo">demo tests</a></h3>
+        <p>Every picture next to the template, JSON, Java or LaTeX that made it: plots, formulas, dumps and terminals; on the test page of th-tool, with the button demo.</p>
+        <div class="links"><a href="th-tool/tests/index.html#demo">open</a></div>
       </div>
       <div class="card demo" th:if="${files.exists(page.site + '/gallery/index.html')}">
         <h3><a href="gallery/">gallery</a></h3>
