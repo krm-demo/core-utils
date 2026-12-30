@@ -20,7 +20,6 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
-    .krm-head { --krm-head-width: 1140px; --krm-head-pad: 24px; }   /* the header lines up with the text of the map */
     main { max-width: 1140px; margin: 0 auto; padding: 8px 24px 48px; }
     h1 { font-size: 28px; line-height: 1.2; margin: 24px 0 6px; }
     .lead { color: var(--soft); margin: 0 0 8px; max-width: 80ch; }

@@ -640,7 +640,6 @@ public final class TestReportPage {
           font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body > input[name="cu-show"] { position: absolute; opacity: 0; pointer-events: none; }
         .cu-report { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; overflow-wrap: anywhere; }
-        .krm-head { --krm-head-width: 1140px; --krm-head-pad: 20px; }   /* the header lines up with the report */
         h1 { font-size: 1.6em; margin: .4em 0 .2em; } h2 { font-size: 1.25em; margin: 1.4em 0 .5em; }
         h2 small, .cu-meta { color: var(--mute); font-weight: normal; font-size: .85em; }
         a { color: var(--link); }

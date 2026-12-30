@@ -23,7 +23,6 @@
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
     main { margin: 0 auto; max-width: 980px; padding: 0 24px 40px; }
-    .krm-head { --krm-head-width: 980px; --krm-head-pad: 24px; }   /* lines up with the page */
     h1 { font-size: 28px; margin: 24px 0 8px; }
     h2 { margin-top: 44px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
     code { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
@@ -127,7 +126,7 @@
       table { display: block; overflow-x: auto; } td.cond code { white-space: normal; }
       .vpbar .hint { display: none; } .controls fieldset { flex-wrap: wrap; }
     }
-    @media (min-width: 1240px) { main { max-width: 1180px; } .krm-head { --krm-head-width: 1180px; } }
+    @media (min-width: 1240px) { main { max-width: 1180px; } }
   </style>
   <!-- the variant of every pane, by container queries alone: the pane is the container (.fit, container-type: size).
        Horizontal (900 × 300) and vertical (300 × 900) show equally large at aspect ratio 1, the geometric mean of 3
