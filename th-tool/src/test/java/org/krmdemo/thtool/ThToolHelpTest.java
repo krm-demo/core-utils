@@ -247,4 +247,35 @@ class ThToolHelpTest {
         System.setOut(stdOut);
         System.setErr(stdErr);
     }
+
+    /**
+     * Every option with a fixed list of values (offered for completion in a shell) takes each value of its list,
+     * and the list says nothing that the option refuses.
+     */
+    @Test
+    void everyOfferedValueIsAccepted() throws Exception {
+        CommandLine root = ThymeleafTool.commandLine(ThymeleafTool.newWithHelpers(), Ansi.OFF);
+        List<CommandLine> commands = new java.util.ArrayList<>(List.of(root));
+        for (int i = 0; i < commands.size(); i++) {
+            commands.addAll(commands.get(i).getSubcommands().values());
+        }
+        int checked = 0;
+        for (CommandLine command : new java.util.LinkedHashSet<>(commands)) {
+            for (CommandLine.Model.OptionSpec option : command.getCommandSpec().options()) {
+                Iterable<String> candidates = option.completionCandidates();
+                if (candidates == null || option.converters().length == 0) {
+                    continue;
+                }
+                List<String> values = new java.util.ArrayList<>();
+                candidates.forEach(values::add);
+                assertThat(values).as(command.getCommandName() + " " + option.longestName()).isNotEmpty();
+                for (String value : values) {
+                    assertThat(option.converters()[0].convert(value))
+                        .as(command.getCommandName() + " " + option.longestName() + " " + value).isNotNull();
+                }
+                checked++;
+            }
+        }
+        assertThat(checked).as("options with a list of values and a converter of their own").isGreaterThanOrEqualTo(6);
+    }
 }

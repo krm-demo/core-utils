@@ -1019,6 +1019,65 @@ class ThymeleafToolCliTest {
         assertThat(System.out).as("the standard output is given back").isSameAs(before);
     }
 
+    @Test
+    void moreDiffFormats() throws IOException {
+        Path before = write(tmp.resolve("b.yaml"), "name: demo\nversion: 1\n");
+        Path after = write(tmp.resolve("a.yaml"), "name: demo\nversion: 2\n");
+        assertThat(run("--color", "always", "diff", "-f", "json", before.toString(), after.toString())).as(err()).isZero();
+        assertThat(out()).contains("\u001B[").contains("version");
+        assertThat(run("diff", "-f", "json-html", before.toString(), after.toString())).as(err()).isZero();
+        assertThat(out()).startsWith("<!DOCTYPE html>").contains("<title>th-tool diff " + before + " " + after + "</title>");
+    }
+
+    @Test
+    void aFileThatCannotBeWritten() throws IOException {
+        Path file = write(tmp.resolve("plain-file"), "x");
+        Path inside = file.resolve("out.txt");     // its folder is a file
+        assertThat(run("eval", "-o", inside.toString(), "1 + 2")).isEqualTo(1);
+        assertThat(err()).startsWith("error: cannot write '" + inside + "': ");
+        assertThat(runWithInput(RED_FRAGMENT, "ansi", "-o", file.resolve("out.png").toString())).isEqualTo(1);
+        assertThat(err()).startsWith("error: cannot write '" + file.resolve("out.png") + "': ");
+    }
+
+    @Test
+    void moreExampleOptions() throws IOException {
+        assertThat(run("example", "build-info", "--input", tmp.resolve("nope.jar").toString())).isEqualTo(2);
+        assertThat(err()).startsWith("error: --input " + tmp.resolve("nope.jar") + ": no such file\n");
+        Path txt = tmp.resolve("runtime.txt");
+        assertThat(run("example", "runtime-info", "-f", "text", "-o", txt.toString())).as(err()).isZero();
+        assertThat(err()).contains("wrote " + txt);
+        assertThat(Files.readString(txt)).isNotBlank();
+    }
+
+    @Test
+    void constantsOfANamespaceAndTheirTypos() {
+        assertThat(run("eval", "cu.Math.PI")).as(err()).isZero();
+        assertThat(out()).startsWith("3.14159");
+        assertThat(run("eval", "cu.Math.PE")).isEqualTo(1);
+        assertThat(err()).startsWith("error: cu.Math has no 'PE' - did you mean cu.Math.E or cu.Math.PI or cu.Math.pow?\n");
+    }
+
+    @Test
+    void aPathWithACharacterThatIsNotAllowed() {
+        assertThat(run("--var-file", "x=a!b.json", "eval", "x")).isEqualTo(2);
+        assertThat(err()).startsWith("error: --var-file x=a!b.json: the path 'a!b.json' has a character that is not allowed\n"
+            + "  hint: a path has no '<', '>', '!', '$' or '=', for example: --var-file person=data/person.json\n");
+    }
+
+    @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "no POSIX rights to take away")
+    void aFileThatCannotBeRead() throws IOException {
+        Path secret = write(tmp.resolve("secret.json"), "{\"a\": 1}");
+        Files.setPosixFilePermissions(secret, java.util.Set.of());
+        try {
+            org.junit.jupiter.api.Assumptions.assumeFalse(Files.isReadable(secret), "root reads any file");
+            assertThat(run("--var-file", "s=" + secret, "eval", "s")).isEqualTo(1);
+            assertThat(err()).startsWith("error: --var-file s=" + secret + ": cannot read: ");
+        } finally {
+            Files.setPosixFilePermissions(secret, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        }
+    }
+
     private int runWithInput(String input, String... args) {
         java.io.InputStream stdin = System.in;
         System.setIn(new java.io.ByteArrayInputStream(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
