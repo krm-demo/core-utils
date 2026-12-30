@@ -308,6 +308,11 @@ public class ThymeleafTool implements Runnable {
             // a template of one expression, whose value is kept as it is (not turned into text)
             String template = "[(${" + Capture.NAME + ".set(" + expression + ")})]";
             templateEngine.process(new TemplateSpec(template, TemplateMode.TEXT), varsCtx);
+            if (!capture.set) {
+                // nothing was evaluated: an unclosed quote hides the end of ${...}, so the template stayed text
+                throw new org.thymeleaf.exceptions.TemplateProcessingException(
+                    "Could not parse as expression: \"" + expression + "\"");
+            }
             return capture.value;
         } catch (RuntimeException ex) {
             throw failure(ex, expression);
@@ -325,6 +330,7 @@ public class ThymeleafTool implements Runnable {
         static final String NAME = "__thToolCapture";
 
         private Object value;
+        private boolean set;
 
         /**
          * @param value the value of the expression
@@ -332,6 +338,7 @@ public class ThymeleafTool implements Runnable {
          */
         public String set(Object value) {
             this.value = value;
+            this.set = true;
             return "";
         }
     }

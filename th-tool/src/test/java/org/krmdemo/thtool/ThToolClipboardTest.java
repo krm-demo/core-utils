@@ -279,4 +279,42 @@ class ThToolClipboardTest {
     private static int number(String header, String name) {
         return Integer.parseInt(header.replaceAll("(?s).*" + name + ":(\\d+).*", "$1"));
     }
+
+    // ------------------------------------------- the real runner --------------------------------------------
+
+    /** the java of this JVM: a command that is there on every system */
+    static String java() {
+        return ProcessHandle.current().info().command().orElseThrow();
+    }
+
+    /** the real runner, with a harmless command: what a tool that fails or is missing gives */
+    @Test
+    void theRealRunnerSaysWhatFailed(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        realRunner.run(List.of(java(), "-version"), Map.of("TH_TOOL_TEST", "1"), null, dir);
+        Path input = Files.writeString(dir.resolve("in.txt"), "text");
+        realRunner.run(List.of(java(), "-version"), Map.of(), input, dir);
+
+        assertThatThrownBy(() -> realRunner.run(List.of(java(), "-XX:+ThisOptionDoesNotExist"), Map.of(), null, dir))
+            .isInstanceOf(ThToolException.class)
+            .hasMessageContaining("' failed with exit code 1: ").hasMessageContaining("ThisOptionDoesNotExist")
+            .satisfies(ex -> assertThat(((ThToolException) ex).getMessage().lines().count()).isEqualTo(1));
+
+        assertThatThrownBy(() -> realRunner.run(List.of("th-tool-no-such-clipboard-tool"), Map.of(), null, dir))
+            .isInstanceOf(ThToolException.class)
+            .hasMessageStartingWith("cannot copy to the clipboard: 'th-tool-no-such-clipboard-tool' does not start (")
+            .satisfies(ex -> assertThat(((ThToolException) ex).getHint()).contains("--output FILE"));
+    }
+
+    /** a tool that cannot be run at all, and one that is not on the PATH */
+    @Test
+    void aToolThatCannotRun() {
+        record(new ThToolClipboard.Linux("xclip"));
+        ThToolClipboard.runner = (command, env, input, dir) -> {
+            throw new java.io.IOException("no such file");
+        };
+        assertThatThrownBy(() -> ThToolClipboard.copy("text", As.TEXT, null))
+            .isInstanceOf(ThToolException.class).hasMessage("cannot copy to the clipboard: no such file");
+        assertThat(ThToolClipboard.onPath("th-tool-no-such-clipboard-tool")).isFalse();
+        assertThat(new ThToolClipboard.MacOs().formats(As.HTML, false)).isEqualTo("as HTML and plain text");
+    }
 }

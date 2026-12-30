@@ -177,6 +177,56 @@ class ThToolErrorsTest {
 
     // --------------------------------------------------------------------------------------------
 
+    /** th-tool eval with a broken expression: the error report on the standard error */
+    private String evalError(String... args) {
+        sbErr.clear();
+        int exitCode = ThymeleafTool.executeMain(args);
+        assertThat(exitCode).as("exit code; stderr: %s", sbErr).isEqualTo(1);
+        return sbErr.toString().replace("\r\n", "\n");
+    }
+
+    @Test
+    void evalSyntaxErrorsSayWhatIsNotClosed() {
+        assertThat(evalError("eval", "{1, [2"))
+            .contains("syntax error in '{1, [2'").contains("hint: 1 '[' not closed, 1 '{' not closed");
+        assertThat(evalError("eval", "(1 + 2]}"))
+            .contains("hint: 1 '(' not closed, 1 ']' too many, 1 '}' too many");
+        assertThat(evalError("eval", "'abc")).contains("hint: a ' quote is not closed");
+    }
+
+    @Test
+    void evalWithDebugShowsTheChainAndTheTrace() {
+        assertThat(evalError("--debug", "eval", "cu.splitWordList('ab')"))
+            .contains("did you mean cu.splitWordsList(...)?")
+            .contains("details (most specific last):").contains("stack trace:\n    ")
+            .doesNotContain("for details)");
+    }
+
+    @Test
+    void aMissingFragmentNamesItsPath() throws IOException {
+        String report = processLine("<div th:replace=\"~{no-such-fragment :: part}\"></div>");
+        assertThat(report).contains("no-such-fragment")
+            .contains("hint: check the path of the template or fragment; paths are relative to the current directory");
+    }
+
+    @Test
+    void aLongLineIsCutAroundTheError() throws IOException {
+        String report = processLine("<p>" + "a long text before the error, ".repeat(6) + "[(${cu.nope})]"
+            + " and a long text after it".repeat(6) + "</p>");
+        String source = report.lines().filter(l -> l.matches("\\s+\\d* \\| .*")).findFirst().orElseThrow();
+        assertThat(source).as(report).contains("...").contains("cu.nope");
+        assertThat(source.length()).as(report).isLessThan(130);
+        assertCaretUnder(report, "nope");
+    }
+
+    @Test
+    void anyOtherFailureIsNamedByItsClass() {
+        assertThat(ThToolErrors.report(new IllegalStateException("boom"), List.of(), false))
+            .startsWith("error: IllegalStateException: boom\n").contains("for details)");
+        ThToolException same = new ThToolException("as it is");
+        assertThat(ThToolErrors.exception(same, List.of(), true, "1 + 1")).isSameAs(same);
+    }
+
     final static StringBuilderOut sbOut = StringBuilderOut.create();
     final static StringBuilderOut sbErr = StringBuilderOut.create();
     final static PrintStream stdOut = System.out;
