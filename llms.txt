@@ -35,6 +35,8 @@ expressions, not in Java code.
 - [th-tool and `cu` in detail](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md): templates, LaTeX in templates (a root with a real bar in the terminal: `cu.latex(f).ansi()`, `.twoLine()`), plots
 - [th-tool everywhere](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool-everywhere.md): the same examples on the command line, with JBang, in a GitHub workflow, Gradle, Maven, Python and JavaScript
 - [JBang step by step](https://github.com/krm-demo/core-utils/blob/main/docs/jbang-installation.md): a JDK, JBang and th-tool, with the expected output of every step
+- [Test and coverage reports for Gradle](https://github.com/krm-demo/core-utils/blob/main/cu-reports-gradle-plugin/README.md) and [for Maven](https://github.com/krm-demo/core-utils/blob/main/cu-reports-maven-plugin/README.md): HTML pages without JavaScript, every JUnit tag a button, a summary on the console
+- [Tests: regular, demo, any tag](https://github.com/krm-demo/core-utils/blob/main/docs/tests.md): demo tests with pictures on one page, `@DbTest`-style annotations, tag expressions
 - [ANSI escape sequences](https://github.com/krm-demo/core-utils/blob/main/docs/ansi-escape-sequences.md): colored command output turned into SVG and HTML
 
 ## Examples
@@ -44,7 +46,7 @@ expressions, not in Java code.
 - [Gallery notebook](https://github.com/krm-demo/core-utils/blob/main/examples/th-tool/notebooks/th-tool-gallery.ipynb): the gallery made from Python data with `import th_tool as th`, outputs saved, runnable in Colab
 - [SVG and the viewport](https://krm-demo.github.io/core-utils/main/viewport/): SVGs in resizable boxes, the live size and the breakpoints that match, and why
 - [A plot in five steps](https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps): one command line, a template, a responsive SVG (`responsive()`: five levels of detail, from a finer grid when big down to an icon), a coordinate cross (`crosshair()`), and both at once in a resizable frame
-- [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): every picture next to the source that made it
+- [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo): every picture next to the source that made it
 
 ## Optional
 

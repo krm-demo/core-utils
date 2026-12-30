@@ -141,12 +141,22 @@ tasks.withType<Test>().configureEach {
     reports.html.required = false
 }
 
+// the Open Test Reporting XML of every test task with the files its tests published (pictures, sources), next to the
+// page that links them: build/reports/cu-tests/runs/<task>/ (GitHub Pages: main/<module>/tests/runs/<task>/)
+val testReportRuns = tasks.register<Sync>("testReportRuns") {
+    description = "Copies the Open Test Reporting XML of the test tasks, with their files, into build/reports/cu-tests/runs"
+    group = "verification"
+    dependsOn(tasks.withType<Test>())
+    from(layout.buildDirectory.dir("test-results/open-xml"))
+    into(layout.buildDirectory.dir("reports/cu-tests/runs"))
+}
+
 val testReport = tasks.register<JavaExec>("testReport") {
     description = "The Open Test Reporting XML of all test tasks as one page: build/reports/cu-tests/index.html"
     group = "verification"
-    dependsOn(tasks.withType<Test>())
+    dependsOn(testReportRuns)
     val html = layout.buildDirectory.file("reports/cu-tests/index.html")
-    val openTestXmlFiles = fileTree(layout.buildDirectory.dir("test-results/open-xml")) {
+    val openTestXmlFiles = fileTree(layout.buildDirectory.dir("reports/cu-tests/runs")) {
         include("*/open-test-report*.xml")
     }
     val title = "${project.name} tests"
@@ -159,12 +169,11 @@ val testReport = tasks.register<JavaExec>("testReport") {
     // main/<module>/tests/ (docs/tests.md)
     // --summary: the numbers on the console too (plain text here: JavaExec has no terminal)
     args("tests", html.get().asFile.path, title, "--summary", "--demo-base", "../../")
-    // the runs in the order of the build: test first, then the others by name; th-tool's demo tests have a page of
-    // their own next to their pictures (main/th-tool/demo/, build/reports/demo/): listed and counted here, linked there
+    // the runs in the order of the build: test first, then the others by name; every run on this one page, th-tool's
+    // demo tests too (#288: index.html#demo shows them, with their pictures)
     argumentProviders.add(CommandLineArgumentProvider {
         val files = openTestXmlFiles.files.sortedWith(compareBy({ it.parentFile.name != "test" }, { it.parentFile.name }))
-        files.map { "${it.parentFile.name}=${it.path}" } +
-            (if (files.any { it.parentFile.name == "demoTest" }) listOf("--run-page", "demoTest=../demo/index.html") else listOf())
+        files.map { "${it.parentFile.name}=${it.path}" }
     })
 }
 

@@ -41,7 +41,7 @@ for demo in gallery record viewport; do   # viewport (examples/th-tool/viewport,
   if [ -d "th-tool/build/headed/$demo" ]; then cp -r "th-tool/build/headed/$demo" "$SITE/$demo"; else warn "th-tool/build/headed/$demo"; fi
 done
 cp -r site/redirects/plot-steps "$SITE/plot-steps"   # the five steps are in the gallery: old addresses lead there
-[ -d "$SITE/th-tool/demo" ] || warn "the demo tests (th-tool/build/pages/demo)"
+[ -d "$SITE/th-tool/demo" ] || warn "the old address of the demo tests (th-tool/build/pages/demo, a redirect to th-tool/tests/#demo)"
 
 # the landing page: README.md, the modules with their tests and coverage, the demos that are here (as on /main/)
 scripts/main-index.sh --local "$SITE" "$@"

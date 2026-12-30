@@ -33,12 +33,12 @@ object SiteLinks {
     /** the modules whose JavaDoc is on the site (cu.javadoc-conventions); the others link to that of core-utils */
     val JAVADOC_MODULES = setOf("core-utils", "th-tool")
 
-    /** the six pages of every version, in the order of the row (#270); the id names the current one */
-    val PAGES = listOf("gallery" to "Gallery", "demo" to "Demo tests", "tests" to "Tests", "coverage" to "Coverage",
+    /** the five pages of every version, in the order of the row (#270; the demo tests are on Tests since #288) */
+    val PAGES = listOf("gallery" to "Gallery", "tests" to "Tests", "coverage" to "Coverage",
         "javadoc" to "JavaDoc", "releases" to "Releases")
 
     /**
-     * The row of the header, the same on every page: Gallery, Demo tests, Tests, Coverage, JavaDoc, Releases, all of
+     * The row of the header, the same on every page: Gallery, Tests, Coverage, JavaDoc, Releases, all of
      * one version (the one the page belongs to), and tests, coverage and JavaDoc of one module. The current page is
      * marked and is not a link.
      *
@@ -54,7 +54,6 @@ object SiteLinks {
         val docs = if (m in JAVADOC_MODULES) m else "core-utils"
         fun target(id: String): Pair<String, String> = when (id) {
             "gallery" -> up + "gallery/index.html" to "plots, formulas and SVG made by th-tool and core-utils, $of"
-            "demo" -> up + "th-tool/demo/index.html" to "every picture of the tests next to its source, $of"
             "tests" -> up + m + (if (release) "/test-report/" else "/tests/") + "index.html" to "the tests of $m, $of"
             "coverage" -> up + "$m/coverage/index.html" to "the coverage of $m by its tests, $of"
             "javadoc" -> up + "$docs/index.html" to

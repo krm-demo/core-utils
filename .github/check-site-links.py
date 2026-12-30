@@ -11,7 +11,7 @@ the stable addresses and the catalog are written by pages.yml, which checks them
 page it is on and exits with 1 when there is one.
 
 It also checks the row of pages in the header: every page with the header of krm-demo.org (class krm-head) has the row
-(class krm-pages) with exactly these names in this order: Gallery, Demo tests, Tests, Coverage, JavaDoc, Releases; the
+(class krm-pages) with exactly these names in this order: Gallery, Tests, Coverage, JavaDoc, Releases; the
 current page in it is not a link, the others are (and lead to pages that exist, like every link).
 """
 import html.parser
@@ -20,7 +20,7 @@ import sys
 import urllib.parse
 
 SITE = "https://krm-demo.github.io/core-utils/"
-ROW = ["Gallery", "Demo tests", "Tests", "Coverage", "JavaDoc", "Releases"]
+ROW = ["Gallery", "Tests", "Coverage", "JavaDoc", "Releases"]
 SKIP = ("http://", "https://", "mailto:", "javascript:", "data:", "tel:", "{@docRoot}")
 
 

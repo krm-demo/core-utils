@@ -13,6 +13,12 @@ coverage is a tree of folders, files, classes and methods beside the source, lin
 A real build of [a small project](../examples/cu-reports/sample), recorded by `th-tool record`; it stops on its last
 screen ([the last screen alone](../examples/th-tool/record/summary-maven.svg)).
 
+| [![the test page of th-tool: the totals, the buttons all, failed, skipped, demo, regular and one per JUnit tag, the runs](../examples/cu-reports/pages/test-page.png)](https://krm-demo.github.io/core-utils/main/th-tool/tests/index.html) | [![the coverage page of th-tool: five totals, the tree of packages and the files with the most missed lines](../examples/cu-reports/pages/coverage-page.png)](https://krm-demo.github.io/core-utils/main/th-tool/coverage/index.html) |
+|---|---|
+| the test page ([open it](https://krm-demo.github.io/core-utils/main/th-tool/tests/index.html)) | the coverage page ([open it](https://krm-demo.github.io/core-utils/main/th-tool/coverage/index.html)) |
+
+**The short way**: the plugin below, then `mvn verify`. Everything after it is optional.
+
 ```xml
 <plugin>
   <groupId>io.github.krm-demo</groupId>
@@ -55,7 +61,8 @@ or let the build go on with `mvn verify -Dmaven.test.failure.ignore=true`.
 | `cu-reports.testsTitle`, `cu-reports.coverageTitle` | `<artifactId> tests`, `<artifactId> coverage` |
 | `cu-reports.expand` | `false`: only failed classes and tests are open |
 | `cu-reports.demoBase` | empty: where the demo pages are, seen from the report (`http(s)` or relative); the entry `demo page` of a test becomes a link under it |
-| `runPages` (no property) | none: runs with a page of their own, `<runPages><it>../it/index.html</it></runPages>`, listed with their numbers and a link instead of their tests |
+| `cu-reports.tagButtons` | empty: a button for each JUnit tag the tests have; `db=Database,slow` (or `<tagButtons><tagButton>db=Database</tagButton>…`): these, in this order, with these words ([tags](#tags-step-by-step)) |
+| `runPages` (no property) | none: runs with a page of their own, `<runPages><it>../it/index.html</it></runPages>`, listed with their numbers and a link instead of their tests (for a run so big that it would bury the others) |
 | `cu-reports.surefireReports`, `cu-reports.failsafeReports`, `cu-reports.jacocoXml` | the directories and file above |
 | `cu-reports.openTestReports` | `target/open-test-report`: JUnit's Open Test Reporting XML, below |
 | `cu-reports.testsOutput`, `cu-reports.coverageOutput` | the pages above |
@@ -91,33 +98,76 @@ To record your own build as above, ask Maven for colors in the pipe and let
 mvn -Dstyle.color=always verify | th-tool record --skin macos --theme light -o build.svg --play
 ```
 
-**The pictures and files that the tests published** (`TestReporter.publishFile`) are not in the JUnit XML of
-Surefire. JUnit writes them into its Open Test Reporting XML; let Surefire (and Failsafe, with another folder) write it
-into `target/open-test-report/<run>`, and `cu-reports:tests` reads that instead of the JUnit XML, one run per folder:
+## Tags, step by step
 
-```xml
-<plugin>
-  <artifactId>maven-surefire-plugin</artifactId>
-  <configuration>
-    <properties>
-      <configurationParameters>
-        junit.platform.reporting.open.xml.enabled = true
-        junit.platform.reporting.output.dir = ${project.build.directory}/open-test-report/test
-      </configurationParameters>
-    </properties>
-  </configuration>
-  <dependencies>   <!-- writes that XML -->
-    <dependency>
-      <groupId>org.junit.platform</groupId>
-      <artifactId>junit-platform-reporting</artifactId>
-      <version><!-- that of your JUnit --></version>
-    </dependency>
-  </dependencies>
-</plugin>
-```
+Every JUnit tag of the tests is a button on the test page, with its number (`all`, `failed`, `skipped`, `demo` and
+`regular` are always there): a project names its own layers and finds them in one click. The tags, and the pictures
+and files that the tests published (`TestReporter.publishFile`), are only in JUnit's Open Test Reporting XML, not in
+the JUnit XML of Surefire.
 
-`cu-reports.openTestReports` may also name one `open-test-report.xml`. That XML also has the tags: a test tagged `demo`
-is marked and counted ([the three kinds of tests](../docs/tests.md)), which the JUnit XML of Surefire cannot tell.
+1. Let Surefire (and Failsafe, with another folder) write that XML into `target/open-test-report/<run>`;
+   `cu-reports:tests` reads it instead of the JUnit XML, one run per folder:
+
+   ```xml
+   <plugin>
+     <artifactId>maven-surefire-plugin</artifactId>
+     <configuration>
+       <properties>
+         <configurationParameters>
+           junit.platform.reporting.open.xml.enabled = true
+           junit.platform.reporting.output.dir = ${project.build.directory}/open-test-report/test
+         </configurationParameters>
+       </properties>
+     </configuration>
+     <dependencies>   <!-- writes that XML -->
+       <dependency>
+         <groupId>org.junit.platform</groupId>
+         <artifactId>junit-platform-reporting</artifactId>
+         <version><!-- that of your JUnit --></version>
+       </dependency>
+     </dependencies>
+   </plugin>
+   ```
+
+2. A tag per kind of test, best as a small annotation, so that nobody mistypes it:
+
+   ```java
+   @Target(ElementType.METHOD)
+   @Retention(RetentionPolicy.RUNTIME)
+   @Tag("db")
+   @Test
+   public @interface DbTest {
+   }
+   ```
+
+3. The tests use it, with more tags where they help:
+
+   ```java
+   class StoreTest {
+       @DbTest void saves() { }
+       @DbTest @Tag("slow") void migratesAll() { }
+       @Test @Tag("demo") void drawsTheSchema(TestReporter reporter) { /* publishFile: a picture */ }
+   }
+   ```
+
+4. `mvn verify`: the page has the buttons `demo 1`, `regular 2`, `db 2` and `slow 1`, the picture of the demo test
+   inside it (loaded when the test is opened; the button `demo` or `index.html#demo` shows them all).
+5. Optional: which buttons, in which order, with which words (a tag with no test gets none, at most 8):
+
+   ```xml
+   <configuration>
+     <tagButtons>
+       <tagButton>db=Database</tagButton>
+       <tagButton>slow</tagButton>
+     </tagButtons>
+   </configuration>
+   ```
+
+6. A part of the tests: `<groups>db &amp; !slow</groups>` in Surefire, or `mvn verify -Dgroups='db & !slow'`. More in
+   [the kinds of tests](../docs/tests.md#any-tag-is-a-button).
+
+One button at a time (no script, so no combining). `cu-reports.openTestReports` may also name one
+`open-test-report.xml`.
 
 **In Jenkins** (or any CI that keeps the page as an artifact), publish the whole folder of a report, not only
 `index.html`: the page links its stylesheet next to it (`cu-tests.css`, `cu-coverage.css`) and the pictures that the

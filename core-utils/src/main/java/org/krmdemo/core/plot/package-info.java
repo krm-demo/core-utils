@@ -27,7 +27,7 @@
  * <a href="https://github.com/krm-demo/core-utils/blob/main/examples/README.md#latex-written-once-the-same-in-every-output">LaTeX</a>
  * in the examples, <a href="https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps">a plot in five steps</a> (from
  * one command line to the coordinate cross), the <a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a>,
- * the <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a> (each picture next to its
+ * the <a href="https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo">demo tests</a> (each picture next to its
  * code), <a href="https://krm-demo.github.io/core-utils/main/viewport/">SVG and the viewport</a> (what a picture
  * measures, live),
  * <a href="https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md#latex-in-templates">LaTeX in

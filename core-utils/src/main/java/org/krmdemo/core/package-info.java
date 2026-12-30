@@ -35,7 +35,7 @@
  *       coverage and JavaDoc of every release (<a href="https://krm-demo.github.io/core-utils/latest/core-utils/index.html">the
  *       JavaDoc of the latest public release</a>);</li>
  *   <li><a href="https://krm-demo.github.io/core-utils/main/gallery/">gallery</a> of plots, formulas and terminals,
- *       and <a href="https://krm-demo.github.io/core-utils/main/th-tool/demo/">demo tests</a>, each next to its
+ *       and <a href="https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo">demo tests</a>, each next to its
  *       source; <a href="https://krm-demo.github.io/core-utils/main/gallery/index.html#five-steps">a plot in five steps</a>, from one
  *       command line to a responsive SVG with a coordinate cross.</li>
  * </ul>

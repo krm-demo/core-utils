@@ -1,7 +1,7 @@
 # th-tool: templates with one variable, `cu`
 
 [core-utils](../README.md) › [Use it](../README.md#docs) › **Templates and `cu` in detail** · [🗺️ Site map](https://krm-demo.github.io/core-utils/)\
-[th-tool commands](../th-tool/README.md) · [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/) ·
+[th-tool commands](../th-tool/README.md) · [Demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo) ·
 [Gallery](https://krm-demo.github.io/core-utils/main/gallery/) · [Recording a command](#recording-a-command-th-tool-record-and-th-tool-replay) ·
 [Big letters](#big-letters-th-tool-banner)
 

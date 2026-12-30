@@ -585,7 +585,7 @@ Java 25.0.1+8-LTS (Eclipse Adoptium)
   LaTeX in templates.
 - [The gallery](../examples/th-tool/gallery/rendered): plots and formulas that th-tool renders from one JSON file into
   Markdown, HTML and SVG.
-- [The demo tests](https://krm-demo.github.io/core-utils/main/th-tool/demo/): templates and data next to the pictures
+- [The demo tests](https://krm-demo.github.io/core-utils/main/th-tool/tests/#demo): templates and data next to the pictures
   they make.
 - [examples/jbang](../examples/jbang): JBang scripts that use core-utils and th-tool from Java, like
   `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg`.
