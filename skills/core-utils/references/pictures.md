@@ -94,3 +94,55 @@ e^(iπ) + 1 = 0
 
 `LaTeX.of(...)` takes math mode; `.size(28)` the font size, `.paths(x, y, "middle")` the `<path>`s for an SVG of
 your own, `.html()` an inline SVG, `.katex()` the source for KaTeX. `LaTeX.text("any words")` draws plain text.
+
+## A hanging chain or a bridge
+
+<!-- generated:example:chain -->
+```java
+import org.krmdemo.core.plot.CuChain;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+// a chain over a gorge: the ends 100 apart, the right one 20 higher, 135 long
+CuChain chain = CuChain.chain().span(100).rise(20).length(135)
+    .look("chain")          // rope (the default), chain, footbridge, bridge
+    .scene("gorge")         // gorge (the default), river, valley (a cable car), none
+    .marks()                // h (the sag), a, s and the point where the tangent is at 45°
+    .parabola();            // the parabola of the same sag, dashed
+Path file = Files.createTempDirectory("chain").resolve("chain.svg");
+Files.writeString(file, chain.svg());                      // light and dark, no JavaScript
+System.out.printf(java.util.Locale.ROOT, "a = %.2f, sag = %.2f, lowest x = %.2f, tension at the left end = %.2f%n",
+    chain.a(), chain.sag(), chain.lowest()[0], chain.tension(0));
+```
+
+It prints:
+
+```text
+a = 36.91, sag = 39.85, lowest x = 44.49, tension at the left end = 67.13
+```
+<!-- /generated:example:chain -->
+
+The ends are (0, 0) and (`span`, `rise`), the tops of the posts or towers. Give one of `.length(L)`, `.sag(s)` (the most
+below the line between the ends) or `.parameter(a)`; without them the sag is a quarter of the span. A length not longer
+than the distance between the ends throws `IllegalArgumentException`. The readings: `a()`, `length()`, `sag()`,
+`lowest()` (`{x, y}`, it may lie outside the span), `angles()` (at the ends, degrees), `tension(x)`, `horizontalTension()`,
+`y(x)`; `.weight(w)` scales the tensions. `.links(8)` draws 8 straight links (`joints()`), `.sway()` a gentle sway,
+`.size(width, height)` the pixels (640 x 360 by default). Cabins and planks weigh nothing.
+
+<!-- generated:example:bridges -->
+```java
+import org.krmdemo.core.plot.CuChain;
+import java.util.Map;
+
+String suspension = CuChain.suspension().span(100).sag(11).svg();        // a parabola: H = w·d²/(8·sag)
+String stayed = CuChain.cableStayed().stays("harp", 7).svg();           // straight stays: "fan" or "harp"
+String fromMap = CuChain.chainOf(Map.of(                                 // the same keys as in JSON for th-tool
+    "kind", "chain", "span", 100, "length", 130, "scene", "valley", "cabins", 2)).svg();   // a cable car
+```
+<!-- /generated:example:bridges -->
+
+`CuChain.suspension()` is a parabola (the weight along the deck), `CuChain.cableStayed()` has no curve, so its readings
+throw `IllegalStateException`. The keys of `chainOf`: `kind` (`chain`, `suspension`, `stayed`), `span`, `rise`,
+`length`, `sag`, `a`, `weight`, `links`, `cabins`, `look`, `scene`, `stays`, `stayCount`, `marks`, `parabola`, `sway`,
+`size` (`[width, height]`).
+

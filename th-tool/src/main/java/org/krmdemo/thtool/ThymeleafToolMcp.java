@@ -16,18 +16,20 @@ import java.util.concurrent.Callable;
  * Sub-command {@code mcp} of <b>{@code th-tool}</b>: a small local MCP server for desktop chat apps ({@link McpServer}).
  */
 @Command(name = "mcp",
-    header = "A small MCP server for desktop chat apps: draw formulas and plots, compare data",
+    header = "A small MCP server for desktop chat apps: draw formulas, plots and chains, compare data",
     sortOptions = false,
     usageHelpWidth = ThToolHelp.WIDTH,
     synopsisHeading = "%nUsage: ",
     descriptionHeading = "%n",
     description = {
         "Runs a local MCP server (Model Context Protocol) over the standard input and output, for chat",
-        "apps that start one, like the Claude and ChatGPT desktop apps. Its three tools take data only:",
-        "@|bold draw_formula|@ (LaTeX to a picture), @|bold draw_plot|@ (the JSON of @|bold cu.plotOf|@ to a picture) and",
-        "@|bold compare_data|@ (what changed between two JSON or YAML texts). No expressions and no templates:",
-        "a chat cannot run code through it. Pictures go back as PNG; with @|bold --output-dir|@ the SVG is",
-        "saved too. Nothing but MCP messages goes to the standard output; the log goes to its file.",
+        "apps that start one, like the Claude and ChatGPT desktop apps. Its four tools take data only:",
+        "@|bold draw_formula|@ (LaTeX to a picture), @|bold draw_plot|@ (the JSON of @|bold cu.plotOf|@ to a picture),",
+        "@|bold draw_chain|@ (the JSON of @|bold cu.chainOf|@: a hanging chain or a bridge) and @|bold compare_data|@",
+        "(what changed between two JSON or YAML texts). No expressions and no templates: a chat cannot run",
+        "code through it. Pictures go back as PNG; with @|bold --output-dir|@ the SVG is saved too, and",
+        "@|bold draw_chain|@ returns the SVG text when asked (@|bold \"svg\": true|@). Nothing but MCP messages",
+        "goes to the standard output; the log goes to its file.",
         "It ends when the input ends. The settings for the desktop apps: th-tool/README.md, MCP."
     },
     optionListHeading = "%n@|bold Options:|@%n",
