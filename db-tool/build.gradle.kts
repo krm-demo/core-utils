@@ -18,4 +18,6 @@ tasks.jar {
 dependencies {
     implementation(project(":core-utils"))
     implementation(libs.picocli)
+    runtimeOnly(libs.h2)          // jdbc:h2:mem: works without a server; the tests use it too
+    testImplementation(libs.h2)
 }

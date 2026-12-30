@@ -1,0 +1,123 @@
+package org.krmdemo.dbtool;
+
+import java.sql.Clob;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+
+/**
+ * Runs one SQL statement and reads its result into a {@link QueryResult}.
+ */
+public final class QueryRunner {
+
+    /** the first words of the statements that only read; anything else is refused (some drivers ignore read-only) */
+    static final java.util.Set<String> READING = java.util.Set.of(
+        "SELECT", "WITH", "VALUES", "TABLE", "SHOW", "EXPLAIN", "DESCRIBE", "DESC");
+
+    private QueryRunner() {
+    }
+
+    /**
+     * @param sql a statement
+     * @return its first word in upper case, after blanks and SQL comments ({@code --} and block comments)
+     */
+    static String firstWord(String sql) {
+        String rest = sql;
+        while (true) {
+            rest = rest.stripLeading();
+            if (rest.startsWith("--")) {
+                int eol = rest.indexOf('\n');
+                rest = eol < 0 ? "" : rest.substring(eol + 1);
+            } else if (rest.startsWith("/*")) {
+                int end = rest.indexOf("*/");
+                rest = end < 0 ? "" : rest.substring(end + 2);
+            } else if (rest.startsWith("(")) {
+                rest = rest.substring(1);
+            } else {
+                break;
+            }
+        }
+        int i = 0;
+        while (i < rest.length() && Character.isLetter(rest.charAt(i))) {
+            i++;
+        }
+        return rest.substring(0, i).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    /**
+     * @param sql a statement
+     * @throws SQLException with the state 25006 (read-only) when the statement does not start like one that reads
+     */
+    static void checkReading(String sql) throws SQLException {
+        String word = firstWord(sql);
+        if (!READING.contains(word)) {
+            throw new SQLException("only statements that read are run, like SELECT, WITH, SHOW or EXPLAIN, not "
+                + (word.isEmpty() ? "an empty statement" : word), "25006");
+        }
+    }
+
+    /**
+     * @param connection an open connection
+     * @param sql        one statement
+     * @param maxRows    the most rows to read; the result says when there were more
+     * @return the result; a statement without rows gives one column {@code updated} with the count
+     * @throws SQLException when the statement does not only read (see {@link #READING}), or the database refuses it
+     */
+    public static QueryResult run(Connection connection, String sql, int maxRows) throws SQLException {
+        checkReading(sql);
+        connection.setReadOnly(true);
+        long start = System.nanoTime();
+        try (Statement statement = connection.createStatement()) {
+            statement.setMaxRows(maxRows + 1);   // one more, to know that there were more
+            if (!statement.execute(sql)) {
+                List<Object> row = List.of(statement.getUpdateCount());
+                return new QueryResult(List.of(new QueryResult.Column("updated", "INTEGER", java.sql.Types.INTEGER)),
+                    List.of(row), false, (System.nanoTime() - start) / 1_000_000);
+            }
+            try (ResultSet rs = statement.getResultSet()) {
+                ResultSetMetaData meta = rs.getMetaData();
+                List<QueryResult.Column> columns = new ArrayList<>();
+                for (int i = 1; i <= meta.getColumnCount(); i++) {
+                    columns.add(new QueryResult.Column(meta.getColumnLabel(i), meta.getColumnTypeName(i), meta.getColumnType(i)));
+                }
+                List<List<Object>> rows = new ArrayList<>();
+                boolean truncated = false;
+                while (rs.next()) {
+                    if (rows.size() == maxRows) {
+                        truncated = true;
+                        break;
+                    }
+                    List<Object> row = new ArrayList<>(columns.size());
+                    for (int i = 1; i <= columns.size(); i++) {
+                        row.add(value(rs.getObject(i)));
+                    }
+                    rows.add(row);
+                }
+                return new QueryResult(List.copyOf(columns), rows, truncated, (System.nanoTime() - start) / 1_000_000);
+            }
+        }
+    }
+
+    /**
+     * The JDBC types turned into plain Java values that JSON, YAML and the table show well.
+     */
+    static Object value(Object value) throws SQLException {
+        return switch (value) {
+            case null -> null;
+            case Timestamp ts -> ts.toLocalDateTime();
+            case java.sql.Date date -> date.toLocalDate();
+            case Time time -> time.toLocalTime();
+            case Clob clob -> clob.getSubString(1, (int) Math.min(clob.length(), Integer.MAX_VALUE));
+            case byte[] bytes -> "0x" + HexFormat.of().formatHex(bytes);
+            case java.sql.Array array -> List.of((Object[]) array.getArray());
+            default -> value;
+        };
+    }
+}
