@@ -1530,149 +1530,151 @@
 <span class="source-line-no">1515</span><span id="line-1515">                obstacle(px - t * 0.7071, py - t * 0.7071, px + t * 0.7071, py + t * 0.7071);</span>
 <span class="source-line-no">1516</span><span id="line-1516">                obstacle(px, py, px - t, py);</span>
 <span class="source-line-no">1517</span><span id="line-1517">                double r = 20;</span>
-<span class="source-line-no">1518</span><span id="line-1518">                lines.append(" M").append(n1(px - r)).append(' ').append(n1(py)).append(" A").append(n1(r)).append(' ')</span>
-<span class="source-line-no">1519</span><span id="line-1519">                    .append(n1(r)).append(" 0 0 1 ").append(n1(px - r * 0.7071)).append(' ').append(n1(py - r * 0.7071));</span>
-<span class="source-line-no">1520</span><span id="line-1520">                obstacle(px - r, py, px - r * 0.7071, py - r * 0.7071);</span>
-<span class="source-line-no">1521</span><span id="line-1521">                sb.append("&lt;circle class=\"dot\" cx=\"").append(n1(px)).append("\" cy=\"").append(n1(py)).append("\" r=\"3\"/&gt;\n");</span>
-<span class="source-line-no">1522</span><span id="line-1522">                later.add(() -&gt; label("45^\\circ", px - r - 4, py - 8, false));</span>
-<span class="source-line-no">1523</span><span id="line-1523">            }</span>
-<span class="source-line-no">1524</span><span id="line-1524">            sb.append("&lt;path class=\"faint\" d=\"").append(faint).append("\"/&gt;\n&lt;path class=\"mark\" d=\"").append(lines)</span>
-<span class="source-line-no">1525</span><span id="line-1525">                .append("\"/&gt;\n");</span>
-<span class="source-line-no">1526</span><span id="line-1526">            later.forEach(Runnable::run);</span>
-<span class="source-line-no">1527</span><span id="line-1527">        }</span>
-<span class="source-line-no">1528</span><span id="line-1528"></span>
-<span class="source-line-no">1529</span><span id="line-1529">        /** the points of a line that the labels keep off */</span>
-<span class="source-line-no">1530</span><span id="line-1530">        void obstacle(double x1, double y1, double x2, double y2) {</span>
-<span class="source-line-no">1531</span><span id="line-1531">            int n = (int) Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4);</span>
-<span class="source-line-no">1532</span><span id="line-1532">            for (int i = 0; i &lt;= n; i++) {</span>
-<span class="source-line-no">1533</span><span id="line-1533">                cablePoints.add(new double[]{x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n});</span>
-<span class="source-line-no">1534</span><span id="line-1534">            }</span>
-<span class="source-line-no">1535</span><span id="line-1535">        }</span>
-<span class="source-line-no">1536</span><span id="line-1536"></span>
-<span class="source-line-no">1537</span><span id="line-1537">        /** a vertical dimension with ticks at both ends */</span>
-<span class="source-line-no">1538</span><span id="line-1538">        void dimension(StringBuilder p, double x, double y1, double y2) {</span>
-<span class="source-line-no">1539</span><span id="line-1539">            obstacle(x, y1, x, y2);</span>
-<span class="source-line-no">1540</span><span id="line-1540">            p.append(" M").append(n1(x)).append(' ').append(n1(y1)).append(" L").append(n1(x)).append(' ').append(n1(y2))</span>
-<span class="source-line-no">1541</span><span id="line-1541">                .append(" M").append(n1(x - 5)).append(' ').append(n1(y1)).append(" h10 M").append(n1(x - 5)).append(' ')</span>
-<span class="source-line-no">1542</span><span id="line-1542">                .append(n1(y2)).append(" h10");</span>
-<span class="source-line-no">1543</span><span id="line-1543">        }</span>
-<span class="source-line-no">1544</span><span id="line-1544"></span>
-<span class="source-line-no">1545</span><span id="line-1545">        /** a label near a point: the first place that is in the picture, off the cable and off the other labels */</span>
-<span class="source-line-no">1546</span><span id="line-1546">        void label(String latex, double x, double y, boolean right) {</span>
-<span class="source-line-no">1547</span><span id="line-1547">            LaTeX l = LaTeX.of(latex).size(LABEL);</span>
-<span class="source-line-no">1548</span><span id="line-1548">            double w = l.width();</span>
-<span class="source-line-no">1549</span><span id="line-1549">            double asc = l.ascent();</span>
-<span class="source-line-no">1550</span><span id="line-1550">            double desc = l.descent();</span>
-<span class="source-line-no">1551</span><span id="line-1551">            double hh = asc + desc;</span>
-<span class="source-line-no">1552</span><span id="line-1552">            double[] best = null;</span>
-<span class="source-line-no">1553</span><span id="line-1553">            int fewest = Integer.MAX_VALUE;</span>
-<span class="source-line-no">1554</span><span id="line-1554">            for (int ring = 0; ring &lt; 5 &amp;&amp; fewest &gt; 0; ring++) {</span>
-<span class="source-line-no">1555</span><span id="line-1555">                double r = 6 + 12 * ring;</span>
-<span class="source-line-no">1556</span><span id="line-1556">                double[][] tries = {{r, 0}, {-r - w, 0}, {r, -hh * 0.7}, {-r - w, -hh * 0.7}, {r, hh * 0.7}, {-r - w, hh * 0.7},</span>
-<span class="source-line-no">1557</span><span id="line-1557">                    {-w / 2, -r - hh / 2 - 4}, {-w / 2, r + hh / 2 + 4}};</span>
-<span class="source-line-no">1558</span><span id="line-1558">                for (int i = 0; i &lt; tries.length &amp;&amp; fewest &gt; 0; i++) {</span>
-<span class="source-line-no">1559</span><span id="line-1559">                    double[] t = tries[right ? i : i ^ 1];</span>
-<span class="source-line-no">1560</span><span id="line-1560">                    double bx = x + t[0];</span>
-<span class="source-line-no">1561</span><span id="line-1561">                    double base = y + t[1] + (asc - desc) / 2;</span>
-<span class="source-line-no">1562</span><span id="line-1562">                    double[] box = {bx - 2, base - asc - 2, bx + w + 2, base + desc + 2};</span>
-<span class="source-line-no">1563</span><span id="line-1563">                    if (box[0] &lt; 2 || box[1] &lt; 2 || box[2] &gt; BOX - 2 || box[3] &gt; vh - 2) {</span>
-<span class="source-line-no">1564</span><span id="line-1564">                        continue;</span>
-<span class="source-line-no">1565</span><span id="line-1565">                    }</span>
-<span class="source-line-no">1566</span><span id="line-1566">                    int conflicts = conflicts(box);</span>
-<span class="source-line-no">1567</span><span id="line-1567">                    if (conflicts &lt; fewest) {</span>
-<span class="source-line-no">1568</span><span id="line-1568">                        fewest = conflicts;</span>
-<span class="source-line-no">1569</span><span id="line-1569">                        best = box;</span>
-<span class="source-line-no">1570</span><span id="line-1570">                    }</span>
-<span class="source-line-no">1571</span><span id="line-1571">                }</span>
-<span class="source-line-no">1572</span><span id="line-1572">            }</span>
-<span class="source-line-no">1573</span><span id="line-1573">            if (best == null) {</span>
-<span class="source-line-no">1574</span><span id="line-1574">                return;</span>
-<span class="source-line-no">1575</span><span id="line-1575">            }</span>
-<span class="source-line-no">1576</span><span id="line-1576">            labels.add(best);</span>
-<span class="source-line-no">1577</span><span id="line-1577">            sb.append("&lt;g class=\"ml\" aria-label=\"").append(LaTeXSvg.escape(l.plain().replace("^∘", "°"))).append("\"&gt;")</span>
-<span class="source-line-no">1578</span><span id="line-1578">                .append(l.paths(best[0] + 2, best[3] - 2 - desc, "start")).append("&lt;/g&gt;\n");</span>
-<span class="source-line-no">1579</span><span id="line-1579">        }</span>
-<span class="source-line-no">1580</span><span id="line-1580"></span>
-<span class="source-line-no">1581</span><span id="line-1581">        /** how much a box is in the way: another label counts much, a point of a line little */</span>
-<span class="source-line-no">1582</span><span id="line-1582">        int conflicts(double[] box) {</span>
-<span class="source-line-no">1583</span><span id="line-1583">            int n = 0;</span>
-<span class="source-line-no">1584</span><span id="line-1584">            for (double[] o : labels) {</span>
-<span class="source-line-no">1585</span><span id="line-1585">                if (box[0] &lt; o[2] &amp;&amp; o[0] &lt; box[2] &amp;&amp; box[1] &lt; o[3] &amp;&amp; o[1] &lt; box[3]) {</span>
-<span class="source-line-no">1586</span><span id="line-1586">                    n += 1000;</span>
-<span class="source-line-no">1587</span><span id="line-1587">                }</span>
-<span class="source-line-no">1588</span><span id="line-1588">            }</span>
-<span class="source-line-no">1589</span><span id="line-1589">            for (double[] p : cablePoints) {</span>
-<span class="source-line-no">1590</span><span id="line-1590">                if (p[0] &gt; box[0] - 3 &amp;&amp; p[0] &lt; box[2] + 3 &amp;&amp; p[1] &gt; box[1] - 3 &amp;&amp; p[1] &lt; box[3] + 3) {</span>
-<span class="source-line-no">1591</span><span id="line-1591">                    n++;</span>
-<span class="source-line-no">1592</span><span id="line-1592">                }</span>
-<span class="source-line-no">1593</span><span id="line-1593">            }</span>
-<span class="source-line-no">1594</span><span id="line-1594">            return n;</span>
-<span class="source-line-no">1595</span><span id="line-1595">        }</span>
-<span class="source-line-no">1596</span><span id="line-1596"></span>
-<span class="source-line-no">1597</span><span id="line-1597">        // ---------------------------------------------------------------------------------------- the colors ---</span>
+<span class="source-line-no">1518</span><span id="line-1518">                for (int i = 0; i &lt;= 9; i++) {      // the arc of the angle as short lines: SvgRaster draws no arcs (A)</span>
+<span class="source-line-no">1519</span><span id="line-1519">                    double phi = Math.PI * (1 + 0.25 * i / 9);</span>
+<span class="source-line-no">1520</span><span id="line-1520">                    lines.append(i == 0 ? " M" : " L").append(n1(px + r * Math.cos(phi))).append(' ').append(n1(py + r * Math.sin(phi)));</span>
+<span class="source-line-no">1521</span><span id="line-1521">                }</span>
+<span class="source-line-no">1522</span><span id="line-1522">                obstacle(px - r, py, px - r * 0.7071, py - r * 0.7071);</span>
+<span class="source-line-no">1523</span><span id="line-1523">                sb.append("&lt;circle class=\"dot\" cx=\"").append(n1(px)).append("\" cy=\"").append(n1(py)).append("\" r=\"3\"/&gt;\n");</span>
+<span class="source-line-no">1524</span><span id="line-1524">                later.add(() -&gt; label("45^\\circ", px - r - 4, py - 8, false));</span>
+<span class="source-line-no">1525</span><span id="line-1525">            }</span>
+<span class="source-line-no">1526</span><span id="line-1526">            sb.append("&lt;path class=\"faint\" d=\"").append(faint).append("\"/&gt;\n&lt;path class=\"mark\" d=\"").append(lines)</span>
+<span class="source-line-no">1527</span><span id="line-1527">                .append("\"/&gt;\n");</span>
+<span class="source-line-no">1528</span><span id="line-1528">            later.forEach(Runnable::run);</span>
+<span class="source-line-no">1529</span><span id="line-1529">        }</span>
+<span class="source-line-no">1530</span><span id="line-1530"></span>
+<span class="source-line-no">1531</span><span id="line-1531">        /** the points of a line that the labels keep off */</span>
+<span class="source-line-no">1532</span><span id="line-1532">        void obstacle(double x1, double y1, double x2, double y2) {</span>
+<span class="source-line-no">1533</span><span id="line-1533">            int n = (int) Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4);</span>
+<span class="source-line-no">1534</span><span id="line-1534">            for (int i = 0; i &lt;= n; i++) {</span>
+<span class="source-line-no">1535</span><span id="line-1535">                cablePoints.add(new double[]{x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n});</span>
+<span class="source-line-no">1536</span><span id="line-1536">            }</span>
+<span class="source-line-no">1537</span><span id="line-1537">        }</span>
+<span class="source-line-no">1538</span><span id="line-1538"></span>
+<span class="source-line-no">1539</span><span id="line-1539">        /** a vertical dimension with ticks at both ends */</span>
+<span class="source-line-no">1540</span><span id="line-1540">        void dimension(StringBuilder p, double x, double y1, double y2) {</span>
+<span class="source-line-no">1541</span><span id="line-1541">            obstacle(x, y1, x, y2);</span>
+<span class="source-line-no">1542</span><span id="line-1542">            p.append(" M").append(n1(x)).append(' ').append(n1(y1)).append(" L").append(n1(x)).append(' ').append(n1(y2))</span>
+<span class="source-line-no">1543</span><span id="line-1543">                .append(" M").append(n1(x - 5)).append(' ').append(n1(y1)).append(" h10 M").append(n1(x - 5)).append(' ')</span>
+<span class="source-line-no">1544</span><span id="line-1544">                .append(n1(y2)).append(" h10");</span>
+<span class="source-line-no">1545</span><span id="line-1545">        }</span>
+<span class="source-line-no">1546</span><span id="line-1546"></span>
+<span class="source-line-no">1547</span><span id="line-1547">        /** a label near a point: the first place that is in the picture, off the cable and off the other labels */</span>
+<span class="source-line-no">1548</span><span id="line-1548">        void label(String latex, double x, double y, boolean right) {</span>
+<span class="source-line-no">1549</span><span id="line-1549">            LaTeX l = LaTeX.of(latex).size(LABEL);</span>
+<span class="source-line-no">1550</span><span id="line-1550">            double w = l.width();</span>
+<span class="source-line-no">1551</span><span id="line-1551">            double asc = l.ascent();</span>
+<span class="source-line-no">1552</span><span id="line-1552">            double desc = l.descent();</span>
+<span class="source-line-no">1553</span><span id="line-1553">            double hh = asc + desc;</span>
+<span class="source-line-no">1554</span><span id="line-1554">            double[] best = null;</span>
+<span class="source-line-no">1555</span><span id="line-1555">            int fewest = Integer.MAX_VALUE;</span>
+<span class="source-line-no">1556</span><span id="line-1556">            for (int ring = 0; ring &lt; 5 &amp;&amp; fewest &gt; 0; ring++) {</span>
+<span class="source-line-no">1557</span><span id="line-1557">                double r = 6 + 12 * ring;</span>
+<span class="source-line-no">1558</span><span id="line-1558">                double[][] tries = {{r, 0}, {-r - w, 0}, {r, -hh * 0.7}, {-r - w, -hh * 0.7}, {r, hh * 0.7}, {-r - w, hh * 0.7},</span>
+<span class="source-line-no">1559</span><span id="line-1559">                    {-w / 2, -r - hh / 2 - 4}, {-w / 2, r + hh / 2 + 4}};</span>
+<span class="source-line-no">1560</span><span id="line-1560">                for (int i = 0; i &lt; tries.length &amp;&amp; fewest &gt; 0; i++) {</span>
+<span class="source-line-no">1561</span><span id="line-1561">                    double[] t = tries[right ? i : i ^ 1];</span>
+<span class="source-line-no">1562</span><span id="line-1562">                    double bx = x + t[0];</span>
+<span class="source-line-no">1563</span><span id="line-1563">                    double base = y + t[1] + (asc - desc) / 2;</span>
+<span class="source-line-no">1564</span><span id="line-1564">                    double[] box = {bx - 2, base - asc - 2, bx + w + 2, base + desc + 2};</span>
+<span class="source-line-no">1565</span><span id="line-1565">                    if (box[0] &lt; 2 || box[1] &lt; 2 || box[2] &gt; BOX - 2 || box[3] &gt; vh - 2) {</span>
+<span class="source-line-no">1566</span><span id="line-1566">                        continue;</span>
+<span class="source-line-no">1567</span><span id="line-1567">                    }</span>
+<span class="source-line-no">1568</span><span id="line-1568">                    int conflicts = conflicts(box);</span>
+<span class="source-line-no">1569</span><span id="line-1569">                    if (conflicts &lt; fewest) {</span>
+<span class="source-line-no">1570</span><span id="line-1570">                        fewest = conflicts;</span>
+<span class="source-line-no">1571</span><span id="line-1571">                        best = box;</span>
+<span class="source-line-no">1572</span><span id="line-1572">                    }</span>
+<span class="source-line-no">1573</span><span id="line-1573">                }</span>
+<span class="source-line-no">1574</span><span id="line-1574">            }</span>
+<span class="source-line-no">1575</span><span id="line-1575">            if (best == null) {</span>
+<span class="source-line-no">1576</span><span id="line-1576">                return;</span>
+<span class="source-line-no">1577</span><span id="line-1577">            }</span>
+<span class="source-line-no">1578</span><span id="line-1578">            labels.add(best);</span>
+<span class="source-line-no">1579</span><span id="line-1579">            sb.append("&lt;g class=\"ml\" aria-label=\"").append(LaTeXSvg.escape(l.plain().replace("^∘", "°"))).append("\"&gt;")</span>
+<span class="source-line-no">1580</span><span id="line-1580">                .append(l.paths(best[0] + 2, best[3] - 2 - desc, "start")).append("&lt;/g&gt;\n");</span>
+<span class="source-line-no">1581</span><span id="line-1581">        }</span>
+<span class="source-line-no">1582</span><span id="line-1582"></span>
+<span class="source-line-no">1583</span><span id="line-1583">        /** how much a box is in the way: another label counts much, a point of a line little */</span>
+<span class="source-line-no">1584</span><span id="line-1584">        int conflicts(double[] box) {</span>
+<span class="source-line-no">1585</span><span id="line-1585">            int n = 0;</span>
+<span class="source-line-no">1586</span><span id="line-1586">            for (double[] o : labels) {</span>
+<span class="source-line-no">1587</span><span id="line-1587">                if (box[0] &lt; o[2] &amp;&amp; o[0] &lt; box[2] &amp;&amp; box[1] &lt; o[3] &amp;&amp; o[1] &lt; box[3]) {</span>
+<span class="source-line-no">1588</span><span id="line-1588">                    n += 1000;</span>
+<span class="source-line-no">1589</span><span id="line-1589">                }</span>
+<span class="source-line-no">1590</span><span id="line-1590">            }</span>
+<span class="source-line-no">1591</span><span id="line-1591">            for (double[] p : cablePoints) {</span>
+<span class="source-line-no">1592</span><span id="line-1592">                if (p[0] &gt; box[0] - 3 &amp;&amp; p[0] &lt; box[2] + 3 &amp;&amp; p[1] &gt; box[1] - 3 &amp;&amp; p[1] &lt; box[3] + 3) {</span>
+<span class="source-line-no">1593</span><span id="line-1593">                    n++;</span>
+<span class="source-line-no">1594</span><span id="line-1594">                }</span>
+<span class="source-line-no">1595</span><span id="line-1595">            }</span>
+<span class="source-line-no">1596</span><span id="line-1596">            return n;</span>
+<span class="source-line-no">1597</span><span id="line-1597">        }</span>
 <span class="source-line-no">1598</span><span id="line-1598"></span>
-<span class="source-line-no">1599</span><span id="line-1599">        String css() {</span>
-<span class="source-line-no">1600</span><span id="line-1600">            String light = ".sky{fill:#eaf2f8}.far{fill:#d6e3ec}.hill{fill:#c4d8cc}.rock{fill:#b6a58f}.far-rock{fill:#d3c7b7}"</span>
-<span class="source-line-no">1601</span><span id="line-1601">                + ".grass{fill:none;stroke:#8fb07c;stroke-width:3}.bank{fill:#a9c49a}.water{fill:#a8cfe6}.over{fill-opacity:.72}"</span>
-<span class="source-line-no">1602</span><span id="line-1602">                + ".wave{fill:none;stroke:#e6f2fa;stroke-width:2;stroke-linecap:round}.tree{fill:#86a989}"</span>
-<span class="source-line-no">1603</span><span id="line-1603">                + ".post{fill:#7a634c}.pylon{fill:none;stroke:#6f7a84;stroke-width:1.8;stroke-linejoin:round}"</span>
-<span class="source-line-no">1604</span><span id="line-1604">                + ".tower{fill:#8d969e}.deck{fill:none;stroke:#59636c;stroke-linecap:butt}.rail-line{fill:none;stroke:#59636c;stroke-width:1}"</span>
-<span class="source-line-no">1605</span><span id="line-1605">                + ".wall{fill:#c9ced3}.hatch{fill:none;stroke:#59636c;stroke-width:1}"</span>
-<span class="source-line-no">1606</span><span id="line-1606">                + ".halo{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}"</span>
-<span class="source-line-no">1607</span><span id="line-1607">                + ".thin{stroke-width:4.5}"</span>
-<span class="source-line-no">1608</span><span id="line-1608">                + ".cable{fill:none;stroke:#1b2630;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}"</span>
-<span class="source-line-no">1609</span><span id="line-1609">                + ".stay{fill:none;stroke:#1b2630;stroke-width:1.7;stroke-linecap:round}"</span>
-<span class="source-line-no">1610</span><span id="line-1610">                + ".hanger{fill:none;stroke:#1b2630;stroke-opacity:.6;stroke-width:1}"</span>
-<span class="source-line-no">1611</span><span id="line-1611">                + ".guy{fill:none;stroke:#1b2630;stroke-opacity:.55;stroke-width:1.4}"</span>
-<span class="source-line-no">1612</span><span id="line-1612">                + ".link{fill:none;stroke:#1b2630;stroke-width:2.2}.edge-on{fill:none;stroke:#1b2630;stroke-width:3;stroke-linecap:round}"</span>
-<span class="source-line-no">1613</span><span id="line-1613">                + ".joint,.end,.wheel{fill:#1b2630}"</span>
-<span class="source-line-no">1614</span><span id="line-1614">                + ".planks{fill:none;stroke:#9a774f;stroke-width:5;stroke-dasharray:6 2.2}"</span>
-<span class="source-line-no">1615</span><span id="line-1615">                + ".string{fill:none;stroke:#1b2630;stroke-opacity:.45;stroke-width:.9}"</span>
-<span class="source-line-no">1616</span><span id="line-1616">                + ".rail{fill:none;stroke:#1b2630;stroke-opacity:.8;stroke-width:1.8;stroke-linejoin:round}"</span>
-<span class="source-line-no">1617</span><span id="line-1617">                + ".deck-rope{stroke-width:2.6}"</span>
-<span class="source-line-no">1618</span><span id="line-1618">                + ".hanger-car{fill:none;stroke:#1b2630;stroke-width:1.6}.cabin{fill:#d1490b}.window{fill:#fbe9dc}"</span>
-<span class="source-line-no">1619</span><span id="line-1619">                + ".other{fill:none;stroke:#d1490b;stroke-width:2;stroke-dasharray:7 5}"</span>
-<span class="source-line-no">1620</span><span id="line-1620">                + ".mark,.arc-mark{fill:none;stroke:#8e24aa;stroke-width:1.4}.faint{fill:none;stroke:#8e24aa;stroke-opacity:.45;"</span>
-<span class="source-line-no">1621</span><span id="line-1621">                + "stroke-width:1;stroke-dasharray:4 4}.dot{fill:#8e24aa}"</span>
-<span class="source-line-no">1622</span><span id="line-1622">                + ".ml{fill:#6a1b7f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}";</span>
-<span class="source-line-no">1623</span><span id="line-1623">            String dark = ".sky{fill:#0f1822}.far{fill:#16222e}.hill{fill:#1a2b2b}.rock{fill:#3b342c}.far-rock{fill:#2a2620}"</span>
-<span class="source-line-no">1624</span><span id="line-1624">                + ".grass{stroke:#3f5a3a}.bank{fill:#26392b}.water{fill:#183650}.wave{stroke:#2c5576}.tree{fill:#2f4a36}"</span>
-<span class="source-line-no">1625</span><span id="line-1625">                + ".post{fill:#a58b70}.pylon{stroke:#8f9ba6}.tower{fill:#6f7a84}.deck,.rail-line,.hatch{stroke:#a7b1ba}.wall{fill:#30363d}"</span>
-<span class="source-line-no">1626</span><span id="line-1626">                + ".halo{stroke:#0d1117}"</span>
-<span class="source-line-no">1627</span><span id="line-1627">                + ".cable,.stay,.hanger,.guy,.link,.edge-on,.string,.rail,.hanger-car{stroke:#f1f4f7}.joint,.end,.wheel{fill:#f1f4f7}"</span>
-<span class="source-line-no">1628</span><span id="line-1628">                + ".planks{stroke:#b48f62}.cabin{fill:#ff8a3d}.window{fill:#3a2418}.other{stroke:#ff9a50}"</span>
-<span class="source-line-no">1629</span><span id="line-1629">                + ".mark,.arc-mark,.faint{stroke:#d291f0}.dot{fill:#d291f0}.ml{fill:#e5b8f7;stroke:#0d1117}";</span>
-<span class="source-line-no">1630</span><span id="line-1630">            String css = light + "@media (prefers-color-scheme: dark){" + dark + "}";</span>
-<span class="source-line-no">1631</span><span id="line-1631">            if (c.sway) {</span>
-<span class="source-line-no">1632</span><span id="line-1632">                double ya = Y(0);</span>
-<span class="source-line-no">1633</span><span id="line-1633">                double xa = X(0);</span>
-<span class="source-line-no">1634</span><span id="line-1634">                double mm = (Y(v) - ya) / (X(d) - xa);</span>
-<span class="source-line-no">1635</span><span id="line-1635">                css += ".sway{transform-box:view-box;transform-origin:0 0;animation:chain-sway 3.2s ease-in-out infinite alternate}"</span>
-<span class="source-line-no">1636</span><span id="line-1636">                    + "@keyframes chain-sway{from{transform:none}to{transform:matrix(1," + n3((1 - SWAY) * mm) + ",0," + n3(SWAY)</span>
-<span class="source-line-no">1637</span><span id="line-1637">                    + ",0," + n3((1 - SWAY) * (ya - mm * xa)) + ")}}"</span>
-<span class="source-line-no">1638</span><span id="line-1638">                    + "@media (prefers-reduced-motion:reduce){.sway{animation:none}}";</span>
-<span class="source-line-no">1639</span><span id="line-1639">            }</span>
-<span class="source-line-no">1640</span><span id="line-1640">            return css;</span>
-<span class="source-line-no">1641</span><span id="line-1641">        }</span>
-<span class="source-line-no">1642</span><span id="line-1642">    }</span>
-<span class="source-line-no">1643</span><span id="line-1643"></span>
-<span class="source-line-no">1644</span><span id="line-1644">    // ------------------------------------------------------------------------------------------- numbers ---</span>
+<span class="source-line-no">1599</span><span id="line-1599">        // ---------------------------------------------------------------------------------------- the colors ---</span>
+<span class="source-line-no">1600</span><span id="line-1600"></span>
+<span class="source-line-no">1601</span><span id="line-1601">        String css() {</span>
+<span class="source-line-no">1602</span><span id="line-1602">            String light = ".sky{fill:#eaf2f8}.far{fill:#d6e3ec}.hill{fill:#c4d8cc}.rock{fill:#b6a58f}.far-rock{fill:#d3c7b7}"</span>
+<span class="source-line-no">1603</span><span id="line-1603">                + ".grass{fill:none;stroke:#8fb07c;stroke-width:3}.bank{fill:#a9c49a}.water{fill:#a8cfe6}.over{fill-opacity:.72}"</span>
+<span class="source-line-no">1604</span><span id="line-1604">                + ".wave{fill:none;stroke:#e6f2fa;stroke-width:2;stroke-linecap:round}.tree{fill:#86a989}"</span>
+<span class="source-line-no">1605</span><span id="line-1605">                + ".post{fill:#7a634c}.pylon{fill:none;stroke:#6f7a84;stroke-width:1.8;stroke-linejoin:round}"</span>
+<span class="source-line-no">1606</span><span id="line-1606">                + ".tower{fill:#8d969e}.deck{fill:none;stroke:#59636c;stroke-linecap:butt}.rail-line{fill:none;stroke:#59636c;stroke-width:1}"</span>
+<span class="source-line-no">1607</span><span id="line-1607">                + ".wall{fill:#c9ced3}.hatch{fill:none;stroke:#59636c;stroke-width:1}"</span>
+<span class="source-line-no">1608</span><span id="line-1608">                + ".halo{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}"</span>
+<span class="source-line-no">1609</span><span id="line-1609">                + ".thin{stroke-width:4.5}"</span>
+<span class="source-line-no">1610</span><span id="line-1610">                + ".cable{fill:none;stroke:#1b2630;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}"</span>
+<span class="source-line-no">1611</span><span id="line-1611">                + ".stay{fill:none;stroke:#1b2630;stroke-width:1.7;stroke-linecap:round}"</span>
+<span class="source-line-no">1612</span><span id="line-1612">                + ".hanger{fill:none;stroke:#1b2630;stroke-opacity:.6;stroke-width:1}"</span>
+<span class="source-line-no">1613</span><span id="line-1613">                + ".guy{fill:none;stroke:#1b2630;stroke-opacity:.55;stroke-width:1.4}"</span>
+<span class="source-line-no">1614</span><span id="line-1614">                + ".link{fill:none;stroke:#1b2630;stroke-width:2.2}.edge-on{fill:none;stroke:#1b2630;stroke-width:3;stroke-linecap:round}"</span>
+<span class="source-line-no">1615</span><span id="line-1615">                + ".joint,.end,.wheel{fill:#1b2630}"</span>
+<span class="source-line-no">1616</span><span id="line-1616">                + ".planks{fill:none;stroke:#9a774f;stroke-width:5;stroke-dasharray:6 2.2}"</span>
+<span class="source-line-no">1617</span><span id="line-1617">                + ".string{fill:none;stroke:#1b2630;stroke-opacity:.45;stroke-width:.9}"</span>
+<span class="source-line-no">1618</span><span id="line-1618">                + ".rail{fill:none;stroke:#1b2630;stroke-opacity:.8;stroke-width:1.8;stroke-linejoin:round}"</span>
+<span class="source-line-no">1619</span><span id="line-1619">                + ".deck-rope{stroke-width:2.6}"</span>
+<span class="source-line-no">1620</span><span id="line-1620">                + ".hanger-car{fill:none;stroke:#1b2630;stroke-width:1.6}.cabin{fill:#d1490b}.window{fill:#fbe9dc}"</span>
+<span class="source-line-no">1621</span><span id="line-1621">                + ".other{fill:none;stroke:#d1490b;stroke-width:2;stroke-dasharray:7 5}"</span>
+<span class="source-line-no">1622</span><span id="line-1622">                + ".mark,.arc-mark{fill:none;stroke:#8e24aa;stroke-width:1.4}.faint{fill:none;stroke:#8e24aa;stroke-opacity:.45;"</span>
+<span class="source-line-no">1623</span><span id="line-1623">                + "stroke-width:1;stroke-dasharray:4 4}.dot{fill:#8e24aa}"</span>
+<span class="source-line-no">1624</span><span id="line-1624">                + ".ml{fill:#6a1b7f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}";</span>
+<span class="source-line-no">1625</span><span id="line-1625">            String dark = ".sky{fill:#0f1822}.far{fill:#16222e}.hill{fill:#1a2b2b}.rock{fill:#3b342c}.far-rock{fill:#2a2620}"</span>
+<span class="source-line-no">1626</span><span id="line-1626">                + ".grass{stroke:#3f5a3a}.bank{fill:#26392b}.water{fill:#183650}.wave{stroke:#2c5576}.tree{fill:#2f4a36}"</span>
+<span class="source-line-no">1627</span><span id="line-1627">                + ".post{fill:#a58b70}.pylon{stroke:#8f9ba6}.tower{fill:#6f7a84}.deck,.rail-line,.hatch{stroke:#a7b1ba}.wall{fill:#30363d}"</span>
+<span class="source-line-no">1628</span><span id="line-1628">                + ".halo{stroke:#0d1117}"</span>
+<span class="source-line-no">1629</span><span id="line-1629">                + ".cable,.stay,.hanger,.guy,.link,.edge-on,.string,.rail,.hanger-car{stroke:#f1f4f7}.joint,.end,.wheel{fill:#f1f4f7}"</span>
+<span class="source-line-no">1630</span><span id="line-1630">                + ".planks{stroke:#b48f62}.cabin{fill:#ff8a3d}.window{fill:#3a2418}.other{stroke:#ff9a50}"</span>
+<span class="source-line-no">1631</span><span id="line-1631">                + ".mark,.arc-mark,.faint{stroke:#d291f0}.dot{fill:#d291f0}.ml{fill:#e5b8f7;stroke:#0d1117}";</span>
+<span class="source-line-no">1632</span><span id="line-1632">            String css = light + "@media (prefers-color-scheme: dark){" + dark + "}";</span>
+<span class="source-line-no">1633</span><span id="line-1633">            if (c.sway) {</span>
+<span class="source-line-no">1634</span><span id="line-1634">                double ya = Y(0);</span>
+<span class="source-line-no">1635</span><span id="line-1635">                double xa = X(0);</span>
+<span class="source-line-no">1636</span><span id="line-1636">                double mm = (Y(v) - ya) / (X(d) - xa);</span>
+<span class="source-line-no">1637</span><span id="line-1637">                css += ".sway{transform-box:view-box;transform-origin:0 0;animation:chain-sway 3.2s ease-in-out infinite alternate}"</span>
+<span class="source-line-no">1638</span><span id="line-1638">                    + "@keyframes chain-sway{from{transform:none}to{transform:matrix(1," + n3((1 - SWAY) * mm) + ",0," + n3(SWAY)</span>
+<span class="source-line-no">1639</span><span id="line-1639">                    + ",0," + n3((1 - SWAY) * (ya - mm * xa)) + ")}}"</span>
+<span class="source-line-no">1640</span><span id="line-1640">                    + "@media (prefers-reduced-motion:reduce){.sway{animation:none}}";</span>
+<span class="source-line-no">1641</span><span id="line-1641">            }</span>
+<span class="source-line-no">1642</span><span id="line-1642">            return css;</span>
+<span class="source-line-no">1643</span><span id="line-1643">        }</span>
+<span class="source-line-no">1644</span><span id="line-1644">    }</span>
 <span class="source-line-no">1645</span><span id="line-1645"></span>
-<span class="source-line-no">1646</span><span id="line-1646">    private static String n1(double v) {</span>
-<span class="source-line-no">1647</span><span id="line-1647">        return shortest(Math.round(v * 10) / 10.0);</span>
-<span class="source-line-no">1648</span><span id="line-1648">    }</span>
-<span class="source-line-no">1649</span><span id="line-1649"></span>
-<span class="source-line-no">1650</span><span id="line-1650">    private static String n3(double v) {</span>
-<span class="source-line-no">1651</span><span id="line-1651">        return shortest(Math.round(v * 1000) / 1000.0);</span>
-<span class="source-line-no">1652</span><span id="line-1652">    }</span>
-<span class="source-line-no">1653</span><span id="line-1653"></span>
-<span class="source-line-no">1654</span><span id="line-1654">    private static String shortest(double v) {</span>
-<span class="source-line-no">1655</span><span id="line-1655">        if (v == 0) {</span>
-<span class="source-line-no">1656</span><span id="line-1656">            return "0";</span>
-<span class="source-line-no">1657</span><span id="line-1657">        }</span>
-<span class="source-line-no">1658</span><span id="line-1658">        return v == Math.rint(v) &amp;&amp; Math.abs(v) &lt; 1e15 ? String.valueOf((long) v) : String.format(Locale.ROOT, "%s", v);</span>
-<span class="source-line-no">1659</span><span id="line-1659">    }</span>
-<span class="source-line-no">1660</span><span id="line-1660">}</span>
+<span class="source-line-no">1646</span><span id="line-1646">    // ------------------------------------------------------------------------------------------- numbers ---</span>
+<span class="source-line-no">1647</span><span id="line-1647"></span>
+<span class="source-line-no">1648</span><span id="line-1648">    private static String n1(double v) {</span>
+<span class="source-line-no">1649</span><span id="line-1649">        return shortest(Math.round(v * 10) / 10.0);</span>
+<span class="source-line-no">1650</span><span id="line-1650">    }</span>
+<span class="source-line-no">1651</span><span id="line-1651"></span>
+<span class="source-line-no">1652</span><span id="line-1652">    private static String n3(double v) {</span>
+<span class="source-line-no">1653</span><span id="line-1653">        return shortest(Math.round(v * 1000) / 1000.0);</span>
+<span class="source-line-no">1654</span><span id="line-1654">    }</span>
+<span class="source-line-no">1655</span><span id="line-1655"></span>
+<span class="source-line-no">1656</span><span id="line-1656">    private static String shortest(double v) {</span>
+<span class="source-line-no">1657</span><span id="line-1657">        if (v == 0) {</span>
+<span class="source-line-no">1658</span><span id="line-1658">            return "0";</span>
+<span class="source-line-no">1659</span><span id="line-1659">        }</span>
+<span class="source-line-no">1660</span><span id="line-1660">        return v == Math.rint(v) &amp;&amp; Math.abs(v) &lt; 1e15 ? String.valueOf((long) v) : String.format(Locale.ROOT, "%s", v);</span>
+<span class="source-line-no">1661</span><span id="line-1661">    }</span>
+<span class="source-line-no">1662</span><span id="line-1662">}</span>
 
 
 
