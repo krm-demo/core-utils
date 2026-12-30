@@ -86,6 +86,7 @@ include(
     "core-utils-javadoc",  // JavaDoc taglets {@cu.src}, {@cu.tested}, {@cu.img}, {@cu.latex}, {@cu.dot}
     "core-utils-index",    // @CU + annotation processor: the utility classes behind the template variable "cu"
     "th-tool",             // command-line tool built on core-utils and Thymeleaf
+    "db-tool",             // runs SQL on any JDBC database, shows the result as a table, HTML and SVG (#301)
 )
 // only in CI (and so in the releases) by default; -Pcu.plugins=true adds them locally, -Pcu.plugins=false leaves them out
 val onCi = providers.environmentVariable("CI").getOrElse("") == "true"
