@@ -71,10 +71,46 @@ public final class QueryRunner {
      * @throws SQLException when the statement does not only read (see {@link #READING}), or the database refuses it
      */
     public static QueryResult run(Connection connection, String sql, int maxRows) throws SQLException {
-        checkReading(sql);
-        connection.setReadOnly(true);
+        return run(connection, sql, maxRows, 0, false);
+    }
+
+    /**
+     * @param connection an open connection
+     * @param sql        one statement
+     * @param maxRows    the most rows to read; the result says when there were more
+     * @param timeout    the longest the statement may run, in seconds; 0 for no limit
+     * @param write      {@code true} to run statements that change data too, on a connection that can write
+     * @return the result; a statement without rows gives one column {@code updated} with the count
+     * @throws SQLException when the statement does not only read (and {@code write} is off), runs too long,
+     *                      or the database refuses it
+     */
+    public static QueryResult run(Connection connection, String sql, int maxRows, int timeout, boolean write) throws SQLException {
+        if (!write) {
+            checkReading(sql);
+        }
+        try {
+            connection.setReadOnly(!write);
+        } catch (SQLException ex) {
+            // SQLite, for one, takes the flag only when the connection is made: the check of the statement still holds
+        }
+        if (!write) {
+            // in a transaction that is always rolled back: the driver of PostgreSQL makes a connection read-only
+            // only inside a transaction, and a reading statement may still change data (WITH ... DELETE, a function)
+            connection.setAutoCommit(false);
+        }
+        try {
+            return execute(connection, sql, maxRows, timeout);
+        } finally {
+            if (!write) {
+                connection.rollback();
+            }
+        }
+    }
+
+    private static QueryResult execute(Connection connection, String sql, int maxRows, int timeout) throws SQLException {
         long start = System.nanoTime();
         try (Statement statement = connection.createStatement()) {
+            statement.setQueryTimeout(timeout);
             statement.setMaxRows(maxRows + 1);   // one more, to know that there were more
             if (!statement.execute(sql)) {
                 List<Object> row = List.of(statement.getUpdateCount());

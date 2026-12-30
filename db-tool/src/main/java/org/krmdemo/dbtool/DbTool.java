@@ -59,6 +59,10 @@ public class DbTool implements Runnable {
      * @param args the command line
      */
     public static void main(String... args) {
+        // drivers that log through SLF4J: no notice about the missing logger in the middle of a table
+        if (System.getProperty("slf4j.internal.verbosity") == null) {
+            System.setProperty("slf4j.internal.verbosity", "ERROR");
+        }
         System.exit(execute(args));
     }
 

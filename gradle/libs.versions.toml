@@ -11,7 +11,7 @@
 #                       commons-lang3, commons-text, slf4j + logback; lombok at compile time
 #   th-tool-gradle-plugin  th-tool (in a separate JVM); plugin-publish for the Gradle Plugin Portal
 #   th-tool-maven-plugin   th-tool (in a separate JVM); maven-plugin-api, maven-core, maven-plugin-annotations (provided)
-#   db-tool             core-utils, picocli, h2 (not published yet, #301)
+#   db-tool             core-utils, picocli, h2, postgresql (not published yet, #301)
 #   tests of all        junit, assertj, mockito
 
 [versions]
@@ -26,6 +26,8 @@ logback = "1.6.8"
 picocli = "4.7.7"
 # H2, the database in memory of db-tool: its tests, and a database to try it on without a server (#304)
 h2 = "2.6.260"
+# the JDBC driver of PostgreSQL, the one database server db-tool comes with (#307); it reads ~/.pgpass by itself
+postgresql = "42.7.15"
 thymeleaf = "3.1.7.RELEASE"
 flexmark = "0.64.8"
 # JGit 8 needs Java 25 (class file version 69); th-tool runs on Java 21: stay on 7.x (checkRuntimeJava, #217)
@@ -80,6 +82,7 @@ commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 # the command line of th-tool: sub-commands eval / process / process-dir, options, help with colors
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 # annotation processor of picocli: checks the commands at compile time and writes their native-image config
 picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
 # the template engine of th-tool (Markdown, HTML, any text)

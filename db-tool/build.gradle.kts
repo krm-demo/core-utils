@@ -7,6 +7,8 @@ description = "Command-line tool that runs SQL on any JDBC database and shows th
 
 application {
     mainClass = "org.krmdemo.dbtool.DbTool"
+    // drivers with native code (SQLite, DuckDB) load it without a warning
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
 tasks.jar {
@@ -19,5 +21,7 @@ dependencies {
     implementation(project(":core-utils"))
     implementation(libs.picocli)
     runtimeOnly(libs.h2)          // jdbc:h2:mem: works without a server; the tests use it too
+    runtimeOnly(libs.postgresql)  // the one database server it comes with; others: --driver-jar (#307)
+    testRuntimeOnly(libs.postgresql)
     testImplementation(libs.h2)
 }
