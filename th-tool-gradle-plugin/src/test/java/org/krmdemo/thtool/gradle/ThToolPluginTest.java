@@ -163,15 +163,18 @@ class ThToolPluginTest {
 
     @Test
     void processDir() throws IOException {
-        write("src/site/index.html", "<h1>[(${1 + 1})]</h1>");
+        write("src/site/index.html", "<h1>[(${1 + 1})] [(${site.name})]</h1>");
         write("src/site/docs/page.md", "Two: [(${1 + 1})]");
+        write("src/site-vars/var-site.json", "{\"name\": \"Demo\"}");
         buildScript(
             "tasks.register<org.krmdemo.thtool.gradle.ThToolProcessDir>(\"site\") {",
             "    inputDir = layout.projectDirectory.dir(\"src/site\")",
             "    outputDir = layout.buildDirectory.dir(\"site\")",
+            "    varsDir = layout.projectDirectory.dir(\"src/site-vars\")",
+            "    threads = 2",
             "}");
         assertThat(build("site").task(":site").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
-        assertThat(read("build/site/index.html")).contains("<h1>2</h1>");
+        assertThat(read("build/site/index.html")).contains("<h1>2 Demo</h1>");
         assertThat(read("build/site/docs/page.md")).contains("Two: 2");
     }
 
@@ -184,8 +187,11 @@ class ThToolPluginTest {
             "    title = \"The runtime of the build\"",
             "    output = layout.buildDirectory.file(\"pages/runtime.html\")",
             "}");
-        BuildResult result = build("thToolRuntimeInfo", "runtime", "tasks", "--group", "th-tool");
+        BuildResult result = build("thToolRuntimeInfo", "thToolBuildInfo", "runtime", "tasks", "--group", "th-tool");
         assertThat(read("build/reports/th-tool/runtime-info.html")).contains("<html");
+        // the page of the jar of this project: the jar task ran first
+        assertThat(result.task(":jar").getOutcome()).isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(read("build/reports/th-tool/build-info.html")).contains("<html").contains(".jar");
         assertThat(read("build/pages/runtime.html")).contains("The runtime of the build");
         assertThat(result.getOutput()).contains("thToolRuntimeInfo", "thToolBuildInfo");
     }
