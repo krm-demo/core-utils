@@ -12,9 +12,13 @@ orderings in one picture).
 3. HTML with sorting and toggle filters ([#305](https://github.com/krm-demo/core-utils/issues/305), done);
 4. SVG with paging or several orderings, and where it shows: mail clients and messengers ([#306](https://github.com/krm-demo/core-utils/issues/306), done; the check in mail and messengers is open);
 5. drivers and safety: read-only, a row limit, no password on the command line ([#307](https://github.com/krm-demo/core-utils/issues/307), done);
-6. a recorded demo with a remote PostgreSQL ([#308](https://github.com/krm-demo/core-utils/issues/308)).
+6. a recorded demo with a PostgreSQL ([#308](https://github.com/krm-demo/core-utils/issues/308), done: [examples/pg-stat-statements](examples/pg-stat-statements/README.md)).
 
 A UI is an idea for later ([#302](https://github.com/krm-demo/core-utils/issues/302)).
+
+![db-tool connects to PostgreSQL and lists the statements it ran most](examples/pg-stat-statements/demo.svg)
+
+The demo above, and how to reach a database on a cloud VM through SSH: [examples/pg-stat-statements](examples/pg-stat-statements/README.md).
 
 ## `db-tool query`
 
