@@ -65,7 +65,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 
 | Module | Depends on | Why |
 |---|---|---|
-| `core-utils` | Jackson (`databind`; `jsr310` at run time) | turning objects into trees for `CuDump`, reading JSON (`CuJson`), `java.time` values |
+| `core-utils` | Jackson 3 (`tools.jackson.core:jackson-databind`, with `java.time` built in) | turning objects into trees for `CuDump`, reading JSON (`CuJson`), `java.time` values |
 | | Apache Commons (`lang3`, `text`, `io`), at run time | core helpers |
 | | [Project Reactor](https://projectreactor.io) (`reactor-core`) | `Mono` and `Flux` of `CuMono` and `CuFlux` |
 | `cu-reports` | - | JDK only |
@@ -75,7 +75,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 | | [picocli](https://picocli.info) | the command line: `eval`, `process`, `process-dir`, help |
 | | [Thymeleaf](https://www.thymeleaf.org) | the template engine |
 | | [JGit](https://www.eclipse.org/jgit/) | git history and tags for the release catalog, without the `git` command |
-| | Jackson (`dataformat-xml`, `dataformat-yaml`) | data files of variables in XML and YAML (`--var-file`, `files.yaml(...)`) |
+| | Jackson 3 (`dataformat-xml`, `dataformat-yaml`) | data files of variables in XML and YAML (`--var-file`, `files.yaml(...)`) |
 | | Apache Commons (`lang3`, `text`) | core helpers |
 | | SLF4J + Logback | logging into `$TH_TOOL_LOG_DIR` or `th-tool-logs` in the temporary directory (the console is for results and errors only) |
 | | Lombok | compile time only |
@@ -88,7 +88,7 @@ Every version is in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml),
 | tests | JUnit 6, AssertJ, Mockito; `reactor-test` (virtual time) in `core-utils` | |
 
 In the POM of `core-utils`, only the libraries whose types appear in its public API have the scope `compile`
-(Jackson `databind`, `reactor-core`). Since 21.50 the others are `runtime`: Apache Commons, `jackson-datatype-jsr310`
+(Jackson `databind`, `reactor-core`). Since 21.50 the others are `runtime`: Apache Commons
 and JsonPath come along at run time, but code that calls them itself declares them itself. Every published library
 also carries its [CycloneDX](https://cyclonedx.org) SBOM, `<artifact>-<version>-cyclonedx.json` and `.xml` (built in CI;
 a local build leaves it out, `-Pcu.sbom=true` adds it).

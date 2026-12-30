@@ -21,7 +21,7 @@ Behind a corporate Artifactory you may still need a switch or two. None of them 
 | `cu.mcp=true` | adds the official MCP Java SDK and the test that calls `th-tool mcp` through it (`ThToolMcpClientTest`) to a local build: a rare artifact that a mirror may have only in an older version. The protocol test of `th-tool mcp` runs in every build. CI builds it always |
 | `cu.sbom=true` | adds the CycloneDX SBOM (`<artifact>-<version>-cyclonedx.json` and `.xml`) to a local build; its Gradle plugin `org.cyclonedx.bom` is on the Gradle Plugin Portal only. CI builds it always, so every release carries it |
 | `cu.javadoc.jdkLink=<url>` | the JDK API that JavaDoc links to, which javadoc fetches and fails without; locally none, in CI docs.oracle.com |
-| `cu.version.<name>=<version>` | another version of any entry of `gradle/libs.versions.toml`, like `cu.version.jackson=2.21.0`, when the mirror has not got the newest one yet |
+| `cu.version.<name>=<version>` | another version of any entry of `gradle/libs.versions.toml`, like `cu.version.jackson=3.0.0`, when the mirror has not got the newest one yet. Since 21.100 the build needs Jackson 3 (group `tools.jackson`), any 3.x from 3.0.0 |
 
 Also worth knowing:
 

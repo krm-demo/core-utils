@@ -1,11 +1,11 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.ServerParameters;
 import io.modelcontextprotocol.client.transport.StdioClientTransport;
-import io.modelcontextprotocol.json.jackson2.JacksonMcpJsonMapper;
+import io.modelcontextprotocol.json.jackson3.JacksonMcpJsonMapper;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -41,7 +41,7 @@ class ThToolMcpClientTest {
 
     @Test
     void everyToolThroughTheOfficialClient() {
-        StdioClientTransport transport = new StdioClientTransport(server(), new JacksonMcpJsonMapper(new ObjectMapper()));
+        StdioClientTransport transport = new StdioClientTransport(server(), new JacksonMcpJsonMapper(new JsonMapper()));
         try (McpSyncClient client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(120)).build()) {
             McpSchema.InitializeResult init = client.initialize();
             assertThat(init.serverInfo().name()).isEqualTo("th-tool");
@@ -81,10 +81,10 @@ class ThToolMcpClientTest {
     @Test
     void theNewerClientDiscoversAndCalls() {
         var transport = io.modelcontextprotocol.modern.client.transport.StdioMcpClientTransport.builder(server())
-            .jsonMapper(new JacksonMcpJsonMapper(new ObjectMapper())).start();
+            .jsonMapper(new JacksonMcpJsonMapper(new JsonMapper())).start();
         try (transport) {
             var client = io.modelcontextprotocol.modern.client.McpClient.sync(transport)
-                .jsonMapper(new JacksonMcpJsonMapper(new ObjectMapper()))
+                .jsonMapper(new JacksonMcpJsonMapper(new JsonMapper()))
                 .callTimeout(Duration.ofSeconds(120)).build();
             assertThat(client.discover().toString()).contains("2026-07-28", "Data only");
             var result = client.tool("compare_data").arguments(Map.of("before", "{\"a\": 1}", "after", "{\"a\": 2}")).call();

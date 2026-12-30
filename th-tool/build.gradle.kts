@@ -295,7 +295,7 @@ if (providers.gradleProperty("cu.mcp").getOrElse((providers.environmentVariable(
     sourceSets.test { java.srcDir("src/test-mcp/java") }
     dependencies {
         testImplementation(libs.mcp.core)
-        testImplementation(libs.mcp.jackson2)
+        testImplementation(libs.mcp.jackson3)
     }
 }
 

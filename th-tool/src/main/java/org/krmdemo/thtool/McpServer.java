@@ -1,14 +1,16 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.krmdemo.core.dump.CuReconcile;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.LaTeX;
+import tools.jackson.core.JacksonException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -45,7 +47,7 @@ final class McpServer {
     static final int MAX_TEXT = 4000;
 
     private static final JsonNodeFactory JSON = JsonNodeFactory.instance;
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
     private static final YAMLMapper YAML = new YAMLMapper();
 
     private final Path outputDir;
@@ -89,11 +91,11 @@ final class McpServer {
         JsonNode msg;
         try {
             msg = MAPPER.readTree(line);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             return error(JSON.nullNode(), -32700, "not JSON: " + ex.getMessage().lines().findFirst().orElse(""));
         }
         JsonNode id = msg.get("id");
-        String method = msg.path("method").asText("");
+        String method = msg.path("method").asString("");
         if (id == null || id.isNull()) {
             return null;                    // notifications/initialized, notifications/cancelled: nothing to answer
         }
@@ -107,7 +109,7 @@ final class McpServer {
                 case "server/discover" -> result(id, discover());
                 case "ping" -> result(id, JSON.objectNode());
                 case "tools/list" -> result(id, JSON.objectNode().set("tools", tools()));
-                case "tools/call" -> result(id, call(params.path("name").asText(""), params.path("arguments")));
+                case "tools/call" -> result(id, call(params.path("name").asString(""), params.path("arguments")));
                 default -> error(id, -32601, "no such method: " + method);
             };
         } catch (IllegalArgumentException ex) {
@@ -116,7 +118,7 @@ final class McpServer {
     }
 
     private ObjectNode initialize(JsonNode params) {
-        String asked = params.path("protocolVersion").asText("");
+        String asked = params.path("protocolVersion").asString("");
         ObjectNode result = JSON.objectNode();
         result.put("protocolVersion", VERSIONS.contains(asked) ? asked : VERSIONS.get(1));
         result.set("capabilities", capabilities());
@@ -215,7 +217,7 @@ final class McpServer {
     ObjectNode call(String name, JsonNode arguments) {
         try {
             return switch (name) {
-                case "draw_formula" -> formula(required(arguments, "latex").asText());
+                case "draw_formula" -> formula(required(arguments, "latex").asString());
                 case "draw_plot" -> plot(required(arguments, "plot"));
                 case "compare_data" -> compare(arguments);
                 default -> throw new IllegalArgumentException("no such tool: " + name);
@@ -244,7 +246,7 @@ final class McpServer {
         Map<String, Object> map = MAPPER.convertValue(spec, Map.class);
         CuPlot plot = CuPlot.plotOf(map).theme("light");
         String svg = plot.svg();
-        return picture(plot.png(), svg, "plot", "the plot" + (spec.has("title") ? " " + spec.get("title").asText() : ""));
+        return picture(plot.png(), svg, "plot", "the plot" + (spec.has("title") ? " " + spec.get("title").asString() : ""));
     }
 
     private ObjectNode picture(byte[] png, String svg, String kind, String what) throws IOException {
@@ -274,13 +276,13 @@ final class McpServer {
     }
 
     private ObjectNode compare(JsonNode args) {
-        JsonNode before = data(required(args, "before").asText(), "before");
-        JsonNode after = data(required(args, "after").asText(), "after");
+        JsonNode before = data(required(args, "before").asString(), "before");
+        JsonNode after = data(required(args, "after").asString(), "after");
         CuReconcile rec = CuReconcile.of(before, after);
         for (JsonNode match : args.path("match_by")) {
-            String[] pathKeys = match.asText().split("=", 2);
+            String[] pathKeys = match.asString().split("=", 2);
             if (pathKeys.length != 2) {
-                throw new IllegalArgumentException("match_by is JSONPATH=KEY, like $.users=id: " + match.asText());
+                throw new IllegalArgumentException("match_by is JSONPATH=KEY, like $.users=id: " + match.asString());
             }
             rec = rec.matchBy(pathKeys[0], pathKeys[1].split(","));
         }
@@ -303,20 +305,20 @@ final class McpServer {
     private static JsonNode data(String text, String name) {
         try {
             return YAML.readTree(text);          // YAML reads JSON too
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalArgumentException(name + " is not JSON or YAML: " + ex.getMessage().lines().findFirst().orElse(""));
         }
     }
 
     private static List<String> strings(JsonNode array) {
         List<String> list = new ArrayList<>();
-        array.forEach(node -> list.add(node.asText()));
+        array.forEach(node -> list.add(node.asString()));
         return list;
     }
 
     private static JsonNode required(JsonNode args, String name) {
         JsonNode value = args.get(name);
-        if (value == null || value.isNull() || value.isTextual() && value.asText().isBlank()) {
+        if (value == null || value.isNull() || value.isString() && value.asString().isBlank()) {
             throw new IllegalArgumentException("the argument \"" + name + "\" is missing");
         }
         return value;

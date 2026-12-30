@@ -1,7 +1,8 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
@@ -51,7 +52,7 @@ class ThToolEnvironmentIT {
     static final String JSON = "th-tool eval --format json \"" + EXPRESSION + "\"";
     static final String YAML = "th-tool eval --format yaml \"" + EXPRESSION + "\"";
 
-    static final ObjectMapper MAPPER = new ObjectMapper();
+    static final ObjectMapper MAPPER = new JsonMapper();
     static final StringBuilder REPORT = new StringBuilder();
 
     @TempDir
@@ -113,18 +114,18 @@ class ThToolEnvironmentIT {
             String expected = System.getProperty(name);
             if (name.equals("os.name") && expected.startsWith("Windows")) {
                 // a native binary names newer Windows by an older table ("Windows Server 2022" on 2025)
-                assertThat(env.path(name).asText()).as("%s of%n%s", name, report).startsWith("Windows");
+                assertThat(env.path(name).asString()).as("%s of%n%s", name, report).startsWith("Windows");
                 continue;
             }
-            assertThat(env.path(name).asText()).as("%s of%n%s", name, report).isEqualTo(expected);
+            assertThat(env.path(name).asString()).as("%s of%n%s", name, report).isEqualTo(expected);
         }
-        assertThat(Runtime.Version.parse(env.path("java.version").asText()).feature()).as("Java of th-tool").isGreaterThanOrEqualTo(21);
-        assertThat(Path.of(env.path("user.dir").asText()).toRealPath()).as("the working directory").isEqualTo(dir.toRealPath());
+        assertThat(Runtime.Version.parse(env.path("java.version").asString()).feature()).as("Java of th-tool").isGreaterThanOrEqualTo(21);
+        assertThat(Path.of(env.path("user.dir").asString()).toRealPath()).as("the working directory").isEqualTo(dir.toRealPath());
 
         // the system the CI job is meant for
         String expectedOs = System.getenv().getOrDefault("CU_EXPECTED_OS", "");
         if (!expectedOs.isEmpty()) {
-            String osName = env.path("os.name").asText().toLowerCase(Locale.ROOT);
+            String osName = env.path("os.name").asString().toLowerCase(Locale.ROOT);
             assertThat(osName).as("os.name on %s", expectedOs).startsWith(switch (expectedOs) {
                 case "macos" -> "mac os x";
                 case "windows" -> "windows";
@@ -143,12 +144,12 @@ class ThToolEnvironmentIT {
         assertThat(path.isArray() && path.size() > 1).as("PATH of%n%s", report).isTrue();
         // (not always the first item: the bash of Git for Windows puts its own directories in front)
         List<String> items = new ArrayList<>();
-        path.forEach(item -> items.add(item.asText()));
+        path.forEach(item -> items.add(item.asString()));
         assertThat(items).as("PATH of%n%s", report)
             .anySatisfy(item -> assertThat(Path.of(item).getFileName()).hasToString(".bin"));
 
         // text that is not ASCII arrives as it is (UTF-8)
-        assertThat(env.path("latex").asText()).as("cu.latex of%n%s", report).isEqualTo("x² − 1");
+        assertThat(env.path("latex").asString()).as("cu.latex of%n%s", report).isEqualTo("x² − 1");
 
         Shells.Result yaml = Shells.run(shell, YAML, dir);
         assertThat(yaml.exitCode()).as("exit code of%n%s", yaml.report()).isZero();

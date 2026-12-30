@@ -1,12 +1,14 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.krmdemo.core.dump.CuAnsi;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.ParentCommand;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -172,7 +174,7 @@ public class ThymeleafToolReplay implements Callable<Integer> {
 
     /** the output events: their times (pauses shortened to the idle limit) and their data */
     private void events(String text, List<double[]> times, List<String> chunks) {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         List<String> rows = text.lines().filter(line -> !line.isBlank()).toList();
         try {
             JsonNode header = mapper.readTree(rows.getFirst());
@@ -190,12 +192,12 @@ public class ThymeleafToolReplay implements Callable<Integer> {
                 double gap = version == 3 ? event.get(0).asDouble() : event.get(0).asDouble() - before;
                 before = event.get(0).asDouble();
                 time += Math.max(0, Math.min(gap, idle));
-                if ("o".equals(event.get(1).asText())) {
+                if ("o".equals(event.get(1).asString())) {
                     times.add(new double[]{time});
-                    chunks.add(event.get(2).asText());
+                    chunks.add(event.get(2).asString());
                 }
             }
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new ThToolException("replay: " + recording + ": not JSON: " + ex.getMessage(),
                 "a .cast file of th-tool record or of asciinema (asciicast version 2 or 3)");
         }

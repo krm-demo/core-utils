@@ -14,7 +14,8 @@
 #   tests of all        junit, assertj, mockito
 
 [versions]
-# Jackson 3 (tools.jackson); a mirror with an older 3.x: -Pcu.version.jackson=3.0.4 (3.0.0 is the oldest that builds)
+# Jackson 3 (tools.jackson), since 21.100 (#278); a mirror with an older 3.x: -Pcu.version.jackson=3.0.0 (the oldest that
+# builds and passes the tests of core-utils and th-tool)
 jackson = "3.3.1"
 commons-lang3 = "3.22.0"
 commons-text = "1.15.0"
@@ -113,7 +114,7 @@ assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 # StepVerifier and virtual time for the tests of CuMono and CuFlux
 reactor-test = { module = "io.projectreactor:reactor-test", version.ref = "reactor" }
 mcp-core = { module = "io.modelcontextprotocol.sdk:mcp-core", version.ref = "mcp-sdk" }
-mcp-jackson2 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson2", version.ref = "mcp-sdk" }
+mcp-jackson3 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson3", version.ref = "mcp-sdk" }
 # mocks, including static methods (th-tool helpers)
 mockito-junit = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 

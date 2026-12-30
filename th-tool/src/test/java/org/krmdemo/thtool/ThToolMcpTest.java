@@ -1,7 +1,8 @@
 package org.krmdemo.thtool;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ThToolMcpTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
 
     @TempDir
     Path dir;
@@ -51,13 +52,13 @@ class ThToolMcpTest {
             }
         }).toList();
         assertThat(answers).hasSize(6);
-        assertThat(answers.get(0).at("/result/protocolVersion").asText()).isEqualTo("2025-11-25");
+        assertThat(answers.get(0).at("/result/protocolVersion").asString()).isEqualTo("2025-11-25");
         assertThat(answers.get(1).get("result").isEmpty()).isTrue();
         assertThat(answers.get(2).at("/error/code").asInt()).isEqualTo(-32601);
         assertThat(answers.get(3).at("/error/code").asInt()).isEqualTo(-32700);
-        assertThat(answers.get(4).at("/error/message").asText()).isEqualTo("no such tool: eval");
+        assertThat(answers.get(4).at("/error/message").asString()).isEqualTo("no such tool: eval");
         assertThat(answers.get(5).at("/result/isError").asBoolean()).isTrue();
-        assertThat(answers.get(5).at("/result/content/0/text").asText()).startsWith("before is not JSON or YAML");
+        assertThat(answers.get(5).at("/result/content/0/text").asString()).startsWith("before is not JSON or YAML");
     }
 
     /** small on purpose: the descriptions cost tokens in every chat, the answers in every call */

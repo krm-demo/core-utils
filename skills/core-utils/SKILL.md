@@ -40,7 +40,8 @@ dependencies {
 </dependency>
 ```
 
-Jackson (`jackson-databind`) and Reactor (`reactor-core`) come with it: their types are in its API. Nothing else is
+Jackson 3 (`tools.jackson.core:jackson-databind`, packages `tools.jackson.*`) and Reactor (`reactor-core`) come with
+it: their types are in its API (since 21.100; older versions used Jackson 2, `com.fasterxml.jackson.*`). Nothing else is
 needed, no AWT and no fonts (PNG pictures are drawn without them).
 
 ## Which class

@@ -1,8 +1,10 @@
 package org.krmdemo.thtool.helpers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.krmdemo.thtool.ThymeleafToolCtx;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -38,7 +40,7 @@ public class FilesHelper {
      */
     public static final String FILE_KEY = "_file";
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
     private static final TypeReference<LinkedHashMap<String, Object>> OBJECT = new TypeReference<>() {
     };
 
@@ -113,8 +115,8 @@ public class FilesHelper {
     public Map<String, Object> json(String path) {
         try {
             return MAPPER.readValue(base.resolve(path).toFile(), OBJECT);
-        } catch (IOException e) {
-            throw new UncheckedIOException("cannot read JSON " + path, e);
+        } catch (JacksonException e) {
+            throw new UncheckedIOException("cannot read JSON " + path, new IOException(e.getOriginalMessage(), e));
         }
     }
 
