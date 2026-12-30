@@ -1,0 +1,2 @@
+cu.chainOf(A cable-stayed bridge: towers 100 apart, a harp of 7 stays)
+{kind=stayed, stays=harp, stayCount=7, scene=valley}

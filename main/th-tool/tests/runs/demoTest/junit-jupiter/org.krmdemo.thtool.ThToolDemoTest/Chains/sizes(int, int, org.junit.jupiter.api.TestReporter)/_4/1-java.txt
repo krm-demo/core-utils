@@ -1,0 +1,2 @@
+CuChain.chain().rise(-30).length(150).look("chain").size(480, 480).svg();
+CuChain.suspension().sag(12).size(480, 480).svg();

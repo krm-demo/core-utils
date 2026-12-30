@@ -246,6 +246,7 @@ main:has([id="f-org/krmdemo/core/json/CuJson.java"]:target, [id="f-org/krmdemo/c
 main:has([id="f-org/krmdemo/core/json/JsonReadOnly.java"]:target, [id="f-org/krmdemo/core/json/JsonReadOnly.java"] :target) [id="t-org/krmdemo/core/json/JsonReadOnly.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/core/lang/ObjectProps.java"]:target, [id="f-org/krmdemo/core/lang/ObjectProps.java"] :target) [id="t-org/krmdemo/core/lang/ObjectProps.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/core/math/CuSteiner.java"]:target, [id="f-org/krmdemo/core/math/CuSteiner.java"] :target) [id="t-org/krmdemo/core/math/CuSteiner.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/core/plot/CuChain.java"]:target, [id="f-org/krmdemo/core/plot/CuChain.java"] :target) [id="t-org/krmdemo/core/plot/CuChain.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/core/plot/CuGlobe.java"]:target, [id="f-org/krmdemo/core/plot/CuGlobe.java"] :target) [id="t-org/krmdemo/core/plot/CuGlobe.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/core/plot/CuPlot.java"]:target, [id="f-org/krmdemo/core/plot/CuPlot.java"] :target) [id="t-org/krmdemo/core/plot/CuPlot.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/core/plot/CuSpace.java"]:target, [id="f-org/krmdemo/core/plot/CuSpace.java"] :target) [id="t-org/krmdemo/core/plot/CuSpace.java"] > summary { background: var(--sel); }

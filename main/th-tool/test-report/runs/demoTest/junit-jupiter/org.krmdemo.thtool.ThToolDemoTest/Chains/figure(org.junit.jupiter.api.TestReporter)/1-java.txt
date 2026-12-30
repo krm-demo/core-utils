@@ -1,0 +1,3 @@
+CuChain chain = CuChain.chain().span(100).length(140).scene("none").marks().parabola();
+chain.svg();
+chain.a(); chain.sag(); chain.lowest(); chain.angles(); chain.tension(0);

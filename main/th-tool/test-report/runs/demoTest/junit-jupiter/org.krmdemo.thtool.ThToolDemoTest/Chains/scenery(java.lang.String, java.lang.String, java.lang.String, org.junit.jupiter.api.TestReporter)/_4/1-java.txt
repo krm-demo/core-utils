@@ -1,0 +1,1 @@
+CuChain.chain().span(100).rise(20).length(135).look("rope").scene("valley").svg();     // a cable car over a valley, two cabins that weigh nothing

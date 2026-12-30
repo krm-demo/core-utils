@@ -1,0 +1,1 @@
+CuChain.chain().span(100).rise(20).length(135).look("rope").scene("gorge").svg();     // a rope over a gorge, the default
