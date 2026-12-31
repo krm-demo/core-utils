@@ -340,7 +340,8 @@ final class McpServer {
                     .append(map.containsKey("transparent") ? "" : " (\"transparent\": 0.4 shows them)");
             }
         }
-        what.append(". A turning globe as a file: th-tool eval --output globe.svg \"").append(spinCommand(map)).append('"');
+        what.append(". A turning globe as a file: th-tool eval --output globe.svg \"").append(spinCommand(map))
+            .append("\" (about 1 MB; 144 frames a day, fewer for a phone, 360 for a smooth turn on a large screen)");
         ObjectNode result = picture(globe.png(), svg, "globe", what.toString());
         return withSvg ? withSvg(result, "globe", svg) : result;
     }
@@ -404,7 +405,7 @@ final class McpServer {
                 }
             }
         }
-        return sb.append(".spin()").toString();
+        return sb.append(".spin(144, 14.4)").toString();
     }
 
     private static String num(Object value) {

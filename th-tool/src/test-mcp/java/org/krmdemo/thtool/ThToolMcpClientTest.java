@@ -79,7 +79,7 @@ class ThToolMcpClientTest {
             assertThat(globe.isError()).isFalse();
             assertPng(globe.content().get(0));
             assertThat(((McpSchema.TextContent) globe.content().get(1)).text()).startsWith("Drew the Earth from above ")
-                .contains("with Paris, Tokyo (turned to them)", ".spin()");
+                .contains("with Paris, Tokyo (turned to them)", ".spin(144, 14.4)");
             McpSchema.ResourceContents globeSvg = ((McpSchema.EmbeddedResource) globe.content().get(2)).resource();
             assertThat(((McpSchema.TextResourceContents) globeSvg).text()).startsWith("<svg");
 

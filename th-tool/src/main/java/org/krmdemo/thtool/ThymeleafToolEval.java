@@ -190,7 +190,7 @@ public class ThymeleafToolEval implements Callable<Integer> {
         }
         if (output != null) {
             ThymeleafTool.writeFile(output, render(value, format, Ansi.OFF, expression, view), tt.pngBackground);
-            System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output));
+            System.err.println(ThToolHelp.note(tt.ansi, "wrote " + output + sizeNote(output, expression)));
             return 0;
         }
         String text = render(value, format, tt.ansi, expression, view);
@@ -419,5 +419,31 @@ public class ThymeleafToolEval implements Callable<Integer> {
 
     private static String lines(List<Object> items) {
         return items.stream().map(String::valueOf).collect(Collectors.joining("\n"));
+    }
+
+    /** a file this big gets its size said, and a turning picture a hint how to change it (#327) */
+    static final long BIG_FILE = 1_000_000;
+
+    /**
+     * @param file       the file just written
+     * @param expression the expression that made it
+     * @return "" for a small file; else its size, and for {@code .spin(...)} how fewer or more frames change it
+     */
+    static String sizeNote(Path file, String expression) {
+        long size;
+        try {
+            size = java.nio.file.Files.size(file);
+        } catch (java.io.IOException ex) {
+            return "";
+        }
+        if (size < BIG_FILE) {
+            return "";
+        }
+        String mb = String.format(java.util.Locale.ROOT, "%.1f MB", size / 1e6);
+        if (!expression.contains(".spin(")) {
+            return " (" + mb + ")";
+        }
+        return " (" + mb + "; the size grows with the frames: .spin(72, 14.4) is about half of 144 frames, "
+            + "for a phone; .spin(360, 14.4) turns smoothly on a large screen at 2.5 times the size)";
     }
 }

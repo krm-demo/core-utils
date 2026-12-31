@@ -187,7 +187,7 @@ class ThToolMcpTest {
         assertThat(result.get("content").size()).as("no SVG text unless asked").isEqualTo(2);
         assertThat(text(result)).startsWith("Drew the Earth from above 40.3°N, 18.8°E with Paris, Cairo (turned to them). "
                 + "A turning globe as a file: th-tool eval --output globe.svg "
-                + "\"cu.globe().center(40.3, 18.8).place('Paris', 48.86, 2.35).place('Cairo', 30.04, 31.24).spin()\".")
+                + "\"cu.globe().center(40.3, 18.8).place('Paris', 48.86, 2.35).place('Cairo', 30.04, 31.24).spin(144, 14.4)\" (about 1 MB; 144 frames a day, fewer for a phone, 360 for a smooth turn on a large screen).")
             .contains("The SVG is saved as ").contains("globe-");
 
         JsonNode farSide = new McpServer(null, "1.0").call("draw_globe", json("{\"globe\": {\"center\": [50, 10], "
@@ -201,12 +201,22 @@ class ThToolMcpTest {
 
         JsonNode lit = new McpServer(null, "1.0").call("draw_globe", json("{\"globe\": {\"fromSun\": \"2026-12-30T12:00\", "
             + "\"places\": [{\"name\": \"Tokyo\", \"at\": [35.68, 139.69]}]}}"));
-        assertThat(text(lit)).contains("Drew the Earth from above 23.1°S, 0.6°E with Tokyo. On the far side: Tokyo").contains("cu.globe().fromSun('2026-12-30T12:00').place('Tokyo', 35.68, 139.69).spin()");
+        assertThat(text(lit)).contains("Drew the Earth from above 23.1°S, 0.6°E with Tokyo. On the far side: Tokyo").contains("cu.globe().fromSun('2026-12-30T12:00').place('Tokyo', 35.68, 139.69).spin(144, 14.4)");
 
         JsonNode wrong = server.call("draw_globe", json("{\"globe\": {\"planet\": \"Mars\"}}"));
         assertThat(wrong.get("isError").asBoolean()).isTrue();
         assertThat(text(wrong)).startsWith("unknown key \"planet\" of a globe");
         assertThat(text(server.call("draw_globe", json("{\"globe\": \"Earth\"}")))).startsWith("globe is a JSON object");
+    }
+
+    @Test
+    void sizeOfATurningGlobe(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
+        Path small = Files.writeString(tmp.resolve("small.svg"), "<svg/>");
+        assertThat(ThymeleafToolEval.sizeNote(small, "cu.globe().spin()")).isEmpty();
+        Path big = Files.write(tmp.resolve("big.svg"), new byte[1_300_000]);
+        assertThat(ThymeleafToolEval.sizeNote(big, "cu.plotOf(p).svg()")).isEqualTo(" (1.3 MB)");
+        assertThat(ThymeleafToolEval.sizeNote(big, "cu.globe().spin(144, 14.4)"))
+            .startsWith(" (1.3 MB; the size grows with the frames: .spin(72, 14.4) is about half");
     }
 
     @Test
