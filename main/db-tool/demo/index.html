@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- the demo page of db-tool (#321): main/db-tool/demo/index.html on GitHub Pages, with the krm-demo.org header
+     (task headDemo of db-tool); the files next to it are those of the recording (#308) -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>db-tool and a PostgreSQL: the statements it ran most</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1f2328; --soft: #59636e; --bg: #fff; --panel: #f6f8fa; --line: #d1d9e0; --accent: #8250df; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e6edf3; --soft: #9198a1; --bg: #0d1117; --panel: #161b22; --line: #3d444d; --accent: #a371f7; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+    main { margin: 0 auto; max-width: 980px; padding: 0 24px 40px; }
+    h1 { font-size: 28px; margin: 24px 0 8px; }
+    h2 { margin-top: 40px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    a { color: var(--accent); }
+    code, pre { font: 0.88em ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; overflow-x: auto; }
+    img { max-width: 100%; height: auto; display: block; margin: 12px 0; border-radius: 6px; }
+    .soft { color: var(--soft); }
+    ul.files li { margin: 6px 0; }
+  </style>
+<meta name="description" content="db-tool, a command-line tool that runs SQL on any JDBC database: a recorded session with a PostgreSQL, the result as a sortable HTML page, an animated SVG and a GIF.">
+<link rel="stylesheet" href="krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="../../index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">db-tool demo</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/releases/index.html#latest-public" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/releases/index.html#latest-internal" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/db-tool/demo/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><a href="../../db-tool/tests/index.html" title="the tests of db-tool, main">Tests</a><a href="../../db-tool/coverage/index.html" title="the coverage of db-tool by its tests, main">Coverage</a><a href="../../core-utils/index.html" title="db-tool has no JavaDoc on the site: the JavaDoc of core-utils, main">JavaDoc</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
+<main>
+  <h1>db-tool and a PostgreSQL: the statements it ran most</h1>
+  <p>db-tool runs SQL on any JDBC database and shows the result in the terminal, as an HTML page or as an SVG.
+    This recording connects to a PostgreSQL, asks the extension <code>pg_stat_statements</code> which statements ran most
+    often and for how long on average, then writes the same result as a page and as a picture.</p>
+
+  <img src="demo.svg" width="960" alt="db-tool connects to PostgreSQL and lists the statements it ran most">
+
+  <h2>What it made</h2>
+  <ul class="files">
+    <li><a href="statements.html">statements.html</a>: the page, with sorting and toggle filters, no JavaScript.</li>
+    <li><a href="statements.svg">statements.svg</a>: two pages of 4 rows in the order of the query, then sorted by the mean
+      time, played in a loop; without animation it shows the first page.</li>
+    <li><a href="demo.gif">demo.gif</a>: the recording as a GIF, for mail and chats.</li>
+    <li><a href="../tests/index.html#demo">the demo tests</a>: one query on H2 in memory as a table, JSON, YAML, HTML, SVG,
+      PNG and GIF, each next to its command.</li>
+  </ul>
+
+  <h2>Try it</h2>
+  <p>No database server is needed for a first look: H2 in memory comes with db-tool.</p>
+  <pre>jbang db-tool@krm-demo/core-utils query --url jdbc:h2:mem: \
+    "select x as n, x*x as square from system_range(1, 5)"</pre>
+  <p>A PostgreSQL behind SSH, as in the recording:</p>
+  <pre>ssh -N -L 55432:localhost:5432 &lt;user&gt;@&lt;host&gt; &amp;
+export DB_TOOL_URL=jdbc:postgresql://127.0.0.1:55432/&lt;database&gt; DB_TOOL_USER=&lt;user&gt;
+read -rs DB_TOOL_PASSWORD &amp;&amp; export DB_TOOL_PASSWORD
+db-tool query "select calls, round(mean_exec_time::numeric, 2) as mean_ms, rows, query
+               from pg_stat_statements order by calls desc limit 8"</pre>
+  <p class="soft">db-tool only reads unless <code>--write</code> is given. The recording was made on a throwaway local
+    PostgreSQL 14. Sources: <a href="https://github.com/krm-demo/core-utils/tree/main/db-tool/examples/pg-stat-statements">db-tool/examples/pg-stat-statements</a>.</p>
+</main>
+</body>
+</html>

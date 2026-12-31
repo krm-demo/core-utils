@@ -1,0 +1,38 @@
+[
+  {
+    "CITY": "Tokyo",
+    "ORDERS": 63,
+    "REVENUE": 4120.75,
+    "LAST_ORDER": "2026-12-29"
+  },
+  {
+    "CITY": "Oslo",
+    "ORDERS": 17,
+    "REVENUE": 2310.00,
+    "LAST_ORDER": "2026-12-30"
+  },
+  {
+    "CITY": "Lisbon",
+    "ORDERS": 42,
+    "REVENUE": 1890.50,
+    "LAST_ORDER": "2026-12-28"
+  },
+  {
+    "CITY": "Perth",
+    "ORDERS": 31,
+    "REVENUE": 1475.40,
+    "LAST_ORDER": "2026-12-27"
+  },
+  {
+    "CITY": "Cairo",
+    "ORDERS": 25,
+    "REVENUE": 990.00,
+    "LAST_ORDER": "2026-12-24"
+  },
+  {
+    "CITY": "Quito",
+    "ORDERS": 8,
+    "REVENUE": 310.20,
+    "LAST_ORDER": "2026-12-11"
+  }
+]

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select city, orders, revenue, last_order from sales order by revenue desc</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#656d76;--line:#d0d7de;--head:#f6f8fa;
+  --accent:#0969da;--num:#116329;--time:#953800;--zebra:#f6f8fa80}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8d96a0;--line:#30363d;
+  --head:#161b22;--accent:#4493f8;--num:#3fb950;--time:#f0883e;--zebra:#161b2280}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.dbt{padding:16px 20px;max-width:100%;box-sizing:border-box}
+h1{font-size:14px;font-weight:600;margin:0 0 12px}
+h1 code{white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+th,td{border:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top;white-space:pre-wrap}
+th{background:var(--head);position:sticky;top:0;white-space:nowrap}
+th.num,td.num{text-align:right}
+td.num{color:var(--num)} td.time{color:var(--time)} td.null{color:var(--muted);font-style:italic}
+tbody tr:nth-child(even){background:var(--zebra)}
+th label{cursor:pointer;opacity:.35;font-size:10px;padding:0 1px;user-select:none}
+th label:hover{opacity:.8}
+tbody[class]{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:13px}
+.filters label{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-left:4px;user-select:none}
+.foot{color:var(--muted);font-size:12px;margin:8px 0 0}
+.foot a{color:inherit}
+#s:checked~table .s{display:table-row-group}
+#s0a:checked~table .s0a{display:table-row-group}
+#s0a:checked~table label[for=s0a]{opacity:1;color:var(--accent)}
+#s0d:checked~table .s0d{display:table-row-group}
+#s0d:checked~table label[for=s0d]{opacity:1;color:var(--accent)}
+#s1a:checked~table .s1a{display:table-row-group}
+#s1a:checked~table label[for=s1a]{opacity:1;color:var(--accent)}
+#s1d:checked~table .s1d{display:table-row-group}
+#s1d:checked~table label[for=s1d]{opacity:1;color:var(--accent)}
+#s2a:checked~table .s2a{display:table-row-group}
+#s2a:checked~table label[for=s2a]{opacity:1;color:var(--accent)}
+#s2d:checked~table .s2d{display:table-row-group}
+#s2d:checked~table label[for=s2d]{opacity:1;color:var(--accent)}
+#s3a:checked~table .s3a{display:table-row-group}
+#s3a:checked~table label[for=s3a]{opacity:1;color:var(--accent)}
+#s3d:checked~table .s3d{display:table-row-group}
+#s3d:checked~table label[for=s3d]{opacity:1;color:var(--accent)}
+</style>
+<link rel="stylesheet" href="../../../../../../krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="https://krm-demo.github.io/core-utils/main/index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../../../index.html">db-tool tests</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/db-tool/test-report/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/db-tool/test-report/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/db-tool/tests/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav><span class="krm-aside">21.102-SNAPSHOT · 9a634b42</span></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../../../../../../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><span aria-current="page">Tests</span><a href="../../../../../../../../db-tool/coverage/index.html" title="the coverage of db-tool by its tests, main">Coverage</a><a href="../../../../../../../../core-utils/index.html" title="db-tool has no JavaDoc on the site: the JavaDoc of core-utils, main">JavaDoc</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
+<main class="dbt">
+<h1><code>select city, orders, revenue, last_order from sales order by revenue desc</code></h1>
+<input type="radio" name="sort" id="s" checked hidden>
+<input type="radio" name="sort" id="s0a" hidden>
+<input type="radio" name="sort" id="s0d" hidden>
+<input type="radio" name="sort" id="s1a" hidden>
+<input type="radio" name="sort" id="s1d" hidden>
+<input type="radio" name="sort" id="s2a" hidden>
+<input type="radio" name="sort" id="s2d" hidden>
+<input type="radio" name="sort" id="s3a" hidden>
+<input type="radio" name="sort" id="s3d" hidden>
+<table>
+<thead><tr><th title="CHARACTER VARYING">CITY <label for="s0a" title="ascending">▲</label><label for="s0d" title="descending">▼</label></th><th class="num" title="INTEGER">ORDERS <label for="s1a" title="ascending">▲</label><label for="s1d" title="descending">▼</label></th><th class="num" title="DECIMAL">REVENUE <label for="s2a" title="ascending">▲</label><label for="s2d" title="descending">▼</label></th><th title="DATE">LAST_ORDER <label for="s3a" title="ascending">▲</label><label for="s3d" title="descending">▼</label></th></tr></thead>
+<tbody class="s">
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+</tbody>
+<tbody class="s0a">
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+</tbody>
+<tbody class="s0d">
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+</tbody>
+<tbody class="s1a">
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+</tbody>
+<tbody class="s1d">
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+</tbody>
+<tbody class="s2a">
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+</tbody>
+<tbody class="s2d">
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+</tbody>
+<tbody class="s3a">
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+</tbody>
+<tbody class="s3d">
+<tr><td>Oslo</td><td class="num">17</td><td class="num">2310.00</td><td class="time">2026-12-30</td></tr>
+<tr><td>Tokyo</td><td class="num">63</td><td class="num">4120.75</td><td class="time">2026-12-29</td></tr>
+<tr><td>Lisbon</td><td class="num">42</td><td class="num">1890.50</td><td class="time">2026-12-28</td></tr>
+<tr><td>Perth</td><td class="num">31</td><td class="num">1475.40</td><td class="time">2026-12-27</td></tr>
+<tr><td>Cairo</td><td class="num">25</td><td class="num">990.00</td><td class="time">2026-12-24</td></tr>
+<tr><td>Quito</td><td class="num">8</td><td class="num">310.20</td><td class="time">2026-12-11</td></tr>
+</tbody>
+</table>
+<p class="foot">6 rows, 0 ms · made by <a href="https://github.com/krm-demo/core-utils/tree/main/db-tool">db-tool</a></p>
+</main>
+</body>
+</html>
