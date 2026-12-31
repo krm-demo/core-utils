@@ -48,7 +48,7 @@ class ThToolMcpClientTest {
             assertThat(init.capabilities().tools()).isNotNull();
 
             List<McpSchema.Tool> tools = client.listTools().tools();
-            assertThat(tools).extracting(McpSchema.Tool::name).containsExactly("draw_formula", "draw_plot", "draw_chain", "compare_data");
+            assertThat(tools).extracting(McpSchema.Tool::name).containsExactly("draw_formula", "draw_plot", "draw_chain", "draw_globe", "compare_data");
 
             McpSchema.CallToolResult formula = call(client, "draw_formula",
                 Map.of("latex", "\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}"));
@@ -72,6 +72,16 @@ class ThToolMcpClientTest {
             assertThat(((McpSchema.TextContent) chain.content().get(1)).text()).startsWith("Drew a hanging rope: ");
             McpSchema.ResourceContents svgText = ((McpSchema.EmbeddedResource) chain.content().get(2)).resource();
             assertThat(((McpSchema.TextResourceContents) svgText).text()).startsWith("<svg");
+
+            McpSchema.CallToolResult globe = call(client, "draw_globe", Map.of("globe", Map.of("places",
+                List.of(Map.of("name", "Paris", "at", List.of(48.86, 2.35)), Map.of("name", "Tokyo", "at", List.of(35.68, 139.69)))),
+                "svg", true));
+            assertThat(globe.isError()).isFalse();
+            assertPng(globe.content().get(0));
+            assertThat(((McpSchema.TextContent) globe.content().get(1)).text()).startsWith("Drew the Earth from above ")
+                .contains("with Paris, Tokyo (turned to them)", ".spin()");
+            McpSchema.ResourceContents globeSvg = ((McpSchema.EmbeddedResource) globe.content().get(2)).resource();
+            assertThat(((McpSchema.TextResourceContents) globeSvg).text()).startsWith("<svg");
 
             McpSchema.CallToolResult diff = call(client, "compare_data", Map.of(
                 "before", "{\"users\": [{\"id\": 7, \"name\": \"Ann\"}, {\"id\": 8, \"name\": \"Bob\"}]}",

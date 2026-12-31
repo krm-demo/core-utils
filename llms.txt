@@ -21,6 +21,7 @@ expressions, not in Java code.
 - [Agent Skill for the Java library](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/SKILL.md): which class and which import for each task, examples that compile, pitfalls
 - [Pictures and formulas](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/pictures.md): `CuPlot`, `LaTeX`, `CuChain` (`org.krmdemo.core.plot`)
 - [A hanging chain and bridges](https://github.com/krm-demo/core-utils/blob/main/docs/chain.md): `CuChain`, `cu.chain()`, `cu.suspension()`, `cu.cableStayed()`, `cu.chainOf(...)`: the catenary, a suspension and a cable-stayed bridge as SVG, with the readings; the MCP tool `draw_chain`
+- [The Earth as a globe](https://github.com/krm-demo/core-utils/blob/main/docs/th-tool.md): `CuGlobe`, `cu.globe()`, `cu.globeOf(...)`: land, ocean, a grid and named places as SVG, turning with `.spin()`, the day side with `.fromSun(date)`; the MCP tool `draw_globe` ("show Paris, Tokyo and New York on a globe")
 - [Dumps and diffs](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/dumps.md): `CuDump`, `CuReconcile`, `CuAnsi` (`org.krmdemo.core.dump`)
 - [JSON and files](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/json-files.md): `CuJson` (`org.krmdemo.core.json`), `CuFiles` (`org.krmdemo.core.io`)
 - [Collections and text](https://github.com/krm-demo/core-utils/blob/main/skills/core-utils/references/collections-text.md): `CuCollectors`, `CuStreams`, `CuStrings`, `CuBanner`

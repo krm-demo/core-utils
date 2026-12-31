@@ -756,12 +756,13 @@ A small MCP server for desktop chat apps: draw formulas, plots and chains, compa
 Usage: th-tool mcp [OPTIONS]
 
 Runs a local MCP server (Model Context Protocol) over the standard input and output, for chat
-apps that start one, like the Claude and ChatGPT desktop apps. Its four tools take data only:
+apps that start one, like the Claude and ChatGPT desktop apps. Its five tools take data only:
 draw_formula (LaTeX to a picture), draw_plot (the JSON of cu.plotOf to a picture),
-draw_chain (the JSON of cu.chainOf: a hanging chain or a bridge) and compare_data
-(what changed between two JSON or YAML texts). No expressions and no templates: a chat cannot run
-code through it. Pictures go back as PNG; with --output-dir the SVG is saved too, and
-draw_chain returns the SVG text when asked ("svg": true). Nothing but MCP messages
+draw_chain (the JSON of cu.chainOf: a hanging chain or a bridge), draw_globe (the
+JSON of cu.globeOf: the Earth with places) and compare_data (what changed between two
+JSON or YAML texts). No expressions and no templates: a chat cannot run code through it. Pictures
+go back as PNG; with --output-dir the SVG is saved too, and draw_chain and draw_globe
+return the SVG text when asked ("svg": true). Nothing but MCP messages
 goes to the standard output; the log goes to its file.
 It ends when the input ends. The settings for the desktop apps: th-tool/README.md, MCP.
 

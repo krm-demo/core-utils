@@ -65,7 +65,7 @@ class ThToolMcpTest {
     @Test
     void smallOnPurpose() throws Exception {
         String tools = MAPPER.writeValueAsString(McpServer.tools());
-        assertThat(tools.length()).as("the four tools as JSON, about 4 characters a token: under 1,000 tokens")
+        assertThat(tools.length()).as("the five tools as JSON, about 4 characters a token: under 1,000 tokens")
             .isLessThan(4000);
         assertThat(McpServer.cut("x".repeat(10_000))).hasSizeLessThanOrEqualTo(McpServer.MAX_TEXT);
         assertThat(tools).doesNotContain("eval", "template");
@@ -73,7 +73,7 @@ class ThToolMcpTest {
 
     @Test
     void theHelpSaysWhatItDoes() {
-        assertThat(ThToolHelp.plainHelp("mcp")).contains("draw_formula", "draw_plot", "draw_chain", "compare_data", "--output-dir");
+        assertThat(ThToolHelp.plainHelp("mcp")).contains("draw_formula", "draw_plot", "draw_chain", "draw_globe", "compare_data", "--output-dir");
         assertThat(Files.exists(dir)).isTrue();
     }
 
@@ -91,7 +91,7 @@ class ThToolMcpTest {
         McpServer server = new McpServer(null, "1.2.3");
         JsonNode list = server.answer("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}");
         assertThat(list.at("/result/tools").findValuesAsString("name"))
-            .containsExactly("draw_formula", "draw_plot", "draw_chain", "compare_data");
+            .containsExactly("draw_formula", "draw_plot", "draw_chain", "draw_globe", "compare_data");
         JsonNode discover = server.answer("{\"jsonrpc\":\"2.0\",\"id\":\"d\",\"method\":\"server/discover\"}");
         assertThat(discover.get("id").asString()).isEqualTo("d");
         assertThat(discover.at("/result/supportedVersions").size()).isGreaterThan(1);
@@ -174,6 +174,45 @@ class ThToolMcpTest {
         assertThat(text(tooShort)).isEqualTo("length(90): the ends are 100 apart, so the chain must be longer than that");
         JsonNode notAnObject = server.call("draw_chain", json("{\"chain\": \"rope\"}"));
         assertThat(text(notAnObject)).startsWith("chain is a JSON object");
+    }
+
+    /** the Earth with places: turned to them, the hidden ones named, the SVG when asked, a turning globe as a command */
+    @Test
+    void drawGlobe() throws Exception {
+        McpServer server = new McpServer(dir.resolve("globes"), "1.0");
+        JsonNode result = server.call("draw_globe", json("{\"globe\": {\"places\": ["
+            + "{\"name\": \"Paris\", \"at\": [48.86, 2.35]}, {\"name\": \"Cairo\", \"at\": [30.04, 31.24]}]}}"));
+        assertThat(result.get("isError").asBoolean()).as(text(result)).isFalse();
+        assertThat(result.at("/content/0/mimeType").asString()).isEqualTo("image/png");
+        assertThat(result.get("content").size()).as("no SVG text unless asked").isEqualTo(2);
+        assertThat(text(result)).startsWith("Drew the Earth from above 40.3°N, 18.8°E with Paris, Cairo (turned to them). "
+                + "A turning globe as a file: th-tool eval --output globe.svg "
+                + "\"cu.globe().center(40.3, 18.8).place('Paris', 48.86, 2.35).place('Cairo', 30.04, 31.24).spin()\".")
+            .contains("The SVG is saved as ").contains("globe-");
+
+        JsonNode farSide = new McpServer(null, "1.0").call("draw_globe", json("{\"globe\": {\"center\": [50, 10], "
+            + "\"places\": [{\"name\": \"Berlin\", \"at\": [52.52, 13.4]}, {\"name\": \"Sydney\", \"at\": [-33.87, 151.21]}]}, \"svg\": true}"));
+        assertThat(farSide.get("content").size()).isEqualTo(3);
+        assertThat(farSide.at("/content/1/text").asString())
+            .contains("with Berlin, Sydney. On the far side: Sydney (\"transparent\": 0.4 shows them).")
+            .doesNotContain("turned to them");
+        assertThat(farSide.at("/content/2/resource/uri").asString()).matches("th-tool://globe-[0-9a-f]{10}\\.svg");
+        assertThat(farSide.at("/content/2/resource/text").asString()).startsWith("<svg").contains("The Earth from above 50°N, 10°E");
+
+        JsonNode lit = new McpServer(null, "1.0").call("draw_globe", json("{\"globe\": {\"fromSun\": \"2026-12-30T12:00\", "
+            + "\"places\": [{\"name\": \"Tokyo\", \"at\": [35.68, 139.69]}]}}"));
+        assertThat(text(lit)).contains("Drew the Earth from above 23.1°S, 0.6°E with Tokyo. On the far side: Tokyo").contains("cu.globe().fromSun('2026-12-30T12:00').place('Tokyo', 35.68, 139.69).spin()");
+
+        JsonNode wrong = server.call("draw_globe", json("{\"globe\": {\"planet\": \"Mars\"}}"));
+        assertThat(wrong.get("isError").asBoolean()).isTrue();
+        assertThat(text(wrong)).startsWith("unknown key \"planet\" of a globe");
+        assertThat(text(server.call("draw_globe", json("{\"globe\": \"Earth\"}")))).startsWith("globe is a JSON object");
+    }
+
+    @Test
+    void middleOfPlaces() {
+        assertThat(McpServer.middle(java.util.List.of(new double[]{0, 170}, new double[]{0, -170}))).containsExactly(0.0, 180.0);
+        assertThat(McpServer.middle(java.util.List.of(new double[]{51.5, -0.1}))).containsExactly(51.5, -0.1);
     }
 
     /** two documents compared: lists matched by a key, fields ignored, lists in any order */
