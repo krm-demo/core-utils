@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>select calls, round(mean_exec_time::numeric, 2) as mean_ms, rows, left(regexp_replace(query, '\s+', ' ', 'g'), 48) as query from pg_stat_statements where dbid = (select oid from pg_database where datname = current_database()) and query not like '%pg_stat_statements%' and query not like 'SET application_name%' and query not like 'BEGIN%' and query &lt;&gt; 'ROLLBACK' order by calls desc, mean_exec_time desc limit 8</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#656d76;--line:#d0d7de;--head:#f6f8fa;
+  --accent:#0969da;--num:#116329;--time:#953800;--zebra:#f6f8fa80}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8d96a0;--line:#30363d;
+  --head:#161b22;--accent:#4493f8;--num:#3fb950;--time:#f0883e;--zebra:#161b2280}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.dbt{padding:16px 20px;max-width:100%;box-sizing:border-box}
+h1{font-size:14px;font-weight:600;margin:0 0 12px}
+h1 code{white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+th,td{border:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top;white-space:pre-wrap}
+th{background:var(--head);position:sticky;top:0;white-space:nowrap}
+th.num,td.num{text-align:right}
+td.num{color:var(--num)} td.time{color:var(--time)} td.null{color:var(--muted);font-style:italic}
+tbody tr:nth-child(even){background:var(--zebra)}
+th label{cursor:pointer;opacity:.35;font-size:10px;padding:0 1px;user-select:none}
+th label:hover{opacity:.8}
+tbody[class]{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:13px}
+.filters label{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-left:4px;user-select:none}
+.foot{color:var(--muted);font-size:12px;margin:8px 0 0}
+.foot a{color:inherit}
+#s:checked~table .s{display:table-row-group}
+#s0a:checked~table .s0a{display:table-row-group}
+#s0a:checked~table label[for=s0a]{opacity:1;color:var(--accent)}
+#s0d:checked~table .s0d{display:table-row-group}
+#s0d:checked~table label[for=s0d]{opacity:1;color:var(--accent)}
+#s1a:checked~table .s1a{display:table-row-group}
+#s1a:checked~table label[for=s1a]{opacity:1;color:var(--accent)}
+#s1d:checked~table .s1d{display:table-row-group}
+#s1d:checked~table label[for=s1d]{opacity:1;color:var(--accent)}
+#s2a:checked~table .s2a{display:table-row-group}
+#s2a:checked~table label[for=s2a]{opacity:1;color:var(--accent)}
+#s2d:checked~table .s2d{display:table-row-group}
+#s2d:checked~table label[for=s2d]{opacity:1;color:var(--accent)}
+#s3a:checked~table .s3a{display:table-row-group}
+#s3a:checked~table label[for=s3a]{opacity:1;color:var(--accent)}
+#s3d:checked~table .s3d{display:table-row-group}
+#s3d:checked~table label[for=s3d]{opacity:1;color:var(--accent)}
+#f0-0:not(:checked)~table tr.f0-0{display:none}
+#f0-0:not(:checked)~.filters label[for=f0-0]{opacity:.45;text-decoration:line-through}
+#f0-1:not(:checked)~table tr.f0-1{display:none}
+#f0-1:not(:checked)~.filters label[for=f0-1]{opacity:.45;text-decoration:line-through}
+#f0-2:not(:checked)~table tr.f0-2{display:none}
+#f0-2:not(:checked)~.filters label[for=f0-2]{opacity:.45;text-decoration:line-through}
+#f0-3:not(:checked)~table tr.f0-3{display:none}
+#f0-3:not(:checked)~.filters label[for=f0-3]{opacity:.45;text-decoration:line-through}
+#f0-4:not(:checked)~table tr.f0-4{display:none}
+#f0-4:not(:checked)~.filters label[for=f0-4]{opacity:.45;text-decoration:line-through}
+#f0-5:not(:checked)~table tr.f0-5{display:none}
+#f0-5:not(:checked)~.filters label[for=f0-5]{opacity:.45;text-decoration:line-through}
+#f1-0:not(:checked)~table tr.f1-0{display:none}
+#f1-0:not(:checked)~.filters label[for=f1-0]{opacity:.45;text-decoration:line-through}
+#f1-1:not(:checked)~table tr.f1-1{display:none}
+#f1-1:not(:checked)~.filters label[for=f1-1]{opacity:.45;text-decoration:line-through}
+#f1-2:not(:checked)~table tr.f1-2{display:none}
+#f1-2:not(:checked)~.filters label[for=f1-2]{opacity:.45;text-decoration:line-through}
+#f1-3:not(:checked)~table tr.f1-3{display:none}
+#f1-3:not(:checked)~.filters label[for=f1-3]{opacity:.45;text-decoration:line-through}
+#f1-4:not(:checked)~table tr.f1-4{display:none}
+#f1-4:not(:checked)~.filters label[for=f1-4]{opacity:.45;text-decoration:line-through}
+#f1-5:not(:checked)~table tr.f1-5{display:none}
+#f1-5:not(:checked)~.filters label[for=f1-5]{opacity:.45;text-decoration:line-through}
+#f2-0:not(:checked)~table tr.f2-0{display:none}
+#f2-0:not(:checked)~.filters label[for=f2-0]{opacity:.45;text-decoration:line-through}
+#f2-1:not(:checked)~table tr.f2-1{display:none}
+#f2-1:not(:checked)~.filters label[for=f2-1]{opacity:.45;text-decoration:line-through}
+#f2-2:not(:checked)~table tr.f2-2{display:none}
+#f2-2:not(:checked)~.filters label[for=f2-2]{opacity:.45;text-decoration:line-through}
+#f2-3:not(:checked)~table tr.f2-3{display:none}
+#f2-3:not(:checked)~.filters label[for=f2-3]{opacity:.45;text-decoration:line-through}
+#f2-4:not(:checked)~table tr.f2-4{display:none}
+#f2-4:not(:checked)~.filters label[for=f2-4]{opacity:.45;text-decoration:line-through}
+#f2-5:not(:checked)~table tr.f2-5{display:none}
+#f2-5:not(:checked)~.filters label[for=f2-5]{opacity:.45;text-decoration:line-through}
+</style>
+</head>
+<body>
+<main class="dbt">
+<h1><code>select calls, round(mean_exec_time::numeric, 2) as mean_ms, rows, left(regexp_replace(query, '\s+', ' ', 'g'), 48) as query from pg_stat_statements where dbid = (select oid from pg_database where datname = current_database()) and query not like '%pg_stat_statements%' and query not like 'SET application_name%' and query not like 'BEGIN%' and query &lt;&gt; 'ROLLBACK' order by calls desc, mean_exec_time desc limit 8</code></h1>
+<input type="radio" name="sort" id="s" checked hidden>
+<input type="radio" name="sort" id="s0a" hidden>
+<input type="radio" name="sort" id="s0d" hidden>
+<input type="radio" name="sort" id="s1a" hidden>
+<input type="radio" name="sort" id="s1d" hidden>
+<input type="radio" name="sort" id="s2a" hidden>
+<input type="radio" name="sort" id="s2d" hidden>
+<input type="radio" name="sort" id="s3a" hidden>
+<input type="radio" name="sort" id="s3d" hidden>
+<input type="checkbox" id="f0-0" checked hidden>
+<input type="checkbox" id="f0-1" checked hidden>
+<input type="checkbox" id="f0-2" checked hidden>
+<input type="checkbox" id="f0-3" checked hidden>
+<input type="checkbox" id="f0-4" checked hidden>
+<input type="checkbox" id="f0-5" checked hidden>
+<input type="checkbox" id="f1-0" checked hidden>
+<input type="checkbox" id="f1-1" checked hidden>
+<input type="checkbox" id="f1-2" checked hidden>
+<input type="checkbox" id="f1-3" checked hidden>
+<input type="checkbox" id="f1-4" checked hidden>
+<input type="checkbox" id="f1-5" checked hidden>
+<input type="checkbox" id="f2-0" checked hidden>
+<input type="checkbox" id="f2-1" checked hidden>
+<input type="checkbox" id="f2-2" checked hidden>
+<input type="checkbox" id="f2-3" checked hidden>
+<input type="checkbox" id="f2-4" checked hidden>
+<input type="checkbox" id="f2-5" checked hidden>
+<div class="filters">
+<span class="group"><b>calls</b> <label for="f0-0">25</label> <label for="f0-1">12</label> <label for="f0-2">6</label> <label for="f0-3">3</label> <label for="f0-4">2</label> <label for="f0-5">1</label></span>
+<span class="group"><b>mean_ms</b> <label for="f1-0">0.02</label> <label for="f1-1">0.03</label> <label for="f1-2">0.01</label> <label for="f1-3">99.77</label> <label for="f1-4">0.04</label> <label for="f1-5">0.10</label></span>
+<span class="group"><b>rows</b> <label for="f2-0">250</label> <label for="f2-1">60</label> <label for="f2-2">0</label> <label for="f2-3">3</label> <label for="f2-4">1</label> <label for="f2-5">2</label></span>
+</div>
+<table>
+<thead><tr><th class="num" title="int8">calls <label for="s0a" title="ascending">▲</label><label for="s0d" title="descending">▼</label></th><th class="num" title="numeric">mean_ms <label for="s1a" title="ascending">▲</label><label for="s1d" title="descending">▼</label></th><th class="num" title="int8">rows <label for="s2a" title="ascending">▲</label><label for="s2d" title="descending">▼</label></th><th title="text">query <label for="s3a" title="ascending">▲</label><label for="s3d" title="descending">▼</label></th></tr></thead>
+<tbody class="s">
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+</tbody>
+<tbody class="s0a">
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+</tbody>
+<tbody class="s0d">
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+</tbody>
+<tbody class="s1a">
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+</tbody>
+<tbody class="s1d">
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+</tbody>
+<tbody class="s2a">
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+</tbody>
+<tbody class="s2d">
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+</tbody>
+<tbody class="s3a">
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+</tbody>
+<tbody class="s3d">
+<tr class="f0-2 f1-2 f2-2"><td class="num">6</td><td class="num">0.01</td><td class="num">0</td><td>update orders set total = total + $1 where id = </td></tr>
+<tr class="f0-4 f1-4 f2-1"><td class="num">2</td><td class="num">0.04</td><td class="num">60</td><td>select placed, count(*) from orders group by pla</td></tr>
+<tr class="f0-1 f1-1 f2-1"><td class="num">12</td><td class="num">0.03</td><td class="num">60</td><td>select customer, sum(total) from orders group by</td></tr>
+<tr class="f0-5 f1-2 f2-4"><td class="num">1</td><td class="num">0.01</td><td class="num">1</td><td>select current_user, current_database(), current</td></tr>
+<tr class="f0-3 f1-3 f2-3"><td class="num">3</td><td class="num">99.77</td><td class="num">3</td><td>select count(*) from orders o1 cross join orders</td></tr>
+<tr class="f0-0 f1-0 f2-0"><td class="num">25</td><td class="num">0.02</td><td class="num">250</td><td>select * from orders where customer = $1</td></tr>
+<tr class="f0-5 f1-5 f2-4"><td class="num">1</td><td class="num">0.10</td><td class="num">1</td><td>insert into orders(customer,total,placed) values</td></tr>
+<tr class="f0-5 f1-1 f2-5"><td class="num">1</td><td class="num">0.03</td><td class="num">2</td><td>SELECT c.oid, a.attnum, a.attname, c.relname, n.</td></tr>
+</tbody>
+</table>
+<p class="foot">8 rows, 22 ms · made by <a href="https://github.com/krm-demo/core-utils/tree/main/db-tool">db-tool</a></p>
+</main>
+</body>
+</html>
