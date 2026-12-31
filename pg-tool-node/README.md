@@ -1,11 +1,11 @@
 # pg-tool for Node.js
 
-The npm package `pg-tool`: [pg-tool](../pg-tool) from Node.js. SQL on PostgreSQL and the databases that speak its
+The npm package `@krm-demo/pg-tool` (plain `pg-tool` on npm is someone else's): [pg-tool](../pg-tool) from Node.js. SQL on PostgreSQL and the databases that speak its
 protocol (CockroachDB, YugabyteDB, Aurora, AlloyDB, Neon, Supabase), the rows as objects, the result as an HTML page,
 an SVG, PNG or GIF.
 
 ```js
-import * as pg from "pg-tool";
+import * as pg from "@krm-demo/pg-tool";
 
 const url = "jdbc:postgresql://localhost:5432/app";
 const rows = pg.query("select datname, numbackends from pg_stat_database",
@@ -18,7 +18,7 @@ pg.run(["--version"]).stdout;
   `~/.pgpass`.
 - pg-tool only reads unless `write: true`.
 - Errors throw `PgToolError` with the exit code (1: while running, 2: a wrong command line) and the message.
-- `npx pg-tool ARGS` is `pg-tool ARGS`.
+- `npx @krm-demo/pg-tool ARGS` is `pg-tool ARGS`; once installed, the command is `pg-tool`.
 
 pg-tool is found in `PG_TOOL_BIN` (the path of the executable) or on `PATH`. Any other database: db-tool (Java,
 JBang), the same commands with any JDBC driver.
