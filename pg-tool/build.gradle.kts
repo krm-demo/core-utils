@@ -15,6 +15,12 @@ application {
     mainClass = "org.krmdemo.pgtool.PgTool"
 }
 
+// PgToolPostgresTest runs only with CU_PG_URL (#339, CI sets it): the server is an input, so a cached run without one
+// does not stand for a run with it
+tasks.test {
+    inputs.property("cuPgUrl", providers.environmentVariable("CU_PG_URL").orElse(""))
+}
+
 tasks.jar {
     manifest {
         attributes("Main-Class" to application.mainClass.get())
