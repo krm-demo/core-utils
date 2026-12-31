@@ -33,6 +33,32 @@ Also worth knowing:
   proxy) and a global `commit.gpgSign` in `~/.gitconfig` do not fail the tests.
 - th-tool reads the git history: clone the whole repository (with tags), not `--depth 1`.
 
+## A first look at db-tool
+
+db-tool ([db-tool/README.md](../db-tool/README.md)) runs SQL and shows the result as a table, a page or a picture. It is
+not published yet, so it is built from the checkout. A first query needs no database server: H2 in memory comes with it.
+
+```bash
+git pull --ff-only --tags origin-github main          # or the remote your checkout pulls from
+./gradlew :db-tool:installDist
+db-tool/build/install/db-tool/bin/db-tool query --url jdbc:h2:mem: \
+    "select x as n, x*x as square, case when mod(x,2)=0 then 'even' end as kind from system_range(1, 5)"
+db-tool/build/install/db-tool/bin/db-tool query --url jdbc:h2:mem: -o squares.html \
+    "select x as n, x*x as square from system_range(1, 30)"     # a page with sorting; open squares.html
+```
+
+On Windows the script is `db-tool\build\install\db-tool\bin\db-tool.bat`. db-tool adds two libraries to the build,
+both on Maven Central for many years; when the mirror lacks these versions, an older one works:
+
+| Library | Version | Replace with |
+|---|---|---|
+| `com.h2database:h2` (the database in memory, and the tests) | 2.6.260 | `cu.version.h2=2.3.232` |
+| `org.postgresql:postgresql` (the PostgreSQL driver) | 42.7.15 | `cu.version.postgresql=42.7.4` |
+
+The rest (picocli, core-utils, Jackson) is what th-tool already needs. A PostgreSQL inside the corporate network is
+`--url jdbc:postgresql://<host>:5432/<database> --user <user>`, with the password in `$DB_TOOL_PASSWORD`; db-tool only
+reads unless `--write` is given.
+
 ## Installing JBang by hand on a Mac
 
 Where the JBang installer script or Homebrew is blocked, install JBang from the ZIP of its official GitHub release.
