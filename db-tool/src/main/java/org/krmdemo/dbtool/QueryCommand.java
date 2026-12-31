@@ -109,11 +109,17 @@ public class QueryCommand implements Callable<Integer> {
     @picocli.CommandLine.Spec
     picocli.CommandLine.Model.CommandSpec spec;
 
+    @picocli.CommandLine.ParentCommand
+    DbTool root;
+
     /** the environment, replaced in the tests */
     java.util.function.Function<String, String> env = System::getenv;
 
     @Override
     public Integer call() throws Exception {
+        if (root != null) {
+            root.profile.check(spec.commandLine(), url, driverJars);
+        }
         String statement = "-".equals(sql) ? new String(System.in.readAllBytes(), StandardCharsets.UTF_8).strip() : sql;
         Properties props = new Properties();
         if (user != null && !user.isBlank()) {

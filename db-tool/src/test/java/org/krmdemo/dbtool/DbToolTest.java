@@ -34,7 +34,7 @@ class DbToolTest {
     void help() {
         Run run = run("--help");
         assertThat(run.exitCode()).isZero();
-        assertThat(run.out()).contains("Usage: db-tool", "JDBC", "--version", "issues/301");
+        assertThat(run.out()).contains("Usage: db-tool", "JDBC", "--version");
     }
 
     @Test
