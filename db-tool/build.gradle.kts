@@ -1,5 +1,6 @@
 plugins {
-    id("cu.java-conventions")   // not cu.library-conventions: db-tool is not published while it is being built (#301)
+    id("cu.library-conventions")
+    id("cu.javadoc-conventions")
     application
 }
 

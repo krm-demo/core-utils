@@ -5,6 +5,11 @@
       "java": "21+",
       "description": "Renders Thymeleaf templates (Markdown, HTML, any text) with JSON variables and helpers"
     },
+    "db-tool": {
+      "script-ref": "io.github.krm-demo:db-tool:RELEASE",
+      "java": "21+",
+      "description": "Runs SQL on any JDBC database: a table in the console, an HTML page with sorting, an SVG; read-only unless --write"
+    },
     "dump": {
       "script-ref": "examples/jbang/DumpJson.java",
       "description": "Shows a JSON file as colored JSON or YAML, or saves it as SVG/HTML"
