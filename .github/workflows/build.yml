@@ -29,6 +29,18 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    # pg-tool on a real PostgreSQL (#339): PgToolPostgresTest runs when CU_PG_URL is set; a throwaway server, its
+    # password is no secret
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pgtest
+          POSTGRES_PASSWORD: pgtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pgtest" --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,7 +74,20 @@ jobs:
           restore-keys: plugin-tests-
 
       - name: Build and test
+        env:
+          CU_PG_URL: jdbc:postgresql://localhost:5432/postgres
+          CU_PG_USER: pgtest
+          CU_PG_PASSWORD: pgtest
         run: ./gradlew build --continue -Pcu.test.m2="$HOME/.m2/cu-test-repository"
+
+      # The PostgreSQL test must have run, not been skipped
+      - name: pg-tool on PostgreSQL 17
+        run: |
+          set -euo pipefail
+          xml=pg-tool/build/test-results/test/TEST-org.krmdemo.pgtool.PgToolPostgresTest.xml
+          grep -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$xml" | tee /dev/stderr \
+            | grep -q 'skipped="0" failures="0" errors="0"'
+          echo "PgToolPostgresTest ran on PostgreSQL 17: $(grep -o 'tests="[0-9]*"' "$xml" | head -1)" >> "$GITHUB_STEP_SUMMARY"
 
       # End-to-end: the jars as users get them - from a Maven repository (here ~/.m2), run with JBang
       # -f: an HTTP error fails the download (an empty answer used to "install" nothing, silently); 3 tries

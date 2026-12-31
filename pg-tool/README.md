@@ -26,7 +26,8 @@ From Python and Node.js: [pg-tool-python](../pg-tool-python), [pg-tool-node](../
 
 On a real PostgreSQL ([#334](https://github.com/krm-demo/core-utils/issues/334)): `PgToolPostgresTest` runs when
 `CU_PG_URL` names a server, with `CU_PG_USER` and `CU_PG_PASSWORD`; it creates and drops the table `cu_pg_tool_test`.
-A throwaway server is enough:
+CI runs it on PostgreSQL 17 (a `services` container in the full build, [#339](https://github.com/krm-demo/core-utils/issues/339)).
+Locally a throwaway server is enough:
 
 ```bash
 initdb -D /tmp/pg -U pgtest --pwprompt -A scram-sha-256 && pg_ctl -D /tmp/pg -o "-p 55432" -l /tmp/pg.log start
