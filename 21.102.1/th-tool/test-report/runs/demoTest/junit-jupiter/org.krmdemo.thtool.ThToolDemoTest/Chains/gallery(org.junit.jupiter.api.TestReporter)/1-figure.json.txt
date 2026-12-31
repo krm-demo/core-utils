@@ -1,0 +1,2 @@
+cu.chainOf(A hanging rope: ends 100 apart, level, length 140, sag 43.8, a = 34.1)
+{scene=none, length=140, marks=true, parabola=true}

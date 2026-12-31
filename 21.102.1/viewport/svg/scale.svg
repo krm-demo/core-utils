@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="vp-scale" viewBox="0 0 400 200" width="400" height="200" role="img"
+     aria-label="A grid of 400 by 200 user units with a circle: how viewBox and preserveAspectRatio scale a picture"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" preserveAspectRatio="xMidYMid meet">
+<title>No @media at all: viewBox and preserveAspectRatio scale the picture</title>
+<!--
+  Nothing switches here: the picture is drawn in 400 × 200 user units (the viewBox) and the browser maps them onto
+  the viewport (the box) by preserveAspectRatio: "meet" fits it whole, "slice" fills the box and cuts, "none" stretches.
+  One line keeps its width on the screen, whatever the scale: vector-effect="non-scaling-stroke".
+-->
+<style>
+#vp-scale { --bg: #f6f8fa; --ink: #1f2328; --soft: #59636e; --grid: #d1d9e0; --a: #1f77b4; --b: #d62728; --c: #2ca02c; }
+@media (prefers-color-scheme: dark) { #vp-scale { --bg: #161b22; --ink: #e6edf3; --soft: #9198a1; --grid: #30363d; --a: #58a6ff; --b: #ff7b72; --c: #56d364; } }
+#vp-scale .bg { fill: var(--bg); }
+#vp-scale .grid { stroke: var(--grid); stroke-width: 1; }
+#vp-scale .ink { fill: var(--ink); } #vp-scale .soft { fill: var(--soft); }
+</style>
+<defs>
+  <pattern id="vp-scale-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path class="grid" d="M20,0 H0 V20" fill="none"/>
+  </pattern>
+</defs>
+<rect class="bg" width="400" height="200"/>
+<rect width="400" height="200" fill="url(#vp-scale-grid)"/>
+<rect x="1" y="1" width="398" height="198" fill="none" stroke="var(--soft)" stroke-width="2"/>
+<circle cx="200" cy="100" r="80" fill="none" stroke="var(--a)" stroke-width="6"/>
+<line x1="40" y1="170" x2="360" y2="30" stroke="var(--b)" stroke-width="6"/>
+<line x1="40" y1="30" x2="360" y2="170" stroke="var(--c)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<text class="ink" x="200" y="108" font-size="22" font-weight="600" text-anchor="middle">400 × 200</text>
+<text class="soft" x="8" y="20" font-size="14">0,0</text>
+<text class="soft" x="392" y="192" font-size="14" text-anchor="end">400,200</text>
+<text fill="var(--b)" x="300" y="80" font-size="13">6 units: scales</text>
+<text fill="var(--c)" x="300" y="128" font-size="13">2 px: never scales</text>
+</svg>

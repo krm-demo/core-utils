@@ -1,0 +1,2 @@
+cu.chainOf(A footbridge: ends 100 apart, level, length 103.7, sag 12, a = 106.1)
+{look=footbridge, scene=river, sag=12, sway=true}

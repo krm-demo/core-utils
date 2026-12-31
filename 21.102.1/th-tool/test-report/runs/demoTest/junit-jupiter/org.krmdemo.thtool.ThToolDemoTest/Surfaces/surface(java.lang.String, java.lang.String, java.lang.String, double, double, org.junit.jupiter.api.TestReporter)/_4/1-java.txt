@@ -1,0 +1,1 @@
+CuSurface.surface("x^2 - y^2").view(60.0, 15.0).svg();     // a saddle, seen from the side

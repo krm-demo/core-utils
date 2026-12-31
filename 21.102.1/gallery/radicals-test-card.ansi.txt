@@ -1,0 +1,10 @@
+lowercase, x-height   √[53maceomnrsuvwxz[55m
+ascenders             √[53mbdfhiklt[55m
+descenders            √[53mgjpqy[55m
+capitals              √[53mABCHMXZ[55m
+digits                √[53m0123456789[55m
+superscripts          √[53mx²y³n⁴[55m
+operators and spaces  √[53ma + b − c = d / (e)[55m
+the mix               √[53mb² − 4ac[55m
+Cyrillic              √[53mабвгдЖЯ[55m
+

@@ -1,0 +1,6 @@
+CuReconcile rec = CuReconcile.of(before, after)
+    .ignore("$..updatedAt")              // not compared, not shown
+    .matchBy("$.users", "id")            // list items matched by a key, not by the position
+    .unordered("$.tags");                // the order does not matter
+rec.changes();
+rec.yaml().ansi();                      // the colors of a terminal, drawn here by CuAnsi

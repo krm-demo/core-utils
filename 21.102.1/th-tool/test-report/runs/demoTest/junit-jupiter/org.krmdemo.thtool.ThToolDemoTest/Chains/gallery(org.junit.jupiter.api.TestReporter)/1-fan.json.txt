@@ -1,0 +1,2 @@
+cu.chainOf(A cable-stayed bridge: towers 100 apart, a fan of 6 stays)
+{kind=stayed}

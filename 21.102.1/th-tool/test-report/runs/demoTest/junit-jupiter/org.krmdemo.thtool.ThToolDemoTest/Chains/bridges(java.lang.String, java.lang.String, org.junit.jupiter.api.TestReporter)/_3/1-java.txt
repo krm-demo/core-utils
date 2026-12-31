@@ -1,0 +1,1 @@
+CuChain.cableStayed().svg();     // a fan of 6 stays on every side of a tower

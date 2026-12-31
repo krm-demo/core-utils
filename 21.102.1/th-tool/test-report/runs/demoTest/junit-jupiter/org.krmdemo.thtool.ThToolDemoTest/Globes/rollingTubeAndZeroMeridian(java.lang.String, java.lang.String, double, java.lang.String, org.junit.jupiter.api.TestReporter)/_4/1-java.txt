@@ -1,0 +1,2 @@
+CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).tropics()
+    .rollingTube().zeroMeridian("circle", "solid", 0.2).spin(72, 12);     // easy to see

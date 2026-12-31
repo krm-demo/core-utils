@@ -1,0 +1,1 @@
+a = 34.057, sag = 43.788, lowest = (50.000, -43.788), angles = 64.06° and 64.06°, tension at the ends = 77.845, H = 34.057
