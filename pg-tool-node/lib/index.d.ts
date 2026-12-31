@@ -20,6 +20,7 @@ export interface Connection {
 }
 
 export declare function findBinary(): string;
+export declare function target(platform?: string, arch?: string): string | null;
 export declare function run(args: string[], options?: { input?: string; password?: string; check?: boolean; timeout?: number }):
   { exitCode: number; stdout: string; stderr: string };
 export declare function query(sql: string, options?: Connection & { write?: boolean }): Array<Record<string, unknown>>;

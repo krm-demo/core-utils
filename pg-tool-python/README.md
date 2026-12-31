@@ -21,8 +21,14 @@ pg.run("--version").stdout
 - Errors raise `pg_tool.PgToolError` with the exit code (1: while running, 2: a wrong command line) and the message.
 - `python -m pg_tool ARGS` is `pg-tool ARGS`.
 
-pg-tool is found in `PG_TOOL_BIN` (the path of the executable), in this Python environment, or on `PATH`. Any other
-database: db-tool (Java, JBang), the same commands with any JDBC driver.
+```bash
+pip install pg-tool        # the package and the native binary of pg-tool for this system
+```
 
-**Not published yet** ([#322](https://github.com/krm-demo/core-utils/issues/322)): the native binaries of pg-tool come
-first ([#323](https://github.com/krm-demo/core-utils/issues/323)). Tests: `./gradlew -Pcu.python=true :pg-tool-python:pythonTest`.
+The wheels on PyPI carry the native binary of [pg-tool-native](https://github.com/krm-demo/pg-tool-native) for Linux
+x64 and arm64 (glibc 2.34+), macOS arm64 and x64, and Windows x64. pg-tool is found in `PG_TOOL_BIN` (the path of the
+executable), in this Python environment, or on `PATH`. Any other database: db-tool (Java, JBang), the same commands
+with any JDBC driver.
+
+Source: [krm-demo/core-utils, pg-tool-python](https://github.com/krm-demo/core-utils/tree/main/pg-tool-python); the
+wheels are built and published by pg-tool-native. Tests: `./gradlew -Pcu.python=true :pg-tool-python:pythonTest`.

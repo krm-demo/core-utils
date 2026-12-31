@@ -36,7 +36,9 @@ Also worth knowing:
 ## A first look at db-tool
 
 db-tool ([db-tool/README.md](../db-tool/README.md)) runs SQL and shows the result as a table, a page or a picture. It is
-not published yet, so it is built from the checkout. A first query needs no database server: H2 in memory comes with it.
+on Maven Central since 21.102 (`jbang db-tool@krm-demo/core-utils`), but on a corporate laptop the checkout is the
+surer way: it builds from the mirror the build already uses. A first query needs no database server: H2 in memory
+comes with it.
 
 ```bash
 git pull --ff-only --tags origin-github main          # or the remote your checkout pulls from
