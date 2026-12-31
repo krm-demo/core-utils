@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.util.Properties;
 import java.util.concurrent.Callable;
 
@@ -19,15 +18,28 @@ import java.util.concurrent.Callable;
 @Command(name = "query", mixinStandardHelpOptions = true,
     description = {
         "Runs one SQL statement and prints its result: a table in the console, JSON, YAML, an HTML page, or a picture (SVG, PNG, GIF).",
-        "The connection is read-only. The password is never an option: it comes from an environment variable."
+        "Only statements that read are run, on a read-only connection (--write lifts both).",
+        "The password is never an option: it comes from an environment variable, a prompt, or ~/.pgpass for PostgreSQL."
     },
     footer = {
+        "",
+        "The JDBC URLs of common databases, and their drivers:",
+        "  PostgreSQL  jdbc:postgresql://host:5432/database        included",
+        "  H2          jdbc:h2:mem:  or  jdbc:h2:./file            included",
+        "  MySQL       jdbc:mysql://host:3306/database             mysql-connector-j",
+        "  MariaDB     jdbc:mariadb://host:3306/database           mariadb-java-client",
+        "  SQL Server  jdbc:sqlserver://host:1433;databaseName=db  mssql-jdbc",
+        "  Oracle      jdbc:oracle:thin:@//host:1521/service       ojdbc11",
+        "  SQLite      jdbc:sqlite:file.db                         sqlite-jdbc",
+        "  DuckDB      jdbc:duckdb:file.duckdb                     duckdb_jdbc",
+        "The others: --driver-jar <name>-<version>.jar, from Maven Central.",
         "",
         "Examples:",
         "  db-tool query --url jdbc:h2:mem: \"select 1 as one, current_date as today\"",
         "  DB_TOOL_PASSWORD=... db-tool query --url jdbc:postgresql://localhost:5432/app --user app \"select * from orders\"",
         "  echo \"select 42 as answer\" | db-tool query --url jdbc:h2:mem: --format yaml -",
         "  db-tool query --url jdbc:h2:mem: --output tables.html \"select * from information_schema.tables\"",
+        "  db-tool query --url jdbc:mysql://localhost:3306/shop --driver-jar mysql-connector-j.jar --user shop \"show tables\"",
         "  db-tool query --url jdbc:h2:mem: -o squares.svg --page-rows 5 --order-by SQUARE:desc \"select x as n, x*x as square from system_range(1, 12)\""
     })
 public class QueryCommand implements Callable<Integer> {
@@ -48,6 +60,20 @@ public class QueryCommand implements Callable<Integer> {
     @Option(names = "--password-env", defaultValue = "DB_TOOL_PASSWORD", paramLabel = "<variable>",
         description = "the environment variable with the password (default: ${DEFAULT-VALUE})")
     String passwordEnv;
+
+    @Option(names = "--password-prompt", description = "ask for the password, without showing it (needs a terminal)")
+    boolean passwordPrompt;
+
+    @Option(names = "--driver-jar", paramLabel = "<jar>",
+        description = "a jar with the JDBC driver of another database (repeatable); see the URLs below")
+    java.util.List<java.nio.file.Path> driverJars = new java.util.ArrayList<>();
+
+    @Option(names = "--timeout", defaultValue = "30", paramLabel = "<seconds>",
+        description = "the longest the statement may run, 0 for no limit (default: ${DEFAULT-VALUE})")
+    int timeout;
+
+    @Option(names = "--write", description = "run statements that change data too (INSERT, UPDATE, DDL ...), on a connection that can write")
+    boolean write;
 
     @Option(names = "--format", description = "table, json, yaml, html, svg, png or gif (default: from the extension of --output, else table)")
     Format format;
@@ -94,12 +120,24 @@ public class QueryCommand implements Callable<Integer> {
             props.setProperty("user", user);
         }
         String password = env.apply(passwordEnv);
+        if (passwordPrompt) {
+            java.io.Console console = System.console();
+            if (console == null) {
+                throw new picocli.CommandLine.ParameterException(spec.commandLine(),
+                    "--password-prompt needs a terminal; use $" + passwordEnv + " instead");
+            }
+            char[] typed = console.readPassword("password for %s: ", user == null ? url : user);
+            password = typed == null ? null : new String(typed);
+        }
         if (password != null) {
             props.setProperty("password", password);
         }
+        if (timeout < 0) {
+            throw new picocli.CommandLine.ParameterException(spec.commandLine(), "--timeout must be 0 or more");
+        }
         QueryResult result;
-        try (Connection connection = DriverManager.getConnection(url, props)) {
-            result = QueryRunner.run(connection, statement, maxRows);
+        try (Connection connection = Drivers.connect(url, props, driverJars)) {
+            result = QueryRunner.run(connection, statement, maxRows, timeout, write);
         }
         if (pageRows < 1 || !(seconds > 0)) {
             throw new picocli.CommandLine.ParameterException(spec.commandLine(), "--page-rows and --seconds must be more than 0");

@@ -11,7 +11,7 @@ orderings in one picture).
 2. connect, run one query, print a console table ([#304](https://github.com/krm-demo/core-utils/issues/304), done);
 3. HTML with sorting and toggle filters ([#305](https://github.com/krm-demo/core-utils/issues/305), done);
 4. SVG with paging or several orderings, and where it shows: mail clients and messengers ([#306](https://github.com/krm-demo/core-utils/issues/306), done; the check in mail and messengers is open);
-5. drivers and safety: read-only, a row limit, no password on the command line ([#307](https://github.com/krm-demo/core-utils/issues/307));
+5. drivers and safety: read-only, a row limit, no password on the command line ([#307](https://github.com/krm-demo/core-utils/issues/307), done);
 6. a recorded demo with a remote PostgreSQL ([#308](https://github.com/krm-demo/core-utils/issues/308)).
 
 A UI is an idea for later ([#302](https://github.com/krm-demo/core-utils/issues/302)).
@@ -41,11 +41,17 @@ $ db-tool query --url jdbc:h2:mem: "select x as n, x*x as square, dateadd(day, x
 - `--format html`, or `-o result.html`: one page, described below. `-o` takes the format from the extension
   (`.html`, `.json`, `.yaml`, anything else is the table) and writes no colours.
 - `--max-rows 1000` by default; the last line says when more rows were cut off.
-- **Only statements that read are run:** the first word has to be SELECT, WITH, VALUES, TABLE, SHOW, EXPLAIN or
-  DESCRIBE, and the connection is read-only. Some drivers, H2 among them, ignore a read-only connection, so db-tool
-  checks the statement itself.
-- **The password is never an option:** it comes from `$DB_TOOL_PASSWORD`, or from the variable that
-  `--password-env` names. The URL and the user can come from `$DB_TOOL_URL` and `$DB_TOOL_USER`.
+- **It only reads, in three layers** (`--write` lifts all three):
+  1. the first word of the statement has to be SELECT, WITH, VALUES, TABLE, SHOW, EXPLAIN or DESCRIBE;
+  2. the connection is read-only;
+  3. the statement runs in a transaction that is always rolled back.
+
+  All three are needed: H2 ignores a read-only connection, and the driver of PostgreSQL applies it only inside a
+  transaction, where `WITH d AS (DELETE ...) SELECT ...` would otherwise delete.
+- **The password is never an option:** it comes from `$DB_TOOL_PASSWORD`, from the variable that `--password-env`
+  names, from `--password-prompt` (typed, not shown), or for PostgreSQL from `~/.pgpass`. The URL and the user can
+  come from `$DB_TOOL_URL` and `$DB_TOOL_USER`.
+- `--timeout 30` seconds by default, 0 for none.
 - `-` instead of the statement reads it from the standard input.
 - Errors are one line and a hint, never a stack trace. The exit code is 0, 1 for an error, and 2 for wrong options.
 
@@ -86,8 +92,25 @@ Where these pictures show is not settled yet ([#306](https://github.com/krm-demo
 caniemail.com lists SVG images as supported in Apple Mail, Outlook and Yahoo, while Gmail turns them into PNG,
 and messengers mostly show an SVG as a file. Until a real test says more, send the GIF or the PNG there.
 
-**Drivers:** only H2 is included so far, so `jdbc:h2:mem:` works without a server. PostgreSQL and other drivers
-come with [#307](https://github.com/krm-demo/core-utils/issues/307).
+## Drivers
+
+PostgreSQL and H2 are included; `jdbc:h2:mem:` needs no server. Any other database takes its driver jar from
+Maven Central with `--driver-jar` (repeatable), and `db-tool query --help` lists the URLs:
+
+```text
+PostgreSQL  jdbc:postgresql://host:5432/database        included
+H2          jdbc:h2:mem:  or  jdbc:h2:./file            included
+MySQL       jdbc:mysql://host:3306/database             mysql-connector-j
+MariaDB     jdbc:mariadb://host:3306/database           mariadb-java-client
+SQL Server  jdbc:sqlserver://host:1433;databaseName=db  mssql-jdbc
+Oracle      jdbc:oracle:thin:@//host:1521/service       ojdbc11
+SQLite      jdbc:sqlite:file.db                         sqlite-jdbc
+DuckDB      jdbc:duckdb:file.duckdb                     duckdb_jdbc
+```
+
+```bash
+db-tool query --url jdbc:sqlite:notes.db --driver-jar sqlite-jdbc-3.55.0.0.jar "select * from notes"
+```
 
 ## Build and run
 

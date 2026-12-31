@@ -105,7 +105,7 @@ class QueryCommandTest {
     void readOnly() {
         DbToolTest.Run run = run("query", "--url", URL, "delete from orders");
         assertThat(run.exitCode()).isEqualTo(1);
-        assertThat(run.err()).startsWith("db-tool: ").contains("hint: the connection is read-only");
+        assertThat(run.err()).startsWith("db-tool: ").contains("hint: db-tool only reads by default; --write runs");
         assertThat(run("query", "--url", URL, "select count(*) as n from orders").out()).contains("│ 3 │");
     }
 
@@ -117,8 +117,53 @@ class QueryCommandTest {
         DbToolTest.Run run = run("query", "--url", URL, "/* harmless? */ drop table orders");
         assertThat(run.err()).isEqualTo("""
             db-tool: only statements that read are run, like SELECT, WITH, SHOW or EXPLAIN, not DROP
-            hint: the connection is read-only: db-tool runs no statements that change data
+            hint: db-tool only reads by default; --write runs statements that change data
             """);
+    }
+
+    @Test
+    void write() {
+        String url = "jdbc:h2:mem:written;DB_CLOSE_DELAY=-1";
+        assertThat(run("query", "--url", url, "--write", "create table t(x int)").exitCode()).isZero();
+        DbToolTest.Run insert = run("query", "--url", url, "--write", "insert into t values (1), (2)");
+        assertThat(insert.out()).contains("│ updated │", "│       2 │");
+        assertThat(run("query", "--url", url, "select sum(x) as s from t").out()).contains("│ 3 │");
+        assertThat(run("query", "--url", url, "--write", "drop table t").exitCode()).isZero();
+    }
+
+    @Test
+    void driverJars() {
+        DbToolTest.Run run = run("query", "--url", URL, "--driver-jar", "no-such-driver.jar", "select 1");
+        assertThat(run.exitCode()).isEqualTo(1);
+        assertThat(run.err()).isEqualTo("db-tool: no driver jar no-such-driver.jar\n");
+    }
+
+    @Test
+    void postgresqlUnreachable() {
+        // the driver of PostgreSQL comes with db-tool: the URL is taken, and the connection fails with a hint
+        DbToolTest.Run run = run("query", "--url", "jdbc:postgresql://127.0.0.1:1/none?connectTimeout=2", "select 1");
+        assertThat(run.exitCode()).isEqualTo(1);
+        assertThat(run.err()).doesNotContain("no JDBC driver")
+            .contains("hint: the database cannot be reached: check the host, the port and the network");
+    }
+
+    @Test
+    void helpListsTheUrls() {
+        String help = run("query", "--help").out();
+        for (String line : Drivers.URLS) {
+            assertThat(help).contains(line);
+        }
+        assertThat(help).contains("--driver-jar", "--password-prompt", "--timeout", "--write").doesNotContain("--password=");
+    }
+
+    @Test
+    void passwordFromTheEnvironment() {
+        // the variable named by --password-env is read; a variable that is not set gives no password
+        DbToolTest.Run run = run("query", "--url", URL, "--password-env", "DB_TOOL_NO_SUCH_VARIABLE", "select 1 as one");
+        assertThat(run.exitCode()).isZero();
+        DbToolTest.Run prompt = run("query", "--url", URL, "--password-prompt", "select 1");
+        assertThat(prompt.exitCode()).isEqualTo(2);
+        assertThat(prompt.err()).contains("--password-prompt needs a terminal; use $DB_TOOL_PASSWORD instead");
     }
 
     @Test
@@ -135,7 +180,7 @@ class QueryCommandTest {
         assertThat(run.exitCode()).isEqualTo(1);
         assertThat(run.err()).isEqualTo("""
             db-tool: no JDBC driver for this URL
-            hint: db-tool has the drivers of H2 (jdbc:h2:...) so far; check the start of the URL
+            hint: db-tool has the drivers of PostgreSQL and H2; for another database add its jar with --driver-jar (db-tool query --help lists the URLs)
             """);
     }
 

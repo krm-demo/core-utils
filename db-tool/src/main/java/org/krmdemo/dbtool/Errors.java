@@ -24,20 +24,26 @@ final class Errors {
         }
         String message = String.valueOf(sql.getMessage());
         if (message.startsWith("No suitable driver")) {
-            return "db-tool has the drivers of H2 (jdbc:h2:...) so far; check the start of the URL";
+            return "db-tool has the drivers of PostgreSQL and H2; for another database add its jar with --driver-jar"
+                + " (db-tool query --help lists the URLs)";
         }
         String state = String.valueOf(sql.getSQLState());
         if (state.startsWith("42")) {
             return "the database did not accept the statement: check the names of the tables and columns";
         }
         if (state.startsWith("28")) {
-            return "the user or the password is wrong; the password comes from $DB_TOOL_PASSWORD or --password-env";
+            return "the user or the password is wrong; the password comes from $DB_TOOL_PASSWORD, --password-env,"
+                + " --password-prompt or ~/.pgpass";
+        }
+        if (state.equals("57014") || message.toLowerCase(java.util.Locale.ROOT).contains("timeout")
+                || message.toLowerCase(java.util.Locale.ROOT).contains("cancel")) {
+            return "the statement ran longer than --timeout (30 seconds by default)";
         }
         if (state.startsWith("08")) {
             return "the database cannot be reached: check the host, the port and the network (a tunnel?)";
         }
         if (state.startsWith("25")) {
-            return "the connection is read-only: db-tool runs no statements that change data";
+            return "db-tool only reads by default; --write runs statements that change data";
         }
         return null;
     }
