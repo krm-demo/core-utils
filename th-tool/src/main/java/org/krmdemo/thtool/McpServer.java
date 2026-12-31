@@ -9,6 +9,7 @@ import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.krmdemo.core.dump.CuReconcile;
 import org.krmdemo.core.plot.CuChain;
+import org.krmdemo.core.plot.CuGlobe;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.LaTeX;
 import tools.jackson.core.JacksonException;
@@ -145,16 +146,16 @@ final class McpServer {
     }
 
     private ObjectNode serverInfo() {
-        return JSON.objectNode().put("name", "th-tool").put("title", "th-tool: formulas, plots, chains, data diffs")
+        return JSON.objectNode().put("name", "th-tool").put("title", "th-tool: formulas, plots, chains, globes, data diffs")
             .put("version", version);
     }
 
-    static final String INSTRUCTIONS = "Draws LaTeX formulas, function plots, hanging chains and bridges as pictures, "
+    static final String INSTRUCTIONS = "Draws LaTeX formulas, function plots, hanging chains and bridges, and the Earth with places as pictures, "
         + "and compares two JSON or YAML texts. Data only: it runs no code.";
 
     // ------------------------------------------------------------------------------------------------ the tools
 
-    /** @return the four tools with their descriptions and input schemas (kept short: they cost tokens in every chat) */
+    /** @return the five tools with their descriptions and input schemas (kept short: they cost tokens in every chat) */
     static ArrayNode tools() {
         ArrayNode tools = JSON.arrayNode();
         tools.add(tool("draw_formula", "Draw a formula",
@@ -187,6 +188,16 @@ final class McpServer {
         tools.add(tool("draw_chain", "Draw a chain or a bridge",
             "Draw a hanging chain, a suspension or a cable-stayed bridge as a picture (PNG), with a, the length, the sag "
                 + "and the tension.", props(chainProps), "chain"));
+        ObjectNode globeProps = JSON.objectNode();
+        globeProps.set("globe", JSON.objectNode().put("type", "object").put("description",
+            "{\"places\": [{\"name\": \"Paris\", \"at\": [48.86, 2.35]}, {\"name\": \"Tokyo\", \"at\": [35.68, 139.69]}]}: "
+                + "turned to the places unless \"center\": [lat, lon]. \"fromSun\": \"2026-12-30T18:00\" the day side seen "
+                + "from the Sun at that UTC time; \"transparent\": 0.4 the far side; \"style\": atlas, paper, ink; \"grid\": 15, "
+                + "\"tropics\": true, \"size\": 480."));
+        globeProps.set("svg", JSON.objectNode().put("type", "boolean").put("description", "also return the SVG text"));
+        tools.add(tool("draw_globe", "Draw the Earth with places",
+            "Draw the Earth as a globe with named places as a picture (PNG); a turning globe only as a file, "
+                + "the answer says how.", props(globeProps), "globe"));
         tools.add(tool("compare_data", "Compare data",
             "Say what was added, removed and changed between two JSON or YAML documents, compared as data: "
                 + "one change per line with its JsonPath.", props(cmpProps), "before", "after"));
@@ -231,6 +242,7 @@ final class McpServer {
                 case "draw_formula" -> formula(required(arguments, "latex").asString());
                 case "draw_plot" -> plot(required(arguments, "plot"));
                 case "draw_chain" -> chain(required(arguments, "chain"), arguments.path("svg").asBoolean(false));
+                case "draw_globe" -> globe(required(arguments, "globe"), arguments.path("svg").asBoolean(false));
                 case "compare_data" -> compare(arguments);
                 default -> throw new IllegalArgumentException("no such tool: " + name);
             };
@@ -278,12 +290,129 @@ final class McpServer {
                 chain.horizontalTension(), chain.tension(0), chain.tension(span(map)));
         }
         ObjectNode result = picture(chain.png(), svg, "chain", what.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + what.substring(1));
-        if (withSvg) {
-            String hash = HexFormat.of().formatHex(sha256(svg)).substring(0, 10);
-            ((ArrayNode) result.get("content")).addObject().put("type", "resource").putObject("resource")
-                .put("uri", "th-tool://chain-" + hash + ".svg").put("mimeType", "image/svg+xml").put("text", svg);
-        }
+        return withSvg ? withSvg(result, "chain", svg) : result;
+    }
+
+    private ObjectNode withSvg(ObjectNode result, String kind, String svg) {
+        String hash = HexFormat.of().formatHex(sha256(svg)).substring(0, 10);
+        ((ArrayNode) result.get("content")).addObject().put("type", "resource").putObject("resource")
+            .put("uri", "th-tool://" + kind + "-" + hash + ".svg").put("mimeType", "image/svg+xml").put("text", svg);
         return result;
+    }
+
+    private ObjectNode globe(JsonNode spec, boolean withSvg) throws IOException {
+        if (!spec.isObject()) {
+            throw new IllegalArgumentException("globe is a JSON object, like {\"places\": [{\"name\": \"Paris\", \"at\": [48.86, 2.35]}]}");
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> map = new java.util.LinkedHashMap<>(MAPPER.convertValue(spec, Map.class));
+        List<double[]> at = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        if (map.get("places") instanceof List<?> places) {
+            for (Object item : places) {
+                if (item instanceof Map<?, ?> place && place.get("at") instanceof List<?> ll && ll.size() == 2
+                        && ll.get(0) instanceof Number lat && ll.get(1) instanceof Number lon) {
+                    at.add(new double[]{lat.doubleValue(), lon.doubleValue()});
+                    names.add(String.valueOf(place.get("name")));
+                }
+            }
+        }
+        boolean turned = false;
+        if (!at.isEmpty() && !map.containsKey("center") && !map.containsKey("fromSun")) {
+            map.put("center", middle(at));
+            turned = true;
+        }
+        CuGlobe globe = CuGlobe.globeOf(map);
+        String svg = globe.svg();
+        StringBuilder what = new StringBuilder(globe.toString().replace("The Earth", "the Earth"));
+        if (!names.isEmpty()) {
+            what.append(" with ").append(String.join(", ", names)).append(turned ? " (turned to them)" : "");
+            List<String> hidden = new ArrayList<>();
+            double[] eye = eye(map);
+            for (int i = 0; i < at.size(); i++) {
+                double[] p = unit(at.get(i)[0], at.get(i)[1]);
+                if (p[0] * eye[0] + p[1] * eye[1] + p[2] * eye[2] < 0) {
+                    hidden.add(names.get(i));
+                }
+            }
+            if (!hidden.isEmpty()) {
+                what.append(". On the far side: ").append(String.join(", ", hidden))
+                    .append(map.containsKey("transparent") ? "" : " (\"transparent\": 0.4 shows them)");
+            }
+        }
+        what.append(". A turning globe as a file: th-tool eval --output globe.svg \"").append(spinCommand(map)).append('"');
+        ObjectNode result = picture(globe.png(), svg, "globe", what.toString());
+        return withSvg ? withSvg(result, "globe", svg) : result;
+    }
+
+    /** the direction to the eye: the center of the globe, or the Sun at the time of "fromSun" (its noon place) */
+    private static double[] eye(Map<String, Object> map) {
+        if (map.get("center") instanceof List<?> c && c.size() == 2 && c.get(0) instanceof Number lat && c.get(1) instanceof Number lon) {
+            return unit(lat.doubleValue(), lon.doubleValue());
+        }
+        if (map.containsKey("fromSun")) {
+            CuGlobe sun = CuGlobe.globeOf(Map.of("fromSun", map.get("fromSun")));
+            String where = sun.toString();   // "The Earth from above 23.4°S, 90°W"
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("([\\d.]+)°([NS]?), ([\\d.]+)°([EW]?)").matcher(where);
+            if (m.find()) {
+                double lat = Double.parseDouble(m.group(1)) * ("S".equals(m.group(2)) ? -1 : 1);
+                double lon = Double.parseDouble(m.group(3)) * ("W".equals(m.group(4)) ? -1 : 1);
+                return unit(lat, lon);
+            }
+        }
+        return unit(25, 15);
+    }
+
+    private static double[] unit(double lat, double lon) {
+        double phi = Math.toRadians(lat), lambda = Math.toRadians(lon);
+        return new double[]{Math.cos(phi) * Math.cos(lambda), Math.cos(phi) * Math.sin(lambda), Math.sin(phi)};
+    }
+
+    /** the middle of places on the sphere: the direction of the sum of their unit vectors, as [latitude, longitude] */
+    static List<Double> middle(List<double[]> places) {
+        double x = 0, y = 0, z = 0;
+        for (double[] p : places) {
+            double[] u = unit(p[0], p[1]);
+            x += u[0];
+            y += u[1];
+            z += u[2];
+        }
+        double lat = Math.toDegrees(Math.atan2(z, Math.hypot(x, y)));
+        double lon = Math.hypot(x, y) < 1e-9 ? places.getFirst()[1] : Math.toDegrees(Math.atan2(y, x));
+        return List.of(Math.round(lat * 10) / 10.0, Math.round(lon * 10) / 10.0);
+    }
+
+    /** the same globe in the words of th-tool, turning: cu.globe().center(..).place(..)...spin() */
+    static String spinCommand(Map<String, Object> map) {
+        StringBuilder sb = new StringBuilder("cu.globe()");
+        if (map.get("fromSun") != null) {
+            sb.append(".fromSun('").append(map.get("fromSun")).append("')");
+        } else if (map.get("center") instanceof List<?> c && c.size() == 2) {
+            sb.append(".center(").append(num(c.get(0))).append(", ").append(num(c.get(1))).append(')');
+        }
+        if (map.get("transparent") instanceof Number t) {
+            sb.append(".transparent(").append(num(t)).append(')');
+        }
+        if (map.get("style") != null) {
+            sb.append(".style('").append(map.get("style")).append("')");
+        }
+        if (map.get("places") instanceof List<?> places) {
+            for (Object item : places) {
+                if (item instanceof Map<?, ?> place && place.get("at") instanceof List<?> ll && ll.size() == 2) {
+                    sb.append(".place('").append(String.valueOf(place.get("name")).replace("'", "''")).append("', ")
+                        .append(num(ll.get(0))).append(", ").append(num(ll.get(1))).append(')');
+                }
+            }
+        }
+        return sb.append(".spin()").toString();
+    }
+
+    private static String num(Object value) {
+        if (value instanceof Number n) {
+            double d = n.doubleValue();
+            return d == Math.rint(d) ? String.valueOf((long) d) : String.valueOf(d);
+        }
+        return String.valueOf(value);
     }
 
     private static double span(Map<String, Object> map) {
