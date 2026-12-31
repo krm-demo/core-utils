@@ -14,6 +14,7 @@ import java.util.List;
  * no JavaScript, so it also turns in an {@code <img>} and in a README on GitHub.
  * <pre>
  *   jbang examples/jbang/GlobeTunnels.java                          # ten cities -> globe-tunnels.svg
+ *   jbang examples/jbang/GlobeTunnels.java --frames=360 globe-tunnels-smooth.svg    # smoother, for large screens
  *   jbang examples/jbang/GlobeTunnels.java my.svg my-cities.csv     # your own: from 2 to 10 lines "name,latitude,longitude"
  * </pre>
  * The network is a Steiner tree, found by core-utils' CuSteiner; CuGlobe draws it. The dark arcs are the shadows of the
@@ -32,15 +33,26 @@ public class GlobeTunnels {
         new City("Istanbul", 41.01, 28.98), new City("Rio de Janeiro", -22.91, -43.17), new City("Sydney", -33.87, 151.21),
         new City("Honolulu", 21.31, -157.86));
 
-    public static void main(String... args) throws Exception {
-        Path out = Path.of(args.length > 0 ? args[0] : "globe-tunnels.svg");
-        List<City> cities = args.length > 1 ? read(Path.of(args[1])) : CITIES;
+    public static void main(String... all) throws Exception {
+        // --frames=360: a step of 1° (4 minutes of the day) 25 times a second instead of 2.5° 10 times a second;
+        // smooth on a large screen, but the file grows with the frames (2.1 MB for 144, 5.1 MB for 360)
+        int frames = 144;
+        List<String> args = new java.util.ArrayList<>();
+        for (String arg : all) {
+            if (arg.startsWith("--frames=")) {
+                frames = Integer.parseInt(arg.substring("--frames=".length()));
+            } else {
+                args.add(arg);
+            }
+        }
+        Path out = Path.of(!args.isEmpty() ? args.get(0) : "globe-tunnels.svg");
+        List<City> cities = args.size() > 1 ? read(Path.of(args.get(1))) : CITIES;
 
-        // a day seen from the Sun, 144 frames of 10 minutes; the first one is over the Atlantic
+        // a day seen from the Sun in 14.4 seconds; the first frame is over the Atlantic
         CuGlobe globe = CuGlobe.globe().fromSun("2027-04-12T14:00").rollingTube().zeroMeridian()
             .tropics().grid(15, 1.5).transparent(0.75);
         cities.forEach(city -> globe.place(city.name(), city.latitude(), city.longitude()));
-        Files.writeString(out, globe.network().shadows().coast(3).responsive().spin(144, 14.4));
+        Files.writeString(out, globe.network().shadows().coast(3).responsive().spin(frames, 14.4));
 
         System.out.println(CuSteiner.tunnels(cities.stream().map(c -> List.of(c.latitude(), c.longitude())).toList()));
         System.out.println(out.toAbsolutePath());
