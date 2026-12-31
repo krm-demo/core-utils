@@ -74,6 +74,15 @@ echo "$OUT"
 echo "$OUT" | grep -q '(3 rows' || { echo "no table from db-tool"; exit 1; }
 echo "$OUT" | grep -q '│ 3 │      9 │' || { echo "not the squares"; exit 1; }
 
+echo "== pg-tool: PostgreSQL only, another URL names db-tool (exit 2)"
+set +e
+OUT=$(jbang $FRESH "io.github.krm-demo:pg-tool:$VERSION" query --url jdbc:h2:mem: "select 1" 2>&1)
+CODE=$?
+set -e
+echo "$OUT"
+[ "$CODE" = 2 ] || { echo "pg-tool took jdbc:h2: (exit $CODE)"; exit 1; }
+echo "$OUT" | grep -q 'use db-tool' || { echo "pg-tool did not name db-tool"; exit 1; }
+
 echo "== core-utils: tunnels between ten cities inside a turning globe (GlobeTunnels.java)"
 OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/GlobeTunnels.java build/jbang-globe.svg)
 echo "$OUT"

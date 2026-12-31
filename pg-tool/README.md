@@ -37,8 +37,14 @@ CU_PG_URL=jdbc:postgresql://localhost:55432/postgres CU_PG_USER=pgtest ./gradlew
 The types of PostgreSQL come out as their text (`jsonb`, `interval`, `inet` ...), arrays as lists, and `timestamptz`
 in UTC with its offset (`2026-12-31T06:00Z`).
 
-**Not published yet.** The native binaries come first; where they are built is
-[#323](https://github.com/krm-demo/core-utils/issues/323). For native-image: picocli-codegen writes the configuration of
+**Published since 21.103**: `io.github.krm-demo:pg-tool` on Maven Central, on the JVM with JBang:
+
+```bash
+jbang pg-tool@krm-demo/core-utils query --url jdbc:postgresql://localhost:5432/app --user app "select now()"
+```
+
+The native binaries are built from Maven Central by [pg-tool-native](https://github.com/krm-demo/pg-tool-native)
+([#323](https://github.com/krm-demo/core-utils/issues/323)). For native-image: picocli-codegen writes the configuration of
 the commands into the jar of db-tool; pgjdbc has no configuration in its jar, its metadata is in the GraalVM
 Reachability Metadata repository, which the native build tools apply. A check with the GraalVM tracing agent belongs
 to the native build.

@@ -1,10 +1,11 @@
 // pg-tool (#322): db-tool with the PostgreSQL driver alone, the same commands and options. A native binary (GraalVM)
 // cannot load drivers at run time, so the native build serves PostgreSQL and the databases that speak its protocol;
-// db-tool on the JVM stays the tool for any JDBC database. Not published yet: the native binaries and their channels
-// come first (#323), and publishing needs the owner's yes.
+// db-tool on the JVM stays the tool for any JDBC database. Published on Maven Central since 21.103; the native binaries
+// are built from there by krm-demo/pg-tool-native (#323).
 
 plugins {
-    id("cu.java-conventions")
+    id("cu.library-conventions")
+    id("cu.javadoc-conventions")
     application
 }
 
