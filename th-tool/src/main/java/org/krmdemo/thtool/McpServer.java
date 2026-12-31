@@ -191,8 +191,8 @@ final class McpServer {
         ObjectNode globeProps = JSON.objectNode();
         globeProps.set("globe", JSON.objectNode().put("type", "object").put("description",
             "{\"places\": [{\"name\": \"Paris\", \"at\": [48.86, 2.35]}, {\"name\": \"Tokyo\", \"at\": [35.68, 139.69]}]}: "
-                + "turned to the places unless \"center\": [lat, lon]. \"fromSun\": \"2026-12-30T18:00\" the day side seen "
-                + "from the Sun at that UTC time; \"transparent\": 0.4 the far side; \"style\": atlas, paper, ink; \"grid\": 15, "
+                + "turned to the places unless \"center\": [lat, lon]. \"fromSun\": \"2026-12-30T18:00\" seen "
+                + "from the Sun at that UTC time, \"fromOrbit\" from the side, day and night; \"transparent\": 0.4 the far side; \"style\": atlas, paper, ink; \"grid\": 15, "
                 + "\"tropics\": true, \"size\": 480."));
         globeProps.set("svg", JSON.objectNode().put("type", "boolean").put("description", "also return the SVG text"));
         tools.add(tool("draw_globe", "Draw the Earth with places",
@@ -318,7 +318,8 @@ final class McpServer {
             }
         }
         boolean turned = false;
-        if (!at.isEmpty() && !map.containsKey("center") && !map.containsKey("fromSun")) {
+        if (!at.isEmpty() && !map.containsKey("center") && !map.containsKey("fromSun")
+            && !map.containsKey("fromOrbit")) {
             map.put("center", middle(at));
             turned = true;
         }
@@ -346,13 +347,16 @@ final class McpServer {
         return withSvg ? withSvg(result, "globe", svg) : result;
     }
 
-    /** the direction to the eye: the center of the globe, or the Sun at the time of "fromSun" (its noon place) */
+    /** the direction to the eye: the center of the globe, or that of "fromSun" or "fromOrbit" at its time */
     private static double[] eye(Map<String, Object> map) {
         if (map.get("center") instanceof List<?> c && c.size() == 2 && c.get(0) instanceof Number lat && c.get(1) instanceof Number lon) {
             return unit(lat.doubleValue(), lon.doubleValue());
         }
-        if (map.containsKey("fromSun")) {
-            CuGlobe sun = CuGlobe.globeOf(Map.of("fromSun", map.get("fromSun")));
+        for (String key : List.of("fromSun", "fromOrbit")) {
+            if (!map.containsKey(key)) {
+                continue;
+            }
+            CuGlobe sun = CuGlobe.globeOf(Map.of(key, map.get(key)));
             String where = sun.toString();   // "The Earth from above 23.4°S, 90°W"
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("([\\d.]+)°([NS]?), ([\\d.]+)°([EW]?)").matcher(where);
             if (m.find()) {
@@ -388,6 +392,8 @@ final class McpServer {
         StringBuilder sb = new StringBuilder("cu.globe()");
         if (map.get("fromSun") != null) {
             sb.append(".fromSun('").append(map.get("fromSun")).append("')");
+        } else if (map.get("fromOrbit") != null) {
+            sb.append(".fromOrbit('").append(map.get("fromOrbit")).append("')");
         } else if (map.get("center") instanceof List<?> c && c.size() == 2) {
             sb.append(".center(").append(num(c.get(0))).append(", ").append(num(c.get(1))).append(')');
         }

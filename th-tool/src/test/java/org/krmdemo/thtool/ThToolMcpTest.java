@@ -210,6 +210,16 @@ class ThToolMcpTest {
     }
 
     @Test
+    void drawGlobeFromTheOrbit() throws Exception {
+        JsonNode result = new McpServer(null, "1.0").call("draw_globe", json("{\"globe\": {\"fromOrbit\": \"2027-06-21T12:00\", "
+            + "\"places\": [{\"name\": \"New York\", \"at\": [40.71, -74.0]}, {\"name\": \"Tokyo\", \"at\": [35.68, 139.69]}]}}"));
+        assertThat(result.get("isError").asBoolean()).as(text(result)).isFalse();
+        assertThat(text(result)).contains("Drew the Earth from above 0°S, 89.5°W with New York, Tokyo. On the far side: Tokyo")
+            .doesNotContain("turned to them")
+            .contains("cu.globe().fromOrbit('2027-06-21T12:00').place('New York', 40.71, -74).place('Tokyo', 35.68, 139.69).spin(144, 14.4)");
+    }
+
+    @Test
     void sizeOfATurningGlobe(@org.junit.jupiter.api.io.TempDir Path tmp) throws Exception {
         Path small = Files.writeString(tmp.resolve("small.svg"), "<svg/>");
         assertThat(ThymeleafToolEval.sizeNote(small, "cu.globe().spin()")).isEmpty();
