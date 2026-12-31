@@ -68,6 +68,12 @@ grep -q '<svg' build/jbang-cubic.svg || { echo "no SVG"; exit 1; }
 grep -q '(1, −2)' build/jbang-cubic.svg || { echo 'no minimum (1, −2)'; exit 1; }
 echo "build/jbang-cubic.svg: $(wc -c < build/jbang-cubic.svg) bytes"
 
+echo "== db-tool: a query on H2 in memory, by its coordinates"
+OUT=$(jbang $FRESH "io.github.krm-demo:db-tool:$VERSION" query --url jdbc:h2:mem: "select x as n, x*x as square from system_range(1, 3)")
+echo "$OUT"
+echo "$OUT" | grep -q '(3 rows' || { echo "no table from db-tool"; exit 1; }
+echo "$OUT" | grep -q '│ 3 │      9 │' || { echo "not the squares"; exit 1; }
+
 echo "== core-utils: tunnels between ten cities inside a turning globe (GlobeTunnels.java)"
 OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/GlobeTunnels.java build/jbang-globe.svg)
 echo "$OUT"

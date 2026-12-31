@@ -4,8 +4,14 @@ A sibling of [th-tool](../th-tool): a command-line tool that runs SQL on any JDB
 in the console (a table with ANSI styles), as an HTML page (sorting, toggle filters) and as an SVG (pages or several
 orderings in one picture).
 
-**Being built, not published.** Today it has one command, `query`. The plan and its steps are in
-[#301](https://github.com/krm-demo/core-utils/issues/301):
+**Published since 21.102** on Maven Central as `io.github.krm-demo:db-tool`, so JBang runs it without a checkout:
+
+```bash
+jbang db-tool@krm-demo/core-utils query --url jdbc:h2:mem: "select x as n, x*x as square from system_range(1, 5)"
+jbang io.github.krm-demo:db-tool:RELEASE query --url jdbc:h2:mem: "select 1"     # the same, by its coordinates
+```
+
+Today it has one command, `query`. The plan and its steps were in [#301](https://github.com/krm-demo/core-utils/issues/301):
 
 1. the module on `main` ([#303](https://github.com/krm-demo/core-utils/issues/303), done);
 2. connect, run one query, print a console table ([#304](https://github.com/krm-demo/core-utils/issues/304), done);
