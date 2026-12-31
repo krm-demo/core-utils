@@ -19,6 +19,10 @@ final class Errors {
     }
 
     static String hint(Throwable ex) {
+        return hint(ex, "db-tool");
+    }
+
+    static String hint(Throwable ex, String tool) {
         if (!(ex instanceof SQLException sql)) {
             return null;
         }
@@ -43,7 +47,7 @@ final class Errors {
             return "the database cannot be reached: check the host, the port and the network (a tunnel?)";
         }
         if (state.startsWith("25")) {
-            return "db-tool only reads by default; --write runs statements that change data";
+            return tool + " only reads by default; --write runs statements that change data";
         }
         return null;
     }

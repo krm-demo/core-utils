@@ -8,9 +8,14 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.time.temporal.TemporalAccessor;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Runs one SQL statement and reads its result into a {@link QueryResult}.
@@ -132,7 +137,7 @@ public final class QueryRunner {
                     }
                     List<Object> row = new ArrayList<>(columns.size());
                     for (int i = 1; i <= columns.size(); i++) {
-                        row.add(value(rs.getObject(i)));
+                        row.add(value(read(rs, i, columns.get(i - 1).typeName())));
                     }
                     rows.add(row);
                 }
@@ -142,7 +147,19 @@ public final class QueryRunner {
     }
 
     /**
-     * The JDBC types turned into plain Java values that JSON, YAML and the table show well.
+     * Reads one value. PostgreSQL gives a {@code timestamptz} as a {@link Timestamp} in the local time zone of the JVM;
+     * read as an {@link OffsetDateTime} it keeps the instant and shows its offset (UTC).
+     */
+    static Object read(ResultSet rs, int i, String typeName) throws SQLException {
+        if ("timestamptz".equalsIgnoreCase(typeName)) {
+            return rs.getObject(i, OffsetDateTime.class);
+        }
+        return rs.getObject(i);
+    }
+
+    /**
+     * The JDBC types turned into plain Java values that JSON, YAML and the table show well. A type of the driver
+     * (PostgreSQL {@code jsonb}, {@code interval}, {@code inet} ...) becomes its text.
      */
     static Object value(Object value) throws SQLException {
         return switch (value) {
@@ -152,8 +169,28 @@ public final class QueryRunner {
             case Time time -> time.toLocalTime();
             case Clob clob -> clob.getSubString(1, (int) Math.min(clob.length(), Integer.MAX_VALUE));
             case byte[] bytes -> "0x" + HexFormat.of().formatHex(bytes);
-            case java.sql.Array array -> List.of((Object[]) array.getArray());
-            default -> value;
+            case java.sql.Array array -> elements(array.getArray());
+            case Object[] items -> elements(items);
+            case Number n -> n;
+            case CharSequence text -> text.toString();
+            case Boolean b -> b;
+            case Character c -> c.toString();
+            case TemporalAccessor time -> time;
+            case UUID uuid -> uuid;
+            case List<?> list -> list;
+            case Map<?, ?> map -> map;
+            default -> value.toString();
         };
+    }
+
+    private static List<Object> elements(Object array) throws SQLException {
+        if (!(array instanceof Object[] items)) {
+            return List.of(String.valueOf(array));
+        }
+        List<Object> list = new ArrayList<>(items.length);
+        for (Object item : items) {
+            list.add(value(item));
+        }
+        return Collections.unmodifiableList(list);
     }
 }
