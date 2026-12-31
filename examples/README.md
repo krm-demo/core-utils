@@ -172,7 +172,7 @@ The sources are in [`jbang/`](jbang); the first two also have short names in the
 | [`SysInfo.java`](jbang/SysInfo.java) | a short report about this JVM and host, as colored YAML (or JSON) | `jbang sysinfo@krm-demo/core-utils` |
 | [`DumpJson.java`](jbang/DumpJson.java) | a JSON file or standard input as colored JSON or YAML, or saved as SVG or HTML | `jbang dump@krm-demo/core-utils data.json --yaml` |
 | [`PlotSvg.java`](jbang/PlotSvg.java) | th-tool's Java API from a script: a plot of any function into an SVG file | `jbang examples/jbang/PlotSvg.java "x^3 - 3x" cubic.svg` |
-| [`GlobeTunnels.java`](jbang/GlobeTunnels.java) | the shortest network of straight tunnels between cities (a Steiner tree) inside a turning transparent globe, [an animated SVG](jbang/globe-tunnels.svg) without JavaScript | `jbang examples/jbang/GlobeTunnels.java globe-tunnels.svg` |
+| [`GlobeTunnels.java`](jbang/GlobeTunnels.java) | the shortest network of straight tunnels between cities (a Steiner tree) inside a turning transparent globe, [an animated SVG](jbang/globe-tunnels.svg) without JavaScript; `--frames=360` [turns smoothly on a large screen](jbang/globe-tunnels-smooth.svg) | `jbang examples/jbang/GlobeTunnels.java globe-tunnels.svg` |
 | [`GlobeSeasons.java`](jbang/GlobeSeasons.java) | the same tunnels seen from the Sun on the equinoxes and solstices: four turning globes with a clock, and [one still picture](jbang/globe-seasons.svg) | `jbang examples/jbang/GlobeSeasons.java 2027` |
 | [`HangingChain.java`](jbang/HangingChain.java) | a chain hanging over a gorge from its span, the levels of its ends and its length: the catenary with the marks a, s, h and 45° and the parabola beside it, [one SVG](jbang/hanging-chain.svg); it prints a, the sag, the tensions and how straight links come nearer to the curve | `jbang examples/jbang/HangingChain.java hanging-chain.svg 100 20 135` |
 | [`CubeNetwork.java`](jbang/CubeNetwork.java) | the shortest network that joins the corners of a cube, inside a turning cube of glass, [an animated SVG](jbang/cube-network.svg) without JavaScript, and [all the 12 networks](jbang/cube-networks.svg) by one formula | `jbang examples/jbang/CubeNetwork.java cube-network.svg` |
@@ -180,6 +180,17 @@ The sources are in [`jbang/`](jbang); the first two also have short names in the
 | [`ValueLater.java`](jbang/ValueLater.java) | one value later, as `Optional`, `Stream`, `CompletableFuture` and `Flux`; lazy and cached | `jbang examples/jbang/ValueLater.java` |
 | [`Retries.java`](jbang/Retries.java) | retries, backoff and timeouts on a service that fails on purpose, each attempt in real time | `jbang examples/jbang/Retries.java` |
 | [`SmokeTest.java`](jbang/SmokeTest.java) | checks a published core-utils the way users get it; the release workflows run it | `jbang -Dcu.version=21.34.1 examples/jbang/SmokeTest.java` |
+
+**A turning globe on a large screen.** 144 frames a day (2.1 MB) turn 2.5° ten times a second: fine on a phone,
+visibly stepped on a large monitor. `--frames=360` turns 1° 25 times a second, at 5.1 MB (1.6 MB gzipped). So that
+phones keep the small file, a page gives the smooth one only to wide screens:
+
+```html
+<picture>
+  <source media="(min-width: 1200px)" srcset="globe-tunnels-smooth.svg">
+  <img src="globe-tunnels.svg" alt="Tunnels between ten cities inside a turning globe" width="480" height="480">
+</picture>
+```
 
 All but the first two run from the root of a clone. `-Dcu.version=...` picks a version (the newest release otherwise).
 
