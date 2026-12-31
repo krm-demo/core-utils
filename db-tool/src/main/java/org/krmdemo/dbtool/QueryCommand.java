@@ -165,7 +165,7 @@ public class QueryCommand implements Callable<Integer> {
                     print(result, statement, out, f, false, layout);
                 }
             }
-            System.err.println("db-tool: wrote " + output + " (" + result.rows().size() + " rows as " + f + ")");
+            System.err.println(spec.root().name() + ": wrote " + output + " (" + result.rows().size() + " rows as " + f + ")");
         }
         return 0;
     }

@@ -73,7 +73,7 @@ public class DbTool implements Runnable {
         });
         cmd.setExecutionExceptionHandler((ex, sub, parseResult) -> {
             sub.getErr().println(profile.name() + ": " + Errors.message(ex));
-            String hint = Errors.hint(ex);
+            String hint = Errors.hint(ex, profile.name());
             if (hint != null) {
                 sub.getErr().println("hint: " + hint);
             }

@@ -24,6 +24,19 @@ pg-tool/build/install/pg-tool/bin/pg-tool query "select datname, numbackends fro
 
 From Python and Node.js: [pg-tool-python](../pg-tool-python), [pg-tool-node](../pg-tool-node).
 
+On a real PostgreSQL ([#334](https://github.com/krm-demo/core-utils/issues/334)): `PgToolPostgresTest` runs when
+`CU_PG_URL` names a server, with `CU_PG_USER` and `CU_PG_PASSWORD`; it creates and drops the table `cu_pg_tool_test`.
+A throwaway server is enough:
+
+```bash
+initdb -D /tmp/pg -U pgtest --pwprompt -A scram-sha-256 && pg_ctl -D /tmp/pg -o "-p 55432" -l /tmp/pg.log start
+read -rs CU_PG_PASSWORD && export CU_PG_PASSWORD
+CU_PG_URL=jdbc:postgresql://localhost:55432/postgres CU_PG_USER=pgtest ./gradlew :pg-tool:test
+```
+
+The types of PostgreSQL come out as their text (`jsonb`, `interval`, `inet` ...), arrays as lists, and `timestamptz`
+in UTC with its offset (`2026-12-31T06:00Z`).
+
 **Not published yet.** The native binaries come first; where they are built is
 [#323](https://github.com/krm-demo/core-utils/issues/323). For native-image: picocli-codegen writes the configuration of
 the commands into the jar of db-tool; pgjdbc has no configuration in its jar, its metadata is in the GraalVM
