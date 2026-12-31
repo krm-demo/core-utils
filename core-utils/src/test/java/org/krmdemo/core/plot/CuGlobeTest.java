@@ -260,6 +260,32 @@ class CuGlobeTest {
         assertThat(pole.apply("2027-09-23")[0]).as("September: to the left").isLessThan(160);
     }
 
+    /** from the orbit the place where the Sun is overhead is on the right edge, on the horizontal through the middle */
+    @ParameterizedTest
+    @CsvSource({"2027-03-20, -0.1, 1.9", "2027-06-21, 23.4, 0.4", "2027-09-23, -0.1, -1.9", "2027-12-22, -23.4, -0.4",
+        "2026-11-03, -15.2, -4.1", "2027-02-11, -14.0, 3.5"})
+    void fromTheOrbitTheSunIsToTheRight(String date, double latitude, double longitude) {
+        double[] sun = CuGlobe.globe().fromOrbit(date + "T12:00").pixel(latitude, longitude);
+        assertThat(sun[0]).as("the edge; a globe with a date is drawn smaller, to leave room for the clock").isCloseTo(240 + 234 / 1.1, org.assertj.core.api.Assertions.within(0.6));
+        assertThat(sun[1]).isCloseTo(240, org.assertj.core.api.Assertions.within(0.6));
+        assertThat(sun[2]).isCloseTo(0, org.assertj.core.api.Assertions.within(0.01));
+    }
+
+    @Test
+    void fromTheOrbitTheAxisShowsTheSeason() {
+        java.util.function.Function<String, double[]> pole = date -> CuGlobe.globe().fromOrbit(date).pixel(90, 0);
+        assertThat(pole.apply("2027-06-21")[0]).as("June: the north pole leans to the right, to the Sun").isGreaterThan(320);
+        assertThat(pole.apply("2027-12-22")[0]).as("December: to the left").isLessThan(160);
+        assertThat(pole.apply("2027-03-20")[2]).as("March: away from the eye").isLessThan(-0.39);
+        assertThat(pole.apply("2027-09-23")[2]).as("September: toward the eye").isGreaterThan(0.39);
+        assertThat(CuGlobe.globeOf(Map.of("fromOrbit", "2027-06-21", "axis", true)).svg())
+            .isEqualTo(CuGlobe.globe().fromOrbit("2027-06-21").axis().svg()).contains("class=\"night\"");
+        assertThat(CuGlobe.globe().fromSun("2027-06-21").svg()).doesNotContain("class=\"night");
+        String day = CuGlobe.globe().fromOrbit("2027-06-21").spin(24, 12);
+        assertThat(day.split("class=\"night\"")).as("the terminator stays: drawn once, not in every frame").hasSize(10);
+        assertThatIllegalArgumentException().isThrownBy(() -> CuGlobe.globe().fromOrbit("21 June")).withMessageContaining("fromOrbit");
+    }
+
     @Test
     void aDayWithAClock() throws Exception {
         String svg = CuGlobe.globe().fromSun("2027-06-21").axis().spin(24, 12);

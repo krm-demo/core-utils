@@ -123,6 +123,8 @@ public final class CuGlobe {
     private Zero zero;
     /** the day seen from the Sun and the time of the first frame, UTC; null for a globe without a date */
     private LocalDateTime clock;
+    /** seen from the orbit: the Sun on the right, the left half has night */
+    private boolean orbit;
     private int grid = 15;
     private double gridStrength = 1;
     private boolean tropics;
@@ -161,7 +163,7 @@ public final class CuGlobe {
      *  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
      * </pre>
      * {@code "gridStrength": 2} is that of {@link #grid(int, double)}, {@code "tropics": true} is {@link #tropics()},
-     * {@code "fromSun": "2027-06-21"} is {@link #fromSun(String)}, {@code "rollingTube": true} is {@link #rollingTube()} (and so is {@code "axis": true}), {@code "focal": 2}
+     * {@code "fromSun": "2027-06-21"} is {@link #fromSun(String)}, {@code "fromOrbit": "2027-06-21"} is {@link #fromOrbit(String)}, {@code "rollingTube": true} is {@link #rollingTube()} (and so is {@code "axis": true}), {@code "focal": 2}
      * is {@link #focal(double)}. {@code "zeroMeridian": true} is {@link #zeroMeridian()}, and
      * {@code "zeroMeridian": {"shape": "circle", "line": "solid", "fill": 0.1}} is {@link #zeroMeridian(String, String, double)},
      * where every key may be left out. {@code "network": true} is {@link #network()}, {@code "shadows": true} is {@link #shadows()}, {@code "shadows": 5} a shaft every 5 degrees,
@@ -180,6 +182,11 @@ public final class CuGlobe {
                         throw new IllegalArgumentException("\"center\" must be [latitude, longitude], not " + value);
                     }
                     globe.center(num(c.get(0), "center[0]"), num(c.get(1), "center[1]"));
+                }
+                case "fromOrbit" -> {
+                    if (!(value instanceof String)) {
+                        throw new IllegalArgumentException("\"fromOrbit\" must be a date like \"2027-06-21\", not '" + value + "'");
+                    }
                 }
                 case "fromSun" -> {
                 }
@@ -253,7 +260,7 @@ public final class CuGlobe {
                     }
                 }
                 default -> throw new IllegalArgumentException("unknown key \"" + e.getKey() + "\" of a globe: "
-                    + "center, tilt, fromSun, rollingTube, axis, zeroMeridian, focal, grid, gridStrength, tropics, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
+                    + "center, tilt, fromSun, fromOrbit, rollingTube, axis, zeroMeridian, focal, grid, gridStrength, tropics, transparent, style, size, responsive, places, tunnels, network, shadows, coast");
             }
         }
         if (spec.get("gridStrength") != null) {
@@ -261,6 +268,9 @@ public final class CuGlobe {
         }
         if (spec.get("fromSun") != null) {
             globe.fromSun(String.valueOf(spec.get("fromSun")));
+        }
+        if (spec.get("fromOrbit") != null) {
+            globe.fromOrbit(String.valueOf(spec.get("fromOrbit")));
         }
         return Boolean.TRUE.equals(spec.get("network")) ? globe.network() : globe;
     }
@@ -333,11 +343,35 @@ public final class CuGlobe {
      * @return this globe
      */
     public CuGlobe fromSun(String date) {
+        return view(date, "fromSun", false);
+    }
+
+    /**
+     * Looks at the Earth on a day of a year from its orbit around the Sun, as a passer-by sees it: <b>the eye is on the
+     * orbit ahead of the Earth (where the Earth will be in a few hours), looks back at it, and the north of the ecliptic is up.</b>
+     * So the Sun is to the right and lights the globe from the side: the right half has day, the left half night, and the
+     * terminator between them is a straight line from top to bottom. The axis leans as the season says: in June the north pole
+     * leans to the right, toward the Sun, in December to the left, at the March equinox away from the eye and in September toward it,
+     * by 23.4 degrees. One turn of {@link #spin(int, double)} is one day: the Earth turns under the Sun and the terminator stays.
+     * It sets {@link #center(double, double)} and {@link #tilt(double)}; without a date (no {@code fromOrbit}, no
+     * {@link #fromSun(String)}) the axis is upright.
+     * <p>
+     * The place of the Sun is that of the noon of the day, to about 0.01 degree for the years 1950 to 2050.
+     *
+     * @param date a day, {@code 2027-06-21}, or a day and the time of the first frame, {@code 2027-06-21T06:00}; without it
+     *             the first frame is at 00:00
+     * @return this globe
+     */
+    public CuGlobe fromOrbit(String date) {
+        return view(date, "fromOrbit", true);
+    }
+
+    private CuGlobe view(String date, String what, boolean fromOrbit) {
         LocalDateTime time;
         try {
             time = date.contains("T") ? LocalDateTime.parse(date) : LocalDate.parse(date).atStartOfDay();
         } catch (DateTimeParseException ex) {
-            throw new IllegalArgumentException("fromSun: a date is 2027-06-21 or 2027-06-21T06:00, not '" + date + "'", ex);
+            throw new IllegalArgumentException(what + ": a date is 2027-06-21 or 2027-06-21T06:00, not '" + date + "'", ex);
         }
         // the low-precision formulas of the Astronomical Almanac; n: days from the noon of 1 January 2000
         double n = ChronoUnit.DAYS.between(LocalDate.of(2000, 1, 1), time.toLocalDate());
@@ -348,10 +382,20 @@ public final class CuGlobe {
         double ascension = Math.toDegrees(Math.atan2(Math.cos(ecliptic) * Math.sin(sun), Math.cos(sun)));
         double equation = Math.IEEEremainder(mean - ascension, 360);     // the equation of time, degrees
         double hours = time.getHour() + time.getMinute() / 60.0 + time.getSecond() / 3600.0;
-        center(Math.toDegrees(Math.asin(Math.sin(ecliptic) * Math.sin(sun))), Math.IEEEremainder(15 * (12 - hours) - equation, 360));
-        // the axis on the picture: how far it goes along the ecliptic, and how far along its north
-        tilt(Math.toDegrees(Math.atan2(Math.sin(ecliptic) * Math.cos(sun), Math.cos(ecliptic))));
+        double noon = 15 * (12 - hours) - equation;                       // the longitude where the Sun is highest
+        if (fromOrbit) {
+            // the eye looks from the way of the Earth, (sin λ, -cos λ, 0) in the ecliptic with λ the longitude of the Sun;
+            // the axis of the Earth is (0, sin ε, cos ε), the right of the picture points to the Sun
+            double eye = Math.toDegrees(Math.atan2(-Math.cos(sun) * Math.cos(ecliptic), Math.sin(sun)));
+            center(Math.toDegrees(Math.asin(-Math.cos(sun) * Math.sin(ecliptic))), Math.IEEEremainder(noon + eye - ascension, 360));
+            tilt(Math.toDegrees(Math.atan2(Math.sin(ecliptic) * Math.sin(sun), Math.cos(ecliptic))));
+        } else {
+            center(Math.toDegrees(Math.asin(Math.sin(ecliptic) * Math.sin(sun))), Math.IEEEremainder(noon, 360));
+            // the axis on the picture: how far it goes along the ecliptic, and how far along its north
+            tilt(Math.toDegrees(Math.atan2(Math.sin(ecliptic) * Math.cos(sun), Math.cos(ecliptic))));
+        }
         this.clock = time;
+        this.orbit = fromOrbit;
         return this;
     }
 
@@ -749,6 +793,7 @@ public final class CuGlobe {
         frame.axis = axis;
         frame.zero = zero;
         frame.clock = clock;
+        frame.orbit = orbit;
         frame.longitude = longitude;
         frame.grid = grid;
         frame.transparency = transparency;
@@ -878,6 +923,9 @@ public final class CuGlobe {
             .append(".edge{fill:none;stroke:").append(c[4]).append(";stroke-width:1.2}")
             .append(".land,.grid,.edge{vector-effect:non-scaling-stroke}")
             .append(".bare{stroke:none}.fine{stroke-opacity:").append(opacity(.2)).append("}");
+        if (orbit) {
+            sb.append(".night{fill:#0a1430;fill-opacity:.065}.all{fill-opacity:.45}");
+        }
         if (!tunnels.isEmpty()) {
             sb.append(".tube{fill:none;stroke:").append(c[5]).append(";stroke-linecap:round;stroke-linejoin:round}")
                 .append(".case{stroke:#fff}.t0{stroke-width:1.8;stroke-opacity:.75}.t1{stroke-width:2.6}.t2{stroke-width:3.6}")
@@ -988,6 +1036,15 @@ public final class CuGlobe {
 
     private String shadeAndEdge(Level level) {
         StringBuilder sb = new StringBuilder();
+        if (orbit) {            // the Sun is to the right: night on the left, a soft terminator down the middle
+            for (double w : level == Level.ICON ? new double[]{0} : new double[]{0.16, 0.11, 0.07, 0.03, -0.01, -0.05, -0.1, -0.16, -0.24}) {
+                StringBuilder half = new StringBuilder();
+                arc(half, new double[3], new double[]{1, 0, 0}, new double[]{0, 1, 0}, Math.PI / 2, 3 * Math.PI / 2, true);
+                arc(half, new double[3], new double[]{w, 0, 0}, new double[]{0, 1, 0}, 3 * Math.PI / 2, 5 * Math.PI / 2, false);
+                path(sb, level == Level.ICON ? "night all" : "night", half.append('Z').toString());
+            }
+            return sb.append(circle("edge")).toString();
+        }
         if (clock != null) {    // the light is behind us: only the edge is darker, on all sides
             for (double inner : new double[]{0.98, 0.93, 0.85}) {
                 StringBuilder ring = new StringBuilder();

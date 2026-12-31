@@ -250,10 +250,16 @@ picture turns in an `<img>` and on GitHub.
 The Earth as a globe (`cu.globe()`, `cu.globeOf(spec)`, the class `CuGlobe`): land, ocean and a grid,
 `.center(latitude, longitude)`, `.transparent(0.4)`, `.style('paper')`; `.responsive()` makes one file a detailed picture
 when big and an icon when small. `.spin()` turns it (CSS only), `.place('London', 51.5, -0.1)` puts a name on it, and
-`.tilt(23.4)` leans its axis, `.fromSun('2027-06-21')` shows a day as it is seen from the Sun, with a clock (`.tropics()`
+`.tilt(23.4)` leans its axis, `.fromSun('2027-06-21')` shows a day as it is seen from the Sun, with a clock, and `.fromOrbit('2027-06-21')` from the side,
+with day and night (`.tropics()`
 draws the equator, the tropics and the polar circles, `.grid(15, 1.5)` a darker grid, `.focal(2)` takes a longer lens),
 `.tunnel(from, to)` draws a straight line inside a transparent one, `.shadows()` its shadow on the surface: see
 [`GlobeTunnels.java`](../examples/jbang/GlobeTunnels.java).
+
+The view from the orbit: **the eye is on the orbit of the Earth ahead of it (where the Earth will be in a few hours), looks
+back at it, and the north of the ecliptic is up.** So the Sun is to the right, the right half has day and the left half
+night. The axis leans as the season says, by 23.4°: in June the north pole leans to the right (toward the Sun), in December
+to the left, at the March equinox away from the eye and in September toward it. Without a date the axis is upright.
 
 The axis is seen to roll: `.rollingTube()` draws it as a thin tube through the globe with five points on it (`.axis()` is the
 same), `.zeroMeridian()` draws the zero meridian and its plane down to the axis, with five cables from the meridian to those
