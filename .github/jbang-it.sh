@@ -73,6 +73,9 @@ OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/GlobeTunnels.java build/jbang
 echo "$OUT"
 echo "$OUT" | grep -q '43,434 km of tunnels' || { echo "not the shortest network"; exit 1; }
 grep -q '@keyframes' build/jbang-globe.svg || { echo "no animated SVG"; exit 1; }
+jbang -Dcu.version="$VERSION" examples/jbang/GlobeTunnels.java --frames=360 build/jbang-globe-smooth.svg > /dev/null
+[ "$(grep -o '<g class="f f[0-9]*"' build/jbang-globe-smooth.svg | sort -u | wc -l | tr -d ' ')" = 360 ] || { echo "not 360 frames"; exit 1; }
+echo "build/jbang-globe.svg: $(wc -c < build/jbang-globe.svg) bytes, build/jbang-globe-smooth.svg: $(wc -c < build/jbang-globe-smooth.svg) bytes"
 
 echo "== core-utils: the shortest network of a cube (CubeNetwork.java)"
 OUT=$(jbang -Dcu.version="$VERSION" examples/jbang/CubeNetwork.java build/jbang-cube.svg build/jbang-cubes.svg)
