@@ -1,6 +1,6 @@
 # pg-tool for Python
 
-The Python package `pg-tool` (`import pg_tool`): [pg-tool](../pg-tool) from Python. SQL on PostgreSQL and the databases
+The Python package `krm-demo-pg-tool` (`import pg_tool`): [pg-tool](../pg-tool) from Python. SQL on PostgreSQL and the databases
 that speak its protocol (CockroachDB, YugabyteDB, Aurora, AlloyDB, Neon, Supabase), the rows as dicts, the result as
 an HTML page, an SVG, PNG or GIF.
 
@@ -22,10 +22,11 @@ pg.run("--version").stdout
 - `python -m pg_tool ARGS` is `pg-tool ARGS`.
 
 ```bash
-pip install pg-tool        # the package and the native binary of pg-tool for this system
+pip install krm-demo-pg-tool   # the package and the native binary of pg-tool for this system
 ```
 
-The wheels on PyPI carry the native binary of [pg-tool-native](https://github.com/krm-demo/pg-tool-native) for Linux
+The name on PyPI is `krm-demo-pg-tool` (`pg-tool` is too similar to the project `pgtool` there); the command
+is `pg-tool` and the import `pg_tool`. The wheels on PyPI carry the native binary of [pg-tool-native](https://github.com/krm-demo/pg-tool-native) for Linux
 x64 and arm64 (glibc 2.34+), macOS arm64 and x64, and Windows x64. pg-tool is found in `PG_TOOL_BIN` (the path of the
 executable), in this Python environment, or on `PATH`. Any other database: db-tool (Java, JBang), the same commands
 with any JDBC driver.

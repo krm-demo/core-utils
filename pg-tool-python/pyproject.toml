@@ -1,4 +1,4 @@
-# The Python package pg-tool (import pg_tool): pg-tool from Python (#322). It runs the executable pg-tool, found by
+# The Python package krm-demo-pg-tool (import pg_tool; on PyPI "pg-tool" is too similar to "pgtool", #350): pg-tool from Python (#322). It runs the executable pg-tool, found by
 # pg_tool.find_binary(); the version comes from setup.py. No dependencies. Published by krm-demo/pg-tool-native,
 # with the native binary in each wheel (#323).
 [build-system]
@@ -6,7 +6,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pg-tool"
+name = "krm-demo-pg-tool"
 dynamic = ["version"]
 description = "pg-tool from Python: SQL on PostgreSQL and compatible databases, rows as dicts, results as HTML and SVG"
 readme = "README.md"
