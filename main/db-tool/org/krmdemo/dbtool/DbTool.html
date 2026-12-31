@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="https://krm-demo.github.io/core-utils/main/index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../index.html">db-tool JavaDoc</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/db-tool/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/db-tool/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/db-tool/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/9a634b42bfc3b90c63dab2b00ee328ba95839fc0">21.102-SNAPSHOT &middot; sources at 9a634b42bfc3</a></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><a href="../../../../db-tool/tests/index.html" title="the tests of db-tool, main">Tests</a><a href="../../../../db-tool/coverage/index.html" title="the coverage of db-tool by its tests, main">Coverage</a><span aria-current="page">JavaDoc</span><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="https://krm-demo.github.io/core-utils/main/index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../index.html">db-tool JavaDoc</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/db-tool/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/db-tool/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/db-tool/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/5b732264f7b1e475581c2e1bb6e089b045f04073">21.102-SNAPSHOT &middot; sources at 5b732264f7b1</a></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><a href="../../../../db-tool/tests/index.html" title="the tests of db-tool, main">Tests</a><a href="../../../../db-tool/coverage/index.html" title="the coverage of db-tool by its tests, main">Coverage</a><span aria-current="page">JavaDoc</span><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -66,7 +66,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#run()" tabindex="0">run()</a></li>
+<li><a href="#commandLine(org.krmdemo.dbtool.Profile)" tabindex="0">commandLine(Profile)</a></li>
 <li><a href="#main(java.lang.String...)" tabindex="0">main(String...)</a></li>
+<li><a href="#run(org.krmdemo.dbtool.Profile,java.lang.String...)" tabindex="0">run(Profile, String...)</a></li>
 </ol>
 </li>
 </ol>
@@ -119,14 +121,21 @@ as HTML and as SVG. The plan and its steps are in #301; today it has the command
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#main(java.lang.String...)" class="member-name-link">main</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;args)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static picocli.CommandLine</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#commandLine(org.krmdemo.dbtool.Profile)" class="member-name-link">commandLine</a><wbr>(<a href="Profile.html" title="class in org.krmdemo.dbtool">Profile</a>&nbsp;profile)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#run()" class="member-name-link">run</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#main(java.lang.String...)" class="member-name-link">main</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;args)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#run()" class="member-name-link">run</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Without a command: the help.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#run(org.krmdemo.dbtool.Profile,java.lang.String...)" class="member-name-link">run</a><wbr>(<a href="Profile.html" title="class in org.krmdemo.dbtool">Profile</a>&nbsp;profile,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;args)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -174,12 +183,40 @@ as HTML and as SVG. The plan and its steps are in #301; today it has the command
 </section>
 </li>
 <li>
+<section class="detail" id="commandLine(org.krmdemo.dbtool.Profile)">
+<h3>commandLine</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">picocli.CommandLine</span>&nbsp;<span class="element-name">commandLine</span><wbr><span class="parameters">(<a href="Profile.html" title="class in org.krmdemo.dbtool">Profile</a>&nbsp;profile)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>profile</code> - db-tool or pg-tool</dd>
+<dt>Returns:</dt>
+<dd>the command line of that tool</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="main(java.lang.String...)">
 <h3>main</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">main</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;args)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>args</code> - the command line</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="run(org.krmdemo.dbtool.Profile,java.lang.String...)">
+<h3>run</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">run</span><wbr><span class="parameters">(<a href="Profile.html" title="class in org.krmdemo.dbtool">Profile</a>&nbsp;profile,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>...&nbsp;args)</span></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>profile</code> - db-tool or pg-tool</dd>
 <dd><code>args</code> - the command line</dd>
 </dl>
 </div>
