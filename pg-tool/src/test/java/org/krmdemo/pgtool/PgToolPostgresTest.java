@@ -86,7 +86,7 @@ class PgToolPostgresTest {
         assertThat(run.exitCode()).as(run.err()).isZero();
         assertThat(run.out())
             .contains("│  1 │ alpha   │ 2026-12-31T06:00Z │ [a, b]    │ {\"k\": 1} │ 1 days 2 hours │ 10.0.0.1 │")
-            .contains("│  2 │ бета 😀 │ NULL              │ [x, null] │ []       │ NULL           │ NULL     │")
+            .contains("│  2 │ бета 😀 │ NULL              │ [x, NULL] │ []       │ NULL           │ NULL     │")
             .contains("(2 rows, ");
     }
 

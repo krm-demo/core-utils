@@ -103,10 +103,22 @@ public final class ConsoleTable {
     }
 
     static String text(Object value) {
+        return display(value).replace("\r\n", "↵").replace('\n', '↵').replace('\t', ' ');
+    }
+
+    /** the text of a value: {@code NULL} for SQL NULL, also inside an array ({@code [x, NULL]}) */
+    static String display(Object value) {
         if (value == null) {
             return "NULL";
         }
-        return value.toString().replace("\r\n", "↵").replace('\n', '↵').replace('\t', ' ');
+        if (value instanceof java.util.List<?> list) {
+            StringBuilder sb = new StringBuilder("[");
+            for (Object element : list) {
+                sb.append(sb.length() > 1 ? ", " : "").append(display(element));
+            }
+            return sb.append(']').toString();
+        }
+        return value.toString();
     }
 
     static String cut(String text) {
