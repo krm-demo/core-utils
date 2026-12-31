@@ -76,7 +76,7 @@ public final class CuBanner {
      * A ready look: a font and its colors that go well together, for {@link #style(String)}.
      *
      * @param font     one of {@link #bannerFonts()}
-     * @param gradient a gradient or a color for {@link #gradient(String)}, or {@code null}: no colors
+     * @param gradient a gradient or a color for {@link CuBanner#gradient(String...)}, or {@code null}: no colors
      */
     public record Style(String font, String gradient) {
     }
