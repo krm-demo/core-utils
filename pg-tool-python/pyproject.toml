@@ -1,5 +1,6 @@
 # The Python package pg-tool (import pg_tool): pg-tool from Python (#322). It runs the executable pg-tool, found by
-# pg_tool.find_binary(); the version comes from setup.py. No dependencies. Not published yet (#323).
+# pg_tool.find_binary(); the version comes from setup.py. No dependencies. Published by krm-demo/pg-tool-native,
+# with the native binary in each wheel (#323).
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"

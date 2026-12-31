@@ -23,6 +23,31 @@ function withDbTool(f) {
   }
 }
 
+test("target of the package with the native binary", () => {
+  assert.equal(pg.target("linux", "x64"), "linux-x64");
+  assert.equal(pg.target("darwin", "arm64"), "macos-arm64");
+  assert.equal(pg.target("win32", "x64"), "windows-x64");
+  assert.equal(pg.target("win32", "arm64"), null);
+  assert.equal(pg.target("freebsd", "x64"), null);
+});
+
+test("the binary of @krm-demo/pg-tool-<target>, installed next to the package", () => {
+  const name = pg.target();
+  if (!name) return;
+  const dir = path.join(prefix, "node_modules", "@krm-demo", `pg-tool-${name}`);
+  const file = path.join(dir, "bin", process.platform === "win32" ? "pg-tool.exe" : "pg-tool");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: `@krm-demo/pg-tool-${name}`, version: "0.0.0" }));
+  fs.writeFileSync(file, "");
+  delete process.env.PG_TOOL_BIN;
+  try {
+    assert.equal(fs.realpathSync(pg.findBinary()), fs.realpathSync(file));
+  } finally {
+    process.env.PG_TOOL_BIN = PG_TOOL;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("version", () => {
   assert.ok(pg.run(["--version"]).stdout.startsWith("pg-tool " + process.env.PG_TOOL_VERSION));
 });

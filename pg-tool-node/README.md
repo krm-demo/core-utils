@@ -20,8 +20,14 @@ pg.run(["--version"]).stdout;
 - Errors throw `PgToolError` with the exit code (1: while running, 2: a wrong command line) and the message.
 - `npx @krm-demo/pg-tool ARGS` is `pg-tool ARGS`; once installed, the command is `pg-tool`.
 
-pg-tool is found in `PG_TOOL_BIN` (the path of the executable) or on `PATH`. Any other database: db-tool (Java,
-JBang), the same commands with any JDBC driver.
+```bash
+npm install @krm-demo/pg-tool     # the package and the native binary of pg-tool for this system
+```
 
-**Not published yet** ([#322](https://github.com/krm-demo/core-utils/issues/322)): the native binaries of pg-tool come
-first ([#323](https://github.com/krm-demo/core-utils/issues/323)). Tests: `./gradlew -Pcu.node=true :pg-tool-node:nodeTest`.
+The native binary comes in an optional dependency per system, `@krm-demo/pg-tool-<target>` (linux-x64, linux-arm64
+with glibc 2.34+, macos-arm64, macos-x64, windows-x64), from [pg-tool-native](https://github.com/krm-demo/pg-tool-native).
+pg-tool is found in `PG_TOOL_BIN` (the path of the executable), in that package, or on `PATH`. Any other database:
+db-tool (Java, JBang), the same commands with any JDBC driver.
+
+Source: [krm-demo/core-utils, pg-tool-node](https://github.com/krm-demo/core-utils/tree/main/pg-tool-node); the
+packages are built and published by pg-tool-native. Tests: `./gradlew -Pcu.node=true :pg-tool-node:nodeTest`.

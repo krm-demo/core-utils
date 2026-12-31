@@ -11,11 +11,16 @@
 // reads unless write: true. Any other database: db-tool (Java, JBang), the same commands with any JDBC driver.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
+
+const require = createRequire(import.meta.url);
 
 const WINDOWS = process.platform === "win32";
 
-export const INSTALL_HINT = `pg-tool is not installed (not in PG_TOOL_BIN, not on PATH).
+export const INSTALL_HINT = `pg-tool is not installed (not in PG_TOOL_BIN, not as the package @krm-demo/pg-tool-<platform>, not on PATH).
+The native binaries: linux-x64, linux-arm64 (glibc 2.34+), macos-arm64, macos-x64, windows-x64, from
+  https://github.com/krm-demo/pg-tool-native
 Point PG_TOOL_BIN at an executable of pg-tool, or use db-tool on the JVM (any JDBC database):
   jbang db-tool@krm-demo/core-utils query --url jdbc:postgresql://host:5432/database "select 1"`;
 
@@ -34,12 +39,35 @@ export class PgToolError extends Error {
   }
 }
 
-/** @returns {string} the pg-tool executable: PG_TOOL_BIN, else pg-tool on PATH */
+/**
+ * @param {string} [platform] like process.platform
+ * @param {string} [arch] like process.arch
+ * @returns {string|null} the target of the package with the native binary: linux-x64, linux-arm64, macos-arm64,
+ * macos-x64 or windows-x64; null for any other system
+ */
+export function target(platform = process.platform, arch = process.arch) {
+  const os = { linux: "linux", darwin: "macos", win32: "windows" }[platform];
+  const name = os && `${os}-${arch}`;
+  return ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64", "windows-x64"].includes(name) ? name : null;
+}
+
+/**
+ * @returns {string} the pg-tool executable, the first of: PG_TOOL_BIN; the native binary of the package
+ * `@krm-demo/pg-tool-<target>` (an optional dependency, installed for this system by pg-tool-native); pg-tool on PATH
+ */
 export function findBinary() {
   const env = (process.env.PG_TOOL_BIN || "").trim();
   if (env) {
     if (fs.existsSync(env) && fs.statSync(env).isFile()) return env;
     throw new PgToolError(`PG_TOOL_BIN is ${JSON.stringify(env)}, which is not a file: it is the path of pg-tool itself`);
+  }
+  const name = target();
+  if (name) {
+    try {
+      return require.resolve(`@krm-demo/pg-tool-${name}/bin/pg-tool${WINDOWS ? ".exe" : ""}`);
+    } catch {
+      // not installed for this system: PATH next
+    }
   }
   const names = WINDOWS ? ["pg-tool.exe", "pg-tool.cmd", "pg-tool.bat"] : ["pg-tool"];
   for (const dir of (process.env.PATH || "").split(path.delimiter).filter(Boolean)) {
