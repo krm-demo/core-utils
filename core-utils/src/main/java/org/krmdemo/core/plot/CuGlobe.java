@@ -659,6 +659,18 @@ public final class CuGlobe {
      * {@link #size(int)}. With {@link #responsive()} the same file shows less where it is shown small: below 320 pixels no names and
      * no clock, below 160 no grid, no shafts, no axis and no zero meridian, and below 96 it is an icon that stands still. The size of the file grows with the frames.
      *
+     * <p>
+     * The frames are almost all of the file, so its size grows with them. A globe with ten places, tunnels and shadows,
+     * one day in 14.4 seconds:
+     * <table>
+     * <caption>frames, the step, the size</caption>
+     * <tr><th>frames</th><th>step</th><th>size</th><th>gzipped</th></tr>
+     * <tr><td>144</td><td>2.5°, 10 a second</td><td>2.1 MB</td><td>0.7 MB</td></tr>
+     * <tr><td>240</td><td>1.5°, 17 a second</td><td>3.4 MB</td><td>1.1 MB</td></tr>
+     * <tr><td>360</td><td>1°, 25 a second</td><td>5.1 MB</td><td>1.6 MB</td></tr>
+     * </table>
+     * A phone needs no more than 144; a large screen shows the steps of 144 and turns smoothly with 360.
+     *
      * @param frames  the frames of one turn (from 4 to 360); 10 and more in a second look smooth
      * @param seconds how long one turn takes
      * @return an animated SVG: each frame a {@code <g>}, shown in turn by CSS {@code @keyframes}

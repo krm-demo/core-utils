@@ -279,7 +279,7 @@ apart" is enough for the chat to call it with `{"chain": {"span": 100, "length":
 `{"globe": {"places": [{"name": "Paris", "at": [48.86, 2.35]}, ...]}}`. Without `"center"` the globe is turned to the
 places; `"fromSun": "2026-12-30T18:00"` shows the day side at that time (UTC) instead, and the answer names the places on
 the far side. A turning globe is too big for a chat, so the answer gives the command that saves it:
-`th-tool eval --output globe.svg "cu.globe().center(81.3, -35.5).place('Paris', 48.86, 2.35)...spin()"`.
+`th-tool eval --output globe.svg "cu.globe().center(81.3, -35.5).place('Paris', 48.86, 2.35)...spin(144, 14.4)"`, about 1 MB: fewer frames for a phone, 360 for a smooth turn on a large screen, and th-tool says the size of a file over 1 MB.
 
 | Where | Does `th-tool mcp` work there? |
 |---|---|
