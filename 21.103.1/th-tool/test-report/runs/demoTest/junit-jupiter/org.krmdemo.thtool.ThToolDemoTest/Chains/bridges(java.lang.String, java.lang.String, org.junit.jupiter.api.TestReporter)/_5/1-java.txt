@@ -1,0 +1,1 @@
+CuChain.cableStayed().rise(-12).stays("fan", 10).scene("gorge").svg();     // a sloping deck over a gorge

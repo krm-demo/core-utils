@@ -1,0 +1,4 @@
+double[][] c = {{0, 0, 0}, {1, 0, 0}, {0.5, 0.866, 0}, {0.5, 0.289, 0.816}};
+CuSpace.space().face(c[0], c[1], c[2]).face(c[0], c[1], c[3]).face(c[1], c[2], c[3]).face(c[2], c[0], c[3])
+    .hatch(c[0], c[3], c[1], c[3], 8)      // a hatched face inside: a plane through three corners
+    .view(0.0, 80.0).size(320).svg();

@@ -1,0 +1,14 @@
+<svg id="cu-367318c6" xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 480 480" role="img">
+<style>#cu-367318c6{fill:#000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-opacity:1;stroke-dasharray:none;stroke-linecap:butt;stroke-linejoin:miter;color:#000;opacity:1}#cu-367318c6 *{fill:inherit;fill-opacity:inherit;fill-rule:inherit;stroke:inherit;stroke-width:inherit;stroke-opacity:inherit;stroke-dasharray:inherit;stroke-linecap:inherit;stroke-linejoin:inherit;color:inherit;}#cu-367318c6 .glass{stroke:none}#cu-367318c6 .g0{fill:#cbe3f6;fill-opacity:.22}#cu-367318c6 .g1{fill:#8fbfe6;fill-opacity:.26}#cu-367318c6 .g2{fill:#5b93c4;fill-opacity:.3}#cu-367318c6 .rib{fill:none;stroke:#3f739f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cu-367318c6 .hid{stroke-width:1.4;stroke-opacity:.6;stroke-dasharray:5 5}#cu-367318c6 .hatch{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-opacity:.95}#cu-367318c6 .deep{stroke-width:1;stroke-opacity:.5}#cu-367318c6 .tube{fill:none;stroke:#d1490b;stroke-linecap:round;stroke-linejoin:round}#cu-367318c6 .case{stroke:#fff}#cu-367318c6 .t0{stroke-width:2.8}#cu-367318c6 .t1{stroke-width:3.8}#cu-367318c6 .t2{stroke-width:4.8}#cu-367318c6 .c0{stroke-width:5}#cu-367318c6 .c1{stroke-width:6.2}#cu-367318c6 .c2{stroke-width:7.4}#cu-367318c6 .knot{fill:#fff;stroke:#d1490b;stroke-width:2.2}#cu-367318c6 .dot{fill:#12304a;stroke:#fff;stroke-width:1.5}#cu-367318c6 .pale{fill-opacity:.5}</style>
+<path class="glass g0" d="M161.4 415.8L425 369.7L186.8 307.3Z"/>
+<path class="glass g0" d="M425 369.7L186.8 307.3L257.7 144.2Z"/>
+<path class="rib hid" d="M425 369.7L186.8 307.3"/>
+<path class="hatch" d="M172.1 385.6L406.4 344.7M182.8 355.4L387.8 319.6M193.5 325.3L369.2 294.6M204.2 295.1L350.6 269.5M214.9 264.9L332.1 244.4M225.6 234.7L313.5 219.4M236.3 204.6L294.9 194.3M247 174.4L276.3 169.3"/>
+<path class="glass g2" d="M161.4 415.8L425 369.7L257.7 144.2Z"/>
+<path class="glass g0" d="M186.8 307.3L161.4 415.8L257.7 144.2Z"/>
+<path class="rib" d="M161.4 415.8L425 369.7M425 369.7L257.7 144.2M257.7 144.2L161.4 415.8M186.8 307.3L161.4 415.8M257.7 144.2L186.8 307.3"/>
+<circle class="dot" cx="161.4" cy="415.8" r="5"/>
+<circle class="dot" cx="425" cy="369.7" r="5"/>
+<circle class="dot" cx="257.7" cy="144.2" r="5"/>
+<circle class="dot" cx="186.8" cy="307.3" r="5"/>
+</svg>

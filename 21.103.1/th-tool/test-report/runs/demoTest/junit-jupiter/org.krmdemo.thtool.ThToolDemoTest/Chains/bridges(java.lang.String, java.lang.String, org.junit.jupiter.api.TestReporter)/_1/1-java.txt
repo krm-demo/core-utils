@@ -1,0 +1,1 @@
+CuChain.suspension().sag(11).svg();     // the weight along the deck: a parabola, H = w·d²/(8·sag)

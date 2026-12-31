@@ -1,0 +1,36 @@
+<svg id="cu-0f81a404" xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 480 480" role="img">
+<style>#cu-0f81a404{fill:#000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-opacity:1;stroke-dasharray:none;stroke-linecap:butt;stroke-linejoin:miter;color:#000;opacity:1}#cu-0f81a404 *{fill:inherit;fill-opacity:inherit;fill-rule:inherit;stroke:inherit;stroke-width:inherit;stroke-opacity:inherit;stroke-dasharray:inherit;stroke-linecap:inherit;stroke-linejoin:inherit;color:inherit;}#cu-0f81a404 .glass{stroke:none}#cu-0f81a404 .g0{fill:#cbe3f6;fill-opacity:.22}#cu-0f81a404 .g1{fill:#8fbfe6;fill-opacity:.26}#cu-0f81a404 .g2{fill:#5b93c4;fill-opacity:.3}#cu-0f81a404 .rib{fill:none;stroke:#3f739f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cu-0f81a404 .hid{stroke-width:1.4;stroke-opacity:.6;stroke-dasharray:5 5}#cu-0f81a404 .hatch{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-opacity:.95}#cu-0f81a404 .deep{stroke-width:1;stroke-opacity:.5}#cu-0f81a404 .tube{fill:none;stroke:#d1490b;stroke-linecap:round;stroke-linejoin:round}#cu-0f81a404 .case{stroke:#fff}#cu-0f81a404 .t0{stroke-width:2.8}#cu-0f81a404 .t1{stroke-width:3.8}#cu-0f81a404 .t2{stroke-width:4.8}#cu-0f81a404 .c0{stroke-width:5}#cu-0f81a404 .c1{stroke-width:6.2}#cu-0f81a404 .c2{stroke-width:7.4}#cu-0f81a404 .knot{fill:#fff;stroke:#d1490b;stroke-width:2.2}#cu-0f81a404 .dot{fill:#12304a;stroke:#fff;stroke-width:1.5}#cu-0f81a404 .pale{fill-opacity:.5}</style>
+<path class="glass g0" d="M413.4 384.6L303.1 266.3L303.1 40.3L413.4 158.6Z"/>
+<path class="glass g0" d="M66.6 321.4L66.6 95.4L303.1 40.3L303.1 266.3Z"/>
+<path class="glass g0" d="M176.9 439.7L413.4 384.6L303.1 266.3L66.6 321.4Z"/>
+<path class="rib hid" d="M413.4 384.6L303.1 266.3M303.1 266.3L303.1 40.3M303.1 266.3L66.6 321.4"/>
+<circle class="dot pale" cx="303.1" cy="266.3" r="5"/>
+<path class="tube case c0" d="M303.1 266.3L295 261.7M66.6 321.4L192.1 355.6M303.1 40.3L295.9 139.9M290.7 314.6L295 261.7M290.7 314.6L192.1 355.6M295 261.7L295.9 139.9"/>
+<path class="tube t0" d="M303.1 266.3L295 261.7M66.6 321.4L192.1 355.6M303.1 40.3L295.9 139.9M290.7 314.6L295 261.7M290.7 314.6L192.1 355.6M295 261.7L295.9 139.9"/>
+<path class="tube case c1" d="M176.9 439.7L192.1 355.6M413.4 384.6L290.7 314.6M295.9 139.9L292.4 137.6"/>
+<path class="tube t1" d="M176.9 439.7L192.1 355.6M413.4 384.6L290.7 314.6M295.9 139.9L292.4 137.6"/>
+<path class="tube case c2" d="M240 127L190 138.7M240 127L292.4 137.6M66.6 95.4L190 138.7M176.9 213.7L190 138.7M413.4 158.6L292.4 137.6"/>
+<path class="tube t2" d="M240 127L190 138.7M240 127L292.4 137.6M66.6 95.4L190 138.7M176.9 213.7L190 138.7M413.4 158.6L292.4 137.6"/>
+<circle class="knot" cx="295" cy="261.7" r="3.6"/>
+<circle class="knot" cx="290.7" cy="314.6" r="3.6"/>
+<circle class="knot" cx="192.1" cy="355.6" r="3.6"/>
+<circle class="knot" cx="295.9" cy="139.9" r="3.6"/>
+<circle class="knot" cx="292.4" cy="137.6" r="3.6"/>
+<circle class="knot" cx="190" cy="138.7" r="3.6"/>
+<circle class="dot" cx="303.1" cy="266.3" r="5"/>
+<circle class="dot" cx="66.6" cy="321.4" r="5"/>
+<circle class="dot" cx="413.4" cy="384.6" r="5"/>
+<circle class="dot" cx="240" cy="127" r="5"/>
+<circle class="dot" cx="176.9" cy="439.7" r="5"/>
+<path class="glass g1" d="M176.9 439.7L66.6 321.4L66.6 95.4L176.9 213.7Z"/>
+<path class="glass g2" d="M176.9 439.7L176.9 213.7L413.4 158.6L413.4 384.6Z"/>
+<path class="glass g0" d="M176.9 213.7L413.4 158.6L303.1 40.3L66.6 95.4Z"/>
+<path class="rib" d="M176.9 439.7L66.6 321.4M66.6 321.4L66.6 95.4M66.6 95.4L176.9 213.7M176.9 213.7L176.9 439.7M176.9 213.7L413.4 158.6M413.4 158.6L413.4 384.6M413.4 384.6L176.9 439.7M413.4 158.6L303.1 40.3M303.1 40.3L66.6 95.4"/>
+<circle class="dot" cx="176.9" cy="439.7" r="5"/>
+<circle class="dot" cx="66.6" cy="321.4" r="5"/>
+<circle class="dot" cx="66.6" cy="95.4" r="5"/>
+<circle class="dot" cx="176.9" cy="213.7" r="5"/>
+<circle class="dot" cx="413.4" cy="158.6" r="5"/>
+<circle class="dot" cx="413.4" cy="384.6" r="5"/>
+<circle class="dot" cx="303.1" cy="40.3" r="5"/>
+</svg>
