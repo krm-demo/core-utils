@@ -95,6 +95,32 @@ e^(iπ) + 1 = 0
 `LaTeX.of(...)` takes math mode; `.size(28)` the font size, `.paths(x, y, "middle")` the `<path>`s for an SVG of
 your own, `.html()` an inline SVG, `.katex()` the source for KaTeX. `LaTeX.text("any words")` draws plain text.
 
+## The Earth with your cities
+
+<!-- generated:example:globe -->
+```java
+import org.krmdemo.core.plot.CuGlobe;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+// four cities, seen from the Sun today: the day side in front, the night side seen through the globe
+CuGlobe globe = CuGlobe.globe()
+    .fromSun(java.time.LocalDate.now().toString())   // "2026-12-30", or "2026-12-30T18:00" for that hour (UTC)
+    .transparent(0.4)
+    .place("Paris", 48.86, 2.35)
+    .place("Tokyo", 35.68, 139.69)
+    .place("New York", 40.71, -74.01)
+    .place("Sydney", -33.87, 151.21);
+Path file = Files.createTempDirectory("globe").resolve("cities.svg");
+Files.writeString(file, globe.svg());     // .center(lat, lon) instead of .fromSun: turned to a point
+String turning = globe.spin();            // turns in a loop, CSS only (one day in 14.4 s with .fromSun)
+byte[] png = globe.png();
+```
+<!-- /generated:example:globe -->
+
+`CuGlobe.globeOf(map)` takes the same keys as the JSON of th-tool: `places`, `center`, `fromSun`, `transparent`,
+`style` (`atlas`, `paper`, `ink`), `grid`, `tropics`, `size`.
+
 ## A hanging chain or a bridge
 
 <!-- generated:example:chain -->

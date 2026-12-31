@@ -1,9 +1,11 @@
 ---
 name: th-tool
 description: >-
-  Render LaTeX formulas, function plots (like matplotlib) and colored JSON/YAML as pure SVG with no fonts, and fill
-  Thymeleaf templates (HTML, Markdown, SVG, any text) from JSON, YAML or XML data, with the command-line tool
+  Render LaTeX formulas, function plots (like matplotlib), the Earth as a globe with your cities (turning, or lit
+  by the Sun on a date), a hanging chain or a bridge, 3-D surfaces, and colored JSON/YAML as pure SVG with no fonts,
+  and fill Thymeleaf templates (HTML, Markdown, SVG, any text) from JSON, YAML or XML data, with the command-line tool
   th-tool (krm-demo/core-utils). Use it to draw a formula or a graph of y = f(x) for a README, docs or a web page;
+  to show places on a globe or a chain between two posts;
   to render one template or a whole directory of templates into a static site; to evaluate an expression over
   environment variables or a data file; to diff two JSON/YAML files; or to turn colored terminal output (ANSI) into
   an SVG or HTML picture.
@@ -128,6 +130,23 @@ th-tool --var-file plot=plot.json eval --output parabola.svg 'cu.plotOf(plot).sv
 
 or, as a template `parabola.svg` with the one line `[(${cu.plotOf(plot).svg()})]`:
 `th-tool --var-file plot=plot.json process parabola.svg --output out/parabola.svg`.
+
+## A globe with your cities
+
+Places are `.place(name, latitude, longitude)`. `.fromSun(date)` looks from the Sun, so the side in front has day;
+`.transparent(0.4)` shows the places on the night side through the globe. Today, at 00:00 UTC (`'2026-12-30T18:00'`
+for another hour):
+
+```bash
+th-tool eval --output cities.svg "cu.globe().fromSun(#dates.format(#dates.createNow(), 'yyyy-MM-dd')).transparent(0.4)
+  .place('Paris', 48.86, 2.35).place('Tokyo', 35.68, 139.69).place('New York', 40.71, -74.01)
+  .place('Sydney', -33.87, 151.21).svg()"
+```
+
+`.center(lat, lon)` instead of `.fromSun` turns the globe to a point, and `.spin()` instead of `.svg()` makes it turn
+(CSS only, about 0.7 MB). `cu.chain().span(100).length(130).svg()` draws a hanging chain and `cu.suspension()` a
+bridge ([docs/chain.md](https://github.com/krm-demo/core-utils/blob/main/docs/chain.md)). A chat app without a shell
+gets the same through `th-tool mcp`: `draw_globe` and `draw_chain`.
 
 ## A whole directory
 

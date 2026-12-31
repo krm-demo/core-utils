@@ -2,6 +2,7 @@ package org.krmdemo.examples;
 
 import org.junit.jupiter.api.Test;
 import org.krmdemo.core.plot.CuChain;
+import org.krmdemo.core.plot.CuGlobe;
 import org.krmdemo.core.plot.CuPlot;
 import org.krmdemo.core.plot.LaTeX;
 
@@ -98,5 +99,26 @@ class PicturesExamples extends SkillExample {
             "kind", "chain", "span", 100, "length", 130, "scene", "valley", "cabins", 2)).svg();   // a cable car
         // endregion
         assertThat(List.of(suspension, stayed, fromMap)).allMatch(svg -> svg.startsWith("<svg"));
+    }
+
+    @Test
+    void globe() throws Exception {
+        // region globe
+        // four cities, seen from the Sun today: the day side in front, the night side seen through the globe
+        CuGlobe globe = CuGlobe.globe()
+            .fromSun(java.time.LocalDate.now().toString())   // "2026-12-30", or "2026-12-30T18:00" for that hour (UTC)
+            .transparent(0.4)
+            .place("Paris", 48.86, 2.35)
+            .place("Tokyo", 35.68, 139.69)
+            .place("New York", 40.71, -74.01)
+            .place("Sydney", -33.87, 151.21);
+        Path file = Files.createTempDirectory("globe").resolve("cities.svg");
+        Files.writeString(file, globe.svg());     // .center(lat, lon) instead of .fromSun: turned to a point
+        String turning = globe.spin();            // turns in a loop, CSS only (one day in 14.4 s with .fromSun)
+        byte[] png = globe.png();
+        // endregion
+        assertThat(Files.readString(file)).startsWith("<svg");
+        assertThat(turning).contains("@keyframes");
+        assertThat(png).isNotEmpty();
     }
 }

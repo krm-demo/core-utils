@@ -2,8 +2,9 @@
 name: core-utils
 description: >-
   Write Java code with the library core-utils (Maven io.github.krm-demo:core-utils, Java 21+): math plots of
-  y = f(x) and LaTeX formulas as SVG or PNG with no fonts, a hanging chain (the catenary), a suspension or a
-  cable-stayed bridge as SVG with its readings, colored JSON and YAML dumps for a terminal, HTML or an
+  y = f(x) and LaTeX formulas as SVG or PNG with no fonts, the Earth as a globe with named places (turning, or lit
+  by the Sun on a date), a hanging chain (the catenary), a suspension or a cable-stayed bridge as SVG with its
+  readings, 3-D surfaces, colored JSON and YAML dumps for a terminal, HTML or an
   SVG picture, diffs of two JSON or YAML documents with list items matched by a key, JSON and JSON Lines files,
   Reactor helpers that replay recorded events in time, and small collection and text utilities. Use it to pick the
   right class and its import, and for examples that compile as written.

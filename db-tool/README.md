@@ -118,6 +118,8 @@ db-tool query --url jdbc:sqlite:notes.db --driver-jar sqlite-jdbc-3.55.0.0.jar "
 
 ## Build and run
 
+On a corporate laptop behind an Artifactory: [docs/corporate-laptop.md, "A first look at db-tool"](../docs/corporate-laptop.md#a-first-look-at-db-tool).
+
 ```bash
 ./gradlew :db-tool:installDist
 db-tool/build/install/db-tool/bin/db-tool query --url jdbc:h2:mem: "select 42 as answer"
