@@ -1,4 +1,4 @@
-// The npm package pg-tool (#322): source only. Its tests run against pg-tool and db-tool on the JVM (the launchers of
+// The npm package @krm-demo/pg-tool (#322): source only. Its tests run against pg-tool and db-tool on the JVM (the launchers of
 // :pg-tool:installDist and :db-tool:installDist), with the package installed as a user gets it: npm pack, then npm
 // install of the tarball into build/npm-test (no dependencies, no registry). Nothing is published from here (#323).
 //
@@ -8,7 +8,7 @@ plugins {
     base
 }
 
-description = "pg-tool from Node.js: the npm package pg-tool, tested against pg-tool on the JVM"
+description = "pg-tool from Node.js: the npm package @krm-demo/pg-tool, tested against pg-tool on the JVM"
 
 val windows = System.getProperty("os.name").lowercase().startsWith("windows")
 val node = providers.gradleProperty("cu.node.cmd").getOrElse("node")
@@ -59,7 +59,7 @@ val nodeInstall = tasks.register<Exec>("nodeInstall") {
     dependsOn(nodePack)
     inputs.files(nodePack)
     outputs.dir(prefix)
-    val tarball = layout.buildDirectory.file("npm/pg-tool-$npmVersion.tgz")
+    val tarball = layout.buildDirectory.file("npm/krm-demo-pg-tool-$npmVersion.tgz")
     val dir = prefix.get().asFile
     doFirst {
         dir.deleteRecursively()

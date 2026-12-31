@@ -1,7 +1,7 @@
 // pg-tool from Node.js (#322): SQL on PostgreSQL and the databases that speak its protocol. A thin layer over the
 // command pg-tool, which does the work:
 //
-//   import * as pg from "pg-tool";
+//   import * as pg from "@krm-demo/pg-tool";
 //   const rows = pg.query("select datname from pg_database", { url: "jdbc:postgresql://localhost:5432/app",
 //                         user: "app", password: process.env.APP_PASSWORD });      // [{ datname: "app" }, ...]
 //   pg.save("select * from pg_stat_activity", "activity.html", { url });           // .svg .png .gif .json .yaml .txt

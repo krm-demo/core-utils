@@ -1,5 +1,5 @@
 {
-  "name": "pg-tool",
+  "name": "@krm-demo/pg-tool",
   "version": "0.0.0-dev",
   "description": "pg-tool from Node.js: SQL on PostgreSQL and compatible databases, rows as objects, results as HTML and SVG",
   "keywords": ["postgresql", "sql", "cli", "svg", "html"],

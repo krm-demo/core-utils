@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
 const prefix = process.env.PG_TOOL_NODE_PREFIX;
-const pg = await import(pathToFileURL(path.join(prefix, "node_modules", "pg-tool", "lib", "index.js")).href);
+const pg = await import(pathToFileURL(path.join(prefix, "node_modules", "@krm-demo", "pg-tool", "lib", "index.js")).href);
 const H2 = "jdbc:h2:mem:";
 const PG_TOOL = process.env.PG_TOOL_BIN;
 

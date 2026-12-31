@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npx pg-tool ARGS: pg-tool ARGS, with its output and exit code
+// npx @krm-demo/pg-tool ARGS: pg-tool ARGS, with its output and exit code
 import { spawnSync } from "node:child_process";
 import { findBinary, PgToolError } from "../lib/index.js";
 
