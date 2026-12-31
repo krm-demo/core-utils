@@ -24,6 +24,10 @@ A UI is an idea for later ([#302](https://github.com/krm-demo/core-utils/issues/
 
 ![db-tool connects to PostgreSQL and lists the statements it ran most](examples/pg-stat-statements/demo.svg)
 
+The demo as a page: [main/db-tool/demo](https://krm-demo.github.io/core-utils/main/db-tool/demo/index.html); one query
+on H2 in every output (table, JSON, YAML, HTML, SVG, PNG, GIF), each next to its command, is among the
+[demo tests](https://krm-demo.github.io/core-utils/main/db-tool/tests/index.html#demo).
+
 The demo above, and how to reach a database on a cloud VM through SSH: [examples/pg-stat-statements](examples/pg-stat-statements/README.md).
 
 ## `db-tool query`
