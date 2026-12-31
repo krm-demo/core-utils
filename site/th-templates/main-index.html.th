@@ -190,6 +190,11 @@
         <p>A few SVGs in boxes you resize, with the live size, the breakpoints that match and why (<code>@media</code>, <code>@container</code>, <code>viewBox</code>).</p>
         <div class="links"><a href="viewport/">open</a><a th:href="${repo + '/tree/main/examples/th-tool/viewport'}">sources</a></div>
       </div>
+      <div class="card demo" th:if="${files.exists(page.site + '/db-tool/demo/index.html')}">
+        <h3><a href="db-tool/demo/index.html">db-tool</a></h3>
+        <p>SQL on any JDBC database: a recorded session with a PostgreSQL, the result as a sortable HTML page, an animated SVG and a GIF; one query in every output among its demo tests.</p>
+        <div class="links"><a href="db-tool/demo/index.html">open</a><a href="db-tool/tests/index.html#demo">demo tests</a><a th:href="${repo + '/tree/main/db-tool'}">sources</a></div>
+      </div>
       <div class="card demo" th:if="${files.exists(page.site + '/record/git-log.html')}">
         <h3><a href="record/gradle-build.html">th-tool record</a></h3>
         <p>Pipes recorded and played back as the terminal showed them, in the window of macOS, Windows or a Linux web console.</p>
