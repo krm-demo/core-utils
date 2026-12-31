@@ -81,4 +81,16 @@ class HtmlTableTest {
         assertThat(page).doesNotContain("name=\"sort\"", "▲").contains("<tbody>\n",
             "6000 rows, more were cut off by the limit, 9 ms; too many rows to sort on the page", "<label for=\"f3-1\">open</label>");
     }
+
+    /** SQL NULL inside an array shows like a NULL cell (#340); JSON keeps {@code null} */
+    @Test
+    void nullInsideArray() {
+        assertThat(ConsoleTable.text(Arrays.asList("x", null))).isEqualTo("[x, NULL]");
+        assertThat(ConsoleTable.text(Arrays.asList(List.of(1), Arrays.asList(null, 2)))).isEqualTo("[[1], [NULL, 2]]");
+        assertThat(ConsoleTable.text(List.of())).isEqualTo("[]");
+        List<List<Object>> rows = new ArrayList<>();
+        rows.add(Arrays.asList(1, "Ann", LocalDate.of(2026, 12, 1), Arrays.asList("a", null)));
+        String page = HtmlTable.page(new QueryResult(COLUMNS, rows, false, 1), "arrays");
+        assertThat(page).contains("<td>[a, NULL]</td>").doesNotContain("[a, null]");
+    }
 }

@@ -151,7 +151,7 @@ public final class HtmlTable {
             for (int c = 0; c < row.size(); c++) {
                 Object v = row.get(c);
                 String cls = v == null ? "null" : v instanceof Number ? "num" : v instanceof TemporalAccessor ? "time" : "";
-                sb.append(cls.isEmpty() ? "<td>" : "<td class=\"" + cls + "\">").append(escape(v == null ? "NULL" : v.toString())).append("</td>");
+                sb.append(cls.isEmpty() ? "<td>" : "<td class=\"" + cls + "\">").append(escape(ConsoleTable.display(v))).append("</td>");
             }
             sb.append("</tr>\n");
         }
