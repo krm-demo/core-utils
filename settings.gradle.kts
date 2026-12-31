@@ -87,6 +87,7 @@ include(
     "core-utils-index",    // @CU + annotation processor: the utility classes behind the template variable "cu"
     "th-tool",             // command-line tool built on core-utils and Thymeleaf
     "db-tool",             // runs SQL on any JDBC database, shows the result as a table, HTML and SVG (#301)
+    "pg-tool",             // db-tool with the PostgreSQL driver alone, for a native binary (#322)
 )
 // only in CI (and so in the releases) by default; -Pcu.plugins=true adds them locally, -Pcu.plugins=false leaves them out
 val onCi = providers.environmentVariable("CI").getOrElse("") == "true"
@@ -98,11 +99,14 @@ if (providers.gradleProperty("cu.plugins").getOrElse(onCi.toString()) != "false"
         "cu-reports-maven-plugin",  // the same in any Maven build (goals cu-reports:tests, cu-reports:coverage)
     )
 }
-// th-tool from Python (source only, tested on the JVM; pypi-native publishes it): like the plugins, only in CI by default
+// th-tool (and pg-tool, #322) from Python (source only, tested on the JVM; pypi-native publishes th-tool): like the plugins,
+// only in CI by default
 if (providers.gradleProperty("cu.python").getOrElse(onCi.toString()) != "false") {
     include("th-tool-python")
+    include("pg-tool-python")
 }
-// th-tool from Node.js (source only, tested on the JVM; npm-native publishes it): the same, only in CI by default
+// th-tool (and pg-tool) from Node.js (source only, tested on the JVM; npm-native publishes th-tool): only in CI by default
 if (providers.gradleProperty("cu.node").getOrElse(onCi.toString()) != "false") {
     include("th-tool-node")
+    include("pg-tool-node")
 }

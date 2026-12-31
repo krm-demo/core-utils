@@ -1,0 +1,25 @@
+{
+  "name": "pg-tool",
+  "version": "0.0.0-dev",
+  "description": "pg-tool from Node.js: SQL on PostgreSQL and compatible databases, rows as objects, results as HTML and SVG",
+  "keywords": ["postgresql", "sql", "cli", "svg", "html"],
+  "homepage": "https://github.com/krm-demo/core-utils/tree/main/pg-tool-node",
+  "bugs": "https://github.com/krm-demo/core-utils/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krm-demo/core-utils.git",
+    "directory": "pg-tool-node"
+  },
+  "license": "Apache-2.0",
+  "author": "krm-demo",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "bin": { "pg-tool": "bin/pg-tool.js" },
+  "files": ["lib/", "bin/"],
+  "engines": { "node": ">=18" }
+}
