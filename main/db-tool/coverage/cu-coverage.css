@@ -207,8 +207,10 @@ main:has([id="p-org/krmdemo/dbtool"]:target) [id="v-org/krmdemo/dbtool"] { displ
 /* the row of the open file */
 main:has([id="f-org/krmdemo/dbtool/ConsoleTable.java"]:target, [id="f-org/krmdemo/dbtool/ConsoleTable.java"] :target) [id="t-org/krmdemo/dbtool/ConsoleTable.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/dbtool/DbTool.java"]:target, [id="f-org/krmdemo/dbtool/DbTool.java"] :target) [id="t-org/krmdemo/dbtool/DbTool.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/dbtool/Drivers.java"]:target, [id="f-org/krmdemo/dbtool/Drivers.java"] :target) [id="t-org/krmdemo/dbtool/Drivers.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/dbtool/Errors.java"]:target, [id="f-org/krmdemo/dbtool/Errors.java"] :target) [id="t-org/krmdemo/dbtool/Errors.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/dbtool/HtmlTable.java"]:target, [id="f-org/krmdemo/dbtool/HtmlTable.java"] :target) [id="t-org/krmdemo/dbtool/HtmlTable.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/dbtool/QueryCommand.java"]:target, [id="f-org/krmdemo/dbtool/QueryCommand.java"] :target) [id="t-org/krmdemo/dbtool/QueryCommand.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/dbtool/QueryResult.java"]:target, [id="f-org/krmdemo/dbtool/QueryResult.java"] :target) [id="t-org/krmdemo/dbtool/QueryResult.java"] > summary { background: var(--sel); }
 main:has([id="f-org/krmdemo/dbtool/QueryRunner.java"]:target, [id="f-org/krmdemo/dbtool/QueryRunner.java"] :target) [id="t-org/krmdemo/dbtool/QueryRunner.java"] > summary { background: var(--sel); }
+main:has([id="f-org/krmdemo/dbtool/SvgTable.java"]:target, [id="f-org/krmdemo/dbtool/SvgTable.java"] :target) [id="t-org/krmdemo/dbtool/SvgTable.java"] > summary { background: var(--sel); }
