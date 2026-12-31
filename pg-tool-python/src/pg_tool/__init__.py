@@ -27,7 +27,7 @@ from importlib.metadata import PackageNotFoundError, version as _version
 from typing import Any, Dict, List, Optional, Sequence, Union
 
 try:
-    __version__ = _version("pg-tool")
+    __version__ = _version("krm-demo-pg-tool")  # the name on PyPI (#350); the command and the import stay pg-tool
 except PackageNotFoundError:  # run from the sources, not installed
     __version__ = "0+unknown"
 
