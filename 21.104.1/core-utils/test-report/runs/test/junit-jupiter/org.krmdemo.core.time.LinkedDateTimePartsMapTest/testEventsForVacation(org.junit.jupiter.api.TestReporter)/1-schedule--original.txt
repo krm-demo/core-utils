@@ -1,0 +1,10 @@
+|  1) 2024-10-15 (Tue) 17:40 | book a hotel
+|  2) 2024-10-15 (Tue) 19:30 | book a flight
+|  3) 2024-12-20 (Fri) 18:00 | vacation begin
+|  4) 2024-12-21 (Sat) 10:25 | take off
+|  5) 2024-12-26 (Thu) 00:00 | celebrating X-Mass
+|  6) 2024-12-31 (Tue) 21:40 | start celebrating New Year
+|  7) 2025-01-01 (Wed) 00:00 | Happy New Year !!!
+|  8) 2025-01-01 (Wed) 06:25 | finish celebrating New Year
+|  9) 2025-01-07 (Tue) 11:45 | take off home
+| 10) 2025-01-08 (Wed) 09:00 | vacation end

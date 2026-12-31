@@ -1,0 +1,2 @@
+cu.chainOf(A suspension bridge: ends 100 apart, level, length 103.1, sag 11, a = 113.6)
+{kind=suspension, sag=11}

@@ -1,0 +1,2 @@
+CuGlobe.globe().center(10, -40).tilt(23.4).transparent(0.75).tropics()
+    .rollingTube().zeroMeridian("circle", "dashed", 0.08).spin(72, 12);     // with the meridian of 180 degrees
