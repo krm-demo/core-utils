@@ -22,7 +22,7 @@ loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
 </noscript>
-<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="https://krm-demo.github.io/core-utils/main/index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils JavaDoc</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/core-utils/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/core-utils/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/core-utils/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/d452499accf0d8283ee37336ae5ec62bd12efde7">21.102-SNAPSHOT &middot; sources at d452499accf0</a></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../../../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><a href="../../../../../core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a><a href="../../../../../core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a><span aria-current="page">JavaDoc</span><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
+<header role="banner"><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="https://krm-demo.github.io/core-utils/main/index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="../../../../index.html">core-utils JavaDoc</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/core-utils/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/core-utils/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/core-utils/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav><a class="krm-aside" href="https://github.com/krm-demo/core-utils/tree/81220002856334462bb6e391de8a7e2251254ea4">21.102-SNAPSHOT &middot; sources at 812200028563</a></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../../../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><a href="../../../../../core-utils/tests/index.html" title="the tests of core-utils, main">Tests</a><a href="../../../../../core-utils/coverage/index.html" title="the coverage of core-utils by its tests, main">Coverage</a><span aria-current="page">JavaDoc</span><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
 <nav role="navigation">
 <!-- ========= START OF TOP NAVBAR ======= -->
 <div class="top-nav" id="navbar-top">
@@ -72,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#center(double,double)" tabindex="0">center(double, double)</a></li>
 <li><a href="#tilt(double)" tabindex="0">tilt(double)</a></li>
 <li><a href="#fromSun(java.lang.String)" tabindex="0">fromSun(String)</a></li>
+<li><a href="#fromOrbit(java.lang.String)" tabindex="0">fromOrbit(String)</a></li>
 <li><a href="#rollingTube()" tabindex="0">rollingTube()</a></li>
 <li><a href="#axis()" tabindex="0">axis()</a></li>
 <li><a href="#zeroMeridian()" tabindex="0">zeroMeridian()</a></li>
@@ -142,7 +143,7 @@ in an <code>&lt;img&gt;</code> and in a GitHub README, and stands still with <co
 <p>
 The land is the 1:110m land of <a href="https://www.naturalearthdata.com">Natural Earth</a> (public domain): no
 countries and no borders.
-<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/d452499accf0d8283ee37336ae5ec62bd12efde7/core-utils/src/main/java/org/krmdemo/core/plot/CuGlobe.java#L54" title="core-utils/src/main/java/org/krmdemo/core/plot/CuGlobe.java on GitHub (d452499accf0d8283ee37336ae5ec62bd12efde7)">CuGlobe.java:54</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ [1] date = &quot;2027-03-20&quot;, latitude = &quot;-0.1&quot;, longitude = &quot;1.9&quot;, ✅ [2] date = &quot;2027-06-21&quot;, latitude = &quot;23.4&quot;, longitude = &quot;0.4&quot;, ✅ [3] date = &quot;2027-09-23&quot;, latitude = &quot;-0.1&quot;, longitude = &quot;-1.9&quot;, ✅ [4] date = &quot;2027-12-22&quot;, latitude = &quot;-23.4&quot;, longitude = &quot;-0.4&quot;, ✅ [5] date = &quot;2026-11-03&quot;, latitude = &quot;-15.2&quot;, longitude = &quot;-4.1&quot;, ✅ [6] date = &quot;2027-02-11&quot;, latitude = &quot;-14.0&quot;, longitude = &quot;3.5&quot;, ✅ simplerCoastsMakeASmallerFile(), ✅ theCenterIsInTheMiddleAndNorthIsUp(), ✅ theNetworkOfThePlaces(), ✅ landAndSeaFromEverywhere(), ✅ [1] from = &quot;20&quot;, to = &quot;100&quot;, before = &quot;0&quot;, after = &quot;1&quot;, ✅ [2] from = &quot;-20&quot;, to = &quot;-100&quot;, before = &quot;1&quot;, after = &quot;0&quot;, ✅ [3] from = &quot;-60&quot;, to = &quot;60&quot;, before = &quot;1&quot;, after = &quot;1&quot;, ✅ theFirstFrameIsThePicture(), ✅ theFarSideOnlyThroughGlass(), ✅ [1] style = &quot;atlas&quot;, ✅ [2] style = &quot;paper&quot;, ✅ [3] style = &quot;ink&quot;, ✅ fromJson(), ✅ wrongSettings(), ✅ theZeroMeridian(), ✅ aNameNeverCoversAnother(), ✅ aDayWithAClock(), ✅ theShaftsAsDenseAsYouLike(), ✅ theZeroMeridianFromJson(), ✅ theAxisGoesThroughTheGlobe(), ✅ theGridAndTheCirclesOfTheSun(), ✅ theMeridiansAreDrawnOnce(), ✅ [1] from = &quot;-40&quot;, to = &quot;40&quot;, inFront = &quot;true&quot;, ✅ [2] from = &quot;-10&quot;, to = &quot;150&quot;, inFront = &quot;true&quot;, ✅ [3] from = &quot;140&quot;, to = &quot;-140&quot;, inFront = &quot;false&quot;, ✅ [4] from = &quot;-100&quot;, to = &quot;110&quot;, inFront = &quot;false&quot;, ✅ aSmallerPictureIsASmallerFile(), ✅ theAxisShowsTheSeason(), ✅ aTunnelOnlyThroughGlass(), ✅ theAxisLeansToTheRight(), ✅ spinTurnsByCssAlone(), ✅ [1] size = &quot;720&quot;, level = &quot;detailed&quot;, ✅ [2] size = &quot;480&quot;, level = &quot;full&quot;, ✅ [3] size = &quot;200&quot;, level = &quot;full&quot;, ✅ [4] size = &quot;199&quot;, level = &quot;mini&quot;, ✅ [5] size = &quot;96&quot;, level = &quot;mini&quot;, ✅ [6] size = &quot;95&quot;, level = &quot;icon&quot;, ✅ [7] size = &quot;16&quot;, level = &quot;icon&quot;, ✅ theShadowOfATunnelOnTheSurface(), ✅ theNameSaysWhere(), ✅ theTubeRolls(), ✅ responsiveHasEveryLevel(), ✅ placesAndTunnelsFromJson(), ✅ aTurningGlobeOfAnySize()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.plot.CuGlobeTest">CuGlobeTest</a>: 50 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/d452499accf0d8283ee37336ae5ec62bd12efde7/core-utils/src/test/java/org/krmdemo/core/plot/CuGlobeTest.java">source</a></span></p></div>
+<p>Source: <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/81220002856334462bb6e391de8a7e2251254ea4/core-utils/src/main/java/org/krmdemo/core/plot/CuGlobe.java#L54" title="core-utils/src/main/java/org/krmdemo/core/plot/CuGlobe.java on GitHub (81220002856334462bb6e391de8a7e2251254ea4)">CuGlobe.java:54</a> &middot; tests: <span class="cu-tested cu-tested-passed" title="✅ [1] date = &quot;2027-03-20&quot;, latitude = &quot;-0.1&quot;, longitude = &quot;1.9&quot;, ✅ [2] date = &quot;2027-06-21&quot;, latitude = &quot;23.4&quot;, longitude = &quot;0.4&quot;, ✅ [3] date = &quot;2027-09-23&quot;, latitude = &quot;-0.1&quot;, longitude = &quot;-1.9&quot;, ✅ [4] date = &quot;2027-12-22&quot;, latitude = &quot;-23.4&quot;, longitude = &quot;-0.4&quot;, ✅ [5] date = &quot;2026-11-03&quot;, latitude = &quot;-15.2&quot;, longitude = &quot;-4.1&quot;, ✅ [6] date = &quot;2027-02-11&quot;, latitude = &quot;-14.0&quot;, longitude = &quot;3.5&quot;, ✅ simplerCoastsMakeASmallerFile(), ✅ theCenterIsInTheMiddleAndNorthIsUp(), ✅ theNetworkOfThePlaces(), ✅ landAndSeaFromEverywhere(), ✅ [1] from = &quot;20&quot;, to = &quot;100&quot;, before = &quot;0&quot;, after = &quot;1&quot;, ✅ [2] from = &quot;-20&quot;, to = &quot;-100&quot;, before = &quot;1&quot;, after = &quot;0&quot;, ✅ [3] from = &quot;-60&quot;, to = &quot;60&quot;, before = &quot;1&quot;, after = &quot;1&quot;, ✅ theFirstFrameIsThePicture(), ✅ theFarSideOnlyThroughGlass(), ✅ [1] style = &quot;atlas&quot;, ✅ [2] style = &quot;paper&quot;, ✅ [3] style = &quot;ink&quot;, ✅ fromJson(), ✅ wrongSettings(), ✅ [1] date = &quot;2027-03-20&quot;, latitude = &quot;-0.1&quot;, longitude = &quot;1.9&quot;, ✅ [2] date = &quot;2027-06-21&quot;, latitude = &quot;23.4&quot;, longitude = &quot;0.4&quot;, ✅ [3] date = &quot;2027-09-23&quot;, latitude = &quot;-0.1&quot;, longitude = &quot;-1.9&quot;, ✅ [4] date = &quot;2027-12-22&quot;, latitude = &quot;-23.4&quot;, longitude = &quot;-0.4&quot;, ✅ [5] date = &quot;2026-11-03&quot;, latitude = &quot;-15.2&quot;, longitude = &quot;-4.1&quot;, ✅ [6] date = &quot;2027-02-11&quot;, latitude = &quot;-14.0&quot;, longitude = &quot;3.5&quot;, ✅ theZeroMeridian(), ✅ aNameNeverCoversAnother(), ✅ aDayWithAClock(), ✅ theShaftsAsDenseAsYouLike(), ✅ theZeroMeridianFromJson(), ✅ fromTheOrbitTheAxisShowsTheSeason(), ✅ theAxisGoesThroughTheGlobe(), ✅ theGridAndTheCirclesOfTheSun(), ✅ theMeridiansAreDrawnOnce(), ✅ [1] from = &quot;-40&quot;, to = &quot;40&quot;, inFront = &quot;true&quot;, ✅ [2] from = &quot;-10&quot;, to = &quot;150&quot;, inFront = &quot;true&quot;, ✅ [3] from = &quot;140&quot;, to = &quot;-140&quot;, inFront = &quot;false&quot;, ✅ [4] from = &quot;-100&quot;, to = &quot;110&quot;, inFront = &quot;false&quot;, ✅ aSmallerPictureIsASmallerFile(), ✅ theAxisShowsTheSeason(), ✅ aTunnelOnlyThroughGlass(), ✅ theAxisLeansToTheRight(), ✅ spinTurnsByCssAlone(), ✅ [1] size = &quot;720&quot;, level = &quot;detailed&quot;, ✅ [2] size = &quot;480&quot;, level = &quot;full&quot;, ✅ [3] size = &quot;200&quot;, level = &quot;full&quot;, ✅ [4] size = &quot;199&quot;, level = &quot;mini&quot;, ✅ [5] size = &quot;96&quot;, level = &quot;mini&quot;, ✅ [6] size = &quot;95&quot;, level = &quot;icon&quot;, ✅ [7] size = &quot;16&quot;, level = &quot;icon&quot;, ✅ theShadowOfATunnelOnTheSurface(), ✅ theNameSaysWhere(), ✅ theTubeRolls(), ✅ responsiveHasEveryLevel(), ✅ placesAndTunnelsFromJson(), ✅ aTurningGlobeOfAnySize()">✅ <a href="../../../../test-report/index.html#c-org.krmdemo.core.plot.CuGlobeTest">CuGlobeTest</a>: 57 passed <a class="cu-src" href="https://github.com/krm-demo/core-utils/blob/81220002856334462bb6e391de8a7e2251254ea4/core-utils/src/test/java/org/krmdemo/core/plot/CuGlobeTest.java">source</a></span></p></div>
 </div>
 </section>
 <section class="summary">
@@ -205,117 +206,125 @@ countries and no borders.
 <div class="block">The focal length of the lens.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fromSun(java.lang.String)" class="member-name-link">fromSun</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;date)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fromOrbit(java.lang.String)" class="member-name-link">fromOrbit</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;date)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Looks at the Earth on a day of a year from its orbit around the Sun, as a passer-by sees it: <b>the eye is on the
+orbit ahead of the Earth (where the Earth will be in a few hours), looks back at it, and the north of the ecliptic is up.</b>
+So the Sun is to the right and lights the globe from the side: the right half has day, the left half night, and the
+terminator between them is a straight line from top to bottom.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#fromSun(java.lang.String)" class="member-name-link">fromSun</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;date)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Looks at the Earth from the Sun on a day of a year: the eye is on the line between their centers, the north of the
 ecliptic is up.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#globe()" class="member-name-link">globe</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#globeOf(java.util.Map)" class="member-name-link">globeOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>?&gt;&nbsp;spec)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#globe()" class="member-name-link">globe</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#globeOf(java.util.Map)" class="member-name-link">globeOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>?&gt;&nbsp;spec)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">A globe from a description, as a JSON file gives it; every key may be left out:</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#grid(int)" class="member-name-link">grid</a><wbr>(int&nbsp;degrees)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#grid(int,double)" class="member-name-link">grid</a><wbr>(int&nbsp;degrees,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#grid(int)" class="member-name-link">grid</a><wbr>(int&nbsp;degrees)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#grid(int,double)" class="member-name-link">grid</a><wbr>(int&nbsp;degrees,
  double&nbsp;strength)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block"><a href="#grid(int)"><code>grid(int)</code></a> with lines that are easier or harder to see.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#network()" class="member-name-link">network</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#network()" class="member-name-link">network</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Joins all the places added so far by the shortest network of straight tunnels, from 2 to 10 of them:
 <a href="../math/CuSteiner.html#tunnels(java.util.Collection)"><code>CuSteiner.tunnels(java.util.Collection)</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#place(java.lang.String,double,double)" class="member-name-link">place</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#place(java.lang.String,double,double)" class="member-name-link">place</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  double&nbsp;latitude,
  double&nbsp;longitude)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A dot on the surface with its name beside it (from 200 pixels; smaller globes have only the dot).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>byte[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#png()" class="member-name-link">png</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#responsive()" class="member-name-link">responsive</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>byte[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#png()" class="member-name-link">png</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#responsive()" class="member-name-link">responsive</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">One file for every size.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rollingTube()" class="member-name-link">rollingTube</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rollingTube()" class="member-name-link">rollingTube</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shows the axis of the Earth: a thin tube through the globe that comes out of a hole at each pole and turns with it.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shadows()" class="member-name-link">shadows</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shadows()" class="member-name-link">shadows</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shows how deep the tunnels are: a light in the center of the Earth, the shadow of every tunnel on the surface, and
 shafts from the tunnel straight up to its shadow, one every 3 degrees.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shadows(double)" class="member-name-link">shadows</a><wbr>(double&nbsp;degrees)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shadows(double)" class="member-name-link">shadows</a><wbr>(double&nbsp;degrees)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block"><a href="#shadows()"><code>shadows()</code></a> with shafts as dense as you like.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#size(int)" class="member-name-link">size</a><wbr>(int&nbsp;pixels)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#size(int)" class="member-name-link">size</a><wbr>(int&nbsp;pixels)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#spin()" class="member-name-link">spin</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#spin()" class="member-name-link">spin</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#spin(int,double)" class="member-name-link">spin</a><wbr>(int&nbsp;frames,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#spin(int,double)" class="member-name-link">spin</a><wbr>(int&nbsp;frames,
  double&nbsp;seconds)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The globe turns as the Earth does, to the east; the first frame has <a href="#center(double,double)"><code>center(double, double)</code></a> in the middle.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#style(java.lang.String)" class="member-name-link">style</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;style)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#style(java.lang.String)" class="member-name-link">style</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;style)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tilt(double)" class="member-name-link">tilt</a><wbr>(double&nbsp;degrees)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Leans the axis of the Earth to the right, like that of a globe on a desk.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#transparent(double)" class="member-name-link">transparent</a><wbr>(double&nbsp;transparency)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#svg()" class="member-name-link">svg</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tropics()" class="member-name-link">tropics</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tilt(double)" class="member-name-link">tilt</a><wbr>(double&nbsp;degrees)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Leans the axis of the Earth to the right, like that of a globe on a desk.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#transparent(double)" class="member-name-link">transparent</a><wbr>(double&nbsp;transparency)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tropics()" class="member-name-link">tropics</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shows the five circles that the Sun draws on the Earth: the equator, and dashed, the two tropics (23.4 degrees) and the two
 polar circles (66.6 degrees).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tunnel(double%5B%5D,double%5B%5D)" class="member-name-link">tunnel</a><wbr>(double[]&nbsp;from,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tunnel(double%5B%5D,double%5B%5D)" class="member-name-link">tunnel</a><wbr>(double[]&nbsp;from,
  double[]&nbsp;to)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A straight line inside the Earth.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#zeroMeridian()" class="member-name-link">zeroMeridian</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#zeroMeridian()" class="member-name-link">zeroMeridian</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shows the zero meridian, the one of Greenwich: a dashed half of a circle from pole to pole, and its plane, hardly
 painted, down to the axis.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#zeroMeridian(java.lang.String,java.lang.String,double)" class="member-name-link">zeroMeridian</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;shape,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#zeroMeridian(java.lang.String,java.lang.String,double)" class="member-name-link">zeroMeridian</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;shape,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;line,
  double&nbsp;fill)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shows the zero meridian the way you like.</div>
 </div>
 </div>
@@ -374,7 +383,7 @@ painted, down to the axis.</div>
 <section class="detail" id="globe()">
 <h3>globe</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-152">globe</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-154">globe</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>a globe with Europe and Africa in front, 480 pixels wide, a grid line every 15 degrees</dd>
@@ -386,7 +395,7 @@ painted, down to the axis.</div>
 <section class="detail" id="globeOf(java.util.Map)">
 <h3>globeOf</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-173">globeOf</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>?&gt;&nbsp;spec)</span></div>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-175">globeOf</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>?&gt;&nbsp;spec)</span></div>
 <div class="block">A globe from a description, as a JSON file gives it; every key may be left out:
 <pre>
 {"center": [25, 15], "tilt": 23.4, "grid": 15, "transparent": 0.4, "style": "paper", "size": 480, "responsive": true,
@@ -394,7 +403,7 @@ painted, down to the axis.</div>
  "tunnels": [[[51.5, -0.1, 0], [-33.9, 151.2, 0]]]}
 </pre>
 <code>"gridStrength": 2</code> is that of <a href="#grid(int,double)"><code>grid(int, double)</code></a>, <code>"tropics": true</code> is <a href="#tropics()"><code>tropics()</code></a>,
-<code>"fromSun": "2027-06-21"</code> is <a href="#fromSun(java.lang.String)"><code>fromSun(String)</code></a>, <code>"rollingTube": true</code> is <a href="#rollingTube()"><code>rollingTube()</code></a> (and so is <code>"axis": true</code>), <code>"focal": 2</code>
+<code>"fromSun": "2027-06-21"</code> is <a href="#fromSun(java.lang.String)"><code>fromSun(String)</code></a>, <code>"fromOrbit": "2027-06-21"</code> is <a href="#fromOrbit(java.lang.String)"><code>fromOrbit(String)</code></a>, <code>"rollingTube": true</code> is <a href="#rollingTube()"><code>rollingTube()</code></a> (and so is <code>"axis": true</code>), <code>"focal": 2</code>
 is <a href="#focal(double)"><code>focal(double)</code></a>. <code>"zeroMeridian": true</code> is <a href="#zeroMeridian()"><code>zeroMeridian()</code></a>, and
 <code>"zeroMeridian": {"shape": "circle", "line": "solid", "fill": 0.1}</code> is <a href="#zeroMeridian(java.lang.String,java.lang.String,double)"><code>zeroMeridian(String, String, double)</code></a>,
 where every key may be left out. <code>"network": true</code> is <a href="#network()"><code>network()</code></a>, <code>"shadows": true</code> is <a href="#shadows()"><code>shadows()</code></a>, <code>"shadows": 5</code> a shaft every 5 degrees,
@@ -412,7 +421,7 @@ and <code>"coast": 2</code> is <a href="#coast(double)"><code>coast(double)</cod
 <section class="detail" id="center(double,double)">
 <h3>center</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-297">center</a></span><wbr><span class="parameters">(double&nbsp;latitude,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-307">center</a></span><wbr><span class="parameters">(double&nbsp;latitude,
  double&nbsp;longitude)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -428,7 +437,7 @@ and <code>"coast": 2</code> is <a href="#coast(double)"><code>coast(double)</cod
 <section class="detail" id="tilt(double)">
 <h3>tilt</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-314">tilt</a></span><wbr><span class="parameters">(double&nbsp;degrees)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-324">tilt</a></span><wbr><span class="parameters">(double&nbsp;degrees)</span></div>
 <div class="block">Leans the axis of the Earth to the right, like that of a globe on a desk. With <code>center(0, ...)</code> and
 <code>tilt(23.4)</code> the eye is in the plane of the ecliptic, the plane of the Earth's way around the Sun.</div>
 <dl class="notes">
@@ -444,7 +453,7 @@ and <code>"coast": 2</code> is <a href="#coast(double)"><code>coast(double)</cod
 <section class="detail" id="fromSun(java.lang.String)">
 <h3>fromSun</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-335">fromSun</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;date)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-345">fromSun</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;date)</span></div>
 <div class="block">Looks at the Earth from the Sun on a day of a year: the eye is on the line between their centers, the north of the
 ecliptic is up. So the whole side in front has day, and the axis shows the season: in June the north pole is turned to
 us, in December the south pole, and at an equinox the axis leans to the right (March) or to the left (September). The date and
@@ -463,10 +472,35 @@ The place of the Sun is that of the noon of the day, to about 0.01 degree for th
 </section>
 </li>
 <li>
+<section class="detail" id="fromOrbit(java.lang.String)">
+<h3>fromOrbit</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-365">fromOrbit</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;date)</span></div>
+<div class="block">Looks at the Earth on a day of a year from its orbit around the Sun, as a passer-by sees it: <b>the eye is on the
+orbit ahead of the Earth (where the Earth will be in a few hours), looks back at it, and the north of the ecliptic is up.</b>
+So the Sun is to the right and lights the globe from the side: the right half has day, the left half night, and the
+terminator between them is a straight line from top to bottom. The axis leans as the season says: in June the north pole
+leans to the right, toward the Sun, in December to the left, at the March equinox away from the eye and in September toward it,
+by 23.4 degrees. One turn of <a href="#spin(int,double)"><code>spin(int, double)</code></a> is one day: the Earth turns under the Sun and the terminator stays.
+It sets <a href="#center(double,double)"><code>center(double, double)</code></a> and <a href="#tilt(double)"><code>tilt(double)</code></a>; without a date (no <code>fromOrbit</code>, no
+<a href="#fromSun(java.lang.String)"><code>fromSun(String)</code></a>) the axis is upright.
+<p>
+The place of the Sun is that of the noon of the day, to about 0.01 degree for the years 1950 to 2050.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>date</code> - a day, <code>2027-06-21</code>, or a day and the time of the first frame, <code>2027-06-21T06:00</code>; without it
+            the first frame is at 00:00</dd>
+<dt>Returns:</dt>
+<dd>this globe</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="rollingTube()">
 <h3>rollingTube</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-369">rollingTube</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-413">rollingTube</a></span>()</div>
 <div class="block">Shows the axis of the Earth: a thin tube through the globe that comes out of a hole at each pole and turns with it.
 What is nearer to us than the tube goes over it: the coasts, the grid and the near tunnels; inside a
 <a href="#transparent(double)"><code>transparent(double)</code></a> globe it is seen through the glass, inside a solid one it is not seen.
@@ -485,7 +519,7 @@ cables join them to the surface. The globe becomes a little smaller to make room
 <section class="detail" id="axis()">
 <h3>axis</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-379">axis</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-423">axis</a></span>()</div>
 <div class="block">The shorter name of <a href="#rollingTube()"><code>rollingTube()</code></a>: the axis of the Earth.</div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -498,7 +532,7 @@ cables join them to the surface. The globe becomes a little smaller to make room
 <section class="detail" id="zeroMeridian()">
 <h3>zeroMeridian</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-390">zeroMeridian</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-434">zeroMeridian</a></span>()</div>
 <div class="block">Shows the zero meridian, the one of Greenwich: a dashed half of a circle from pole to pole, and its plane, hardly
 painted, down to the axis. It turns with the globe like a door on its hinges. The same as
 <code>zeroMeridian("half", "dashed", 0.08)</code>.</div>
@@ -513,7 +547,7 @@ painted, down to the axis. It turns with the globe like a door on its hinges. Th
 <section class="detail" id="zeroMeridian(java.lang.String,java.lang.String,double)">
 <h3>zeroMeridian</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-405">zeroMeridian</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;shape,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-449">zeroMeridian</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;shape,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;line,
  double&nbsp;fill)</span></div>
 <div class="block">Shows the zero meridian the way you like. Small dots on it are where it crosses the equator, the two tropics and the two
@@ -535,7 +569,7 @@ cables are inside the Earth, so they are seen through a <a href="#transparent(do
 <section class="detail" id="focal(double)">
 <h3>focal</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-437">focal</a></span><wbr><span class="parameters">(double&nbsp;times)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-481">focal</a></span><wbr><span class="parameters">(double&nbsp;times)</span></div>
 <div class="block">The focal length of the lens. The eye does not move, so a longer lens only makes the Earth bigger in the frame.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -551,7 +585,7 @@ cables are inside the Earth, so they are seen through a <a href="#transparent(do
 <section class="detail" id="grid(int)">
 <h3>grid</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-449">grid</a></span><wbr><span class="parameters">(int&nbsp;degrees)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-493">grid</a></span><wbr><span class="parameters">(int&nbsp;degrees)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>degrees</code> - a parallel and a meridian every this many degrees, a divisor of 90; 0 for no grid (default 15)</dd>
@@ -565,7 +599,7 @@ cables are inside the Earth, so they are seen through a <a href="#transparent(do
 <section class="detail" id="grid(int,double)">
 <h3>grid</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-465">grid</a></span><wbr><span class="parameters">(int&nbsp;degrees,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-509">grid</a></span><wbr><span class="parameters">(int&nbsp;degrees,
  double&nbsp;strength)</span></div>
 <div class="block"><a href="#grid(int)"><code>grid(int)</code></a> with lines that are easier or harder to see. The lines in front are always darker than those on
 the far side: a stronger grid makes the globe look rounder.</div>
@@ -583,7 +617,7 @@ the far side: a stronger grid makes the globe look rounder.</div>
 <section class="detail" id="tropics()">
 <h3>tropics</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-479">tropics</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-523">tropics</a></span>()</div>
 <div class="block">Shows the five circles that the Sun draws on the Earth: the equator, and dashed, the two tropics (23.4 degrees) and the two
 polar circles (66.6 degrees).</div>
 <dl class="notes">
@@ -597,7 +631,7 @@ polar circles (66.6 degrees).</div>
 <section class="detail" id="transparent(double)">
 <h3>transparent</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-489">transparent</a></span><wbr><span class="parameters">(double&nbsp;transparency)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-533">transparent</a></span><wbr><span class="parameters">(double&nbsp;transparency)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>transparency</code> - from 0 (solid, the default) to 1 (the ocean is not painted at all): the far side of the globe
@@ -612,7 +646,7 @@ polar circles (66.6 degrees).</div>
 <section class="detail" id="style(java.lang.String)">
 <h3>style</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-502">style</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;style)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-546">style</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;style)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>style</code> - one of <a href="#STYLES"><code>STYLES</code></a>: <code>atlas</code> (blue ocean, green land), <code>paper</code> (an old map),
@@ -627,7 +661,7 @@ polar circles (66.6 degrees).</div>
 <section class="detail" id="size(int)">
 <h3>size</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-514">size</a></span><wbr><span class="parameters">(int&nbsp;pixels)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-558">size</a></span><wbr><span class="parameters">(int&nbsp;pixels)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>pixels</code> - the width and the height of the picture (default 480); a small one shows less</dd>
@@ -641,7 +675,7 @@ polar circles (66.6 degrees).</div>
 <section class="detail" id="responsive()">
 <h3>responsive</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-532">responsive</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-576">responsive</a></span>()</div>
 <div class="block">One file for every size. The picture shows as much as the width it is shown at allows: from 600 pixels the finest
 coasts and faint lines between those of the grid; from 200 pixels the grid; from 96 pixels the land only; below that an
 icon, the continents in a few strokes. Without this call a picture has only the level of its <a href="#size(int)"><code>size(int)</code></a>.
@@ -659,7 +693,7 @@ measures the window.</div>
 <section class="detail" id="place(java.lang.String,double,double)">
 <h3>place</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-547">place</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-591">place</a></span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  double&nbsp;latitude,
  double&nbsp;longitude)</span></div>
 <div class="block">A dot on the surface with its name beside it (from 200 pixels; smaller globes have only the dot). On the far side of
@@ -680,7 +714,7 @@ would overlap, only the nearer one is written.</div>
 <section class="detail" id="tunnel(double[],double[])">
 <h3>tunnel</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-559">tunnel</a></span><wbr><span class="parameters">(double[]&nbsp;from,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-603">tunnel</a></span><wbr><span class="parameters">(double[]&nbsp;from,
  double[]&nbsp;to)</span></div>
 <div class="block">A straight line inside the Earth. It is seen through a transparent globe only: see <a href="#transparent(double)"><code>transparent(double)</code></a>.</div>
 <dl class="notes">
@@ -697,7 +731,7 @@ would overlap, only the nearer one is written.</div>
 <section class="detail" id="network()">
 <h3>network</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-570">network</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-614">network</a></span>()</div>
 <div class="block">Joins all the places added so far by the shortest network of straight tunnels, from 2 to 10 of them:
 <a href="../math/CuSteiner.html#tunnels(java.util.Collection)"><code>CuSteiner.tunnels(java.util.Collection)</code></a>.</div>
 <dl class="notes">
@@ -711,7 +745,7 @@ would overlap, only the nearer one is written.</div>
 <section class="detail" id="shadows()">
 <h3>shadows</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-586">shadows</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-630">shadows</a></span>()</div>
 <div class="block">Shows how deep the tunnels are: a light in the center of the Earth, the shadow of every tunnel on the surface, and
 shafts from the tunnel straight up to its shadow, one every 3 degrees. The shadow of a straight line is an arc of a
 great circle, the shortest way over the surface between the same places.</div>
@@ -726,7 +760,7 @@ great circle, the shortest way over the surface between the same places.</div>
 <section class="detail" id="shadows(double)">
 <h3>shadows</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-596">shadows</a></span><wbr><span class="parameters">(double&nbsp;degrees)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-640">shadows</a></span><wbr><span class="parameters">(double&nbsp;degrees)</span></div>
 <div class="block"><a href="#shadows()"><code>shadows()</code></a> with shafts as dense as you like.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -741,7 +775,7 @@ great circle, the shortest way over the surface between the same places.</div>
 <section class="detail" id="coast(double)">
 <h3>coast</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-613">coast</a></span><wbr><span class="parameters">(double&nbsp;tolerance)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="CuGlobe.html" title="class in org.krmdemo.core.plot">CuGlobe</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-657">coast</a></span><wbr><span class="parameters">(double&nbsp;tolerance)</span></div>
 <div class="block">How simple the coasts of <a href="#spin()"><code>spin()</code></a> are. A turning globe is a drawing for every frame, and most of it is the
 coasts: simpler ones make room for more frames, so the turn is smoother in a file of the same size.</div>
 <dl class="notes">
@@ -758,7 +792,7 @@ coasts: simpler ones make room for more frames, so the turn is smoother in a fil
 <section class="detail" id="svg()">
 <h3>svg</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-636">svg</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-680">svg</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the globe as a standalone SVG, nothing painted around it</dd>
@@ -770,7 +804,7 @@ coasts: simpler ones make room for more frames, so the turn is smoother in a fil
 <section class="detail" id="spin()">
 <h3>spin</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-652">spin</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-696">spin</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>a turning globe: 120 frames of a full turn in 15 seconds</dd>
@@ -782,12 +816,24 @@ coasts: simpler ones make room for more frames, so the turn is smoother in a fil
 <section class="detail" id="spin(int,double)">
 <h3>spin</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-666">spin</a></span><wbr><span class="parameters">(int&nbsp;frames,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-722">spin</a></span><wbr><span class="parameters">(int&nbsp;frames,
  double&nbsp;seconds)</span></div>
 <div class="block">The globe turns as the Earth does, to the east; the first frame has <a href="#center(double,double)"><code>center(double, double)</code></a> in the middle.
 The coasts are coarser than in <a href="#svg()"><code>svg()</code></a>, see <a href="#coast(double)"><code>coast(double)</code></a>, and every frame has the level of
 <a href="#size(int)"><code>size(int)</code></a>. With <a href="#responsive()"><code>responsive()</code></a> the same file shows less where it is shown small: below 320 pixels no names and
-no clock, below 160 no grid, no shafts, no axis and no zero meridian, and below 96 it is an icon that stands still. The size of the file grows with the frames.</div>
+no clock, below 160 no grid, no shafts, no axis and no zero meridian, and below 96 it is an icon that stands still. The size of the file grows with the frames.
+
+<p>
+The frames are almost all of the file, so its size grows with them. A globe with ten places, tunnels and shadows,
+one day in 14.4 seconds:
+<table>
+<caption>frames, the step, the size</caption>
+<tr><th>frames</th><th>step</th><th>size</th><th>gzipped</th></tr>
+<tr><td>144</td><td>2.5°, 10 a second</td><td>2.1 MB</td><td>0.7 MB</td></tr>
+<tr><td>240</td><td>1.5°, 17 a second</td><td>3.4 MB</td><td>1.1 MB</td></tr>
+<tr><td>360</td><td>1°, 25 a second</td><td>5.1 MB</td><td>1.6 MB</td></tr>
+</table>
+A phone needs no more than 144; a large screen shows the steps of 144 and turns smoothly with 360.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>frames</code> - the frames of one turn (from 4 to 360); 10 and more in a second look smooth</dd>
@@ -802,7 +848,7 @@ no clock, below 160 no grid, no shafts, no axis and no zero meridian, and below 
 <section class="detail" id="png()">
 <h3>png</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">byte[]</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-825">png</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">byte[]</span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-882">png</a></span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the globe as a PNG picture: <a href="#svg()"><code>svg()</code></a> drawn by <a href="SvgRaster.html" title="class in org.krmdemo.core.plot"><code>SvgRaster</code></a>, 2 pixels per unit</dd>
@@ -814,7 +860,7 @@ no clock, below 160 no grid, no shafts, no axis and no zero meridian, and below 
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-829">toString</a></span>()</div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name"><a href="../../../../src-html/org/krmdemo/core/plot/CuGlobe.html#line-886">toString</a></span>()</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a></code>&nbsp;in class&nbsp;<code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></dd>
