@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>db-tool tests</title>
+<link rel="stylesheet" href="cu-tests.css">
+<link rel="stylesheet" href="krm-kit/head.css"></head>
+<body><header class="krm-head"><div class="krm-head-row"><span class="krm-brand"><a class="krm-br" href="https://krm-demo.org/" aria-label="krm-demo.org">[(</a><a class="krm-name" href="https://krm-demo.github.io/core-utils/">core-utils</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page krm-up" href="https://krm-demo.github.io/core-utils/main/index.html">main</a><span class="krm-sep" aria-hidden="true">/</span><a class="krm-page" href="index.html">db-tool tests</a><a class="krm-br" href="https://krm-demo.org/" aria-hidden="true" tabindex="-1">)]</a></span><nav class="krm-versions" aria-label="this page in other versions"><a href="https://krm-demo.github.io/core-utils/latest/db-tool/test-report/index.html" title="this page in the latest public release (Maven Central)">public</a><a href="https://krm-demo.github.io/core-utils/latest-internal/db-tool/test-report/index.html" title="this page in the latest internal release (built and tested, not on Maven Central yet)">internal</a><a href="https://krm-demo.github.io/core-utils/main/db-tool/tests/index.html" title="this page in the build of the latest push to main" aria-current="page">main</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="the release catalog: every public and internal release">all releases</a></nav><span class="krm-aside">21.102-SNAPSHOT · 4baa4268</span></div><nav class="krm-head-row krm-pages" aria-label="the pages of core-utils main"><a href="../../gallery/index.html" title="plots, formulas and SVG made by th-tool and core-utils, main">Gallery</a><span aria-current="page">Tests</span><a href="../../db-tool/coverage/index.html" title="the coverage of db-tool by its tests, main">Coverage</a><a href="../../core-utils/index.html" title="db-tool has no JavaDoc on the site: the JavaDoc of core-utils, main">JavaDoc</a><a href="https://krm-demo.github.io/core-utils/releases/index.html" title="every public and internal release, with its pages">Releases</a></nav></header>
+<input type="radio" name="cu-show" id="cu-show-all" checked><input type="radio" name="cu-show" id="cu-show-failed"><input type="radio" name="cu-show" id="cu-show-skipped">
+<main class="cu-report">
+<p class="cu-total ok">✔ 30 tests: 30 passed, 0 failed, 0 skipped, in 7.1 s</p>
+<svg class="cu-bar" width="100%" height="8" viewBox="0 0 30 1" preserveAspectRatio="none" role="img" aria-label="30 tests"><title>30 tests</title><rect class="ok" x="0" width="30" height="1" fill="#1a7f37"/></svg>
+<nav class="cu-show"><label for="cu-show-all">all 30</label><label for="cu-show-failed">failed 0</label><label for="cu-show-skipped">skipped 0</label></nav>
+<section id="run-test">
+<h2>test <small>30 tests, 7.1 s</small></h2>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.dbtool.DbToolTest">DbToolTest</span> <span class="cu-meta">4 tests, 979 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.dbtool.DbToolTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">help()</span> <span class="cu-meta">666 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">withoutArguments()</span> <span class="cu-meta">37 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">version()</span> <span class="cu-meta">77 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">unknownOption()</span> <span class="cu-meta">29 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.dbtool.HtmlTableTest">HtmlTableTest</span> <span class="cu-meta">4 tests, 303 ms</span></summary>
+<div class="cu-body" id="c-org.krmdemo.dbtool.HtmlTableTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">sorting()</span> <span class="cu-meta">86 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">filters()</span> <span class="cu-meta">16 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">tooManyRowsToSort()</span> <span class="cu-meta">153 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">escapingAndNoScript()</span> <span class="cu-meta">18 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.dbtool.QueryCommandTest">QueryCommandTest</span> <span class="cu-meta">16 tests, 3.5 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.dbtool.QueryCommandTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">unknownTable()</span> <span class="cu-meta">78 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">helpListsTheUrls()</span> <span class="cu-meta">68 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">readOnly()</span> <span class="cu-meta">172 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">postgresqlUnreachable()</span> <span class="cu-meta">189 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">htmlFile(Path)</span> <span class="cu-meta">114 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">json()</span> <span class="cu-meta">1.0 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">yaml()</span> <span class="cu-meta">30 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">table()</span> <span class="cu-meta">39 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">write()</span> <span class="cu-meta">104 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">noDriver()</span> <span class="cu-meta">28 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">passwordFromTheEnvironment()</span> <span class="cu-meta">76 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">driverJars()</span> <span class="cu-meta">17 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">maxRows()</span> <span class="cu-meta">23 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">ansiStyles()</span> <span class="cu-meta">52 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">onlyReadingStatements()</span> <span class="cu-meta">22 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">urlIsRequired()</span> <span class="cu-meta">38 ms</span></div>
+</div></details>
+<details class="cu-c ok"><summary><span class="cu-st">✔</span> <span class="cu-name" title="org.krmdemo.dbtool.SvgTableTest">SvgTableTest</span> <span class="cu-meta">6 tests, 2.2 s</span></summary>
+<div class="cu-body" id="c-org.krmdemo.dbtool.SvgTableTest">
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">stillAndAnimated()</span> <span class="cu-meta">623 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">descendingKeepsNullLast()</span> <span class="cu-meta">17 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">pngAndGif()</span> <span class="cu-meta">1.1 s</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">pagesAndOrders()</span> <span class="cu-meta">8 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">unknownColumn()</span> <span class="cu-meta">5 ms</span></div>
+<div class="cu-t ok"><span class="cu-st">✔</span> <span class="cu-name">fromTheCommandLine(Path)</span> <span class="cu-meta">379 ms</span></div>
+</div></details>
+</section>
+<footer>host <code>runnervmee2he</code> · system <code>Linux</code> · Java <code>25.0.5.1</code></footer>
+</main>
+</body>
+</html>
